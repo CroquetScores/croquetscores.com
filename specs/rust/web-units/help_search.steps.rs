@@ -2,6 +2,7 @@
 //! with an index whose findings each scenario says, and which notes what it was asked, and against
 //! what the form sends and which requests are counted. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
@@ -120,6 +121,10 @@ fn the_help_finds_the_page(world: &mut Asking, tag: String, name: String, title:
     found(world, tag, name, title, "");
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the {string} help finds the page {string} saying {string}")]
 fn the_help_finds_the_page_saying(world: &mut Asking, tag: String, name: String, said: String) {
     found(world, tag, name, "A page".to_owned(), &said);
@@ -159,6 +164,10 @@ async fn the_question_is_answered(world: &mut Asking) {
 ///
 /// Where the question was answered, or refused with a code other than `code`, or no question has
 /// been answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the question is refused with {string}")]
 fn the_question_is_refused_with(world: &mut Asking, code: String) {
     match world.answered.as_ref().expect("No question was answered.") {
@@ -183,6 +192,10 @@ fn the_question_is_answered_with_something(world: &mut Asking) {
 ///
 /// Where that help was not searched, or was searched by other rules, or what was asked cannot be
 /// read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {string} help was searched by the rules {string}")]
 fn the_help_was_searched_by(world: &mut Asking, tag: String, rules: String) {
     let asked = world.asked_of(&tag);
@@ -195,6 +208,10 @@ fn the_help_was_searched_by(world: &mut Asking, tag: String, rules: String) {
 /// # Panics
 ///
 /// Where that help was searched, or what was asked cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {string} help was not searched")]
 fn the_help_was_not_searched(world: &mut Asking, tag: String) {
     assert_eq!(world.asked_of(&tag), Vec::new());
@@ -205,19 +222,27 @@ fn the_help_was_not_searched(world: &mut Asking, tag: String) {
 /// # Panics
 ///
 /// Where that help was not searched once, or what was asked cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {string} help was searched once")]
 fn the_help_was_searched_once(world: &mut Asking, tag: String) {
     assert_eq!(world.asked_of(&tag).len(), 1);
 }
 
-/// Checks that the help in the language with `tag` was searched for `word`.
+/// Checks that the help in the language with `tag` was searched for `searched`.
 ///
 /// # Panics
 ///
-/// Where that help was not searched for `word`, or what was asked cannot be read.
+/// Where that help was not searched for `searched`, or what was asked cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {string} help was searched for {string}")]
-fn the_help_was_searched_for(world: &mut Asking, tag: String, word: String) {
-    let quoted = format!("'{word}'");
+fn the_help_was_searched_for(world: &mut Asking, tag: String, searched: String) {
+    let quoted = format!("'{searched}'");
     let asked = world.asked_of(&tag);
     assert!(
         asked.iter().any(|(_, _, query)| query.contains(&quoted)),
@@ -241,6 +266,10 @@ fn there_are_no_answers(world: &mut Asking) {
 ///
 /// Where the first answer is not titled `title`, or there is no answer, or the question was
 /// refused or not answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first answer is titled {string}")]
 fn the_first_answer_is_titled(world: &mut Asking, title: String) {
     assert_eq!(world.first().title, title);
@@ -252,6 +281,10 @@ fn the_first_answer_is_titled(world: &mut Asking, title: String) {
 ///
 /// Where the first answer does not lead to `address`, or there is no answer, or the question was
 /// refused or not answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first answer leads to {string}")]
 fn the_first_answer_leads_to(world: &mut Asking, address: String) {
     assert_eq!(world.first().url, address);
@@ -263,6 +296,10 @@ fn the_first_answer_leads_to(world: &mut Asking, address: String) {
 ///
 /// Where the first answer does not say `said`, or there is no answer, or the question was refused
 /// or not answered.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first answer says {string}")]
 fn the_first_answer_says(world: &mut Asking, said: String) {
     assert_eq!(world.first().snippet, said);
@@ -277,6 +314,10 @@ fn sent(questions: &[&str]) -> String {
     query.finish()
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the form sends the question {string}")]
 fn the_form_sends_the_question(world: &mut Asking, question: String) {
     world.read = Some(question_asked(Some(&sent(&[&question]))));
@@ -287,6 +328,10 @@ fn the_form_sends_no_question(world: &mut Asking) {
     world.read = Some(question_asked(Some("page=2")));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the form sends the questions {string} and {string}")]
 fn the_form_sends_the_questions(world: &mut Asking, first: String, second: String) {
     world.read = Some(question_asked(Some(&sent(&[&first, &second]))));
@@ -309,6 +354,10 @@ fn read(world: &Asking) -> &str {
 /// # Panics
 ///
 /// Where the question read is not `question`, or nothing has been sent by the form.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the question read is {string}")]
 fn the_question_read_is(world: &mut Asking, question: String) {
     assert_eq!(read(world), question);

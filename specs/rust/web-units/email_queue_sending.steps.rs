@@ -7,6 +7,7 @@
 //! that 40 seconds pass without being waited for, and one scenario's seconds are not another's.
 //! The TypeScript steps call the sending's timers by hand a second at a time; tokio counts the
 //! seconds itself here, as it will on the server, so the steps move its time and nothing more.
+#![warn(clippy::pedantic)]
 // Not everything the clock offers is asked for here: the scenarios set what it reads, and no zone.
 #[path = "support/clock.rs"]
 #[allow(dead_code)]
@@ -69,9 +70,10 @@ impl QueueToSend for Recording {
         if !takes.is_zero() {
             tokio::time::sleep(takes).await;
         }
-        if *self.panics.lock().expect("whether sending panics") {
-            panic!("The queue could not be sent.");
-        }
+        assert!(
+            !*self.panics.lock().expect("whether sending panics"),
+            "The queue could not be sent."
+        );
         self.happened(Happening::ARoundFinished);
         if *self.fails.lock().expect("whether sending fails") {
             return Err("The queue could not be sent.".into());
@@ -134,6 +136,10 @@ fn moving_with_the_runtime(set: Clock) -> Clock {
 /// # Panics
 ///
 /// Where `moment` cannot be read as a moment, as `ScenarioClock::reads` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the server's clock reads {string}")]
 fn the_servers_clock_reads(world: &mut Sending, moment: String) {
     world.clock.reads(&moment);
@@ -241,6 +247,10 @@ fn the_queue_has_been_sent(world: &mut Sending, times: usize) {
 /// Where `moment` cannot be read as a moment or is not one the site can hold, where the queue was
 /// never sent or was last sent at another moment, or where a lock on the moments has been
 /// poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the queue was last sent at {string}")]
 fn the_queue_was_last_sent_at(world: &mut Sending, moment: String) {
     let at: jiff::Timestamp = moment

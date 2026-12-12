@@ -14,6 +14,7 @@
 //! What says who the reader is stands for the sessions, which are not in Rust yet: it reads a
 //! cookie of the scenarios' own (`support/reader.rs`). The TypeScript steps sign a reader in for
 //! real; what is said here is only that somebody is, which is all the limit asks.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -353,6 +354,10 @@ fn no_connection_is_taken_for_it(world: &mut Limited) {
 
 /// Among everything the loader insists on before it will answer at all. None of the rest is
 /// reached: nothing here opens a database, serves a page or sends an email.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the administrator's email address is {string}")]
 fn the_administrators_email_address_is(world: &mut Limited, address: String) {
     world.settings = [
@@ -410,6 +415,10 @@ fn they_are_refused(world: &mut Limited) {
 /// # Panics
 ///
 /// Where the settings have not been loaded, or were accepted, or the refusal does not name `key`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the refusal names the setting {string}")]
 fn the_refusal_names_the_setting(world: &mut Limited, key: String) {
     let Err(refusal) = world.loaded() else {

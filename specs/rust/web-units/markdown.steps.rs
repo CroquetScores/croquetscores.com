@@ -1,6 +1,7 @@
 //! The steps of `markdown.feature`, carried out against `rust/crates/web/src/markdown.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_web::markdown::markdown_without_html;
 use cucumber::gherkin::Step;
 use cucumber::{World, given, then, when};
@@ -98,6 +99,10 @@ fn it_is_drawn(world: &mut Drawing) {
 /// # Panics
 ///
 /// Where `words` are not in bold, or nothing has been drawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it has {string} in bold")]
 fn it_has_in_bold(world: &mut Drawing, words: String) {
     let drawn = world.drawn();
@@ -113,6 +118,10 @@ fn it_has_in_bold(world: &mut Drawing, words: String) {
 /// # Panics
 ///
 /// Where `words` are not in italics, or nothing has been drawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it has {string} in italics")]
 fn it_has_in_italics(world: &mut Drawing, words: String) {
     let drawn = world.drawn();
@@ -140,6 +149,10 @@ fn it_has_nothing_in_bold(world: &mut Drawing) {
 ///
 /// Where the link does not lead to `address`, or no link says `words`, or nothing has been
 /// drawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the link {string} leads to {string}")]
 fn the_link_leads_to(world: &mut Drawing, words: String, address: String) {
     let drawn = world.drawn();
@@ -154,6 +167,10 @@ fn the_link_leads_to(world: &mut Drawing, words: String, address: String) {
 /// # Panics
 ///
 /// Where the link is not marked `mark`, or no link says `words`, or nothing has been drawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the link {string} is marked {string}")]
 fn the_link_is_marked(world: &mut Drawing, words: String, mark: String) {
     let drawn = world.drawn();
@@ -203,6 +220,10 @@ fn it_has_line_breaks(world: &mut Drawing, breaks: usize) {
 /// # Panics
 ///
 /// Where what is drawn does not say `words`, or nothing has been drawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it says {string}")]
 fn it_says(world: &mut Drawing, words: String) {
     assert_eq!(words_of(world.drawn().root_element()), words);
@@ -214,6 +235,10 @@ fn it_says(world: &mut Drawing, words: String) {
 ///
 /// Where there is not exactly one picture, or it is not described as `description`, or nothing
 /// has been drawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the picture is described as {string}")]
 fn the_picture_is_described_as(world: &mut Drawing, description: String) {
     let drawn = world.drawn();

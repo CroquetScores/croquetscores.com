@@ -6,6 +6,7 @@
 //! The site is asked in process, as a reader would ask it, so that no socket is opened. It is built
 //! as the site runs, with the site's own events and read models, since what the control makes of an
 //! account is kept as the site keeps one.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -399,6 +400,10 @@ fn a_token(world: &mut TestControlSite, token: String) {
 /// # Panics
 ///
 /// Where `name` has anything in it but letters, digits and underscores.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a database called {string}")]
 fn a_database_called(world: &mut TestControlSite, name: String) {
     assert!(
@@ -1979,6 +1984,10 @@ fn emails_told(world: &TestControlSite) -> Vec<Value> {
 ///
 /// As `emails_told` does: where the control told no list of emails; or where it told of more or
 /// fewer than one, or of one of another kind or with no link.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "one email of the kind {string} with a link is told")]
 fn one_email_of_the_kind_with_a_link_is_told(world: &mut TestControlSite, kind: String) {
     let emails = emails_told(world);
@@ -2009,6 +2018,10 @@ fn no_email_is_told(world: &mut TestControlSite) {
 ///
 /// As `emails_told` does: where the control told no list of emails; or where none of them is of the
 /// kind `kind`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "an email of the kind {string} is among those told")]
 fn an_email_of_the_kind_is_among_those_told(world: &mut TestControlSite, kind: String) {
     let emails = emails_told(world);
@@ -2050,6 +2063,10 @@ fn an_id_is_told(world: &mut TestControlSite) {
 /// # Panics
 ///
 /// As `told` does: where the control did not tell of an account; or where it told another name.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the name told is {string}")]
 fn the_name_told_is(world: &mut TestControlSite, name: String) {
     let said = told(world);
@@ -2143,8 +2160,12 @@ async fn the_clock_is_put_back(world: &mut TestControlSite) {
 ///
 /// Where a moment in the feature cannot be read, or, as `the_clock_reads_within` does, where the
 /// control did not tell the clock's time or told one further from `moment`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the clock reads a time within {int} seconds of {string}")]
-async fn the_clock_reads_a_time_within_seconds_of(
+fn the_clock_reads_a_time_within_seconds_of(
     world: &mut TestControlSite,
     seconds: i64,
     moment: String,
@@ -2162,7 +2183,7 @@ async fn the_clock_reads_a_time_within_seconds_of(
 /// As `the_clock_reads_within` does: where the control did not tell the clock's time, or told one
 /// further from now.
 #[then(expr = "the clock reads a time within {int} seconds of now")]
-async fn the_clock_reads_a_time_within_seconds_of_now(world: &mut TestControlSite, seconds: i64) {
+fn the_clock_reads_a_time_within_seconds_of_now(world: &mut TestControlSite, seconds: i64) {
     the_clock_reads_within(world, seconds, Timestamp::now());
 }
 
@@ -2233,7 +2254,7 @@ async fn the_site_answers_that_there_is_no_such_page(world: &mut TestControlSite
 ///
 /// Where nothing was asked of the site, or its answer is not `200 OK`.
 #[then("the site answers that it is fine")]
-async fn the_site_answers_that_it_is_fine(world: &mut TestControlSite) {
+fn the_site_answers_that_it_is_fine(world: &mut TestControlSite) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::OK, "{answer:?}");
 }
@@ -2244,7 +2265,7 @@ async fn the_site_answers_that_it_is_fine(world: &mut TestControlSite) {
 ///
 /// Where nothing was asked of the site, or its answer is not `400 Bad Request`.
 #[then("the site answers that the request was wrong")]
-async fn the_site_answers_that_the_request_was_wrong(world: &mut TestControlSite) {
+fn the_site_answers_that_the_request_was_wrong(world: &mut TestControlSite) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::BAD_REQUEST, "{answer:?}");
 }
@@ -2255,6 +2276,10 @@ async fn the_site_answers_that_the_request_was_wrong(world: &mut TestControlSite
 /// # Panics
 ///
 /// Where nothing was asked of the site, or its answer does not say the code `code` in JSON.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the code it answers with is {string}")]
 fn the_code_it_answers_with_is(world: &mut TestControlSite, code: String) {
     let answer = world.answer();
@@ -3262,6 +3287,10 @@ async fn the_tournaments_page_is_asked_for(world: &mut TestControlSite) {
 /// # Panics
 ///
 /// Where nothing was asked of the site, or the page does not say `words`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament's page says {string}")]
 fn the_tournaments_page_says(world: &mut TestControlSite, words: String) {
     let page = String::from_utf8_lossy(&world.answer().body).into_owned();
@@ -3400,6 +3429,10 @@ async fn the_notes_are_asked_for(world: &mut TestControlSite) {
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no block called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is told to hold the block {string}")]
 fn it_is_told_to_hold_the_block(world: &mut TestControlSite, name: String) {
     let held = read_whole(world);
@@ -3418,6 +3451,10 @@ fn it_is_told_to_hold_the_block(world: &mut TestControlSite, name: String) {
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no block called `name` played as Advantage.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is told to hold the block {string} played as Advantage")]
 fn it_is_told_to_hold_the_block_played_as_advantage(world: &mut TestControlSite, name: String) {
     let held = read_whole(world);
@@ -3436,6 +3473,10 @@ fn it_is_told_to_hold_the_block_played_as_advantage(world: &mut TestControlSite,
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no player called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is told to hold the player {string}")]
 fn it_is_told_to_hold_the_player(world: &mut TestControlSite, name: String) {
     let held = read_whole(world);
@@ -3464,6 +3505,10 @@ fn it_is_told_not_to_be_archived(world: &mut TestControlSite) {
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no such game.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is told to hold a game written {string} to {string}")]
 fn it_is_told_to_hold_a_game_written(world: &mut TestControlSite, winner: String, loser: String) {
     let held = read_whole(world);
@@ -3532,6 +3577,10 @@ fn a_player_carries_forward(world: &mut TestControlSite, wins: u64) {
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no such note.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is told to hold the note {string} saying {string}")]
 fn it_is_told_to_hold_the_note(world: &mut TestControlSite, title: String, description: String) {
     let held = read_whole(world);
@@ -3752,6 +3801,10 @@ async fn the_association_croquet_players_are_asked_for(world: &mut TestControlSi
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where
 /// the names it tells are not `names`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the players told are {string}")]
 fn the_players_told_are(world: &mut TestControlSite, names: String) {
     let held = read_whole(world);
@@ -3819,6 +3872,10 @@ fn the_site_tells_the_golf_croquet_id(world: &mut TestControlSite) {
 ///
 /// As `player_told` does: where the control told of no player called `name`; or where it told
 /// another country.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the country told for {string} is {string}")]
 fn the_country_told(world: &mut TestControlSite, name: String, country: String) {
     let player = player_told(world, &name);
@@ -3831,6 +3888,10 @@ fn the_country_told(world: &mut TestControlSite, name: String, country: String) 
 ///
 /// As `player_told` does: where the control told of no player called `name`; or where it told
 /// another number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the world ranking number told for {string} is {int}")]
 fn the_number_told(world: &mut TestControlSite, name: String, number: i64) {
     let player = player_told(world, &name);
@@ -3843,6 +3904,10 @@ fn the_number_told(world: &mut TestControlSite, name: String, number: i64) {
 ///
 /// As `player_told` does: where the control told of no player called `name`; or where it told a
 /// moment it was archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the moment told that {string} was archived is nothing")]
 fn archived_at_nothing(world: &mut TestControlSite, name: String) {
     let player = player_told(world, &name);
@@ -3856,6 +3921,10 @@ fn archived_at_nothing(world: &mut TestControlSite, name: String) {
 /// As `player_told` does: where the control told of no player called `name`; or, as
 /// `within_seconds` does, where a moment in the feature cannot be read, or the control told no
 /// moment it changed, or one five seconds or more from `moment`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the moment told that {string} changed is {string}")]
 fn the_moment_changed(world: &mut TestControlSite, name: String, moment: String) {
     let player = player_told(world, &name);
@@ -3869,6 +3938,10 @@ fn the_moment_changed(world: &mut TestControlSite, name: String, moment: String)
 /// As `player_told` does: where the control told of no player called `name`; or, as
 /// `within_seconds` does, where a moment in the feature cannot be read, or the control told no
 /// moment it was archived, or one five seconds or more from `moment`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the moment told that {string} was archived is {string}")]
 fn the_moment_archived(world: &mut TestControlSite, name: String, moment: String) {
     let player = player_told(world, &name);
@@ -3914,6 +3987,10 @@ fn the_id_told_is_kept(world: &mut TestControlSite, name: String) {
 ///
 /// As `player_told` does: where the control told of no player called `name`; or where the id it
 /// told is not the one kept.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the id told for {string} is the one kept")]
 fn the_id_told_is_the_one_kept(world: &mut TestControlSite, name: String) {
     let player = player_told(world, &name);

@@ -8,6 +8,7 @@
 //!
 //! The site is asked in process, as `test_control.steps.rs` asks it, so that no socket is opened,
 //! and built as the site runs, since the stand-in is what it is built with.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -253,6 +254,10 @@ async fn the_tokens_are_asked_for_through_the_control(world: &mut ReaderCheckSit
 /// # Panics
 ///
 /// Where no tokens were asked for, or the first told is not `token`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first token told is {string}")]
 fn the_first_token_told_is(world: &mut ReaderCheckSite, token: String) {
     let told = world
@@ -284,6 +289,10 @@ fn the_stand_in(world: &mut ReaderCheckSite) {
 /// # Panics
 ///
 /// Where `judgement` is not one the stand-in can be told, or the scenario made no stand-in.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the stand-in is told to judge {string}")]
 fn the_stand_in_is_told_to_judge(world: &mut ReaderCheckSite, judgement: String) {
     let judgement = match judgement.as_str() {
@@ -299,6 +308,10 @@ fn the_stand_in_is_told_to_judge(world: &mut ReaderCheckSite, judgement: String)
 /// # Panics
 ///
 /// Where the scenario made no stand-in, or `name` is not a service the site asks.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} is taken down")]
 fn is_taken_down(world: &mut ReaderCheckSite, name: String) {
     world.stand_in().take_down(service(&name), true);
@@ -309,6 +322,10 @@ fn is_taken_down(world: &mut ReaderCheckSite, name: String) {
 /// # Panics
 ///
 /// Where the scenario made no stand-in, or `name` is not a service the site asks.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} is brought back")]
 fn is_brought_back(world: &mut ReaderCheckSite, name: String) {
     world.stand_in().take_down(service(&name), false);
@@ -409,6 +426,10 @@ fn the_site_shows_the_scenarios_own_recaptcha_key(world: &mut ReaderCheckSite) {
 /// # Panics
 ///
 /// Where the site was not started, or shows another key or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the site shows the reCAPTCHA key {string}")]
 fn the_site_shows_the_recaptcha_key(world: &mut ReaderCheckSite, key: String) {
     assert_eq!(world.site().reader_check.site_key(), Some(key.as_str()));
@@ -474,6 +495,10 @@ fn there_is_no_judgement(world: &mut ReaderCheckSite) {
 /// # Panics
 ///
 /// Where nothing was judged, or the reader was judged, or the refusal's code is not `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the judging is refused with {string}")]
 fn the_judging_is_refused_with(world: &mut ReaderCheckSite, code: String) {
     let refused = world.judged().as_ref().expect_err("The reader was judged.");
@@ -486,6 +511,10 @@ fn the_judging_is_refused_with(world: &mut ReaderCheckSite, code: String) {
 ///
 /// Where no password was asked about, or the asking was not refused, or failed some other way, or
 /// the refusal's code is not `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the asking is refused with {string}")]
 fn the_asking_is_refused_with(world: &mut ReaderCheckSite, code: String) {
     let failure = world
@@ -514,6 +543,10 @@ fn the_password_is_told_not_to_have_been_breached(world: &mut ReaderCheckSite) {
 /// # Panics
 ///
 /// Where the scenario made no stand-in, or it kept no token, or the first is not `token`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first token kept is {string}")]
 fn the_first_token_kept_is(world: &mut ReaderCheckSite, token: String) {
     assert_eq!(world.told(0), token);
@@ -525,6 +558,10 @@ fn the_first_token_kept_is(world: &mut ReaderCheckSite, token: String) {
 ///
 /// Where the scenario made no stand-in, or it kept fewer than two tokens, or the second is not
 /// `token`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second token kept is {string}")]
 fn the_second_token_kept_is(world: &mut ReaderCheckSite, token: String) {
     assert_eq!(world.told(1), token);

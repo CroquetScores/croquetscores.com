@@ -2,6 +2,7 @@
 //! `rust/crates/web/src/help_pages_to_search.rs`, over a folder of each scenario's own laid out as
 //! the build of the help lays out `dist/help`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
@@ -113,6 +114,10 @@ impl Drop for Built {
 ///
 /// As `written` does: where `folder` is not the folder of a language, or the page cannot be
 /// written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the built help has the {word} page {string}")]
 fn the_built_help_has_the_page(world: &mut Built, folder: String, name: String) {
     world.written(
@@ -128,6 +133,10 @@ fn the_built_help_has_the_page(world: &mut Built, folder: String, name: String) 
 ///
 /// As `written` does: where `folder` is not the folder of a language, or the page cannot be
 /// written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the built help has the {word} page {string} titled {string}")]
 fn the_built_help_has_the_page_titled(
     world: &mut Built,
@@ -149,6 +158,10 @@ fn the_built_help_has_the_page_titled(
 ///
 /// As `written` does: where `folder` is not the folder of a language, or the page cannot be
 /// written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the built help has the {word} page {string} written without its words")]
 fn the_built_help_has_the_page_without_its_words(world: &mut Built, folder: String, name: String) {
     world.written(&folder, &name, &json!({ "title": name, "html": "" }));
@@ -160,6 +173,10 @@ fn the_built_help_has_the_page_without_its_words(world: &mut Built, folder: Stri
 ///
 /// As `written` does: where `folder` is not the folder of a language, or the file cannot be
 /// written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the built help has the {word} file {string} that is not a page")]
 fn the_built_help_has_a_file_that_is_not_a_page(world: &mut Built, folder: String, name: String) {
     world.written(&folder, &name, &json!({ "version": 1 }));
@@ -223,6 +240,10 @@ fn the_pages_cannot_be_listed(world: &mut Built) {
 /// # Panics
 ///
 /// Where `name` is not listed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the pages listed include {string}")]
 fn the_pages_listed_include(world: &mut Built, name: String) {
     assert!(
@@ -237,6 +258,10 @@ fn the_pages_listed_include(world: &mut Built, name: String) {
 /// # Panics
 ///
 /// Where `name` is listed.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the pages listed do not include {string}")]
 fn the_pages_listed_do_not_include(world: &mut Built, name: String) {
     assert!(
@@ -250,6 +275,10 @@ fn the_pages_listed_do_not_include(world: &mut Built, name: String) {
 /// # Panics
 ///
 /// Where `name` is not listed, or is listed more than once.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the pages listed include {string} once")]
 fn the_pages_listed_include_once(world: &mut Built, name: String) {
     assert_eq!(
@@ -267,6 +296,10 @@ fn the_pages_listed_include_once(world: &mut Built, name: String) {
 /// # Panics
 ///
 /// Where the page is not listed titled `title`, or is not listed at all.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the page {string} is listed titled {string}")]
 fn the_page_is_listed_titled(world: &mut Built, name: String, title: String) {
     assert_eq!(world.listed_as(&name).title, title);
@@ -277,6 +310,14 @@ fn the_page_is_listed_titled(world: &mut Built, name: String, title: String) {
 /// # Panics
 ///
 /// Where the page is listed with headings, or is not listed at all.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[allow(
+    clippy::assert_is_empty,
+    reason = "`assert_eq!` would change the step's failure message"
+)]
 #[then(expr = "the page {string} is listed with no headings")]
 fn the_page_is_listed_with_no_headings(world: &mut Built, name: String) {
     assert!(world.listed_as(&name).headings.is_empty());
@@ -287,6 +328,10 @@ fn the_page_is_listed_with_no_headings(world: &mut Built, name: String) {
 /// # Panics
 ///
 /// Where the page is listed with text, or is not listed at all.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the page {string} is listed with no text")]
 fn the_page_is_listed_with_no_text(world: &mut Built, name: String) {
     assert_eq!(world.listed_as(&name).text, "");

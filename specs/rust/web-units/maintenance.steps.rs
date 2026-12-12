@@ -15,6 +15,7 @@
 //! reader is signed in to from a cookie of its own, and asks the application for that account's
 //! profile, which is what the TypeScript site asks of a session, and which uses the database as a
 //! session does.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -295,16 +296,15 @@ async fn the_example_page(State(page): State<ExamplePage>, request: Request) -> 
             Ok::<_, Failure>(())
         })
         .await;
-    match read {
-        Ok(()) => "<p>The example page.</p>".into_response(),
-        Err(_) => {
-            page.outage.tell(request.extensions(), Arc::new(LogNothing));
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "The example page could not read the database.",
-            )
-                .into_response()
-        }
+    if read.is_ok() {
+        "<p>The example page.</p>".into_response()
+    } else {
+        page.outage.tell(request.extensions(), Arc::new(LogNothing));
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "The example page could not read the database.",
+        )
+            .into_response()
     }
 }
 
@@ -351,6 +351,10 @@ struct Answered {
 /// A scenario of the site while database access is turned off: the application it built, the
 /// switch, what was sent to the administrator, the accounts and the reader, the example routes, and
 /// what the site answered.
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a switch a scenario sets on its own"
+)]
 #[derive(Debug, Default, World)]
 struct Maintained {
     built: Option<Built<SiteEvents>>,
@@ -610,6 +614,10 @@ async fn the_application_is_built(world: &mut Maintained) {
 ///
 /// Where the scenario has not built the application, or `moment` cannot be read as a moment, as
 /// `ScenarioClock::reads` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the server's clock reads {string}")]
 fn the_servers_clock_reads(world: &mut Maintained, moment: String) {
     world.built().clock().reads(&moment);
@@ -669,6 +677,10 @@ async fn has_been_given_the_role(world: &mut Maintained, address: String, role: 
 /// # Panics
 ///
 /// Where the scenario made no account for `address`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the reader is signed in as {string}")]
 fn the_reader_is_signed_in_as(world: &mut Maintained, address: String) {
     let id = world
@@ -877,6 +889,10 @@ fn the_route_answers_unavailable(world: &mut Maintained) {
 ///
 /// Where nothing has been asked for, the answer is not JSON, or it gives no error or another code
 /// than `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer says {string}")]
 fn the_answer_says(world: &mut Maintained, code: String) {
     let answer: serde_json::Value =

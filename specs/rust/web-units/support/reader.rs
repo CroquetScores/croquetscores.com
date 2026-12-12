@@ -75,9 +75,10 @@ fn cookie<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
 /// where `without_password` says so. Who the reader is is not said, since every scenario's
 /// reader is signed in to the one account.
 pub fn signed_in(without_password: bool) -> HeaderValue {
-    let mut cookies = format!("{SIGNED_IN_AS}=yes");
-    if without_password {
-        cookies.push_str(&format!("; {NO_PASSWORD}=yes"));
-    }
+    let cookies = if without_password {
+        format!("{SIGNED_IN_AS}=yes; {NO_PASSWORD}=yes")
+    } else {
+        format!("{SIGNED_IN_AS}=yes")
+    };
     HeaderValue::from_str(&cookies).expect("The cookies are a header's value.")
 }

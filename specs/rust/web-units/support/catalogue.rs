@@ -73,6 +73,10 @@ fn missing_from<'a>(from: &'a Language, to: &Language) -> BTreeSet<&'a str> {
 ///
 /// Where English or `name` is not in hand, or where an entry in English that is not written in
 /// English only has none in `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "every entry in English has one in {word}")]
 fn every_entry_in_english_has_one_in(world: &mut Catalogues, name: String) {
     // Except the emails written in English only, which no other catalogue holds
@@ -87,6 +91,10 @@ fn every_entry_in_english_has_one_in(world: &mut Catalogues, name: String) {
 /// # Panics
 ///
 /// Where English or `name` is not in hand, or where an entry in `name` has none in English.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "every entry in {word} has one in English")]
 fn every_entry_has_one_in_english(world: &mut Catalogues, name: String) {
     let missing = missing_from(world.catalogue(&name), world.catalogue("English"));
@@ -115,6 +123,10 @@ fn fills_in(words: &str) -> BTreeSet<&str> {
 ///
 /// Where English or `name` is not in hand, or where an entry in `name` fills in something its
 /// English one does not, or leaves out something its English one fills in.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "every entry in {word} fills in the same things as its English one")]
 fn every_entry_fills_in_the_same_things_as_its_english_one(world: &mut Catalogues, name: String) {
     let english = &world.catalogue("English").words;

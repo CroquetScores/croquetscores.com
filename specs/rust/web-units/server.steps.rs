@@ -5,6 +5,7 @@
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features. The handlers are this
 //! feature's, since what they do, write a note, needs the application's unit of work.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 mod application;
 // The files of the steps beneath are included under names those steps never use themselves,
@@ -23,6 +24,7 @@ mod scenario_database;
 #[allow(dead_code)]
 mod scenario_clock;
 
+use std::borrow::Cow;
 use std::sync::{Arc, Mutex};
 
 use application::Built;
@@ -653,6 +655,10 @@ async fn no_notes_are_there(world: &mut Server) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Server, code: String) {
     let failure = world.failure.as_ref().expect("It was not refused.");
@@ -684,6 +690,10 @@ fn no_connection_was_taken(world: &mut Server) {
 /// # Panics
 ///
 /// Where what was sent or asked failed, or answered something other than `answer`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer is {string}")]
 fn the_answer_is(world: &mut Server, answer: String) {
     world.no_failure();
@@ -701,7 +711,7 @@ fn asking_fails_read_only(world: &mut Server) {
     let code = failure
         .downcast_ref::<sqlx::Error>()
         .and_then(|database| database.as_database_error())
-        .and_then(|database| database.code().map(|code| code.into_owned()));
+        .and_then(|database| database.code().map(Cow::into_owned));
     // 25006 is read_only_sql_transaction.
     assert_eq!(code.as_deref(), Some("25006"), "It failed with {failure:?}");
 }
@@ -712,6 +722,10 @@ fn asking_fails_read_only(world: &mut Server) {
 ///
 /// Where the scenario has not requested the example route, or the route answered with a status
 /// other than success, or with something other than `answer`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the route answers {string}")]
 fn the_route_answers(world: &mut Server, answer: String) {
     let (status, body) = world
@@ -732,6 +746,10 @@ fn the_route_answers(world: &mut Server, answer: String) {
 ///
 /// Where something the scenario sent, asked or appended failed, the stream was not read back, or
 /// its first event is not the one called `called`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first event is {string}")]
 fn the_first_event_is(world: &mut Server, called: String) {
     world.no_failure();
@@ -745,6 +763,10 @@ fn the_first_event_is(world: &mut Server, called: String) {
 ///
 /// Where something the scenario sent, asked or appended failed, or the first event the projection
 /// was given is not the one called `called`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first event the projection was given is {string}")]
 fn the_first_event_the_projection_was_given(world: &mut Server, called: String) {
     world.no_failure();

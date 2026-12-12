@@ -1,6 +1,7 @@
 //! The steps of `language_and_theme.feature`, carried out against
 //! `rust/crates/web/src/language.rs` and `theme.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Router;
@@ -93,21 +94,37 @@ fn seen(world: &Asking) -> Seen {
 /// # Panics
 ///
 /// Where the site has no catalogue for `tag`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the site offers {string}")]
 fn the_site_offers(world: &mut Asking, tag: String) {
     world.offered.push(catalogue(&tag));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the reader has chosen the language {string}")]
 fn the_reader_has_chosen_the_language(world: &mut Asking, tag: String) {
     world.cookies.push(format!("{LANGUAGE_COOKIE}={tag}"));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the reader has chosen the theme {string}")]
 fn the_reader_has_chosen_the_theme(world: &mut Asking, theme: String) {
     world.cookies.push(format!("{THEME_COOKIE}={theme}"));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the reader carries a cookie {string} saying {string}")]
 fn the_reader_carries_a_cookie(world: &mut Asking, name: String, value: String) {
     world.cookies.push(format!("{name}={value}"));
@@ -123,11 +140,19 @@ fn the_browser_asks_for_any_language(world: &mut Asking) {
     world.asked.push("*".to_owned());
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the browser asks for {string} with a weight of {float}")]
 fn the_browser_asks_for_with_a_weight(world: &mut Asking, tag: String, weight: f64) {
     world.asked.push(format!("{tag};q={weight}"));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the browser asks for {string} with the weight {string}")]
 fn the_browser_asks_for_with_the_weight(world: &mut Asking, tag: String, weight: String) {
     world.asked.push(format!("{tag};q={weight}"));
@@ -183,6 +208,10 @@ async fn a_reader_asks_for_a_page(world: &mut Asking) {
 /// # Panics
 ///
 /// Where the page is not in `tag`, or no page was shown.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the page is in {string}")]
 fn the_page_is_in(world: &mut Asking, tag: String) {
     assert_eq!(seen(world).language, tag);
@@ -193,6 +222,10 @@ fn the_page_is_in(world: &mut Asking, tag: String) {
 /// # Panics
 ///
 /// Where the page is not in the theme `theme`, or no page was shown.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the page is in the theme {string}")]
 fn the_page_is_in_the_theme(world: &mut Asking, theme: String) {
     assert_eq!(seen(world).theme, theme);
@@ -204,6 +237,10 @@ fn the_page_is_in_the_theme(world: &mut Asking, theme: String) {
 ///
 /// Where the answer says another, or says none, as `speaking_of` says, or nothing has been asked
 /// for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer says it is in {string}")]
 fn the_answer_says_it_is_in(world: &mut Asking, tag: String) {
     assert_eq!(speaking_of(answer(world).extensions()).language.tag, tag);
@@ -214,6 +251,10 @@ fn the_answer_says_it_is_in(world: &mut Asking, tag: String) {
 /// # Panics
 ///
 /// Where the answer says another, or nothing has been asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer says it is in the theme {string}")]
 fn the_answer_says_it_is_in_the_theme(world: &mut Asking, theme: String) {
     assert_eq!(theme_of(answer(world).extensions()).name(), theme);

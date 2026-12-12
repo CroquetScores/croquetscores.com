@@ -7,6 +7,7 @@
 //! The example routes are those of `errors.feature`, and the example requests and the example
 //! range are the application's own examples, so that "the example command" means here what it
 //! means in the mediator's features. What the site sends is kept by the harness's stand-in sender.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -272,6 +273,10 @@ async fn the_application_is_built(world: &mut ErrorReports) {
 /// # Panics
 ///
 /// Where the scenario has not built the application.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the site's administrator's email address is {string}")]
 fn the_administrators_email_address_is(world: &mut ErrorReports, email_address: String) {
     world.built().administered_by(&email_address);
@@ -283,6 +288,10 @@ fn the_administrators_email_address_is(world: &mut ErrorReports, email_address: 
 ///
 /// Where the scenario has not built the application, or `moment` cannot be read as a moment, as
 /// `ScenarioClock::reads` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the server's clock reads {string}")]
 fn the_clock_reads(world: &mut ErrorReports, moment: String) {
     world.built().clock().reads(&moment);

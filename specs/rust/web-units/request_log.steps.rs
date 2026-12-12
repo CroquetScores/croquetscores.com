@@ -1,6 +1,7 @@
 //! The steps of `request_log.feature`, carried out against `rust/crates/web/src/request_log.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -183,6 +184,10 @@ fn the_last_line_says(world: &mut Logging, said: String) {
 ///
 /// Where nothing was logged, or the first line holds something else, or nothing, as the request's
 /// `field`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first line logged holds {string} as the request's {string}")]
 fn the_first_line_holds(world: &mut Logging, value: String, field: String) {
     assert_eq!(first(world)["req"][&field], Value::from(value));
@@ -194,6 +199,10 @@ fn the_first_line_holds(world: &mut Logging, value: String, field: String) {
 ///
 /// Where nothing was logged, or the last line holds something else, or nothing, as the answer's
 /// `field`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the last line logged holds {int} as the answer's {string}")]
 fn the_last_line_holds(world: &mut Logging, value: u16, field: String) {
     assert_eq!(last(world)["res"][&field], Value::from(value));

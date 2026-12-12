@@ -10,6 +10,7 @@
 //! `errors.feature`, each reaching the database through the application's own unit of work, and
 //! the example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features.
+#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -19,6 +20,12 @@ mod application;
 #[path = "../application/support/examples.rs"]
 #[allow(dead_code)]
 mod example_requests;
+#[path = "../application/support/lookup.rs"]
+#[allow(
+    dead_code,
+    reason = "each world that includes it uses only some of its methods"
+)]
+mod lookup;
 #[path = "support/clock.rs"]
 #[allow(dead_code)]
 mod scenario_clock;
@@ -52,6 +59,7 @@ use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::requested_at::RequestedAt;
 use cucumber::{World, given, then, when};
 use example_requests::{ExampleCommand, ExampleRange};
+use lookup::Lookup;
 use regex::Regex;
 use serde_json::Value;
 use sqlx::pool::PoolConnection;
@@ -112,7 +120,7 @@ struct DatabaseUnavailable {
     /// The interval the scenario says the site waits, which the configuration is loaded with.
     interval: Option<String>,
     /// What the configuration was refused with, once it is loaded, or nothing where it was taken.
-    refusal: Option<Option<Vec<String>>>,
+    refusal: Lookup<Vec<String>>,
 }
 
 impl DatabaseUnavailable {
@@ -514,6 +522,10 @@ async fn the_database_cannot_be_reached(world: &mut DatabaseUnavailable) {
 /// # Panics
 ///
 /// Where the scenario has not built the application.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the site's administrator's email address is {string}")]
 fn the_administrators_email_address_is(world: &mut DatabaseUnavailable, email_address: String) {
     world.built().administered_by(&email_address);
@@ -868,7 +880,10 @@ fn the_configuration_is_loaded(world: &mut DatabaseUnavailable) {
     let loaded = world
         .built()
         .settings_told(&[(INTERVAL_SETTING, &interval)]);
-    world.refusal = Some(loaded.err().map(|refused| refused.problems().to_vec()));
+    world.refusal = loaded
+        .err()
+        .map(|refused| refused.problems().to_vec())
+        .into();
 }
 
 /// What the configuration was refused with.
@@ -879,9 +894,11 @@ fn the_configuration_is_loaded(world: &mut DatabaseUnavailable) {
 fn refusal(world: &DatabaseUnavailable) -> Vec<String> {
     world
         .refusal
+        .expect_found(
+            "The configuration has not been loaded.",
+            "The configuration was not refused.",
+        )
         .clone()
-        .expect("The configuration has not been loaded.")
-        .expect("The configuration was not refused.")
 }
 
 /// Checks that the configuration was refused.
@@ -900,6 +917,10 @@ fn the_configuration_is_refused(world: &mut DatabaseUnavailable) {
 ///
 /// Where the configuration has not been loaded or was taken, or where nothing it was refused with
 /// names `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the configuration names the setting {string}")]
 fn the_configuration_names(world: &mut DatabaseUnavailable, name: String) {
     let problems = refusal(world);

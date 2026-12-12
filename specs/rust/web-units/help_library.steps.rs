@@ -2,6 +2,14 @@
 //! `rust/crates/web/src/help_library.rs`, over a folder of pages and pictures written for each
 //! scenario as the build writes them. Not a harness of cargo's: cucumber reads the feature and
 //! calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
+#[path = "../application/support/lookup.rs"]
+#[allow(
+    dead_code,
+    reason = "each world that includes it uses only some of its methods"
+)]
+mod lookup;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process;
@@ -9,6 +17,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use croquetscores_web::help_library::{HelpLibrary, HelpPage};
 use cucumber::{World, given, then, when};
+use lookup::Lookup;
 use serde_json::json;
 
 static SCENARIOS: AtomicUsize = AtomicUsize::new(0);
@@ -20,9 +29,9 @@ struct Built {
     /// Where this scenario's files are: the built help beneath it, in `help/`, and anything that is
     /// not the help beside that.
     folder: PathBuf,
-    never_built: bool,
-    read: Option<Option<HelpPage>>,
-    picture_read: Option<Option<Vec<u8>>>,
+    unbuilt: bool,
+    read: Lookup<HelpPage>,
+    picture_read: Lookup<Vec<u8>>,
 }
 
 impl Built {
@@ -33,9 +42,9 @@ impl Built {
                 process::id(),
                 SCENARIOS.fetch_add(1, Ordering::Relaxed)
             )),
-            never_built: false,
-            read: None,
-            picture_read: None,
+            unbuilt: false,
+            read: Lookup::NotLookedFor,
+            picture_read: Lookup::NotLookedFor,
         }
     }
 
@@ -46,7 +55,7 @@ impl Built {
     /// The help as the site is told where it is: a folder that is not there, where it was never
     /// built.
     fn library(&self) -> HelpLibrary {
-        HelpLibrary::in_folder(if self.never_built {
+        HelpLibrary::in_folder(if self.unbuilt {
             self.folder.join("not-built")
         } else {
             self.help()
@@ -59,10 +68,7 @@ impl Built {
     ///
     /// Where the scenario has asked for no page to be read.
     fn page_read(&self) -> Option<&HelpPage> {
-        self.read
-            .as_ref()
-            .expect("No page was asked to be read.")
-            .as_ref()
+        self.read.expect_looked_for("No page was asked to be read.")
     }
 }
 
@@ -82,6 +88,10 @@ fn write(file: &PathBuf, content: &str) {
 /// # Panics
 ///
 /// As `write` does: where the page cannot be written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the built help has the {string} page {string} called {string}")]
 fn the_built_help_has(built: &mut Built, tag: String, name: String, title: String) {
     let page = json!({ "title": title, "html": format!("<h1>{title}</h1>") });
@@ -97,6 +107,10 @@ fn the_built_help_has(built: &mut Built, tag: String, name: String, title: Strin
 ///
 /// Where the page has not been written, or what was written is not a page, or it cannot be
 /// written again.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the {string} page {string} says it was released on {string}")]
 fn the_page_says_it_was_released(built: &mut Built, tag: String, name: String, released: String) {
     let file = built.help().join(tag).join(format!("{name}.json"));
@@ -122,7 +136,7 @@ fn a_file_beside_the_built_help(built: &mut Built, name: String) {
 
 #[given("the help was never built")]
 fn the_help_was_never_built(built: &mut Built) {
-    built.never_built = true;
+    built.unbuilt = true;
 }
 
 /// Reads the page called `name` in the language with `tag`.
@@ -137,7 +151,7 @@ async fn the_page_is_read(built: &mut Built, tag: String, name: String) {
         .page(&tag, &name)
         .await
         .expect("The page could be read, or was not there.");
-    built.read = Some(read);
+    built.read = read.into();
 }
 
 /// Checks the title of the page read.
@@ -145,6 +159,10 @@ async fn the_page_is_read(built: &mut Built, tag: String, name: String) {
 /// # Panics
 ///
 /// Where the page read is not called `title`, or no page was read, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the page read is called {string}")]
 fn the_page_read_is_called(built: &mut Built, title: String) {
     assert_eq!(
@@ -159,6 +177,10 @@ fn the_page_read_is_called(built: &mut Built, title: String) {
 ///
 /// Where the page read does not say it was released on `released`, or no page was read, or none
 /// was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the page read says it was released on {string}")]
 fn the_page_read_says_it_was_released(built: &mut Built, released: String) {
     assert_eq!(
@@ -198,6 +220,10 @@ fn picture_of(tag: &str) -> Vec<u8> {
 /// # Panics
 ///
 /// Where the folder of the picture cannot be made, or the picture cannot be written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the built help has the {string} picture {string}")]
 fn the_built_help_has_the_picture(built: &mut Built, tag: String, name: String) {
     let file = built.help().join("images").join(&tag).join(name);
@@ -218,7 +244,7 @@ async fn the_picture_is_read(built: &mut Built, tag: String, name: String) {
         .image(&tag, &name)
         .await
         .expect("The picture could be read, or was not there.");
-    built.picture_read = Some(read);
+    built.picture_read = read.into();
 }
 
 /// The picture that was read, or `None` where there was none to read.
@@ -229,9 +255,7 @@ async fn the_picture_is_read(built: &mut Built, tag: String, name: String) {
 fn picture_read(built: &Built) -> Option<&Vec<u8>> {
     built
         .picture_read
-        .as_ref()
-        .expect("No picture was asked to be read.")
-        .as_ref()
+        .expect_looked_for("No picture was asked to be read.")
 }
 
 /// Checks that the picture read is the one of the language with `tag`.
@@ -239,6 +263,10 @@ fn picture_read(built: &Built) -> Option<&Vec<u8>> {
 /// # Panics
 ///
 /// Where the picture read is another, or none was read, or none was asked for.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the picture read is the {string} one")]
 fn the_picture_read_is(built: &mut Built, tag: String) {
     assert_eq!(picture_read(built), Some(&picture_of(&tag)));

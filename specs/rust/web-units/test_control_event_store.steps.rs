@@ -8,6 +8,7 @@
 //! whose every address is a request the store is read or appended to for, so that what is asked is
 //! who is asking and nothing else of the site is in the way. It is asked in process, so no socket
 //! is opened, and no database is needed.
+#![warn(clippy::pedantic)]
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -172,7 +173,7 @@ async fn a_store_of_events_that_holds_an_event(world: &mut Control) {
     let read_back = Arc::new(Mutex::new(None));
     let failed = Arc::new(Mutex::new(None));
 
-    let routes = Router::new().fallback({
+    let beneath = Router::new().fallback({
         let store = Arc::clone(&store);
         let read_back = Arc::clone(&read_back);
         let failed = Arc::clone(&failed);
@@ -180,12 +181,12 @@ async fn a_store_of_events_that_holds_an_event(world: &mut Control) {
     });
     // A part that waits, inside the one that marks, as the site's own are: the request is carried
     // on from it on a later turn, which is where a mark could be lost.
-    let routes = routes.layer(from_fn(|request: Request, next: Next| async move {
+    let beneath = beneath.layer(from_fn(|request: Request, next: Next| async move {
         tokio::task::yield_now().await;
         next.run(request).await
     }));
     let router = register_test_control_event_store(
-        mark_requests_to_the_api(routes, store.clone()),
+        mark_requests_to_the_api(beneath, store.clone()),
         TOKEN,
         store,
     );

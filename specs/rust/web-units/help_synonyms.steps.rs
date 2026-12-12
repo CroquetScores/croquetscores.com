@@ -3,6 +3,7 @@
 //! `rust/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `docs/help`. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
@@ -93,32 +94,40 @@ fn the_question_is_expanded_by_the_list_kept_for_the_language(world: &mut Asking
     world.expanded = Some(expand_question(world.question(), kept));
 }
 
-/// Checks that `word` is among the words searched for.
+/// Checks that `searched` is among the words searched for.
 ///
 /// # Panics
 ///
-/// Where `word` is not among them, or no question has been expanded.
+/// Where `searched` is not among them, or no question has been expanded.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the words searched for include {string}")]
-fn the_words_searched_for_include(world: &mut Asking, word: String) {
+fn the_words_searched_for_include(world: &mut Asking, searched: String) {
     let words = &world.expanded().words;
     assert!(
-        words.contains(&word),
-        "{word} is not among {}.",
+        words.contains(&searched),
+        "{searched} is not among {}.",
         words.join(", ")
     );
 }
 
-/// Checks that `word` is not among the words searched for.
+/// Checks that `searched` is not among the words searched for.
 ///
 /// # Panics
 ///
-/// Where `word` is among them, or no question has been expanded.
+/// Where `searched` is among them, or no question has been expanded.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the words searched for do not include {string}")]
-fn the_words_searched_for_do_not_include(world: &mut Asking, word: String) {
+fn the_words_searched_for_do_not_include(world: &mut Asking, searched: String) {
     let words = &world.expanded().words;
     assert!(
-        !words.contains(&word),
-        "{word} is among {}.",
+        !words.contains(&searched),
+        "{searched} is among {}.",
         words.join(", ")
     );
 }

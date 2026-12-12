@@ -4,6 +4,7 @@
 //!
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features.
+#![warn(clippy::pedantic)]
 // Not everything the harness offers is asked for here: no projection, and no database read back.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
@@ -287,8 +288,9 @@ impl Errors {
         self.answered()
             .headers
             .get(name)
-            .map(|value| value.to_str().expect("a header of text").to_owned())
-            .unwrap_or_default()
+            .map_or_else(String::new, |value| {
+                value.to_str().expect("a header of text").to_owned()
+            })
     }
 }
 
@@ -310,6 +312,10 @@ async fn the_application_is_built(world: &mut Errors) {
 /// # Panics
 ///
 /// Where the scenario has not built the application.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the site's administrator's email address is {string}")]
 fn the_administrators_email_address_is(world: &mut Errors, email_address: String) {
     world.built().administered_by(&email_address);
@@ -540,6 +546,10 @@ fn the_refusal_is(world: &mut Errors, code: String) {
 ///
 /// Where `which` is not first, second or third, the example route was not requested, its answer is
 /// not JSON or names no rules, or the rule in that place is missing or has another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second|third) rule the refusal names is "([^"]*)"$"#)]
 fn the_rule_named(world: &mut Errors, which: String, code: String) {
     let index = ["first", "second", "third"]
@@ -680,6 +690,10 @@ fn the_answer_gives_a_reference(world: &mut Errors) {
 /// # Panics
 ///
 /// Where the example route was not requested, or its answer names `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer does not name {string}")]
 fn the_answer_does_not_name(world: &mut Errors, code: String) {
     let body = &world.answered().body;
@@ -769,6 +783,10 @@ fn recorded_for_the_administrator(world: &mut Errors) {
 ///
 /// Where the example route was not requested, or the page offers no message or one to someone other
 /// than `email_address`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the page offers a message to {string}")]
 fn offers_a_message_to(world: &mut Errors, email_address: String) {
     assert_eq!(offered(world).to, email_address);

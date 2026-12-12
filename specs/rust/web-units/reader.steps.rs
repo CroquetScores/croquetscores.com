@@ -1,6 +1,7 @@
 //! The steps of `reader.feature`, carried out against `rust/crates/web/src/reader.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/reader.rs"]
 mod reader;
 
@@ -51,6 +52,10 @@ enum WayOfTelling {
 
 /// What a page found its reader to be, or what the answer said of the reader where no page was
 /// shown.
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a fact of the reader the page or the answer tells on its own"
+)]
 #[derive(Debug, Clone)]
 struct Seen {
     account: Option<AccountId>,
@@ -499,6 +504,10 @@ fn the_page_is_not_shown(world: &mut Asking) {
 ///
 /// Where nothing has been asked for, or no failure was handed on, or the one handed on is not a
 /// refusal with the code `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the failure handed on is {string}")]
 fn the_failure_handed_on_is(world: &mut Asking, code: String) {
     let ReaderNotFound(failure) = answer(world)
