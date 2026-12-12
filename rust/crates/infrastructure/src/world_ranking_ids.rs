@@ -53,6 +53,10 @@ fn country_code_of(typed: &str) -> Option<String> {
 /// are told apart by what the player represents, where that is a country one of them is from, and
 /// failing that by the country the tournament is played in. A guess would give a player the games
 /// of another, so where neither says which, there is no id.
+///
+/// # Panics
+///
+/// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
 #[must_use]
 pub fn id_among(
     known: &[Known],
@@ -95,6 +99,10 @@ pub fn id_among(
 /// # Errors
 ///
 /// The database's own failure.
+///
+/// # Panics
+///
+/// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
 pub async fn world_ranking_ids_of(
     connection: &mut PgConnection,
     sport: Option<&str>,
@@ -163,6 +171,10 @@ const SELECTED: &str = "
 /// # Errors
 ///
 /// The database's own failure.
+///
+/// # Panics
+///
+/// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
 pub async fn look_for_ids_again(
     connection: &mut PgConnection,
     sport: Option<WorldRankingSport>,

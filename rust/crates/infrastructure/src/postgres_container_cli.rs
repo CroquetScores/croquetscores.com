@@ -5,6 +5,7 @@
 //! Postgres in it is ready. It stops, removes and replaces nothing.
 
 use std::collections::BTreeMap;
+use std::fmt;
 
 use async_trait::async_trait;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
@@ -21,6 +22,14 @@ pub struct DockerAnswer {
 /// Docker could not be reached at all: not installed, or not running.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DockerUnavailable;
+
+impl fmt::Display for DockerUnavailable {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("Docker could not be reached.")
+    }
+}
+
+impl std::error::Error for DockerUnavailable {}
 
 /// What the script asks of Docker.
 #[async_trait]

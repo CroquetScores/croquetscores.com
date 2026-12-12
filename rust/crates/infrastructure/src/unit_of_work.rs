@@ -120,6 +120,10 @@ pub struct Connection(OwnedMutexGuard<Served>);
 
 impl Connection {
     /// The connection itself, to run a query on.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub fn get(&mut self) -> &mut PgConnection {
         self.0.connection()
     }
@@ -413,6 +417,10 @@ impl UnitOfWork {
     ///
     /// As `connection` refuses; `BatchingConnection.ValueNotGiven` where `sql` names a value it was
     /// not given; and the database's failure, of this write or of one kept back before it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn write(&self, sql: &str, values: &[Value]) -> Result<(), Failure> {
         let statement = with_values_written(sql, values)?;
         let mut held = self.held()?;
@@ -444,6 +452,10 @@ impl UnitOfWork {
     /// # Errors
     ///
     /// As `write` fails, and with `failure` where the write did not change one row.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn write_to_one_row(
         &self,
         sql: &str,
@@ -482,6 +494,10 @@ impl UnitOfWork {
     /// `UnitOfWork.AlreadyUnderway` when this task is already serving a request here: one command is
     /// one unit of work, and a second inside the first belongs to neither. Otherwise whatever `serve`
     /// fails with, after the transaction is rolled back.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn in_transaction<T, Serve, Serving>(&self, serve: Serve) -> Result<T, Failure>
     where
         Serve: FnOnce() -> Serving,
@@ -527,6 +543,10 @@ impl UnitOfWork {
     ///
     /// Whatever `serve` fails with, after the transaction is rolled back; or the database's failure
     /// to begin or end it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn in_read_only_transaction<T, Serve, Serving>(
         &self,
         serve: Serve,
@@ -608,10 +628,22 @@ impl UnitOfWork {
 
 #[async_trait]
 impl Transactions for UnitOfWork {
+    /// Runs `work` inside a transaction it may write in, committed when it answers and rolled back
+    /// when it fails.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn in_transaction<'a>(&self, work: Work<'a>) -> Result<(), Failure> {
         UnitOfWork::in_transaction(self, || work).await
     }
 
+    /// Runs `work` inside a read-only transaction, so that what it reads more than once it reads as
+    /// of one moment.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn in_read_only_transaction<'a>(&self, work: Work<'a>) -> Result<(), Failure> {
         UnitOfWork::in_read_only_transaction(self, || work).await
     }

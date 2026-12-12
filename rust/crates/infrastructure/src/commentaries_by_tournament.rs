@@ -60,6 +60,10 @@ impl CommentariesByTournament {
     /// # Errors
     ///
     /// The database's own failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate commentaries_by_tournament, commentary_comments")
             .execute(self.unit_of_work.connection()?.get())
@@ -79,6 +83,10 @@ impl CommentariesByTournament {
     /// # Errors
     ///
     /// The database's own failure, or an event whose moment cannot be read.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         let mut row: Option<Row> = None;
         for event in events {
@@ -190,6 +198,12 @@ impl CommentariesByTournament {
 
 #[async_trait]
 impl Projection<Event> for CommentariesByTournament {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn project(
         &self,
         stream: &str,
@@ -256,6 +270,12 @@ impl Projection<Event> for CommentariesByTournament {
 
 #[async_trait]
 impl TournamentCommentaries for CommentariesByTournament {
+    /// The titles and slugs the tournament's commentaries have taken, those of a forgotten writer's
+    /// among them, so that a link kept to one never leads to somebody else's words.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn taken(
         &self,
         tournament: &TournamentId,
@@ -281,6 +301,12 @@ impl TournamentCommentaries for CommentariesByTournament {
         Ok(CommentariesTaken { titles, slugs })
     }
 
+    /// Each commentary of `tournament` with when it last changed, the most recently started first,
+    /// its writer not forgotten: a reader is shown nothing of a forgotten writer's.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<CommentaryChanged>, Failure> {
         // The writer's account as the accounts' read model has it, so that the commentary is not
         // found once it is forgotten, whichever stream a rebuild took first. A forgotten account
@@ -309,6 +335,11 @@ impl TournamentCommentaries for CommentariesByTournament {
             .collect()
     }
 
+    /// The tournament's commentaries, the most recently started first.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure> {
         let rows: Vec<(String, String, String, String, i64)> = sqlx::query_as(
             "select commentary_id, title, slug, writer_id,
@@ -333,6 +364,12 @@ impl TournamentCommentaries for CommentariesByTournament {
             .collect()
     }
 
+    /// The commentary of `tournament` found at `slug`, with its comments, or nothing where no
+    /// commentary of it has the slug.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(
         &self,
         tournament: &TournamentId,

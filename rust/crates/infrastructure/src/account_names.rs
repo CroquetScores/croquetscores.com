@@ -39,6 +39,10 @@ impl AccountNames {
     /// # Errors
     ///
     /// The database's failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate account_names")
             .execute(self.unit_of_work.connection()?.get())
@@ -54,6 +58,10 @@ impl AccountNames {
     /// # Errors
     ///
     /// As projecting them does.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for event in events {
             self.project_one(stream, event).await?;
@@ -100,6 +108,12 @@ impl AccountNames {
 
 #[async_trait]
 impl Projection<Event> for AccountNames {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn project(
         &self,
         stream: &str,
@@ -115,6 +129,11 @@ impl Projection<Event> for AccountNames {
 
 #[async_trait]
 impl Asked for AccountNames {
+    /// What each of `accounts` is called, by the account's id.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, accounts: &[String]) -> Result<HashMap<String, String>, Failure> {
         let found: Vec<(String, String)> = sqlx::query_as(
             "select account_id, name from account_names where account_id = any($1::text[])",

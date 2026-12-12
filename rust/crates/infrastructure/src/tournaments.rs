@@ -50,6 +50,10 @@ impl Tournaments {
     /// # Errors
     ///
     /// The database's own failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate tournaments, competitions")
             .execute(self.unit_of_work.connection()?.get())
@@ -63,6 +67,11 @@ impl Tournaments {
     /// # Errors
     ///
     /// As projecting them does.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; and an
+    /// event is made of what JSON can say, as `Event::data` says.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.project_events(stream, events).await
     }
@@ -398,6 +407,13 @@ fn occurred_at(event: &Event) -> Result<i64, Failure> {
 
 #[async_trait]
 impl Projection<Event> for Tournaments {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; and an
+    /// event is made of what JSON can say, as `Event::data` says.
     async fn project(
         &self,
         stream: &str,

@@ -142,6 +142,13 @@ impl KeptEventSealing for AccountEventSealing {
     // An account forgotten in this append keeps nothing personal from it either: whatever the events
     // appended beside the forgetting say is kept as what a forgotten account is called, as the
     // events already kept are rewritten to.
+    /// Every one of `kept`, events appended to `stream` together, as each is to be kept.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; a key is
+    /// the 32 bytes AES-256 takes; and an account is read from the stream wherever its events are
+    /// forgotten or hold something personal.
     async fn seal_all(
         &self,
         stream: &str,
@@ -202,6 +209,12 @@ impl KeptEventSealing for AccountEventSealing {
 
     // What cannot be decrypted because the account has no key is read as what a forgotten account
     // is called: there is nothing else it could say.
+    /// Every one of `kept`, events of `stream` in the order they were kept, as they were written
+    /// down.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn open_all(
         &self,
         stream: &str,

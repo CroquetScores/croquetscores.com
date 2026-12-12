@@ -35,6 +35,12 @@ impl PostgresHelpSearchIndex {
 
 #[async_trait]
 impl HelpSearchIndex for PostgresHelpSearchIndex {
+    /// What the pages kept were made from, if any have been kept and are all still kept: an index
+    /// that has lost some has no fingerprint, so that it is made again.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn fingerprint(&self) -> Result<Option<String>, Failure> {
         // Only where the pages are as many as they were made, so that an index that has lost some
         // is not taken for the help it was made from.
@@ -48,6 +54,11 @@ impl HelpSearchIndex for PostgresHelpSearchIndex {
 
     // The caller's transaction is what makes this whole: a reader searching meanwhile finds all of
     // the old pages until it commits, and all of the new ones after.
+    /// Keeps `pages` and nothing else, as made from `fingerprint`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn replace(&self, pages: &[HelpPageToSearch], fingerprint: &str) -> Result<(), Failure> {
         let column = |of: fn(&HelpPageToSearch) -> &str| pages.iter().map(of).collect::<Vec<_>>();
         let headings: Vec<String> = pages.iter().map(|page| page.headings.join("\n")).collect();
@@ -86,6 +97,12 @@ impl HelpSearchIndex for PostgresHelpSearchIndex {
         Ok(())
     }
 
+    /// The pages of the language with `tag` that have any of the words `query` names, best first,
+    /// no more than [`MOST_HELP_SEARCH_RESULTS`].
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn search(
         &self,
         tag: &str,

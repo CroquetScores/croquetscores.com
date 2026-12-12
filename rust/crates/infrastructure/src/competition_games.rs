@@ -89,6 +89,10 @@ impl CompetitionGames {
     /// # Errors
     ///
     /// The database's own failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         StandingsToMake::forget(&self.unit_of_work).await?;
         sqlx::query(
@@ -106,6 +110,10 @@ impl CompetitionGames {
     /// # Errors
     ///
     /// The database's own failure, or a competition that cannot be stood.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn finish_rebuild(&self) -> Result<(), Failure> {
         StandingsToMake::make_all(&self.unit_of_work).await
     }
@@ -118,6 +126,12 @@ impl CompetitionGames {
     ///
     /// The database's own failure, or an event that cannot be kept, and where it was not emptied
     /// first in this transaction.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; an event
+    /// is made of what JSON can say, as `Event::data` says; and the bye's id is an id, as
+    /// `CompetitionPlayerId::bye` says.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         // A rebuild hands over every event of a stream, from its first.
         self.project_events(stream, 1, events, true).await
@@ -290,7 +304,7 @@ impl CompetitionGames {
             // Every count the event says, and nothing where it says none, since it is what is
             // carried in place of whatever was.
             Event::CompetitionPlayerCarryForwardChanged(changed) => {
-                let count = |number: &Option<Number>| number.as_ref().map(position).transpose();
+                let count = |number: Option<&Number>| number.map(position).transpose();
                 sqlx::query(
                     "update competition_entries
                         set carry_match_wins = $2, carry_match_losses = $3,
@@ -300,12 +314,12 @@ impl CompetitionGames {
                       where entry_id = $1",
                 )
                 .bind(&changed.player_id)
-                .bind(count(&changed.match_wins)?)
-                .bind(count(&changed.match_losses)?)
-                .bind(count(&changed.game_wins)?)
-                .bind(count(&changed.game_losses)?)
-                .bind(count(&changed.hoops_for)?)
-                .bind(count(&changed.hoops_against)?)
+                .bind(count(changed.match_wins.as_ref())?)
+                .bind(count(changed.match_losses.as_ref())?)
+                .bind(count(changed.game_wins.as_ref())?)
+                .bind(count(changed.game_losses.as_ref())?)
+                .bind(count(changed.hoops_for.as_ref())?)
+                .bind(count(changed.hoops_against.as_ref())?)
                 .bind(millis_of(&changed.occurred_at)?)
                 .execute(connection.get())
                 .await?;
@@ -485,6 +499,14 @@ fn occurred_at(event: &Event) -> String {
 
 #[async_trait]
 impl Projection<Event> for CompetitionGames {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over; an event
+    /// is made of what JSON can say, as `Event::data` says; and the bye's id is an id, as
+    /// `CompetitionPlayerId::bye` says.
     async fn project(
         &self,
         stream: &str,
@@ -515,6 +537,11 @@ type GameRow = (
 
 #[async_trait]
 impl Asked for CompetitionGames {
+    /// What is kept of the games of the competition `competition`, as its id is written.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn games_kept(&self, competition: &str) -> Result<GamesKept, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let games: Vec<GameRow> = sqlx::query_as(

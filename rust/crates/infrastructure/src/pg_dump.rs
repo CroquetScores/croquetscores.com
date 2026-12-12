@@ -5,7 +5,9 @@
 //! either site has made is the same kind of file, and either can restore what the other backed up.
 
 use std::collections::BTreeMap;
+use std::fmt;
 use std::process::Stdio;
+use std::str::FromStr;
 
 use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
@@ -125,53 +127,73 @@ fn decoded(written: &str) -> Option<String> {
         .map(std::borrow::Cow::into_owned)
 }
 
-/// The parts of `address`, or nothing where it is not a Postgres address. Percent-escapes are
-/// undone, so that a name or a password is as it was written.
-#[must_use]
-pub fn connection_of(address: &str) -> Option<Connection> {
-    let url = Url::parse(address).ok()?;
-    if url.scheme() != "postgres" && url.scheme() != "postgresql" {
-        return None;
+/// What an address that is not a Postgres address is refused with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotAPostgresAddress;
+
+impl fmt::Display for NotAPostgresAddress {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("The address is not one Postgres reads.")
     }
-    let asked = |parameter: &str| {
-        url.query_pairs()
-            .find(|(name, _)| name == parameter)
-            .map(|(_, value)| value.into_owned())
-            .filter(|value| !value.is_empty())
-    };
-    let database = decoded(url.path().strip_prefix('/').unwrap_or(url.path()))?;
-    // The brackets an address puts round an IPv6 host are its own, and not part of the host.
-    let host = decoded(url.host_str().unwrap_or_default())?;
-    let host = host
-        .strip_prefix('[')
-        .and_then(|host| host.strip_suffix(']'))
-        .unwrap_or(&host)
-        .to_owned();
-    // Left empty, pg_dump and pg_restore fall back to the local socket and the user's own name,
-    // which is a different database than the address names.
-    if host.is_empty() || database.is_empty() {
-        return None;
+}
+
+impl std::error::Error for NotAPostgresAddress {}
+
+impl FromStr for Connection {
+    type Err = NotAPostgresAddress;
+
+    /// The parts of `address`. Percent-escapes are undone, so that a name or a password is as it
+    /// was written.
+    ///
+    /// # Errors
+    ///
+    /// `NotAPostgresAddress` where it is not a Postgres address.
+    fn from_str(address: &str) -> Result<Self, Self::Err> {
+        let url = Url::parse(address).map_err(|_| NotAPostgresAddress)?;
+        if url.scheme() != "postgres" && url.scheme() != "postgresql" {
+            return Err(NotAPostgresAddress);
+        }
+        let asked = |parameter: &str| {
+            url.query_pairs()
+                .find(|(name, _)| name == parameter)
+                .map(|(_, value)| value.into_owned())
+                .filter(|value| !value.is_empty())
+        };
+        let database = decoded(url.path().strip_prefix('/').unwrap_or(url.path()))
+            .ok_or(NotAPostgresAddress)?;
+        // The brackets an address puts round an IPv6 host are its own, and not part of the host.
+        let host = decoded(url.host_str().unwrap_or_default()).ok_or(NotAPostgresAddress)?;
+        let host = host
+            .strip_prefix('[')
+            .and_then(|host| host.strip_suffix(']'))
+            .unwrap_or(&host)
+            .to_owned();
+        // Left empty, pg_dump and pg_restore fall back to the local socket and the user's own name,
+        // which is a different database than the address names.
+        if host.is_empty() || database.is_empty() {
+            return Err(NotAPostgresAddress);
+        }
+        Ok(Connection {
+            host,
+            port: url
+                .port()
+                .map_or_else(|| "5432".to_owned(), |port| port.to_string()),
+            user: decoded(url.username()).ok_or(NotAPostgresAddress)?,
+            password: decoded(url.password().unwrap_or_default()).ok_or(NotAPostgresAddress)?,
+            database,
+            ssl_mode: asked("sslmode"),
+            // Verifying a certificate needs the file it is verified against, which the address
+            // names beside the mode.
+            ssl_files: [
+                ("sslrootcert", "PGSSLROOTCERT"),
+                ("sslcert", "PGSSLCERT"),
+                ("sslkey", "PGSSLKEY"),
+            ]
+            .into_iter()
+            .filter_map(|(parameter, variable)| Some((variable.to_owned(), asked(parameter)?)))
+            .collect(),
+        })
     }
-    Some(Connection {
-        host,
-        port: url
-            .port()
-            .map_or_else(|| "5432".to_owned(), |port| port.to_string()),
-        user: decoded(url.username())?,
-        password: decoded(url.password().unwrap_or_default())?,
-        database,
-        ssl_mode: asked("sslmode"),
-        // Verifying a certificate needs the file it is verified against, which the address names
-        // beside the mode.
-        ssl_files: [
-            ("sslrootcert", "PGSSLROOTCERT"),
-            ("sslcert", "PGSSLCERT"),
-            ("sslkey", "PGSSLKEY"),
-        ]
-        .into_iter()
-        .filter_map(|(parameter, variable)| Some((variable.to_owned(), asked(parameter)?)))
-        .collect(),
-    })
 }
 
 /// What a Postgres program is given of `connection` in its environment.
@@ -211,8 +233,8 @@ pub fn arguments_of(connection: &Connection) -> Vec<String> {
 ///
 /// `PgDump.AddressNotUnderstood` where the address is not one, which is not said.
 pub fn pg_dump_program(request: &PgDumpRequest) -> Result<Program, Refused> {
-    let connection = connection_of(&request.address)
-        .ok_or_else(|| Refused::new("PgDump.AddressNotUnderstood", NOT_AN_ADDRESS))?;
+    let connection = Connection::from_str(&request.address)
+        .map_err(|_| Refused::new("PgDump.AddressNotUnderstood", NOT_AN_ADDRESS))?;
     let mut args = vec![
         "--format=custom".to_owned(),
         // Never wait to be asked for a password at a screen nobody is at, as a scheduled task has

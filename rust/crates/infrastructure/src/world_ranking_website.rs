@@ -300,10 +300,23 @@ fn refuse_what_is_given_twice(
 
 #[async_trait]
 impl WorldRankingLists for WorldRankingWebsite {
+    /// Every player on association croquet's list, each world ranking number once.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the tables of countries make countries, as `Countries::there_are` says;
+    /// and the lists have an address for each sport.
     async fn association_croquet_players(&self) -> Result<Vec<ListedPlayer>, Failure> {
         self.players_of(WorldRankingSport::AssociationCroquet).await
     }
 
+    /// Every player on golf croquet's list, each with their country, each world ranking number once
+    /// and each full name and country once.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the tables of countries make countries, as `Countries::there_are` says;
+    /// and the lists have an address for each sport.
     async fn golf_croquet_players(&self) -> Result<Vec<ListedPlayer>, Failure> {
         self.players_of(WorldRankingSport::GolfCroquet).await
     }

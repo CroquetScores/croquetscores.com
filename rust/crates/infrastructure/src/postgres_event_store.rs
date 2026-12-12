@@ -6,6 +6,7 @@
 //! work, as it is for anything else that asks.
 
 use std::collections::HashMap;
+use std::fmt;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -106,6 +107,10 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     /// # Errors
     ///
     /// As `events` fails for want of a request being served, or the database's own failure.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn stream_ids(&self) -> Result<Vec<String>, Failure> {
         Ok(
             sqlx::query_scalar("select distinct stream_id from events order by stream_id")
@@ -124,6 +129,10 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     /// # Errors
     ///
     /// As `events` fails, for any one of the streams.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn read_streams(
         &self,
         streams: &[String],
@@ -169,12 +178,32 @@ impl<R: EventRegistry> PostgresEventStore<R> {
 // How an append inside its savepoint failed: an event's version taken by a race, which is a refusal
 // for concurrency; the account's key made already, which is a race or a key left behind, told apart
 // once the savepoint is rolled back; or anything else, which is handed back as it is.
+#[derive(Debug)]
 enum Appending {
     Taken,
     // The account the stream belongs to already has a key: another append beginning it got in
     // first, or a key was left behind for a stream with no events.
     KeyAlreadyMade,
     Failed(Failure),
+}
+
+impl fmt::Display for Appending {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Taken => formatter.write_str("The version the append expected was taken."),
+            Self::KeyAlreadyMade => formatter.write_str("The account already has a key."),
+            Self::Failed(failure) => failure.fmt(formatter),
+        }
+    }
+}
+
+impl std::error::Error for Appending {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Failed(failure) => Some(&**failure),
+            Self::Taken | Self::KeyAlreadyMade => None,
+        }
+    }
 }
 
 impl From<Failure> for Appending {
@@ -284,6 +313,12 @@ fn is_the_version_taken(failure: &sqlx::Error) -> bool {
 impl<R: EventRegistry> EventStore for PostgresEventStore<R> {
     type Event = R::Event;
 
+    /// Appends `events` to the stream, which must be at `expected_version`: the number of events it
+    /// holds, 0 for one nobody has written to.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn append_events(
         &self,
         stream: &str,
@@ -355,6 +390,12 @@ impl<R: EventRegistry> EventStore for PostgresEventStore<R> {
         }
     }
 
+    /// Every event in the stream, in the order it was appended, none where nobody has written to
+    /// it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn events(&self, stream: &str) -> Result<Vec<R::Event>, Failure> {
         let rows =
             sqlx::query("select name, data from events where stream_id = $1 order by version")

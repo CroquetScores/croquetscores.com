@@ -4,9 +4,11 @@
 //! What is asked of it is what the TypeScript site asks, argument for argument, so that either
 //! site restores a file the other backed up in the same way.
 
+use std::str::FromStr;
+
 use croquetscores_domain::refused::Refused;
 
-use crate::pg_dump::{Program, RunProgram, arguments_of, connection_of, ending_of, environment_of};
+use crate::pg_dump::{Connection, Program, RunProgram, arguments_of, ending_of, environment_of};
 
 /// What is asked of pg_restore.
 #[derive(Clone, PartialEq, Eq)]
@@ -54,7 +56,7 @@ pub fn pg_restore_program_for(pg_dump: Option<&str>) -> Option<String> {
 ///
 /// `PgRestore.AddressNotUnderstood` where the address is not one, which is not said.
 pub fn pg_restore_program(request: &PgRestoreRequest) -> Result<Program, Refused> {
-    let connection = connection_of(&request.address).ok_or_else(|| {
+    let connection = Connection::from_str(&request.address).map_err(|_| {
         Refused::new(
             "PgRestore.AddressNotUnderstood",
             "The database is not named by an address Postgres reads.",
