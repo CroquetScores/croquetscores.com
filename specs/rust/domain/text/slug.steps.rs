@@ -1,11 +1,12 @@
-// The steps of slug.feature, carried out against rust/crates/domain/src/text/slug.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and
-// there are no tests besides (AI.md section 1).
+//! The steps of `slug.feature`, carried out against `rust/crates/domain/src/text/slug.rs`. Not a
+//! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1).
 use std::str::FromStr;
 
 use croquetscores_domain::text::{Slug, SlugError};
 use cucumber::{World, then, when};
 
+/// The slug the scenario made or read, or why it was refused.
 #[derive(Debug, Default, World)]
 struct Slugs {
     made: Option<Result<Slug, SlugError>>,
@@ -21,6 +22,11 @@ fn a_slug_is_read_from(world: &mut Slugs, written: String) {
     world.made = Some(Slug::from_str(&written));
 }
 
+/// Checks how the slug made or read is written.
+///
+/// # Panics
+///
+/// Where no slug was made or read, or it was refused, or it is not written `written`.
 #[then(expr = "the slug is written {string}")]
 fn the_slug_is_written(world: &mut Slugs, written: String) {
     match world.made.as_ref().expect("no slug was made or read") {
@@ -29,6 +35,12 @@ fn the_slug_is_written(world: &mut Slugs, written: String) {
     }
 }
 
+/// Checks that the slug was refused, and for breaking which rule.
+///
+/// # Panics
+///
+/// Where no slug was made or read, or one was made, or it was refused for breaking another rule
+/// than `code`.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Slugs, code: String) {
     match world.made.as_ref().expect("no slug was made or read") {
@@ -39,6 +51,12 @@ fn it_is_refused_for_breaking(world: &mut Slugs, code: String) {
 
 // Named as U+ and the code point in hexadecimal, since the character cannot be seen or
 // told from another that looks the same.
+/// Makes a slug from a name of two letters with the character `code_point` between them.
+///
+/// # Panics
+///
+/// Where `code_point` is not written `U+` and hexadecimal digits, or the digits are not a
+/// character.
 #[when(expr = "a slug is made from the name with the character {word} between two letters")]
 fn a_slug_is_made_with_the_character_between_two_letters(world: &mut Slugs, code_point: String) {
     let digits = code_point

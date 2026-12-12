@@ -1,7 +1,7 @@
-// The steps of manager_note_description.feature, carried out against
-// rust/crates/domain/src/tournaments/value_objects/manager_note_description.rs. Not a harness
-// of cargo's: cucumber reads the feature and calls these, and there are no tests
-// besides (AI.md section 1).
+//! The steps of `manager_note_description.feature`, carried out against
+//! `rust/crates/domain/src/tournaments/value_objects/manager_note_description.rs`. Not a harness of
+//! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
+//! section 1).
 use croquetscores_domain::tournaments::value_objects::manager_note_description::{
     ManagerNoteDescription, ManagerNoteDescriptionCode,
 };
@@ -14,12 +14,19 @@ use unescape::unescape;
 
 type Made = Result<Option<ManagerNoteDescription>, ValidationError<ManagerNoteDescriptionCode>>;
 
+/// The manager note description the scenario made, or why it was refused.
 #[derive(Debug, Default, World)]
 struct Descriptions {
     made: Option<Made>,
 }
 
 impl Descriptions {
+    /// The manager note description the scenario made, which is none where it was left blank, or
+    /// why it was refused.
+    ///
+    /// # Panics
+    ///
+    /// Where no manager note description was made.
     fn made(&self) -> &Made {
         self.made
             .as_ref()
@@ -27,6 +34,11 @@ impl Descriptions {
     }
 }
 
+/// Makes the manager note description `written`.
+///
+/// # Panics
+///
+/// Where `written` has a backslash the scenario cannot write, as `unescape` says.
 #[when(expr = "the manager note description {string} is made")]
 fn the_manager_note_description_is_made(world: &mut Descriptions, written: String) {
     world.made = Some(ManagerNoteDescription::new(&unescape(&written)));
@@ -37,8 +49,8 @@ fn a_manager_note_description_of_characters_is_made(world: &mut Descriptions, le
     world.made = Some(ManagerNoteDescription::new(&"a".repeat(length)));
 }
 
-// Each accented letter written as the letter and then its accent, which is how
-// some keyboards type it.
+/// Each accented letter written as the letter and then its accent, which is how
+/// some keyboards type it.
 #[when(
     expr = "a manager note description of {int} accented letters is made with each accent typed after its letter"
 )]
@@ -46,6 +58,12 @@ fn a_manager_note_description_of_accented_letters_is_made(world: &mut Descriptio
     world.made = Some(ManagerNoteDescription::new(&"e\u{301}".repeat(length)));
 }
 
+/// Checks that the manager note description is written `written`.
+///
+/// # Panics
+///
+/// Where no manager note description was made, or it was refused or left blank, or it is written
+/// otherwise, or `written` has a backslash the scenario cannot write, as `unescape` says.
 #[then(expr = "the manager note description is written {string}")]
 fn the_manager_note_description_is_written(world: &mut Descriptions, written: String) {
     match world.made() {
@@ -55,6 +73,11 @@ fn the_manager_note_description_is_written(world: &mut Descriptions, written: St
     }
 }
 
+/// Checks that the manager note description was left blank.
+///
+/// # Panics
+///
+/// Where no manager note description was made, or it was refused, or there is one.
 #[then("there is no manager note description")]
 fn there_is_no_manager_note_description(world: &mut Descriptions) {
     match world.made() {
@@ -64,6 +87,11 @@ fn there_is_no_manager_note_description(world: &mut Descriptions) {
     }
 }
 
+/// Checks that the manager note description was made.
+///
+/// # Panics
+///
+/// Where no manager note description was made, or it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Descriptions) {
     if let Err(refusal) = world.made() {
@@ -71,6 +99,12 @@ fn it_is_not_refused(world: &mut Descriptions) {
     }
 }
 
+/// Checks that making the manager note description was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where no manager note description was made, or it was made, or it was refused for breaking
+/// another rule.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Descriptions, code: String) {
     match world.made() {

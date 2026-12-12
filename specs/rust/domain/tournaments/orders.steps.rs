@@ -1,11 +1,12 @@
-// The steps of orders.feature, carried out against rust/crates/domain/src/tournaments/orders.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and
-// there are no tests besides (AI.md section 1).
+//! The steps of `orders.feature`, carried out against
+//! `rust/crates/domain/src/tournaments/orders.rs`. Not a harness of cargo's: cucumber reads the
+//! feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::tournaments::orders::{
     Direction, ORDER_STEP, OrderError, check_order, order_after, order_past,
 };
 use cucumber::{World, given, then, when};
 
+/// The orders of what is listed, the order checked or given, and whether one has been asked for.
 #[derive(Debug, Default, World)]
 struct Orderings {
     listed: Vec<i64>,
@@ -14,6 +15,11 @@ struct Orderings {
     checked: Option<Result<i64, OrderError>>,
 }
 
+/// Checks the order `text`.
+///
+/// # Panics
+///
+/// Where `text` cannot be read as a number.
 #[when(expr = "the order {string} is checked")]
 fn the_order_is_checked(world: &mut Orderings, text: String) {
     let order: f64 = text
@@ -22,6 +28,11 @@ fn the_order_is_checked(world: &mut Orderings, text: String) {
     world.checked = Some(check_order(order));
 }
 
+/// Checks the order was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where it was kept, or was refused for breaking another rule, or no order has been checked.
 #[then(expr = "the order is refused for breaking {string}")]
 fn the_order_is_refused_for_breaking(world: &mut Orderings, code: String) {
     match world.checked.as_ref().expect("no order was checked") {
@@ -30,6 +41,11 @@ fn the_order_is_refused_for_breaking(world: &mut Orderings, code: String) {
     }
 }
 
+/// Checks the order was kept.
+///
+/// # Panics
+///
+/// Where it was refused, or no order has been checked.
 #[then("the order is kept")]
 fn the_order_is_kept(world: &mut Orderings) {
     match world.checked.as_ref().expect("no order was checked") {
@@ -64,6 +80,11 @@ fn something_is_put_last(world: &mut Orderings) {
     world.given = Some(order_after(world.listed.iter().copied()));
 }
 
+/// Moves the one at `place` up or down.
+///
+/// # Panics
+///
+/// Where `direction` is neither up nor down.
 #[when(expr = "the one at place {int} is moved {word}")]
 fn the_one_at_place_is_moved(world: &mut Orderings, place: usize, direction: String) {
     let direction = match direction.as_str() {
@@ -75,11 +96,21 @@ fn the_one_at_place_is_moved(world: &mut Orderings, place: usize, direction: Str
     world.given = order_past(&world.listed, place, direction);
 }
 
+/// Checks the order given is `order`.
+///
+/// # Panics
+///
+/// Where some other order was given, or none was.
 #[then(expr = "it is given {int}")]
 fn it_is_given(world: &mut Orderings, order: i64) {
     assert_eq!(world.given, Some(order));
 }
 
+/// Checks what was given is refused as an order for not being whole.
+///
+/// # Panics
+///
+/// Where it is kept as an order, or refused for another reason, or nothing has been given.
 #[then("what it is given is not an order")]
 fn what_it_is_given_is_not_an_order(world: &mut Orderings) {
     let given = world.given.expect("nothing was given");
@@ -89,6 +120,11 @@ fn what_it_is_given_is_not_an_order(world: &mut Orderings) {
     assert_eq!(checked, Err(OrderError::NotWhole), "{given} is an order");
 }
 
+/// Checks nothing was given, there being no room.
+///
+/// # Panics
+///
+/// Where an order was given, or nothing has been asked for.
 #[then("there is no room for it")]
 fn there_is_no_room_for_it(world: &mut Orderings) {
     assert!(world.asked, "nothing has been asked for");

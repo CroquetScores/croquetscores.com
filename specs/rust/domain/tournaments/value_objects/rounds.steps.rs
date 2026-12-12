@@ -1,12 +1,13 @@
-// The steps of rounds.feature, carried out against
-// rust/crates/domain/src/tournaments/value_objects/rounds.rs. Not a harness of cargo's: cucumber reads the feature
-// and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `rounds.feature`, carried out against
+//! `rust/crates/domain/src/tournaments/value_objects/rounds.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::tournaments::value_objects::rounds::{Rounds, RoundsCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 
 type Made = Result<Rounds, ValidationError<RoundsCode>>;
 
+/// The number of rounds the scenario made, or why it was refused.
 #[derive(Debug, Default, World)]
 struct Worlds {
     made: Option<Made>,
@@ -18,6 +19,11 @@ fn it_is_made(world: &mut Worlds, number: f64) {
     world.made = Some(Rounds::new(number));
 }
 
+/// Checks that the number of rounds made is `number`.
+///
+/// # Panics
+///
+/// Where nothing was made, the number was refused, or the number of rounds is not `number`.
 #[then(expr = "the number of rounds is {float}")]
 fn it_is(world: &mut Worlds, number: f64) {
     match world.made.as_ref().expect("nothing was made") {
@@ -26,6 +32,11 @@ fn it_is(world: &mut Worlds, number: f64) {
     }
 }
 
+/// Checks that the number of rounds was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where nothing was made, the number was not refused, or it was refused for breaking another rule.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
     match world.made.as_ref().expect("nothing was made") {

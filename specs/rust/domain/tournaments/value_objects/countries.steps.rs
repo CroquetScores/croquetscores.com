@@ -1,17 +1,19 @@
-// The steps of countries.feature, carried out against
-// rust/crates/domain/src/tournaments/value_objects/countries.rs. Not a harness of cargo's: cucumber reads the feature
-// and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `countries.feature`, carried out against
+//! `rust/crates/domain/src/tournaments/value_objects/countries.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::tournaments::value_objects::countries::{Countries, CountriesError};
 use croquetscores_domain::tournaments::value_objects::country::Country;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 use croquetscores_domain::tournaments::value_objects::region::Region;
 use cucumber::{World, given, then, when};
 
+/// The names and regions the scenario gave, the countries made of them, what it found, and how many
+/// it has checked in order.
 #[derive(Debug, Default, World)]
 struct Worlds {
     names: Vec<(String, String)>,
-    // Each region as a list of its own, so that regions given for one country in more than
-    // one list are what two regions named for one country always are.
+    /// Each region as a list of its own, so that regions given for one country in more than
+    /// one list are what two regions named for one country always are.
     regions: Vec<(String, Vec<(String, String)>)>,
     countries: Option<Result<Countries, CountriesError>>,
     country: Option<Country>,
@@ -21,6 +23,11 @@ struct Worlds {
 }
 
 impl Worlds {
+    /// The countries the scenario made.
+    ///
+    /// # Panics
+    ///
+    /// Where no countries were made, or they were refused.
     fn countries(&self) -> &Countries {
         match self.countries.as_ref().expect("no countries were made") {
             Ok(countries) => countries,
@@ -28,11 +35,23 @@ impl Worlds {
         }
     }
 
+    /// The country the scenario found.
+    ///
+    /// # Panics
+    ///
+    /// Where no country was found.
     fn country(&self) -> &Country {
         self.country.as_ref().expect("no country was found")
     }
 }
 
+/// Checks that the country at `position`, counting from 0, is coded `code`, and counts the
+/// countries up to it as checked.
+///
+/// # Panics
+///
+/// Where there is no country at `position`, or it is coded otherwise, or, as `countries` says, no
+/// countries were made or they were refused.
 fn country_at(world: &mut Worlds, position: usize, code: &str) {
     let countries = world.countries().all();
     let country = countries
@@ -42,6 +61,13 @@ fn country_at(world: &mut Worlds, position: usize, code: &str) {
     world.countries_checked = position + 1;
 }
 
+/// Checks that the found country's region at `position`, counting from 0, is coded `code`, and
+/// counts the regions up to it as checked.
+///
+/// # Panics
+///
+/// Where there is no region at `position`, or it is coded otherwise, or, as `country` says, no
+/// country was found.
 fn region_at(world: &mut Worlds, position: usize, code: &str) {
     let region = world
         .country()
@@ -62,11 +88,24 @@ fn the_region_called_in(world: &mut Worlds, code: String, name: String, country:
     world.regions.push((country, vec![(code, name)]));
 }
 
+/// Takes the countries there are.
+///
+/// # Panics
+///
+/// Where the domain panics on making them, which `Countries::there_are` says is a fault in its
+/// tables of names and regions or in its list of images.
 #[given("the countries there are")]
 fn the_countries_there_are(world: &mut Worlds) {
     world.countries = Some(Ok(Countries::there_are().clone()));
 }
 
+/// Makes the countries of the names and regions the scenario gave, with the flags there are.
+///
+/// # Panics
+///
+/// Where the domain panics on making the flags there are, which `Flags::there_are` says is a fault
+/// in its list of images, or the domain panics on making the countries, which `Countries::new` says
+/// never happens in practice.
 #[when("the countries are made")]
 fn the_countries_are_made(world: &mut Worlds) {
     let names: Vec<(&str, &str)> = world
@@ -88,6 +127,12 @@ fn the_countries_are_made(world: &mut Worlds) {
     world.countries = Some(Countries::new(Flags::there_are(), &names, &regions));
 }
 
+/// Finds the country coded `code`.
+///
+/// # Panics
+///
+/// Where there is no country `code`, or, as `countries` says, no countries were made or they were
+/// refused.
 #[when(expr = "the country {string} is found")]
 #[then(expr = "the country {string} is found")]
 fn the_country_is_found(world: &mut Worlds, code: String) {
@@ -95,6 +140,11 @@ fn the_country_is_found(world: &mut Worlds, code: String) {
     world.country = Some(found.unwrap_or_else(|| panic!("there is no country {code}")));
 }
 
+/// Finds the found country's region coded `code`.
+///
+/// # Panics
+///
+/// Where the country has no region `code`, or, as `country` says, no country was found.
 #[when(expr = "the region {string} is found")]
 #[then(expr = "the region {string} is found")]
 fn the_region_is_found(world: &mut Worlds, code: String) {
@@ -102,6 +152,11 @@ fn the_region_is_found(world: &mut Worlds, code: String) {
     world.region = Some(found.unwrap_or_else(|| panic!("there is no region {code}")));
 }
 
+/// Checks that there is a country coded `code`.
+///
+/// # Panics
+///
+/// Where there is none, or, as `countries` says, no countries were made or they were refused.
 #[then(expr = "there is a country {string}")]
 fn there_is_a_country(world: &mut Worlds, code: String) {
     assert!(
@@ -110,6 +165,11 @@ fn there_is_a_country(world: &mut Worlds, code: String) {
     );
 }
 
+/// Checks that there is no country coded `code`.
+///
+/// # Panics
+///
+/// Where there is one, or, as `countries` says, no countries were made or they were refused.
 #[then(expr = "there is no country {string}")]
 fn there_is_no_country(world: &mut Worlds, code: String) {
     assert!(
@@ -118,26 +178,56 @@ fn there_is_no_country(world: &mut Worlds, code: String) {
     );
 }
 
+/// Checks that the first country is coded `code`.
+///
+/// # Panics
+///
+/// As `country_at` does: where there is no first country, or it is coded otherwise, or, as
+/// `countries` says, no countries were made or they were refused.
 #[then(expr = "the first country is {string}")]
 fn the_first_country_is(world: &mut Worlds, code: String) {
     country_at(world, 0, &code);
 }
 
+/// Checks that the second country is coded `code`.
+///
+/// # Panics
+///
+/// As `country_at` does: where there is no second country, or it is coded otherwise, or, as
+/// `countries` says, no countries were made or they were refused.
 #[then(expr = "the second country is {string}")]
 fn the_second_country_is(world: &mut Worlds, code: String) {
     country_at(world, 1, &code);
 }
 
+/// Checks that the third country is coded `code`.
+///
+/// # Panics
+///
+/// As `country_at` does: where there is no third country, or it is coded otherwise, or, as
+/// `countries` says, no countries were made or they were refused.
 #[then(expr = "the third country is {string}")]
 fn the_third_country_is(world: &mut Worlds, code: String) {
     country_at(world, 2, &code);
 }
 
+/// Checks that there are no countries after those checked.
+///
+/// # Panics
+///
+/// Where there are more, or, as `countries` says, no countries were made or they were refused.
 #[then("there are no more countries")]
 fn there_are_no_more_countries(world: &mut Worlds) {
     assert_eq!(world.countries().all().len(), world.countries_checked);
 }
 
+/// Checks that every flag there is is a country's.
+///
+/// # Panics
+///
+/// Where a flag is no country's, or the domain panics on making the flags there are, which
+/// `Flags::there_are` says is a fault in its list of images, or, as `countries` says, no countries
+/// were made or they were refused.
 #[then("every flag there is is one of them")]
 fn every_flag_there_is_is_one_of_them(world: &mut Worlds) {
     let countries = world.countries();
@@ -153,16 +243,31 @@ fn every_flag_there_is_is_one_of_them(world: &mut Worlds) {
     );
 }
 
+/// Checks that the found country's name is `name`.
+///
+/// # Panics
+///
+/// Where it is another, or, as `country` says, no country was found.
 #[then(expr = "the country's name is {string}")]
 fn the_countrys_name_is(world: &mut Worlds, name: String) {
     assert_eq!(world.country().name(), name);
 }
 
+/// Checks that the found country's flag is `name`.
+///
+/// # Panics
+///
+/// Where it is another, or, as `country` says, no country was found.
 #[then(expr = "the country's flag is {string}")]
 fn the_countrys_flag_is(world: &mut Worlds, name: String) {
     assert_eq!(world.country().flag().name(), name);
 }
 
+/// Checks that the found country has a region coded `code`.
+///
+/// # Panics
+///
+/// Where it has none, or, as `country` says, no country was found.
 #[then(expr = "the country has a region {string}")]
 fn the_country_has_a_region(world: &mut Worlds, code: String) {
     assert!(
@@ -171,6 +276,11 @@ fn the_country_has_a_region(world: &mut Worlds, code: String) {
     );
 }
 
+/// Checks that the found country has exactly one region named `name`.
+///
+/// # Panics
+///
+/// Where it has none or more than one, or, as `country` says, no country was found.
 #[then(expr = "the country has one region named {string}")]
 fn the_country_has_one_region_named(world: &mut Worlds, name: String) {
     let count = world
@@ -182,6 +292,11 @@ fn the_country_has_one_region_named(world: &mut Worlds, name: String) {
     assert_eq!(count, 1);
 }
 
+/// Checks that the region found is named `name`.
+///
+/// # Panics
+///
+/// Where no region was found, or it is named otherwise.
 #[then(expr = "the region's name is {string}")]
 fn the_regions_name_is(world: &mut Worlds, name: String) {
     assert_eq!(
@@ -190,16 +305,32 @@ fn the_regions_name_is(world: &mut Worlds, name: String) {
     );
 }
 
+/// Checks that the found country's first region is coded `code`.
+///
+/// # Panics
+///
+/// As `region_at` does: where there is no first region, or it is coded otherwise, or, as `country`
+/// says, no country was found.
 #[then(expr = "the first region is {string}")]
 fn the_first_region_is(world: &mut Worlds, code: String) {
     region_at(world, 0, &code);
 }
 
+/// Checks that the found country has no regions after those checked.
+///
+/// # Panics
+///
+/// Where it has more, or, as `country` says, no country was found.
 #[then("there are no more regions")]
 fn there_are_no_more_regions(world: &mut Worlds) {
     assert_eq!(world.country().regions().len(), world.regions_checked);
 }
 
+/// Checks that every country has at least one region.
+///
+/// # Panics
+///
+/// Where a country has none, or, as `countries` says, no countries were made or they were refused.
 #[then("every one of them has at least one region")]
 fn every_one_of_them_has_at_least_one_region(world: &mut Worlds) {
     let without: Vec<&str> = world
@@ -215,7 +346,11 @@ fn every_one_of_them_has_at_least_one_region(world: &mut Worlds) {
     );
 }
 
-// The lines of a doc string, each with the indent it was written under taken off.
+/// The lines of a doc string, each with the indent it was written under taken off.
+///
+/// # Panics
+///
+/// Where `step` has no doc string.
 fn lines_of(step: &cucumber::gherkin::Step) -> Vec<String> {
     step.docstring
         .as_ref()
@@ -226,6 +361,12 @@ fn lines_of(step: &cucumber::gherkin::Step) -> Vec<String> {
         .collect()
 }
 
+/// Checks that the countries come in the order of the doc string's lines, one code to a line.
+///
+/// # Panics
+///
+/// Where they come in another, or the step has no doc string, or, as `countries` says, no countries
+/// were made or they were refused.
 #[then("the countries come in this order")]
 fn the_countries_come_in_this_order(world: &mut Worlds, step: &cucumber::gherkin::Step) {
     let found: Vec<String> = world
@@ -237,6 +378,13 @@ fn the_countries_come_in_this_order(world: &mut Worlds, step: &cucumber::gherkin
     assert_eq!(found, lines_of(step));
 }
 
+/// Checks that the regions of each country named in the doc string come in the order its line
+/// gives, as the country's code, a colon and its regions' codes.
+///
+/// # Panics
+///
+/// Where they come in another, or a line names no country there is, or the step has no doc string,
+/// or, as `countries` says, no countries were made or they were refused.
 #[then("the regions of each country come in this order")]
 fn the_regions_of_each_country_come_in_this_order(
     world: &mut Worlds,
@@ -259,6 +407,11 @@ fn the_regions_of_each_country_come_in_this_order(
     assert_eq!(found, lines_of(step));
 }
 
+/// Checks that making the countries was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where no countries were made, or they were made, or they were refused for breaking another rule.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
     match world.countries.as_ref().expect("no countries were made") {

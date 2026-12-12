@@ -1,6 +1,6 @@
-// The steps of events.feature, carried out against rust/crates/domain/src/events.rs.
-// Not a harness of cargo's: cucumber reads the feature and calls these, and
-// there are no tests besides (AI.md section 1).
+//! The steps of `events.feature`, carried out against `rust/crates/domain/src/events.rs`. Not a
+//! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1).
 use std::collections::HashSet;
 use std::str::FromStr;
 
@@ -8,34 +8,41 @@ use croquetscores_domain::events::{Event, Kind, ReadError};
 use cucumber::{World, given, then, when};
 use serde_json::Value;
 
-// Where the examples are, a file to each kind, named for it. They are made up,
-// and say what an event of the kind looks like with every field it can have.
+/// Where the examples are, a file to each kind, named for it. They are made up, and say what an
+/// event of the kind looks like with every field it can have.
 const EXAMPLES: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../../specs/rust/domain/events/examples"
 );
 
+/// The names the scenario looked up, the events it kept, read and wrote, and the examples it
+/// listed.
 #[derive(Debug, Default, World)]
 struct Events {
     name: Option<String>,
     looked_up: Option<Result<Kind, ReadError>>,
     counted: Option<usize>,
-    // Every kind with what was found when its own name was looked up, so that
-    // a kind the lookup does not know, or finds as another, is named.
+    /// Every kind with what was found when its own name was looked up, so that a kind the lookup
+    /// does not know, or finds as another, is named.
     each_looked_up: Vec<(Kind, Result<Kind, ReadError>)>,
     // An event as it was kept, under its name, what was made of it, and what
     // was written from that.
     kept: Option<(String, Value)>,
     read: Option<Result<Event, ReadError>>,
-    // The keys the event said that its kind has no field for, where it was read
-    // in the way that says them.
+    /// The keys the event said that its kind has no field for, where it was read in the way that
+    /// says them.
     unknown_keys: Option<Vec<String>>,
     written: Option<(String, Value)>,
-    // The names of the files in the examples folder, without .json.
+    /// The names of the files in the examples folder, without `.json`.
     examples: Option<Vec<String>>,
 }
 
 impl Events {
+    /// The kind found when the name was looked up.
+    ///
+    /// # Panics
+    ///
+    /// Where no name was looked up, or it was refused.
     fn found(&self) -> Kind {
         match self.looked_up.as_ref().expect("no name was looked up") {
             Ok(kind) => *kind,
@@ -49,6 +56,11 @@ fn the_name(world: &mut Events, name: String) {
     world.name = Some(name);
 }
 
+/// Looks up the kind kept under the name given.
+///
+/// # Panics
+///
+/// Where no name was given.
 #[when("the name is looked up")]
 fn the_name_is_looked_up(world: &mut Events) {
     let name = world.name.as_deref().expect("no name was given");
@@ -70,12 +82,18 @@ fn each_kind_is_looked_up(world: &mut Events) {
 
 // Counted as names and not as kinds, so that two kinds kept under one name are
 // seen as fewer, which counting the list of kinds cannot show.
+/// Counts the different names the kinds are kept under.
 #[when("the names of the kinds are counted")]
 fn the_names_of_the_kinds_are_counted(world: &mut Events) {
     let names: HashSet<&str> = Kind::ALL.iter().map(|kind| kind.name()).collect();
     world.counted = Some(names.len());
 }
 
+/// Checks the name the kind found is kept under.
+///
+/// # Panics
+///
+/// Where no name was looked up, or it was refused, or the kind found is not kept under `name`.
 #[then(expr = "the kind found is kept under {string}")]
 fn the_kind_found_is_kept_under(world: &mut Events, name: String) {
     assert_eq!(world.found().name(), name);
@@ -83,11 +101,21 @@ fn the_kind_found_is_kept_under(world: &mut Events, name: String) {
 
 // One step for both ways of saying it: what was counted differs, and the
 // scenario says which, in the step that counted.
+/// Checks how many were counted.
+///
+/// # Panics
+///
+/// Where nothing was counted, or the count is not `count`.
 #[then(regex = r"^there are (\d+) (?:of them|different names)$")]
 fn there_are(world: &mut Events, count: usize) {
     assert_eq!(world.counted.expect("nothing was counted"), count);
 }
 
+/// Checks that each kind is found as itself when its own name is looked up.
+///
+/// # Panics
+///
+/// Where no kind was looked up, or a kind's name was refused, or a kind was found as another.
 #[then("each is found as itself")]
 fn each_is_found_as_itself(world: &mut Events) {
     assert!(!world.each_looked_up.is_empty(), "no kind was looked up");
@@ -99,6 +127,12 @@ fn each_is_found_as_itself(world: &mut Events) {
     }
 }
 
+/// Checks that the name looked up or the event read was refused, and with which code.
+///
+/// # Panics
+///
+/// Where neither a name was looked up nor an event read, or both were, or what was asked for was
+/// not refused, or it was refused with another code than `code`.
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Events, code: String) {
     let refusal = match (world.looked_up.as_ref(), world.read.as_ref()) {
@@ -111,6 +145,11 @@ fn it_is_refused_with(world: &mut Events, code: String) {
     assert_eq!(refusal.code(), code);
 }
 
+/// The example of the kind kept under `name`, as it is written in its file.
+///
+/// # Panics
+///
+/// Where there is no example for `name`, or it cannot be read, or it is not JSON.
 fn example(name: &str) -> Value {
     let path = format!("{EXAMPLES}/{name}.json");
     let text = std::fs::read_to_string(&path)
@@ -118,8 +157,12 @@ fn example(name: &str) -> Value {
     serde_json::from_str(&text).unwrap_or_else(|failure| panic!("{path} is not JSON: {failure}"))
 }
 
-// What a scenario says a value is, in the words it says it in, and the value
-// that is. The wire form of each is here and not in the feature.
+/// What a scenario says a value is, in the words it says it in, and the value that is. The wire
+/// form of each is here and not in the feature.
+///
+/// # Panics
+///
+/// Where `what` is not a kind of value a scenario can give.
 fn given_as(what: &str) -> Value {
     match what {
         "nothing" => Value::Null,
@@ -133,6 +176,11 @@ fn given_as(what: &str) -> Value {
     }
 }
 
+/// The keys of the event kept, to change.
+///
+/// # Panics
+///
+/// Where no event was kept, or it is not an object.
 fn kept_object(world: &mut Events) -> &mut serde_json::Map<String, Value> {
     let (_, data) = world.kept.as_mut().expect("no event was kept");
     let Value::Object(keys) = data else {
@@ -141,12 +189,23 @@ fn kept_object(world: &mut Events) -> &mut serde_json::Map<String, Value> {
     keys
 }
 
+/// Keeps the event `name` as its example says it.
+///
+/// # Panics
+///
+/// Where there is no example for `name`, or it cannot be read, or it is not JSON, as `example`
+/// says.
 #[given(expr = "the kept event {string} as in its example")]
 fn the_kept_event_as_in_its_example(world: &mut Events, name: String) {
     let data = example(&name);
     world.kept = Some((name, data));
 }
 
+/// Keeps the event `name` as a value of the kind `what`, and not as an object.
+///
+/// # Panics
+///
+/// Where `what` is not a kind of value a scenario can give, as `given_as` says.
 #[given(expr = "the kept event {string} is given as {}")]
 fn the_kept_event_is_given_as(world: &mut Events, name: String, what: String) {
     world.kept = Some((name, given_as(&what)));
@@ -156,6 +215,12 @@ fn the_kept_event_is_given_as(world: &mut Events, name: String, what: String) {
 // also an event to a derived reader that reads a list field by field. For a kind
 // whose fields are declared in the order their names sort in, which the maps
 // here keep them in: the one this is asked of says who caused it, then when.
+/// Keeps the event `name` as a list of what its example says.
+///
+/// # Panics
+///
+/// Where there is no example for `name`, or it cannot be read, or it is not JSON, as `example`
+/// says, or the example is not an object.
 #[given(expr = "the kept event {string} is a list of what its example says")]
 fn the_kept_event_is_a_list(world: &mut Events, name: String) {
     let Value::Object(keys) = example(&name) else {
@@ -169,6 +234,11 @@ fn the_kept_event_is_a_list(world: &mut Events, name: String) {
 
 // A key that is not there to be left out, or changed, would make the scenario
 // say nothing, so it is a mistake in the scenario and is said to be.
+/// Leaves `key` out of the event kept.
+///
+/// # Panics
+///
+/// Where no event was kept, or it is not an object, or it has no `key` to leave out.
 #[given(expr = "it has no {string}")]
 fn it_has_no(world: &mut Events, key: String) {
     assert!(
@@ -177,6 +247,11 @@ fn it_has_no(world: &mut Events, key: String) {
     );
 }
 
+/// Makes `key` of the event kept null.
+///
+/// # Panics
+///
+/// Where no event was kept, or it is not an object, or it has no `key` to make null.
 #[given(expr = "its {string} is null")]
 fn its_is_null(world: &mut Events, key: String) {
     let slot = kept_object(world)
@@ -185,6 +260,12 @@ fn its_is_null(world: &mut Events, key: String) {
     *slot = Value::Null;
 }
 
+/// Makes `key` of the event kept a value of the kind `what`.
+///
+/// # Panics
+///
+/// Where no event was kept, or it is not an object, or it has no `key` to change, or `what` is not
+/// a kind of value a scenario can give, as `given_as` says.
 #[given(expr = "its {string} is given as {}")]
 fn its_is_given_as(world: &mut Events, key: String, what: String) {
     let slot = kept_object(world)
@@ -193,6 +274,11 @@ fn its_is_given_as(world: &mut Events, key: String, what: String) {
     *slot = given_as(&what);
 }
 
+/// Makes `key` of the event kept the text `text`.
+///
+/// # Panics
+///
+/// Where no event was kept, or it is not an object, or it has no `key` to change.
 #[given(expr = "its {string} is the text {string}")]
 fn its_is_the_text(world: &mut Events, key: String, text: String) {
     let slot = kept_object(world)
@@ -201,18 +287,35 @@ fn its_is_the_text(world: &mut Events, key: String, text: String) {
     *slot = Value::from(text);
 }
 
+/// Adds `key` to the event kept.
+///
+/// # Panics
+///
+/// Where no event was kept, or it is not an object, or it has `key` already.
 #[given(expr = "it has an extra key {string}")]
 fn it_has_an_extra_key(world: &mut Events, key: String) {
     let before = kept_object(world).insert(key.clone(), Value::from(1));
     assert!(before.is_none(), "the example has {key} already");
 }
 
+/// Reads the event kept.
+///
+/// # Panics
+///
+/// Where no event was kept, or the domain panics on reading it, which `Event::from_stored` says
+/// never happens in practice.
 #[when("the event is read")]
 fn the_event_is_read(world: &mut Events) {
     let (name, data) = world.kept.as_ref().expect("no event was kept");
     world.read = Some(Event::from_stored(name, data));
 }
 
+/// Reads the event kept leniently, saying the keys its kind has no field for.
+///
+/// # Panics
+///
+/// Where no event was kept, or the domain panics on reading it, which
+/// `Event::from_stored_leniently` says never happens in practice.
 #[when("the event is read leniently")]
 fn the_event_is_read_leniently(world: &mut Events) {
     let (name, data) = world.kept.as_ref().expect("no event was kept");
@@ -225,6 +328,11 @@ fn the_event_is_read_leniently(world: &mut Events) {
     }
 }
 
+/// Checks that the event read was not refused.
+///
+/// # Panics
+///
+/// Where no event was read, or it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Events) {
     match world.read.as_ref().expect("no event was read") {
@@ -233,6 +341,11 @@ fn it_is_not_refused(world: &mut Events) {
     }
 }
 
+/// Checks the keys the event read had no field for.
+///
+/// # Panics
+///
+/// Where the event was not read leniently, or the keys it had no field for are not `keys`.
 #[then(expr = "the keys it had no field for are {string}")]
 fn the_keys_it_had_no_field_for_are(world: &mut Events, keys: String) {
     let unknown = world
@@ -242,6 +355,11 @@ fn the_keys_it_had_no_field_for_are(world: &mut Events, keys: String) {
     assert_eq!(unknown.join(", "), keys);
 }
 
+/// Checks that the event read had a field for every key.
+///
+/// # Panics
+///
+/// Where the event was not read leniently, or it had no field for a key.
 #[then("it had a field for every key")]
 fn it_had_a_field_for_every_key(world: &mut Events) {
     let unknown = world
@@ -251,12 +369,23 @@ fn it_had_a_field_for_every_key(world: &mut Events) {
     assert!(unknown.is_empty(), "it had no field for {unknown:?}");
 }
 
+/// Checks that `key` is not in what the event was written as.
+///
+/// # Panics
+///
+/// Where no event was written, or `key` was written.
 #[then(expr = "there is no {string} in what was written")]
 fn there_is_no_key_in_what_was_written(world: &mut Events, key: String) {
     let (_, written) = world.written.as_ref().expect("no event was written");
     assert!(written.get(&key).is_none(), "{key} was written");
 }
 
+/// Writes the event read.
+///
+/// # Panics
+///
+/// Where no event was read, or it was refused, or the domain panics on writing it, which
+/// `Event::data` says never happens in practice.
 #[when("the event is written")]
 fn the_event_is_written(world: &mut Events) {
     match world.read.as_ref().expect("no event was read") {
@@ -265,6 +394,12 @@ fn the_event_is_written(world: &mut Events) {
     }
 }
 
+/// Checks that the event was written as it was kept.
+///
+/// # Panics
+///
+/// Where no event was kept or none was written, or it was written under another name, or what was
+/// written differs from what was kept.
 #[then("what was written is what was kept")]
 fn what_was_written_is_what_was_kept(world: &mut Events) {
     let (kept_name, kept) = world.kept.as_ref().expect("no event was kept");
@@ -273,6 +408,11 @@ fn what_was_written_is_what_was_kept(world: &mut Events) {
     assert_eq!(written, kept);
 }
 
+/// Lists the examples, by the names of their files.
+///
+/// # Panics
+///
+/// Where there is no folder of examples, or it or a file in it cannot be read.
 #[when("the examples are listed")]
 fn the_examples_are_listed(world: &mut Events) {
     let mut listed: Vec<String> = std::fs::read_dir(EXAMPLES)
@@ -290,6 +430,11 @@ fn the_examples_are_listed(world: &mut Events) {
     world.examples = Some(listed);
 }
 
+/// The examples listed.
+///
+/// # Panics
+///
+/// Where the examples were not listed.
 fn listed(world: &Events) -> &[String] {
     world
         .examples
@@ -297,6 +442,11 @@ fn listed(world: &Events) -> &[String] {
         .expect("the examples were not listed")
 }
 
+/// Checks that there are `count` kinds, and an example for each.
+///
+/// # Panics
+///
+/// Where there are not `count` kinds, or the examples were not listed, or a kind has no example.
 #[then(expr = "there is an example for each of the {int} kinds")]
 fn there_is_an_example_for_each_kind(world: &mut Events, count: usize) {
     assert_eq!(Kind::ALL.len(), count, "that is not the number of kinds");
@@ -308,6 +458,11 @@ fn there_is_an_example_for_each_kind(world: &mut Events, count: usize) {
     assert!(without.is_empty(), "there is no example for {without:?}");
 }
 
+/// Checks that every example listed is of a kind.
+///
+/// # Panics
+///
+/// Where the examples were not listed, or one is of no kind.
 #[then("there is no example for any name that is not a kind")]
 fn there_is_no_example_for_any_name_that_is_not_a_kind(world: &mut Events) {
     let strays: Vec<&String> = listed(world)

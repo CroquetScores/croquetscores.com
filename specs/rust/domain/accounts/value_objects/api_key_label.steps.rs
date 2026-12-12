@@ -1,7 +1,6 @@
-// The steps of api_key_label.feature, carried out against
-// rust/crates/domain/src/accounts/value_objects/api_key_label.rs. Not a harness of
-// cargo's: cucumber reads the feature and calls these, and there are no tests besides
-// (AI.md section 1).
+//! The steps of `api_key_label.feature`, carried out against
+//! `rust/crates/domain/src/accounts/value_objects/api_key_label.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::accounts::value_objects::api_key_label::{ApiKeyLabel, ApiKeyLabelCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
@@ -12,17 +11,28 @@ use unescape::unescape;
 
 type Made = Result<ApiKeyLabel, ValidationError<ApiKeyLabelCode>>;
 
+/// The label the scenario made, or why making it was refused.
 #[derive(Debug, Default, World)]
 struct Labels {
     made: Option<Made>,
 }
 
 impl Labels {
+    /// The label the scenario made, or why making it was refused.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario made no label.
     fn made(&self) -> &Made {
         self.made.as_ref().expect("no api key label was made")
     }
 }
 
+/// Makes a key's label of `written`.
+///
+/// # Panics
+///
+/// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
 #[when(expr = "the api key label {string} is made")]
 fn the_api_key_label_is_made(world: &mut Labels, written: String) {
     world.made = Some(ApiKeyLabel::new(&unescape(&written)));
@@ -45,6 +55,12 @@ fn an_api_key_label_with_spaces_around_it_is_made(world: &mut Labels, length: us
     world.made = Some(ApiKeyLabel::new(&format!("  {}  ", "a".repeat(length))));
 }
 
+/// Checks that the label made is written `written`.
+///
+/// # Panics
+///
+/// Where no label was made, or making it was refused, or it is written otherwise, or `written` has
+/// a backslash that is not one a scenario can write, as `unescape` says.
 #[then(expr = "the api key label is written {string}")]
 fn the_api_key_label_is_written(world: &mut Labels, written: String) {
     match world.made() {
@@ -53,6 +69,11 @@ fn the_api_key_label_is_written(world: &mut Labels, written: String) {
     }
 }
 
+/// Checks that making the label was not refused.
+///
+/// # Panics
+///
+/// Where no label was made, or making it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Labels) {
     if let Err(refusal) = world.made() {
@@ -60,6 +81,11 @@ fn it_is_not_refused(world: &mut Labels) {
     }
 }
 
+/// Checks that making the label was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where no label was made, or it was made, or it was refused for breaking another rule.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Labels, code: String) {
     match world.made() {

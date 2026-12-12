@@ -1,6 +1,6 @@
-// The steps of api_key_limits.feature, carried out against
-// rust/crates/domain/src/accounts/value_objects/api_key_limits.rs. Not a harness of cargo's:
-// cucumber reads the feature and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `api_key_limits.feature`, carried out against
+//! `rust/crates/domain/src/accounts/value_objects/api_key_limits.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::accounts::value_objects::api_key_limits::{
     ApiKeyLimits, ApiKeyLimitsCode,
 };
@@ -9,6 +9,8 @@ use cucumber::{World, given, then, when};
 
 type Made = Result<ApiKeyLimits, ValidationError<ApiKeyLimitsCode>>;
 
+/// The limits the scenario gave and made, or why making them was refused, and whether they were
+/// the same as the usual limits.
 #[derive(Debug, Default, World)]
 struct Limits {
     per_minute: Option<f64>,
@@ -18,6 +20,11 @@ struct Limits {
 }
 
 impl Limits {
+    /// The limits the scenario made.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario made no limits, or making them was refused.
     fn limits(&self) -> ApiKeyLimits {
         match self.made.as_ref().expect("no limits were made") {
             Ok(limits) => *limits,
@@ -26,8 +33,12 @@ impl Limits {
     }
 }
 
-// The old site's kind of number, which is more than the digits a scenario writes: not a number
-// at all, and infinity.
+/// The old site's kind of number, which is more than the digits a scenario writes: not a number
+/// at all, and infinity.
+///
+/// # Panics
+///
+/// Where `written` is not a number.
 fn number(written: &str) -> f64 {
     match written {
         "NaN" => f64::NAN,
@@ -36,16 +47,31 @@ fn number(written: &str) -> f64 {
     }
 }
 
+/// Gives the limit of `written` requests a minute.
+///
+/// # Panics
+///
+/// Where `written` is not a number.
 #[given(regex = r"^the limit of (\S+) requests a minute$")]
 fn the_limit_of_requests_a_minute(world: &mut Limits, written: String) {
     world.per_minute = Some(number(&written));
 }
 
+/// Gives the limit of `written` requests a day.
+///
+/// # Panics
+///
+/// Where `written` is not a number.
 #[given(regex = r"^the limit of (\S+) requests a day$")]
 fn the_limit_of_requests_a_day(world: &mut Limits, written: String) {
     world.per_day = Some(number(&written));
 }
 
+/// Makes the limits the scenario gave.
+///
+/// # Panics
+///
+/// Where the scenario gave no limit a minute or no limit a day.
 #[when("the limits are made")]
 fn the_limits_are_made(world: &mut Limits) {
     let per_minute = world.per_minute.expect("no limit a minute was given");
@@ -58,36 +84,73 @@ fn the_usual_limits_are_asked_for(world: &mut Limits) {
     world.made = Some(Ok(ApiKeyLimits::usual()));
 }
 
+/// Compares the limits made with the usual limits.
+///
+/// # Panics
+///
+/// Where no limits were made, or making them was refused.
 #[when("they are compared with the usual limits")]
 fn they_are_compared_with_the_usual_limits(world: &mut Limits) {
     world.same = Some(world.limits() == ApiKeyLimits::usual());
 }
 
+/// Checks that the limits made allow `written` requests a minute.
+///
+/// # Panics
+///
+/// Where no limits were made, or making them was refused, or `written` is not a number, or they
+/// allow another number.
 #[then(regex = r"^the limits are (\S+) requests a minute$")]
 fn the_limits_are_requests_a_minute(world: &mut Limits, written: String) {
     assert_eq!(world.limits().per_minute(), number(&written));
 }
 
+/// Checks that the limits made allow `written` requests a day.
+///
+/// # Panics
+///
+/// Where no limits were made, or making them was refused, or `written` is not a number, or they
+/// allow another number.
 #[then(regex = r"^the limits are (\S+) requests a day$")]
 fn the_limits_are_requests_a_day(world: &mut Limits, written: String) {
     assert_eq!(world.limits().per_day(), number(&written));
 }
 
+/// Checks that the limits made are the same as the usual limits.
+///
+/// # Panics
+///
+/// Where they were not compared with the usual limits, or they are different.
 #[then("they are the same limits")]
 fn they_are_the_same_limits(world: &mut Limits) {
     assert_eq!(world.same, Some(true));
 }
 
+/// Checks that the limits made are different from the usual limits.
+///
+/// # Panics
+///
+/// Where they were not compared with the usual limits, or they are the same.
 #[then("they are different limits")]
 fn they_are_different_limits(world: &mut Limits) {
     assert_eq!(world.same, Some(false));
 }
 
+/// Checks that making the limits was not refused.
+///
+/// # Panics
+///
+/// Where no limits were made, or making them was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Limits) {
     let _ = world.limits();
 }
 
+/// Checks that making the limits was refused for breaking the rule `code`.
+///
+/// # Panics
+///
+/// Where no limits were made, or they were made, or they were refused for breaking another rule.
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Limits, code: String) {
     match world.made.as_ref().expect("no limits were made") {

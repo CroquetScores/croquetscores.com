@@ -1,12 +1,12 @@
-// The steps of role.feature, carried out against
-// rust/crates/domain/src/accounts/value_objects/role.rs. Not a harness of cargo's:
-// cucumber reads the feature and calls these, and there are no tests besides (AI.md
-// section 1).
+//! The steps of `role.feature`, carried out against
+//! `rust/crates/domain/src/accounts/value_objects/role.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::value_objects::role::Role;
 use cucumber::{World, then, when};
 
+/// The roles the scenario listed, and what it read back as a role.
 #[derive(Debug, Default, World)]
 struct Roles {
     listed: Vec<Role>,
@@ -18,11 +18,21 @@ fn every_role_is_listed(world: &mut Roles) {
     world.listed = Role::ALL.to_vec();
 }
 
+/// Checks that `count` roles were listed.
+///
+/// # Panics
+///
+/// Where not `count` roles were listed.
 #[then(expr = "there are {int} roles")]
 fn there_are_roles(world: &mut Roles, count: usize) {
     assert_eq!(world.listed.len(), count);
 }
 
+/// Checks that a role written as `kept` was listed.
+///
+/// # Panics
+///
+/// Where no role written as `kept` was listed.
 #[then(expr = "{string} is one of the roles")]
 fn is_one_of_the_roles(world: &mut Roles, kept: String) {
     assert!(
@@ -37,11 +47,21 @@ fn is_read_back_as_a_role(world: &mut Roles, written: String) {
     world.read = Some(Role::from_str(&written).ok());
 }
 
+/// Checks that what was read back is a role.
+///
+/// # Panics
+///
+/// Where nothing was read back as a role, or it is not a role.
 #[then("it is a role")]
 fn it_is_a_role(world: &mut Roles) {
     assert!(world.read.expect("nothing was read").is_some());
 }
 
+/// Checks that what was read back is not a role.
+///
+/// # Panics
+///
+/// Where nothing was read back as a role, or it is one.
 #[then("it is not a role")]
 fn it_is_not_a_role(world: &mut Roles) {
     assert!(world.read.expect("nothing was read").is_none());

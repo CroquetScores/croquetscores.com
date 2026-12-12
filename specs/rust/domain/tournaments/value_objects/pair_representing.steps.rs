@@ -1,6 +1,7 @@
-// The steps of pair_representing.feature, carried out against
-// rust/crates/domain/src/tournaments/value_objects/pair_representing.rs. Not a harness of cargo's: cucumber reads the feature
-// and calls these, and there are no tests besides (AI.md section 1).
+//! The steps of `pair_representing.feature`, carried out against
+//! `rust/crates/domain/src/tournaments/value_objects/pair_representing.rs`. Not a harness of
+//! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
+//! section 1).
 use croquetscores_domain::tournaments::value_objects::pair_representing::pair_representing;
 use cucumber::{World, given, then, when};
 
@@ -8,6 +9,7 @@ use cucumber::{World, given, then, when};
 mod unescape;
 use unescape::unescape;
 
+/// What each player of the pair represents, and what the pair was made to represent.
 #[derive(Debug, Default, World)]
 struct Worlds {
     first: Option<String>,
@@ -15,11 +17,21 @@ struct Worlds {
     made: Option<Option<String>>,
 }
 
+/// Has the first player of the pair represent `written`.
+///
+/// # Panics
+///
+/// Where `written` has a backslash the scenario cannot write, as `unescape` says.
 #[given(expr = "the first represents {string}")]
 fn the_first_represents(world: &mut Worlds, written: String) {
     world.first = Some(unescape(&written));
 }
 
+/// Has the second player of the pair represent `written`.
+///
+/// # Panics
+///
+/// Where `written` has a backslash the scenario cannot write, as `unescape` says.
 #[given(expr = "the second represents {string}")]
 fn the_second_represents(world: &mut Worlds, written: String) {
     world.second = Some(unescape(&written));
@@ -43,12 +55,23 @@ fn what_the_pair_represents_is_made(world: &mut Worlds) {
     ));
 }
 
+/// Checks that the pair represents `written`.
+///
+/// # Panics
+///
+/// Where nothing was made, or the pair represents something else or nothing, or `written` has a
+/// backslash the scenario cannot write, as `unescape` says.
 #[then(expr = "the pair represents {string}")]
 fn the_pair_represents(world: &mut Worlds, written: String) {
     let made = world.made.as_ref().expect("nothing was made");
     assert_eq!(made.as_deref(), Some(unescape(&written).as_str()));
 }
 
+/// Checks that the pair represents nothing.
+///
+/// # Panics
+///
+/// Where nothing was made, or the pair represents something.
 #[then("the pair represents nothing")]
 fn the_pair_represents_nothing(world: &mut Worlds) {
     assert_eq!(world.made.as_ref().expect("nothing was made"), &None);
