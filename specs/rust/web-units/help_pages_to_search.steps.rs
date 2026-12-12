@@ -3,15 +3,21 @@
 //! the build of the help lays out `dist/help`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/scenario_folders.rs"]
+#[allow(
+    dead_code,
+    reason = "each feature that includes it makes its folders one way or the other"
+)]
+mod scenario_folders;
+
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
-use std::process;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use croquetscores_application::help_search_index::{HelpPageToSearch, HelpPagesToSearch};
 use croquetscores_web::help_pages_to_search::help_pages_to_search_in;
 use cucumber::{World, given, then, when};
+use scenario_folders::a_folder_of_its_own;
 use serde_json::{Value, json};
 
 #[path = "support/help_folders.rs"]
@@ -36,15 +42,9 @@ struct Built {
     failed: Option<bool>,
 }
 
-static SCENARIOS: AtomicUsize = AtomicUsize::new(0);
-
 impl Built {
     fn new() -> Self {
-        let directory = std::env::temp_dir().join(format!(
-            "built-help-{}-{}",
-            process::id(),
-            SCENARIOS.fetch_add(1, Ordering::Relaxed)
-        ));
+        let directory = a_folder_of_its_own("built-help");
         Self {
             directory,
             tags: BTreeSet::new(),

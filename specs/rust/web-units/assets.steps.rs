@@ -2,10 +2,16 @@
 //! `rust/crates/web/src/assets.rs`. Not a harness of cargo's: cucumber reads the feature and calls
 //! these, and there are no tests besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/scenario_folders.rs"]
+#[allow(
+    dead_code,
+    reason = "each feature that includes it makes its folders one way or the other"
+)]
+mod scenario_folders;
+
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -16,6 +22,7 @@ use axum::response::Html;
 use axum::routing::get;
 use croquetscores_web::assets::{read_assets, register_assets};
 use cucumber::{World, given, then, when};
+use scenario_folders::an_empty_folder_of_its_own;
 use tower::ServiceExt;
 
 // The address a reader asks from where a scenario does not say, and the one another reader
@@ -47,10 +54,6 @@ struct Answer {
     body: String,
 }
 
-/// How many folders this run has made, so that each scenario's has a name of its own: they are
-/// run side by side.
-static FOLDERS: AtomicUsize = AtomicUsize::new(0);
-
 impl Scene {
     // The files are real ones, read as the site reads its own, since what the route does is read
     // one. There is one, and it is asked for by its name without a code, which serves it as
@@ -65,15 +68,7 @@ impl Scene {
         if let Some(router) = &self.router {
             return router.clone();
         }
-        let folder = std::env::temp_dir().join(format!(
-            "assets-{}-{}",
-            std::process::id(),
-            FOLDERS.fetch_add(1, Ordering::Relaxed)
-        ));
-        // An earlier run that was stopped before it tidied up, and was given the same number by
-        // the machine, may have left one of this name behind.
-        let _ = std::fs::remove_dir_all(&folder);
-        std::fs::create_dir_all(&folder).expect("a folder");
+        let folder = an_empty_folder_of_its_own("assets");
         std::fs::write(folder.join("a-file.txt"), "a file").expect("a file written");
         let assets = read_assets(&folder).expect("the files read");
         self.folder = Some(folder);

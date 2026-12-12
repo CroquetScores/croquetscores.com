@@ -3,6 +3,13 @@
 //! scenario as the build writes them. Not a harness of cargo's: cucumber reads the feature and
 //! calls these, and there are no tests besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/scenario_folders.rs"]
+#[allow(
+    dead_code,
+    reason = "each feature that includes it makes its folders one way or the other"
+)]
+mod scenario_folders;
+
 #[path = "../application/support/lookup.rs"]
 #[allow(
     dead_code,
@@ -12,15 +19,12 @@ mod lookup;
 
 use std::fs;
 use std::path::PathBuf;
-use std::process;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use croquetscores_web::help_library::{HelpLibrary, HelpPage};
 use cucumber::{World, given, then, when};
 use lookup::Lookup;
+use scenario_folders::a_folder_of_its_own;
 use serde_json::json;
-
-static SCENARIOS: AtomicUsize = AtomicUsize::new(0);
 
 /// The help a scenario built in a folder of its own, and what was read from it.
 #[derive(Debug, World)]
@@ -37,11 +41,7 @@ struct Built {
 impl Built {
     fn new() -> Self {
         Self {
-            folder: std::env::temp_dir().join(format!(
-                "help-library-{}-{}",
-                process::id(),
-                SCENARIOS.fetch_add(1, Ordering::Relaxed)
-            )),
+            folder: a_folder_of_its_own("help-library"),
             unbuilt: false,
             read: Lookup::NotLookedFor,
             picture_read: Lookup::NotLookedFor,

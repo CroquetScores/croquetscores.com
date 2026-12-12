@@ -3,14 +3,21 @@
 //! machine says of a file: its size and the time it was last changed. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/scenario_folders.rs"]
+#[allow(
+    dead_code,
+    reason = "each feature that includes it makes its folders one way or the other"
+)]
+mod scenario_folders;
+
 use std::collections::{BTreeSet, HashMap};
 use std::fs::File;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use croquetscores_web::assets::read_assets;
 use cucumber::{World, given, then, when};
+use scenario_folders::an_empty_folder_of_its_own;
 
 /// The scenario's folder of files, and the names they were given each time they were read.
 #[derive(Debug, Default, World)]
@@ -22,10 +29,6 @@ struct Names {
     /// The names the files were given each time they were read, in order.
     reads: Vec<HashMap<String, String>>,
 }
-
-/// How many folders this run has made, so that each scenario's has a name of its own: they are
-/// run side by side, and what one writes must not be what another reads.
-static FOLDERS: AtomicUsize = AtomicUsize::new(0);
 
 impl Names {
     /// Where the file `name` is in the scenario's folder.
@@ -138,15 +141,7 @@ fn code_in(name: &str) -> Option<&str> {
 /// Where the folder cannot be made.
 #[given(expr = "a folder of the site's files")]
 fn a_folder_of_the_sites_files(world: &mut Names) {
-    let folder = std::env::temp_dir().join(format!(
-        "asset-names-{}-{}",
-        std::process::id(),
-        FOLDERS.fetch_add(1, Ordering::Relaxed)
-    ));
-    // An earlier run that was stopped before it tidied up, and was given the same number by the
-    // machine, may have left one of this name behind.
-    let _ = std::fs::remove_dir_all(&folder);
-    std::fs::create_dir_all(&folder).expect("a folder");
+    let folder = an_empty_folder_of_its_own("asset-names");
     world.folder = Some(folder);
 }
 
