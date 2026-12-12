@@ -1,7 +1,7 @@
-// The world of the tournaments by their addresses, and its steps: tournaments' events made as a
-// feature names them, projected into the read model on a database of the scenario's own, each
-// append in a request of its own, as the projecting store makes one; and what it answers and keeps
-// read back. Included by the steps of the read model's feature.
+//! The world of the tournaments by their addresses, and its steps: tournaments' events made as a
+//! feature names them, projected into the read model on a database of the scenario's own, each
+//! append in a request of its own, as the projecting store makes one; and what it answers and keeps
+//! read back. Included by the steps of the read model's feature.
 use std::collections::HashSet;
 use std::str::FromStr;
 use std::sync::Arc;

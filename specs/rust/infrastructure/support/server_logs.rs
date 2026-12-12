@@ -1,12 +1,12 @@
-// The world of the server log's own feature, and its steps: the log kept in Postgres on a database
-// of the scenario's own, written by the logger through the stream that copies it there, and read
-// back through the adapter, in a transaction of its own as every reading is. What the application
-// does with what is read is for the features of the operations to say. Included by the steps of
-// the feature.
-//
-// The file the logger writes to is a list of lines kept in memory, and standard error a list of
-// what was said, so that a scenario can see both. The database is the scenario's own, behind a
-// table that can be told to fail.
+//! The world of the server log's own feature, and its steps: the log kept in Postgres on a database
+//! of the scenario's own, written by the logger through the stream that copies it there, and read
+//! back through the adapter, in a transaction of its own as every reading is. What the application
+//! does with what is read is for the features of the operations to say. Included by the steps of
+//! the feature.
+//!
+//! The file the logger writes to is a list of lines kept in memory, and standard error a list of
+//! what was said, so that a scenario can see both. The database is the scenario's own, behind a
+//! table that can be told to fail.
 use std::fmt;
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicBool, Ordering};

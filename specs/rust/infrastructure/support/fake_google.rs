@@ -1,15 +1,15 @@
-// A fake of Google's part in OpenID Connect, on a port of its own. It answers where Google
-// answers: the page a reader is sent to, the endpoint a code is exchanged at, and the keys a token
-// is checked with. It says whatever a scenario has Google say and signs it with a key made for the
-// run. The site is pointed at it and checks what it says exactly as it would check Google, so a
-// scenario that passes has had its token's signature, issuer, audience, nonce and PKCE checked for
-// real.
-//
-// It signs its tokens itself, with the cryptography library and not with the library the site
-// checks them with, so that a token is not believed only because one library agrees with itself.
-//
-// It can be told to misbehave, one way at a time, so that a scenario can hold each of those checks
-// to a token that fails it and nothing else.
+//! A fake of Google's part in `OpenID Connect`, on a port of its own. It answers where Google
+//! answers: the page a reader is sent to, the endpoint a code is exchanged at, and the keys a token
+//! is checked with. It says whatever a scenario has Google say and signs it with a key made for the
+//! run. The site is pointed at it and checks what it says exactly as it would check Google, so a
+//! scenario that passes has had its token's signature, issuer, audience, nonce and PKCE checked for
+//! real.
+//!
+//! It signs its tokens itself, with the cryptography library and not with the library the site
+//! checks them with, so that a token is not believed only because one library agrees with itself.
+//!
+//! It can be told to misbehave, one way at a time, so that a scenario can hold each of those checks
+//! to a token that fails it and nothing else.
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};

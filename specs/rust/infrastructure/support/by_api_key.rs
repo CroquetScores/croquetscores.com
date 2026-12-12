@@ -1,7 +1,7 @@
-// The steps of the accounts by the keys that work: keys made, revoked and changed on the world's
-// accounts, through the store, looked for in the read model, projected into again and rebuilt. A key
-// is named by what a scenario calls it, and its hash made of that name, as the site makes the hash of
-// a key. Included by the steps of the read model's feature.
+//! The steps of the accounts by the keys that work: keys made, revoked and changed on the world's
+//! accounts, through the store, looked for in the read model, projected into again and rebuilt. A
+//! key is named by what a scenario calls it, and its hash made of that name, as the site makes the
+//! hash of a key. Included by the steps of the read model's feature.
 use std::sync::Arc;
 
 use croquetscores_application::api_keys::ApiKeys;

@@ -1,8 +1,8 @@
-// What stands behind the event store's feature and the Postgres store's, and the steps the second
-// adds to the first: "an event store" is the Postgres store, the one the application keeps its
-// events in, on a database of the scenario's own. The world and the steps every store is held to
-// are the application's (specs/rust/application/support/event_stores.rs). Included by the steps of
-// both features.
+//! What stands behind the event store's feature and the Postgres store's, and the steps the second
+//! adds to the first: "an event store" is the Postgres store, the one the application keeps its
+//! events in, on a database of the scenario's own. The world and the steps every store is held to
+//! are the application's (`specs/rust/application/support/event_stores.rs`). Included by the steps
+//! of both features.
 use std::fmt;
 use std::str::FromStr;
 use std::sync::Arc;
@@ -28,8 +28,8 @@ use crate::database::ScenarioDatabase;
 use crate::event_stores::{ExampleEvent, Store, Stores, caused_by, example, happened_at};
 use crate::opaque::Opaque;
 
-/// A registry that knows the example kind as "example" and, unless told otherwise, the other kind as
-/// "other".
+/// A registry that knows the example kind as "example" and, unless told otherwise, the other kind
+/// as "other".
 #[derive(Debug, Clone, Copy)]
 pub struct Examples {
     knows_the_other_kind: bool,

@@ -1,9 +1,9 @@
-// The world and the steps of what keeps accounts: their keys and what is sealed with them, the
-// email queue, and the accounts found by their email address and by their Google account. The
-// features register, confirm, move and forget accounts in the same words, and the queue's are
-// written to accounts the keys seal, so each step is defined once, here. What stands behind them is
-// the Postgres event store, sealing account events with each account's key, on the scenario's
-// database (infrastructure/support/kept_accounts.rs). Included by the steps of those features.
+//! The world and the steps of what keeps accounts: their keys and what is sealed with them, the
+//! email queue, and the accounts found by their email address and by their Google account. The
+//! features register, confirm, move and forget accounts in the same words, and the queue's are
+//! written to accounts the keys seal, so each step is defined once, here. What stands behind them
+//! is the Postgres event store, sealing account events with each account's key, on the scenario's
+//! database (`infrastructure/support/kept_accounts.rs`). Included by the steps of those features.
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::str::FromStr;

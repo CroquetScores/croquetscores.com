@@ -1,7 +1,7 @@
-// The world of the manager notes by tournament, and its steps: notes' events made as a feature
-// names them, projected into the read model on a database of the scenario's own, each append in a
-// request of its own, as the projecting store makes one; and what it answers read back. Included
-// by the steps of the read model's feature.
+//! The world of the manager notes by tournament, and its steps: notes' events made as a feature
+//! names them, projected into the read model on a database of the scenario's own, each append in a
+//! request of its own, as the projecting store makes one; and what it answers read back. Included
+//! by the steps of the read model's feature.
 use std::str::FromStr;
 use std::sync::Arc;
 

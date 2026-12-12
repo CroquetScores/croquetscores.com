@@ -1,7 +1,7 @@
-// A stand-in for the world rankings' site, listening on a port of its own, which serves each
-// sport's list as a scenario says and remembers what it was asked for. A real HTTP server rather
-// than a stubbed client, so that what is read is what came over the wire. Stopping it leaves
-// nothing listening, which is as unreachable as a site gets.
+//! A stand-in for the world rankings' site, listening on a port of its own, which serves each
+//! sport's list as a scenario says and remembers what it was asked for. A real HTTP server rather
+//! than a stubbed client, so that what is read is what came over the wire. Stopping it leaves
+//! nothing listening, which is as unreachable as a site gets.
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

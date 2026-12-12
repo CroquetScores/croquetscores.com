@@ -1,13 +1,12 @@
-// What keeps accounts in Postgres, on a database of the scenario's own: each account's key, the
-// event store sealing account events with it, the read models finding accounts by their address, by
-// their Google account, by the roles they hold and by the keys that work, tournaments by the
-// addresses they have been found at, and the part each account has in each tournament, which
-// appending through the projecting store tells, and the
-// email queue, with a writer and a sender that remember what they were given. Made over one site's
-// key, and made again when a scenario changes it. Shared by the world of what keeps accounts
-// (infrastructure/support/accounts.rs) and by what stands the application's parts up over it for
-// the application's features (infrastructure/support/postgres_accounts.rs). Included by the steps
-// of both.
+//! What keeps accounts in Postgres, on a database of the scenario's own: each account's key, the
+//! event store sealing account events with it, the read models finding accounts by their address,
+//! by their Google account, by the roles they hold and by the keys that work, tournaments by the
+//! addresses they have been found at, and the part each account has in each tournament, which
+//! appending through the projecting store tells, and the email queue, with a writer and a sender
+//! that remember what they were given. Made over one site's key, and made again when a scenario
+//! changes it. Shared by the world of what keeps accounts (`infrastructure/support/accounts.rs`)
+//! and by what stands the application's parts up over it for the application's features
+//! (`infrastructure/support/postgres_accounts.rs`). Included by the steps of both.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 

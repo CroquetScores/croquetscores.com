@@ -1,9 +1,9 @@
-// What stands behind the password hasher's feature, the argon2 hasher's and the imported hasher's,
-// and the steps the last two add to it. "A password hasher" is the application's own, which takes
-// the old site's hashes as well as today's, with the old site's hasher given the site-wide salt the
-// scenarios' old hashes were made with. The world and the steps every hasher is held to are the
-// application's (specs/rust/application/support/hashing.rs). Included by the steps of all three
-// features.
+//! What stands behind the password hasher's feature, the argon2 hasher's and the imported hasher's,
+//! and the steps the last two add to it. "A password hasher" is the application's own, which takes
+//! the old site's hashes as well as today's, with the old site's hasher given the site-wide salt
+//! the scenarios' old hashes were made with. The world and the steps every hasher is held to are
+//! the application's (`specs/rust/application/support/hashing.rs`). Included by the steps of all
+//! three features.
 use std::sync::{Arc, Mutex};
 
 use argon2::password_hash::PasswordHasher as _;

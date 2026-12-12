@@ -1,10 +1,10 @@
-// The world of the tournaments the read models hold, and its steps: a tournament's events made as a
-// feature says it is to be, projected into the read model on a database of the scenario's own, each
-// append in a request of its own, as the projecting store makes one; and what the tables hold read
-// back. Its competitions are added and changed the same way, and the read models the scenario keeps
-// are made again from the events it made. Who has a part in each is kept too where a scenario
-// stands that read model up, with its steps in support/parts_in_tournaments.rs. Included by the
-// steps of the features about the tournaments read models.
+//! The world of the tournaments the read models hold, and its steps: a tournament's events made as
+//! a feature says it is to be, projected into the read model on a database of the scenario's own,
+//! each append in a request of its own, as the projecting store makes one; and what the tables hold
+//! read back. Its competitions are added and changed the same way, and the read models the scenario
+//! keeps are made again from the events it made. Who has a part in each is kept too where a
+//! scenario stands that read model up, with its steps in `support/parts_in_tournaments.rs`.
+//! Included by the steps of the features about the tournaments read models.
 use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::Arc;

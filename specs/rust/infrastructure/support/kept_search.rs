@@ -1,9 +1,9 @@
-// The steps of what a search finds, over the world of the tournaments the read models hold, in
-// support/held_tournaments.rs, beside the steps of what is in a tournament, in
-// support/kept_contents.rs, whose players these are: players of a team added and changed by events
-// made as the tournament would make them, a competition renamed and archived under another name,
-// and the search's tables of players and of names read back. Included by the steps of
-// search_by_website.feature.
+//! The steps of what a search finds, over the world of the tournaments the read models hold, in
+//! `support/held_tournaments.rs`, beside the steps of what is in a tournament, in
+//! `support/kept_contents.rs`, whose players these are: players of a team added and changed by
+//! events made as the tournament would make them, a competition renamed and archived under another
+//! name, and the search's tables of players and of names read back. Included by the steps of
+//! `search_by_website.feature`.
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use cucumber::{given, when};

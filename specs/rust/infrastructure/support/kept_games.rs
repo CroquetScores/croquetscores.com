@@ -1,9 +1,9 @@
-// The steps of a competition's players and games, and of what the read model that keeps them
-// answers, over the world of the tournaments the read models hold, in
-// support/held_tournaments.rs. Each is entered, added and changed by the competition itself, as
-// its tournament tells it of itself, so that what the read model is given is what the application
-// would give it. Included by the steps of the features about the games of a competition and about
-// the tournaments of each website, which finds a tournament by when its games last changed.
+//! The steps of a competition's players and games, and of what the read model that keeps them
+//! answers, over the world of the tournaments the read models hold, in
+//! `support/held_tournaments.rs`. Each is entered, added and changed by the competition itself, as
+//! its tournament tells it of itself, so that what the read model is given is what the application
+//! would give it. Included by the steps of the features about the games of a competition and about
+//! the tournaments of each website, which finds a tournament by when its games last changed.
 use std::collections::HashMap;
 use std::sync::Arc;
 

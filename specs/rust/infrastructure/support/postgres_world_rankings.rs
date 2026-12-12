@@ -1,8 +1,9 @@
-// What the application's features about the world rankings stand on in Postgres: the players kept on
-// the scenario's database, read back from a connection of its own so that only what was committed
-// is read, and the import over them, which is registered when the scenario says where the
-// administrator is, since that is what it is made with, as the site's is made with its config. Put
-// beside the accounts (infrastructure/support/postgres_accounts.rs), whose parts it stands over.
+//! What the application's features about the world rankings stand on in Postgres: the players kept
+//! on the scenario's database, read back from a connection of its own so that only what was
+//! committed is read, and the import over them, which is registered when the scenario says where
+//! the administrator is, since that is what it is made with, as the site's is made with its config.
+//! Put beside the accounts (`infrastructure/support/postgres_accounts.rs`), whose parts it stands
+//! over.
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 

@@ -1,7 +1,7 @@
-// What the fakes of the services outside the site have in common: reading what they were asked off
-// a connection, and writing an answer back. Each fake is a real server on a port of its
-// own rather than something put in the place of the client, so that what the site puts on the wire
-// is what the scenarios look at. Included by the steps of every feature with such a fake.
+//! What the fakes of the services outside the site have in common: reading what they were asked off
+//! a connection, and writing an answer back. Each fake is a real server on a port of its
+//! own rather than something put in the place of the client, so that what the site puts on the wire
+//! is what the scenarios look at. Included by the steps of every feature with such a fake.
 use std::collections::HashMap;
 
 use serde_json::Value;

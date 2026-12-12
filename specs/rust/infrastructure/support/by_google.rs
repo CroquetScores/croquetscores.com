@@ -1,8 +1,8 @@
-// The steps of the accounts by their Google account: the read model the world's accounts are
-// projected into, looked in, projected into again and rebuilt; and, for how a Google account is
-// kept, a read model of its own over the scenario's database, with the key the scenario names,
-// handed the linking event as the projecting store would hand it. Included by the steps of the
-// read model's feature.
+//! The steps of the accounts by their Google account: the read model the world's accounts are
+//! projected into, looked in, projected into again and rebuilt; and, for how a Google account is
+//! kept, a read model of its own over the scenario's database, with the key the scenario names,
+//! handed the linking event as the projecting store would hand it. Included by the steps of the
+//! read model's feature.
 use std::sync::Arc;
 
 use croquetscores_application::event_store::EventStore;

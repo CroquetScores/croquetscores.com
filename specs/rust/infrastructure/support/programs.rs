@@ -1,6 +1,6 @@
-// A program runner that is the scenario's own, for the features that say what a program of the
-// computer would be run with and what is made of its answer: nothing is run, what was asked is
-// kept, and it ends as the scenario said it would. Included by the steps of each such feature.
+//! A program runner that is the scenario's own, for the features that say what a program of the
+//! computer would be run with and what is made of its answer: nothing is run, what was asked is
+//! kept, and it ends as the scenario said it would. Included by the steps of each such feature.
 use std::sync::Mutex;
 
 use async_trait::async_trait;

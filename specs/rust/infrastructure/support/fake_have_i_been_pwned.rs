@@ -1,7 +1,7 @@
-// A fake of Have I Been Pwned's range search, on a port of its own, which answers as the service
-// does: the rest of every breached hash beginning with the five characters asked about. It knows
-// only what a scenario tells it, answers however the scenario says, and keeps everything it was
-// sent. Stopping it leaves nothing listening, which is as unreachable as a service gets.
+//! A fake of Have I Been Pwned's range search, on a port of its own, which answers as the service
+//! does: the rest of every breached hash beginning with the five characters asked about. It knows
+//! only what a scenario tells it, answers however the scenario says, and keeps everything it was
+//! sent. Stopping it leaves nothing listening, which is as unreachable as a service gets.
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 

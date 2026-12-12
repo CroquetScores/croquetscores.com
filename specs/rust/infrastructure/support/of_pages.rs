@@ -1,9 +1,9 @@
-// The steps of what the public pages of a tournament are told of it, over the world of the
-// tournaments the read models hold, in support/held_tournaments.rs: the tournament as every page
-// shows it, the teams its pages name, the names of its players as a standing names them, its
-// competitions in use, and a competition and its players as its own page asks for them, each asked
-// as a page asks it.
-// Included by the steps of the feature about what the pages show.
+//! The steps of what the public pages of a tournament are told of it, over the world of the
+//! tournaments the read models hold, in `support/held_tournaments.rs`: the tournament as every page
+//! shows it, the teams its pages name, the names of its players as a standing names them, its
+//! competitions in use, and a competition and its players as its own page asks for them, each asked
+//! as a page asks it.
+//! Included by the steps of the feature about what the pages show.
 use std::collections::HashMap;
 use std::sync::Arc;
 

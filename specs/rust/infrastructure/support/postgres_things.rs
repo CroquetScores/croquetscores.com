@@ -1,7 +1,7 @@
-// What stands behind the aggregate repository's feature: "an aggregate repository of example
-// things" keeps them in the Postgres store, on a database of the scenario's own, written down as
-// "opened" and "renamed". The world and the steps are the application's
-// (specs/rust/application/support/things.rs). Included by the steps of the feature.
+//! What stands behind the aggregate repository's feature: "an aggregate repository of example
+//! things" keeps them in the Postgres store, on a database of the scenario's own, written down as
+//! "opened" and "renamed". The world and the steps are the application's
+//! (`specs/rust/application/support/things.rs`). Included by the steps of the feature.
 use std::str::FromStr;
 use std::sync::Arc;
 

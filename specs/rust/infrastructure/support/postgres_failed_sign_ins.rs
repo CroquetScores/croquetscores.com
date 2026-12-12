@@ -1,6 +1,6 @@
-// What stands behind the failed sign ins' feature: "a record of failed sign ins" is the one kept in
-// Postgres, on a database of the scenario's own. The world and the steps are the application's
-// (specs/rust/application/support/counting_sign_ins.rs).
+//! What stands behind the failed sign ins' feature: "a record of failed sign ins" is the one kept
+//! in Postgres, on a database of the scenario's own. The world and the steps are the application's
+//! (`specs/rust/application/support/counting_sign_ins.rs`).
 use std::sync::Arc;
 
 use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIns;

@@ -1,8 +1,8 @@
-// The world and the steps of the transaction behaviours' features: commands run in a transaction
-// they write in, and queries in a read-only one. Both are written with example requests whose
-// handlers do whatever the scenario says, in the order it says it, and record which connection they
-// ran on, so that a scenario can say two things ran in one transaction or did not. Included by the
-// steps of both features.
+//! The world and the steps of the transaction behaviours' features: commands run in a transaction
+//! they write in, and queries in a read-only one. Both are written with example requests whose
+//! handlers do whatever the scenario says, in the order it says it, and record which connection
+//! they ran on, so that a scenario can say two things ran in one transaction or did not. Included
+//! by the steps of both features.
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use async_trait::async_trait;

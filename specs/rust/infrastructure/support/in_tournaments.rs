@@ -1,8 +1,9 @@
-// The steps of a tournament's teams, their players and its competitions, and of what an app and the
-// players' pages are told of what is in it, over the world of the tournaments the read models hold,
-// in support/held_tournaments.rs. Each is added and changed by the tournament itself, so that what
-// the read model is given is what the application would give it, and what it answers is asked as
-// the application asks. Included by the steps of the features about what is in a tournament.
+//! The steps of a tournament's teams, their players and its competitions, and of what an app and
+//! the players' pages are told of what is in it, over the world of the tournaments the read models
+//! hold, in `support/held_tournaments.rs`. Each is added and changed by the tournament itself, so
+//! that what the read model is given is what the application would give it, and what it answers is
+//! asked as the application asks. Included by the steps of the features about what is in a
+//! tournament.
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournament_contents::{

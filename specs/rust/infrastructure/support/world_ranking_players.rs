@@ -1,9 +1,9 @@
-// The world of the world ranking players kept in Postgres, and its steps: players given as the
-// rankings' list gives them, each keeping made as a request would make it, in a transaction of its
-// own on the scenario's unit of work, on a database of the scenario's own; and what was kept read
-// back from a connection of its own, so that only what was committed is read. Both sports' players
-// are kept by the number the rankings give them, so the steps are the same for either and say which
-// sport they are about. Included by the steps of the feature about keeping them.
+//! The world of the world ranking players kept in Postgres, and its steps: players given as the
+//! rankings' list gives them, each keeping made as a request would make it, in a transaction of its
+//! own on the scenario's unit of work, on a database of the scenario's own; and what was kept read
+//! back from a connection of its own, so that only what was committed is read. Both sports' players
+//! are kept by the number the rankings give them, so the steps are the same for either and say
+//! which sport they are about. Included by the steps of the feature about keeping them.
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};

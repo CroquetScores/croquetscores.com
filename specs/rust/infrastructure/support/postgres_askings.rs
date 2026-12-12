@@ -1,6 +1,6 @@
-// What stands behind the password reset askings' feature: "a record of password reset askings" is
-// the one kept in Postgres, on a database of the scenario's own. The world and the steps are the
-// application's (specs/rust/application/support/counting_askings.rs).
+//! What stands behind the password reset askings' feature: "a record of password reset askings" is
+//! the one kept in Postgres, on a database of the scenario's own. The world and the steps are the
+//! application's (`specs/rust/application/support/counting_askings.rs`).
 use std::sync::Arc;
 
 use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;

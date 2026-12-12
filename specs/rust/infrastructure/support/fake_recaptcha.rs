@@ -1,7 +1,7 @@
-// A fake of Google's reCAPTCHA siteverify, on a port of its own, which answers as a scenario says
-// and keeps what it was asked. It is a real server rather than something put in the place of the
-// client so that what the check puts on the wire, the method, the form and the secret key in it,
-// is what the scenarios look at.
+//! A fake of Google's reCAPTCHA siteverify, on a port of its own, which answers as a scenario says
+//! and keeps what it was asked. It is a real server rather than something put in the place of the
+//! client so that what the check puts on the wire, the method, the form and the secret key in it,
+//! is what the scenarios look at.
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

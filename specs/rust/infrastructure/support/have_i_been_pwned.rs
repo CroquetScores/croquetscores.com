@@ -1,8 +1,8 @@
-// What stands behind the breached password check's feature and Have I Been Pwned's, and the steps
-// the second adds to the first: "a breached password check" is the Have I Been Pwned check asking a
-// fake of the service on a port of its own, and told to wait only briefly for it. The world and the
-// steps every check is held to are the application's
-// (specs/rust/application/support/breach_checking.rs). Included by the steps of both features.
+//! What stands behind the breached password check's feature and Have I Been Pwned's, and the steps
+//! the second adds to the first: "a breached password check" is the Have I Been Pwned check asking
+//! a fake of the service on a port of its own, and told to wait only briefly for it. The world and
+//! the steps every check is held to are the application's
+//! (`specs/rust/application/support/breach_checking.rs`). Included by the steps of both features.
 use std::sync::Arc;
 use std::time::Duration;
 

@@ -1,7 +1,7 @@
-// What stands behind "a fake of the world rankings": the reading of the players' lists, asking a
-// fake of the rankings' site on a port of its own. The steps that say what the fake's lists hold
-// and how it answers are the application's (specs/rust/application/support/world_rankings.rs).
-// Included by the steps of every feature about the world rankings, with or without a database.
+//! What stands behind "a fake of the world rankings": the reading of the players' lists, asking a
+//! fake of the rankings' site on a port of its own. The steps that say what the fake's lists hold
+//! and how it answers are the application's (`specs/rust/application/support/world_rankings.rs`).
+//! Included by the steps of every feature about the world rankings, with or without a database.
 use std::sync::Arc;
 use std::time::Duration;
 

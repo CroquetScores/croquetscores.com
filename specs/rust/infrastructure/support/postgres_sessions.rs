@@ -1,7 +1,7 @@
-// What stands behind the sessions' feature: "a store of sessions" is the one kept in Postgres, on a
-// database of the scenario's own, with each call made the way a request being served makes it. The
-// world and the steps every store is held to are the application's
-// (specs/rust/application/support/keeping_sessions.rs).
+//! What stands behind the sessions' feature: "a store of sessions" is the one kept in Postgres, on
+//! a database of the scenario's own, with each call made the way a request being served makes it.
+//! The world and the steps every store is held to are the application's
+//! (`specs/rust/application/support/keeping_sessions.rs`).
 use std::sync::Arc;
 
 use croquetscores_infrastructure::postgres_sessions::PostgresSessions;

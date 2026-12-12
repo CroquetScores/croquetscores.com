@@ -1,9 +1,9 @@
-// The steps of who has a part in each tournament, over the world of the tournaments the read
-// models hold, in support/held_tournaments.rs: accounts given a part and taken off one, by events
-// made as a tournament keeps them, projected into the read model beside the tournaments read model
-// it is asked with; the lists of an account's tournaments and their years, and the part an
-// account has in one tournament, as the read model answers them; and the rows it keeps read back.
-// Included by the steps of tournaments_by_account.feature.
+//! The steps of who has a part in each tournament, over the world of the tournaments the read
+//! models hold, in `support/held_tournaments.rs`: accounts given a part and taken off one, by
+//! events made as a tournament keeps them, projected into the read model beside the tournaments
+//! read model it is asked with; the lists of an account's tournaments and their years, and the part
+//! an account has in one tournament, as the read model answers them; and the rows it keeps read
+//! back. Included by the steps of `tournaments_by_account.feature`.
 use std::str::FromStr;
 use std::sync::Arc;
 

@@ -1,6 +1,6 @@
-// The old site's hashes, as the scenarios make them: what the hashing features import, and what
-// signing in's accounts brought over from the old site are kept with. Included by the steps of
-// both.
+//! The old site's hashes, as the scenarios make them: what the hashing features import, and what
+//! signing in's accounts brought over from the old site are kept with. Included by the steps of
+//! both.
 use base64::Engine as _;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;

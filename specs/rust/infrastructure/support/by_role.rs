@@ -1,6 +1,6 @@
-// The steps of the accounts by the roles they hold: the read model the world's accounts are
-// projected into, looked in, held, projected into again and rebuilt. Included by the steps of the
-// read model's feature.
+//! The steps of the accounts by the roles they hold: the read model the world's accounts are
+//! projected into, looked in, held, projected into again and rebuilt. Included by the steps of the
+//! read model's feature.
 use std::sync::Arc;
 
 use croquetscores_application::event_store::EventStore;
