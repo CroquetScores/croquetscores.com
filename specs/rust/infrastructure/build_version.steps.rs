@@ -4,6 +4,10 @@
 //! code about how to count would agree with it wherever it was wrong. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
+use lookup::Lookup;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -21,43 +25,11 @@ struct Version {
     /// The folder the history is in.
     history: Option<PathBuf>,
     /// What was worked out of it.
-    worked: Found,
+    worked: Lookup<u64>,
     /// Where the build wrote down its version.
     recorded: Option<PathBuf>,
     /// What the site read of it.
-    read: Found,
-}
-
-/// What working out or reading a version came to, once it has been done.
-#[derive(Debug, Default, Clone, Copy)]
-enum Found {
-    /// It has not been done yet.
-    #[default]
-    NotYet,
-    /// It was done, and found no version.
-    Nothing,
-    /// It was done, and found this version.
-    Version(u64),
-}
-
-impl Found {
-    /// What was found, from the version, if any, that doing it answered.
-    fn of(version: Option<u64>) -> Self {
-        version.map_or(Self::Nothing, Self::Version)
-    }
-
-    /// The version found, if any.
-    ///
-    /// # Panics
-    ///
-    /// Where it has not been done yet, saying `not_yet`.
-    fn version(self, not_yet: &str) -> Option<u64> {
-        match self {
-            Self::NotYet => panic!("{not_yet}"),
-            Self::Nothing => None,
-            Self::Version(version) => Some(version),
-        }
-    }
+    read: Lookup<u64>,
 }
 
 impl Version {
@@ -90,7 +62,9 @@ impl Version {
     ///
     /// Where the version has not been worked out yet.
     fn worked(&self) -> Option<u64> {
-        self.worked.version("The version has not been worked out.")
+        self.worked
+            .expect_looked_for("The version has not been worked out.")
+            .copied()
     }
 
     /// What the site read of the version written down.
@@ -99,7 +73,9 @@ impl Version {
     ///
     /// Where the site has not read its version yet.
     fn read(&self) -> Option<u64> {
-        self.read.version("The site has not read its version.")
+        self.read
+            .expect_looked_for("The site has not read its version.")
+            .copied()
     }
 
     /// Where a version would be written down, in a folder of the build's own that is not there
@@ -244,7 +220,7 @@ fn a_folder_with_no_history(world: &mut Version) {
 /// Where the scenario has made no history.
 #[when(expr = "the version is worked out")]
 fn the_version_is_worked_out(world: &mut Version) {
-    world.worked = Found::of(version_of_history(world.history()));
+    world.worked = version_of_history(world.history()).into();
 }
 
 /// Checks the version worked out is `expected`.
@@ -344,7 +320,7 @@ fn the_site_reads_its_version(world: &mut Version) {
         .recorded
         .as_deref()
         .expect("The scenario has no build.");
-    world.read = Found::of(read_built_version(recorded));
+    world.read = read_built_version(recorded).into();
 }
 
 /// Checks the version the site read is `expected`.

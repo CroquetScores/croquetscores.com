@@ -2,6 +2,11 @@
 //! feature names them, projected into the read model on a database of the scenario's own, each
 //! append in a request of its own, as the projecting store makes one; and what it answers read
 //! back. Included by the steps of the read model's feature.
+#[path = "lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
+
+use lookup::Lookup;
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
@@ -63,19 +68,7 @@ pub struct Commentaries {
     /// What the last looking for the titles and slugs taken answered.
     taken: Option<CommentariesTaken>,
     /// What the last reading of one commentary answered.
-    read: Reading,
-}
-
-/// What reading one commentary answered.
-#[derive(Debug, Default, PartialEq)]
-enum Reading {
-    /// Nothing has been read yet.
-    #[default]
-    NotRead,
-    /// Read, and there was no such commentary.
-    NoneFound,
-    /// Read, and this was the commentary.
-    Found(CommentaryRead),
+    read: Lookup<CommentaryRead>,
 }
 
 impl std::fmt::Debug for Commentaries {
@@ -903,7 +896,7 @@ async fn read(world: &mut Commentaries, name: String, slug: String) {
         .in_transaction(|| async { read_model.read(&tournament, &slug).await })
         .await
         .expect("read");
-    world.read = read.map_or(Reading::NoneFound, Reading::Found);
+    world.read = read.into();
 }
 
 /// The commentary that was read.
@@ -912,11 +905,9 @@ async fn read(world: &mut Commentaries, name: String, slug: String) {
 ///
 /// Where nothing has been read yet, or no commentary was read.
 fn the_read(world: &Commentaries) -> &CommentaryRead {
-    match &world.read {
-        Reading::NotRead => panic!("Nothing has been read."),
-        Reading::NoneFound => panic!("No commentary was read."),
-        Reading::Found(read) => read,
-    }
+    world
+        .read
+        .expect_found("Nothing has been read.", "No commentary was read.")
 }
 
 /// The comment in `which` place, as "first" or "second", of the commentary read.
@@ -958,7 +949,7 @@ async fn now_in_millis(world: &mut Commentaries) -> i64 {
 /// Where one was read, or nothing has been read yet.
 #[then(expr = "no commentary is read")]
 fn none_read(world: &mut Commentaries) {
-    assert_eq!(world.read, Reading::NoneFound);
+    assert_eq!(world.read, Lookup::NothingFound);
 }
 
 /// Checks the commentary read is titled `title`.

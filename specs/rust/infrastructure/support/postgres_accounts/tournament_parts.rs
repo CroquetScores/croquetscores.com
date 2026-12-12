@@ -203,7 +203,6 @@ use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
 use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
-use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::tournament_pages::TournamentPages;
 use croquetscores_infrastructure::tournament_rankings::TournamentRankings;
 use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
@@ -790,8 +789,8 @@ pub(super) fn register_public_rankings_and_moves(
 }
 
 /// Registers, for the application's tournaments, blocks, swisses and knockouts added, managers and
-/// scorers given and taken off, tournaments archived, deleted and restored, and, asked in a
-/// read-only transaction, a tournament's events.
+/// scorers given and taken off, tournaments archived, deleted and restored, and a tournament's
+/// events.
 ///
 /// # Panics
 ///
@@ -868,10 +867,6 @@ pub(super) fn register_roles_and_events(mediator: &mut Mediator, parts: &Tournam
             Arc::clone(&parts.with.accounts),
         ))
         .expect("registered");
-    // Asked in a read-only transaction, as every query is.
-    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
-        &parts.postgres.kept.unit_of_work,
-    )));
     mediator
         .handle_query(EventsOfTournamentHandler::new(
             Arc::clone(&parts.with.tournaments),
@@ -1144,8 +1139,10 @@ pub(super) fn register_scorers_and_representing(
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, the validators of what is said of the tournament,
-/// its players and teams, and of moving them.
+/// Registers, for the application's tournaments, the first half of the validators, in the order the
+/// site registers them: of the tournament, its managers, players, pairs, teams and team players, of
+/// moving competitions, of entering players and carrying forward, of games added and corrected, and
+/// of moving competitions' players, games and teams.
 ///
 /// # Panics
 ///
@@ -1211,8 +1208,9 @@ pub(super) fn register_tournament_validators(validating: &ValidationBehaviour) {
         .expect("registered");
 }
 
-/// Registers, for the application's tournaments, the validators of what is said of competitions,
-/// games, scorers, manager notes and commentaries.
+/// Registers, for the application's tournaments, the second half of the validators, after the first:
+/// of moving team players, of adding players, of world ranking names, of blocks, swisses, knockouts
+/// and tests, of scorers, and of manager notes and commentaries.
 ///
 /// # Panics
 ///

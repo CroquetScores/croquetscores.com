@@ -1445,6 +1445,11 @@ async fn the_applications_tournaments(world: &mut Accounts) {
     register_competition_pages(mediator, &parts);
     register_public_competitions(mediator, &parts);
     register_public_rankings_and_moves(mediator, &parts);
+    // Every query is asked in a read-only transaction. Added here, where it always was among the
+    // registrations, so that the order the mediator is put together in is the one it was.
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
     register_roles_and_events(mediator, &parts);
     register_tournament_lists(mediator, &parts);
     register_website_lists(mediator, &parts);
