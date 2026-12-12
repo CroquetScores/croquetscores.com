@@ -84,10 +84,6 @@ impl AccountsByEmailAddress {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn reserve(
         &self,
         address: &EmailAddress,
@@ -113,10 +109,6 @@ impl AccountsByEmailAddress {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn hold(&self, account: &AccountId) -> Result<(), Failure> {
         sqlx::query("select 1 from accounts_by_email_address where account_id = $1 for update")
             .bind(account.value())
@@ -130,10 +122,6 @@ impl AccountsByEmailAddress {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn find_confirmed(
         &self,
         address: &EmailAddress,
@@ -149,10 +137,6 @@ impl AccountsByEmailAddress {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         Ok(self.account_at(address).await?.map(|(id, _)| id))
     }
@@ -181,10 +165,6 @@ impl AccountsByEmailAddress {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate accounts_by_email_address")
             .execute(self.unit_of_work.connection()?.get())
@@ -200,10 +180,6 @@ impl AccountsByEmailAddress {
     /// # Errors
     ///
     /// The database's failure, or an event saying something that cannot be read.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         let mut forgotten = false;
         let mut confirmed = false;
@@ -337,8 +313,8 @@ impl Projection<Event> for AccountsByEmailAddress {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and an
-    /// event matched as an account registered or brought over is one of the two.
+    /// Never in practice: an event matched as an account registered or brought over is one of the
+    /// two.
     async fn project(
         &self,
         stream: &str,
@@ -358,10 +334,6 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Reser
 {
     /// Reserves `address` for `account` unless another account holds it, and says which account
     /// does: `account`, where it was free.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn reserve(
         &self,
         address: &EmailAddress,
@@ -376,10 +348,6 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Finds
     for AccountsByEmailAddress
 {
     /// The account `address` belongs to, where it has one: an account forgotten has none.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         Self::find(self, address).await
     }
@@ -390,10 +358,6 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Finds
     for AccountsByEmailAddress
 {
     /// The account `address` belongs to, where it is confirmed and not forgotten.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn find_confirmed(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         Self::find_confirmed(self, address).await
     }
@@ -405,10 +369,6 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Holds
 {
     /// Holds `account` until the request is kept, so that whatever else is done to it at once waits
     /// its turn.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn hold(&self, account: &AccountId) -> Result<(), Failure> {
         Self::hold(self, account).await
     }

@@ -122,8 +122,7 @@ impl Batching {
     ///
     /// # Panics
     ///
-    /// Where the scenario has not made its database. Otherwise never in practice: the work holds
-    /// its transaction until it is over, as `UnitOfWork::in_transaction` says.
+    /// Where the scenario has not made its database.
     async fn done(&mut self) -> &Result<(), Failure> {
         if self.ended.is_none() {
             let unit_of_work = UnitOfWork::new(self.database().pool());

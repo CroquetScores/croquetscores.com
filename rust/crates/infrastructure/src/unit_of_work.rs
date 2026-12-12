@@ -53,7 +53,7 @@ type Underway = Transaction<'static, Postgres>;
 // What a request being served holds: its transaction, and the writes it has kept back, while it is
 // batching.
 struct Served {
-    transaction: Option<Underway>,
+    transaction: Underway,
     batching: Option<BatchingConnection>,
 }
 
@@ -120,27 +120,16 @@ pub struct Connection(OwnedMutexGuard<Served>);
 
 impl Connection {
     /// The connection itself, to run a query on.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub fn get(&mut self) -> &mut PgConnection {
-        self.0.connection()
+        self.0.transaction.deref_mut()
     }
 }
 
 impl Served {
-    fn connection(&mut self) -> &mut PgConnection {
-        self.transaction
-            .as_mut()
-            .expect("a connection is only given out while a request is underway")
-            .deref_mut()
-    }
-
     // Sends what was kept back, where anything was.
     async fn send(&mut self) -> Result<(), Failure> {
         let Self {
-            transaction: Some(transaction),
+            transaction,
             batching: Some(batching),
         } = self
         else {
@@ -417,20 +406,13 @@ impl UnitOfWork {
     ///
     /// As `connection` refuses; `BatchingConnection.ValueNotGiven` where `sql` names a value it was
     /// not given; and the database's failure, of this write or of one kept back before it.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn write(&self, sql: &str, values: &[Value]) -> Result<(), Failure> {
         let statement = with_values_written(sql, values)?;
         let mut held = self.held()?;
         let Served {
-            transaction: Some(transaction),
+            transaction,
             batching,
-        } = &mut *held
-        else {
-            unreachable!("a request being served holds its transaction until it is over")
-        };
+        } = &mut *held;
         match batching {
             Some(batching) if is_kept_back(sql) => batching.keep(transaction, &statement).await,
             _ => {
@@ -452,10 +434,6 @@ impl UnitOfWork {
     /// # Errors
     ///
     /// As `write` fails, and with `failure` where the write did not change one row.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn write_to_one_row(
         &self,
         sql: &str,
@@ -465,12 +443,9 @@ impl UnitOfWork {
         let statement = with_values_written(sql, values)?;
         let mut held = self.held()?;
         let Served {
-            transaction: Some(transaction),
+            transaction,
             batching,
-        } = &mut *held
-        else {
-            unreachable!("a request being served holds its transaction until it is over")
-        };
+        } = &mut *held;
         if let Some(batching) = batching {
             return batching
                 .expecting_one_row(transaction, &statement, failure)
@@ -494,10 +469,6 @@ impl UnitOfWork {
     /// `UnitOfWork.AlreadyUnderway` when this task is already serving a request here: one command is
     /// one unit of work, and a second inside the first belongs to neither. Otherwise whatever `serve`
     /// fails with, after the transaction is rolled back.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn in_transaction<T, Serve, Serving>(&self, serve: Serve) -> Result<T, Failure>
     where
         Serve: FnOnce() -> Serving,
@@ -543,10 +514,6 @@ impl UnitOfWork {
     ///
     /// Whatever `serve` fails with, after the transaction is rolled back; or the database's failure
     /// to begin or end it.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn in_read_only_transaction<T, Serve, Serving>(
         &self,
         serve: Serve,
@@ -578,7 +545,7 @@ impl UnitOfWork {
     {
         let begun = self.begun(begin).await?;
         let slot: Slot = Arc::new(Mutex::new(Served {
-            transaction: Some(begun),
+            transaction: begun,
             batching: None,
         }));
         // Called inside the scope, so that anything `serve` does before it first waits is done as
@@ -589,18 +556,16 @@ impl UnitOfWork {
 
         // A connection held past the end of the request would keep the transaction from ever being
         // committed or rolled back, and waiting for it would wait for ever. It is refused instead,
-        // and the transaction rolls back when what holds it lets go.
-        let Ok(mut held) = slot.try_lock() else {
+        // and the transaction rolls back when what holds it lets go. A held connection is the only
+        // other owner of the slot once the request's scope is over, since nothing else keeps one,
+        // so the slot is taken back whole, transaction and all, exactly when nothing holds it.
+        let Ok(served) = Arc::try_unwrap(slot) else {
             return Err(refused(
                 "UnitOfWork.ConnectionInUse",
                 "The request's connection was still held when the request finished.",
             ));
         };
-        let transaction = held
-            .transaction
-            .take()
-            .expect("the transaction of the request being served");
-        drop(held);
+        let Served { transaction, .. } = served.into_inner();
         match outcome {
             Ok(answer) => match transaction.commit().await {
                 Ok(()) => Ok(answer),
@@ -630,20 +595,12 @@ impl UnitOfWork {
 impl Transactions for UnitOfWork {
     /// Runs `work` inside a transaction it may write in, committed when it answers and rolled back
     /// when it fails.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn in_transaction<'a>(&self, work: Work<'a>) -> Result<(), Failure> {
         UnitOfWork::in_transaction(self, || work).await
     }
 
     /// Runs `work` inside a read-only transaction, so that what it reads more than once it reads as
     /// of one moment.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn in_read_only_transaction<'a>(&self, work: Work<'a>) -> Result<(), Failure> {
         UnitOfWork::in_read_only_transaction(self, || work).await
     }

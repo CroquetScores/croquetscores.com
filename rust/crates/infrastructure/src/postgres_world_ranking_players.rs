@@ -171,8 +171,7 @@ impl WorldRankingPlayers for PostgresWorldRankingPlayers {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and the
-    /// tables of countries make countries, as `Countries::there_are` says.
+    /// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
     async fn keep_association_croquet(
         &self,
         players: &[ListedPlayer],
@@ -187,8 +186,7 @@ impl WorldRankingPlayers for PostgresWorldRankingPlayers {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and the
-    /// tables of countries make countries, as `Countries::there_are` says.
+    /// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
     async fn keep_golf_croquet(
         &self,
         players: &[ListedPlayer],
@@ -219,10 +217,6 @@ pub(crate) fn literally(typed: &str) -> String {
 impl WorldRankingPlayerNames for PostgresWorldRankingPlayers {
     /// The names of `sport`'s players in which `typed` begins a word, whatever its case, in
     /// alphabetical order, no more than `most` of them.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn beginning(
         &self,
         sport: WorldRankingSport,
@@ -249,10 +243,6 @@ impl WorldRankingPlayerNames for PostgresWorldRankingPlayers {
     }
 
     /// Whether `name` is one of `sport`'s players, spelled exactly so.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn has(&self, sport: WorldRankingSport, name: &str) -> Result<bool, Failure> {
         let found = sqlx::query_scalar(AssertSqlSafe(format!(
             "select exists (select 1 from {} where name = $1)",
@@ -278,10 +268,6 @@ type KeptRow = (String, i64, String, Option<String>, i64, Option<i64>);
 impl WorldRankingPlayersKept for PostgresWorldRankingPlayers {
     /// Every player kept for `sport`, archived or not, in the order of their names and then of
     /// their numbers, and only those that changed after `changed_since` where one is given.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn changed_after(
         &self,
         sport: WorldRankingSport,

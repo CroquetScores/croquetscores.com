@@ -46,10 +46,6 @@ impl Asked for TournamentYearChanges {
     /// Those on `website` that have come into another year than the one they were in, after `since`
     /// where that is given, the first to come into it first, and those that came into it at the
     /// same moment by their ids, so that a list cut into pages cuts it in the same place each time.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn changed_year(
         &self,
         website: Website,

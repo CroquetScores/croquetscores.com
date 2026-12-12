@@ -59,10 +59,6 @@ impl AccountsByGoogleAccount {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate accounts_by_google_account")
             .execute(self.unit_of_work.connection()?.get())
@@ -80,8 +76,7 @@ impl AccountsByGoogleAccount {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and an
-    /// HMAC takes a key of any length.
+    /// Never in practice: an HMAC takes a key of any length.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for event in events {
             self.project_one(stream, event).await?;
@@ -153,8 +148,7 @@ impl Projection<Event> for AccountsByGoogleAccount {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and an
-    /// HMAC takes a key of any length.
+    /// Never in practice: an HMAC takes a key of any length.
     async fn project(
         &self,
         stream: &str,
@@ -174,8 +168,7 @@ impl Finding for AccountsByGoogleAccount {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and an
-    /// HMAC takes a key of any length.
+    /// Never in practice: an HMAC takes a key of any length.
     async fn find(&self, subject: &str) -> Result<Option<AccountId>, Failure> {
         let row = sqlx::query(
             "select account_id from accounts_by_google_account where subject_hash = $1",

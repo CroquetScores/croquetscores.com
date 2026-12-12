@@ -75,10 +75,6 @@ impl ServerLog for PostgresServerLog {
     // for in milliseconds, which is as fine as a moment is, and cut rather than rounded, so that an
     // entry is never read as written after the moment it was.
     /// The entries that match, the newest first.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(&self, filter: &LogFilter) -> Result<Vec<LogEntry>, Failure> {
         let rows = sqlx::query(
             "select kept, floor(extract(epoch from written_at) * 1000)::bigint as written_ms, severity, message, details
@@ -112,10 +108,6 @@ impl ServerLog for PostgresServerLog {
     }
 
     /// Removes every entry written before `moment`, and answers how many that was.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn remove_before(&self, moment: ReadOnlyDate) -> Result<u64, Failure> {
         let removed =
             sqlx::query("delete from server_log where written_at < to_timestamp($1 / 1000.0)")

@@ -25,7 +25,7 @@ use croquetscores_application::database_access::{
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::trim;
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 const A_MINUTE: i64 = 60 * 1000;
 const A_SECOND: i64 = 1000;
@@ -113,37 +113,6 @@ fn written(
     }
     text.push('}');
     text
-}
-
-// What the file says, or why it is not what it should be.
-fn state_of(text: &str) -> Result<DatabaseAccessState, String> {
-    let fields: Map<String, Value> = match serde_json::from_str(text) {
-        Ok(Value::Object(fields)) => fields,
-        Ok(_) => return Err("The file is not an object.".to_owned()),
-        Err(failure) => return Err(failure.to_string()),
-    };
-    let moment = |name: &str| {
-        fields
-            .get(name)
-            .and_then(Value::as_str)
-            .and_then(|written| ReadOnlyDate::from_iso_string(written).ok())
-    };
-    let (Some(turned_off_at), Some(expected_back_at)) =
-        (moment("turnedOffAt"), moment("expectedBackAt"))
-    else {
-        return Err("The file does not say when access was turned off.".to_owned());
-    };
-    // Words that are not text are a fault like any other part of the file.
-    let words = match fields.get("words") {
-        None => None,
-        Some(Value::String(words)) => (!words.is_empty()).then(|| words.clone()),
-        Some(_) => return Err("The words in the file are not text.".to_owned()),
-    };
-    Ok(DatabaseAccessState::Off {
-        turned_off_at,
-        expected_back_at,
-        words,
-    })
 }
 
 // Beside the file, so that the move is within one folder and is whole.
@@ -256,14 +225,14 @@ impl FileDatabaseAccess {
                 return DatabaseAccessState::On;
             }
         };
-        match state_of(&text) {
+        match text.parse::<DatabaseAccessState>() {
             Ok(state) => {
                 self.remembered().last_fault = None;
                 state
             }
             Err(failure) => {
                 self.fault(
-                    &failure,
+                    &failure.to_string(),
                     "The database access file is not what it should be, so access is on.",
                 );
                 DatabaseAccessState::On

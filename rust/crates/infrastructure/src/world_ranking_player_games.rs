@@ -83,10 +83,6 @@ impl WorldRankingPlayerGamesKept for WorldRankingPlayerGames {
     /// The games of the player of `sport` the site gave `player_id`, archived and withdrawn ones
     /// too, in the order they were added in, and only those that changed after `changed_since`
     /// where one is given.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn changed_after(
         &self,
         sport: WorldRankingSport,

@@ -40,10 +40,6 @@ impl PostgresFailedSignIns {
 impl FailedSignIns for PostgresFailedSignIns {
     /// Counted after the last hour began, not from it: an attempt made exactly an hour before is
     /// already out of it.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn attempt(
         &self,
         email_address: &str,
@@ -100,10 +96,6 @@ impl FailedSignIns for PostgresFailedSignIns {
     }
 
     /// That the attempt written down as `written` worked, so it counts for nothing.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn it_worked(&self, written: &str) -> Result<(), Failure> {
         // What was never an id written here forgets nothing, rather than failing on the way in.
         let Ok(id) = written.parse::<i64>() else {

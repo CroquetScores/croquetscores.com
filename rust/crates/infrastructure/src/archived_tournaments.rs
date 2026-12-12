@@ -64,10 +64,6 @@ impl Asked for ArchivedTournaments {
     /// `count` of those on `website` that are archived, after `since` where that is given, the
     /// first archived first, from the `skip`th; and how many there are in all and when the latest
     /// was archived, whichever part is asked for.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn archived_since(
         &self,
         website: Website,

@@ -26,10 +26,6 @@ pub(super) struct GamesInARequest {
 #[async_trait]
 impl Games for GamesInARequest {
     /// Whether `player` has played any game in use in `tournament`, asked in a request of its own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn has_played(
         &self,
         tournament: &TournamentId,
@@ -42,10 +38,6 @@ impl Games for GamesInARequest {
 
     /// Whether changing the knockout `competition` of `tournament` to a draw of `draw`'s shape
     /// moves a player who has played in it, asked in a request of its own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn moves_a_player_who_has_played(
         &self,
         tournament: &TournamentId,
@@ -62,10 +54,6 @@ impl Games for GamesInARequest {
 
     /// Which rounds of the knockout `competition` of `tournament` have a match won by playing it,
     /// and which have any game in use, asked in a request of its own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn knockout_rounds_played(
         &self,
         tournament: &TournamentId,
@@ -78,10 +66,6 @@ impl Games for GamesInARequest {
 
     /// Whether the player of a team `player` has played any game in use in any of the tests of
     /// `tournament`, asked in a request of its own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn team_player_has_played(
         &self,
         tournament: &TournamentId,
@@ -93,10 +77,6 @@ impl Games for GamesInARequest {
     }
 
     /// Every player who has played any game in use in `tournament`, asked in a request of its own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn players_who_have_played(
         &self,
         tournament: &TournamentId,
@@ -108,10 +88,6 @@ impl Games for GamesInARequest {
 
     /// Every player of a team who has played any game in use in any of the tests of `tournament`,
     /// asked in a request of its own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn team_players_who_have_played(
         &self,
         tournament: &TournamentId,
@@ -123,10 +99,6 @@ impl Games for GamesInARequest {
 
     /// Whether the competition `competition` of `tournament` has any game kept, not only one in
     /// use, asked in a request of its own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn has_any_in(
         &self,
         tournament: &TournamentId,
@@ -138,10 +110,6 @@ impl Games for GamesInARequest {
     }
 
     /// What has been played in the test `test` of `tournament`, asked in a request of its own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn played_in(
         &self,
         tournament: &TournamentId,

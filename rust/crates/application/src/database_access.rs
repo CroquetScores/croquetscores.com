@@ -3,9 +3,11 @@
 //! known when the database is not to be asked.
 
 use std::fmt;
+use std::str::FromStr;
 
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use serde_json::{Map, Value};
 
 use crate::failure::Failure;
 
@@ -108,6 +110,75 @@ impl DatabaseAccessState {
         matches!(self, Self::Off { .. })
     }
 }
+
+impl FromStr for DatabaseAccessState {
+    type Err = DatabaseAccessStateError;
+
+    /// Access as it is written where it is kept: off, with when it was turned off, when it is
+    /// expected back and any words for readers, as the TypeScript site writes it. What is written
+    /// there only ever says access is off, since access that is on is kept as nothing written.
+    ///
+    /// # Errors
+    ///
+    /// Where the text is not JSON, is not an object, does not say when access was turned off and
+    /// is expected back as moments, or has words that are not text.
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        let fields: Map<String, Value> = match serde_json::from_str(text) {
+            Ok(Value::Object(fields)) => fields,
+            Ok(_) => return Err(DatabaseAccessStateError::NotAnObject),
+            Err(failure) => return Err(DatabaseAccessStateError::NotJson(failure.to_string())),
+        };
+        let moment = |name: &str| {
+            fields
+                .get(name)
+                .and_then(Value::as_str)
+                .and_then(|written| ReadOnlyDate::from_iso_string(written).ok())
+        };
+        let (Some(turned_off_at), Some(expected_back_at)) =
+            (moment("turnedOffAt"), moment("expectedBackAt"))
+        else {
+            return Err(DatabaseAccessStateError::NotWhenTurnedOff);
+        };
+        // Words that are not text are a fault like any other part of what is written.
+        let words = match fields.get("words") {
+            None => None,
+            Some(Value::String(words)) => (!words.is_empty()).then(|| words.clone()),
+            Some(_) => return Err(DatabaseAccessStateError::WordsNotText),
+        };
+        Ok(Self::Off {
+            turned_off_at,
+            expected_back_at,
+            words,
+        })
+    }
+}
+
+/// Why what is written where access is kept is not access. It is said as a fault in the log and
+/// never shown to a reader, so it is a sentence and not a code.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DatabaseAccessStateError {
+    /// It is not JSON, as the JSON reader said.
+    NotJson(String),
+    /// It is JSON, but not an object.
+    NotAnObject,
+    /// It does not say, as moments, when access was turned off and when it is expected back.
+    NotWhenTurnedOff,
+    /// Its words for readers are not text.
+    WordsNotText,
+}
+
+impl fmt::Display for DatabaseAccessStateError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::NotJson(failure) => failure,
+            Self::NotAnObject => "The file is not an object.",
+            Self::NotWhenTurnedOff => "The file does not say when access was turned off.",
+            Self::WordsNotText => "The words in the file are not text.",
+        })
+    }
+}
+
+impl std::error::Error for DatabaseAccessStateError {}
 
 /// Where the switch is kept.
 ///

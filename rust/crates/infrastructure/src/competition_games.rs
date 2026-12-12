@@ -89,10 +89,6 @@ impl CompetitionGames {
     /// # Errors
     ///
     /// The database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         StandingsToMake::forget(&self.unit_of_work).await?;
         sqlx::query(
@@ -110,10 +106,6 @@ impl CompetitionGames {
     /// # Errors
     ///
     /// The database's own failure, or a competition that cannot be stood.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn finish_rebuild(&self) -> Result<(), Failure> {
         StandingsToMake::make_all(&self.unit_of_work).await
     }
@@ -129,9 +121,8 @@ impl CompetitionGames {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; an event
-    /// is made of what JSON can say, as `Event::data` says; and the bye's id is an id, as
-    /// `CompetitionPlayerId::bye` says.
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says; and the
+    /// bye's id is an id, as `CompetitionPlayerId::bye` says.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         // A rebuild hands over every event of a stream, from its first.
         self.project_events(stream, 1, events, true).await
@@ -504,9 +495,8 @@ impl Projection<Event> for CompetitionGames {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; an event
-    /// is made of what JSON can say, as `Event::data` says; and the bye's id is an id, as
-    /// `CompetitionPlayerId::bye` says.
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says; and the
+    /// bye's id is an id, as `CompetitionPlayerId::bye` says.
     async fn project(
         &self,
         stream: &str,
@@ -538,10 +528,6 @@ type GameRow = (
 #[async_trait]
 impl Asked for CompetitionGames {
     /// What is kept of the games of the competition `competition`, as its id is written.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn games_kept(&self, competition: &str) -> Result<GamesKept, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let games: Vec<GameRow> = sqlx::query_as(

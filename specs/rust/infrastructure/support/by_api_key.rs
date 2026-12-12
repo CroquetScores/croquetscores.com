@@ -290,8 +290,7 @@ async fn rows_noted(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where nothing keeps accounts yet. Never otherwise in practice: a request being served holds its
-/// transaction until it is over, as `AccountsByApiKey::clear` says.
+/// Where nothing keeps accounts yet.
 async fn rebuild(world: &mut Accounts, streams: &[AccountId]) {
     let store = Arc::clone(&world.keeping().store);
     let by_api_key = world.by_api_key();

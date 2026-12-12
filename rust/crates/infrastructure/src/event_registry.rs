@@ -26,6 +26,10 @@ pub trait EventRegistry: Send + Sync + 'static {
     /// # Errors
     ///
     /// `EventStore.UnknownEvent` for a kind that could be kept but never read back, so is not kept.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, where `event` cannot be written down at all, and says when.
     fn write_down(&self, event: &Self::Event) -> Result<KeptEvent, Refused>;
 
     /// The event kept as `kept`.

@@ -169,10 +169,6 @@ impl TournamentsByAccount {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate tournaments_by_account")
             .execute(self.unit_of_work.connection()?.get())
@@ -187,10 +183,6 @@ impl TournamentsByAccount {
     /// # Errors
     ///
     /// As projecting them does.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.keep(stream, events).await
     }
@@ -246,10 +238,6 @@ impl TournamentsByAccount {
 impl Projection<Event> for TournamentsByAccount {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn project(
         &self,
         stream: &str,
@@ -267,10 +255,6 @@ impl Asked for TournamentsByAccount {
     /// The part `account` has in the tournament `tournament`, as its id is written, and whether it
     /// is archived; nothing where there is no such tournament, which is what an id that is no
     /// tournament's is too.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn part_in(
         &self,
         tournament: &str,
@@ -305,10 +289,6 @@ impl Asked for TournamentsByAccount {
 
     /// Those `account` manages or scores on `website` starting in `year`: the newest first, those
     /// starting on the same day by name, and archived ones after all the rest.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn tournaments_of(
         &self,
         account: &AccountId,
@@ -334,10 +314,6 @@ impl Asked for TournamentsByAccount {
     }
 
     /// The years `account` has a tournament starting in on `website`, the newest first, each once.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn years_of(&self, account: &AccountId, website: Website) -> Result<Vec<i32>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct extract(year from d.starts)::int as year
@@ -357,10 +333,6 @@ impl Asked for TournamentsByAccount {
     /// Every tournament on `website` starting in `year`, each once and each as one managed, in the
     /// order `tournaments_of` keeps: for an administrator, who may do to every tournament what its
     /// managers may.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn every_tournament(
         &self,
         website: Website,
@@ -381,10 +353,6 @@ impl Asked for TournamentsByAccount {
     }
 
     /// The years any tournament on `website` starts in, the newest first, each once.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn every_year(&self, website: Website) -> Result<Vec<i32>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct extract(year from starts)::int as year
@@ -404,10 +372,6 @@ impl Asked for TournamentsByAccount {
     /// scores, as `tournaments_of` answers them, and every one of a sport whose code is among
     /// `sports`, as a world ranking officer holds them, besides, as one whose rankings it looks
     /// after, in the order `tournaments_of` keeps.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn tournaments_of_ranking_officer(
         &self,
         account: &AccountId,
@@ -436,10 +400,6 @@ impl Asked for TournamentsByAccount {
 
     /// The years of the tournaments `tournaments_of_ranking_officer` answers, the newest first,
     /// each once.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn years_of_ranking_officer(
         &self,
         account: &AccountId,

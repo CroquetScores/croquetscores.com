@@ -280,6 +280,10 @@ impl ServerLogStream {
             && let Ok(runtime) = Handle::try_current()
         {
             waiting.timer_asleep = true;
+            // Let go of before the timer is spawned: a runtime that is shutting down drops what it
+            // is given at once, on this thread, and `Woken` would then take the lock this still
+            // held, and wait on itself.
+            drop(waiting);
             let woken = Woken(self.clone());
             runtime.spawn(async move {
                 tokio::time::sleep(A_SECOND).await;

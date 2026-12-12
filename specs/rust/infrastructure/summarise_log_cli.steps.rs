@@ -98,8 +98,7 @@ impl SummaryWorld for Handed {
     ///
     /// # Panics
     ///
-    /// Where a lock on what was seen has been poisoned by a panic while it was held. Otherwise
-    /// never in practice, as `UnitOfWork::in_read_only_transaction` says.
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     async fn read(&self, filter: &LogFilter) -> Result<Vec<LogEntry>, Failure> {
         if self.seen().log_unreadable {
             return Err("The database is away.".into());

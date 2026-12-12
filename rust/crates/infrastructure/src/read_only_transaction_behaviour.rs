@@ -27,10 +27,6 @@ impl ReadOnlyTransactionBehaviour {
 impl Behaviour for ReadOnlyTransactionBehaviour {
     /// Handles `request`, of which the mediator says `about`, calling `next` for the rest of the
     /// way where it means to go on.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn invoke<'a>(&self, _request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         self.unit_of_work.in_read_only_transaction(next).await
     }

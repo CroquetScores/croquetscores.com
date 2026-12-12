@@ -63,10 +63,6 @@ impl AccountsByApiKey {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate accounts_by_api_key")
             .execute(self.unit_of_work.connection()?.get())
@@ -82,10 +78,6 @@ impl AccountsByApiKey {
     /// # Errors
     ///
     /// As projecting them does.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for event in events {
             self.project_one(stream, event).await?;
@@ -162,10 +154,6 @@ impl AccountsByApiKey {
 impl Projection<Event> for AccountsByApiKey {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn project(
         &self,
         stream: &str,
@@ -183,10 +171,6 @@ impl Projection<Event> for AccountsByApiKey {
 impl FindsApiKeys for AccountsByApiKey {
     /// The key whose hash is `hash`, where it is one that works: made, not revoked, and of an
     /// account not forgotten.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn find_by_hash(&self, hash: &str) -> Result<Option<ApiKeyFound>, Failure> {
         let row = sqlx::query(
             "select account_id, key_id, may_write, tournament, per_minute, per_day
@@ -213,10 +197,6 @@ impl FindsApiKeys for AccountsByApiKey {
     /// The account the key `key_id` belongs to, where it is one that works: what the keys of
     /// accounts other than the one asking are found by, since an administrator changing a key's
     /// limits names the key and not its account.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn account_of(&self, key_id: &str) -> Result<Option<AccountId>, Failure> {
         let account: Option<String> =
             sqlx::query_scalar("select account_id from accounts_by_api_key where key_id = $1")
@@ -232,10 +212,6 @@ impl FindsApiKeys for AccountsByApiKey {
 
     /// Every key that works, as its account and its id, in no order: what an administrator listing
     /// the keys of every account starts from.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn all(&self) -> Result<Vec<(AccountId, String)>, Failure> {
         let rows: Vec<(String, String)> =
             sqlx::query_as("select account_id, key_id from accounts_by_api_key")

@@ -129,9 +129,7 @@ async fn rebuilt_from_none(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where nothing keeps accounts yet, as `Accounts::keeping` says. Clearing and rebuilding the read
-/// model are each never in practice, as `AccountNames::clear` says: the request holds its
-/// transaction until it is over.
+/// Where nothing keeps accounts yet, as `Accounts::keeping` says.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let names = world.names();

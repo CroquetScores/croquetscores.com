@@ -161,10 +161,6 @@ struct SharedNames(Arc<AccountNames>);
 impl Projection<Event> for SharedNames {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `AccountNames::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -182,10 +178,6 @@ struct SharedRoles(Arc<AccountsByRole>);
 impl Projection<Event> for SharedRoles {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `AccountsByRole::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -203,10 +195,6 @@ struct SharedKeys(Arc<AccountsByApiKey>);
 impl Projection<Event> for SharedKeys {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `AccountsByApiKey::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -224,10 +212,6 @@ struct SharedTournamentAddresses(Arc<TournamentsByAddress>);
 impl Projection<Event> for SharedTournamentAddresses {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `TournamentsByAddress::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -308,10 +292,6 @@ struct SharedSearch(Arc<SearchByWebsite>);
 impl Projection<Event> for SharedSearch {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `SearchByWebsite::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -329,10 +309,6 @@ struct SharedParts(Arc<TournamentsByAccount>);
 impl Projection<Event> for SharedParts {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `TournamentsByAccount::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -350,10 +326,6 @@ struct SharedCommentaries(Arc<CommentariesByTournament>);
 impl Projection<Event> for SharedCommentaries {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `CommentariesByTournament::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -371,10 +343,6 @@ struct SharedManagerNotes(Arc<ManagerNotesByTournament>);
 impl Projection<Event> for SharedManagerNotes {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `ManagerNotesByTournament::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -639,8 +607,7 @@ impl KeptAccounts {
     ///
     /// # Panics
     ///
-    /// Where `work` panics. Otherwise never in practice: a request being served holds its
-    /// transaction until it is over, as `UnitOfWork::in_transaction` says.
+    /// Where `work` panics.
     pub async fn request<T, Work, Working>(&self, work: Work) -> Result<T, Failure>
     where
         Work: FnOnce() -> Working,
@@ -654,11 +621,6 @@ impl KeptAccounts {
     /// # Errors
     ///
     /// Where the store refuses the events, or a read model cannot be told of them.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over, as
-    /// `UnitOfWork::in_transaction` says.
     pub async fn append(
         &self,
         id: &AccountId,
@@ -676,11 +638,6 @@ impl KeptAccounts {
     ///
     /// Where its events cannot be read, or are not ones an account can be made of, which is refused
     /// with the account's own code.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over, as
-    /// `UnitOfWork::in_transaction` says.
     pub async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
         let store = Arc::clone(&self.keeping.store);
         let events = self
@@ -736,10 +693,6 @@ impl KeptAccounts {
     /// # Errors
     ///
     /// As `PostgresEmailQueue::send_due` fails.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `PostgresEmailQueue::send_due` says.
     pub async fn send_at(&self, at: ReadOnlyDate) -> Result<(), Failure> {
         self.keeping.queue.send_due(at).await
     }

@@ -144,10 +144,6 @@ impl TournamentContents {
     /// # Errors
     ///
     /// The database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         StandingsToMake::forget(&self.unit_of_work).await?;
         sqlx::query("truncate tournament_players, tournament_teams, tournament_team_players")
@@ -162,10 +158,6 @@ impl TournamentContents {
     /// # Errors
     ///
     /// The database's own failure, or a competition that cannot be stood.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn finish_rebuild(&self) -> Result<(), Failure> {
         StandingsToMake::make_all(&self.unit_of_work).await
     }
@@ -182,8 +174,7 @@ impl TournamentContents {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and the
-    /// tables of countries make countries, as `Countries::there_are` says.
+    /// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.project_events(stream, events, true).await
     }
@@ -1033,8 +1024,7 @@ impl Projection<Event> for TournamentContents {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and the
-    /// tables of countries make countries, as `Countries::there_are` says.
+    /// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
     async fn project(
         &self,
         stream: &str,
@@ -1090,10 +1080,6 @@ impl Asked for TournamentContents {
     /// The tournament `tournament`, by its id as it is written, of the website `website`, with its
     /// competitions in use, its players and its teams; nothing where there is none there, or it is
     /// archived, and nothing for what is no id at all.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn tournament(
         &self,
         website: &str,
@@ -1239,10 +1225,6 @@ impl Asked for TournamentContents {
 
     /// The competition `competition` of the tournament `tournament` of the website `website`, not
     /// archived, or why there is none.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn competition(
         &self,
         website: &str,

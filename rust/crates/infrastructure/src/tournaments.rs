@@ -50,10 +50,6 @@ impl Tournaments {
     /// # Errors
     ///
     /// The database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate tournaments, competitions")
             .execute(self.unit_of_work.connection()?.get())
@@ -70,8 +66,7 @@ impl Tournaments {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and an
-    /// event is made of what JSON can say, as `Event::data` says.
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.project_events(stream, events).await
     }
@@ -412,8 +407,7 @@ impl Projection<Event> for Tournaments {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and an
-    /// event is made of what JSON can say, as `Event::data` says.
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says.
     async fn project(
         &self,
         stream: &str,

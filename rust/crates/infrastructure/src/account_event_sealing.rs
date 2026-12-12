@@ -146,9 +146,8 @@ impl KeptEventSealing for AccountEventSealing {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; a key is
-    /// the 32 bytes AES-256 takes; and an account is read from the stream wherever its events are
-    /// forgotten or hold something personal.
+    /// Never in practice: a key is the 32 bytes AES-256 takes; and an account is read from the
+    /// stream wherever its events are forgotten or hold something personal.
     async fn seal_all(
         &self,
         stream: &str,
@@ -211,10 +210,6 @@ impl KeptEventSealing for AccountEventSealing {
     // is called: there is nothing else it could say.
     /// Every one of `kept`, events of `stream` in the order they were kept, as they were written
     /// down.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn open_all(
         &self,
         stream: &str,

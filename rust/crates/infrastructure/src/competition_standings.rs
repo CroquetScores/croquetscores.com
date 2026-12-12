@@ -363,10 +363,6 @@ fn bound<'a>(
 /// # Errors
 ///
 /// The database's own failure, or a row that cannot be stood.
-///
-/// # Panics
-///
-/// Never in practice: a request being served holds its transaction until it is over.
 pub(crate) async fn stand_competition(
     unit_of_work: &UnitOfWork,
     competition: &str,
@@ -458,10 +454,6 @@ impl StandingsToMake {
     /// # Errors
     ///
     /// The database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub(crate) async fn forget(unit_of_work: &UnitOfWork) -> Result<(), Failure> {
         let mut connection = unit_of_work.connection()?;
         sqlx::query(TO_MAKE).execute(connection.get()).await?;
@@ -479,10 +471,6 @@ impl StandingsToMake {
     ///
     /// The database's own failure, and where nothing was forgotten first in this transaction,
     /// which is what makes the list.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub(crate) async fn note(
         unit_of_work: &UnitOfWork,
         competition: &str,
@@ -506,10 +494,6 @@ impl StandingsToMake {
     /// # Errors
     ///
     /// The database's own failure, or a row that cannot be stood.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub(crate) async fn make_all(unit_of_work: &UnitOfWork) -> Result<(), Failure> {
         let mut connection = unit_of_work.connection()?;
         sqlx::query(TO_MAKE).execute(connection.get()).await?;
@@ -652,10 +636,6 @@ type LineRow = (
 impl Asked for CompetitionStandings {
     /// The standings kept of the competition `competition`, as its id is written: nothing is kept
     /// of one that is not a block or a Swiss, and no line for a player who is not there.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn standings_kept(&self, competition: &str) -> Result<StandingsKept, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let lines: Vec<LineRow> = sqlx::query_as(

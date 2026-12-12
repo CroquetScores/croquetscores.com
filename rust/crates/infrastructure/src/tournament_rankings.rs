@@ -37,10 +37,6 @@ type CompetitionRow = (String, String, String, bool, Option<i32>, Option<String>
 #[async_trait]
 impl Asked for TournamentRankings {
     /// The tournament `tournament`, or nothing where there is none.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn tournament(&self, tournament: &str) -> Result<Option<TournamentToRank>, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let found: Option<(Option<String>,)> =

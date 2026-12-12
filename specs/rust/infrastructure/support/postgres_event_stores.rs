@@ -150,9 +150,7 @@ impl CommandHandler for Appends {
     ///
     /// # Panics
     ///
-    /// Where a lock on what was read again has been poisoned by a panic while it was held; or never
-    /// in practice, where the store does, since a request being served holds its transaction until
-    /// it is over.
+    /// Where a lock on what was read again has been poisoned by a panic while it was held.
     async fn handle(&self, _command: &ExampleCommand) -> Result<(), Failure> {
         if let Some(meeting) = &self.meeting {
             meeting.wait().await;

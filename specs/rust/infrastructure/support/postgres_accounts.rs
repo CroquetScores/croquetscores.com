@@ -302,19 +302,11 @@ impl KeepsAccounts for PostgresAccounts {
 
     /// Appends `events` to the account's stream, which is expected to be at `expected`, as a
     /// command would.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn append(&self, id: &AccountId, expected: u64, events: &[Event]) -> Result<(), Failure> {
         self.kept.append(id, expected, events).await
     }
 
     /// The account, as a command would load it.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
         self.kept.read_back(id).await
     }
