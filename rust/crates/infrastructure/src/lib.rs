@@ -2,6 +2,8 @@
 //! work they are kept inside. Nothing here is named by the domain or the application, which only
 //! name what they ask for.
 
+#![warn(clippy::pedantic)]
+
 pub mod account_event_sealing;
 pub mod account_keys;
 pub mod account_names;

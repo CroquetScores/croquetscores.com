@@ -25,6 +25,14 @@ pub struct PostgresEventStore<R: EventRegistry> {
     sealing: Arc<dyn KeptEventSealing>,
 }
 
+impl<R: EventRegistry> std::fmt::Debug for PostgresEventStore<R> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PostgresEventStore")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What is done to an event between being written down and being kept, and between being read and
 /// being read back: encrypting what is personal in it, say. Given the stream it belongs to, since
 /// that decides whose it is. It may ask for the request's connection itself, so the store lets go of
@@ -39,6 +47,10 @@ pub trait KeptEventSealing: Send + Sync + 'static {
     /// # Errors
     ///
     /// The sealing's own failure, which fails the append.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn seal_all(&self, stream: &str, kept: Vec<KeptEvent>)
     -> Result<Vec<KeptEvent>, Failure>;
 
@@ -100,17 +112,13 @@ impl<R: EventRegistry> PostgresEventStore<R> {
 
 impl<R: EventRegistry> PostgresEventStore<R> {
     /// Every stream there is, by its name, in the order of the names, which says nothing of when it
-    /// was begun. What rebuilding the read models counts its work in (rebuild_read_models.feature).
+    /// was begun. What rebuilding the read models counts its work in (`rebuild_read_models.feature`).
     /// Not part of the event store the application is handed, since no command or query has any
     /// business reading every stream.
     ///
     /// # Errors
     ///
     /// As `events` fails for want of a request being served, or the database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn stream_ids(&self) -> Result<Vec<String>, Failure> {
         Ok(
             sqlx::query_scalar("select distinct stream_id from events order by stream_id")
@@ -129,10 +137,6 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     /// # Errors
     ///
     /// As `events` fails, for any one of the streams.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn read_streams(
         &self,
         streams: &[String],
@@ -318,7 +322,8 @@ impl<R: EventRegistry> EventStore for PostgresEventStore<R> {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over.
+    /// Where the registry's `write_down` or the sealing's `seal_all` does, as
+    /// `EventRegistry::write_down` and `KeptEventSealing::seal_all` say.
     async fn append_events(
         &self,
         stream: &str,
@@ -392,10 +397,6 @@ impl<R: EventRegistry> EventStore for PostgresEventStore<R> {
 
     /// Every event in the stream, in the order it was appended, none where nobody has written to
     /// it.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn events(&self, stream: &str) -> Result<Vec<R::Event>, Failure> {
         let rows =
             sqlx::query("select name, data from events where stream_id = $1 order by version")

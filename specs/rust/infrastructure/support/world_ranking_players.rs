@@ -162,8 +162,7 @@ impl Players {
     /// As `at` does, where the system's clock cannot be read as a moment; and where the scenario's
     /// database cannot be made or reached, as `ScenarioDatabase::create` says. What keeps them
     /// panics never in practice, as `PostgresWorldRankingPlayers::keep_association_croquet` says:
-    /// the transaction is held until the players are kept, and the tables of countries make
-    /// countries.
+    /// the tables of countries make countries.
     async fn keep(
         &mut self,
         sport: WorldRankingSport,
@@ -251,8 +250,8 @@ impl Players {
 ///
 /// # Panics
 ///
-/// Never in practice, as `PostgresWorldRankingPlayers::keep_association_croquet` says: the
-/// transaction is held until the players are kept, and the tables of countries make countries.
+/// Never in practice, as `PostgresWorldRankingPlayers::keep_association_croquet` says: the tables
+/// of countries make countries.
 async fn keep_within(
     store: &PostgresWorldRankingPlayers,
     sport: WorldRankingSport,

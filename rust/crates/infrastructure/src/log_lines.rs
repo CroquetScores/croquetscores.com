@@ -1,4 +1,4 @@
-//! The lines the server's logger writes (postgres_server_log.feature).
+//! The lines the server's logger writes (`postgres_server_log.feature`).
 //!
 //! The logger is `tracing`, which is what the libraries the site stands on mostly write to already:
 //! the database driver says what it does through it, so one logger hears the site and much of what
@@ -33,8 +33,8 @@ use crate::server_log_stream::Clock;
 /// What takes each line, whole, its ending too.
 pub type Lines = Arc<dyn Fn(&str) + Send + Sync>;
 
-fn severity_of(level: &Level) -> Severity {
-    match *level {
+fn severity_of(level: Level) -> Severity {
+    match level {
         Level::TRACE => Severity::Trace,
         Level::DEBUG => Severity::Debug,
         Level::INFO => Severity::Info,
@@ -49,6 +49,15 @@ pub struct LogLines {
     least: Severity,
     now: Clock,
     lines: Lines,
+}
+
+impl std::fmt::Debug for LogLines {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("LogLines")
+            .field("least", &self.least)
+            .finish_non_exhaustive()
+    }
 }
 
 impl LogLines {
@@ -140,7 +149,7 @@ impl Visit for Carried {
 
 impl<S: Subscriber> Layer<S> for LogLines {
     fn enabled(&self, metadata: &Metadata<'_>, _context: Context<'_, S>) -> bool {
-        severity_of(metadata.level()) >= self.least
+        severity_of(*metadata.level()) >= self.least
     }
 
     fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
@@ -150,7 +159,7 @@ impl<S: Subscriber> Layer<S> for LogLines {
         let mut line = carried.fields;
         line.insert(
             "level".to_owned(),
-            Value::Number(level_of(severity_of(event.metadata().level())).into()),
+            Value::Number(level_of(severity_of(*event.metadata().level())).into()),
         );
         line.insert(
             "time".to_owned(),

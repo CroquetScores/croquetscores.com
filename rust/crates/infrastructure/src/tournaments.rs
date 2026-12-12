@@ -50,10 +50,6 @@ impl Tournaments {
     /// # Errors
     ///
     /// The database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate tournaments, competitions")
             .execute(self.unit_of_work.connection()?.get())
@@ -70,8 +66,7 @@ impl Tournaments {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and an
-    /// event is made of what JSON can say, as `Event::data` says.
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.project_events(stream, events).await
     }
@@ -122,6 +117,10 @@ impl Tournaments {
 
     // What projecting and rebuilding both do, since a rebuild hands over the events a projection
     // was handed, and each is written so that writing it twice leaves what writing it once did.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm for each kind of event, read best side by side"
+    )]
     async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         // A competition's own events say only when it last changed, since they do not say which
         // tournament it is in. No other stream is held here.
@@ -412,8 +411,7 @@ impl Projection<Event> for Tournaments {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and an
-    /// event is made of what JSON can say, as `Event::data` says.
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says.
     async fn project(
         &self,
         stream: &str,

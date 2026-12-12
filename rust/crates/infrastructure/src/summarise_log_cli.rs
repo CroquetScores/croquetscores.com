@@ -1,5 +1,5 @@
 //! A summary of the last day's log, emailed to the administrator each morning
-//! (summarise_log_cli.feature).
+//! (`summarise_log_cli.feature`).
 //!
 //! The script is told nothing. It reads the entries written in the last 24 hours at Warn or more
 //! severe, has Claude write a summary of them, and emails it to the administrator. It is given the
@@ -175,8 +175,12 @@ fn paragraphs(text: &str) -> String {
         .iter()
         .map(|lines| trim(&lines.join("\n")).to_owned())
         .filter(|paragraph| !paragraph.is_empty())
-        .map(|paragraph| format!("<p>{}</p>", escaped(&paragraph).replace('\n', "<br>")))
-        .collect()
+        .fold(String::new(), |mut html, paragraph| {
+            html.push_str("<p>");
+            html.push_str(&escaped(&paragraph).replace('\n', "<br>"));
+            html.push_str("</p>");
+            html
+        })
 }
 
 async fn summary_of(

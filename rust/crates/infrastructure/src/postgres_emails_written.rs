@@ -37,10 +37,6 @@ impl PostgresEmailsWritten {
 #[async_trait]
 impl EmailsWritten for PostgresEmailsWritten {
     /// Records that an email of `kind` was written to `whom` at `at`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn record(&self, whom: &WrittenTo, kind: &str, at: ReadOnlyDate) -> Result<(), Failure> {
         sqlx::query("insert into emails_written (written_to, kind, written_at) values ($1, $2, to_timestamp($3 / 1000.0))")
             .bind(named(whom))
@@ -55,10 +51,6 @@ impl EmailsWritten for PostgresEmailsWritten {
     // for the same whoever waits until the first has written, and counts what it wrote. Asked first
     // and written after without it, both would find room for one more.
     /// How many emails were written to `whom` after `since`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn count_since(&self, whom: &WrittenTo, since: ReadOnlyDate) -> Result<u64, Failure> {
         let named = named(whom);
         sqlx::query("select pg_advisory_xact_lock(hashtextextended($1, 0))")
@@ -76,10 +68,6 @@ impl EmailsWritten for PostgresEmailsWritten {
     }
 
     /// When the latest email to `whom` was written, where one was.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn latest_at(&self, whom: &WrittenTo) -> Result<Option<ReadOnlyDate>, Failure> {
         let latest: Option<i64> = sqlx::query_scalar(
             "select (extract(epoch from max(written_at)) * 1000)::bigint from emails_written where written_to = $1",

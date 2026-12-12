@@ -70,8 +70,8 @@ impl std::fmt::Debug for GoogleCredentials {
     }
 }
 
-/// What a reader is sent to Google with. It cannot be shown, so that the state and the nonce are in
-/// no log.
+/// What a reader is sent to Google with. Shown only as where the reader is sent back to, so that
+/// the state and the nonce are in no log.
 #[derive(Clone, Copy)]
 pub struct Asking<'a> {
     /// Where Google is to send the reader back to.
@@ -84,8 +84,18 @@ pub struct Asking<'a> {
     pub code_challenge: &'a str,
 }
 
-/// What a reader came back from Google with, and what they were sent with. It cannot be shown, so
-/// that the code and its verifier are in no log.
+impl std::fmt::Debug for Asking<'_> {
+    // The state, the nonce and the challenge are left out, so that they are in no log.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Asking")
+            .field("redirect_uri", &self.redirect_uri)
+            .finish_non_exhaustive()
+    }
+}
+
+/// What a reader came back from Google with, and what they were sent with. Shown only as where the
+/// reader was sent back to, so that the code and its verifier are in no log.
 #[derive(Clone, Copy)]
 pub struct Returned<'a> {
     /// The code Google sent the reader back with.
@@ -96,6 +106,16 @@ pub struct Returned<'a> {
     pub redirect_uri: &'a str,
     /// The nonce the reader was sent with.
     pub nonce: &'a str,
+}
+
+impl std::fmt::Debug for Returned<'_> {
+    // The code, its verifier and the nonce are left out, so that they are in no log.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Returned")
+            .field("redirect_uri", &self.redirect_uri)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Who Google says the reader is.

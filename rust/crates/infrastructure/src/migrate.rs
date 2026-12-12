@@ -1,5 +1,5 @@
 //! Numbered .sql files, applied in filename order, each in the same transaction as the row
-//! recording that it ran (migrate.feature). A migration that fails leaves no trace of having been
+//! recording that it ran (`migrate.feature`). A migration that fails leaves no trace of having been
 //! attempted.
 //!
 //! The files are the TypeScript site's, read from where it keeps them, and never a copy: the tables
@@ -149,6 +149,10 @@ async fn locked(
 }
 
 // The names of the .sql files in `directory`, in the order they are applied in.
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "the TypeScript runner takes `.sql` as it is written, and so does this"
+)]
 fn files_of(directory: &Path) -> Result<Vec<String>, MigrateError> {
     let not_read = |cause| MigrateError::NotRead {
         path: directory.to_owned(),

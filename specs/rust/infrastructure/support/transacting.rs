@@ -144,11 +144,6 @@ struct QueryPlan {
 }
 
 /// The number Postgres knows the request's connection by.
-///
-/// # Panics
-///
-/// Never in practice, as `Connection::get` says: a request being served holds its transaction until
-/// it is over.
 async fn backend_of(unit_of_work: &UnitOfWork) -> Result<i32, Failure> {
     let mut connection = unit_of_work.connection()?;
     Ok(sqlx::query_scalar("select pg_backend_pid()")
@@ -157,11 +152,6 @@ async fn backend_of(unit_of_work: &UnitOfWork) -> Result<i32, Failure> {
 }
 
 /// Writes `note` on the request's connection.
-///
-/// # Panics
-///
-/// Never in practice, as `Connection::get` says: a request being served holds its transaction until
-/// it is over.
 async fn write_note(unit_of_work: &UnitOfWork, note: &str) -> Result<(), Failure> {
     let mut connection = unit_of_work.connection()?;
     sqlx::query("insert into notes (note) values ($1)")
@@ -172,11 +162,6 @@ async fn write_note(unit_of_work: &UnitOfWork, note: &str) -> Result<(), Failure
 }
 
 /// The notes, in order, as the request's connection reads them.
-///
-/// # Panics
-///
-/// Never in practice, as `Connection::get` says: a request being served holds its transaction until
-/// it is over.
 async fn read_notes(unit_of_work: &UnitOfWork) -> Result<Vec<String>, Failure> {
     let mut connection = unit_of_work.connection()?;
     Ok(sqlx::query_scalar("select note from notes order by note")
@@ -215,8 +200,7 @@ impl Projection<String> for WritesItsNote {
     ///
     /// # Panics
     ///
-    /// Where a lock on what was seen has been poisoned by a panic while it was held; or never in
-    /// practice, as `Connection::get` says.
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     async fn project(
         &self,
         _stream: &str,
@@ -257,7 +241,7 @@ impl CommandHandler for ExampleCommandHandler {
     ///
     /// Where a lock on what was seen has been poisoned by a panic while it was held, the scenario
     /// has the handler append with no projection said, or the mediator is gone before the handler
-    /// sends to it; or never in practice, as `Connection::get` says.
+    /// sends to it.
     async fn handle(&self, _command: &ExampleCommand) -> Result<String, Failure> {
         // The connection it is running on, where it is running on one.
         if let Ok(backend) = backend_of(&self.unit_of_work).await {
@@ -361,8 +345,7 @@ impl QueryHandler for ExampleQueryHandler {
     ///
     /// # Panics
     ///
-    /// Where a lock on what was seen has been poisoned by a panic while it was held; or never in
-    /// practice, as `Connection::get` says.
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     async fn handle(&self, _query: &ExampleQuery) -> Result<String, Failure> {
         let backend = backend_of(&self.unit_of_work).await?;
         self.seen
@@ -415,11 +398,6 @@ struct BreaksItsConstraint {
 #[async_trait]
 impl Behaviour for BreaksItsConstraint {
     /// Lets the request be served, then breaks a constraint that is checked only when it commits.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `Connection::get` says: a request being served holds its transaction
-    /// until it is over.
     async fn invoke<'a>(&self, _request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         let answer = next().await?;
         let mut connection = self.unit_of_work.connection()?;
@@ -440,11 +418,6 @@ struct TakesTheConnectionAway {
 #[async_trait]
 impl Behaviour for TakesTheConnectionAway {
     /// Lets the request be served, and takes its connection away where it failed.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `Connection::get` says: a request being served holds its transaction
-    /// until it is over.
     async fn invoke<'a>(&self, _request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         let outcome = next().await;
         if outcome.is_err() {

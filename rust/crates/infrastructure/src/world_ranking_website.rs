@@ -242,12 +242,11 @@ fn refuse_what_is_given_twice(
             }
             _ => player.name.clone(),
         };
-        match at.get(&told) {
-            Some(&position) => numbers_of[position].1.push(player.world_ranking_id),
-            None => {
-                at.insert(told.clone(), numbers_of.len());
-                numbers_of.push((told.clone(), vec![player.world_ranking_id]));
-            }
+        if let Some(&position) = at.get(&told) {
+            numbers_of[position].1.push(player.world_ranking_id);
+        } else {
+            at.insert(told.clone(), numbers_of.len());
+            numbers_of.push((told.clone(), vec![player.world_ranking_id]));
         }
         if name_of
             .get(&player.world_ranking_id)

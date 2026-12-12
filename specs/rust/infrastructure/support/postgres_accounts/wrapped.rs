@@ -42,11 +42,6 @@ impl EventStore for Refusing {
 
     /// Appends `events` to the stream, which must be at `expected_version`, unless the scenario has
     /// said recording the account fails.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over, as the
-    /// projecting store's Postgres store says.
     async fn append_events(
         &self,
         stream: &str,
@@ -62,11 +57,6 @@ impl EventStore for Refusing {
     }
 
     /// Every event in the stream, in the order it was appended.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over, as the
-    /// projecting store's Postgres store says.
     async fn events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
         self.store.events(stream).await
     }
@@ -84,11 +74,6 @@ impl EventStore for Paired {
     type Event = Event;
 
     /// Appends `events` to the stream, which must be at `expected_version`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over, as the
-    /// projecting store's Postgres store says.
     async fn append_events(
         &self,
         stream: &str,
@@ -105,8 +90,7 @@ impl EventStore for Paired {
     ///
     /// # Panics
     ///
-    /// Where a lock on the pairing has been poisoned by a panic while it was held. Never otherwise
-    /// in practice: a request being served holds its transaction until it is over.
+    /// Where a lock on the pairing has been poisoned by a panic while it was held.
     async fn events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
         let pairing = self.pairing.lock().expect("the pairing").clone();
         if let Some(pairing) = pairing
@@ -141,8 +125,7 @@ impl TournamentCommentaries for HeldAtOnce {
     ///
     /// # Panics
     ///
-    /// Where a lock on the holding has been poisoned by a panic while it was held. Never otherwise
-    /// in practice: a request being served holds its transaction until it is over.
+    /// Where a lock on the holding has been poisoned by a panic while it was held.
     async fn taken(
         &self,
         tournament: &TournamentId,
@@ -162,29 +145,17 @@ impl TournamentCommentaries for HeldAtOnce {
 
     /// Each commentary of `tournament` with when it last changed, the most recently started first,
     /// its writer not forgotten.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<CommentaryChanged>, Failure> {
         self.read_model.of(tournament).await
     }
 
     /// The tournament's commentaries, the most recently started first.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure> {
         self.read_model.listed(tournament).await
     }
 
     /// The commentary of `tournament` found at `slug`, with its comments, or nothing where no
     /// commentary of it has the slug.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(
         &self,
         tournament: &TournamentId,
@@ -206,10 +177,6 @@ pub(super) struct NotesHeldAtOnce {
 #[async_trait]
 impl TournamentManagerNotes for NotesHeldAtOnce {
     /// The notes of `tournament` not deleted, the most recently written first.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<ManagerNoteHeading>, Failure> {
         self.read_model.of(tournament).await
     }
@@ -219,8 +186,7 @@ impl TournamentManagerNotes for NotesHeldAtOnce {
     ///
     /// # Panics
     ///
-    /// Where a lock on the holding has been poisoned by a panic while it was held. Never otherwise
-    /// in practice: a request being served holds its transaction until it is over.
+    /// Where a lock on the holding has been poisoned by a panic while it was held.
     async fn slugs_taken_in(&self, tournament: &TournamentId) -> Result<Vec<String>, Failure> {
         let taken = self.read_model.slugs_taken_in(tournament).await?;
         let barrier = self.holding.lock().expect("the holding").clone();
@@ -236,10 +202,6 @@ impl TournamentManagerNotes for NotesHeldAtOnce {
 
     /// The note of `tournament` found at `slug`, with what it says, or nothing where no note of it
     /// not deleted has the slug.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(
         &self,
         tournament: &TournamentId,
@@ -295,7 +257,6 @@ impl AccountsByGoogleAccount for WatchedGoogle {
     /// # Panics
     ///
     /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
-    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find(&self, subject: &str) -> Result<Option<AccountId>, Failure> {
         let next = self.next.lock().expect("what the next does").take();
         match next {
@@ -325,7 +286,6 @@ impl FindsAccountByAddress for WatchedAddress {
     /// # Panics
     ///
     /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
-    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         let found = self.read_model.find(address).await?;
         let next = self.next.lock().expect("what the next does").take();
@@ -344,7 +304,6 @@ impl FindsConfirmedAccountByAddress for WatchedAddress {
     /// # Panics
     ///
     /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
-    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find_confirmed(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         let found = self.read_model.find_confirmed(address).await?;
         let next = self.next.lock().expect("what the next does").take();

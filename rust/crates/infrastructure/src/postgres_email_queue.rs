@@ -134,10 +134,6 @@ impl PostgresEmailQueue {
     /// # Errors
     ///
     /// The database's failure, or a failure that is not the email's own.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn send_due(&self, at: ReadOnlyDate) -> Result<(), Failure> {
         let oldest = at.to_millis() - KEPT_WHEN_GIVEN_UP;
         self.unit_of_work
@@ -164,10 +160,6 @@ impl PostgresEmailQueue {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn emails(&self) -> Result<Vec<QueuedEmail>, Failure> {
         let rows = sqlx::query(concat!(
             "select ",
@@ -325,17 +317,16 @@ impl PostgresEmailQueue {
         };
         let said: Value = serde_json::from_str(&opened).map_err(|_| unreadable())?;
         let text = |key: &str| said.get(key).and_then(Value::as_str).map(str::to_owned);
-        let fill = said
-            .get("fill")
-            .and_then(Value::as_object)
-            .map(|fill| {
-                fill.iter()
-                    .filter_map(|(name, value)| {
-                        value.as_str().map(|value| (name.clone(), value.to_owned()))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+        let fill =
+            said.get("fill")
+                .and_then(Value::as_object)
+                .map_or_else(Default::default, |fill| {
+                    fill.iter()
+                        .filter_map(|(name, value)| {
+                            value.as_str().map(|value| (name.clone(), value.to_owned()))
+                        })
+                        .collect()
+                });
         Ok(Some(Sealed {
             to: text("to").ok_or_else(unreadable)?,
             // An email kept before emails said which website they were from is the site's own.
@@ -380,8 +371,7 @@ impl EmailQueue for PostgresEmailQueue {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and a key
-    /// is the 32 bytes AES-256 takes.
+    /// Never in practice: a key is the 32 bytes AES-256 takes.
     async fn queue(&self, email: EmailToQueue) -> Result<(), Failure> {
         let mut said = json!({ "to": email.to, "website": email.website, "fill": email.fill });
         if let Some(reply_to) = &email.reply_to {

@@ -55,10 +55,6 @@ impl PostgresSessions {
 #[async_trait]
 impl Sessions for PostgresSessions {
     /// A new session for `account`, started at `at`, answered with the id its browser is to hold.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn start(&self, account: &AccountId, at: ReadOnlyDate) -> Result<String, Failure> {
         // 32 bytes from the system's own source: enough that nobody guesses one, and nothing about
         // the account or the moment in it.
@@ -81,10 +77,6 @@ impl Sessions for PostgresSessions {
 
     /// Unused for 90 days is over, and used a moment less is not, as the TypeScript site counts
     /// them: a session is found only where its last use is after 90 days before `at`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn reader_of(&self, id: &str, at: ReadOnlyDate) -> Result<Option<AccountId>, Failure> {
         let at = at.to_millis();
         let hash = hash_of(id);
@@ -116,10 +108,6 @@ impl Sessions for PostgresSessions {
     // Deleted rather than marked: a row nobody can use again is a row worth nothing, and a copy of
     // the cookie taken beforehand stops working with it.
     /// Ends the session `id` names, if any.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn end(&self, id: &str) -> Result<(), Failure> {
         let mut connection = self.unit_of_work.connection()?;
         sqlx::query("delete from sessions where id_hash = $1")
@@ -130,10 +118,6 @@ impl Sessions for PostgresSessions {
     }
 
     /// Ends every session `account` has, on every browser it is signed in on.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn end_every_one_for(&self, account: &AccountId) -> Result<(), Failure> {
         let mut connection = self.unit_of_work.connection()?;
         sqlx::query("delete from sessions where account_id = $1")

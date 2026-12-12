@@ -214,8 +214,7 @@ impl AccountKeys {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and a key
-    /// is the 32 bytes AES-256 takes.
+    /// Never in practice: a key is the 32 bytes AES-256 takes.
     // Refused where the account already has one, by the table's key: an id is never given a second
     // key, nor a new account an old one. Whether that is a race or a key left behind is the store's
     // to say, since only it knows what the stream holds.
@@ -241,8 +240,7 @@ impl AccountKeys {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and a key
-    /// is the 32 bytes AES-256 takes.
+    /// Never in practice: a key is the 32 bytes AES-256 takes.
     pub async fn ensure_for(&self, account: &str) -> Result<(), Failure> {
         if self.row_of(account).await?.is_none() {
             self.make_for(account).await?;
@@ -258,8 +256,7 @@ impl AccountKeys {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and a key
-    /// is the 32 bytes AES-256 takes.
+    /// Never in practice: a key is the 32 bytes AES-256 takes.
     pub async fn encrypt(&self, account: &str, text: &str) -> Result<String, Failure> {
         let row = self
             .row_of(account)
@@ -273,10 +270,6 @@ impl AccountKeys {
     /// # Errors
     ///
     /// `AccountKeys.Tampered`, `AccountKeys.WrongSiteKey`, or the database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn decrypt(&self, account: &str, kept: &str) -> Result<Option<String>, Failure> {
         Ok(self.opened_key(account).await?.decrypt(kept)?)
     }
@@ -286,10 +279,6 @@ impl AccountKeys {
     /// # Errors
     ///
     /// `AccountKeys.WrongSiteKey`, `AccountKeys.Tampered`, or the database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn opened_key(&self, account: &str) -> Result<OpenedKey, Failure> {
         Ok(OpenedKey {
             account: account.to_owned(),
@@ -302,10 +291,6 @@ impl AccountKeys {
     /// # Errors
     ///
     /// As reading its key.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn is_in_use(&self, account: &str) -> Result<bool, Failure> {
         Ok(self
             .row_of(account)
@@ -321,8 +306,7 @@ impl AccountKeys {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; and a key
-    /// is the 32 bytes AES-256 takes.
+    /// Never in practice: a key is the 32 bytes AES-256 takes.
     pub async fn encrypt_if_in_use(
         &self,
         account: &str,
@@ -341,10 +325,6 @@ impl AccountKeys {
     /// # Errors
     ///
     /// `AccountKeys.Tampered`, or as reading its key.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn decrypt_if_in_use(
         &self,
         account: &str,
@@ -392,10 +372,6 @@ impl AccountKeys {
     /// # Errors
     ///
     /// The database's failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn forget(&self, account: &str) -> Result<(), Failure> {
         sqlx::query("update account_keys set forgotten = true where account_id = $1")
             .bind(account)
@@ -413,8 +389,8 @@ impl AccountKeys {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; a key is
-    /// the 32 bytes AES-256 takes; and an HMAC takes a key of any length.
+    /// Never in practice: a key is the 32 bytes AES-256 takes; and an HMAC takes a key of any
+    /// length.
     pub async fn change_site_key(&self, new_site_key: &str) -> Result<(), Failure> {
         let next = Self::new(Arc::clone(&self.unit_of_work), Some(new_site_key))?;
         let rows = sqlx::query("select account_id, key, site_key_mark from account_keys")

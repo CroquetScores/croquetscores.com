@@ -47,10 +47,6 @@ impl ManagerNotesByTournament {
     /// # Errors
     ///
     /// The database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query("truncate manager_notes_by_tournament")
             .execute(self.unit_of_work.connection()?.get())
@@ -65,10 +61,6 @@ impl ManagerNotesByTournament {
     /// # Errors
     ///
     /// As projecting them does.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.project_events(stream, events).await
     }
@@ -136,10 +128,6 @@ impl ManagerNotesByTournament {
 impl Projection<Event> for ManagerNotesByTournament {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn project(
         &self,
         stream: &str,
@@ -153,10 +141,6 @@ impl Projection<Event> for ManagerNotesByTournament {
 #[async_trait]
 impl TournamentManagerNotes for ManagerNotesByTournament {
     /// The notes of `tournament` not deleted, the most recently written first.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<ManagerNoteHeading>, Failure> {
         let rows: Vec<(String, String, String, i64, i64)> = sqlx::query_as(
             "select note_id, title, slug,
@@ -188,10 +172,6 @@ impl TournamentManagerNotes for ManagerNotesByTournament {
     // nobody has yet, which no row holds.
     /// Every slug the notes of `tournament` have, deleted or not, since a deleted note's slug is
     /// never given to another.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn slugs_taken_in(&self, tournament: &TournamentId) -> Result<Vec<String>, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         sqlx::query("select pg_advisory_xact_lock(hashtext($1))")
@@ -209,10 +189,6 @@ impl TournamentManagerNotes for ManagerNotesByTournament {
 
     /// The note of `tournament` found at `slug`, with what it says, or nothing where no note of it
     /// not deleted has the slug.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(
         &self,
         tournament: &TournamentId,

@@ -45,6 +45,10 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
 
 // An order as the table keeps it: a whole number, which an event may write as 15000.0. A fraction is
 // refused, as the table would refuse it, rather than cut to the order of another.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the order is whole, checked first; one past what the table holds stops at its end"
+)]
 fn position(order: &Number) -> Result<i64, Failure> {
     order
         .as_i64()
@@ -89,10 +93,6 @@ impl CompetitionGames {
     /// # Errors
     ///
     /// The database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         StandingsToMake::forget(&self.unit_of_work).await?;
         sqlx::query(
@@ -110,10 +110,6 @@ impl CompetitionGames {
     /// # Errors
     ///
     /// The database's own failure, or a competition that cannot be stood.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn finish_rebuild(&self) -> Result<(), Failure> {
         StandingsToMake::make_all(&self.unit_of_work).await
     }
@@ -129,9 +125,8 @@ impl CompetitionGames {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; an event
-    /// is made of what JSON can say, as `Event::data` says; and the bye's id is an id, as
-    /// `CompetitionPlayerId::bye` says.
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says; and the
+    /// bye's id is an id, as `CompetitionPlayerId::bye` says.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         // A rebuild hands over every event of a stream, from its first.
         self.project_events(stream, 1, events, true).await
@@ -504,9 +499,8 @@ impl Projection<Event> for CompetitionGames {
     ///
     /// # Panics
     ///
-    /// Never in practice: a request being served holds its transaction until it is over; an event
-    /// is made of what JSON can say, as `Event::data` says; and the bye's id is an id, as
-    /// `CompetitionPlayerId::bye` says.
+    /// Never in practice: an event is made of what JSON can say, as `Event::data` says; and the
+    /// bye's id is an id, as `CompetitionPlayerId::bye` says.
     async fn project(
         &self,
         stream: &str,
@@ -535,13 +529,73 @@ type GameRow = (
     Option<i64>,
 );
 
+// A moment kept in milliseconds that is no moment fails the reading, rather than being told as
+// another.
+fn game_kept(
+    (
+        id,
+        winner,
+        winner_score,
+        loser,
+        loser_score,
+        drawn,
+        archived,
+        withdrawn,
+        changed_at,
+        added_at,
+    ): GameRow,
+) -> Result<GameKept, Failure> {
+    let moment = |millis: i64| -> Result<ReadOnlyDate, Failure> {
+        Ok(ReadOnlyDate::from_millis(millis).map_err(as_refusal)?)
+    };
+    Ok(GameKept {
+        id,
+        winner,
+        winner_score,
+        loser,
+        loser_score,
+        drawn,
+        archived,
+        withdrawn,
+        changed_at: moment(changed_at)?,
+        added_at: added_at.map(moment).transpose()?,
+    })
+}
+
+// The counts carried forward are kept as small numbers and told as the domain counts them.
+fn entry_kept(
+    (
+        id,
+        tournament_player_id,
+        order,
+        withdrawn,
+        match_wins,
+        match_losses,
+        game_wins,
+        game_losses,
+        hoops_for,
+        hoops_against,
+    ): EntryRow,
+) -> EntryKept {
+    EntryKept {
+        id,
+        tournament_player_id,
+        order: i64::from(order),
+        withdrawn,
+        carried: Carried {
+            match_wins: i64::from(match_wins),
+            match_losses: i64::from(match_losses),
+            game_wins: i64::from(game_wins),
+            game_losses: i64::from(game_losses),
+            hoops_for: i64::from(hoops_for),
+            hoops_against: i64::from(hoops_against),
+        },
+    }
+}
+
 #[async_trait]
 impl Asked for CompetitionGames {
     /// What is kept of the games of the competition `competition`, as its id is written.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn games_kept(&self, competition: &str) -> Result<GamesKept, Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let games: Vec<GameRow> = sqlx::query_as(
@@ -598,70 +652,12 @@ impl Asked for CompetitionGames {
             }),
             _ => None,
         };
-        let moment = |millis: i64| -> Result<ReadOnlyDate, Failure> {
-            Ok(ReadOnlyDate::from_millis(millis).map_err(as_refusal)?)
-        };
         Ok(GamesKept {
             games: games
                 .into_iter()
-                .map(
-                    |(
-                        id,
-                        winner,
-                        winner_score,
-                        loser,
-                        loser_score,
-                        drawn,
-                        archived,
-                        withdrawn,
-                        changed_at,
-                        added_at,
-                    )| {
-                        Ok(GameKept {
-                            id,
-                            winner,
-                            winner_score,
-                            loser,
-                            loser_score,
-                            drawn,
-                            archived,
-                            withdrawn,
-                            changed_at: moment(changed_at)?,
-                            added_at: added_at.map(moment).transpose()?,
-                        })
-                    },
-                )
+                .map(game_kept)
                 .collect::<Result<_, Failure>>()?,
-            entries: entries
-                .into_iter()
-                .map(
-                    |(
-                        id,
-                        tournament_player_id,
-                        order,
-                        withdrawn,
-                        match_wins,
-                        match_losses,
-                        game_wins,
-                        game_losses,
-                        hoops_for,
-                        hoops_against,
-                    )| EntryKept {
-                        id,
-                        tournament_player_id,
-                        order: i64::from(order),
-                        withdrawn,
-                        carried: Carried {
-                            match_wins: i64::from(match_wins),
-                            match_losses: i64::from(match_losses),
-                            game_wins: i64::from(game_wins),
-                            game_losses: i64::from(game_losses),
-                            hoops_for: i64::from(hoops_for),
-                            hoops_against: i64::from(hoops_against),
-                        },
-                    },
-                )
-                .collect(),
+            entries: entries.into_iter().map(entry_kept).collect(),
             withdrawals: withdrawals.into_iter().map(|(id,)| id).collect(),
             byes: byes.into_iter().map(|(order,)| i64::from(order)).collect(),
             draw,

@@ -52,10 +52,6 @@ impl PostgresTournamentEvents {
 #[async_trait]
 impl TournamentEvents for PostgresTournamentEvents {
     /// The events of `tournament`, oldest first, in the order they were kept.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<KeptTournamentEvent>, Failure> {
         let rows: Vec<(String, String, Value)> = sqlx::query_as(
             "with streams as (

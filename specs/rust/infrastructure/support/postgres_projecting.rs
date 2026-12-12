@@ -55,11 +55,6 @@ struct WritesNote {
 #[async_trait]
 impl Projection<ExampleEvent> for WritesNote {
     /// Writes the projection's note, in the transaction the append is in.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice, as `Connection::get` says: a request being served holds its transaction
-    /// until it is over.
     async fn project(
         &self,
         _stream: &str,

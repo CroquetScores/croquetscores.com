@@ -1,5 +1,5 @@
 //! Whether a failure is the database being out of reach, as opposed to the database being there
-//! and refusing what it was asked (database_unavailable.feature), as `unreachable.ts` tells it for
+//! and refusing what it was asked (`database_unavailable.feature`), as `unreachable.ts` tells it for
 //! the TypeScript site.
 //!
 //! The second is a mistake in what the site asked, and calling it unreachable would tell a reader

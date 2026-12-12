@@ -254,7 +254,6 @@ impl Accounts {
     /// # Panics
     ///
     /// Where nothing keeps accounts yet, or where `registered_at` is not an email address.
-    /// Otherwise never in practice, as `UnitOfWork::in_transaction` says.
     pub async fn keep(&mut self, mut account: Account, registered_at: Option<&str>) {
         let id = account.id().clone();
         let outcome = self
@@ -323,8 +322,7 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where nothing keeps accounts yet, as `postgres` says. Otherwise never in practice, as
-    /// `UnitOfWork::in_transaction` says.
+    /// Where nothing keeps accounts yet, as `postgres` says.
     pub async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
         self.postgres().read_back(id).await
     }
@@ -388,8 +386,7 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where nothing keeps accounts yet, as `postgres` says. Otherwise never in practice, as
-    /// `UnitOfWork::in_transaction` says.
+    /// Where nothing keeps accounts yet, as `postgres` says.
     pub async fn request<T, Work, Working>(&self, work: Work) -> Result<T, Failure>
     where
         Work: FnOnce() -> Working,
@@ -435,8 +432,7 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// As `ensure` does: where the scenario's database cannot be made. Otherwise never in practice,
-    /// as `UnitOfWork::in_transaction` says.
+    /// As `ensure` does: where the scenario's database cannot be made.
     pub async fn queue_email(&mut self, email: EmailToQueue) {
         self.ensure().await;
         let queue = Arc::clone(&self.keeping().queue);
@@ -480,8 +476,7 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where nothing keeps accounts yet, as `postgres` says. Otherwise never in practice, as
-    /// `PostgresEmailQueue::send_due` says.
+    /// Where nothing keeps accounts yet, as `postgres` says.
     pub async fn send_at(&mut self, at: ReadOnlyDate) {
         if let Err(failure) = self.postgres().send_at(at).await {
             self.failure = Some(code_of(&failure));
@@ -1730,8 +1725,7 @@ async fn every_key_is_deleted(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where nothing keeps accounts yet, as `Accounts::postgres` says. Otherwise never in practice, as
-/// `UnitOfWork::in_transaction` says.
+/// Where nothing keeps accounts yet, as `Accounts::postgres` says.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let by_address = world.by_address();
     let store = Arc::clone(&world.keeping().store);

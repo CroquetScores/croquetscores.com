@@ -5,7 +5,7 @@
 //!
 //! Nothing stands between the application and this, and nothing is meant to: reCAPTCHA is the only
 //! way a reader is judged here, so the failure a caller handles is named for reCAPTCHA rather than
-//! for a trait that would have only ever had one thing behind it (recaptcha_reader_check.feature
+//! for a trait that would have only ever had one thing behind it (`recaptcha_reader_check.feature`
 //! says why).
 
 use std::time::Duration;

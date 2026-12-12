@@ -1,5 +1,5 @@
 //! An event store that can be told to refuse reads for the work that has been marked, and no
-//! other work (test_control_event_store.feature, in the web tier's specs). It is what lets a
+//! other work (`test_control_event_store.feature`, in the web tier's specs). It is what lets a
 //! scenario hold the public API to the read models: the API's requests are marked as they
 //! arrive, and a read of the events inside one fails that request instead of quietly working.
 //!
@@ -9,7 +9,7 @@
 //! goes on appending.
 //!
 //! The mark is held in a task-local slot, as the unit of work holds a request's transaction
-//! (unit_of_work.rs), so that it is carried down every call the work makes, across every wait,
+//! (`unit_of_work.rs`), so that it is carried down every call the work makes, across every wait,
 //! without any call being handed it. What the work hands to a task of its own is not carried, as
 //! the transaction is not: nothing a request does spawns one that reads the events.
 //!

@@ -31,10 +31,6 @@ impl TransactionBehaviour {
 impl Behaviour for TransactionBehaviour {
     /// Handles `request`, of which the mediator says `about`, calling `next` for the rest of the
     /// way where it means to go on.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn invoke<'a>(&self, _request: &'a Request, about: About, next: Next<'a>) -> Outcome {
         if about.runs_its_own_transactions {
             self.unit_of_work.refuse_if_underway()?;

@@ -6,7 +6,7 @@
 //! A tournament's players are kept with the id of the world ranking player they are
 //! (`ac_world_ranking_id` or `gc_world_ranking_id`, by the sport), which is found by the name the
 //! tournament says the rankings know them by and, where two players have it, by who they represent
-//! and where the tournament is played (tournament_contents.rs). So a game is a ranking player's
+//! and where the tournament is played (`tournament_contents.rs`). So a game is a ranking player's
 //! where one of its sides has their id, whether or not the competition counts towards the rankings.
 //!
 //! A side that has no id is nobody's, as a side the rankings' names did not tell apart is: an
@@ -78,15 +78,52 @@ type GameRow = (
     String,
 );
 
+// The scores are told from the player's side, so the winner's and the loser's are swapped where the
+// player lost.
+fn game_of(
+    (
+        id,
+        tournament_id,
+        competition_id,
+        is_winner,
+        winner_score,
+        loser_score,
+        drawn,
+        archived,
+        withdrawn,
+        added_at,
+        changed_at,
+        opponent_id,
+        opponent_name,
+    ): GameRow,
+) -> Result<KeptWorldRankingPlayerGame, Failure> {
+    let (score, opponent_score) = if is_winner {
+        (winner_score, loser_score)
+    } else {
+        (loser_score, winner_score)
+    };
+    Ok(KeptWorldRankingPlayerGame {
+        id,
+        tournament_id,
+        competition_id,
+        won: is_winner && !drawn,
+        score,
+        opponent_score,
+        opponent_id,
+        opponent_name,
+        drawn,
+        archived,
+        withdrawn,
+        added_at: added_at.map(ReadOnlyDate::from_millis).transpose()?,
+        changed_at: ReadOnlyDate::from_millis(changed_at)?,
+    })
+}
+
 #[async_trait]
 impl WorldRankingPlayerGamesKept for WorldRankingPlayerGames {
     /// The games of the player of `sport` the site gave `player_id`, archived and withdrawn ones
     /// too, in the order they were added in, and only those that changed after `changed_since`
     /// where one is given.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn changed_after(
         &self,
         sport: WorldRankingSport,
@@ -187,44 +224,7 @@ impl WorldRankingPlayerGamesKept for WorldRankingPlayerGames {
         .await?;
         let games = rows
             .into_iter()
-            .map(
-                |(
-                    id,
-                    tournament_id,
-                    competition_id,
-                    is_winner,
-                    winner_score,
-                    loser_score,
-                    drawn,
-                    archived,
-                    withdrawn,
-                    added_at,
-                    changed_at,
-                    opponent_id,
-                    opponent_name,
-                )| {
-                    let (score, opponent_score) = if is_winner {
-                        (winner_score, loser_score)
-                    } else {
-                        (loser_score, winner_score)
-                    };
-                    Ok::<_, Failure>(KeptWorldRankingPlayerGame {
-                        id,
-                        tournament_id,
-                        competition_id,
-                        won: is_winner && !drawn,
-                        score,
-                        opponent_score,
-                        opponent_id,
-                        opponent_name,
-                        drawn,
-                        archived,
-                        withdrawn,
-                        added_at: added_at.map(ReadOnlyDate::from_millis).transpose()?,
-                        changed_at: ReadOnlyDate::from_millis(changed_at)?,
-                    })
-                },
-            )
+            .map(game_of)
             .collect::<Result<Vec<_>, Failure>>()?;
         Ok(Some(games))
     }

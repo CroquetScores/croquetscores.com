@@ -1,4 +1,4 @@
-//! Making a Postgres container, kept for the long run (postgres_container_cli.feature). For
+//! Making a Postgres container, kept for the long run (`postgres_container_cli.feature`). For
 //! whatever wants a Postgres of its own on this computer, and not for any one thing.
 //!
 //! All it ever asks Docker to do is list what there is, make one container, and ask whether the

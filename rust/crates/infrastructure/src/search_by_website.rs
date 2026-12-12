@@ -148,10 +148,6 @@ impl SearchByWebsite {
     /// # Errors
     ///
     /// The database's own failure.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn clear(&self) -> Result<(), Failure> {
         sqlx::query(
             "truncate search_by_website_tournament_names, search_by_website_competitions,
@@ -168,10 +164,6 @@ impl SearchByWebsite {
     /// # Errors
     ///
     /// As projecting them does.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.project_events(stream, events).await
     }
@@ -393,10 +385,6 @@ impl SearchByWebsite {
 impl Projection<Event> for SearchByWebsite {
     /// Writes what `events` mean for the read model, the first of them being event `first_event` of
     /// `stream`.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn project(
         &self,
         stream: &str,
@@ -426,10 +414,6 @@ type TournamentOfPlayerRow = (String, String, String, String, String, String, bo
 #[async_trait]
 impl Asked for SearchByWebsite {
     /// The tournaments of `website` found by their names.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn tournaments(
         &self,
         website: Website,
@@ -480,10 +464,6 @@ impl Asked for SearchByWebsite {
     // Each person is the spelling of the tournament that started most recently, chosen before the
     // words are looked for in it, so that the name shown is the same whatever was typed.
     /// The players of `website` found by their world ranking names, each person once.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn players(
         &self,
         website: Website,
@@ -529,10 +509,6 @@ impl Asked for SearchByWebsite {
     }
 
     /// The competitions of `website` found by their names.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn competitions(
         &self,
         website: Website,
@@ -587,10 +563,6 @@ impl Asked for SearchByWebsite {
     /// What the competitions in use on `website` are called, each name once, the one most
     /// competitions have first and those had as often in alphabetical order, leaving out any name
     /// the tournament whose id is `tournament` already has.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn competition_names_of(
         &self,
         website: Website,
@@ -628,10 +600,6 @@ impl Asked for SearchByWebsite {
     // recently, whose spelling of the name is the person's.
     /// The person of `website` whose page is at `slug`, with each tournament that has them in use,
     /// or none where no tournament there does.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn player(
         &self,
         website: Website,
@@ -684,10 +652,6 @@ impl Asked for SearchByWebsite {
 impl PlayersRepresenting for SearchByWebsite {
     /// What players who are not archived represent in which `typed` begins a word, whatever its
     /// case, in alphabetical order, no more than `most` of them.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn beginning(&self, typed: &str, most: usize) -> Result<Vec<String>, Failure> {
         let pattern = literally(typed);
         let found = sqlx::query_scalar(

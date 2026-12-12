@@ -80,10 +80,6 @@ impl HandledRequests for PostgresHandledRequests {
     /// after, because a stale claim of this very id has to be gone before the insert, or the insert
     /// would conflict with it and this request would be told it had already happened. Older than
     /// the window, and not as old as it: a claim made exactly that long ago is still remembered.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn claim(&self, request: &str, at: ReadOnlyDate) -> Result<bool, Failure> {
         let at = at.to_millis();
         let oldest = at - REMEMBERED_FOR;
@@ -144,10 +140,6 @@ impl HandledRequests for PostgresHandledRequests {
     /// Whether `request` has been carried out, without claiming it, as of `at`, when the asking
     /// request was asked for: a claim old enough that claiming would forget it has not been, so
     /// that asking and claiming agree.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn was_handled(&self, request: &str, at: ReadOnlyDate) -> Result<bool, Failure> {
         let oldest = at.to_millis() - REMEMBERED_FOR;
         let mut connection = self.unit_of_work.connection()?;

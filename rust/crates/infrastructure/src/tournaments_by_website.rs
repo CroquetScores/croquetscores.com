@@ -100,7 +100,10 @@ fn narrowed_by(filter: &TournamentFilter, first: usize) -> (String, Vec<String>)
     let mut values = Vec::new();
     for (column, value) in chosen {
         let Some(value) = value else { continue };
-        conditions.push_str(&format!(" and t.{column} = ${}", first + values.len()));
+        conditions.push_str(" and t.");
+        conditions.push_str(column);
+        conditions.push_str(" = $");
+        conditions.push_str(&(first + values.len()).to_string());
         values.push(value);
     }
     (conditions, values)
@@ -142,10 +145,6 @@ fn listed(rows: Vec<Row>) -> Vec<TournamentOfWebsite> {
 impl Asked for TournamentsByWebsite {
     /// Every tournament of every website, each with its sport, the soonest first and those starting
     /// on the same day by name.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn with_sports(&self) -> Result<Vec<TournamentOfWebsite>, Failure> {
         let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(format!(
             "select {COLUMNS}
@@ -163,10 +162,6 @@ impl Asked for TournamentsByWebsite {
     /// Those on `website` the filter lets through with a game in use, in a competition in use, last
     /// changed at `since` or after: the one played most lately first, and those last played at the
     /// same moment by name.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn played_since(
         &self,
         website: Website,
@@ -202,10 +197,6 @@ impl Asked for TournamentsByWebsite {
     /// Those on `website` the filter lets through starting from the day `first` to the day `last`,
     /// both written as the year, the month and the day, and both ends with them: the soonest first,
     /// and those starting on the same day by name.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn starting_between(
         &self,
         website: Website,
@@ -242,10 +233,6 @@ impl Asked for TournamentsByWebsite {
     /// As `starting_between`, each with when anything was last kept of it or of any of its
     /// competitions, and those starting on the same day with the same name by their ids, so that a
     /// list cut into pages cuts it in the same place each time.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn starting_between_with_change(
         &self,
         website: Website,
@@ -312,10 +299,6 @@ impl Asked for TournamentsByWebsite {
     /// `last` and started no earlier than `started_from`, every day written as the year, the month
     /// and the day, and every end with them: the soonest started first, and those starting on the
     /// same day by name.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn underway_or_starting_between(
         &self,
         website: Website,
@@ -351,10 +334,6 @@ impl Asked for TournamentsByWebsite {
     // since the order a device remembers them in is the order they are shown in.
     /// Those on `website`, none archived, found at `addresses` now, each written as
     /// `2026/ac/spring-open`, in the order the addresses are given.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn at_addresses(
         &self,
         website: Website,
@@ -382,10 +361,6 @@ impl Asked for TournamentsByWebsite {
     // tournament has ever had: the tournaments hold only the one it has now, so each is read once.
     /// Where each tournament of `website`, none archived, is found now, each written as
     /// `2026/ac/spring-open`, in the order of the addresses.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn addresses_of(&self, website: Website) -> Result<Vec<String>, Failure> {
         Ok(sqlx::query_scalar(
             "select address from tournaments
@@ -399,10 +374,6 @@ impl Asked for TournamentsByWebsite {
 
     /// What the tournaments of `website`, none archived, are called now, each name once, in the
     /// order of the names.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn names_of(&self, website: Website) -> Result<Vec<String>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct name from tournaments
@@ -416,10 +387,6 @@ impl Asked for TournamentsByWebsite {
 
     /// The years `website` has a tournament starting in, of `sport` where one is given, the newest
     /// first, each once.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn years_of(&self, website: Website, sport: Option<Sport>) -> Result<Vec<i32>, Failure> {
         Ok(sqlx::query_scalar(
             "select distinct extract(year from starts)::int as year
@@ -440,10 +407,6 @@ impl Asked for TournamentsByWebsite {
     // changes it.
     /// A mark for each tournament of `website`, none archived, that changes whenever anything is
     /// kept of the tournament or of any of its competitions, and not otherwise.
-    ///
-    /// # Panics
-    ///
-    /// Never in practice: a request being served holds its transaction until it is over.
     async fn fingerprints_of(
         &self,
         website: Website,

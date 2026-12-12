@@ -1,5 +1,5 @@
-//! Asking pg_dump, the program Postgres comes with, for a copy of some tables of a database
-//! (pg_dump.feature).
+//! Asking `pg_dump`, the program Postgres comes with, for a copy of some tables of a database
+//! (`pg_dump.feature`).
 //!
 //! What is asked of it is what the TypeScript site asks, argument for argument, so that a file
 //! either site has made is the same kind of file, and either can restore what the other backed up.
@@ -92,7 +92,7 @@ impl RunProgram for ProgramOfTheComputer {
     }
 }
 
-/// What is asked of pg_dump.
+/// What is asked of `pg_dump`.
 #[derive(Clone, PartialEq, Eq)]
 pub struct PgDumpRequest {
     /// The address of the database.
@@ -101,8 +101,20 @@ pub struct PgDumpRequest {
     pub file: String,
     /// The tables it dumps, and no other.
     pub tables: Vec<String>,
-    /// The program to run, as the computer finds it; pg_dump where there is none.
+    /// The program to run, as the computer finds it; `pg_dump` where there is none.
     pub program: Option<String>,
+}
+
+impl std::fmt::Debug for PgDumpRequest {
+    // The address is left out: it holds the password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PgDumpRequest")
+            .field("file", &self.file)
+            .field("tables", &self.tables)
+            .field("program", &self.program)
+            .finish_non_exhaustive()
+    }
 }
 
 const NOT_AN_ADDRESS: &str = "The website's database is not named by an address Postgres reads.";
@@ -118,6 +130,21 @@ pub struct Connection {
     pub ssl_mode: Option<String>,
     /// Files the address names for the connection's encryption, by the variable each is given in.
     pub ssl_files: BTreeMap<String, String>,
+}
+
+impl std::fmt::Debug for Connection {
+    // The password is left out.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Connection")
+            .field("host", &self.host)
+            .field("port", &self.port)
+            .field("user", &self.user)
+            .field("database", &self.database)
+            .field("ssl_mode", &self.ssl_mode)
+            .field("ssl_files", &self.ssl_files)
+            .finish_non_exhaustive()
+    }
 }
 
 fn decoded(written: &str) -> Option<String> {
@@ -225,7 +252,7 @@ pub fn arguments_of(connection: &Connection) -> Vec<String> {
     args
 }
 
-/// What `request` is asked of pg_dump as: the address as its parts, and the password in the
+/// What `request` is asked of `pg_dump` as: the address as its parts, and the password in the
 /// environment and not among the arguments, where anybody who can list a computer's programs can
 /// read it.
 ///
@@ -284,13 +311,13 @@ pub fn ending_of(name: &str, ended: &Ended) -> String {
     }
 }
 
-/// Has pg_dump write the tables `request` names of the database it gives the address of to its
+/// Has `pg_dump` write the tables `request` names of the database it gives the address of to its
 /// file.
 ///
 /// # Errors
 ///
 /// `PgDump.AddressNotUnderstood` where the address is not one, `PgDump.NotRun` where there is no
-/// pg_dump to run, and `PgDump.Failed` where pg_dump ended in failure, with what it said.
+/// `pg_dump` to run, and `PgDump.Failed` where `pg_dump` ended in failure, with what it said.
 pub async fn run_pg_dump(request: &PgDumpRequest, run: &dyn RunProgram) -> Result<(), Refused> {
     let program = pg_dump_program(request)?;
     let ended = run.run(&program).await.map_err(|failure| {

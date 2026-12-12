@@ -1,5 +1,5 @@
-//! Asking pg_restore, the program Postgres comes with, to put the data of a file pg_dump wrote
-//! into a database (pg_restore.feature).
+//! Asking `pg_restore`, the program Postgres comes with, to put the data of a file `pg_dump` wrote
+//! into a database (`pg_restore.feature`).
 //!
 //! What is asked of it is what the TypeScript site asks, argument for argument, so that either
 //! site restores a file the other backed up in the same way.
@@ -10,20 +10,31 @@ use croquetscores_domain::refused::Refused;
 
 use crate::pg_dump::{Connection, Program, RunProgram, arguments_of, ending_of, environment_of};
 
-/// What is asked of pg_restore.
+/// What is asked of `pg_restore`.
 #[derive(Clone, PartialEq, Eq)]
 pub struct PgRestoreRequest {
     /// The address of the database the data is put into.
     pub address: String,
-    /// The file pg_dump wrote.
+    /// The file `pg_dump` wrote.
     pub file: String,
-    /// The program to run, as the computer finds it; pg_restore where there is none.
+    /// The program to run, as the computer finds it; `pg_restore` where there is none.
     pub program: Option<String>,
 }
 
-/// Where pg_restore is, given where the settings say pg_dump is: the file of the same folder with
-/// pg_restore for its name, so that one setting says where both are. Nothing where pg_dump is not
-/// named, or the name is of something else, which leaves it to the computer to find pg_restore by
+impl std::fmt::Debug for PgRestoreRequest {
+    // The address is left out: it holds the password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PgRestoreRequest")
+            .field("file", &self.file)
+            .field("program", &self.program)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Where `pg_restore` is, given where the settings say `pg_dump` is: the file of the same folder with
+/// `pg_restore` for its name, so that one setting says where both are. Nothing where `pg_dump` is not
+/// named, or the name is of something else, which leaves it to the computer to find `pg_restore` by
 /// that name.
 #[must_use]
 pub fn pg_restore_program_for(pg_dump: Option<&str>) -> Option<String> {
@@ -45,9 +56,9 @@ pub fn pg_restore_program_for(pg_dump: Option<&str>) -> Option<String> {
     Some(format!("{folder}pg_restore{after_the_name}"))
 }
 
-/// What `request` is asked of pg_restore as: the data of the file and not its tables, since the
+/// What `request` is asked of `pg_restore` as: the data of the file and not its tables, since the
 /// migrations have made them and the first of them refuses a database that already has the world
-/// ranking players' (restore_cli.feature); no owners, since the user the file was made by is not
+/// ranking players' (`restore_cli.feature`); no owners, since the user the file was made by is not
 /// this database's; and to stop at the first thing that goes wrong, since a restore that goes on
 /// past one has put some of the data in and called it done. The address as its parts, and the
 /// password in the environment and not among the arguments.
@@ -81,12 +92,12 @@ pub fn pg_restore_program(request: &PgRestoreRequest) -> Result<Program, Refused
     })
 }
 
-/// Has pg_restore put the data of `request.file` into the tables of the database.
+/// Has `pg_restore` put the data of `request.file` into the tables of the database.
 ///
 /// # Errors
 ///
 /// `PgRestore.AddressNotUnderstood` where the address is not one, `PgRestore.NotRun` where there is
-/// no pg_restore to run, and `PgRestore.Failed` where pg_restore ended in failure, with what it
+/// no `pg_restore` to run, and `PgRestore.Failed` where `pg_restore` ended in failure, with what it
 /// said.
 pub async fn run_pg_restore(
     request: &PgRestoreRequest,
