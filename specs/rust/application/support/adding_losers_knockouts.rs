@@ -1,11 +1,11 @@
-// The steps of adding a knockout that takes the losers of another's round, over the world of the
-// application's features about accounts and tournaments: addings sent through the mediator the
-// application's tournaments are stood up in, of the losers knockout the scenario names, to the
-// tournament it looks at, taking the losers of the knockout and the round the scenario said, the
-// first round unless it said another; and who is in each place of a knockout, read from the
-// knockout as it is kept. What came of an adding is read besides by the steps every feature about
-// adding a competition shares, in support/adding_competitions.rs. Included by the steps of adding
-// a losers knockout.
+//! The steps of adding a knockout that takes the losers of another's round, over the world of the
+//! application's features about accounts and tournaments: addings sent through the mediator the
+//! application's tournaments are stood up in, of the losers knockout the scenario names, to the
+//! tournament it looks at, taking the losers of the knockout and the round the scenario said, the
+//! first round unless it said another; and who is in each place of a knockout, read from the
+//! knockout as it is kept. What came of an adding is read besides by the steps every feature about
+//! adding a competition shares, in `support/adding_competitions.rs`. Included by the steps of
+//! adding a losers knockout.
 use croquetscores_application::operations::tournaments::add_losers_knockout::AddLosersKnockout;
 use croquetscores_domain::tournaments::competition::{Competition, CompetitionId, order_of_place};
 use cucumber::{given, then, when};
@@ -34,15 +34,15 @@ impl Accounts {
         self.tournaments.competition_added = self.answered_or_refused(outcome);
     }
 
-    // The competition `name` of the tournament looked at, as it is kept.
+    /// The competition `name` of the tournament looked at, as it is kept.
     async fn competition_kept(&self, name: &str) -> Competition {
         let id = self.competition_called(name).await.reference.id().clone();
         let events = self.tournaments_keeping().stream_events(id.value()).await;
         Competition::from_stream(id, &events).expect("a competition")
     }
 
-    // Whoever is in the place `ordinal` of the competition `name`: a player by their name, a bye,
-    // or nobody.
+    /// Whoever is in the place `ordinal` of the competition `name`: a player by their name, a bye,
+    /// or nobody.
     async fn in_place(&self, name: &str, ordinal: &str) -> Option<String> {
         let order = order_of_place(round_index(ordinal) as u64);
         let holder = self
@@ -84,7 +84,7 @@ fn takes_losers_of_written(world: &mut Accounts, written: String) {
     world.tournaments.losers_knockout_said.from = Some(written);
 }
 
-// A competition's id of the right kind, which the tournament has never had.
+/// A competition's id of the right kind, which the tournament has never had.
 #[given(
     expr = "the losers knockout is to take the losers of a competition the tournament does not have"
 )]
@@ -92,7 +92,7 @@ fn takes_losers_of_none(world: &mut Accounts) {
     world.tournaments.losers_knockout_said.from = Some(CompetitionId::mint().to_string());
 }
 
-// Named by its id, since an archived competition is renamed to free its name.
+/// Named by its id, since an archived competition is renamed to free its name.
 #[given(expr = "the losers knockout is to take the losers of the competition looked at")]
 fn takes_losers_of_looked_at(world: &mut Accounts) {
     world.tournaments.losers_knockout_said.from = world
@@ -109,7 +109,7 @@ fn takes_losers_of_round(world: &mut Accounts, ordinal: String) {
 
 // Done before ------------------------------------------------------------------------------------
 
-// Not refused: a scenario that says it was done is not about whether it could be.
+/// Not refused: a scenario that says it was done is not about whether it could be.
 #[given(expr = "{string} has added the losers knockout {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);

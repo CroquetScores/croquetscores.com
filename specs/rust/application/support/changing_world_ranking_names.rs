@@ -1,10 +1,10 @@
-// The steps of changing a tournament player's world ranking name, over the world of the
-// application's features about accounts and tournaments: changings sent through the mediator the
-// application's tournaments are stood up in, of the player the scenario last added unless it said
-// otherwise, in the tournament it looks at. What came of them is read by adding a player's steps,
-// in support/adding_players.rs, which read the player added back. Included by the steps of changing
-// a player's world ranking name, and of changing a team player's, which say what the name is to be
-// with them.
+//! The steps of changing a tournament player's world ranking name, over the world of the
+//! application's features about accounts and tournaments: changings sent through the mediator the
+//! application's tournaments are stood up in, of the player the scenario last added unless it said
+//! otherwise, in the tournament it looks at. What came of them is read by adding a player's steps,
+//! in `support/adding_players.rs`, which read the player added back. Included by the steps of
+//! changing a player's world ranking name, and of changing a team player's, which say what the name
+//! is to be with them.
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::ChangePlayerWorldRankingName;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use cucumber::{given, when};
@@ -12,6 +12,14 @@ use cucumber::{given, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
+    /// Changes, as `account`, the world ranking name of the player the scenario last added, unless
+    /// it wrote another, to the one it said, or "Samuel Someone" where it said none.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario neither wrote a tournament nor looks at one, or neither wrote a player
+    /// nor added one; where the tournament it looks at cannot be read; or where sending the
+    /// changing panics, as `Mediator::send` says.
     async fn change_the_world_ranking_name(&mut self, account: &str) {
         let tournament = self
             .tournaments
@@ -58,7 +66,7 @@ fn is_to_be(world: &mut Accounts, name: String) {
     world.tournaments.world_ranking_name_said = Some(name);
 }
 
-// A player's id of the right kind, which the tournament has never had.
+/// A player's id of the right kind, which the tournament has never had.
 #[given(expr = "the player asked about is one there is not")]
 fn player_there_is_not(world: &mut Accounts) {
     world.tournaments.player_written_as = Some(TournamentPlayerId::mint().value().to_owned());
@@ -72,6 +80,12 @@ fn player_written_as(world: &mut Accounts, written: String) {
 // Done before ------------------------------------------------------------------------------------
 
 // Not refused: a scenario that says it was done is not about whether it could be.
+/// Changes, as the account at `address`, the player's world ranking name.
+///
+/// # Panics
+///
+/// Where the changing is refused, no account was registered at `address`, or changing panics, as
+/// `Accounts::change_the_world_ranking_name` says.
 #[given(
     expr = "the reader signed in to the account for {string} has changed the player's world ranking name"
 )]
@@ -83,6 +97,12 @@ async fn has_changed(world: &mut Accounts, address: String) {
 
 // Changing ---------------------------------------------------------------------------------------
 
+/// Changes, as the account at `address`, the player's world ranking name.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or changing panics, as
+/// `Accounts::change_the_world_ranking_name` says.
 #[when(
     expr = "the reader signed in to the account for {string} changes the player's world ranking name"
 )]
@@ -91,12 +111,23 @@ async fn changes(world: &mut Accounts, address: String) {
     world.change_the_world_ranking_name(account.value()).await;
 }
 
+/// Changes, as the account taken hold of, the player's world ranking name.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or changing panics, as
+/// `Accounts::change_the_world_ranking_name` says.
 #[when(expr = "the reader signed in to that account changes the player's world ranking name")]
 async fn that_account_changes(world: &mut Accounts) {
     let account = world.account_held();
     world.change_the_world_ranking_name(&account).await;
 }
 
+/// Changes, as the account written as `written`, the player's world ranking name.
+///
+/// # Panics
+///
+/// Where changing panics, as `Accounts::change_the_world_ranking_name` says.
 #[when(
     expr = "the reader signed in to the account written as {string} changes the player's world ranking name"
 )]

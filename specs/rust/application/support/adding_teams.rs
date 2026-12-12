@@ -1,23 +1,23 @@
-// The steps of adding a team to a tournament, over the world of the application's features about
-// accounts and tournaments: addings sent through the mediator the application's tournaments are
-// stood up in, of the team the scenario describes, to the tournament it looks at, and the team
-// added, read back from where the tournament is kept, which the scenario then looks at. Included by
-// the steps of adding a team.
+//! The steps of adding a team to a tournament, over the world of the application's features about
+//! accounts and tournaments: addings sent through the mediator the application's tournaments are
+//! stood up in, of the team the scenario describes, to the tournament it looks at, and the team
+//! added, read back from where the tournament is kept, which the scenario then looks at. Included
+//! by the steps of adding a team.
 use croquetscores_application::operations::tournaments::add_team::{AddTeam, TeamRequest};
 use croquetscores_domain::tournaments::team::Team;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
 
-// What a team is known for short as where the scenario does not say: the first three letters of
-// its name, in capitals, as the domain's steps make it.
+/// What a team is known for short as where the scenario does not say: the first three letters of
+/// its name, in capitals, as the domain's steps make it.
 fn short_name_for(name: &str) -> String {
     name.chars().take(3).collect::<String>().to_uppercase()
 }
 
 impl Accounts {
-    // The team the scenario describes: Australia, known for short by the start of its name and
-    // flying no flag, unless it said otherwise.
+    /// The team the scenario describes: Australia, known for short by the start of its name and
+    /// flying no flag, unless it said otherwise.
     fn team_to_add(&self) -> TeamRequest {
         let said = &self.tournaments.team_said;
         let name = said.name.clone().unwrap_or_else(|| "Australia".to_owned());
@@ -91,9 +91,9 @@ fn to_fly_the_flag(world: &mut Accounts, flag: String) {
 
 // What was done before --------------------------------------------------------------------------
 
-// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
-// it could be. The team is the one the scenario has not described, known for short by the start of
-// its name, so that what the scenario says of the next team is kept for that one.
+/// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
+/// it could be. The team is the one the scenario has not described, known for short by the start of
+/// its name, so that what the scenario says of the next team is kept for that one.
 #[given(expr = "{string} has added the team {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -106,7 +106,7 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
     assert_eq!(world.failure, None, "Adding the team was refused.");
 }
 
-// The team the scenario described, sent as the account asks and not refused.
+/// The team the scenario described, sent as the account asks and not refused.
 #[given(expr = "{string} has added the team described")]
 async fn has_added_the_team_described(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -189,7 +189,7 @@ async fn has_the_slug(world: &mut Accounts, slug: String) {
     assert_eq!(world.the_team_added().await.slug().to_string(), slug);
 }
 
-// Where a page shows the rule last named: beside the team's fields.
+/// Where a page shows the rule last named: beside the team's fields.
 #[then(expr = "that rule is about the team")]
 fn about_the_team(world: &mut Accounts) {
     assert!(world.rules_checked > 0, "No rule has been named yet.");

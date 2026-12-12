@@ -1,10 +1,10 @@
-// The steps of adding a player to a tournament's team, over the world of the application's features
-// about accounts and tournaments: addings sent through the mediator the application's tournaments
-// are stood up in, of the player the scenario describes, to the team it looks at, and the player
-// added and the team's players, read back from where the tournament is kept. The player is
-// described by adding players' steps, in adding_players.rs, as a tournament's player is, and the
-// team looked at is team_player_requests.rs's. Included by the steps of each feature that adds a
-// player to a team.
+//! The steps of adding a player to a tournament's team, over the world of the application's
+//! features about accounts and tournaments: addings sent through the mediator the application's
+//! tournaments are stood up in, of the player the scenario describes, to the team it looks at, and
+//! the player added and the team's players, read back from where the tournament is kept. The player
+//! is described by adding players' steps, in `adding_players.rs`, as a tournament's player is, and
+//! the team looked at is `team_player_requests.rs`'s. Included by the steps of each feature that
+//! adds a player to a team.
 use croquetscores_application::operations::tournaments::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
 };
@@ -14,8 +14,8 @@ use cucumber::{given, then, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
-    // The player the scenario describes: Sam Someone, with no world ranking name, unless it said
-    // otherwise.
+    /// The player the scenario describes: Sam Someone, with no world ranking name, unless it said
+    /// otherwise.
     fn team_player_to_add(&self) -> TeamPlayerRequest {
         TeamPlayerRequest {
             name: self
@@ -52,9 +52,9 @@ impl Accounts {
 
 // What was done before --------------------------------------------------------------------------
 
-// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
-// it could be. The player has no world ranking name of their own, so is known in the rankings by
-// their name: what the scenario said of the next player's is that player's alone.
+/// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
+/// it could be. The player has no world ranking name of their own, so is known in the rankings by
+/// their name: what the scenario said of the next player's is that player's alone.
 #[given(expr = "{string} has added the player {string} to the team")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -66,7 +66,7 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
     assert_eq!(world.failure, None, "Adding the player was refused.");
 }
 
-// The player the scenario described, sent as the account asks and not refused.
+/// The player the scenario described, sent as the account asks and not refused.
 #[given(expr = "{string} has added the player described to the team")]
 async fn has_added_the_player_described(world: &mut Accounts, address: String) {
     let account = world.account_id_for(&address);
@@ -157,7 +157,7 @@ async fn has_no_players(world: &mut Accounts) {
     assert!(world.the_team().await.players().is_empty());
 }
 
-// Where a page shows the rule last named: beside the player's fields.
+/// Where a page shows the rule last named: beside the player's fields.
 #[then(expr = "that rule is about the player")]
 fn about_the_player(world: &mut Accounts) {
     assert!(world.rules_checked > 0, "No rule has been named yet.");

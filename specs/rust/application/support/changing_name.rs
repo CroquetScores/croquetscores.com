@@ -1,6 +1,6 @@
-// The steps of changing what an account is called, over the world of the application's features
-// about accounts: changes sent through the mediator changing is stood up in. Included by the steps
-// of changing a name.
+//! The steps of changing what an account is called, over the world of the application's features
+//! about accounts: changes sent through the mediator changing is stood up in. Included by the steps
+//! of changing a name.
 use std::str::FromStr;
 
 use croquetscores_application::operations::accounts::change_name::ChangeName;
@@ -11,6 +11,13 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, code_of};
 
 impl Accounts {
+    /// Changes, as the reader signed in to `account`, what the account is called to the new name
+    /// the scenario gave.
+    ///
+    /// # Panics
+    ///
+    /// Where no new name has been given, no part of the application has been stood up, the
+    /// account's events cannot be read, or sending the change panics, as `Mediator::send` says.
     async fn change_name(&mut self, account: String) {
         let name = self.new_name.clone().expect("No new name has been given.");
         let command = ChangeName::new(&account, &name, self.moment());
@@ -31,7 +38,11 @@ impl Accounts {
         self.signed_in(outcome.map_err(|failure| code_of(&failure).into()));
     }
 
-    // The names of the events the account recorded, all of them or only those since the change.
+    /// The names of the events the account recorded, all of them or only those since the change.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no account at `address`, or its events cannot be read.
     async fn events_recorded(&self, address: &str, since_the_change: bool) -> Vec<String> {
         let id = self.the_account_at(address).await.id().clone();
         let skipped = if since_the_change {
@@ -59,6 +70,12 @@ fn the_new_name(world: &mut Accounts, name: String) {
 }
 
 // Not refused: a scenario that says it was done is not about whether it could be.
+/// Changes what the account at `address` is called, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where the change is refused, there is no account at `address`, or changing panics, as
+/// `Accounts::change_name` says.
 #[given(expr = "the reader signed in to the account for {string} has changed its name")]
 async fn has_changed_its_name(world: &mut Accounts, address: String) {
     let account = world.the_account_at(&address).await.id().value().to_owned();
@@ -66,12 +83,22 @@ async fn has_changed_its_name(world: &mut Accounts, address: String) {
     assert_eq!(world.failure, None, "Changing it was refused.");
 }
 
+/// Changes what the account at `address` is called, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, or changing panics, as `Accounts::change_name` says.
 #[when(expr = "the reader signed in to the account for {string} changes its name")]
 async fn changes_its_name(world: &mut Accounts, address: String) {
     let account = world.the_account_at(&address).await.id().value().to_owned();
     world.change_name(account).await;
 }
 
+/// Changes what the account taken hold of is called, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or changing panics, as `Accounts::change_name` says.
 #[when(expr = "the reader signed in to that account changes its name")]
 async fn changes_that_accounts_name(world: &mut Accounts) {
     let account = world
@@ -82,11 +109,21 @@ async fn changes_that_accounts_name(world: &mut Accounts) {
     world.change_name(account).await;
 }
 
+/// Changes what the account written as `account` is called, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where changing panics, as `Accounts::change_name` says.
 #[when(expr = "the reader signed in to the account written as {string} changes its name")]
 async fn changes_written_as(world: &mut Accounts, account: String) {
     world.change_name(account).await;
 }
 
+/// Changes what an account nobody has is called, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where changing panics, as `Accounts::change_name` says.
 #[when(expr = "the reader signed in to an account nobody has changes its name")]
 async fn changes_nobodys(world: &mut Accounts) {
     world
@@ -94,6 +131,11 @@ async fn changes_nobodys(world: &mut Accounts) {
         .await;
 }
 
+/// Checks the last event the account at `address` recorded is its name being changed.
+///
+/// # Panics
+///
+/// Where it is another, or none, there is no account at `address`, or its events cannot be read.
 #[then(expr = "the last thing the account for {string} recorded is its name being changed")]
 async fn last_is_the_name(world: &mut Accounts, address: String) {
     let names = world.events_recorded(&address, false).await;
@@ -103,6 +145,11 @@ async fn last_is_the_name(world: &mut Accounts, address: String) {
     );
 }
 
+/// Checks the account at `address` has recorded no change of its name since the change.
+///
+/// # Panics
+///
+/// Where it has recorded one, there is no account at `address`, or its events cannot be read.
 #[then(expr = "the account for {string} has recorded no change of its name")]
 async fn no_change_of_name(world: &mut Accounts, address: String) {
     let names = world.events_recorded(&address, true).await;

@@ -1,7 +1,7 @@
-// The steps of adding a player to a tournament, over the world of the application's features about
-// accounts and tournaments: addings sent through the mediator the application's tournaments are
-// stood up in, of the player the scenario describes, to the tournament it looks at, and the player
-// added, read back from where the tournament is kept. Included by the steps of adding a player.
+//! The steps of adding a player to a tournament, over the world of the application's features about
+//! accounts and tournaments: addings sent through the mediator the application's tournaments are
+//! stood up in, of the player the scenario describes, to the tournament it looks at, and the player
+//! added, read back from where the tournament is kept. Included by the steps of adding a player.
 use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayer;
 use cucumber::{given, then, when};
@@ -9,8 +9,8 @@ use cucumber::{given, then, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
-    // The player the scenario describes: Sam Someone, representing nothing and flying no flag,
-    // unless it said otherwise.
+    /// The player the scenario describes: Sam Someone, representing nothing and flying no flag,
+    /// unless it said otherwise.
     fn player_to_add(&self) -> PlayerRequest {
         PlayerRequest {
             name: self
@@ -87,8 +87,8 @@ fn to_have_the_world_ranking_name(world: &mut Accounts, name: String) {
 
 // What was done before ---------------------------------------------------------------------------
 
-// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
-// it could be. The player is what the scenario said the next one was to be, but for their name.
+/// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
+/// it could be. The player is what the scenario said the next one was to be, but for their name.
 #[given(expr = "{string} has added the player {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);

@@ -1,8 +1,8 @@
-// What every feature about correcting a competition shares, over the world of the application's
-// features about accounts and tournaments: what the next update is to change, where the scenario
-// said, and the competition it asks about, found by its name in the tournament the scenario looks
-// at, or as the scenario wrote its id. Included by the steps of correcting each kind of
-// competition.
+//! What every feature about correcting a competition shares, over the world of the application's
+//! features about accounts and tournaments: what the next update is to change, where the scenario
+//! said, and the competition it asks about, found by its name in the tournament the scenario looks
+//! at, or as the scenario wrote its id. Included by the steps of correcting each kind of
+//! competition.
 use croquetscores_domain::tournaments::competition::CompetitionId;
 use croquetscores_domain::tournaments::tournament::{
     CompetitionInTournament, CompetitionRulesSaid,
@@ -19,9 +19,15 @@ impl Accounts {
             .get_or_insert_with(CompetitionRulesSaid::default)
     }
 
-    // The competition an update asks about, as its id is written, and the competition as it is
-    // kept, where the update is not refused before it is looked at. What the scenario said is
-    // taken, so that it is said of this update alone.
+    /// The competition an update asks about, as its id is written, and the competition as it is
+    /// kept, where the update is not refused before it is looked at. What the scenario said is
+    /// taken, so that it is said of this update alone.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario wrote no competition's id and looks at no tournament, the application's
+    /// tournaments are not stood up or cannot be read, or the tournament has no competition called
+    /// `name`.
     pub(crate) async fn competition_to_update(
         &mut self,
         name: &str,
@@ -77,14 +83,14 @@ fn update_not_advantage(world: &mut Accounts) {
     world.competition_update_rules().advantage = Some(false);
 }
 
-// A competition's id of the right kind, which the tournament has never had.
+/// A competition's id of the right kind, which the tournament has never had.
 #[given(expr = "the competition asked about is one the tournament does not have")]
 fn competition_not_had(world: &mut Accounts) {
     world.tournaments.competition_written_as = Some(CompetitionId::mint().to_string());
 }
 
-// Named by the id of the competition looked at, since an archived competition is renamed to free
-// its name.
+/// Named by the id of the competition looked at, since an archived competition is renamed to free
+/// its name.
 #[given(expr = "the competition asked about is the one looked at")]
 fn competition_looked_at(world: &mut Accounts) {
     world.tournaments.competition_written_as = world

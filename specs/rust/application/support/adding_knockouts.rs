@@ -1,9 +1,9 @@
-// The steps of adding a knockout to a tournament, over the world of the application's features
-// about accounts and tournaments: addings sent through the mediator the application's tournaments
-// are stood up in, of the knockout the scenario names, to the tournament it looks at, with a draw of
-// 4 places and each round the best of 1 unless it said otherwise, and the losers knockouts it said.
-// What came of them is read by the steps every feature about adding a competition shares, in
-// support/adding_competitions.rs. Included by the steps of adding a knockout.
+//! The steps of adding a knockout to a tournament, over the world of the application's features
+//! about accounts and tournaments: addings sent through the mediator the application's tournaments
+//! are stood up in, of the knockout the scenario names, to the tournament it looks at, with a draw
+//! of 4 places and each round the best of 1 unless it said otherwise, and the losers knockouts it
+//! said. What came of them is read by the steps every feature about adding a competition shares, in
+//! `support/adding_competitions.rs`. Included by the steps of adding a knockout.
 use croquetscores_application::operations::tournaments::add_knockout::{
     AddKnockout, KnockoutRequest, LosersKnockoutRequest,
 };
@@ -13,10 +13,10 @@ use crate::accounts::Accounts;
 use crate::adding_competitions::round_index;
 
 impl Accounts {
-    // Taken, not read, so that what a scenario says of the next knockout is not said of every one
-    // after it. Where it says no round's best-of, the draw has the rounds its places need, each the
-    // best of 1; where it says any, it has as many rounds as the last it said, each the best of 1
-    // but for those it said, so that a draw with the wrong number of rounds can be said.
+    /// Taken, not read, so that what a scenario says of the next knockout is not said of every one
+    /// after it. Where it says no round's best-of, the draw has the rounds its places need, each
+    /// the best of 1; where it says any, it has as many rounds as the last it said, each the best
+    /// of 1 but for those it said, so that a draw with the wrong number of rounds can be said.
     fn knockout_to_add(&mut self, name: &str) -> KnockoutRequest {
         let said = std::mem::take(&mut self.tournaments.competition_said);
         let places = said.places.unwrap_or(4.0);
@@ -81,7 +81,7 @@ fn losers_played_on(world: &mut Accounts, ordinal: String, name: String) {
 
 // Done before ------------------------------------------------------------------------------------
 
-// Not refused: a scenario that says it was done is not about whether it could be.
+/// Not refused: a scenario that says it was done is not about whether it could be.
 #[given(expr = "{string} has added the knockout {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);

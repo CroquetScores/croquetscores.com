@@ -1,6 +1,6 @@
-// The steps of adding a manager note, over the world of the application's features about manager
-// notes: addings sent through the mediator the application's tournaments are stood up in, alone or
-// two at once. Included by the steps of adding a manager note.
+//! The steps of adding a manager note, over the world of the application's features about manager
+//! notes: addings sent through the mediator the application's tournaments are stood up in, alone or
+//! two at once. Included by the steps of adding a manager note.
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then, when};
@@ -66,7 +66,7 @@ async fn answered_with_the_id(world: &mut Accounts, title: String) {
 
 // Two at once -------------------------------------------------------------------------------------
 
-// Asked for with another at once, each in a request of its own.
+/// Asked for with another at once, each in a request of its own.
 #[given(
     expr = "the reader signed in to the account for {string} is to add the manager note {string} to {string}"
 )]
@@ -77,9 +77,9 @@ fn is_to_add(world: &mut Accounts, address: String, title: String, name: String)
     world.manager_notes.adding.push(command);
 }
 
-// Each held just after it reads what it decides by, until the other has read it too, so that the
-// two are at once and not one done before the other begins. One that cannot read until the other is
-// done goes on alone after a moment, as it would had nothing held it.
+/// Each held just after it reads what it decides by, until the other has read it too, so that the
+/// two are at once and not one done before the other begins. One that cannot read until the other
+/// is done goes on alone after a moment, as it would had nothing held it.
 #[when(expr = "both are asked for at once")]
 async fn both_at_once(world: &mut Accounts) {
     let adding = std::mem::take(&mut world.manager_notes.adding);

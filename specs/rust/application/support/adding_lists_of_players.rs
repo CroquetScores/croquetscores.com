@@ -1,16 +1,16 @@
-// The steps of adding a list of players to a tournament, over the world of the application's
-// features about accounts and tournaments: the list as the scenario writes it, sent through the
-// mediator the application's tournaments are stood up in, to the tournament it looks at, and the
-// players added, read back from where the tournament is kept. Included by the steps of adding a
-// list of players.
+//! The steps of adding a list of players to a tournament, over the world of the application's
+//! features about accounts and tournaments: the list as the scenario writes it, sent through the
+//! mediator the application's tournaments are stood up in, to the tournament it looks at, and the
+//! players added, read back from where the tournament is kept. Included by the steps of adding a
+//! list of players.
 use croquetscores_application::operations::tournaments::add_players::AddPlayers;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayer;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
 
-// A row as a reader would paste it: values between commas, each as it was typed, spaces and all,
-// so that what the command makes of them is what is being looked at.
+/// A row as a reader would paste it: values between commas, each as it was typed, spaces and all,
+/// so that what the command makes of them is what is being looked at.
 fn written(row: &str) -> Vec<String> {
     row.split(',').map(ToOwned::to_owned).collect()
 }
@@ -44,7 +44,7 @@ fn has_the_row(world: &mut Accounts, row: String) {
     world.tournaments.list_rows.push(written(&row));
 }
 
-// Each with a name of their own, so that a list too long is the only fault it has.
+/// Each with a name of their own, so that a list too long is the only fault it has.
 #[given(expr = "the list has {int} players written")]
 fn has_players_written(world: &mut Accounts, count: usize) {
     for place in 1..=count {
@@ -154,8 +154,8 @@ async fn player_has_the_world_ranking_name(world: &mut Accounts, name: String, r
     );
 }
 
-// Where a page shows the rule last named: beside the row of fields, beside the list as a whole, or
-// beside the row a player was written on, counted from 1 as a reader counts them.
+/// Where a page shows the rule last named: beside the row of fields, beside the list as a whole, or
+/// beside the row a player was written on, counted from 1 as a reader counts them.
 #[then(expr = "that rule is about the fields")]
 fn about_the_fields(world: &mut Accounts) {
     assert_eq!(world.rule_looked_at().fields, vec!["fields"]);

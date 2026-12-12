@@ -1,12 +1,12 @@
-// The steps of adding a game's score to a competition, over the world of the application's features
-// about accounts and tournaments: addings sent through the mediator the application's tournaments
-// are stood up in, of a game between the players the scenario names, in the competition it names,
-// in the tournament it asks about, with the scores or the hoops and targets it typed, less any
-// part it said to leave out; and the games the competition has, read back from where it is kept.
-// A player is the competition's by the id it gave them, or, in a test, a team's by their id in it.
-// The competition a request asks about is found as correcting one finds it, in
-// support/updating_competitions.rs, and who it has as entering a player reads it, in
-// support/entering_players.rs. Included by the steps of each feature that adds a game.
+//! The steps of adding a game's score to a competition, over the world of the application's
+//! features about accounts and tournaments: addings sent through the mediator the application's
+//! tournaments are stood up in, of a game between the players the scenario names, in the
+//! competition it names, in the tournament it asks about, with the scores or the hoops and targets
+//! it typed, less any part it said to leave out; and the games the competition has, read back from
+//! where it is kept. A player is the competition's by the id it gave them, or, in a test, a team's
+//! by their id in it. The competition a request asks about is found as correcting one finds it, in
+//! `support/updating_competitions.rs`, and who it has as entering a player reads it, in
+//! `support/entering_players.rs`. Included by the steps of each feature that adds a game.
 use croquetscores_application::operations::competitions::add_game::{AddGame, GameRequest};
 use croquetscores_application::operations::competitions::advantage_scores::{ScoresAsked, Typed};
 use croquetscores_domain::tournaments::competition::{CompetitionPlayerId, Game, GameId};
@@ -16,23 +16,28 @@ use cucumber::{given, then, when};
 use crate::accounts::Accounts;
 use crate::adding_competitions::about;
 
-// Who a game is between, as a scenario says them: a player by their name, or one written as the
-// scenario wrote them.
+/// Who a game is between, as a scenario says them: a player by their name, or one written as the
+/// scenario wrote them.
 pub(crate) enum Side<'a> {
     Named(&'a str),
     Written(String),
 }
 
-// What a scenario types for a game: the two scores, or, in an Advantage game, each side's hoops
-// and target.
+/// What a scenario types for a game: the two scores, or, in an Advantage game, each side's hoops
+/// and target.
 pub(crate) enum Typing<'a> {
     Scores(&'a str, &'a str),
     Advantage([&'a str; 4]),
 }
 
 impl Accounts {
-    // Whether the competition `name` of the tournament looked at is a test, whose players are its
-    // teams'.
+    /// Whether the competition `name` of the tournament looked at is a test, whose players are its
+    /// teams'.
+    ///
+    /// # Panics
+    ///
+    /// Where the tournament looked at has no competition called `name`, as
+    /// `Accounts::competition_called` says.
     async fn is_a_test(&self, name: &str) -> bool {
         matches!(
             self.competition_called(name).await.shape,
@@ -40,9 +45,15 @@ impl Accounts {
         )
     }
 
-    // The id `name` plays the competition `competition` by, as it is written: in a test, their id
-    // in their team, and in any other competition the id it gave them. Where the tournament asked
-    // about is not kept, it is refused before the player is looked for, so any id will do.
+    /// The id `name` plays the competition `competition` by, as it is written: in a test, their id
+    /// in their team, and in any other competition the id it gave them. Where the tournament asked
+    /// about is not kept, it is refused before the player is looked for, so any id will do.
+    ///
+    /// # Panics
+    ///
+    /// Where the tournament asked about is kept and `name` does not play `competition`, as
+    /// `Accounts::game_player_called` says; or where the scenario looks at no tournament, or the
+    /// application's tournaments are not stood up.
     pub(crate) async fn game_player_written(&self, competition: &str, side: Side<'_>) -> String {
         let name = match side {
             Side::Written(written) => return written,
@@ -54,7 +65,13 @@ impl Accounts {
         self.game_player_called(competition, name).await.to_string()
     }
 
-    // The id `name` plays the competition `competition` by.
+    /// The id `name` plays the competition `competition` by.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament, nothing is kept of it, it has no competition
+    /// called `competition`, or `name` does not play it: in a test, no team of the tournament has a
+    /// player called `name`, and in any other competition, `name` is not in it.
     pub(crate) async fn game_player_called(
         &self,
         competition: &str,
@@ -73,8 +90,16 @@ impl Accounts {
         self.competition_player_called(competition, name).await
     }
 
-    // Sent with what the scenario typed, less what it said to leave out, which is then forgotten
-    // so that the next adding says its own.
+    /// Sent with what the scenario typed, less what it said to leave out, which is then forgotten
+    /// so that the next adding says its own.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament and has written none, the application's
+    /// tournaments are not stood up, the tournament is kept and has no competition called
+    /// `competition` or no player in it called `winner` or `loser`, a part the scenario said to
+    /// leave out is not a part of a game, or the mediator panics in sending the adding, as
+    /// `Mediator::send` says.
     pub(crate) async fn add_the_game(
         &mut self,
         account: &str,
@@ -110,8 +135,15 @@ impl Accounts {
         self.tournaments.game_added = self.answered_or_refused(outcome);
     }
 
-    // The game in use in the competition `competition` in which `winner` beat `loser`, as it is
-    // kept.
+    /// The game in use in the competition `competition` in which `winner` beat `loser`, as it is
+    /// kept.
+    ///
+    /// # Panics
+    ///
+    /// Where `competition` has no game of `winner` beating `loser`, or as
+    /// `Accounts::game_player_called` and `Accounts::competition_as_kept` do: where the scenario
+    /// looks at no tournament, nothing is kept of it, it has no competition called `competition`,
+    /// or `winner` or `loser` does not play it.
     pub(crate) async fn game_kept(&self, competition: &str, winner: &str, loser: &str) -> Game {
         let winner_id = self.game_player_called(competition, winner).await;
         let loser_id = self.game_player_called(competition, loser).await;
@@ -125,6 +157,14 @@ impl Accounts {
     }
 
     // Both ways a scenario says a game's scores are read alike, since what is kept is the same.
+    /// Checks the game in `competition` in which `winner` beat `loser` is kept scored
+    /// `winner_score` to `loser_score`.
+    ///
+    /// # Panics
+    ///
+    /// Where it is kept with other scores, or the tournament looked at has no competition called
+    /// `competition`, it has no player called `winner` or `loser`, or it has no game of `winner`
+    /// beating `loser`, as `Accounts::game_kept` says.
     pub(crate) async fn game_kept_scored(
         &self,
         competition: &str,
@@ -144,7 +184,7 @@ impl Accounts {
     }
 }
 
-// What a scenario typed, as a request for a game says it.
+/// What a scenario typed, as a request for a game says it.
 pub(crate) fn scores_typed(typing: Typing<'_>) -> ScoresAsked {
     let text = |typed: &str| Some(typed.to_owned());
     let hoops = |typed: &str| Some(Typed::Text(typed.to_owned()));
@@ -166,7 +206,11 @@ pub(crate) fn scores_typed(typing: Typing<'_>) -> ScoresAsked {
     }
 }
 
-// The field a part of a game is read from, by the words a scenario says it in.
+/// The field a part of a game is read from, by the words a scenario says it in.
+///
+/// # Panics
+///
+/// Where `part` is not a part of a game.
 fn field_of(part: &str) -> &'static str {
     match part {
         "winner" => "winner",
@@ -181,6 +225,11 @@ fn field_of(part: &str) -> &'static str {
     }
 }
 
+/// Leaves the part of `game` a scenario says in the words `part` out of it.
+///
+/// # Panics
+///
+/// Where `part` is not a part of a game.
 pub(crate) fn leave_out(game: &mut GameRequest, part: &str) {
     let scores = &mut game.scores;
     match field_of(part) {
@@ -207,6 +256,16 @@ fn to_leave_out(world: &mut Accounts, part: String) {
 // Done before ------------------------------------------------------------------------------------
 
 // Not refused: a scenario that says it was done is not about whether it could be.
+/// Adds the game of `winner` beating `loser` by the scores typed to `competition`, as the account
+/// at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, adding the game is refused, the scenario looks at
+/// no tournament and has written none, the application's tournaments are not stood up, the
+/// tournament is kept and has no competition called `competition` or no player in it called
+/// `winner` or `loser`, a part the scenario said to leave out is not a part of a game, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[given(
     regex = r#"^"([^"]*)" has added the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) in "([^"]*)"$"#
 )]
@@ -233,6 +292,16 @@ async fn has_added(
 
 // Not refused, as adding a game by its scores is not. Each score is quoted, so that it can be one
 // a scorer typed with spaces in it.
+/// Adds the game of `winner` beating `loser` by the scores typed, quoted, to `competition`, as the
+/// account at `address`.
+///
+/// # Panics
+///
+/// As `has_added` does: where no account was registered at `address`, adding the game is refused,
+/// the scenario looks at no tournament and has written none, the application's tournaments are not
+/// stood up, the tournament is kept and has no competition called `competition` or no player in it
+/// called `winner` or `loser`, a part the scenario said to leave out is not a part of a game, or
+/// the mediator panics in sending the adding, as `Mediator::send` says.
 #[given(
     expr = "{string} has added the game of {string} beating {string} typed as {string} to {string} in {string}"
 )]
@@ -258,6 +327,16 @@ async fn has_added_typed_as(
 }
 
 // Not refused, as adding a game by its scores is not.
+/// Adds the Advantage game of `winner` beating `loser` by each side's hoops and target to
+/// `competition`, as the account at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, adding the game is refused, the scenario looks at
+/// no tournament and has written none, the application's tournaments are not stood up, the
+/// tournament is kept and has no competition called `competition` or no player in it called
+/// `winner` or `loser`, a part the scenario said to leave out is not a part of a game, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[given(
     regex = r#"^"([^"]*)" has added the Advantage game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"$"#
 )]
@@ -287,6 +366,16 @@ async fn has_added_advantage(
 
 // Adding -----------------------------------------------------------------------------------------
 
+/// Adds the game of `winner` beating `loser` by the scores typed to `competition`, as the account
+/// at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the scenario looks at no tournament and has
+/// written none, the application's tournaments are not stood up, the tournament is kept and has no
+/// competition called `competition` or no player in it called `winner` or `loser`, a part the
+/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" adds the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) in "([^"]*)"$"#
 )]
@@ -310,6 +399,16 @@ async fn adds(
         .await;
 }
 
+/// Adds the game of `winner` beating `loser` by the scores typed to `competition`, as the account
+/// the scenario took hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, the scenario looks at no tournament and has written
+/// none, the application's tournaments are not stood up, the tournament is kept and has no
+/// competition called `competition` or no player in it called `winner` or `loser`, a part the
+/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(
     regex = r#"^the reader signed in to that account adds the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) in "([^"]*)"$"#
 )]
@@ -332,6 +431,15 @@ async fn that_account_adds(
         .await;
 }
 
+/// Adds the game of `winner` beating `loser` by the scores typed to `competition`, as the account
+/// written as `written`.
+///
+/// # Panics
+///
+/// Where the scenario looks at no tournament and has written none, the application's tournaments
+/// are not stood up, the tournament is kept and has no competition called `competition` or no
+/// player in it called `winner` or `loser`, a part the scenario said to leave out is not a part of
+/// a game, or the mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     regex = r#"^the reader signed in to the account written as "([^"]*)" adds the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+) in "([^"]*)"$"#
 )]
@@ -356,6 +464,16 @@ async fn the_account_written_as_adds(
 
 // A player's id of the right kind, which the competition has never had. Won 26 to 17, as nothing
 // here turns on the scores.
+/// Adds the game of `winner` beating a player `competition` does not have, as the account at
+/// `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the scenario looks at no tournament and has
+/// written none, the application's tournaments are not stood up, the tournament is kept and has no
+/// competition called `competition` or no player in it called `winner`, a part the scenario said to
+/// leave out is not a part of a game, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the game of {string} beating a player the competition {string} does not have"
 )]
@@ -380,6 +498,16 @@ async fn adds_against_one_not_had(
 }
 
 // Won 26 to 17, as nothing here turns on the scores.
+/// Adds the game of `winner` beating the player written as `written` to `competition`, as the
+/// account at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the scenario looks at no tournament and has
+/// written none, the application's tournaments are not stood up, the tournament is kept and has no
+/// competition called `competition` or no player in it called `winner`, a part the scenario said to
+/// leave out is not a part of a game, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the game of {string} beating the player written as {string} in {string}"
 )]
@@ -401,7 +529,15 @@ async fn adds_against_one_written_as(
         .await;
 }
 
-// Each side's hoops and target as they were typed, a "w" after either among them.
+/// Each side's hoops and target as they were typed, a "w" after either among them.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the scenario looks at no tournament and has
+/// written none, the application's tournaments are not stood up, the tournament is kept and has no
+/// competition called `competition` or no player in it called `winner` or `loser`, a part the
+/// scenario said to leave out is not a part of a game, or the mediator panics in sending the
+/// adding, as `Mediator::send` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" adds the Advantage game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"$"#
 )]
@@ -430,6 +566,14 @@ async fn adds_advantage(
 
 // What came of it --------------------------------------------------------------------------------
 
+/// Checks the last adding was answered with the id of the game of `winner` beating `loser` in
+/// `competition`.
+///
+/// # Panics
+///
+/// Where it was refused or answered with another id, or the tournament looked at has no competition
+/// called `competition`, it has no player called `winner` or `loser`, or it has no game of `winner`
+/// beating `loser`, as `Accounts::game_kept` says.
 #[then(expr = "it is answered with the id of the game of {string} beating {string} in {string}")]
 async fn answered_with_the_id(
     world: &mut Accounts,
@@ -445,6 +589,13 @@ async fn answered_with_the_id(
     assert_eq!(world.tournaments.game_added, Some(id));
 }
 
+/// Checks `competition` has the game of `winner` beating `loser`, scored as the scenario says.
+///
+/// # Panics
+///
+/// Where it is kept with other scores, or the tournament looked at has no competition called
+/// `competition`, it has no player called `winner` or `loser`, or it has no game of `winner`
+/// beating `loser`, as `Accounts::game_kept` says.
 #[then(
     regex = r#"^the competition "([^"]*)" has the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+)$"#
 )]
@@ -461,6 +612,13 @@ async fn has_the_game(
         .await;
 }
 
+/// Checks `competition` has the game of `winner` beating `loser`, kept as the scenario says.
+///
+/// # Panics
+///
+/// Where it is kept with other scores, or the tournament looked at has no competition called
+/// `competition`, it has no player called `winner` or `loser`, or it has no game of `winner`
+/// beating `loser`, as `Accounts::game_kept` says.
 #[then(
     expr = "the competition {string} has the game of {string} beating {string} kept as {string} to {string}"
 )]
@@ -477,6 +635,11 @@ async fn has_the_game_kept_as(
         .await;
 }
 
+/// Checks the rule last named is about the part of a game `part`.
+///
+/// # Panics
+///
+/// Where it is about something else, or no rule has been named yet.
 #[then(
     regex = r"^that rule is about the (winner|winner's score|loser|loser's score|winner's hoops|winner's target|loser's hoops|loser's target)$"
 )]

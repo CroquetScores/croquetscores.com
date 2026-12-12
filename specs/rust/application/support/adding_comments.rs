@@ -1,6 +1,6 @@
-// The steps of adding a comment, over the world of the application's features about commentaries:
-// addings sent through the mediator the application's tournaments are stood up in, about the
-// commentary the scenario names. Included by the steps of adding a comment.
+//! The steps of adding a comment, over the world of the application's features about commentaries:
+//! addings sent through the mediator the application's tournaments are stood up in, about the
+//! commentary the scenario names. Included by the steps of adding a comment.
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_domain::tournaments::commentary::CommentaryId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
@@ -9,6 +9,13 @@ use cucumber::{then, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
+    /// Adds the comment `text` to `commentary` of `tournament`, as the account written as
+    /// `account`, and remembers it by what it says where it is added.
+    ///
+    /// # Panics
+    ///
+    /// Where no part of the application has been stood up, or the mediator panics in sending the
+    /// adding, as `Mediator::send` says.
     async fn add_a_comment(
         &mut self,
         account: &str,
@@ -31,6 +38,13 @@ impl Accounts {
     }
 }
 
+/// Adds the comment `text` to the commentary `title` of `name`, as the account at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no tournament called `name` was created, its
+/// commentaries cannot be read, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the comment {string} to {string} of {string}"
 )]
@@ -43,6 +57,14 @@ async fn adds(world: &mut Accounts, address: String, text: String, title: String
         .await;
 }
 
+/// Adds the comment `text` to the commentary `title` of `name`, as the account the scenario took
+/// hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, no tournament called `name` was created, its
+/// commentaries cannot be read, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[when(
     expr = "the reader signed in to that account adds the comment {string} to {string} of {string}"
 )]
@@ -55,6 +77,14 @@ async fn that_account_adds(world: &mut Accounts, text: String, title: String, na
         .await;
 }
 
+/// Adds a comment `length` characters long to the commentary `title` of `name`, as the account at
+/// `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no tournament called `name` was created, its
+/// commentaries cannot be read, or the mediator panics in sending the adding, as `Mediator::send`
+/// says.
 #[when(
     expr = "the reader signed in to the account for {string} adds a comment of {int} characters to {string} of {string}"
 )]
@@ -78,8 +108,14 @@ async fn adds_a_long_one(
         .await;
 }
 
-// Another tournament's commentary, by its id, asked to be written in as one of the tournament
-// named.
+/// Another tournament's commentary, by its id, asked to be written in as one of the tournament
+/// named.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no tournament called `of` or `asked_as` was
+/// created, the commentaries of `of` cannot be read, or the mediator panics in sending the adding,
+/// as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the comment {string} to {string} of {string} as a commentary of {string}"
 )]
@@ -101,6 +137,12 @@ async fn adds_as_a_commentary_of(
         .await;
 }
 
+/// Adds the comment `text` to a commentary `name` does not have, as the account at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no tournament called `name` was created, or the
+/// mediator panics in sending the adding, as `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the comment {string} to a commentary of {string} there is not"
 )]
@@ -117,6 +159,13 @@ async fn adds_to_one_there_is_not(
         .await;
 }
 
+/// Adds the comment `text` to a commentary of a tournament there is not, as the account at
+/// `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or the mediator panics in sending the adding, as
+/// `Mediator::send` says.
 #[when(
     expr = "the reader signed in to the account for {string} adds the comment {string} to a commentary of a tournament there is not"
 )]
@@ -132,6 +181,13 @@ async fn adds_to_a_tournament_there_is_not(world: &mut Accounts, address: String
         .await;
 }
 
+/// Checks the last adding was answered with the id of the comment `text` in the commentary `title`
+/// of `name`.
+///
+/// # Panics
+///
+/// Where it was refused or answered with another id, the commentary has no comment `text`, or the
+/// commentary cannot be found, as `Accounts::commentary_called` says.
 #[then(expr = "it is answered with the id of the comment {string} in {string} of {string}")]
 async fn answered_with_the_id(world: &mut Accounts, text: String, title: String, name: String) {
     let answered = world

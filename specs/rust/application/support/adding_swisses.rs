@@ -1,16 +1,17 @@
-// The steps of adding a Swiss to a tournament, over the world of the application's features about
-// accounts and tournaments: addings sent through the mediator the application's tournaments are
-// stood up in, of the Swiss the scenario names, to the tournament it looks at, the best of 1 unless
-// it said otherwise. What came of them is read by the steps every feature about adding a
-// competition shares, in support/adding_competitions.rs. Included by the steps of adding a Swiss.
+//! The steps of adding a Swiss to a tournament, over the world of the application's features about
+//! accounts and tournaments: addings sent through the mediator the application's tournaments are
+//! stood up in, of the Swiss the scenario names, to the tournament it looks at, the best of 1
+//! unless it said otherwise. What came of them is read by the steps every feature about adding a
+//! competition shares, in `support/adding_competitions.rs`. Included by the steps of adding a
+//! Swiss.
 use croquetscores_application::operations::tournaments::add_swiss::{AddSwiss, SwissRequest};
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;
 
 impl Accounts {
-    // Taken, not read, so that what a scenario says of the next Swiss is not said of every one
-    // after it.
+    /// Taken, not read, so that what a scenario says of the next Swiss is not said of every one
+    /// after it.
     fn swiss_to_add(&mut self, name: &str) -> SwissRequest {
         let said = std::mem::take(&mut self.tournaments.competition_said);
         SwissRequest {
@@ -42,7 +43,7 @@ fn best_of(world: &mut Accounts, games: i32) {
 
 // Done before ------------------------------------------------------------------------------------
 
-// Not refused: a scenario that says it was done is not about whether it could be.
+/// Not refused: a scenario that says it was done is not about whether it could be.
 #[given(expr = "{string} has added the Swiss {string}")]
 async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);

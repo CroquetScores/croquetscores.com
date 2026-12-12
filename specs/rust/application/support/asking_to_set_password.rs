@@ -1,6 +1,6 @@
-// The steps of asking for a link to set a password, over the world of the application's features
-// about accounts: askings sent through the mediator asking is stood up in. Included by the steps of
-// asking to set a password.
+//! The steps of asking for a link to set a password, over the world of the application's features
+//! about accounts: askings sent through the mediator asking is stood up in. Included by the steps
+//! of asking to set a password.
 use croquetscores_application::operations::accounts::ask_to_set_password::AskToSetPassword;
 use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{given, then, when};
@@ -8,8 +8,15 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, a_key};
 
 impl Accounts {
-    // From the site's own website, unless the scenario said otherwise, and remembered, so that the
-    // same asking can be sent again.
+    /// Asks for a link to set the password of `account`, in the request `request_id`.
+    ///
+    /// From the site's own website, unless the scenario said otherwise, and remembered, so that the
+    /// same asking can be sent again.
+    ///
+    /// # Panics
+    ///
+    /// Where `request_id` is blank, no part of the application has been stood up, or sending the
+    /// asking panics, as `Mediator::send` says.
     async fn ask_to_set_password(&mut self, request_id: String, account: String) {
         let website = self
             .confirmations
@@ -24,6 +31,12 @@ impl Accounts {
     }
 }
 
+/// Asks for a link to set a password as the reader signed in to the account at `address`.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, the request id the scenario gave is blank, or sending
+/// the asking panics, as `Accounts::ask_to_set_password` says.
 #[given(
     expr = "setting a password has been asked for by the reader signed in to the account for {string}"
 )]
@@ -37,6 +50,13 @@ async fn asked_for_the_account_for(world: &mut Accounts, address: String) {
 }
 
 // Each with a request id of its own, so that each is an asking of its own.
+/// Asks for a link to set a password `times` times as the reader signed in to the account at
+/// `address`.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, an asking is refused, or sending one panics, as
+/// `Accounts::ask_to_set_password` says.
 #[given(
     expr = "setting a password has been asked for by the reader signed in to the account for {string} {int} times"
 )]
@@ -48,6 +68,12 @@ async fn asked_times(world: &mut Accounts, address: String, times: usize) {
     }
 }
 
+/// Checks no email has been counted as written to the account taken hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, something is counted as written to it, or the
+/// scenario's database cannot be reached, as `KeepsAccounts::written_to` says.
 #[then(expr = "nothing has been counted as written to that account")]
 async fn nothing_counted(world: &mut Accounts) {
     let account = world
@@ -62,6 +88,12 @@ async fn nothing_counted(world: &mut Accounts) {
     );
 }
 
+/// Asks for a link to set a password as the reader signed in to the account taken hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or sending the asking panics, as
+/// `Accounts::ask_to_set_password` says.
 #[when(expr = "setting a password is asked for by the reader signed in to that account")]
 async fn asked_for_that_account(world: &mut Accounts) {
     let account = world
@@ -72,7 +104,11 @@ async fn asked_for_that_account(world: &mut Accounts) {
     world.ask_to_set_password(a_key(), account).await;
 }
 
-// An account nobody has, taken hold of, so that what was counted against it can be looked for.
+/// An account nobody has, taken hold of, so that what was counted against it can be looked for.
+///
+/// # Panics
+///
+/// Where sending the asking panics, as `Accounts::ask_to_set_password` says.
 #[when(expr = "setting a password is asked for by the reader signed in to an account nobody has")]
 async fn asked_for_nobody(world: &mut Accounts) {
     let account = AccountId::mint().value().to_owned();
@@ -80,6 +116,11 @@ async fn asked_for_nobody(world: &mut Accounts) {
     world.ask_to_set_password(a_key(), account).await;
 }
 
+/// Asks for a link to set a password as the reader signed in to the account written as `account`.
+///
+/// # Panics
+///
+/// Where sending the asking panics, as `Accounts::ask_to_set_password` says.
 #[when(
     expr = "setting a password is asked for by the reader signed in to the account written as {string}"
 )]
@@ -87,6 +128,12 @@ async fn asked_for_written_as(world: &mut Accounts, account: String) {
     world.ask_to_set_password(a_key(), account).await;
 }
 
+/// Sends the last asking to set a password again, in the same request.
+///
+/// # Panics
+///
+/// Where nothing has been asked yet, or sending the asking panics, as
+/// `Accounts::ask_to_set_password` says.
 #[when(expr = "the same asking to set a password is sent again")]
 async fn sent_again(world: &mut Accounts) {
     let (request_id, account) = world

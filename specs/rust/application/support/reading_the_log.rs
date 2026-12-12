@@ -1,6 +1,6 @@
-// The steps of reading the server's log, over the world of the application's features about
-// accounts: reads sent through the mediator the server log is stood up in, as an administrator
-// sends them from the logs page. Included by the steps of reading the log.
+//! The steps of reading the server's log, over the world of the application's features about
+//! accounts: reads sent through the mediator the server log is stood up in, as an administrator
+//! sends them from the logs page. Included by the steps of reading the log.
 use croquetscores_application::operations::logs::log_entries::LogEntries;
 use croquetscores_application::server_log::LogEntry;
 use cucumber::{then, when};
@@ -8,11 +8,24 @@ use cucumber::{then, when};
 use crate::accounts::{Accounts, moment};
 
 impl Accounts {
+    /// The entries the last reading of the log answered.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been read yet, or the reading was refused.
     fn entries_read(&self) -> &[LogEntry] {
         assert_eq!(self.failure, None, "Reading was refused.");
         self.log_read.as_deref().expect("Nothing has been read.")
     }
 
+    /// Asks the mediator for the entries of the log as the account at `reader`, from `severity` and
+    /// mentioning `mentioning` where they are given, and keeps what it answered.
+    ///
+    /// # Panics
+    ///
+    /// Where `reader` is not an email address, nothing keeps accounts, no account is found at
+    /// `reader` or it cannot be read back, no part of the application has been stood up, or asking
+    /// the mediator panics, as `Mediator::query` says.
     async fn read_the_log(
         &mut self,
         reader: &str,
@@ -32,6 +45,14 @@ impl Accounts {
 // A severity is written bare, as the log names it, or in quotes where the scenario means one the
 // log does not write in. A part the step does not say is an empty capture, and so is told from a
 // text of nothing by the quotes round what is said, which are kept in the capture for that.
+/// Reads the log as the account at `reader`, from a severity and mentioning a text where the step
+/// says them.
+///
+/// # Panics
+///
+/// Where `reader` is not an email address, nothing keeps accounts, no account is found at `reader`
+/// or it cannot be read back, no part of the application has been stood up, or asking the mediator
+/// panics, as `Mediator::query` says.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" reads the log(?: from the severity ("[^"]*"|\w+))?(?: mentioning ("[^"]*"))?$"#
 )]
@@ -46,11 +67,23 @@ async fn reads_the_log(world: &mut Accounts, reader: String, severity: String, m
         .await;
 }
 
+/// Checks how many entries of the log are answered.
+///
+/// # Panics
+///
+/// Where nothing has been read yet, the reading was refused, or another number of entries are
+/// answered.
 #[then(regex = r"^(\d+) entr(?:y|ies) (?:is|are) answered$")]
 fn so_many_answered(world: &mut Accounts, count: usize) {
     assert_eq!(world.entries_read().len(), count);
 }
 
+/// Checks what the first entry answered says.
+///
+/// # Panics
+///
+/// Where nothing has been read yet, the reading was refused, or the first entry says something
+/// else, or there is none.
 #[then(expr = "the first entry answered says {string}")]
 fn first_says(world: &mut Accounts, said: String) {
     assert_eq!(
@@ -62,6 +95,12 @@ fn first_says(world: &mut Accounts, said: String) {
     );
 }
 
+/// Checks when the first entry answered was written.
+///
+/// # Panics
+///
+/// Where nothing has been read yet, the reading was refused, `written_at` cannot be read as a
+/// moment, or the first entry was written at another moment, or there is none.
 #[then(expr = "the first entry answered was written at {string}")]
 fn first_written_at(world: &mut Accounts, written_at: String) {
     assert_eq!(
@@ -70,6 +109,12 @@ fn first_written_at(world: &mut Accounts, written_at: String) {
     );
 }
 
+/// Checks the severity of the first entry answered.
+///
+/// # Panics
+///
+/// Where nothing has been read yet, the reading was refused, or the first entry has another
+/// severity, or there is none.
 #[then(regex = r"^the first entry answered has the severity (\w+)$")]
 fn first_has_the_severity(world: &mut Accounts, severity: String) {
     assert_eq!(

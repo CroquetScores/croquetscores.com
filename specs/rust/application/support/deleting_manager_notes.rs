@@ -1,6 +1,6 @@
-// The steps of deleting a manager note, over the world of the application's features about manager
-// notes: deletings sent through the mediator the application's tournaments are stood up in, about
-// the note the scenario names by its title. Included by the steps of deleting a manager note.
+//! The steps of deleting a manager note, over the world of the application's features about manager
+//! notes: deletings sent through the mediator the application's tournaments are stood up in, about
+//! the note the scenario names by its title. Included by the steps of deleting a manager note.
 use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
@@ -9,6 +9,13 @@ use cucumber::{then, when};
 use crate::accounts::Accounts;
 
 impl Accounts {
+    /// Sends a deleting of `note` of `tournament`, as `account`, at the scenario's moment, and keeps
+    /// what it was answered with.
+    ///
+    /// # Panics
+    ///
+    /// Where no part of the application has been stood up, or the mediator panics, as
+    /// `Mediator::send` says.
     async fn delete_a_manager_note(
         &mut self,
         account: &str,
@@ -22,6 +29,12 @@ impl Accounts {
     }
 }
 
+/// Deletes the manager note `title` of the tournament `name`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no tournament called `name` was created, the
+/// application's tournaments are not stood up, or the mediator panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes the manager note {string} of {string}"
 )]
@@ -34,6 +47,13 @@ async fn deletes(world: &mut Accounts, address: String, title: String, name: Str
         .await;
 }
 
+/// Deletes the manager note `title` of the tournament `name`, as the account the scenario took
+/// hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, no tournament called `name` was created, the
+/// application's tournaments are not stood up, or the mediator panics on the deleting.
 #[when(expr = "the reader signed in to that account deletes the manager note {string} of {string}")]
 async fn that_account_deletes(world: &mut Accounts, title: String, name: String) {
     let account = world.account_held();
@@ -44,6 +64,12 @@ async fn that_account_deletes(world: &mut Accounts, title: String, name: String)
         .await;
 }
 
+/// Deletes a manager note the tournament `name` does not have.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no tournament called `name` was created, or the
+/// mediator panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a manager note {string} does not have"
 )]
@@ -55,7 +81,12 @@ async fn deletes_one_there_is_not(world: &mut Accounts, address: String, name: S
         .await;
 }
 
-// What was written where a note's id is, which is no note's id.
+/// What was written where a note's id is, which is no note's id.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, no tournament called `name` was created, no part
+/// of the application has been stood up, or the mediator panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a manager note of {string} written as {string}"
 )]
@@ -77,6 +108,11 @@ async fn deletes_one_written_as(
     world.answered_or_refused(outcome);
 }
 
+/// Deletes a manager note of a tournament never created.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or the mediator panics on the deleting.
 #[when(
     expr = "the reader signed in to the account for {string} deletes a manager note of a tournament there is not"
 )]
@@ -91,6 +127,13 @@ async fn deletes_in_a_tournament_there_is_not(world: &mut Accounts, address: Str
         .await;
 }
 
+/// Checks the note `title` of the tournament `name` last recorded its deleting by `address`.
+///
+/// # Panics
+///
+/// Where the note recorded nothing, or last recorded something other than its deleting by the
+/// account registered at `address`; or where no tournament called `name` was created, no account
+/// was registered at `address`, or the application's tournaments are not stood up.
 #[then(expr = "the manager note {string} of {string} was deleted by the account for {string}")]
 async fn was_deleted_by(world: &mut Accounts, title: String, name: String, address: String) {
     let id = world

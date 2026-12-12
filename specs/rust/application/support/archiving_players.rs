@@ -1,15 +1,25 @@
-// The steps of archiving a tournament's player, over the world of the application's features about
-// accounts and tournaments: archivings sent through the mediator the application's tournaments are
-// stood up in, of the player the scenario names in the tournament it looks at, and whether the
-// player is archived, read back from where it is kept. Whether the player is in a competition is
-// asked by the steps of entering players, which each feature here includes too. Included by the
-// steps of each feature that archives a tournament's player, or asks whether one is.
+//! The steps of archiving a tournament's player, over the world of the application's features about
+//! accounts and tournaments: archivings sent through the mediator the application's tournaments are
+//! stood up in, of the player the scenario names in the tournament it looks at, and whether the
+//! player is archived, read back from where it is kept. Whether the player is in a competition is
+//! asked by the steps of entering players, which each feature here includes too. Included by the
+//! steps of each feature that archives a tournament's player, or asks whether one is.
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
 
 impl Accounts {
+    /// Sends the archiving of the tournament's player `name` as the account written as `account`,
+    /// and keeps what it was answered with.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario neither wrote the tournament's id nor looks at a tournament, the scenario
+    /// wrote no player's id and the tournament looked at is kept and has no player called `name`,
+    /// the application's tournaments are not stood up or cannot be read, or no part of the
+    /// application has been stood up, or a behaviour or the handler of the archiving panics, as
+    /// `Mediator::send` says.
     async fn archive_the_player(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let player = self.player_asked_about(Some(name)).await;
@@ -27,6 +37,12 @@ impl Accounts {
         self.answered_or_refused(outcome);
     }
 
+    /// Whether the tournament's player `name` is archived, as the tournament looked at is kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario looks at no tournament, nothing is kept of it, it has no player called
+    /// `name`, or the application's tournaments are not stood up or cannot be read.
     async fn player_is_archived(&self, name: &str) -> bool {
         let id = self.tournament_player_called(name).await;
         self.the_tournament()
@@ -41,6 +57,12 @@ impl Accounts {
 
 // Sent as the account asks, and not refused: a scenario that says it was done is not about whether
 // it could be.
+/// Archives the tournament's player `name` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, the archiving could not be sent, as
+/// `Accounts::archive_the_player` says, or it was refused.
 #[given(expr = "{string} has archived the player {string}")]
 async fn has_archived(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
@@ -48,18 +70,37 @@ async fn has_archived(world: &mut Accounts, address: String, name: String) {
     assert_eq!(world.failure, None, "Archiving the player was refused.");
 }
 
+/// Archives the tournament's player `name` as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, or the archiving could not be sent, as
+/// `Accounts::archive_the_player` says.
 #[when(expr = "the reader signed in to the account for {string} archives the player {string}")]
 async fn archives(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
     world.archive_the_player(account.value(), &name).await;
 }
 
+/// Archives the tournament's player `name` as the account the scenario took hold of.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or the archiving could not be sent, as
+/// `Accounts::archive_the_player` says.
 #[when(expr = "the reader signed in to that account archives the player {string}")]
 async fn that_account_archives(world: &mut Accounts, name: String) {
     let account = world.account_held();
     world.archive_the_player(&account, &name).await;
 }
 
+/// Checks the tournament's player `name` is archived.
+///
+/// # Panics
+///
+/// Where they are not archived, or the scenario looks at no tournament, nothing is kept of it, it
+/// has no player called `name`, or the application's tournaments are not stood up or cannot be
+/// read.
 #[then(expr = "the tournament's player {string} is archived")]
 async fn is_archived(world: &mut Accounts, name: String) {
     assert!(
@@ -68,6 +109,12 @@ async fn is_archived(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the tournament's player `name` is not archived.
+///
+/// # Panics
+///
+/// Where they are archived, or the scenario looks at no tournament, nothing is kept of it, it has
+/// no player called `name`, or the application's tournaments are not stood up or cannot be read.
 #[then(expr = "the tournament's player {string} is not archived")]
 async fn is_not_archived(world: &mut Accounts, name: String) {
     assert!(

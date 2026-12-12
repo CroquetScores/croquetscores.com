@@ -1,6 +1,6 @@
-// The steps of changing a password with the one the account has now, over the world of the
-// application's features about accounts: its handler, and its validator, are put in the mediator
-// asking for a way back in is stood up in. Included by the steps of changing a password.
+//! The steps of changing a password with the one the account has now, over the world of the
+//! application's features about accounts: its handler, and its validator, are put in the mediator
+//! asking for a way back in is stood up in. Included by the steps of changing a password.
 use croquetscores_application::moments::shifted_by;
 use croquetscores_application::operations::accounts::change_password::ChangePassword;
 use croquetscores_application::validation_behaviour::broken_by;
@@ -9,8 +9,15 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, code_of};
 
 impl Accounts {
-    // From the site's own website, unless the scenario said otherwise, with the passwords the
-    // scenario gave, the new one confirmed as it was typed unless the scenario said otherwise.
+    /// Changes, as the reader signed in to `account`, the account's password.
+    ///
+    /// From the site's own website, unless the scenario said otherwise, with the passwords the
+    /// scenario gave, the new one confirmed as it was typed unless the scenario said otherwise.
+    ///
+    /// # Panics
+    ///
+    /// Where no current or no new password has been given, no part of the application has been
+    /// stood up, or sending the change panics, as `Mediator::send` says.
     async fn change_password(&mut self, account: String) {
         let changing = self.changing.clone();
         let current = changing
@@ -62,6 +69,14 @@ fn the_new_password_confirmed(world: &mut Accounts, password: String) {
 }
 
 // Changed in a request of its own, as changing it from another tab would.
+/// Changes the password of the account at `address` to `password` while the new one is asked
+/// about.
+///
+/// # Panics
+///
+/// Where the application's password hasher has not been stood up or fails to hash `password`,
+/// there is no account at `address`, the account is forgotten or not yet confirmed, or a lock on
+/// what is done meanwhile has been poisoned.
 #[given(
     expr = "the password of the account for {string} is changed to {string} while the new one is asked about"
 )]
@@ -82,6 +97,12 @@ fn a_minute_has_passed(world: &mut Accounts) {
 
 // Changing ----------------------------------------------------------------------------------------
 
+/// Changes the password of the account at `address`, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, or changing panics, as
+/// `Accounts::change_password` says.
 #[given(expr = "the reader signed in to the account for {string} has changed its password")]
 #[when(expr = "the reader signed in to the account for {string} changes its password")]
 async fn changes_its_password(world: &mut Accounts, address: String) {
@@ -89,6 +110,12 @@ async fn changes_its_password(world: &mut Accounts, address: String) {
     world.change_password(account).await;
 }
 
+/// Changes the password of the account taken hold of, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where no account has been taken hold of, or changing panics, as
+/// `Accounts::change_password` says.
 #[when(expr = "the reader signed in to that account changes its password")]
 async fn changes_that_accounts(world: &mut Accounts) {
     let account = world
@@ -99,6 +126,11 @@ async fn changes_that_accounts(world: &mut Accounts) {
     world.change_password(account).await;
 }
 
+/// Changes the password of the account written as `account`, as the reader signed in to it.
+///
+/// # Panics
+///
+/// Where changing panics, as `Accounts::change_password` says.
 #[when(expr = "the reader signed in to the account written as {string} changes its password")]
 async fn changes_written_as(world: &mut Accounts, account: String) {
     world.change_password(account).await;
@@ -106,6 +138,12 @@ async fn changes_written_as(world: &mut Accounts, account: String) {
 
 // What came of it ---------------------------------------------------------------------------------
 
+/// Checks `password` is not the password of the account at `address`.
+///
+/// # Panics
+///
+/// Where it is, there is no account at `address`, or the application's password hasher has not
+/// been stood up or fails to check it.
 #[then(expr = "{string} is not the password of the account for {string}")]
 async fn is_not_the_password(world: &mut Accounts, password: String, address: String) {
     let account = world.the_account_at(&address).await;
@@ -120,6 +158,12 @@ async fn is_not_the_password(world: &mut Accounts, password: String, address: St
 // Looked for in the events as they are kept, and in the account as it reads back, opened: the
 // events seal what is personal, so a password kept as itself would be sealed out of sight of the
 // first look, and only the second would find it.
+/// Checks nothing kept for the account at `address` contains `text`.
+///
+/// # Panics
+///
+/// Where an event or the password hash holds it, there is no account at `address`, its events
+/// cannot be read, or it has no password hash.
 #[then(expr = "nothing kept for the account for {string} contains {string}")]
 async fn nothing_kept_contains(world: &mut Accounts, address: String, text: String) {
     let account = world.the_account_at(&address).await;
