@@ -14,7 +14,9 @@ pub const GOOGLE_PATH: &str = "/auth/google";
 /// Which page sent the reader to Google, and so which one to bring them back to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SentFrom {
+    /// The register page.
     Register,
+    /// The sign in page.
     SignIn,
 }
 

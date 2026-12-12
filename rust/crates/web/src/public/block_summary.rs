@@ -2,7 +2,7 @@
 //! a row for each player ranked with their totals beside them and their place, where the grid has
 //! a column for every player. Beneath it the page says how the players level on matches won are
 //! told apart (blockSummary.feature). What every view of a competition shares is
-//! competition_pages.rs's.
+//! `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 
@@ -84,6 +84,13 @@ fn held(name: &str) -> String {
 }
 
 /// The block's summary, as its summary's address draws it.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
+/// practice.
 #[must_use]
 pub fn summary(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> String {
     let nothing = HashMap::new();

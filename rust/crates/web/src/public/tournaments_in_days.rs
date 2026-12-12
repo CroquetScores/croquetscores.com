@@ -20,17 +20,19 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
 use croquetscores_application::operations::tournaments::tournaments_in_days::{
-    TournamentsInDays, TournamentsSorting,
+    TournamentsInDays, TournamentsPage, TournamentsSorting,
 };
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
+use crate::assets::Assets;
 use crate::dates::day_written;
 use crate::errors::Failed;
 use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::public::tournament_lists::{
-    Column, DAYS_PATH, Listing, Order, Page, Sorting, asked_of, carried, carrying, chosen_of,
-    drawn, filter, one_of, redirected, refused_with, sent_page, sent_refused, settled_when_pressed,
-    sorting_read, table, years_of,
+    Asked, Column, DAYS_PATH, Listing, Order, Page, Sorting, asked_of, carried, carrying,
+    chosen_of, drawn, filter, one_of, redirected, refused_with, sent_page, sent_refused,
+    settled_when_pressed, sorting_read, table, years_of,
 };
 use crate::public::{PublicPages, fields_of};
 use crate::remembered_sorting::{set_in, written_as_a_query};
@@ -80,9 +82,11 @@ fn number_of(written: &str) -> f64 {
     .into_iter()
     .find_map(|(prefix, radix)| written.strip_prefix(prefix).map(|digits| (digits, radix)));
     if let Some((digits, radix)) = prefixed {
-        // Past the largest whole number a double holds exactly, a page is refused all the same,
-        // so a number too long to read is as good as none.
-        #[allow(clippy::cast_precision_loss)]
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "past the largest whole number a double holds exactly, a page is refused all \
+                      the same, so a number too long to read is as good as none"
+        )]
         return u64::from_str_radix(digits, radix).map_or(f64::NAN, |number| number as f64);
     }
     let unsigned = written.trim_start_matches(['+', '-']);
@@ -121,6 +125,89 @@ fn address_at(address: &Uri, page: usize) -> String {
     }
 }
 
+// What the address says, then what the device remembers: the whole range is sorted by it before
+// it is cut into pages. Nothing sorts it by the order it begins in, which is the one the table is
+// marked with.
+fn sorting_of(asked: &Asked) -> Option<Sorting> {
+    let in_address = asked
+        .sorting
+        .iter()
+        .find(|(table, _)| table == TABLE)
+        .and_then(|(_, written)| written.as_deref());
+    sorting_read(in_address)
+        .or_else(|| sorting_read(asked.remembered.get(TABLE).map(String::as_str)))
+}
+
+// What the page is headed: the days it lists, said only once they are known to be days, which the
+// application has checked. A From alone has no last day to say, and a To alone was refused before
+// this is asked.
+fn heading_of(
+    speaking: &Speaking<'_>,
+    from: Option<&str>,
+    to: Option<&str>,
+    heading_all: &str,
+) -> String {
+    let language = speaking.language.tag;
+    let written = |day: &str| {
+        format!(
+            "{} {}",
+            day_written(day, language),
+            day.get(..4).unwrap_or_default()
+        )
+    };
+    match (from, to) {
+        (None, _) => heading_all.to_owned(),
+        (Some(from), None) => speaking.say(
+            "tournamentsInDays.headingFrom",
+            &HashMap::from([("from", written(from).as_str())]),
+        ),
+        (Some(from), Some(to)) => speaking.say(
+            "tournamentsInDays.heading",
+            &HashMap::from([
+                ("from", written(from).as_str()),
+                ("to", written(to).as_str()),
+            ]),
+        ),
+    }
+}
+
+// The filter, and the table of the page's tournaments beneath it, each with its year, since the
+// days asked for can run across several.
+fn body_of(
+    assets: &Assets,
+    website: Website,
+    asked: &Asked,
+    speaking: &Speaking<'_>,
+    answered: &TournamentsPage,
+    heading: &str,
+    turning: &str,
+) -> String {
+    format!(
+        "{}\n{}",
+        filter(website, asked, speaking, answered.total),
+        table(
+            &Listing {
+                table: TABLE,
+                heading,
+                named_by: None,
+                none: &speaking.say("tournamentsInDays.none", &HashMap::new()),
+                listed: &answered.tournaments,
+                sorted_at_first: Some(Sorting {
+                    column: Column::Date,
+                    order: Order::Up,
+                }),
+                with_year: true,
+                this_year: None,
+                unsorted: false,
+                after: turning,
+            },
+            asked,
+            speaking,
+            assets,
+        ),
+    )
+}
+
 async fn tournaments_in_days(
     pages: &PublicPages,
     mediator: &Mediator,
@@ -135,8 +222,6 @@ async fn tournaments_in_days(
         return Ok(sent);
     }
     let speaking = speaking_of(extensions);
-    let nothing = HashMap::new();
-    let say = |key: &str| speaking.say(key, &nothing);
     let asked = carrying(
         asked_of(&fields, headers, website, DAYS_PATH, TABLE, &[TABLE], true),
         &fields,
@@ -144,22 +229,13 @@ async fn tournaments_in_days(
     );
     let (from, to) = (carried(&asked, "from"), carried(&asked, "to"));
     let language = speaking.language.tag;
-    let heading_all = say("tournamentsInDays.headingAll");
+    let heading_all = speaking.say("tournamentsInDays.headingAll", &HashMap::new());
     let path = address
         .path_and_query()
         .map_or(DAYS_PATH, |written| written.as_str());
 
     let page = page_of(&fields);
-    // What the address says, then what the device remembers: the whole range is sorted by it
-    // before it is cut into pages. Nothing sorts it by the order it begins in, which is the one
-    // the table is marked with.
-    let in_address = asked
-        .sorting
-        .iter()
-        .find(|(table, _)| table == TABLE)
-        .and_then(|(_, written)| written.as_deref());
-    let sorting = sorting_read(in_address)
-        .or_else(|| sorting_read(asked.remembered.get(TABLE).map(String::as_str)));
+    let sorting = sorting_of(&asked);
     let mut chose = chosen_of(&asked);
     chose.first_day.clone_from(&from);
     chose.last_day.clone_from(&to);
@@ -195,9 +271,12 @@ async fn tournaments_in_days(
             };
         }
     };
-    // The application has refused a page that is not a whole number of at least one, so the page
-    // is one now.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "the application has refused a page that is not a whole number of at least one, \
+                  so the page is one now"
+    )]
     let page = page as usize;
     // A reader whose list shrank under a link they kept is sent to where the list now ends, not
     // shown a page with nothing on it.
@@ -211,54 +290,17 @@ async fn tournaments_in_days(
         })
         .await
         .map_err(Failed)?;
-    // Said only now that the days are known to be days, which the application has checked.
-    let written = |day: &str| {
-        format!(
-            "{} {}",
-            day_written(day, language),
-            day.get(..4).unwrap_or_default()
-        )
-    };
-    // A From alone has no last day to say, and a To alone was refused above.
-    let heading = match (&from, &to) {
-        (None, _) => heading_all.clone(),
-        (Some(from), None) => speaking.say(
-            "tournamentsInDays.headingFrom",
-            &HashMap::from([("from", written(from).as_str())]),
-        ),
-        (Some(from), Some(to)) => speaking.say(
-            "tournamentsInDays.heading",
-            &HashMap::from([
-                ("from", written(from).as_str()),
-                ("to", written(to).as_str()),
-            ]),
-        ),
-    };
+    let heading = heading_of(&speaking, from.as_deref(), to.as_deref(), &heading_all);
     let turning = turning(&speaking, address, page, answered.last_page);
     let bar = years_of(&years, &speaking, None, &|year| format!("/{year}"));
-    let body = format!(
-        "{}\n{}",
-        filter(website, &asked, &speaking, answered.total),
-        table(
-            &Listing {
-                table: TABLE,
-                heading: &heading,
-                named_by: None,
-                none: &say("tournamentsInDays.none"),
-                listed: &answered.tournaments,
-                sorted_at_first: Some(Sorting {
-                    column: Column::Date,
-                    order: Order::Up,
-                }),
-                with_year: true,
-                this_year: None,
-                unsorted: false,
-                after: &turning,
-            },
-            &asked,
-            &speaking,
-            &pages.assets,
-        ),
+    let body = body_of(
+        &pages.assets,
+        website,
+        &asked,
+        &speaking,
+        &answered,
+        &heading,
+        &turning,
     );
     let page = Page {
         title: &heading,

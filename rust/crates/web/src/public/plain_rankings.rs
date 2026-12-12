@@ -46,6 +46,10 @@ fn plain_letter(letter: char) -> Option<&'static str> {
 /// picture, as a flag or a ball a manager puts in a name, is left out rather than written as "?",
 /// with the space beside it where it leaves two, since it is no part of the name the rankings would
 /// look for.
+///
+/// # Panics
+///
+/// Never in practice: only where the fixed patterns it is read with are not patterns.
 #[must_use]
 pub fn ascii_of(text: &str) -> String {
     let apostrophes: String = text
@@ -81,6 +85,10 @@ pub fn ascii_of(text: &str) -> String {
 
 /// `rankings` with each name made plain, before the lines are laid out, so that the padding that
 /// lines the results up is of the names as they are written.
+///
+/// # Panics
+///
+/// Never in practice: only where the fixed patterns it is read with are not patterns.
 #[must_use]
 pub fn plain_of(rankings: &RankingsToRead) -> RankingsToRead {
     let mut plain = rankings.clone();

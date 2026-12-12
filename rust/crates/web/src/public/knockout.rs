@@ -22,7 +22,7 @@
 //! draws it. A match whose sides are not yet both known is not listed, since there is nothing yet
 //! to say of it, nor is a round with no such match; the grid shows where they will be.
 //!
-//! What every view of a competition shares is competition_pages.rs's.
+//! What every view of a competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -39,6 +39,11 @@ use crate::public::tournament_pages::{Marking, player_shown};
 /// The name of the round at `at`, the first being 0, of a knockout of `rounds` rounds, as the old
 /// site named them: counted back from the last, the Final, the Semi Finals and the Quarter Finals,
 /// and any before those counted on from the first.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn round_name(at: usize, rounds: usize, speaking: &Speaking<'_>) -> String {
     let nothing = HashMap::new();
@@ -141,6 +146,13 @@ fn side_row(
 }
 
 /// A match as the grid and the summary draw it: its two sides, one above the other.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
+/// practice.
 #[must_use]
 pub fn match_shown(
     played: &MatchOfKnockout,
@@ -245,6 +257,13 @@ fn arrows_at(edge: &str, speaking: &Speaking<'_>) -> String {
 }
 
 /// A knockout's grid.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
+/// practice.
 #[must_use]
 pub fn knockout_grid(asked: &KnockoutToRead, speaking: &Speaking<'_>, assets: &Assets) -> String {
     let nothing = HashMap::new();
@@ -278,6 +297,13 @@ pub fn knockout_grid(asked: &KnockoutToRead, speaking: &Speaking<'_>, assets: &A
 }
 
 /// A knockout's summary.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
+/// practice.
 #[must_use]
 pub fn knockout_summary(
     asked: &KnockoutToRead,

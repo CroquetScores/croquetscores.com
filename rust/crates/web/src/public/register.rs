@@ -10,7 +10,7 @@
 //! never put in an address a browser keeps: it goes in the body of a post and nowhere else.
 //!
 //! Registering is where a reader begins to be able to write, so they are asked to agree to the
-//! terms of use for those who write, by ticking a box (terms_of_use.rs). A registration without it
+//! terms of use for those who write, by ticking a box (`terms_of_use.rs`). A registration without it
 //! is shown again with the box said to need ticking, and records nothing.
 //!
 //! The page is guarded by reCAPTCHA, which runs in the reader's browser and hands the form a

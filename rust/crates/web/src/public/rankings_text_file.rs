@@ -4,6 +4,7 @@
 //! chose, and plain ASCII, since that is all the software reads.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 
 use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
     CompetitionOfRanking, Rankings, RankingsToRead, ResultOfRanking, WinnerOfRanking,
@@ -93,8 +94,7 @@ fn winner_of(competition: &CompetitionOfRanking, kind: &str, played_by_teams: bo
     if kind == "match" {
         return results
             .last()
-            .map(|result| result.winner.clone())
-            .unwrap_or_default();
+            .map_or_default(|result| result.winner.clone());
     }
     // Counted in the order each first won, so that of two level the one first to win is first,
     // as a JavaScript map keeps them.
@@ -109,7 +109,6 @@ fn winner_of(competition: &CompetitionOfRanking, kind: &str, played_by_teams: bo
     }
     wins.sort_by_key(|&(_, count)| std::cmp::Reverse(count));
     match (wins.first(), wins.get(1)) {
-        (None, _) => String::new(),
         (Some(first), None) => first.0.to_owned(),
         (Some(first), Some(second)) if first.1 > second.1 => first.0.to_owned(),
         _ => String::new(),
@@ -172,6 +171,10 @@ fn block_of(
 }
 
 /// The text file of `given`, or nothing where it has no rankings to write.
+///
+/// # Panics
+///
+/// Never in practice: only where the fixed patterns it is read with are not patterns.
 #[must_use]
 pub fn rankings_text_file(given: &RankingsToRead) -> Option<String> {
     let rankings = plain_of(given);
@@ -190,5 +193,8 @@ pub fn rankings_text_file(given: &RankingsToRead) -> Option<String> {
         }
         lines.extend(block_of(&rankings, competition, several));
     }
-    Some(lines.iter().map(|line| format!("{line}\r\n")).collect())
+    Some(lines.iter().fold(String::new(), |mut text, line| {
+        let _ = write!(text, "{line}\r\n");
+        text
+    }))
 }

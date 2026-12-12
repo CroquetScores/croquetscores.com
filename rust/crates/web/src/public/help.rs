@@ -19,6 +19,7 @@
 //! Being shown a page of what's new has the alert that announces it go quiet (whatsNew.feature).
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::sync::Arc;
 
 use axum::Router;
@@ -336,8 +337,7 @@ fn still_has(sent: &[u8], tag: &str) -> bool {
 fn picture_type(name: &str) -> &'static str {
     let end = name
         .rsplit_once('.')
-        .map(|(_, end)| end.to_ascii_lowercase())
-        .unwrap_or_default();
+        .map_or_default(|(_, end)| end.to_ascii_lowercase());
     match end.as_str() {
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
@@ -400,12 +400,13 @@ async fn show(
         };
         if let Some(rest) = after_title(article) {
             article = rest;
-            body.push_str(&format!(
-                "          <h1 class=\"help-first-title\" lang=\"{}\"{}>{}</h1>\n",
+            let _ = writeln!(
+                body,
+                "          <h1 class=\"help-first-title\" lang=\"{}\"{}>{}</h1>",
                 escape(written_in.tag),
                 direction_attribute(written_in),
                 escape(&page.title),
-            ));
+            );
         }
         body.push_str(&help_search_panel(
             &speaking,
@@ -417,23 +418,21 @@ async fn show(
     // The article says which language it is in and which page it is, so that a reader's browser
     // and screen reader read it in the language it is written in even where the site around it
     // is in another.
-    body.push_str(&format!(
+    let _ = write!(
+        body,
         "          <article class=\"help\" lang=\"{}\"{} data-page=\"{}\">\n{}\n          </article>",
         escape(written_in.tag),
         direction_attribute(written_in),
         escape(name),
         pictured(article, written_in.tag),
-    ));
+    );
     if let Some(contact) = contact {
         let administrator = &pages.administrator_email_address;
         let said = speaking.say(
             contact,
             &HashMap::from([("emailAddress", administrator.as_str())]),
         );
-        body.push_str(&format!(
-            "\n          <p>{}</p>",
-            asking(&said, administrator)
-        ));
+        let _ = write!(body, "\n          <p>{}</p>", asking(&said, administrator));
     }
     Ok(words_in_the_shell(
         pages,

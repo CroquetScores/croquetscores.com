@@ -156,6 +156,11 @@ fn start_class(starts: bool) -> &'static str {
 /// (group.rs). The page is headed by it too, for whatever reads the page aloud, without showing it
 /// twice. Each number is written as the reader's language writes one, grouped as the old site
 /// grouped a thousand or more, as "1,970".
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn team_summary_table(
     heading: &str,

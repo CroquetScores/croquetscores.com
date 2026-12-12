@@ -2,9 +2,9 @@
 //! finding the competition, what is not a page and where an old address leads, the heading, the
 //! section bar with the competition marked, the views offered, which view the competition's own
 //! address shows, and what is said under its results. Each view draws only what is its own: so far
-//! a block's grid (block.rs) and its summary (block_summary.rs), a knockout's grid and its summary
+//! a block's grid (block.rs) and its summary (`block_summary.rs`), a knockout's grid and its summary
 //! (knockout.rs), a Swiss's grid and its summary (swiss.rs), a test's grid (test.rs), and every
-//! kind's order of play (order_of_play.rs). A block's, a knockout's and a
+//! kind's order of play (`order_of_play.rs`). A block's, a knockout's and a
 //! Swiss's pages are under the tournament's "competitions", and a test's under its "tests".
 //!
 //! A reader keeps the view they chose until they choose another, as on the old site. Opening a
@@ -18,7 +18,7 @@
 //! above its heading.
 //!
 //! Beside the views is a printer, which prints the page, with what cuts a grid or a draw wider than
-//! the paper into pieces that fit it (print_pieces.rs).
+//! the paper into pieces that fit it (`print_pieces.rs`).
 //!
 //! An archived competition and a slug no competition has are not pages, any more than a
 //! tournament a reader is not sent to is. An address the tournament has moved on from leads to the
@@ -411,12 +411,12 @@ async fn test_at(
 /// chosen last and chooses nothing, then each view at its own, which chooses it.
 pub fn register_competition_pages(
     mut router: Router<Arc<Mediator>>,
-    pages: Arc<PublicPages>,
+    pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
     for base in [Base::Competitions, Base::Tests] {
-        router = served(router, &pages, base, "", None);
+        router = served(router, pages, base, "", None);
         for offered in VIEWS {
-            router = served(router, &pages, base, offered.path, Some(offered.view));
+            router = served(router, pages, base, offered.path, Some(offered.view));
         }
     }
     router
@@ -545,6 +545,39 @@ fn views_offered(
     )
 }
 
+// A test in a group is one of its group's, so its page marks the group rather than itself, and
+// offers the group's Summary and tests above its heading, as the group's page does. The group's
+// address, and those links, for the competition at `here`; nothing and no links for a competition
+// in no group.
+fn group_of(
+    tournament: &TournamentHeading,
+    here: &str,
+    speaking: &Speaking<'_>,
+) -> (Option<String>, String) {
+    let group = tournament
+        .competitions
+        .iter()
+        .find(|each| format!("/{}", each.address) == here)
+        .and_then(|each| each.group.as_ref());
+    let group_here = group.map(|group| group_address(&tournament.address, &group.slug));
+    let links = group.map_or_else(String::new, |group| {
+        let tests: Vec<&CompetitionOfTournament> = tournament
+            .competitions
+            .iter()
+            .filter(|each| {
+                each.group
+                    .as_ref()
+                    .is_some_and(|theirs| theirs.slug == group.slug)
+            })
+            .collect();
+        format!(
+            "{}\n",
+            group_links(&tournament.address, group, &tests, here, speaking)
+        )
+    });
+    (group_here, links)
+}
+
 async fn competition_page(
     pages: &PublicPages,
     mediator: &Mediator,
@@ -604,29 +637,7 @@ async fn competition_page(
             assets: &pages.assets,
         },
     );
-    // A test in a group is one of its group's, so its page marks the group rather than itself, and
-    // offers the group's Summary and tests above its heading, as the group's page does.
-    let group = tournament
-        .competitions
-        .iter()
-        .find(|each| format!("/{}", each.address) == here)
-        .and_then(|each| each.group.as_ref());
-    let group_here = group.map(|group| group_address(&tournament.address, &group.slug));
-    let links = group.map_or_else(String::new, |group| {
-        let tests: Vec<&CompetitionOfTournament> = tournament
-            .competitions
-            .iter()
-            .filter(|each| {
-                each.group
-                    .as_ref()
-                    .is_some_and(|theirs| theirs.slug == group.slug)
-            })
-            .collect();
-        format!(
-            "{}\n",
-            group_links(&tournament.address, group, &tests, &here, &speaking)
-        )
-    });
+    let (group_here, links) = group_of(tournament, &here, &speaking);
     let body = format!(
         r#"{links}          <h1 class="print-tournament visually-hidden">{}</h1>
           <div class="competition-heading" data-print="{}">

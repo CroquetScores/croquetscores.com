@@ -4,7 +4,7 @@
 //! button is a link drawn as one, so it needs no scripting, and it is offered to anybody, since a
 //! reader not signed in is asked to sign in where it leads. A commentary the reader has not read as
 //! it is now is marked with a red asterisk, as the Commentary section is on every page of the
-//! tournament while there is one (tournament_pages.rs). Its sections are the tournament's, with
+//! tournament while there is one (`tournament_pages.rs`). Its sections are the tournament's, with
 //! Commentary marked.
 
 use std::collections::HashMap;

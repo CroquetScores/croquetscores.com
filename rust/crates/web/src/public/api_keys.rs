@@ -628,8 +628,7 @@ async fn tournament_said(
 ) -> Result<Option<TournamentOfWebsite>, Failed> {
     let name = typed
         .get("tournamentName")
-        .map(|name| name.trim().to_lowercase())
-        .unwrap_or_default();
+        .map_or_default(|name| name.trim().to_lowercase());
     if name.is_empty() {
         return Ok(None);
     }
@@ -794,12 +793,12 @@ fn show_dialog(
 /// and what the script asks the site's tournaments' names of.
 pub fn register_api_keys_page(
     router: Router<Arc<Mediator>>,
-    pages: Arc<PublicPages>,
+    pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
-    let listing = Arc::clone(&pages);
-    let opening = Arc::clone(&pages);
-    let adding = Arc::clone(&pages);
-    let asking = Arc::clone(&pages);
+    let listing = Arc::clone(pages);
+    let opening = Arc::clone(pages);
+    let adding = Arc::clone(pages);
+    let asking = Arc::clone(pages);
     router
         .route(
             API_KEYS_PATH,
@@ -906,9 +905,7 @@ async fn names(mediator: &Mediator, request: Request) -> Result<Response, Failed
         )
             .into_response());
     }
-    let typed = given_once(&asked.uri, "typed")
-        .map(|typed| typed.trim().to_lowercase())
-        .unwrap_or_default();
+    let typed = given_once(&asked.uri, "typed").map_or_default(|typed| typed.trim().to_lowercase());
     let found = tournaments_in(
         mediator,
         &asked.extensions,

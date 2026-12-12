@@ -4,6 +4,9 @@
 //! page's own, so that it needs no scripting.
 
 use std::collections::HashMap;
+use std::convert::Infallible;
+use std::fmt;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use axum::Router;
@@ -14,14 +17,17 @@ use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsite;
-use croquetscores_application::operations::tournaments::searching::TournamentOfPlayer;
+use croquetscores_application::operations::tournaments::searching::{
+    PlayerOfWebsiteFound, TournamentOfPlayer,
+};
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::text::{by_name, folded_for_search};
+use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::dates::dated_with_year;
 use crate::errors::{Failed, encode_uri_component, not_there};
 use crate::escape::escape;
-use crate::language::speaking_of;
+use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, render};
 use crate::public::search::typed_in;
 use crate::public::tournament_lists::sent_page;
@@ -46,15 +52,32 @@ enum Column {
     Tournament,
 }
 
-impl Column {
-    fn read(written: &str) -> Option<Self> {
+// What refuses to be read as a column the table is sorted by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct NotAColumn;
+
+impl fmt::Display for NotAColumn {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("not a column a player's tournaments are sorted by")
+    }
+}
+
+impl std::error::Error for NotAColumn {}
+
+impl FromStr for Column {
+    type Err = NotAColumn;
+
+    // The column as the address and the cookie write it.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
         match written {
-            "date" => Some(Self::Date),
-            "tournament" => Some(Self::Tournament),
-            _ => None,
+            "date" => Ok(Self::Date),
+            "tournament" => Ok(Self::Tournament),
+            _ => Err(NotAColumn),
         }
     }
+}
 
+impl Column {
     fn written(self) -> &'static str {
         match self {
             Self::Date => "date",
@@ -79,16 +102,21 @@ enum Order {
     Down,
 }
 
-impl Order {
-    // An order that is not one is ascending, as the page has always taken it.
-    fn read(written: &str) -> Self {
-        if written == "desc" {
+impl FromStr for Order {
+    type Err = Infallible;
+
+    // The order as the address and the cookie write it. An order that is not one is ascending, as
+    // the page has always taken it, so nothing is refused.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
+        Ok(if written == "desc" {
             Self::Down
         } else {
             Self::Up
-        }
+        })
     }
+}
 
+impl Order {
     fn written(self) -> &'static str {
         match self {
             Self::Up => "asc",
@@ -147,7 +175,7 @@ pub fn register_website_player_page(
 fn remembered_sorting_of(written: Option<&String>) -> Option<(Column, Order)> {
     let mut parts = written?.split('-');
     let (column, order) = (parts.next()?, parts.next()?);
-    let column = Column::read(column)?;
+    let column = column.parse::<Column>().ok()?;
     match order {
         "asc" => Some((column, Order::Up)),
         "desc" => Some((column, Order::Down)),
@@ -178,6 +206,94 @@ fn sorted_by(
     rows
 }
 
+// The heading over `of`, the table being sorted by `column` in `order`. Pressing the heading the
+// table is sorted by sorts it the other way, and any other sorts it the way that column is first
+// sorted.
+fn heading_of(here: &str, (column, order): (Column, Order), of: Column, words: &str) -> String {
+    let now = of == column;
+    let next = if now { order.other() } else { of.first_order() };
+    format!(
+        r#"<th scope="col"{}><a href="{}">{}{}</a></th>"#,
+        if now {
+            format!(r#" aria-sort="{}""#, order.aria_sort())
+        } else {
+            String::new()
+        },
+        escape(&format!(
+            "{here}?sort={}&order={}&{KEEP}={LIST}",
+            of.written(),
+            next.written()
+        )),
+        if now {
+            format!(
+                r#"<span class="sort-arrow" aria-hidden="true">{}</span>"#,
+                order.arrow()
+            )
+        } else {
+            String::new()
+        },
+        escape(words),
+    )
+}
+
+// A row leads to the player's own page in the tournament, not to the tournament's.
+fn row_shown(row: &TournamentOfPlayer, speaking: &Speaking<'_>) -> String {
+    format!(
+        r#"            <tr{}><td class="tournament-dates">{}</td><td><a href="/{}">{}</a></td></tr>"#,
+        if row.national || row.international {
+            " data-bold"
+        } else {
+            ""
+        },
+        escape(&dated_with_year(
+            &row.starts,
+            &row.finishes,
+            speaking.language.tag
+        )),
+        escape(&row.player_address),
+        escape(&row.name),
+    )
+}
+
+// The player the website has at `slug`, or nothing where it has none, which is a page that is not
+// there.
+async fn player_of(
+    mediator: &Mediator,
+    website: Website,
+    slug: &str,
+) -> Result<Option<PlayerOfWebsiteFound>, Failed> {
+    match mediator
+        .query(PlayerOfWebsite {
+            website: website.host().to_owned(),
+            slug: slug.to_owned(),
+        })
+        .await
+    {
+        Ok(asked) => Ok(Some(asked)),
+        Err(failure)
+            if failure.downcast_ref::<Refused>().map(Refused::code)
+                == Some("PlayerOfWebsite.NoSuchPlayer") =>
+        {
+            Ok(None)
+        }
+        Err(failure) => Err(Failed(failure)),
+    }
+}
+
+// The way back to the order the table begins in, offered only where the device remembers another.
+fn usual_order(here: &str, remembered: bool, speaking: &Speaking<'_>) -> String {
+    if remembered {
+        format!(
+            r#"
+          <p class="tournament-list-usual"><a href="{}">{}</a></p>"#,
+            escape(&format!("{here}?{FORGET}={LIST}")),
+            escape(&speaking.say("tournamentList.usualOrder", &HashMap::new())),
+        )
+    } else {
+        String::new()
+    }
+}
+
 async fn website_player_page(
     pages: &PublicPages,
     mediator: &Mediator,
@@ -189,27 +305,13 @@ async fn website_player_page(
     // A slug is the same in any case, since a link that is typed or shared is not always written
     // as the slug is.
     let slug = slug.to_lowercase();
-    let asked = match mediator
-        .query(PlayerOfWebsite {
-            website: website.host().to_owned(),
-            slug: slug.clone(),
-        })
-        .await
-    {
-        Ok(asked) => asked,
-        // No player the website has at the slug is a page that is not there.
-        Err(failure)
-            if failure.downcast_ref::<Refused>().map(Refused::code)
-                == Some("PlayerOfWebsite.NoSuchPlayer") =>
-        {
-            return Ok(not_there());
-        }
-        Err(failure) => return Err(Failed(failure)),
+    let Some(asked) = player_of(mediator, website, &slug).await? else {
+        return Ok(not_there());
     };
 
     let fields = fields_of(address);
-    let chosen = Column::read(&typed_in(&fields, "sort"));
-    let order_asked = Order::read(&typed_in(&fields, "order"));
+    let chosen = typed_in(&fields, "sort").parse::<Column>().ok();
+    let Ok(order_asked) = typed_in(&fields, "order").parse::<Order>();
     let sortable = Sortable {
         name: LIST.to_owned(),
         parameters: vec!["sort".to_owned(), "order".to_owned()],
@@ -237,65 +339,12 @@ async fn website_player_page(
     let rows = sorted_by(asked.tournaments, column, order);
 
     let here = format!("{PLAYERS_PATH}/{}", encode_uri_component(&slug));
-    // Pressing the heading the table is sorted by sorts it the other way, and any other sorts it
-    // the way that column is first sorted.
-    let heading = |of: Column, words: &str| {
-        let now = of == column;
-        let next = if now { order.other() } else { of.first_order() };
-        format!(
-            r#"<th scope="col"{}><a href="{}">{}{}</a></th>"#,
-            if now {
-                format!(r#" aria-sort="{}""#, order.aria_sort())
-            } else {
-                String::new()
-            },
-            escape(&format!(
-                "{here}?sort={}&order={}&{KEEP}={LIST}",
-                of.written(),
-                next.written()
-            )),
-            if now {
-                format!(
-                    r#"<span class="sort-arrow" aria-hidden="true">{}</span>"#,
-                    order.arrow()
-                )
-            } else {
-                String::new()
-            },
-            escape(words),
-        )
-    };
     let lines = rows
         .iter()
-        .map(|row| {
-            format!(
-                r#"            <tr{}><td class="tournament-dates">{}</td><td><a href="/{}">{}</a></td></tr>"#,
-                if row.national || row.international {
-                    " data-bold"
-                } else {
-                    ""
-                },
-                escape(&dated_with_year(
-                    &row.starts,
-                    &row.finishes,
-                    speaking.language.tag
-                )),
-                escape(&row.player_address),
-                escape(&row.name),
-            )
-        })
+        .map(|row| row_shown(row, &speaking))
         .collect::<Vec<_>>()
         .join("\n");
-    let usual = if remembered.is_some() {
-        format!(
-            r#"
-          <p class="tournament-list-usual"><a href="{}">{}</a></p>"#,
-            escape(&format!("{here}?{FORGET}={LIST}")),
-            escape(&say("tournamentList.usualOrder")),
-        )
-    } else {
-        String::new()
-    };
+    let usual = usual_order(&here, remembered.is_some(), &speaking);
     let body = format!(
         r#"          <h1>{}</h1>
           <table class="player-tournaments">
@@ -307,8 +356,18 @@ async fn website_player_page(
             </tbody>
           </table>{usual}"#,
         escape(&asked.name),
-        heading(Column::Date, &say("tournamentList.column.date")),
-        heading(Column::Tournament, &say("websitePlayer.tournament")),
+        heading_of(
+            &here,
+            (column, order),
+            Column::Date,
+            &say("tournamentList.column.date")
+        ),
+        heading_of(
+            &here,
+            (column, order),
+            Column::Tournament,
+            &say("websitePlayer.tournament")
+        ),
     );
 
     let path = address

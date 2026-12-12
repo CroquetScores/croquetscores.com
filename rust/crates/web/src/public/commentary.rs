@@ -19,7 +19,7 @@ use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
 use axum::http::header::{ACCEPT, CACHE_CONTROL, CONTENT_TYPE, LOCATION, VARY};
 use axum::http::request::Parts;
-use axum::http::{HeaderValue, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::failure::Failure;
@@ -77,7 +77,7 @@ const TRASH_CAN: &str = r#"<svg class="icon icon-trash-can" viewBox="0 0 24 24" 
 /// place, Ctrl and Enter, or Command and Enter, sending what is in a comment box, the comments asked
 /// for again every quarter of a minute while the page can be seen, and the trash can asking in the
 /// modal dialog before deleting a comment.
-pub(crate) const COMMENT_SCRIPT: &str = r##"
+pub(crate) const COMMENT_SCRIPT: &str = r#"
     <script>
       (function () {
         document.addEventListener("keydown", function (event) {
@@ -248,7 +248,7 @@ pub(crate) const COMMENT_SCRIPT: &str = r##"
           if (opener) opener.focus();
         });
       })();
-    </script>"##;
+    </script>"#;
 
 /// The parts of a commentary's address.
 pub(crate) type CommentaryAsked = (String, String, String, String);
@@ -293,6 +293,11 @@ pub(crate) fn delete_path_of(commentary: &PublicCommentary, comment: &PublicComm
 /// The commentary the address names, as a reader may follow it and as the reader `request` is for
 /// is told whether they write it, or nothing where there is none, which answers the page as one
 /// that is not there.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says, or where the mediator
+/// does, as `Mediator::query` says.
 pub(crate) async fn commentary_of(
     mediator: &Mediator,
     request: &Parts,
@@ -329,6 +334,11 @@ pub(crate) struct CommentBox<'a> {
 /// The box a comment is written in, four lines tall: enough to see what is being written on a
 /// phone without the box filling the screen. What was typed is put back, and a rule it broke said
 /// beneath it.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 pub(crate) fn comment_box(speaking: &Speaking<'_>, drawn: &CommentBox<'_>) -> String {
     let nothing = HashMap::new();
     let wrong = !drawn.messages.is_empty();
@@ -452,8 +462,7 @@ fn key_of(commentary: &PublicCommentary) -> String {
                 comment.id,
                 comment
                     .last_edited_at
-                    .map(ReadOnlyDate::to_iso_string)
-                    .unwrap_or_default()
+                    .map_or_default(ReadOnlyDate::to_iso_string)
             )
         })
         .collect();
@@ -698,6 +707,11 @@ fn json_answer(status: StatusCode, answer: &serde_json::Value) -> Response {
 
 /// What the rules a request broke say, in the reader's language, each by its own words where the
 /// language has them and by the words for anything else otherwise.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 pub(crate) fn messages_of(failure: &Failure, speaking: &Speaking<'_>) -> Option<Vec<String>> {
     let nothing = HashMap::new();
     let broken = broken_by(failure)?;
@@ -713,6 +727,41 @@ pub(crate) fn messages_of(failure: &Failure, speaking: &Speaking<'_>) -> Option<
             })
             .collect(),
     )
+}
+
+// Whether the page's own script asked, which says it accepts JSON.
+fn asks_for_json(headers: &HeaderMap) -> bool {
+    headers
+        .get(ACCEPT)
+        .and_then(|accept| accept.to_str().ok())
+        .is_some_and(|accept| accept.contains("application/json"))
+}
+
+// The comment whose id is `id`, just added, as the page's script adds it in place. Drawn as the
+// page draws every comment, from the commentary as it is now, so that it is the comment as it was
+// kept. Answered as kept whatever is found, since it was: a comment that cannot be drawn here is
+// drawn when the page asks for the comments again, as it does once one is added.
+async fn added_in_place(
+    mediator: &Mediator,
+    parts: &Parts,
+    asked: &CommentaryAsked,
+    id: &str,
+    now: ReadOnlyDate,
+    speaking: &Speaking<'_>,
+) -> Result<Response, Failed> {
+    let after = commentary_of(mediator, parts, asked).await?;
+    let comment = after.as_ref().and_then(|after| {
+        after
+            .commentary
+            .comments
+            .iter()
+            .find(|each| each.id == id)
+            .map(|comment| comment_shown(&after.commentary, comment, now, speaking))
+    });
+    Ok(json_answer(
+        StatusCode::OK,
+        &serde_json::json!({ "id": id, "comment": comment.unwrap_or_default() }),
+    ))
 }
 
 async fn add(
@@ -749,11 +798,7 @@ async fn add(
         .unwrap_or_default();
     // Asked for by the page's own script, which adds the comment in place and so wants the
     // comment, or what is wrong with it, rather than a page.
-    let in_place = parts
-        .headers
-        .get(ACCEPT)
-        .and_then(|accept| accept.to_str().ok())
-        .is_some_and(|accept| accept.contains("application/json"));
+    let in_place = asks_for_json(&parts.headers);
     let speaking = speaking_of(&parts.extensions);
     let now = requested_at.moment();
     let added = mediator
@@ -808,23 +853,7 @@ async fn add(
     };
     let id = id.value().to_owned();
     if in_place {
-        // Drawn as the page draws every comment, from the commentary as it is now, so that it is
-        // the comment as it was kept. Answered as kept whatever is found, since it was: a comment
-        // that cannot be drawn here is drawn when the page asks for the comments again, as it does
-        // once one is added.
-        let after = commentary_of(mediator, &parts, asked).await?;
-        let comment = after.as_ref().and_then(|after| {
-            after
-                .commentary
-                .comments
-                .iter()
-                .find(|each| each.id == id)
-                .map(|comment| comment_shown(&after.commentary, comment, now, &speaking))
-        });
-        return Ok(json_answer(
-            StatusCode::OK,
-            &serde_json::json!({ "id": id, "comment": comment.unwrap_or_default() }),
-        ));
+        return added_in_place(mediator, &parts, asked, &id, now, &speaking).await;
     }
     // Shown again by asking for it again, so that a reload does not send the comment a second time.
     Ok((

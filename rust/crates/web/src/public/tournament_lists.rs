@@ -1,7 +1,7 @@
 //! What the pages that list a website's tournaments share, as `tournamentLists.ts` is for the
 //! TypeScript site: so far the home page's two lists (home.rs), a year's months, each a table
 //! named by the month's own button (year.rs), and the tournaments from one day to another, whose
-//! dates say their year (tournaments_in_days.rs). Each list is a table of the tournaments' dates,
+//! dates say their year (`tournaments_in_days.rs`). Each list is a table of the tournaments' dates,
 //! sports, flags and names that can be sorted by its dates or its names; every list on a page is
 //! narrowed together by a country, a region of it and a sport, which a tournament's flag narrows
 //! to its own country; and the years there are tournaments in are the secondary navigation.
@@ -212,6 +212,7 @@ pub(crate) fn sorted_by<'a, T>(
 
 /// What the reader asked of a page: what they narrowed its lists by, and how each of its lists is
 /// sorted, by the name the list's sorting is kept under in the page's address.
+#[derive(Debug)]
 pub struct Asked {
     /// Where the page is.
     pub path: String,
@@ -267,6 +268,11 @@ fn says_of_filter(fields: &[(String, String)], offers_sport: bool) -> bool {
 ///
 /// Where the address says nothing of the filter, it is the one the device remembers (see
 /// [`settled_when_pressed`]).
+///
+/// # Panics
+///
+/// Where the domain's tables of countries are at fault, as `Countries::there_are` says, which is
+/// never so in practice.
 #[must_use]
 pub fn asked_of(
     fields: &[(String, String)],
@@ -346,7 +352,7 @@ pub fn chosen_of(asked: &Asked) -> FilterChosen {
     }
 }
 
-/// Where the tournaments from one day to another are listed (tournaments_in_days.rs).
+/// Where the tournaments from one day to another are listed (`tournaments_in_days.rs`).
 pub const DAYS_PATH: &str = "/tournaments";
 
 /// Sends a reader who chose days, as the address's fields `fields` say, on a page whose lists are
@@ -387,9 +393,14 @@ pub(crate) fn redirected(location: &str) -> Response {
 
 /// Remembers a sorting the reader pressed, or forgets one they put back, and the filter they sent
 /// where they asked for it to be remembered, and sends them on to the page without it. Nothing is
-/// sent where they did neither, and the page goes on to be drawn. See remembered_sorting.rs. A
+/// sent where they did neither, and the page goes on to be drawn. See `remembered_sorting.rs`. A
 /// page that offers no sport to choose, as `offers_sport` says, sends none, so what was remembered
 /// of the sport is left as it was rather than forgotten.
+///
+/// # Panics
+///
+/// Where the domain's tables of countries are at fault, as `Countries::there_are` says, which is
+/// never so in practice.
 #[must_use]
 pub fn settled_when_pressed(
     fields: &[(String, String)],
@@ -484,6 +495,7 @@ pub fn keeping_filter(chose: &Filter, path: &str) -> String {
 // A table ----------------------------------------------------------------------------------
 
 /// One of a page's lists, and what it is headed and says.
+#[derive(Debug)]
 pub struct Listing<'a> {
     /// The name its sorting is kept under in the page's address.
     pub table: &'a str,
@@ -569,8 +581,169 @@ fn dates_of(listing: &Listing<'_>, tournament: &TournamentOfWebsite, language: &
     )
 }
 
+// The heading over `column` of `listing`, which sorts the list by it when it is pressed.
+fn column_heading(
+    listing: &Listing<'_>,
+    asked: &Asked,
+    sorting: Option<Sorting>,
+    column: Column,
+    speaking: &Speaking<'_>,
+) -> String {
+    // Said in words and not pressed, since the list is in the order it was given. The headings
+    // are still drawn, as they are what the columns' widths and colours are set on.
+    if listing.unsorted {
+        return format!(
+            r#"                <th scope="col">{}</th>"#,
+            escape(&speaking.say(column.words(), &HashMap::new()))
+        );
+    }
+    let marked = sorting
+        .filter(|sorting| sorting.column == column)
+        .map(|sorting| sorting.order);
+    // "keep" is what tells the server the reader pressed it, and not that a link to the page
+    // was followed (remembered_sorting.rs).
+    let href = address_with(
+        asked,
+        &[
+            (listing.table, sorting_written(pressed(column, sorting))),
+            (KEEP, listing.table.to_owned()),
+        ],
+        &asked.in_address,
+    );
+    format!(
+        r#"                <th scope="col"{}><a href="{}">{}{}</a></th>"#,
+        marked.map_or_else(String::new, |order| format!(
+            r#" aria-sort="{}""#,
+            order.aria_sort()
+        )),
+        escape(&href),
+        marked.map_or_else(String::new, |order| format!(
+            r#"<span class="sort-arrow" aria-hidden="true">{}</span>"#,
+            order.arrow()
+        )),
+        escape(&speaking.say(column.words(), &HashMap::new())),
+    )
+}
+
+// A flag leads to the page narrowed to its country, keeping how each list is sorted and the
+// sport chosen. A region chosen is dropped, since the flag is the whole country's. It is named
+// by what pressing it does, and the picture in it by nothing, so that a screen reader says it
+// once.
+fn flag_of(
+    tournament: &TournamentOfWebsite,
+    asked: &Asked,
+    speaking: &Speaking<'_>,
+    assets: &Assets,
+) -> String {
+    let Some(country) = Countries::there_are().find(&tournament.country) else {
+        return String::new();
+    };
+    let narrowed = address_with(
+        asked,
+        &[(KEEP, FILTER_LIST.to_owned())],
+        &Filter {
+            country: Some(tournament.country.clone()),
+            region: None,
+            ..asked.chose.clone()
+        },
+    );
+    let name = speaking.say(&format!("country.{}", tournament.country), &HashMap::new());
+    let only = speaking.say(
+        "tournamentList.onlyIn",
+        &HashMap::from([("country", name.as_str())]),
+    );
+    format!(
+        r#"<a href="{}" aria-label="{}"><img src="{}" alt="" /></a>"#,
+        escape(&narrowed),
+        escape(&only),
+        escape(&assets.url(&format!("images/{}", country.flag().relative_path())))
+    )
+}
+
+// A row is drawn the same however the list is sorted, so it is drawn on its own.
+fn row_of(
+    listing: &Listing<'_>,
+    tournament: &TournamentOfWebsite,
+    asked: &Asked,
+    speaking: &Speaking<'_>,
+    assets: &Assets,
+) -> String {
+    format!(
+        r#"                <tr{}>
+                  <td class="tournament-dates">{}</td>
+                  <td class="tournament-sport"><span class="sport-code sport-{}">{}</span></td>
+                  <td class="tournament-flag">{}</td>
+                  <td><a class="tournament-name" href="/{}">{}</a></td>
+                </tr>"#,
+        if tournament.national || tournament.international {
+            " data-bold"
+        } else {
+            ""
+        },
+        dates_of(listing, tournament, speaking.language.tag),
+        escape(&tournament.sport),
+        escape(&tournament.sport.to_uppercase()),
+        flag_of(tournament, asked, speaking, assets),
+        escape(&tournament.address),
+        escape(&tournament.name),
+    )
+}
+
+// How each table is sorted, as hidden fields of the filter's form, kept as the reader left them,
+// since what sorts a table is not what the form is about.
+fn sortings_kept(asked: &Asked) -> Vec<String> {
+    asked
+        .sorting
+        .iter()
+        .filter_map(|(table, written)| {
+            written.as_ref().map(|written| {
+                format!(
+                    r#"            <input type="hidden" name="{}" value="{}" />"#,
+                    escape(table),
+                    escape(written)
+                )
+            })
+        })
+        .collect()
+}
+
+// The country to narrow the lists to, from every country there is, in the groups every list of
+// countries puts them in.
+fn country_field(asked: &Asked, speaking: &Speaking<'_>) -> String {
+    let nothing = HashMap::new();
+    let say = |key: &str| speaking.say(key, &nothing);
+    let every = Countries::there_are()
+        .all()
+        .into_iter()
+        .map(|country| Choice {
+            value: country.code().to_owned(),
+            words: say(&format!("country.{}", country.code())),
+        })
+        .collect();
+    let countries = match by_name_in(speaking.language.tag) {
+        Ok(by_name) => in_country_groups(every, by_name),
+        Err(_) => in_country_groups(every, by_name),
+    };
+    field(
+        "country",
+        &say("tournamentList.filter.country"),
+        &options(
+            &countries,
+            &say("tournamentList.filter.anyCountry"),
+            asked.chose.country.as_deref(),
+        ),
+    )
+}
+
 /// `listing`, as a table of its tournaments under its heading, for `asked`, in the reader's
 /// language.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's tables of countries are at fault, as `Countries::there_are` says, which is never so
+/// in practice.
 #[must_use]
 pub fn table(
     listing: &Listing<'_>,
@@ -598,103 +771,18 @@ pub fn table(
             .or(remembered)
             .or(listing.sorted_at_first)
     };
-    let heading = |column: Column| {
-        // Said in words and not pressed, since the list is in the order it was given. The headings
-        // are still drawn, as they are what the columns' widths and colours are set on.
-        if listing.unsorted {
-            return format!(
-                r#"                <th scope="col">{}</th>"#,
-                escape(&say(column.words()))
-            );
-        }
-        let marked = sorting
-            .filter(|sorting| sorting.column == column)
-            .map(|sorting| sorting.order);
-        // "keep" is what tells the server the reader pressed it, and not that a link to the page
-        // was followed (remembered_sorting.rs).
-        let href = address_with(
-            asked,
-            &[
-                (listing.table, sorting_written(pressed(column, sorting))),
-                (KEEP, listing.table.to_owned()),
-            ],
-            &asked.in_address,
-        );
-        format!(
-            r#"                <th scope="col"{}><a href="{}">{}{}</a></th>"#,
-            marked.map_or_else(String::new, |order| format!(
-                r#" aria-sort="{}""#,
-                order.aria_sort()
-            )),
-            escape(&href),
-            marked.map_or_else(String::new, |order| format!(
-                r#"<span class="sort-arrow" aria-hidden="true">{}</span>"#,
-                order.arrow()
-            )),
-            escape(&say(column.words())),
-        )
-    };
     // The sports' column after the dates and the flags' after that, with nothing over either, and
     // then the names.
     let headings = [
-        heading(Column::Date),
+        column_heading(listing, asked, sorting, Column::Date, speaking),
         r#"                <td class="tournament-sport"></td>"#.to_owned(),
         r#"                <td class="tournament-flag"></td>"#.to_owned(),
-        heading(Column::Name),
+        column_heading(listing, asked, sorting, Column::Name, speaking),
     ]
     .join("\n");
-    // A flag leads to the page narrowed to its country, keeping how each list is sorted and the
-    // sport chosen. A region chosen is dropped, since the flag is the whole country's. It is named
-    // by what pressing it does, and the picture in it by nothing, so that a screen reader says it
-    // once.
-    let flag_of = |tournament: &TournamentOfWebsite| {
-        let Some(country) = Countries::there_are().find(&tournament.country) else {
-            return String::new();
-        };
-        let narrowed = address_with(
-            asked,
-            &[(KEEP, FILTER_LIST.to_owned())],
-            &Filter {
-                country: Some(tournament.country.clone()),
-                region: None,
-                ..asked.chose.clone()
-            },
-        );
-        let name = say(&format!("country.{}", tournament.country));
-        let only = speaking.say(
-            "tournamentList.onlyIn",
-            &HashMap::from([("country", name.as_str())]),
-        );
-        format!(
-            r#"<a href="{}" aria-label="{}"><img src="{}" alt="" /></a>"#,
-            escape(&narrowed),
-            escape(&only),
-            escape(&assets.url(&format!("images/{}", country.flag().relative_path())))
-        )
-    };
     let rows = sorted(listing.listed, sorting, speaking.language.tag)
         .into_iter()
-        .map(|tournament| {
-            format!(
-                r#"                <tr{}>
-                  <td class="tournament-dates">{}</td>
-                  <td class="tournament-sport"><span class="sport-code sport-{}">{}</span></td>
-                  <td class="tournament-flag">{}</td>
-                  <td><a class="tournament-name" href="/{}">{}</a></td>
-                </tr>"#,
-                if tournament.national || tournament.international {
-                    " data-bold"
-                } else {
-                    ""
-                },
-                dates_of(listing, tournament, speaking.language.tag),
-                escape(&tournament.sport),
-                escape(&tournament.sport.to_uppercase()),
-                flag_of(tournament),
-                escape(&tournament.address),
-                escape(&tournament.name),
-            )
-        })
+        .map(|tournament| row_of(listing, tournament, asked, speaking, assets))
         .collect::<Vec<_>>()
         .join("\n");
     let body = if rows.is_empty() {
@@ -980,53 +1068,26 @@ pub fn shown_on_year_page(year: i32) -> usize {
 /// The form that narrows every list on the page, sent back to the page, for `asked` on `website`
 /// in the reader's language. With a region chosen and fewer than twenty tournaments shown across
 /// the page's lists, `shown`, it is followed by a note on why there are so few.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does. Where the domain's tables of countries are at fault, as
+/// `Countries::there_are` says, which is never so in practice.
 #[must_use]
 pub fn filter(website: Website, asked: &Asked, speaking: &Speaking<'_>, shown: usize) -> String {
     let nothing = HashMap::new();
     let say = |key: &str| speaking.say(key, &nothing);
-    let every = Countries::there_are()
-        .all()
-        .into_iter()
-        .map(|country| Choice {
-            value: country.code().to_owned(),
-            words: say(&format!("country.{}", country.code())),
-        })
-        .collect();
-    let countries = match by_name_in(speaking.language.tag) {
-        Ok(by_name) => in_country_groups(every, by_name),
-        Err(_) => in_country_groups(every, by_name),
-    };
     let country = asked
         .chose
         .country
         .as_deref()
         .and_then(|code| Countries::there_are().find(code));
-    // Kept as the reader left them, since what sorts a table is not what the form is about.
-    let mut fields: Vec<String> = asked
-        .sorting
-        .iter()
-        .filter_map(|(table, written)| {
-            written.as_ref().map(|written| {
-                format!(
-                    r#"            <input type="hidden" name="{}" value="{}" />"#,
-                    escape(table),
-                    escape(written)
-                )
-            })
-        })
-        .collect();
+    let mut fields = sortings_kept(asked);
     fields.push(format!(
         r#"            <input type="hidden" name="{KEEP}" value="{FILTER_LIST}" />"#
     ));
-    fields.push(field(
-        "country",
-        &say("tournamentList.filter.country"),
-        &options(
-            &countries,
-            &say("tournamentList.filter.anyCountry"),
-            asked.chose.country.as_deref(),
-        ),
-    ));
+    fields.push(country_field(asked, speaking));
     if let Some(country) = country.filter(|country| is_divided(country)) {
         let regions: Vec<Choice> = country
             .regions()
@@ -1212,6 +1273,11 @@ fn years_bar(
 /// The years as the page's shell carries them, its secondary navigation and the rules that fit
 /// it, or nothing where there are none, with `chosen` marked where it is among them. Each year
 /// leads where `leads_to` says.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn years_of(
     years: &[i32],
@@ -1258,6 +1324,7 @@ pub fn refused_with(failure: &Failure) -> Option<&'static str> {
 }
 
 /// What varies between the pages of lists in the shell they are drawn in.
+#[derive(Debug)]
 pub struct Page<'a> {
     /// The title.
     pub title: &'a str,
@@ -1272,6 +1339,14 @@ pub struct Page<'a> {
 }
 
 /// `body` drawn in the shell, as `page` says, for the request with `extensions`.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; or where a file it names is not among the site's, as `Assets::url`
+/// does. Where the Markdown it draws holds markup that does not begin with a tag, as
+/// `markdown_without_html` says, which is never so in practice.
 #[must_use]
 pub fn drawn(pages: &PublicPages, extensions: &Extensions, page: &Page<'_>, body: &str) -> String {
     render(
@@ -1317,6 +1392,14 @@ fn as_a_page(mut response: Response) -> Response {
 
 /// The page saying the reader's filter was refused with `code`, drawn as `page` says, in the
 /// reader's language, with the code for whatever reads the page rather than looks at it.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; where the reader's language, and the one it falls back to, have no words for a key it says,
+/// as `Speaking::say` does; or where a file it names is not among the site's, as `Assets::url`
+/// does. Where the Markdown it draws holds markup that does not begin with a tag, as
+/// `markdown_without_html` says, which is never so in practice.
 #[must_use]
 pub fn sent_refused(
     pages: &PublicPages,
@@ -1356,6 +1439,11 @@ pub fn sent_refused(
 /// What a part of a page fetched alone, as a year's month is, says where the reader's filter was
 /// refused with `code`: the reason and nothing round it, for the page that asked to show in its
 /// place, with the code for whatever reads it rather than looks at it.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn sent_refused_alone(speaking: &Speaking<'_>, code: &str) -> Response {
     tracing::info!(details = %serde_json::json!({ "code": code }), "Request refused");

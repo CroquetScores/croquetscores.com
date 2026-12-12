@@ -2,7 +2,7 @@
 //! results as the old site showed them. A row for each player in the block's order, and a column
 //! for each in the same order, so that where a player's row meets their opponent's column are the
 //! games between them; then each player's totals and their place (block.feature). What every view
-//! of a competition shares is competition_pages.rs's.
+//! of a competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 
@@ -24,7 +24,7 @@ fn initials_of_player(name: &str) -> String {
 }
 
 /// The first letter or digit of each word of `name`, a word being what spaces part, each as it
-/// was written: so "Kerri-Ann Organ" is "KO" and "Jan van Dijk" is "JvD".
+/// was written: so `"Kerri-Ann Organ"` is `"KO"` and `"Jan van Dijk"` is `"JvD"`.
 ///
 /// A doubles pair's are each player's joined by an ampersand: "Tim Murphy & Alison Sharpe" is
 /// "TM&AS". Where the last name is said once, as in "Rosie & Pete Landrebe", it is the last name
@@ -118,6 +118,11 @@ fn tie_break_words(asked: &BlockToRead) -> &'static str {
 /// A paragraph saying how the block's players level on matches won are told apart, on a line of
 /// its own to follow what it is put after, or nothing where none are level, since there is then
 /// nothing for a tie break to have done.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn tie_break_said(asked: &BlockToRead, speaking: &Speaking<'_>) -> String {
     if asked.block.level_on_matches_won {
@@ -173,6 +178,13 @@ fn score_in(game: &GameOfBlock, player: &str, speaking: &Speaking<'_>) -> String
 }
 
 /// The block's grid, as its own address and its grid's draw it.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
+/// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
+/// practice.
 #[must_use]
 pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> String {
     let nothing = HashMap::new();
