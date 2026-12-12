@@ -56,6 +56,12 @@ impl Docker for ScenarioDocker {
         self.reached().map(|()| self.volumes.clone())
     }
 
+    /// Runs `docker` with `args`, with `environment` added to its own: here, writes down what the
+    /// container would be made with, or answers with the refusal the scenario gave.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what was made has been poisoned by a panic while it was held.
     async fn run(
         &self,
         args: &[String],
@@ -77,6 +83,12 @@ impl Docker for ScenarioDocker {
         })
     }
 
+    /// Whether the Postgres of the container takes connections, which it does from the try the
+    /// scenario said.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the tries has been poisoned by a panic while it was held.
     async fn ready(&self, _name: &str, _username: &str) -> Result<bool, DockerUnavailable> {
         let mut tries = self.tries.lock().expect("the tries");
         *tries += 1;
@@ -86,10 +98,20 @@ impl Docker for ScenarioDocker {
 
 #[async_trait]
 impl CreateContainerWorld for ScenarioDocker {
+    /// Waits that long, which here is only written down, so that a scenario need not wait.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the waits has been poisoned by a panic while it was held.
     async fn wait(&self, milliseconds: u64) {
         self.waits.lock().expect("the waits").push(milliseconds);
     }
 
+    /// Says `line`, which here is written down for the scenario to read.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what was said has been poisoned by a panic while it was held.
     fn say(&self, line: &str) {
         self.said
             .lock()
@@ -124,19 +146,40 @@ impl Default for Containers {
 }
 
 impl Containers {
+    /// Everything the script said, a line to each thing.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what was said has been poisoned by a panic while it was held.
     fn said(&self) -> String {
         self.docker.said.lock().expect("what was said").join("\n")
     }
 
+    /// Holds that the script said `words`.
+    ///
+    /// # Panics
+    ///
+    /// Where it did not, or the lock on what was said has been poisoned by a panic while it was held.
     fn says(&self, words: &str) {
         let said = self.said();
         assert!(said.contains(words), "It said: {said}");
     }
 
+    /// How the script ended.
+    ///
+    /// # Panics
+    ///
+    /// Where the script has not been run yet.
     fn exit(&self) -> Exit {
         self.exit.expect("The script was never run.")
     }
 
+    /// What the container was made with.
+    ///
+    /// # Panics
+    ///
+    /// Where no container was made, or the lock on what was made, or on what was said, has been
+    /// poisoned by a panic while it was held.
     fn made(&self) -> Made {
         self.docker
             .made
@@ -146,7 +189,11 @@ impl Containers {
             .unwrap_or_else(|| panic!("No container was made. It said: {}", self.said()))
     }
 
-    // The values of an option Docker was given, as "--name", twice for "--env".
+    /// The values of an option Docker was given, as "--name", twice for "--env".
+    ///
+    /// # Panics
+    ///
+    /// As `made` does: where no container was made.
     fn values_of(&self, flag: &str) -> Vec<String> {
         let args = self.made().args;
         args.iter()
@@ -156,6 +203,11 @@ impl Containers {
             .collect()
     }
 
+    /// The image the container was made from, the last of what Docker was given.
+    ///
+    /// # Panics
+    ///
+    /// As `made` does, where no container was made, or where Docker was given nothing at all.
     fn image(&self) -> String {
         self.made().args.last().cloned().expect("an image")
     }

@@ -38,6 +38,11 @@ struct Scene {
 
 #[async_trait]
 impl DeployWorld for Scene {
+    /// Asks GitHub for what is new.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was asked has been poisoned by a panic while it was held.
     async fn fetch(&self) -> Result<(), Failure> {
         self.asked
             .lock()
@@ -49,6 +54,11 @@ impl DeployWorld for Scene {
         Ok(())
     }
 
+    /// The commit a reference names, or nothing where there is none.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was asked has been poisoned by a panic while it was held.
     async fn resolve(&self, reference: &str) -> Option<String> {
         self.asked
             .lock()
@@ -61,6 +71,11 @@ impl DeployWorld for Scene {
         self.on_github.contains(commit)
     }
 
+    /// Has the server deploy the commit, and gives the status it ended with.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was given has been poisoned by a panic while it was held.
     async fn deploy(&self, host: &str, commit: &str, options: DeployOptions) -> i32 {
         self.given.lock().expect("what was given").push(Given {
             host: host.to_owned(),
@@ -70,6 +85,11 @@ impl DeployWorld for Scene {
         self.server_status
     }
 
+    /// Says `line` to whoever ran the script.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn say(&self, line: &str) {
         self.said
             .lock()
@@ -90,24 +110,50 @@ impl Deploying {
         self.exit = Some(run_deploy(args, self.host.as_deref(), &self.scene).await);
     }
 
+    /// How the script ended.
+    ///
+    /// # Panics
+    ///
+    /// Where the script has not been run yet.
     fn exit(&self) -> Exit {
         self.exit.expect("The script has not been run.")
     }
 
+    /// Everything the script said, a line to each thing.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn said(&self) -> String {
         self.scene.said.lock().expect("what was said").join("\n")
     }
 
+    /// What was asked of git, in the order it was asked.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was asked has been poisoned by a panic while it was held.
     fn asked(&self) -> Vec<String> {
         self.scene.asked.lock().expect("what was asked").clone()
     }
 
+    /// Every deploy the server was given, in the order it was given them.
+    ///
+    /// # Panics
+    ///
+    /// Where the script has not been run yet, or where a lock on what was given has been poisoned
+    /// by a panic while it was held.
     fn given(&self) -> Vec<Given> {
         let _ = self.exit();
         self.scene.given.lock().expect("what was given").clone()
     }
 
-    // The one deploy the server was given.
+    /// The one deploy the server was given.
+    ///
+    /// # Panics
+    ///
+    /// Where the server was given no deploy or more than one, or as `given` does: where the script
+    /// has not been run yet.
     fn the_one_given(&self) -> Given {
         let given = self.given();
         assert_eq!(given.len(), 1, "The server was not given one commit.");

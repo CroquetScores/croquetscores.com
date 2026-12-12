@@ -29,9 +29,14 @@ impl std::fmt::Debug for Pools {
 }
 
 impl Pools {
-    // An address is made here from what a scenario says of it, so that the scenarios say a password
-    // and not how an address spells one. The password is the development database's unless the
-    // scenario says another.
+    /// An address is made here from what a scenario says of it, so that the scenarios say a
+    /// password and not how an address spells one. The password is the development database's
+    /// unless the scenario says another.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the address it starts from is a literal that parses and has a host, so a
+    /// password can be set on it.
     fn on_localhost(&mut self, password: Option<&str>, asked: Option<(&str, &str)>) {
         let mut address =
             Url::parse("postgres://postgres:postgres@localhost:5432/croquet_scores_development")
@@ -45,6 +50,11 @@ impl Pools {
         self.address = Some(address.into());
     }
 
+    /// The pool that was made.
+    ///
+    /// # Panics
+    ///
+    /// Where no pool was made yet, or where the database driver refused to make it.
     fn pool(&self) -> &PgPool {
         self.made
             .as_ref()
@@ -53,6 +63,11 @@ impl Pools {
             .expect("The database driver refused to make the pool.")
     }
 
+    /// The address the driver was handed, without its password.
+    ///
+    /// # Panics
+    ///
+    /// Where no pool was made yet.
     fn handed(&self) -> &str {
         self.handed.as_deref().expect("No pool was made.")
     }

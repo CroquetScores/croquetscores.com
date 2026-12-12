@@ -57,13 +57,25 @@ impl std::fmt::Debug for Addresses {
     }
 }
 
-// The start of a tournament found at `address`, in the year the address is in, as a tournament's
-// always is.
+/// The start of a tournament found at `address`, in the year the address is in, as a tournament's
+/// always is.
+///
+/// # Panics
+///
+/// Where `address` is shorter than the four characters of a year, or its fourth is not the end of a
+/// character.
 fn start_of(address: &str) -> String {
     format!("{}-10-03T00:00:00.000Z", &address[..4])
 }
 
 impl Addresses {
+    /// The read model and the scenario's database it is kept in, stood up the first time they are
+    /// asked for.
+    ///
+    /// # Panics
+    ///
+    /// As `ScenarioDatabase::create` does: where the database cannot be reached, or the template it
+    /// is copied from cannot be made.
     async fn standing(&mut self) -> &Standing {
         if self.standing.is_none() {
             let database = ScenarioDatabase::create().await;
@@ -78,15 +90,30 @@ impl Addresses {
         self.standing.as_ref().expect("stood up")
     }
 
+    /// The moment the scenario has said it is.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said no moment.
     fn moment(&self) -> String {
         self.now.clone().expect("The scenario has said no moment.")
     }
 
+    /// The tournament made last.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament has been made.
     fn it(&mut self) -> &mut Made {
         self.made.last_mut().expect("No tournament has been made.")
     }
 
-    // An event of `name` as a tournament keeps one, at the scenario's moment.
+    /// An event of `name` as a tournament keeps one, at the scenario's moment.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said no moment, `more` is not an object, or an event of `name` cannot
+    /// be read from what it says, which is a fault in the steps.
     fn event(&self, name: &str, more: serde_json::Value) -> Event {
         let mut data = json!({
             "createdBy": "account/00000000-0000-4000-8000-000000000001",
@@ -98,6 +125,13 @@ impl Addresses {
         Event::from_stored(name, &data).expect("an event")
     }
 
+    /// An event of `name` that places a tournament at `address`, as creating or moving one does.
+    ///
+    /// # Panics
+    ///
+    /// Where `address` does not begin with a year and go on to a sport, as `start_of` says, or
+    /// where `event` does: the scenario has said no moment, or an event of `name` cannot be read
+    /// from what it says.
     fn placed(&self, name: &str, address: &str) -> Event {
         let mut more = json!({
             "name": "Spring Open",
@@ -116,8 +150,13 @@ impl Addresses {
         self.event(name, more)
     }
 
-    // Projects `events` of the tournament `at`, in a request of its own, as an append would, unless
-    // the scenario is holding the events that follow to project them together.
+    /// Projects `events` of the tournament `at`, in a request of its own, as an append would, unless
+    /// the scenario is holding the events that follow to project them together.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was made at `at`, or the read model cannot be stood up, as `standing`
+    /// says.
     async fn record(&mut self, at: usize, events: Vec<Event>) {
         let first = self.made[at].events.len();
         self.made[at].events.extend(events.iter().cloned());
@@ -130,6 +169,12 @@ impl Addresses {
             .await;
     }
 
+    /// Projects `events` of `stream`, the first of them being event `first`, in a request of its
+    /// own, and keeps what came of it.
+    ///
+    /// # Panics
+    ///
+    /// As `standing` does: where the database cannot be reached.
     async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
@@ -140,6 +185,12 @@ impl Addresses {
         self.projected = Some(outcome.map_err(|failure| failure.to_string()));
     }
 
+    /// Creates a tournament at `address`, at the scenario's moment.
+    ///
+    /// # Panics
+    ///
+    /// As `placed` and `record` do: where `address` is not a year, a sport and a name, the scenario
+    /// has said no moment, or the database cannot be reached.
     async fn create(&mut self, address: &str) {
         let created = self.placed("tournament-created", address);
         self.made.push(Made {
@@ -150,6 +201,13 @@ impl Addresses {
         self.record(at, vec![created]).await;
     }
 
+    /// Looks for the addresses taken in the year and sport `written`, by `by`, or by a tournament
+    /// that has none where it is nothing.
+    ///
+    /// # Panics
+    ///
+    /// Where `written` is not a year and a sport, the database cannot be reached, or the read model
+    /// fails to look.
     async fn look_for(&mut self, written: &str, by: Option<TournamentId>) {
         let (year, sport) = written.split_once('/').expect("a year and a sport");
         let year: i64 = year.parse().expect("a year");
@@ -166,6 +224,13 @@ impl Addresses {
         self.taken = Some(taken);
     }
 
+    /// The year the tournament made last is in, the year it was in before, and when it changed, as
+    /// the database keeps them.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament has been made, the database cannot be reached, it keeps no years for the
+    /// tournament, or the moment kept is not one a moment can be.
     async fn years(&mut self) -> (i32, Option<i32>, ReadOnlyDate) {
         let stream = self.it().id.value().to_owned();
         let standing = self.standing().await;
@@ -181,6 +246,12 @@ impl Addresses {
         (year, previous, at)
     }
 
+    /// When the tournament at `address` came to be held there, as the database keeps it.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached, no tournament is kept at `address`, or the moment kept
+    /// is not one a moment can be.
     async fn held_since(&mut self, address: &str) -> ReadOnlyDate {
         let standing = self.standing().await;
         let millis: i64 = sqlx::query_scalar(
@@ -194,6 +265,11 @@ impl Addresses {
         ReadOnlyDate::from_millis(millis).expect("a moment")
     }
 
+    /// What the database says the time is.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached, or its time is not one a moment can be.
     async fn now_in_the_database(&mut self) -> ReadOnlyDate {
         let standing = self.standing().await;
         let millis: i64 =
@@ -315,6 +391,11 @@ async fn looked_for_by_the_first(world: &mut Addresses, written: String) {
     world.look_for(&written, Some(first)).await;
 }
 
+/// The addresses found taken.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet.
 fn the_taken(world: &Addresses) -> &HashSet<String> {
     world.taken.as_ref().expect("Nothing has been looked for.")
 }

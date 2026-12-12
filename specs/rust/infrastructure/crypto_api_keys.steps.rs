@@ -18,6 +18,11 @@ impl std::fmt::Debug for Keys {
 }
 
 impl Keys {
+    /// The first key made.
+    ///
+    /// # Panics
+    ///
+    /// Where no key has been made yet.
     fn made(&self) -> &MadeApiKey {
         self.made.first().expect("No key was made.")
     }

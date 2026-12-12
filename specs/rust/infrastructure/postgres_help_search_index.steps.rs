@@ -36,9 +36,13 @@ struct Help {
     results: Option<Vec<HelpSearchResult>>,
 }
 
-// The tag and the rules of a language, by the name of its folder of the help. Only the languages
-// the scenarios write in: the Rust port has no list of the site's languages yet, and these are
-// what the TypeScript site's list says of them.
+/// The tag and the rules of a language, by the name of its folder of the help. Only the languages
+/// the scenarios write in: the Rust port has no list of the site's languages yet, and these are
+/// what the TypeScript site's list says of them.
+///
+/// # Panics
+///
+/// Where `folder` is not one of the languages the scenarios write in.
 fn language_of(folder: &str) -> (&'static str, &'static str) {
     match folder {
         "english" => ("en", "english"),
@@ -62,6 +66,11 @@ impl HelpPagesToSearch for Built {
 }
 
 impl Help {
+    /// The unit of work the index is kept through.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not yet said there is an index of the help.
     fn unit_of_work(&self) -> Arc<UnitOfWork> {
         Arc::clone(
             self.unit_of_work
@@ -70,6 +79,11 @@ impl Help {
         )
     }
 
+    /// The index of the help, kept in the scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// As `unit_of_work` does: where the scenario has not yet said there is an index of the help.
     fn index(&self) -> PostgresHelpSearchIndex {
         PostgresHelpSearchIndex::new(self.unit_of_work())
     }
@@ -86,6 +100,12 @@ impl Help {
         }
     }
 
+    /// Keeps a page of the help written in the language of `folder`, in place of one of the same
+    /// name.
+    ///
+    /// # Panics
+    ///
+    /// As `language_of` does: where `folder` is not one of the languages the scenarios write in.
     fn write(&mut self, folder: &str, name: &str, title: &str, headings: &[&str], text: &str) {
         let (tag, rules) = language_of(folder);
         self.keep(HelpPageToSearch {
@@ -98,7 +118,12 @@ impl Help {
         });
     }
 
-    // What a restore, a truncate, or a hand in the database does to the pages kept.
+    /// What a restore, a truncate, or a hand in the database does to the pages kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not yet said there is an index of the help, or the database does not
+    /// take `sql`.
     async fn lose(&self, sql: &'static str, name: Option<String>) {
         let unit_of_work = self.unit_of_work();
         unit_of_work
@@ -114,10 +139,21 @@ impl Help {
             .expect("the pages lost");
     }
 
+    /// What the last search found.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been searched for yet.
     fn results(&self) -> &[HelpSearchResult] {
         self.results.as_deref().expect("Nothing was searched for.")
     }
 
+    /// The result at `at`, counting from nought.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been searched for yet, or the search found fewer results than `at` and one
+    /// more.
     fn result(&self, at: usize) -> &HelpSearchResult {
         self.results()
             .get(at)
@@ -204,7 +240,11 @@ fn a_help_with_no_pages(world: &mut Help) {
 // Making it -------------------------------------------------------------------
 
 impl Help {
-    // Made as a request being served makes it, in a transaction.
+    /// Made as a request being served makes it, in a transaction.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not yet said there is an index of the help.
     async fn make(&self) -> Result<bool, Failure> {
         let mut pages = self.pages.clone();
         if self.backwards {
