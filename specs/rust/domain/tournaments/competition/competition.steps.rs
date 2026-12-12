@@ -233,8 +233,8 @@ impl Competitions {
         })
     }
 
-    /// The tournament player a name is for: the one a scenario has given the name, or a new one. A
-    /// name that is an id is that id, as the feature gives it.
+    /// The tournament player a name is for: the one a scenario has given the name. A name that is an
+    /// id is that id, as the feature gives it.
     ///
     /// # Panics
     ///

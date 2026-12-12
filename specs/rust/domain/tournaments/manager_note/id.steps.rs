@@ -1,4 +1,4 @@
-//! The steps of `manager_note_id.feature`, carried out against
+//! The steps of `manager_note/id.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/manager_note/id.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::str::FromStr;
