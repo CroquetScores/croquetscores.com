@@ -154,8 +154,7 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the scenario has no account, since none was made or making or rebuilding it was
-    /// refused.
+    /// Where the scenario has no account.
     fn account(&self) -> &Account {
         self.account
             .as_ref()
@@ -200,8 +199,7 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the scenario has no account, since none was made or making or rebuilding it was
-    /// refused, or it recorded nothing.
+    /// Where the scenario has no account, or it recorded nothing.
     fn first_recorded(&self) -> &Event {
         self.account()
             .recorded()
@@ -213,8 +211,7 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the scenario has no account, since none was made or making or rebuilding it was
-    /// refused, or it holds no key made as the one the scenario makes.
+    /// Where the scenario has no account, or it holds no key made as the one the scenario makes.
     fn key(&self) -> &croquetscores_domain::accounts::account::ApiKeyOfAccount {
         self.account()
             .api_keys()
@@ -392,7 +389,7 @@ fn confirmed(world: &Accounts, name: &str, password_hash: Option<String>) -> Eve
     })
 }
 
-/// Keeps the account's its email address being confirmed as `written` in the stream.
+/// Keeps the account's email address being confirmed as `written` in the stream.
 ///
 /// # Panics
 ///
@@ -403,8 +400,7 @@ fn its_email_address_was_confirmed_as(world: &mut Accounts, written: String) {
     world.push(event);
 }
 
-/// Keeps the account's its email address being confirmed with the password hash `hash` in the
-/// stream.
+/// Keeps the account's email address being confirmed with the password hash `hash` in the stream.
 ///
 /// # Panics
 ///
@@ -415,7 +411,7 @@ fn its_email_address_was_confirmed_with_the_password_hash(world: &mut Accounts, 
     world.push(event);
 }
 
-/// Keeps the account's its email address being confirmed with no password in the stream.
+/// Keeps the account's email address being confirmed with no password in the stream.
 ///
 /// # Panics
 ///
@@ -426,7 +422,7 @@ fn its_email_address_was_confirmed_with_no_password(world: &mut Accounts) {
     world.push(event);
 }
 
-/// Keeps the account's its name being changed to `written` in the stream.
+/// Keeps the account's name being changed to `written` in the stream.
 ///
 /// # Panics
 ///
@@ -457,7 +453,7 @@ fn moving_it_was_asked_for(world: &mut Accounts, written: String) {
     world.push(event);
 }
 
-/// Keeps the account's its being moved to `written` in the stream.
+/// Keeps the account being moved to `written` in the stream.
 ///
 /// # Panics
 ///
@@ -473,7 +469,7 @@ fn it_was_moved_to(world: &mut Accounts, written: String) {
     world.push(event);
 }
 
-/// Keeps the account's its password being hashed again in the stream.
+/// Keeps the account's password being hashed again in the stream.
 ///
 /// # Panics
 ///
@@ -488,7 +484,7 @@ fn its_password_was_hashed_again(world: &mut Accounts) {
     world.push(event);
 }
 
-/// Keeps the account's a new password being set on it in the stream.
+/// Keeps a new password being set on the account in the stream.
 ///
 /// # Panics
 ///
@@ -533,7 +529,7 @@ fn the_role_was_removed_from_it(world: &mut Accounts, role: String) {
     world.push(event);
 }
 
-/// Keeps the account's the Google account `subject` being linked to it in the stream.
+/// Keeps the Google account `subject` being linked to the account in the stream.
 ///
 /// # Panics
 ///
@@ -548,7 +544,7 @@ fn the_google_account_was_linked_to_it(world: &mut Accounts, subject: String) {
     world.push(event);
 }
 
-/// Keeps the account's its being forgotten in the stream.
+/// Keeps the account being forgotten in the stream.
 ///
 /// # Panics
 ///
@@ -563,7 +559,7 @@ fn it_was_forgotten(world: &mut Accounts) {
     world.push(event);
 }
 
-/// Keeps the account's a key labelled `label` being made in the stream.
+/// Keeps the account making a key labelled `label` in the stream.
 ///
 /// # Panics
 ///
@@ -584,7 +580,7 @@ fn a_key_labelled_was_made(world: &mut Accounts, label: String) {
     world.push(event);
 }
 
-/// Keeps the account's the key being revoked in the stream.
+/// Keeps the account revoking the key in the stream.
 ///
 /// # Panics
 ///
@@ -1055,8 +1051,7 @@ fn the_account_is_forgotten(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it recorded another number.
+/// Where the scenario has no account, or it recorded another number.
 #[then(expr = "it has recorded {int} event")]
 #[then(expr = "it has recorded {int} events")]
 fn it_has_recorded_events(world: &mut Accounts, count: usize) {
@@ -1067,8 +1062,8 @@ fn it_has_recorded_events(world: &mut Accounts, count: usize) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it recorded nothing, or the first thing it recorded is something else.
+/// Where the scenario has no account, or it recorded nothing, or the first thing it recorded is
+/// something else.
 fn first_is(world: &Accounts, is_it: impl Fn(&Event) -> bool) {
     let first = world.first_recorded();
     assert!(is_it(first), "it recorded {first:?}");
@@ -1266,8 +1261,8 @@ fn first_is_being_forgotten(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not its registering, or it says another.
+/// Where the scenario has no account, or the first thing it recorded is not its registering, or it
+/// says another.
 #[then(expr = "its registering says the email address hash {string}")]
 fn its_registering_says_the_email_address_hash(world: &mut Accounts, hash: String) {
     let Event::AccountRegistered(registered) = world.first_recorded() else {
@@ -1280,8 +1275,8 @@ fn its_registering_says_the_email_address_hash(world: &mut Accounts, hash: Strin
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not its being brought over, or it says another.
+/// Where the scenario has no account, or the first thing it recorded is not its being brought over,
+/// or it says another.
 #[then(expr = "its being brought over says the email address hash {string}")]
 fn its_being_brought_over_says_the_email_address_hash(world: &mut Accounts, hash: String) {
     let Event::AccountBroughtOver(brought) = world.first_recorded() else {
@@ -1294,8 +1289,8 @@ fn its_being_brought_over_says_the_email_address_hash(world: &mut Accounts, hash
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not its name being changed, or it says another.
+/// Where the scenario has no account, or the first thing it recorded is not its name being changed,
+/// or it says another.
 #[then(expr = "its name being changed says the name {string}")]
 fn its_name_being_changed_says_the_name(world: &mut Accounts, called: String) {
     let Event::NameChanged(changed) = world.first_recorded() else {
@@ -1309,8 +1304,8 @@ fn its_name_being_changed_says_the_name(world: &mut Accounts, called: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not its email address being changed, or it says another.
+/// Where the scenario has no account, or the first thing it recorded is not its email address being
+/// changed, or it says another.
 #[then(expr = "its email address being changed says the email address hash {string}")]
 fn its_email_address_being_changed_says_the_hash(world: &mut Accounts, hash: String) {
     let Event::EmailAddressChanged(changed) = world.first_recorded() else {
@@ -1323,8 +1318,8 @@ fn its_email_address_being_changed_says_the_hash(world: &mut Accounts, hash: Str
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not a Google account being linked, or it says another.
+/// Where the scenario has no account, or the first thing it recorded is not a Google account being
+/// linked, or it says another.
 #[then(expr = "its Google account being linked says the subject {string}")]
 fn its_google_account_being_linked_says_the_subject(world: &mut Accounts, subject: String) {
     let Event::GoogleAccountLinked(linked) = world.first_recorded() else {
@@ -1337,9 +1332,8 @@ fn its_google_account_being_linked_says_the_subject(world: &mut Accounts, subjec
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not its being given a role, or no role is called `role`, or it
-/// says another.
+/// Where the scenario has no account, or the first thing it recorded is not its being given a role,
+/// or no role is called `role`, or it says another.
 #[then(expr = "its being given a role says the role {string}")]
 fn its_being_given_a_role_says_the_role(world: &mut Accounts, role: String) {
     let Event::RoleAdded(added) = world.first_recorded() else {
@@ -1352,9 +1346,8 @@ fn its_being_given_a_role_says_the_role(world: &mut Accounts, role: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not its losing a role, or no role is called `role`, or it says
-/// another.
+/// Where the scenario has no account, or the first thing it recorded is not its losing a role, or
+/// no role is called `role`, or it says another.
 #[then(expr = "its losing a role says the role {string}")]
 fn its_losing_a_role_says_the_role(world: &mut Accounts, role: String) {
     let Event::RoleRemoved(removed) = world.first_recorded() else {
@@ -1367,8 +1360,7 @@ fn its_losing_a_role_says_the_role(world: &mut Accounts, role: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not a key being made.
+/// Where the scenario has no account, or the first thing it recorded is not a key being made.
 fn key_being_made(world: &Accounts) -> &ApiKeyCreated {
     let Event::ApiKeyCreated(created) = world.first_recorded() else {
         panic!("it did not record a key being made");
@@ -1446,8 +1438,8 @@ fn the_key_being_made_was_caused_by_the_account(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not a key being revoked, or it is another key.
+/// Where the scenario has no account, or the first thing it recorded is not a key being revoked, or
+/// it is another key.
 #[then("the key being revoked says the key it was made as")]
 fn the_key_being_revoked_says_the_key_it_was_made_as(world: &mut Accounts) {
     let Event::ApiKeyRevoked(revoked) = world.first_recorded() else {
@@ -1460,8 +1452,8 @@ fn the_key_being_revoked_says_the_key_it_was_made_as(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or the first thing it recorded is not the limits of a key being changed.
+/// Where the scenario has no account, or the first thing it recorded is not the limits of a key
+/// being changed.
 fn limits_being_changed(world: &Accounts) -> &ApiKeyLimitsChanged {
     let Event::ApiKeyLimitsChanged(changed) = world.first_recorded() else {
         panic!("it did not record the limits of a key being changed");
@@ -1506,9 +1498,9 @@ fn the_limits_being_changed_were_caused_by_whoever_changed_them(world: &mut Acco
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it recorded nothing, or something it recorded was caused by another, or the domain panics on
-/// writing it as JSON, which `Event::data` says never happens in practice.
+/// Where the scenario has no account, or it recorded nothing, or something it recorded was caused
+/// by another, or the domain panics on writing it as JSON, which `Event::data` says never happens
+/// in practice.
 #[then(expr = "what it recorded was caused by {string}")]
 fn what_it_recorded_was_caused_by(world: &mut Accounts, cause: String) {
     let recorded = world.account().recorded();
@@ -1523,9 +1515,9 @@ fn what_it_recorded_was_caused_by(world: &mut Accounts, cause: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it recorded nothing, or something it recorded contains `words`, or the domain panics on
-/// writing it as JSON, which `Event::data` says never happens in practice.
+/// Where the scenario has no account, or it recorded nothing, or something it recorded contains
+/// `words`, or the domain panics on writing it as JSON, which `Event::data` says never happens in
+/// practice.
 #[then(expr = "what it recorded does not contain {string}")]
 fn what_it_recorded_does_not_contain(world: &mut Accounts, words: String) {
     let recorded = world.account().recorded();
@@ -1543,9 +1535,8 @@ fn what_it_recorded_does_not_contain(world: &mut Accounts, words: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it is reached at another, or the domain panics on saying where, which
-/// `Account::email_address` says never happens in practice.
+/// Where the scenario has no account, or it is reached at another, or the domain panics on saying
+/// where, which `Account::email_address` says never happens in practice.
 #[then(expr = "the account is reached at {string}")]
 fn the_account_is_reached_at(world: &mut Accounts, written: String) {
     assert_eq!(world.account().email_address().as_str(), written);
@@ -1555,8 +1546,7 @@ fn the_account_is_reached_at(world: &mut Accounts, written: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it is called otherwise, or nothing.
+/// Where the scenario has no account, or it is called otherwise, or nothing.
 #[then(expr = "the account is called {string}")]
 fn the_account_is_called(world: &mut Accounts, called: String) {
     assert_eq!(
@@ -1569,8 +1559,7 @@ fn the_account_is_called(world: &mut Accounts, called: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it has one.
+/// Where the scenario has no account, or it has one.
 #[then("the account has no name")]
 fn the_account_has_no_name(world: &mut Accounts) {
     assert!(world.account().name().is_none());
@@ -1580,8 +1569,7 @@ fn the_account_has_no_name(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it is not.
+/// Where the scenario has no account, or it is not.
 #[then("the account is confirmed")]
 fn the_account_is_confirmed(world: &mut Accounts) {
     assert!(world.account().confirmed());
@@ -1591,8 +1579,7 @@ fn the_account_is_confirmed(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it is.
+/// Where the scenario has no account, or it is.
 #[then("the account is not confirmed")]
 fn the_account_is_not_confirmed(world: &mut Accounts) {
     assert!(!world.account().confirmed());
@@ -1602,8 +1589,7 @@ fn the_account_is_not_confirmed(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it has one.
+/// Where the scenario has no account, or it has one.
 #[then("the account has no password")]
 fn the_account_has_no_password(world: &mut Accounts) {
     assert!(world.account().password_hash().is_none());
@@ -1613,8 +1599,7 @@ fn the_account_has_no_password(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it is another, or it has none.
+/// Where the scenario has no account, or it is another, or it has none.
 #[then(expr = "the account's password hash is {string}")]
 fn the_accounts_password_hash_is(world: &mut Accounts, hash: String) {
     assert_eq!(world.account().password_hash(), Some(hash.as_str()));
@@ -1624,8 +1609,7 @@ fn the_accounts_password_hash_is(world: &mut Accounts, hash: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it is another, or it has none.
+/// Where the scenario has no account, or it is another, or it has none.
 #[then("the account's password hash is the one it was set with")]
 fn the_accounts_password_hash_is_the_one_it_was_set_with(world: &mut Accounts) {
     assert_eq!(
@@ -1638,8 +1622,7 @@ fn the_accounts_password_hash_is_the_one_it_was_set_with(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it is another, or it has none.
+/// Where the scenario has no account, or it is another, or it has none.
 #[then("the account's password hash is the one it was hashed again with")]
 fn the_accounts_password_hash_is_the_one_it_was_hashed_again_with(world: &mut Accounts) {
     assert_eq!(
@@ -1652,8 +1635,7 @@ fn the_accounts_password_hash_is_the_one_it_was_hashed_again_with(world: &mut Ac
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it was set at another, or never.
+/// Where the scenario has no account, or it was set at another, or never.
 #[then(expr = "the account's password was set at {string}")]
 fn the_accounts_password_was_set_at(world: &mut Accounts, written: String) {
     let set = world
@@ -1667,8 +1649,7 @@ fn the_accounts_password_was_set_at(world: &mut Accounts, written: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it was.
+/// Where the scenario has no account, or it was.
 #[then("the account's password was never set")]
 fn the_accounts_password_was_never_set(world: &mut Accounts) {
     assert!(world.account().password_set_at().is_none());
@@ -1678,8 +1659,8 @@ fn the_accounts_password_was_never_set(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it is to another address, or no move was asked for as `reference`.
+/// Where the scenario has no account, or it is to another address, or no move was asked for as
+/// `reference`.
 #[then(expr = "the move asked for as {string} is to {string}")]
 fn the_move_asked_for_is_to(world: &mut Accounts, reference: String, written: String) {
     let moved = world
@@ -1693,8 +1674,7 @@ fn the_move_asked_for_is_to(world: &mut Accounts, reference: String, written: St
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or one is.
+/// Where the scenario has no account, or one is.
 #[then(expr = "no move is asked for as {string}")]
 fn no_move_is_asked_for_as(world: &mut Accounts, reference: String) {
     assert!(world.account().move_asked_for(&reference).is_none());
@@ -1708,10 +1688,9 @@ fn no_move_is_asked_for_as(world: &mut Accounts, reference: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or rebuilding a copy of it is refused, or it is linked to another Google account or none, or the
-/// domain panics on linking the copy, which `Account::link_google_account` says never happens in
-/// practice.
+/// Where the scenario has no account, or rebuilding a copy of it is refused, or it is linked to
+/// another Google account or none, or the domain panics on linking the copy, which
+/// `Account::link_google_account` says never happens in practice.
 #[then(expr = "the account is linked to the Google account {string}")]
 fn the_account_is_linked_to_the_google_account(world: &mut Accounts, subject: String) {
     let mut events = world.stream.clone();
@@ -1728,10 +1707,9 @@ fn the_account_is_linked_to_the_google_account(world: &mut Accounts, subject: St
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or rebuilding a copy of it is refused, or linking the copy is refused or records nothing, or the
-/// domain panics on linking it, which `Account::link_google_account` says never happens in
-/// practice.
+/// Where the scenario has no account, or rebuilding a copy of it is refused, or linking the copy is
+/// refused or records nothing, or the domain panics on linking it, which
+/// `Account::link_google_account` says never happens in practice.
 #[then("the account is linked to no Google account")]
 fn the_account_is_linked_to_no_google_account(world: &mut Accounts) {
     let mut events = world.stream.clone();
@@ -1747,8 +1725,7 @@ fn the_account_is_linked_to_no_google_account(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or no role is called `role`.
+/// Where the scenario has no account, or no role is called `role`.
 fn holds(world: &Accounts, role: &str) -> bool {
     let account = world.account();
     match role_named(role) {
@@ -1783,8 +1760,7 @@ fn the_account_does_not_hold_the_role(world: &mut Accounts, role: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it holds another number.
+/// Where the scenario has no account, or it holds another number.
 #[then(expr = "the account holds {int} key")]
 fn the_account_holds_keys(world: &mut Accounts, count: usize) {
     assert_eq!(world.account().api_keys().len(), count);
@@ -1794,8 +1770,7 @@ fn the_account_holds_keys(world: &mut Accounts, count: usize) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it holds one.
+/// Where the scenario has no account, or it holds one.
 #[then("the account holds no keys")]
 fn the_account_holds_no_keys(world: &mut Accounts) {
     assert!(world.account().api_keys().is_empty());
@@ -1840,8 +1815,7 @@ fn the_accounts_key_is_allowed_requests_a_day(world: &mut Accounts, count: f64) 
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it does not.
+/// Where the scenario has no account, or it does not.
 #[then("the account asks as an administrator")]
 fn the_account_asks_as_an_administrator(world: &mut Accounts) {
     assert!(world.account().asker().is_administrator());
@@ -1851,8 +1825,7 @@ fn the_account_asks_as_an_administrator(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it does.
+/// Where the scenario has no account, or it does.
 #[then("the account does not ask as an administrator")]
 fn the_account_does_not_ask_as_an_administrator(world: &mut Accounts) {
     assert!(!world.account().asker().is_administrator());
@@ -1862,8 +1835,7 @@ fn the_account_does_not_ask_as_an_administrator(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it does not.
+/// Where the scenario has no account, or it does not.
 #[then("the account asks as a world ranking officer")]
 fn the_account_asks_as_a_world_ranking_officer(world: &mut Accounts) {
     assert!(world.account().asker().is_world_ranking_officer());
@@ -1873,8 +1845,7 @@ fn the_account_asks_as_a_world_ranking_officer(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it does.
+/// Where the scenario has no account, or it does.
 #[then("the account does not ask as a world ranking officer")]
 fn the_account_does_not_ask_as_a_world_ranking_officer(world: &mut Accounts) {
     assert!(!world.account().asker().is_world_ranking_officer());
@@ -1884,8 +1855,7 @@ fn the_account_does_not_ask_as_a_world_ranking_officer(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it does not.
+/// Where the scenario has no account, or it does not.
 #[then(expr = "the account asks as a world ranking officer for {string}")]
 fn the_account_asks_as_a_world_ranking_officer_for(world: &mut Accounts, sport: String) {
     assert!(world.account().asker().looks_after(&sport));
@@ -1895,8 +1865,7 @@ fn the_account_asks_as_a_world_ranking_officer_for(world: &mut Accounts, sport: 
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or it does.
+/// Where the scenario has no account, or it does.
 #[then(expr = "the account does not ask as a world ranking officer for {string}")]
 fn the_account_does_not_ask_as_a_world_ranking_officer_for(world: &mut Accounts, sport: String) {
     assert!(!world.account().asker().looks_after(&sport));
@@ -1906,8 +1875,8 @@ fn the_account_does_not_ask_as_a_world_ranking_officer_for(world: &mut Accounts,
 ///
 /// # Panics
 ///
-/// Where the scenario has no account, since none was made or making or rebuilding it was refused,
-/// or `written` cannot be read as an account id, or it asks as another.
+/// Where the scenario has no account, or `written` cannot be read as an account id, or it asks as
+/// another.
 #[then(expr = "the account asks as {string}")]
 fn the_account_asks_as(world: &mut Accounts, written: String) {
     assert_eq!(world.account().asker().account(), &id_of(&written));
