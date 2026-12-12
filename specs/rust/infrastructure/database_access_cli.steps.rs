@@ -76,7 +76,7 @@ impl Script {
             .expect("Database access has not been read.")
     }
 
-    fn off(&self) -> (&ReadOnlyDate, &ReadOnlyDate, &Option<String>) {
+    fn off(&self) -> (&ReadOnlyDate, &ReadOnlyDate, Option<&String>) {
         let DatabaseAccessState::Off {
             turned_off_at,
             expected_back_at,
@@ -85,7 +85,7 @@ impl Script {
         else {
             panic!("Database access is on.");
         };
-        (turned_off_at, expected_back_at, words)
+        (turned_off_at, expected_back_at, words.as_ref())
     }
 
     // What the site would find, so that "database access is off" is about the file the script left
@@ -286,12 +286,12 @@ fn turned_off_at(world: &mut Script, written: String) {
 
 #[then(expr = "readers are told {string}")]
 fn readers_are_told(world: &mut Script, said: String) {
-    assert_eq!(world.off().2.as_deref(), Some(said.as_str()));
+    assert_eq!(world.off().2.map(String::as_str), Some(said.as_str()));
 }
 
 #[then(expr = "readers are told the usual sentence")]
 fn readers_are_told_the_usual_sentence(world: &mut Script) {
-    assert_eq!(world.off().2, &None);
+    assert_eq!(world.off().2, None);
 }
 
 #[tokio::main]
