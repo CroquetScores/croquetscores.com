@@ -37,16 +37,31 @@ use crate::server_log_rows::{keep_line, messages_kept};
 struct Said(Arc<Mutex<Vec<String>>>);
 
 impl Said {
+    /// Adds `text` to the list.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the list has been poisoned by a panic while it was held.
     fn push(&self, text: &str) {
         self.0.lock().expect("the list").push(text.to_owned());
     }
 
+    /// Everything on the list, in order.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the list has been poisoned by a panic while it was held.
     fn all(&self) -> Vec<String> {
         self.0.lock().expect("the list").clone()
     }
 }
 
 impl LogFile for Said {
+    /// Writes `line` to the file, which here is the list.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the list has been poisoned by a panic while it was held.
     fn write(&self, line: &str) {
         self.push(line);
     }
@@ -110,17 +125,30 @@ pub struct ServerLogs {
     raised: Option<String>,
 }
 
-// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment as the old site's tests do, without the milliseconds.
+///
+/// # Panics
+///
+/// Where `written` is not a moment, which is a fault in the scenario.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 impl ServerLogs {
+    /// The scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database yet.
     fn database(&self) -> &ScenarioDatabase {
         self.database.as_ref().expect("There is no database.")
     }
 
-    // Reads as a request would, in a transaction of its own.
+    /// Reads as a request would, in a transaction of its own.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no log yet, or the reading fails.
     async fn read_with(&mut self, filter: LogFilter) {
         let log = Arc::clone(self.log.as_ref().expect("There is no log."));
         let read = self
@@ -133,16 +161,32 @@ impl ServerLogs {
         self.read = Some(read);
     }
 
+    /// The entries the last reading answered.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been read yet.
     fn entries(&self) -> &[LogEntry] {
         self.read.as_deref().expect("Nothing has been read.")
     }
 
+    /// The logger and the stream it writes to.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no server log kept in the database yet.
     fn writing(&self) -> &Writing {
         self.writing
             .as_ref()
             .expect("There is no server log kept in the database.")
     }
 
+    /// A clock that reads the moment the scenario says it is.
+    ///
+    /// # Panics
+    ///
+    /// Never itself. The clock it answers panics when it is read where no moment has been named, or
+    /// where the lock on the moment has been poisoned by a panic while it was held.
     fn clock(&self) -> Clock {
         let now = Arc::clone(&self.now);
         Arc::new(move || {
@@ -152,7 +196,11 @@ impl ServerLogs {
         })
     }
 
-    // A stream over the scenario's database, keeping from `keep_from` where it is said.
+    /// A stream over the scenario's database, keeping from `keep_from` where it is said.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database yet.
     fn stream_from(&mut self, keep_from: Option<Severity>) {
         let file = Said::default();
         let said = Said::default();
@@ -171,9 +219,14 @@ impl ServerLogs {
         self.writing = Some(Writing { stream, file, said });
     }
 
-    // Logs through the logger, as the server does, told what to write from as the scenario says,
-    // with each line it writes handed to the stream. A panic is what raising is in Rust, and is
-    // kept to be asked about rather than ending the scenario.
+    /// Logs through the logger, as the server does, told what to write from as the scenario says,
+    /// with each line it writes handed to the stream. A panic is what raising is in Rust, and is
+    /// kept to be asked about rather than ending the scenario.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no server log kept in the database yet. A panic while logging is kept, and is
+    /// not this one.
     fn log(&mut self, logging: impl FnOnce()) {
         let stream = self.writing().stream.clone();
         let lines = LogLines::new(
@@ -190,7 +243,12 @@ impl ServerLogs {
         }
     }
 
-    // The entry kept last.
+    /// The entry kept last.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database yet, it cannot be reached or does not answer, or nothing was
+    /// kept.
     async fn newest(&self) -> (i64, i16, String, Value) {
         let row = sqlx::query(
             "select floor(extract(epoch from written_at) * 1000)::bigint as written_ms, severity,
@@ -210,6 +268,11 @@ impl ServerLogs {
     }
 }
 
+/// The severity called `written`.
+///
+/// # Panics
+///
+/// Where there is no severity called `written`, which is a fault in the scenario.
 fn severity(written: &str) -> Severity {
     Severity::named(written).unwrap_or_else(|| panic!("There is no severity called {written}."))
 }

@@ -29,6 +29,11 @@ use tokio::sync::Barrier;
 
 use crate::database::ScenarioDatabase;
 
+/// The moment the scenarios' requests are asked at.
+///
+/// # Panics
+///
+/// Never in practice: the moment is written as a moment is.
 fn asked_at() -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string("2026-09-17T09:00:00.000Z").expect("a moment")
 }
@@ -129,6 +134,12 @@ struct QueryPlan {
     asks_a_reader: bool,
 }
 
+/// The number Postgres knows the request's connection by.
+///
+/// # Panics
+///
+/// Never in practice, as `Connection::get` says: a request being served holds its transaction until
+/// it is over.
 async fn backend_of(unit_of_work: &UnitOfWork) -> Result<i32, Failure> {
     let mut connection = unit_of_work.connection()?;
     Ok(sqlx::query_scalar("select pg_backend_pid()")
@@ -136,6 +147,12 @@ async fn backend_of(unit_of_work: &UnitOfWork) -> Result<i32, Failure> {
         .await?)
 }
 
+/// Writes `note` on the request's connection.
+///
+/// # Panics
+///
+/// Never in practice, as `Connection::get` says: a request being served holds its transaction until
+/// it is over.
 async fn write_note(unit_of_work: &UnitOfWork, note: &str) -> Result<(), Failure> {
     let mut connection = unit_of_work.connection()?;
     sqlx::query("insert into notes (note) values ($1)")
@@ -145,6 +162,12 @@ async fn write_note(unit_of_work: &UnitOfWork, note: &str) -> Result<(), Failure
     Ok(())
 }
 
+/// The notes, in order, as the request's connection reads them.
+///
+/// # Panics
+///
+/// Never in practice, as `Connection::get` says: a request being served holds its transaction until
+/// it is over.
 async fn read_notes(unit_of_work: &UnitOfWork) -> Result<Vec<String>, Failure> {
     let mut connection = unit_of_work.connection()?;
     Ok(sqlx::query_scalar("select note from notes order by note")
@@ -179,6 +202,12 @@ struct WritesItsNote {
 
 #[async_trait]
 impl Projection<String> for WritesItsNote {
+    /// Writes the projection's note, and records the connection it wrote on.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held; or never in
+    /// practice, as `Connection::get` says.
     async fn project(
         &self,
         _stream: &str,
@@ -212,6 +241,14 @@ struct ExampleCommandHandler {
 impl CommandHandler for ExampleCommandHandler {
     type Command = ExampleCommand;
 
+    /// Does what the scenario said the handler does, in the order it said it, and answers as it
+    /// said.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held, the scenario
+    /// has the handler append with no projection said, or the mediator is gone before the handler
+    /// sends to it; or never in practice, as `Connection::get` says.
     async fn handle(&self, _command: &ExampleCommand) -> Result<String, Failure> {
         // The connection it is running on, where it is running on one.
         if let Ok(backend) = backend_of(&self.unit_of_work).await {
@@ -287,6 +324,11 @@ struct OtherCommandHandler {
 impl CommandHandler for OtherCommandHandler {
     type Command = OtherCommand;
 
+    /// Records that the other command was handled.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     async fn handle(&self, _command: &OtherCommand) -> Result<String, Failure> {
         self.seen.lock().expect("what was seen").other_called = true;
         Ok("handled".to_owned())
@@ -306,6 +348,12 @@ struct ExampleQueryHandler {
 impl QueryHandler for ExampleQueryHandler {
     type Query = ExampleQuery;
 
+    /// Does what the scenario said the query's handler does, and answers as it said.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held; or never in
+    /// practice, as `Connection::get` says.
     async fn handle(&self, _query: &ExampleQuery) -> Result<String, Failure> {
         let backend = backend_of(&self.unit_of_work).await?;
         self.seen
@@ -357,6 +405,12 @@ struct BreaksItsConstraint {
 
 #[async_trait]
 impl Behaviour for BreaksItsConstraint {
+    /// Lets the request be served, then breaks a constraint that is checked only when it commits.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `Connection::get` says: a request being served holds its transaction
+    /// until it is over.
     async fn invoke<'a>(&self, _request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         let answer = next().await?;
         let mut connection = self.unit_of_work.connection()?;
@@ -376,6 +430,12 @@ struct TakesTheConnectionAway {
 
 #[async_trait]
 impl Behaviour for TakesTheConnectionAway {
+    /// Lets the request be served, and takes its connection away where it failed.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `Connection::get` says: a request being served holds its transaction
+    /// until it is over.
     async fn invoke<'a>(&self, _request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         let outcome = next().await;
         if outcome.is_err() {
@@ -434,6 +494,12 @@ pub struct Transacting {
 }
 
 impl Transacting {
+    /// Makes the scenario's database, where it has none yet.
+    ///
+    /// # Panics
+    ///
+    /// As `ScenarioDatabase::create` does: where the database cannot be reached, or the template it
+    /// is copied from cannot be made.
     async fn ensure(&mut self) {
         if self.database.is_some() {
             return;
@@ -443,27 +509,52 @@ impl Transacting {
         self.database = Some(database);
     }
 
+    /// The unit of work over the scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database yet.
     fn unit_of_work(&self) -> Arc<UnitOfWork> {
         Arc::clone(self.unit_of_work.as_ref().expect("There is no database."))
     }
 
+    /// The scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database yet.
     fn database(&self) -> &ScenarioDatabase {
         self.database.as_ref().expect("There is no database.")
     }
 
+    /// What the example command's handler does, as the scenario has said it so far.
+    ///
+    /// # Panics
+    ///
+    /// Where no handler is registered for the example command.
     fn actions(&mut self) -> &mut Vec<Action> {
         self.command_actions
             .as_mut()
             .expect("No handler is registered for the example command.")
     }
 
+    /// What the example query's handler does, as the scenario has said it so far.
+    ///
+    /// # Panics
+    ///
+    /// Where no handler is registered for the example query.
     fn query_plan(&mut self) -> &mut QueryPlan {
         self.query_plan
             .as_mut()
             .expect("No handler is registered for the example query.")
     }
 
-    // The mediator, put together once, with everything the scenario said of it.
+    /// The mediator, put together once, with everything the scenario said of it.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database yet. Never otherwise in practice: each handler is registered
+    /// once, and the mediator is made known to them once.
     fn mediator(&mut self) -> Arc<Mediator> {
         if let Some(Opaque(mediator)) = &self.mediator {
             return Arc::clone(mediator);
@@ -546,6 +637,11 @@ impl Transacting {
         mediator
     }
 
+    /// The example command, as the scenario has said it runs.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the moment it is asked at is written as a moment is.
     fn the_example_command(&self) -> ExampleCommand {
         ExampleCommand {
             stamp: Stamp::new(asked_at(), None),
@@ -560,10 +656,20 @@ impl Transacting {
         }
     }
 
+    /// What the handlers and the projection saw.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     fn seen(&self) -> std::sync::MutexGuard<'_, Seen> {
         self.seen.lock().expect("what was seen")
     }
 
+    /// The notes, in order, as a connection of their own reads them.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database yet, it cannot be reached, or it has no place to keep notes.
     async fn notes(&self) -> Vec<String> {
         sqlx::query_scalar("select note from notes order by note")
             .fetch_all(&mut self.database().connect().await)

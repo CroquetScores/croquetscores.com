@@ -159,7 +159,8 @@ impl Containers {
     ///
     /// # Panics
     ///
-    /// Where it did not, or the lock on what was said has been poisoned by a panic while it was held.
+    /// Where it did not, or the lock on what was said has been poisoned by a panic while it was
+    /// held.
     fn says(&self, words: &str) {
         let said = self.said();
         assert!(said.contains(words), "It said: {said}");

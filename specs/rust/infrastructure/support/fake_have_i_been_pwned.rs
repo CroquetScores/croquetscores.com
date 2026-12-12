@@ -54,6 +54,12 @@ fn answer(status: &str, body: &str) -> String {
 }
 
 impl FakeHaveIBeenPwned {
+    /// Starts the fake, listening on a port of its own, knowing no breached password and answering
+    /// with a list.
+    ///
+    /// # Panics
+    ///
+    /// Where no port on the loopback address can be had, or its address cannot be read.
     pub async fn start() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
         let port = listener.local_addr().expect("its address").port();
@@ -125,16 +131,28 @@ impl FakeHaveIBeenPwned {
     }
 
     /// Tells the fake that the password whose SHA-1 is `hash` has been breached.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn knows(&self, hash: String) {
         self.told.lock().expect("what it was told").known.push(hash);
     }
 
     /// Tells the fake how to answer from now on.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn answers(&self, how: Answering) {
         self.told.lock().expect("what it was told").answering = how;
     }
 
     /// Everything the fake has been sent, each request as it arrived.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn sent(&self) -> Vec<String> {
         self.told.lock().expect("what it was told").sent.clone()
     }

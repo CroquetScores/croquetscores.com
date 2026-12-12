@@ -133,6 +133,11 @@ struct SigningKeys {
 const KEY_NAME: &str = "scenarios";
 const CHANGED_KEY_NAME: &str = "scenarios-changed";
 
+/// The keys made for the run, made the first time they are asked for.
+///
+/// # Panics
+///
+/// Where the system cannot make an RSA key, having no random numbers to give.
 fn the_keys() -> &'static SigningKeys {
     static KEYS: OnceLock<SigningKeys> = OnceLock::new();
     KEYS.get_or_init(|| SigningKeys {
@@ -159,6 +164,11 @@ fn published(key: &KeyPair, name: &str, used_for: &str) -> Value {
     })
 }
 
+/// A token of `claims`, signed with `key` under the name `name`.
+///
+/// # Panics
+///
+/// Where the system cannot sign, having no random numbers to give.
 fn signed(claims: &Value, key: &KeyPair, name: &str) -> String {
     let heading = json!({ "alg": "RS256", "kid": name, "typ": "JWT" });
     let signing = format!(
@@ -202,6 +212,11 @@ pub struct FakeGoogle {
 }
 
 impl FakeGoogle {
+    /// The fake, listening on a port of its own on this machine and answering until it is dropped.
+    ///
+    /// # Panics
+    ///
+    /// Where no port on this machine can be listened on.
     pub async fn start() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
         let port = listener.local_addr().expect("its address").port();
@@ -240,11 +255,19 @@ impl FakeGoogle {
     }
 
     /// Changes what Google says of the reader, or of itself.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn says(&self, change: impl FnOnce(&mut Says)) {
         change(&mut self.told.lock().expect("what it was told").says);
     }
 
     /// How many times the fake has been asked for its keys.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn asked_for_its_keys(&self) -> usize {
         self.told
             .lock()
@@ -253,6 +276,10 @@ impl FakeGoogle {
     }
 
     /// Changes how the fake misbehaves from now on.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn misbehaves(&self, change: impl FnOnce(&mut Misbehaving)) {
         change(&mut self.told.lock().expect("what it was told").misbehaving);
     }
@@ -264,6 +291,13 @@ impl Drop for FakeGoogle {
     }
 }
 
+/// What the fake answers `method` at `target` with `body`, as Google would answer it.
+///
+/// # Panics
+///
+/// Where a lock on what it was told has been poisoned by a panic while it was held; where the
+/// reader is sent to be asked without somewhere to go back to, or with an address to go back to
+/// that cannot be read; or where the token it is to give cannot be made, as `token_for` says.
 fn answer(told: &Mutex<Told>, issuer: &str, method: &str, target: &str, body: &str) -> Answer {
     let mut told = told.lock().expect("what it was told");
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
@@ -356,8 +390,13 @@ fn answer(told: &Mutex<Told>, issuer: &str, method: &str, target: &str, body: &s
     said_json("404 Not Found", &json!({}))
 }
 
-// A good token, with the one thing about it changed that the scenario has it misbehave by, and
-// nothing else.
+/// A good token, with the one thing about it changed that the scenario has it misbehave by, and
+/// nothing else.
+///
+/// # Panics
+///
+/// Where the clock is before 1970, the system cannot sign, or the scenario has not had Google say
+/// who the reader is, their email address, whether it is verified, or their name.
 fn token_for(told: &Told, issuer: &str, issued: &Issued) -> String {
     let (says, wrong) = (&told.says, told.misbehaving);
     let now = SystemTime::now()

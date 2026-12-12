@@ -18,8 +18,13 @@ const MANAGER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 const AT: &str = "2026-09-26T10:00:00.000Z";
 
 impl HeldTournaments {
-    // An event of the team player `called`, at `at`, saying who they are and their team's, and
-    // `more`.
+    /// An event of the team player `called`, at `at`, saying who they are and their team's, and
+    /// `more`.
+    ///
+    /// # Panics
+    ///
+    /// Where no player called `called` was added, `more` is not an object, or the event cannot be
+    /// appended, as `HeldTournaments::append_to` says.
     async fn team_player_event(&mut self, called: &str, name: &str, at: &str, more: &Value) {
         let (_, tournament, now) = self.the_player_made(called);
         let mut said = json!({

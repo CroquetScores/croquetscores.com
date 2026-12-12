@@ -106,6 +106,12 @@ struct Deploying {
 }
 
 impl Deploying {
+    /// Runs the script with `args`, and keeps how it ended.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was asked, given or said has been poisoned by a panic while it was
+    /// held.
     async fn run(&mut self, args: &[String]) {
         self.exit = Some(run_deploy(args, self.host.as_deref(), &self.scene).await);
     }

@@ -22,6 +22,11 @@ struct Scene {
 
 #[async_trait]
 impl SshWorld for Scene {
+    /// Signs in and stays until the session ends, giving the status it ended with.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the sign-ins has been poisoned by a panic while it was held.
     async fn sign_in(&self, account: &str, host: &str) -> i32 {
         self.signed_in_to
             .lock()
@@ -30,6 +35,11 @@ impl SshWorld for Scene {
         self.session_ends_with
     }
 
+    /// Says `line` to whoever ran the script.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn say(&self, line: &str) {
         self.said
             .lock()
@@ -46,13 +56,23 @@ struct SigningIn {
 }
 
 impl SigningIn {
-    // The one sign-in that was made.
+    /// The one sign-in that was made.
+    ///
+    /// # Panics
+    ///
+    /// Where not exactly one sign-in was made, or where a lock on the sign-ins has been poisoned
+    /// by a panic while it was held.
     fn signed_in(&self) -> (String, String) {
         let made = self.scene.signed_in_to.lock().expect("the sign-ins");
         assert_eq!(made.len(), 1, "Not one sign-in was made.");
         made[0].clone()
     }
 
+    /// The status the script ended with.
+    ///
+    /// # Panics
+    ///
+    /// Where the script has not been run yet.
     fn exit(&self) -> i32 {
         self.exit.expect("The script was never run.")
     }

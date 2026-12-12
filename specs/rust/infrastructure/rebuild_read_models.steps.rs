@@ -149,8 +149,9 @@ impl Rebuild {
     ///
     /// # Panics
     ///
-    /// Where `said` is not a JSON object, where the scenario's database cannot be made, as `ScenarioDatabase::create` says, or where the database does not take the event, as
-    /// it does not one whose version `stream` already has.
+    /// Where `said` is not a JSON object, where the scenario's database cannot be made, as
+    /// `ScenarioDatabase::create` says, or where the database does not take the event, as it does
+    /// not one whose version `stream` already has.
     async fn keep_as(&mut self, stream: &str, version: i32, name: &str, said: &Value) {
         sqlx::query("insert into events (stream_id, version, name, data) values ($1, $2, $3, $4)")
             .bind(stream)
@@ -162,8 +163,8 @@ impl Rebuild {
             .expect("kept");
     }
 
-    /// `name`, saying `said`, appended to the account's stream through the site's store, which seals
-    /// what is personal in it.
+    /// `name`, saying `said`, appended to the account's stream through the site's store, which
+    /// seals what is personal in it.
     ///
     /// # Panics
     ///
@@ -185,7 +186,8 @@ impl Rebuild {
     ///
     /// # Panics
     ///
-    /// Where the database does not take the statement, or where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
+    /// Where the database does not take the statement, or where the scenario's database cannot be
+    /// made, as `ScenarioDatabase::create` says.
     async fn write(&mut self, sql: &str, values: &[&str]) {
         let pool = self.database().await.pool();
         let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()));
@@ -215,7 +217,8 @@ impl Rebuild {
     ///
     /// # Panics
     ///
-    /// Where the query finds no row, or the database does not take it, or where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
+    /// Where the query finds no row, or the database does not take it, or where the scenario's
+    /// database cannot be made, as `ScenarioDatabase::create` says.
     async fn one<T>(&mut self, sql: &str, value: &str) -> T
     where
         T: for<'row> sqlx::Decode<'row, sqlx::Postgres> + sqlx::Type<sqlx::Postgres> + Send + Unpin,
@@ -280,7 +283,7 @@ struct Telling {
 
 #[async_trait]
 impl RebuildProgress for Telling {
-    /// Told how many streams there are to be made again.
+    /// Told how many streams there are, before any read model is touched.
     ///
     /// # Panics
     ///
@@ -300,7 +303,7 @@ impl RebuildProgress for Telling {
         }
     }
 
-    /// Told how many streams have been made again so far.
+    /// Told, as each stream has been handed to every read model, how many are done.
     ///
     /// # Panics
     ///

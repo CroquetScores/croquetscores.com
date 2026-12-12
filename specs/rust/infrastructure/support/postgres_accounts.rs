@@ -370,12 +370,23 @@ impl PostgresAccounts {
         self.kept.database.clone()
     }
 
+    /// What signing in checks and hashes its passwords with.
+    ///
+    /// # Panics
+    ///
+    /// Where the application's password hasher has not been stood up yet.
     fn signing_in(&self) -> &SigningIn {
         self.signing_in
             .get()
             .expect("The application's password hasher has not been stood up.")
     }
 
+    /// The application's password hasher, made the first time anything asks for it.
+    ///
+    /// # Panics
+    ///
+    /// Where Argon2 or its hashing thread fails while the hasher is made ready. The scenarios' salt
+    /// for the old site's hashes is always one it takes.
     async fn hasher(&self) -> Arc<ImportedPasswordHasher> {
         let signing_in = self
             .signing_in
@@ -474,18 +485,40 @@ impl PostgresAccounts {
 
 #[async_trait]
 impl KeepsAccounts for PostgresAccounts {
+    /// The keyed hash of `address` an account is found by.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: an HMAC takes a key of any length, as `KeyedEmailAddressHasher::hash`
+    /// says.
     fn hash(&self, address: &EmailAddress) -> String {
         self.kept.hash(address)
     }
 
+    /// Appends `events` to the account's stream, which is expected to be at `expected`, as a
+    /// command would.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn append(&self, id: &AccountId, expected: u64, events: &[Event]) -> Result<(), Failure> {
         self.kept.append(id, expected, events).await
     }
 
+    /// The account, as a command would load it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
         self.kept.read_back(id).await
     }
 
+    /// The account found at `address`, in any case.
+    ///
+    /// # Panics
+    ///
+    /// Where looking for the account fails.
     async fn find(&self, address: &EmailAddress) -> Option<AccountId> {
         let by_address = Arc::clone(&self.kept.by_address);
         self.kept
@@ -494,6 +527,11 @@ impl KeepsAccounts for PostgresAccounts {
             .expect("looked")
     }
 
+    /// How many accounts are found at `address`, which is one at most where nothing has gone wrong.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn accounts_at(&self, address: &EmailAddress) -> usize {
         let accounts: i64 = sqlx::query_scalar(
             "select count(*) from accounts_by_email_address where email_address_hash = $1",
@@ -505,6 +543,11 @@ impl KeepsAccounts for PostgresAccounts {
         usize::try_from(accounts).expect("a count")
     }
 
+    /// Every email queued, given up or not, in the order it was queued.
+    ///
+    /// # Panics
+    ///
+    /// Where reading the queue fails.
     async fn emails(&self) -> Vec<SeenEmail> {
         self.kept
             .emails()
@@ -524,6 +567,12 @@ impl KeepsAccounts for PostgresAccounts {
             .collect()
     }
 
+    /// The name and what was kept of each of the account's events, in the order they were kept, as
+    /// they are kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn kept_events(&self, id: &AccountId) -> Vec<(String, Value)> {
         self.kept
             .events_of(id)
@@ -533,6 +582,11 @@ impl KeepsAccounts for PostgresAccounts {
             .collect()
     }
 
+    /// Counts an email of `kind` as written to `to` at `at`, as sending it would have.
+    ///
+    /// # Panics
+    ///
+    /// Where recording it fails.
     async fn record_written(&self, to: &WrittenTo, kind: &str, at: ReadOnlyDate) {
         let written = self.written();
         self.kept
@@ -541,16 +595,32 @@ impl KeepsAccounts for PostgresAccounts {
             .expect("recorded");
     }
 
+    /// Whom every email counted as written was written to, as each is kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn written_to(&self) -> Vec<String> {
         self.kept
             .rows("select written_to from emails_written")
             .await
     }
 
+    /// How many passwords have been checked, against a hash or against none.
+    ///
+    /// # Panics
+    ///
+    /// Where the application's password hasher has not been stood up yet.
     fn passwords_checked(&self) -> usize {
         self.signing_in().argon2.asked()
     }
 
+    /// What an account brought over from the old site with `password` is kept with: the old site's
+    /// hash of it, imported as the site imports one.
+    ///
+    /// # Panics
+    ///
+    /// Where importing the hash fails.
     async fn brought_over_with(&self, password: &str) -> String {
         self.hasher()
             .await
@@ -563,6 +633,11 @@ impl KeepsAccounts for PostgresAccounts {
         hash.starts_with(IMPORTED)
     }
 
+    /// Keeps an entry in the server's log as the logger's stream would have written it.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not keep the entry.
     async fn keep_log_line(
         &self,
         at: ReadOnlyDate,
@@ -573,10 +648,20 @@ impl KeepsAccounts for PostgresAccounts {
         server_log_rows::keep_line(&self.kept.database, at, message, severity, reference).await;
     }
 
+    /// What every entry kept in the server's log says, in no order.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn log_messages(&self) -> Vec<String> {
         server_log_rows::messages_kept(&self.kept.database).await
     }
 
+    /// Takes every kept event away, as nothing on the site does.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the statement.
     async fn lose_the_events(&self) {
         sqlx::raw_sql("delete from events")
             .execute(&mut self.kept.database.connect().await)
@@ -587,12 +672,22 @@ impl KeepsAccounts for PostgresAccounts {
 
 #[async_trait]
 impl KeepsTournaments for PostgresAccounts {
+    /// The tournament, as a command would load it, or nothing where nothing is kept of it.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails, or they are not a tournament.
     async fn tournament(&self, id: &TournamentId) -> Option<Tournament> {
         let events = self.tournament_events(id).await;
         (!events.is_empty())
             .then(|| Tournament::from_stream(id.clone(), &events).expect("a tournament"))
     }
 
+    /// Every event kept of the tournament, in the order it was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails.
     async fn tournament_events(&self, id: &TournamentId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
@@ -601,6 +696,11 @@ impl KeepsTournaments for PostgresAccounts {
             .expect("its events")
     }
 
+    /// How many tournaments are kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn tournaments_kept(&self) -> usize {
         let kept: i64 = sqlx::query_scalar(
             "select count(distinct stream_id) from events where stream_id like 'tournament/%'",
@@ -611,6 +711,11 @@ impl KeepsTournaments for PostgresAccounts {
         usize::try_from(kept).expect("a count")
     }
 
+    /// Every event kept in `stream`, in the order it was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails.
     async fn stream_events(&self, stream: &str) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
@@ -619,6 +724,12 @@ impl KeepsTournaments for PostgresAccounts {
             .expect("its events")
     }
 
+    /// Appends `events` to `stream`, which is at `expected`, through the projecting store in a
+    /// request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Where appending fails.
     async fn append(&self, stream: &str, expected: u64, events: &[Event]) {
         let projecting = self.projecting();
         self.kept
@@ -630,6 +741,11 @@ impl KeepsTournaments for PostgresAccounts {
 
 #[async_trait]
 impl KeepsCommentaries for PostgresAccounts {
+    /// The tournament's commentaries as its read model lists them, the most recently started first.
+    ///
+    /// # Panics
+    ///
+    /// Where reading them fails.
     async fn commentaries_of(&self, tournament: &TournamentId) -> Vec<CommentaryListed> {
         let commentaries = Arc::clone(&self.kept.commentaries);
         self.kept
@@ -638,12 +754,22 @@ impl KeepsCommentaries for PostgresAccounts {
             .expect("its commentaries")
     }
 
+    /// The commentary, as a command would load it, or nothing where nothing is kept of it.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails, or they are not a commentary.
     async fn commentary(&self, id: &CommentaryId) -> Option<Commentary> {
         let events = self.commentary_events(id).await;
         (!events.is_empty())
             .then(|| Commentary::from_stream(id.clone(), &events).expect("a commentary"))
     }
 
+    /// Every event kept of the commentary, in the order it was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails.
     async fn commentary_events(&self, id: &CommentaryId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
@@ -655,6 +781,11 @@ impl KeepsCommentaries for PostgresAccounts {
 
 #[async_trait]
 impl KeepsManagerNotes for PostgresAccounts {
+    /// The tournament's notes as its read model lists them, the most recently written first.
+    ///
+    /// # Panics
+    ///
+    /// Where reading them fails.
     async fn manager_notes_of(&self, tournament: &TournamentId) -> Vec<ManagerNoteHeading> {
         let notes = Arc::clone(&self.kept.manager_notes);
         self.kept
@@ -663,12 +794,22 @@ impl KeepsManagerNotes for PostgresAccounts {
             .expect("its manager notes")
     }
 
+    /// The note, as a command would load it, or nothing where nothing is kept of it.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails, or they are not a manager note.
     async fn manager_note(&self, id: &ManagerNoteId) -> Option<ManagerNote> {
         let events = self.manager_note_events(id).await;
         (!events.is_empty())
             .then(|| ManagerNote::from_stream(id.clone(), &events).expect("a manager note"))
     }
 
+    /// Every event kept of the note, in the order it was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails.
     async fn manager_note_events(&self, id: &ManagerNoteId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
@@ -678,8 +819,13 @@ impl KeepsManagerNotes for PostgresAccounts {
     }
 }
 
-// What keeps the scenario's accounts, made the first time anything stood up asks, with the site's
-// links beside it, so that what one part makes and another reads are signed with the one key.
+/// What keeps the scenario's accounts, made the first time anything stood up asks, with the site's
+/// links beside it, so that what one part makes and another reads are signed with the one key.
+///
+/// # Panics
+///
+/// Where something other than what keeps accounts in Postgres was stood up behind the world, or the
+/// scenario's database cannot be made or reached, as `KeptAccounts::stand_up` says.
 async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
     if world.keeping.is_none() {
         let kept = KeptAccounts::stand_up(Arc::default(), Arc::default()).await;
@@ -700,7 +846,12 @@ async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
     Arc::clone(world.behind.get::<Arc<PostgresAccounts>>())
 }
 
-// The application's password hasher, made the first time anything stood up asks for it.
+/// The application's password hasher, made the first time anything stood up asks for it.
+///
+/// # Panics
+///
+/// As `stood_up` does: where something else was stood up behind the world, or the scenario's
+/// database cannot be made or reached.
 async fn the_application_hasher(world: &mut Accounts) -> Arc<ImportedPasswordHasher> {
     let hasher = stood_up(world).await.hasher().await;
     if world.passwords.is_none() {
@@ -709,6 +860,11 @@ async fn the_application_hasher(world: &mut Accounts) -> Arc<ImportedPasswordHas
     hasher
 }
 
+/// The validation standing in front of the mediator, which `what` is registered with.
+///
+/// # Panics
+///
+/// Where nothing stands in front of `what` to validate it.
 fn validation(world: &Accounts, what: &str) -> ValidationBehaviour {
     world
         .validation
@@ -716,6 +872,11 @@ fn validation(world: &Accounts, what: &str) -> ValidationBehaviour {
         .unwrap_or_else(|| panic!("Nothing stands in front of {what} to validate it."))
 }
 
+/// The mediator `what` is sent through.
+///
+/// # Panics
+///
+/// Where nothing stands in front of `what` to send it.
 fn mediator<'a>(world: &'a mut Accounts, what: &str) -> &'a mut Mediator {
     world
         .mediator
@@ -749,6 +910,13 @@ struct Refusing {
 impl EventStore for Refusing {
     type Event = Event;
 
+    /// Appends `events` to the stream, which must be at `expected_version`, unless the scenario has
+    /// said recording the account fails.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over, as the
+    /// projecting store's Postgres store says.
     async fn append_events(
         &self,
         stream: &str,
@@ -763,6 +931,12 @@ impl EventStore for Refusing {
             .await
     }
 
+    /// Every event in the stream, in the order it was appended.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over, as the
+    /// projecting store's Postgres store says.
     async fn events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
         self.store.events(stream).await
     }
@@ -779,6 +953,12 @@ struct Paired {
 impl EventStore for Paired {
     type Event = Event;
 
+    /// Appends `events` to the stream, which must be at `expected_version`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over, as the
+    /// projecting store's Postgres store says.
     async fn append_events(
         &self,
         stream: &str,
@@ -790,6 +970,13 @@ impl EventStore for Paired {
             .await
     }
 
+    /// Every event in the stream, in the order it was appended, the load waiting for the other of a
+    /// pair where the scenario has said loads are paired.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the pairing has been poisoned by a panic while it was held. Never otherwise
+    /// in practice: a request being served holds its transaction until it is over.
     async fn events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
         let pairing = self.pairing.lock().expect("the pairing").clone();
         if let Some(pairing) = pairing
@@ -819,6 +1006,13 @@ struct HeldAtOnce {
 
 #[async_trait]
 impl TournamentCommentaries for HeldAtOnce {
+    /// The titles and slugs the tournament's commentaries have taken, held until whatever is asked
+    /// at once has been told too.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the holding has been poisoned by a panic while it was held. Never otherwise
+    /// in practice: a request being served holds its transaction until it is over.
     async fn taken(
         &self,
         tournament: &TournamentId,
@@ -836,14 +1030,31 @@ impl TournamentCommentaries for HeldAtOnce {
         Ok(taken)
     }
 
+    /// Each commentary of `tournament` with when it last changed, the most recently started first,
+    /// its writer not forgotten.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<CommentaryChanged>, Failure> {
         self.read_model.of(tournament).await
     }
 
+    /// The tournament's commentaries, the most recently started first.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure> {
         self.read_model.listed(tournament).await
     }
 
+    /// The commentary of `tournament` found at `slug`, with its comments, or nothing where no
+    /// commentary of it has the slug.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(
         &self,
         tournament: &TournamentId,
@@ -864,10 +1075,22 @@ struct NotesHeldAtOnce {
 
 #[async_trait]
 impl TournamentManagerNotes for NotesHeldAtOnce {
+    /// The notes of `tournament` not deleted, the most recently written first.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<ManagerNoteHeading>, Failure> {
         self.read_model.of(tournament).await
     }
 
+    /// Every slug the notes of `tournament` have, deleted or not, held until whatever is asked at
+    /// once has been told too.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the holding has been poisoned by a panic while it was held. Never otherwise
+    /// in practice: a request being served holds its transaction until it is over.
     async fn slugs_taken_in(&self, tournament: &TournamentId) -> Result<Vec<String>, Failure> {
         let taken = self.read_model.slugs_taken_in(tournament).await?;
         let barrier = self.holding.lock().expect("the holding").clone();
@@ -881,6 +1104,12 @@ impl TournamentManagerNotes for NotesHeldAtOnce {
         Ok(taken)
     }
 
+    /// The note of `tournament` found at `slug`, with what it says, or nothing where no note of it
+    /// not deleted has the slug.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(
         &self,
         tournament: &TournamentId,
@@ -904,6 +1133,12 @@ impl PasswordHasher for Interrupting {
         self.hasher.hash(password).await
     }
 
+    /// Whether `password` is the one `hash` was made from, once what the scenario said is done
+    /// meanwhile is done.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is done has been poisoned by a panic while it was held.
     async fn check(&self, password: &str, hash: Option<&str>) -> Result<PasswordCheck, Failure> {
         let done = self.while_checking.lock().expect("what is done").take();
         if let Some(done) = done {
@@ -924,6 +1159,13 @@ struct WatchedGoogle {
 
 #[async_trait]
 impl AccountsByGoogleAccount for WatchedGoogle {
+    /// The account the Google account `subject` is linked to, where it is linked to one, doing what
+    /// the scenario said the next finding does besides.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
+    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find(&self, subject: &str) -> Result<Option<AccountId>, Failure> {
         let next = self.next.lock().expect("what the next does").take();
         match next {
@@ -947,6 +1189,13 @@ struct WatchedAddress {
 
 #[async_trait]
 impl FindsAccountByAddress for WatchedAddress {
+    /// The account `address` belongs to, where it has one, doing what the scenario said the next
+    /// finding does to it once it is found.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
+    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         let found = self.read_model.find(address).await?;
         let next = self.next.lock().expect("what the next does").take();
@@ -959,6 +1208,13 @@ impl FindsAccountByAddress for WatchedAddress {
 
 #[async_trait]
 impl FindsConfirmedAccountByAddress for WatchedAddress {
+    /// The account `address` belongs to, where it is confirmed and not forgotten, doing what the
+    /// scenario said the next finding does to it once it is found.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
+    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find_confirmed(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         let found = self.read_model.find_confirmed(address).await?;
         let next = self.next.lock().expect("what the next does").take();
@@ -1479,6 +1735,13 @@ async fn the_applications_asking_for_emergency_access(world: &mut Accounts) {
     mediator.handle_query(handler).expect("registered");
 }
 
+/// Stands up the application's asking for emergency access, with the emergency contacts at
+/// `contacts`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says, nothing stands in
+/// front of asking for emergency access to send it, or its handler is already registered.
 async fn asking_the(world: &mut Accounts, contacts: Vec<String>) {
     let postgres = stood_up(world).await;
     let handler = AskForEmergencyAccessHandler::new(
@@ -2523,6 +2786,11 @@ struct GamesInARequest {
 
 #[async_trait]
 impl Games for GamesInARequest {
+    /// Whether `player` has played any game in use in `tournament`, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn has_played(
         &self,
         tournament: &TournamentId,
@@ -2533,6 +2801,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Whether changing the knockout `competition` of `tournament` to a draw of `draw`'s shape
+    /// moves a player who has played in it, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn moves_a_player_who_has_played(
         &self,
         tournament: &TournamentId,
@@ -2547,6 +2821,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Which rounds of the knockout `competition` of `tournament` have a match won by playing it,
+    /// and which have any game in use, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn knockout_rounds_played(
         &self,
         tournament: &TournamentId,
@@ -2557,6 +2837,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Whether the player of a team `player` has played any game in use in any of the tests of
+    /// `tournament`, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn team_player_has_played(
         &self,
         tournament: &TournamentId,
@@ -2567,6 +2853,11 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Every player who has played any game in use in `tournament`, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn players_who_have_played(
         &self,
         tournament: &TournamentId,
@@ -2576,6 +2867,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Every player of a team who has played any game in use in any of the tests of `tournament`,
+    /// asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn team_players_who_have_played(
         &self,
         tournament: &TournamentId,
@@ -2585,6 +2882,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Whether the competition `competition` of `tournament` has any game kept, not only one in
+    /// use, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn has_any_in(
         &self,
         tournament: &TournamentId,
@@ -2595,6 +2898,11 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// What has been played in the test `test` of `tournament`, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn played_in(
         &self,
         tournament: &TournamentId,

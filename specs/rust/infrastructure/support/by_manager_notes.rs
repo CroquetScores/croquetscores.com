@@ -63,6 +63,12 @@ impl std::fmt::Debug for ManagerNotes {
 }
 
 impl ManagerNotes {
+    /// The scenario's database, unit of work and read model, stood up the first time they are
+    /// asked for.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be made, as `ScenarioDatabase::create` says.
     async fn standing(&mut self) -> &Standing {
         if self.standing.is_none() {
             let database = ScenarioDatabase::create().await;
@@ -77,6 +83,11 @@ impl ManagerNotes {
         self.standing.as_ref().expect("stood up")
     }
 
+    /// The moment the scenario said it is.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said no moment.
     fn moment(&self) -> String {
         self.now.clone().expect("The scenario has said no moment.")
     }
@@ -90,6 +101,11 @@ impl ManagerNotes {
         id
     }
 
+    /// Hands `events`, the first of them event `first` of `stream`, to the read model.
+    ///
+    /// # Panics
+    ///
+    /// Where the read model does not take them, or as `ManagerNotes::standing` does.
     async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
@@ -109,8 +125,14 @@ impl ManagerNotes {
             .unwrap_or_default()
     }
 
-    // Appends an event of `name` to the note added with `title`, at the scenario's moment, as its
-    // writer.
+    /// Appends an event of `name` to the note added with `title`, at the scenario's moment, as its
+    /// writer.
+    ///
+    /// # Panics
+    ///
+    /// Where no note was added called `title`, where the scenario has said no moment, where `more`
+    /// is not a JSON object or not what an event of `name` says, or as `ManagerNotes::project`
+    /// does.
     async fn append_to(&mut self, title: &str, name: &str, more: serde_json::Value) {
         let mut data = json!({"createdBy": WRITER, "occurredAt": self.moment()});
         data.as_object_mut()
@@ -131,6 +153,11 @@ impl ManagerNotes {
         self.project(stream, first, vec![event]).await;
     }
 
+    /// Adds a note called `title` to the tournament called `name`, as `id`.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said no moment, or as `ManagerNotes::project` does.
     async fn add(&mut self, title: &str, name: &str, id: ManagerNoteId) {
         let tournament = self.tournament_called(name);
         let event = Event::from_stored(
@@ -150,7 +177,13 @@ impl ManagerNotes {
         self.project(id.value().to_owned(), 1, vec![event]).await;
     }
 
-    // The row kept for the note added with `title`, which `column` of the table says.
+    /// The row kept for the note added with `title`, which `column` of the table says.
+    ///
+    /// # Panics
+    ///
+    /// Where no note was added called `title`, where no row is kept for it or `column` does not
+    /// hold text, or where the database cannot be reached, as `ManagerNotes::standing` and
+    /// `ScenarioDatabase::connect` say.
     async fn kept(&mut self, title: &str, column: &str) -> String {
         let id = self
             .added
@@ -282,6 +315,11 @@ async fn taken_looked_for(world: &mut ManagerNotes, name: String) {
     );
 }
 
+/// The first manager note found.
+///
+/// # Panics
+///
+/// Where no manager note was found.
 fn first(world: &ManagerNotes) -> &ManagerNoteHeading {
     world.found.first().expect("No manager note was found.")
 }
@@ -336,6 +374,12 @@ fn first_last_changed(world: &mut ManagerNotes, moment: String) {
     assert_eq!(first(world).changed_at.to_iso_string(), moment);
 }
 
+/// The database's own now, in milliseconds since the start of 1970.
+///
+/// # Panics
+///
+/// Where the database cannot be reached, as `ManagerNotes::standing` and
+/// `ScenarioDatabase::connect` say.
 async fn now_in_millis(world: &mut ManagerNotes) -> i64 {
     let standing = world.standing().await;
     sqlx::query_scalar("select round(extract(epoch from now()) * 1000)::bigint")
@@ -358,6 +402,11 @@ async fn first_last_changed_by_now(world: &mut ManagerNotes) {
     assert!(at.to_millis() <= now, "{at:?}");
 }
 
+/// The slugs taken, as they were looked for.
+///
+/// # Panics
+///
+/// Where nothing has been looked for.
 fn the_taken(world: &ManagerNotes) -> &Vec<String> {
     world.taken.as_ref().expect("Nothing has been looked for.")
 }
@@ -404,6 +453,11 @@ async fn read(world: &mut ManagerNotes, name: String, slug: String) {
     world.read = Some(read);
 }
 
+/// The note that was read.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, or where no note was read.
 fn the_read(world: &ManagerNotes) -> &ManagerNoteRead {
     world
         .read

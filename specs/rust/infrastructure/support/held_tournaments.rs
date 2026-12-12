@@ -100,7 +100,13 @@ pub struct ToBe {
 }
 
 impl ToBe {
-    // The address a tournament is found at: the year it starts in, its sport and its name as a slug.
+    /// The address a tournament is found at: the year it starts in, its sport and its name as a
+    /// slug.
+    ///
+    /// # Panics
+    ///
+    /// Where what it starts on is shorter than the four characters of a year, or its fourth is not
+    /// the end of a character.
     pub fn address(&self) -> String {
         format!(
             "{}/{}/{}",
@@ -110,7 +116,11 @@ impl ToBe {
         )
     }
 
-    // What an event of either kind says of it.
+    /// What an event of either kind says of it.
+    ///
+    /// # Panics
+    ///
+    /// As `address` does: where what it starts on does not begin with a year.
     fn says(&self, at: &str) -> Value {
         let mut said = json!({
             "createdBy": MANAGER,
@@ -167,6 +177,11 @@ pub struct HeldMoments {
 }
 
 impl HeldRow {
+    /// When the row says the tournament was archived and last changed.
+    ///
+    /// # Panics
+    ///
+    /// Where it was held by a list, which says no moments of a tournament.
     fn moments(&self) -> &HeldMoments {
         self.moments
             .as_ref()
@@ -379,6 +394,13 @@ impl std::fmt::Debug for HeldTournaments {
 }
 
 impl HeldTournaments {
+    /// The read models and the scenario's database they are kept in, stood up the first time they
+    /// are asked for.
+    ///
+    /// # Panics
+    ///
+    /// As `ScenarioDatabase::create` does: where the database cannot be reached, or the template it
+    /// is copied from cannot be made.
     pub async fn standing(&mut self) -> &Standing {
         if self.standing.is_none() {
             let database = ScenarioDatabase::create().await;
@@ -399,6 +421,11 @@ impl HeldTournaments {
         self.standing.as_ref().expect("stood up")
     }
 
+    /// What the tournament `name` is to be.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing says what a tournament called `name` is to be.
     pub fn the_to_be_of(&mut self, name: &str) -> &mut ToBe {
         &mut self
             .to_be
@@ -408,9 +435,14 @@ impl HeldTournaments {
             .1
     }
 
-    // Into the tournaments first and then what is in them, as the projecting store has them,
-    // since what is in a tournament is kept with its sport and country as the tournaments hold
-    // them.
+    /// Into the tournaments first and then what is in them, as the projecting store has them,
+    /// since what is in a tournament is kept with its sport and country as the tournaments hold
+    /// them.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached, as `standing` says, or a read model the scenario keeps
+    /// fails to project the events.
     pub async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
         let keeping_contents = self.keeping_contents;
         let keeping_search = self.keeping_search;
@@ -449,7 +481,12 @@ impl HeldTournaments {
             .expect("projected");
     }
 
-    // The tournament the scenario calls `called`, as its events so far say it is.
+    /// The tournament the scenario calls `called`, as its events so far say it is.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created, or its events cannot be read back as a
+    /// tournament.
     pub fn the_tournament(&self, called: &str) -> Tournament {
         let (_, id, events) = self
             .made
@@ -460,7 +497,11 @@ impl HeldTournaments {
             .unwrap_or_else(|failure| panic!("{called} cannot be read: {}", failure.code()))
     }
 
-    // Whoever manages, where nothing turns on it.
+    /// Whoever manages, where nothing turns on it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the manager is written as an account's id.
     #[allow(dead_code)]
     pub fn manager() -> AccountId {
         AccountId::from_str(MANAGER).expect("an account")
@@ -475,7 +516,12 @@ impl HeldTournaments {
             .clone()
     }
 
-    // Whoever created the tournament the scenario calls `called`, who manages it.
+    /// Whoever created the tournament the scenario calls `called`, who manages it.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created, or the first of its events names no account
+    /// as its creator.
     pub fn creator_of(&self, called: &str) -> AccountId {
         let (_, _, events) = self
             .made
@@ -492,13 +538,23 @@ impl HeldTournaments {
         .expect("an account")
     }
 
-    // The moment every change is made at.
+    /// The moment every change is made at.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the moment is written as a moment is.
     pub fn moment() -> ReadOnlyDate {
         ReadOnlyDate::from_iso_string(AT).expect("a moment")
     }
 
-    // `events` appended to the stream of the competition whose id is written `id`, which is its
-    // own and not its tournament's.
+    /// `events` appended to the stream of the competition whose id is written `id`, which is its
+    /// own and not its tournament's.
+    ///
+    /// # Panics
+    ///
+    /// Where the competition's stream holds more events than can be counted, which it never does in
+    /// practice, or where `project` does: the database cannot be reached, or a read model fails to
+    /// project the events.
     #[allow(dead_code)]
     pub async fn append_to_competition(&mut self, id: &str, events: Vec<Event>) {
         if !self.games.streams.iter().any(|(each, _)| each == id) {
@@ -515,11 +571,16 @@ impl HeldTournaments {
         self.project(id.to_owned(), first, events).await;
     }
 
-    // `change` made to the tournament the scenario calls `called` by the tournament itself, as
-    // whoever created it at the moment every change is made, so that what the read models are given
-    // is what the application would give them: the order a thing is moved to, the number an
-    // archived competition's name is given, the slug a test is found by. Each event it records is
-    // appended.
+    /// `change` made to the tournament the scenario calls `called` by the tournament itself, as
+    /// whoever created it at the moment every change is made, so that what the read models are
+    /// given is what the application would give them: the order a thing is moved to, the number an
+    /// archived competition's name is given, the slug a test is found by. Each event it records is
+    /// appended.
+    ///
+    /// # Panics
+    ///
+    /// As `done_to_at` does: where no tournament called `called` was created, it cannot be read
+    /// back, or it refuses `change`; or where the events it records cannot be projected.
     #[allow(dead_code)]
     pub async fn done_to(
         &mut self,
@@ -529,7 +590,13 @@ impl HeldTournaments {
         self.done_to_at(called, Self::moment(), change).await;
     }
 
-    // The same, done at `at`, where when it was done is what a scenario is about.
+    /// The same, done at `at`, where when it was done is what a scenario is about.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created, it cannot be read back or names no creator,
+    /// or it refuses `change`; or where the events it records cannot be projected, as `project`
+    /// says.
     #[allow(dead_code)]
     pub async fn done_to_at(
         &mut self,
@@ -546,12 +613,23 @@ impl HeldTournaments {
         }
     }
 
-    // Appends an event of `name`, saying `data`, to the tournament the scenario calls `called`.
+    /// Appends an event of `name`, saying `data`, to the tournament the scenario calls `called`.
+    ///
+    /// # Panics
+    ///
+    /// Where an event of `name` cannot be read from `data`, which is a fault in the steps, no
+    /// tournament called `called` was created, or the event cannot be projected, as `project` says.
     pub async fn append_to(&mut self, called: &str, name: &str, data: &Value) {
         let event = Event::from_stored(name, data).expect("an event");
         self.append_event_to(called, event).await;
     }
 
+    /// Appends `event` to the tournament the scenario calls `called`, and projects it.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created, or the event cannot be projected, as
+    /// `project` says.
     async fn append_event_to(&mut self, called: &str, event: Event) {
         let at = self
             .made
@@ -567,8 +645,14 @@ impl HeldTournaments {
         self.project(stream, first, vec![event]).await;
     }
 
-    // The tournament `called` updated to be as `change` leaves what it is to be, at `at`, which is
-    // written to the millisecond, as events keep a moment, whether or not the scenario wrote it so.
+    /// The tournament `called` updated to be as `change` leaves what it is to be, at `at`, which is
+    /// written to the millisecond, as events keep a moment, whether or not the scenario wrote it
+    /// so.
+    ///
+    /// # Panics
+    ///
+    /// Where `at` is not a moment, nothing says what `called` is to be, what it is to be has no
+    /// year to start in, or the update cannot be appended, as `append_to` says.
     pub async fn updated(&mut self, called: &str, at: &str, change: impl FnOnce(&mut ToBe)) {
         let at = ReadOnlyDate::from_millis(millis_of(at))
             .expect("a moment")
@@ -582,8 +666,12 @@ impl HeldTournaments {
             .await;
     }
 
-    // The last added of that name, since a name is free to be given again once the competition that
-    // had it is archived.
+    /// The last added of that name, since a name is free to be given again once the competition
+    /// that had it is archived.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `name` was added to the tournament `tournament`.
     pub fn the_competition_made(&mut self, name: &str, tournament: &str) -> &mut CompetitionMade {
         self.competitions_made
             .iter_mut()
@@ -606,13 +694,23 @@ impl HeldTournaments {
         id
     }
 
+    /// The id of the competition `name` last added to the tournament `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `name` was added to `tournament`, or its id is not written as
+    /// one, which it always is in practice.
     #[allow(dead_code)]
     pub fn the_competition_id(&mut self, name: &str, tournament: &str) -> CompetitionId {
         CompetitionId::from_str(&self.the_competition_made(name, tournament).id).expect("an id")
     }
 
-    // The order after every competition the scenario gave the tournament `called`, as the tournament
-    // gives one to a competition added or archived.
+    /// The order after every competition the scenario gave the tournament `called`, as the
+    /// tournament gives one to a competition added or archived.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a scenario adds nowhere near as many competitions as cannot be counted.
     pub fn next_competition_order(&self, called: &str) -> i64 {
         let before = self
             .competitions_made
@@ -622,15 +720,26 @@ impl HeldTournaments {
         (i64::try_from(before).expect("a count") + 1) * ORDER_STEP
     }
 
-    // A block of one round called `name` added to the tournament `called`, after those it has.
+    /// A block of one round called `name` added to the tournament `called`, after those it has.
+    ///
+    /// # Panics
+    ///
+    /// As `competition_added` does: where the scenario already has a competition called `name`, or
+    /// the tournament `called` was not created or the event cannot be appended.
     pub async fn block_added(&mut self, called: &str, name: &str, world_rankings: bool) {
         self.competition_added(called, name, "block", world_rankings)
             .await;
     }
 
-    // A competition of `kind`, a block, a knockout or a Swiss, called `name`, added to the
-    // tournament `called` after those it has: a block of one round, a knockout of two places and a
-    // Swiss, each played the best of 1.
+    /// A competition of `kind`, a block, a knockout or a Swiss, called `name`, added to the
+    /// tournament `called` after those it has: a block of one round, a knockout of two places and a
+    /// Swiss, each played the best of 1.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario already has a competition called `name`, `kind` is not a block, a
+    /// knockout or a Swiss, no tournament called `called` was created, or the event cannot be
+    /// appended, as `append_to` says.
     #[allow(dead_code)]
     pub async fn competition_added(
         &mut self,
@@ -682,8 +791,13 @@ impl HeldTournaments {
             .await;
     }
 
-    // The block `name` of the tournament `called` said again as `change` leaves it, as an update
-    // says the whole of what it is.
+    /// The block `name` of the tournament `called` said again as `change` leaves it, as an update
+    /// says the whole of what it is.
+    ///
+    /// # Panics
+    ///
+    /// As `competition_updated` does: where no block called `name` was added to `called` by a step
+    /// of this file, or the update cannot be appended.
     pub async fn block_updated(
         &mut self,
         called: &str,
@@ -693,9 +807,15 @@ impl HeldTournaments {
         self.competition_updated(called, name, AT, change).await;
     }
 
-    // The competition `name` of the tournament `called` said again at `at` as `change` leaves it,
-    // by the update of its own kind, which is told by what it says it is: only a knockout has
-    // places, and only a block a tie break.
+    /// The competition `name` of the tournament `called` said again at `at` as `change` leaves it,
+    /// by the update of its own kind, which is told by what it says it is: only a knockout has
+    /// places, and only a block a tie break.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `name` was added to `called`, it was added by the tournament
+    /// itself rather than by a step of this file, or the update cannot be appended, as `append_to`
+    /// says.
     #[allow(dead_code)]
     pub async fn competition_updated(
         &mut self,
@@ -724,7 +844,11 @@ impl HeldTournaments {
             .await;
     }
 
-    // The competition `name` as it was added to the tournament then called `tournament`.
+    /// The competition `name` as it was added to the tournament then called `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `name` was added to a tournament then called `tournament`.
     pub fn the_competition_added(&self, name: &str, tournament: &str) -> &CompetitionMade {
         self.competitions_made
             .iter()
@@ -732,6 +856,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("No {name} was added to {tournament}."))
     }
 
+    /// The competition `name` as the competitions were last read back.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `name` was added, or it is not among those read back.
     fn held_competition(&self, name: &str) -> &HeldCompetition {
         let made = self
             .competitions_made
@@ -744,6 +873,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} is not held: {:?}", self.competitions_held))
     }
 
+    /// The tournament `name` as the tournaments were last read back.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `name` is among those read back.
     pub fn held(&self, name: &str) -> &HeldRow {
         self.held
             .iter()
@@ -885,6 +1019,12 @@ async fn is_renamed_at(world: &mut HeldTournaments, name: String, renamed: Strin
     renamed_at(world, name, renamed, at).await;
 }
 
+/// The tournament `name` renamed `renamed` at `at`, and called by its new name from here on.
+///
+/// # Panics
+///
+/// Where `HeldTournaments::updated` does: `at` is not a moment, nothing says what `name` is to be,
+/// or the update cannot be appended; or where no tournament called `name` was created.
 async fn renamed_at(world: &mut HeldTournaments, name: String, renamed: String, at: String) {
     world
         .updated(&name, &at, |to_be| to_be.name.clone_from(&renamed))
@@ -928,6 +1068,13 @@ async fn is_updated_to_start_on_at(
     updated_to_start_on(world, &name, &day, &at).await;
 }
 
+/// The tournament `name` updated at `at` to start on `day`, and to finish then too where it
+/// finished before.
+///
+/// # Panics
+///
+/// As `HeldTournaments::updated` does: where `at` is not a moment, nothing says what `name` is to
+/// be, `day` does not begin with a year, or the update cannot be appended.
 async fn updated_to_start_on(world: &mut HeldTournaments, name: &str, day: &str, at: &str) {
     let starts = format!("{day}T00:00:00.000Z");
     world
@@ -986,7 +1133,12 @@ async fn is_played_by_teams(world: &mut HeldTournaments, name: String) {
 }
 
 impl HeldTournaments {
-    // The tournament `name` updated to be played by teams, which is where it can have a test.
+    /// The tournament `name` updated to be played by teams, which is where it can have a test.
+    ///
+    /// # Panics
+    ///
+    /// As `updated` does: where nothing says what `name` is to be, or the update cannot be
+    /// appended.
     pub async fn played_by_teams(&mut self, name: &str) {
         self.updated(name, AT, |to_be| to_be.format = "Teams".to_owned())
             .await;
@@ -1127,9 +1279,13 @@ fn competitions_first(world: &mut HeldTournaments) {
     world.competitions_first = true;
 }
 
-// A stream of its own for each competition the scenario added, which is what a rebuild is handed
-// besides the tournaments' streams: the one the scenario wrote to, or one made here as a
-// competition has once a player is entered in it.
+/// A stream of its own for each competition the scenario added, which is what a rebuild is handed
+/// besides the tournaments' streams: the one the scenario wrote to, or one made here as a
+/// competition has once a player is entered in it.
+///
+/// # Panics
+///
+/// Never in practice: the player entered is made of ids and a moment written as an event says them.
 fn competitions_streams(world: &HeldTournaments) -> Vec<(String, Vec<Event>)> {
     world
         .competitions_made
@@ -1199,8 +1355,13 @@ async fn changed_not_to_count(world: &mut HeldTournaments, name: String, called:
 }
 
 impl HeldTournaments {
-    // Archived, a competition goes after the rest, as the tournament puts it, and is renamed
-    // `renamed` where it is given, as the tournament renames one whose name is to be used again.
+    /// Archived, a competition goes after the rest, as the tournament puts it, and is renamed
+    /// `renamed` where it is given, as the tournament renames one whose name is to be used again.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `name` was added to `called`, or the event cannot be appended,
+    /// as `append_to` says.
     #[allow(dead_code)]
     pub async fn competition_archived(&mut self, called: &str, name: &str, renamed: Option<&str>) {
         let id = self.the_competition_made(name, called).id.clone();
@@ -1225,6 +1386,12 @@ async fn has_its_competition_archived(world: &mut HeldTournaments, called: Strin
 }
 
 impl HeldTournaments {
+    /// The competition `name` of the tournament `called` restored, as the tournament restores one.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `name` was added to `called`, or the event cannot be appended,
+    /// as `append_to` says.
     #[allow(dead_code)]
     pub async fn competition_restored(&mut self, called: &str, name: &str) {
         let id = self.the_competition_made(name, called).id.clone();
@@ -1462,8 +1629,13 @@ fn held_on_the_website(world: &mut HeldTournaments, name: String, website: Strin
     assert_eq!(held.website, website);
 }
 
-// What is held of a tournament, as the tables were last read back, or as the list last looked for
-// found it, whichever the scenario last did.
+/// What is held of a tournament, as the tables were last read back, or as the list last looked for
+/// found it, whichever the scenario last did.
+///
+/// # Panics
+///
+/// Where the tournament `name` is not among those last read back or last found, as
+/// `HeldTournaments::held` and `listed` say.
 fn held_or_listed<T>(
     world: &HeldTournaments,
     name: &str,
@@ -1555,7 +1727,11 @@ async fn held_last_changed_at(world: &mut HeldTournaments, name: String, moment:
     assert_eq!(held, millis_of(&moment));
 }
 
-// A moment as a scenario writes it, to the second or to the millisecond, in milliseconds.
+/// A moment as a scenario writes it, to the second or to the millisecond, in milliseconds.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment.
 pub fn millis_of(moment: &str) -> i64 {
     let written = if moment.contains('.') {
         moment.to_owned()
@@ -1567,7 +1743,11 @@ pub fn millis_of(moment: &str) -> i64 {
         .to_millis()
 }
 
-// When the row of `table` whose `column` is `id` last changed, in milliseconds.
+/// When the row of `table` whose `column` is `id` last changed, in milliseconds.
+///
+/// # Panics
+///
+/// Where the database cannot be reached, or `table` holds no row whose `column` is `id`.
 pub async fn changed_at_held(
     world: &mut HeldTournaments,
     table: &str,
@@ -1612,6 +1792,11 @@ async fn every_website_looked_for(world: &mut HeldTournaments) {
     world.listed = listed;
 }
 
+/// The tournament `name` as the list last looked for found it.
+///
+/// # Panics
+///
+/// Where `name` is not among what was found.
 fn listed<'a>(world: &'a HeldTournaments, name: &str) -> &'a TournamentOfWebsite {
     world
         .listed
@@ -1664,8 +1849,13 @@ fn a_filter_of_the_sport(world: &mut HeldTournaments, sport: String) {
     world.filter_chosen.sport = Some(sport);
 }
 
-// Those of `website` starting from `first` to `last`, narrowed by the filter the scenario chose,
-// made as the application makes it.
+/// Those of `website` starting from `first` to `last`, narrowed by the filter the scenario chose,
+/// made as the application makes it.
+///
+/// # Panics
+///
+/// Where `website` is not a website, the filter the scenario chose is refused, the database cannot
+/// be reached, or the read model fails to look.
 async fn starting_looked_for(world: &mut HeldTournaments, website: &str, first: &str, last: &str) {
     let website = Website::from_str(website).expect("a website");
     let filter = filter_for(website, &world.filter_chosen, "NoSuchCountry").expect("a filter");
@@ -1725,9 +1915,14 @@ async fn underway_or_starting_looked_for(
     world.listed = listed;
 }
 
-// Those with a game changed at `since` or after, narrowed by the filter the scenario chose, made
-// as the application makes it: of the website the scenario last named, and of croquetscores.com
-// where it has named none.
+/// Those with a game changed at `since` or after, narrowed by the filter the scenario chose, made
+/// as the application makes it: of the website the scenario last named, and of croquetscores.com
+/// where it has named none.
+///
+/// # Panics
+///
+/// Where the website named is not a website, the filter the scenario chose is refused, `since` is
+/// not a moment, the database cannot be reached, or the read model fails to look.
 async fn played_since(world: &mut HeldTournaments, since: i64) -> Vec<TournamentOfWebsite> {
     let website = world.played_on.as_deref().unwrap_or("croquetscores.com");
     let website = Website::from_str(website).expect("a website");
@@ -1798,7 +1993,12 @@ fn found_at_the_address(world: &mut HeldTournaments, name: String, address: Stri
 
 // A website's years ------------------------------------------------------------------------------
 
-// The years of a website, of one sport where the scenario says, asked as the application asks.
+/// The years of a website, of one sport where the scenario says, asked as the application asks.
+///
+/// # Panics
+///
+/// Where `website` is not a website, `sport` is not a sport, the database cannot be reached, or the
+/// read model fails to look.
 async fn years_looked_for(world: &mut HeldTournaments, website: &str, sport: Option<&str>) {
     let website = Website::from_str(website).expect("a website");
     let sport = sport.map(|code| Sport::from_str(code).expect("a sport"));

@@ -53,7 +53,11 @@ struct Summary {
     exit: Option<Exit>,
 }
 
-// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment as the old site's tests do, without the milliseconds.
+///
+/// # Panics
+///
+/// Where `written` is not a moment.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
@@ -69,6 +73,11 @@ struct Handed {
 }
 
 impl Handed {
+    /// What the script has been seen to do, held until the guard is dropped.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     fn seen(&self) -> std::sync::MutexGuard<'_, Seen> {
         self.seen.lock().expect("what was seen")
     }
@@ -84,6 +93,12 @@ impl SummaryWorld for Handed {
         self.now
     }
 
+    /// The entries of the log `filter` asks for, newest first.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held. Otherwise
+    /// never in practice, as `UnitOfWork::in_read_only_transaction` says.
     async fn read(&self, filter: &LogFilter) -> Result<Vec<LogEntry>, Failure> {
         if self.seen().log_unreadable {
             return Err("The database is away.".into());
@@ -95,6 +110,11 @@ impl SummaryWorld for Handed {
             .await
     }
 
+    /// Asks Claude, with `request` as the Messages API takes it, and answers as that API answers.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     async fn ask(&self, request: &Value) -> Result<Value, Failure> {
         let mut seen = self.seen();
         seen.asked.push(request.clone());
@@ -104,6 +124,11 @@ impl SummaryWorld for Handed {
         Ok(json!({ "content": [{ "type": "text", "text": writes }] }))
     }
 
+    /// Sends the email.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     async fn send(&self, email: &EmailToSend) -> Result<(), Failure> {
         let mut seen = self.seen();
         if seen.email_fails {
@@ -113,21 +138,41 @@ impl SummaryWorld for Handed {
         Ok(())
     }
 
+    /// Says `line` to whoever ran the script.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     fn say(&self, line: &str) {
         self.seen().said.push(line.to_owned());
     }
 }
 
 impl Summary {
+    /// The scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not made its database.
     fn database(&self) -> &ScenarioDatabase {
         self.database.as_ref().expect("There is no database.")
     }
 
+    /// What the script has been seen to do, held until the guard is dropped.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     fn seen(&self) -> std::sync::MutexGuard<'_, Seen> {
         self.seen.lock().expect("what was seen")
     }
 
-    // Everything Claude was given, the first time it was asked.
+    /// Everything Claude was given, the first time it was asked.
+    ///
+    /// # Panics
+    ///
+    /// Where Claude was not asked, where what it was asked has no messages, or where a lock on what
+    /// was seen has been poisoned by a panic while it was held.
     fn given_text(&self) -> String {
         let seen = self.seen();
         let request = seen.asked.first().expect("Claude was not asked.");
@@ -140,6 +185,12 @@ impl Summary {
             .join("\n")
     }
 
+    /// The last email the script sent.
+    ///
+    /// # Panics
+    ///
+    /// Where no email was sent, or where a lock on what was seen has been poisoned by a panic while
+    /// it was held.
     fn last_email(&self) -> EmailToSend {
         self.seen()
             .emails
@@ -148,11 +199,22 @@ impl Summary {
             .expect("No email was sent.")
     }
 
+    /// The subject and the body of the last email the script sent, a line between them.
+    ///
+    /// # Panics
+    ///
+    /// As `last_email` does: where no email was sent, or where a lock on what was seen has been
+    /// poisoned by a panic while it was held.
     fn email_text(&self) -> String {
         let email = self.last_email();
         format!("{}\n{}", email.subject, email.body)
     }
 
+    /// How the summary ended.
+    ///
+    /// # Panics
+    ///
+    /// Where the summary has not been run.
     fn exit(&self) -> Exit {
         self.exit.expect("The summary has not been run.")
     }
@@ -321,6 +383,12 @@ fn claude_was_given_so_many(world: &mut Summary, count: usize) {
     assert_eq!(given, count);
 }
 
+/// Whether Claude was told there were more entries than it was given.
+///
+/// # Panics
+///
+/// As `Summary::given_text` does: where Claude was not asked, where what it was asked has no
+/// messages, or where a lock on what was seen has been poisoned by a panic while it was held.
 fn told_of_more(world: &Summary) -> bool {
     world
         .given_text()

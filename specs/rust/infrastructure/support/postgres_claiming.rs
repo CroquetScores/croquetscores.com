@@ -27,6 +27,11 @@ pub struct Kept {
     refusal: Option<String>,
 }
 
+/// What is kept of the record in Postgres, behind the world.
+///
+/// # Panics
+///
+/// Where no record kept in Postgres has been stood up behind the world yet.
 fn kept(world: &mut Claiming) -> &mut Kept {
     world.behind.get_mut::<Kept>()
 }
@@ -133,6 +138,12 @@ async fn claimed_as_asked_for_at(world: &mut Claiming, request: String, at: Stri
 
 // Asked of the table on a connection of its own, as anybody else would see it, rather than through
 // the record, whose asking is what the scenarios of the record are about.
+/// Whether the table of handled requests holds `request`.
+///
+/// # Panics
+///
+/// Where no record kept in Postgres has been stood up behind the world, it has no database, or the
+/// database cannot be reached or does not take the query.
 async fn remembered(world: &Claiming, request: &str) -> bool {
     let database = world
         .behind

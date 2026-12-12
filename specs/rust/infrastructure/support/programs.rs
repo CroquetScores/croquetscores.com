@@ -34,6 +34,12 @@ impl Default for ScenarioPrograms {
 }
 
 impl ScenarioPrograms {
+    /// Has the program end in success, saying nothing.
+    ///
+    /// # Panics
+    ///
+    /// As `end` does: where a lock on how the program ends has been poisoned by a panic while it
+    /// was held.
     pub fn ends_in_success(&self) {
         self.end(Ends::As(Ended {
             code: Some(0),
@@ -41,6 +47,12 @@ impl ScenarioPrograms {
         }));
     }
 
+    /// Has the program end in failure, saying `said`.
+    ///
+    /// # Panics
+    ///
+    /// As `end` does: where a lock on how the program ends has been poisoned by a panic while it
+    /// was held.
     pub fn ends_in_failure(&self, said: &str) {
         self.end(Ends::As(Ended {
             code: Some(1),
@@ -48,15 +60,31 @@ impl ScenarioPrograms {
         }));
     }
 
+    /// Takes the program off the computer, so that asking for it finds nothing there.
+    ///
+    /// # Panics
+    ///
+    /// As `end` does: where a lock on how the program ends has been poisoned by a panic while it
+    /// was held.
     pub fn is_not_there(&self) {
         self.end(Ends::NotThere);
     }
 
+    /// Has the program end as `ends` says.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on how the program ends has been poisoned by a panic while it was held.
     fn end(&self, ends: Ends) {
         *self.ends.lock().expect("how the program ends") = ends;
     }
 
     /// The one program that was asked for.
+    ///
+    /// # Panics
+    ///
+    /// Where no program was asked for, or where a lock on what was asked has been poisoned by a
+    /// panic while it was held.
     pub fn asked(&self) -> Program {
         self.asked
             .lock()
@@ -69,6 +97,12 @@ impl ScenarioPrograms {
 
 #[async_trait]
 impl RunProgram for ScenarioPrograms {
+    /// Runs `program`, and answers how it ended.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was asked, or on how the program ends, has been poisoned by a panic
+    /// while it was held.
     async fn run(&self, program: &Program) -> std::io::Result<Ended> {
         self.asked
             .lock()

@@ -184,7 +184,11 @@ fn run_git(folder: &Path, args: &[&str], input: Option<&str>) -> std::io::Result
     })
 }
 
-// Git as the scenario sets it up, which has to work.
+/// Git as the scenario sets it up, which has to work.
+///
+/// # Panics
+///
+/// Where Git cannot be run, or ends in failure.
 fn git(folder: &Path, args: &[&str]) -> String {
     let ended = run_git(folder, args, None).expect("Git could not be run.");
     assert_eq!(ended.code, 0, "git {args:?} failed: {}", ended.complaint);
@@ -234,6 +238,12 @@ struct Run<'a> {
 
 #[async_trait]
 impl ExportWorld for Run<'_> {
+    /// Runs Git in `folder` with `args`, keeping that it was asked, or refuses as the scenario said
+    /// the remote or the repository would.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what happened has been poisoned by a panic while it was held.
     async fn git(
         &self,
         folder: &Path,
@@ -290,6 +300,12 @@ impl ExportWorld for Run<'_> {
         self.mediator
     }
 
+    /// Writes `text` to `path`, or fails as the scenario said a full disk would, keeping that it
+    /// was asked.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what happened has been poisoned by a panic while it was held.
     fn write(&self, path: &Path, text: &str) -> std::io::Result<()> {
         self.script
             .happened
@@ -305,6 +321,11 @@ impl ExportWorld for Run<'_> {
         std::fs::write(path, text)
     }
 
+    /// Sends the email, or fails as the scenario said the mail sender would.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the emails sent has been poisoned by a panic while it was held.
     async fn send(&self, email: &EmailToSend) -> Result<(), Failure> {
         if self.script.email_fails {
             return Err("The mail sender is down.".into());
@@ -317,6 +338,15 @@ impl ExportWorld for Run<'_> {
         Ok(())
     }
 
+    /// Writes `line` where the scenario can read it back, and sends the change the scenario holds
+    /// once the first tournament has been read.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the change to send, or on what was said has been poisoned by a panic while
+    /// it was held. Where there is a change to send as the first tournament is read: where it is
+    /// sent from a runtime of one thread, which `block_in_place` cannot leave, and where the
+    /// tournament could not be changed.
     fn say(&self, line: &str) {
         if line.starts_with("Read 1 of ") {
             let change = self
@@ -377,14 +407,31 @@ impl Export {
         self.root.join("remote.git")
     }
 
+    /// Everything the script said, a line each.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what was said has been poisoned by a panic while it was held.
     fn said(&self) -> String {
         self.script.said.lock().expect("what was said").join("\n")
     }
 
-    // Every file the folder holds, by its name from the folder, leaving out what Git keeps of its
-    // own. Nothing where the folder is not there. Named with "/" whatever the computer separates
-    // folders with, as the features name them, so that they read the same on Windows.
+    /// Every file the folder holds, by its name from the folder, leaving out what Git keeps of its
+    /// own. Nothing where the folder is not there. Named with "/" whatever the computer separates
+    /// folders with, as the features name them, so that they read the same on Windows.
+    ///
+    /// # Panics
+    ///
+    /// As `held` does: where a file of the folder cannot be read, which is never in practice once
+    /// the folder could be.
     fn files(&self) -> Vec<String> {
+        /// Adds the name of every file under `folder`, from `from`, to `files`, leaving out what
+        /// Git keeps of its own.
+        ///
+        /// # Panics
+        ///
+        /// Where a file of `folder` cannot be read; and, never in practice, where a file found
+        /// under `from` is not under it.
         fn held(folder: &Path, from: &Path, files: &mut Vec<String>) {
             let Ok(entries) = std::fs::read_dir(folder) else {
                 return;
@@ -412,10 +459,20 @@ impl Export {
     }
 }
 
+/// What the scenario keeps of the script and its run.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world, as `Opaque::get` says.
 fn export(world: &Accounts) -> &Export {
     world.script.get::<Export>()
 }
 
+/// What the scenario keeps of the script and its run, to be told otherwise.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world, as `Opaque::get_mut` says.
 fn export_mut(world: &mut Accounts) -> &mut Export {
     world.script.get_mut::<Export>()
 }
@@ -557,7 +614,13 @@ fn writing_fails_partway(world: &mut Accounts) {
     script.write_fails_partway = true;
 }
 
-// Committed and pushed from a folder of somebody else's, as another writer of the remote would.
+/// Committed and pushed from a folder of somebody else's, as another writer of the remote would.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world; where the other folder or the file cannot be
+/// written; where the path of the remote is not one that can be written as text; and where Git
+/// cannot be run or one of the commands it has to carry out fails.
 fn committed_to_the_remote(world: &Accounts, name: &str, text: &str) {
     let made = export(world);
     let elsewhere = made.root.join("elsewhere");
@@ -728,6 +791,11 @@ async fn the_script_is_run(world: &mut Accounts, arguments: String) {
 
 // How it ended and what it said -----------------------------------------------------------------
 
+/// How the script ended.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world, or the script has not been run yet.
 fn exit(world: &Accounts) -> Exit {
     export(world).exit.expect("The script has not been run.")
 }
@@ -742,13 +810,24 @@ fn exits_with_success(world: &mut Accounts) {
     assert_eq!(exit(world), Exit::Success, "{}", export(world).said());
 }
 
+/// Asserts that the script said `words`, within any of its lines.
+///
+/// # Panics
+///
+/// Where the script did not say `words`; where the export was not stood up behind the world; and
+/// where the lock on what was said has been poisoned by a panic while it was held.
 fn says(world: &Accounts, words: &str) {
     let said = export(world).said();
     assert!(said.contains(words), "It said: {said}");
 }
 
-// A line of its own, and not words within one, so that "0 tournaments were written." is not found
-// in "10 tournaments were written.".
+/// A line of its own, and not words within one, so that "0 tournaments were written." is not found
+/// in "10 tournaments were written.".
+///
+/// # Panics
+///
+/// Where the script did not say `line`; where the export was not stood up behind the world; and
+/// where the lock on what was said has been poisoned by a panic while it was held.
 fn says_the_line(world: &Accounts, line: &str) {
     let made = export(world);
     let said = made.script.said.lock().expect("what was said");
@@ -874,6 +953,12 @@ fn says_not_told(world: &mut Accounts) {
 // The email -------------------------------------------------------------------------------------
 
 impl Export {
+    /// The email sent last.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the emails sent has been poisoned by a panic while it was held, or where
+    /// no email was sent.
     fn last_email(&self) -> EmailToSend {
         self.script
             .emails
@@ -884,12 +969,23 @@ impl Export {
             .expect("No email was sent.")
     }
 
+    /// The subject and the body of the email sent last.
+    ///
+    /// # Panics
+    ///
+    /// As `last_email` does: where no email was sent, or the lock on the emails has been poisoned.
     fn email_text(&self) -> String {
         let email = self.last_email();
         format!("{}\n{}", email.subject, email.body)
     }
 }
 
+/// Asserts that the email sent last says `words`, in its subject or its body.
+///
+/// # Panics
+///
+/// Where the email sent last does not say `words`; where the export was not stood up behind the
+/// world; and, as `Export::last_email` does, where no email was sent.
 fn the_email_says(world: &Accounts, words: &str) {
     let text = export(world).email_text();
     assert!(text.contains(words), "The email says {text}");
@@ -983,7 +1079,12 @@ fn is_as_it_was(world: &mut Accounts, name: String) {
     assert_eq!(text_of(world, &name), was);
 }
 
-// Each file the script wrote, by the name it wrote it under, in the order it wrote them.
+/// Each file the script wrote, by the name it wrote it under, in the order it wrote them.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world, or the lock on what happened has been
+/// poisoned by a panic while it was held.
 fn wrote(world: &Accounts) -> Vec<PathBuf> {
     let happened = export(world).script.happened.lock().expect("what happened");
     happened
@@ -995,7 +1096,12 @@ fn wrote(world: &Accounts) -> Vec<PathBuf> {
         .collect()
 }
 
-// Each time the file was written, under its own name or under the one it has until it is whole.
+/// Each time the file was written, under its own name or under the one it has until it is whole.
+///
+/// # Panics
+///
+/// As `wrote` does: where the export was not stood up behind the world, or the lock on what
+/// happened is poisoned.
 fn writes_of(world: &Accounts, name: &str) -> usize {
     let made = export(world);
     let path = made.folder().join(name);
@@ -1085,11 +1191,21 @@ fn the_folder_has_no_merge(world: &mut Accounts) {
     assert_eq!(merges.trim(), "0");
 }
 
-// The lines Git answers with, each a name.
+/// The lines Git answers with, each a name.
+///
+/// # Panics
+///
+/// As `git` does: where Git cannot be run, or ends in failure.
 fn names_in(folder: &Path, args: &[&str]) -> Vec<String> {
     git(folder, args).lines().map(str::to_owned).collect()
 }
 
+/// The name of each file in the folder's last commit.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world; and, as `git` does, where Git cannot be run
+/// or ends in failure, as it does where the folder has no commit.
 fn in_the_last_commit(world: &Accounts) -> Vec<String> {
     names_in(
         &export(world).folder(),
@@ -1097,6 +1213,12 @@ fn in_the_last_commit(world: &Accounts) -> Vec<String> {
     )
 }
 
+/// The name of each file on the remote's main.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world; and, as `git` does, where Git cannot be run
+/// or ends in failure, as it does where the remote has no main.
 fn on_the_remote(world: &Accounts) -> Vec<String> {
     names_in(
         &export(world).remote(),
@@ -1104,6 +1226,11 @@ fn on_the_remote(world: &Accounts) -> Vec<String> {
     )
 }
 
+/// How many commits the repository in `folder` holds, on any branch.
+///
+/// # Panics
+///
+/// As `git` does: where Git cannot be run, or ends in failure.
 fn commits_in(folder: &Path) -> String {
     git(folder, &["rev-list", "--count", "--all"])
         .trim()
@@ -1121,7 +1248,12 @@ fn last_commit_has(world: &mut Accounts, name: String) {
     );
 }
 
-// Each file the last commit changed, by how and its name, with no rename read into it.
+/// Each file the last commit changed, by how and its name, with no rename read into it.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world; and, as `git` does, where Git cannot be run
+/// or ends in failure, as it does where the folder has no commit.
 fn changed_by_the_last_commit(world: &Accounts) -> Vec<String> {
     names_in(
         &export(world).folder(),
@@ -1188,6 +1320,12 @@ fn the_folder_has_no_commits(world: &mut Accounts) {
 
 // What a file says -------------------------------------------------------------------------------
 
+/// What the file `name` of the folder says.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world, or the file `name` of the folder cannot be
+/// read.
 fn text_of(world: &Accounts, name: &str) -> String {
     std::fs::read_to_string(export(world).folder().join(name))
         .unwrap_or_else(|failure| panic!("{name} could not be read: {failure}"))
@@ -1215,9 +1353,14 @@ fn the_file_is_json(world: &mut Accounts, name: String) {
         .unwrap_or_else(|failure| panic!("{name}: {failure}"));
 }
 
-// What the text given says with each id put in where the text names it: the ids are the site's
-// own and new each scenario, so the text says "the id" where the tournament's goes, and "the id
-// of" a player or a competition, by its name, or "the id of the last game", where theirs go.
+/// What the text given says with each id put in where the text names it: the ids are the site's
+/// own and new each scenario, so the text says "the id" where the tournament's goes, and "the id
+/// of" a player or a competition, by its name, or "the id of the last game", where theirs go.
+///
+/// # Panics
+///
+/// Where no tournament called `called` was created, nothing keeps tournaments, or nothing is kept
+/// of the tournament.
 async fn with_the_ids(world: &Accounts, given: &str, called: &str) -> String {
     let id = world.tournament_named(called);
     let tournament = world
@@ -1282,7 +1425,12 @@ async fn says_of_its_competitions(
     assert_eq!(text[from..], format!("{expected}\n"));
 }
 
-// What the file last read says under `name`.
+/// What the file last read says under `name`.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world, no file has been read, or the file says
+/// nothing under `name`.
 fn said_of(world: &Accounts, name: &str) -> serde_json::Value {
     let read = export(world).read.as_ref().expect("No file has been read.");
     read.get(name)
@@ -1353,7 +1501,12 @@ fn writes_its_players_as(world: &mut Accounts, name: String, written: String) {
     );
 }
 
-// The player the file last read calls `name`, or nothing where it names none.
+/// The player the file last read calls `name`, or nothing where it names none.
+///
+/// # Panics
+///
+/// As `said_of` does, where no file has been read or it says nothing of the players; and where the
+/// players are not a list.
 fn player_said(world: &Accounts, name: &str) -> Option<serde_json::Value> {
     said_of(world, "players")
         .as_array()
@@ -1363,7 +1516,12 @@ fn player_said(world: &Accounts, name: &str) -> Option<serde_json::Value> {
         .cloned()
 }
 
-// What the file last read says under `of` of the player it calls `name`.
+/// What the file last read says under `of` of the player it calls `name`.
+///
+/// # Panics
+///
+/// As `player_said` does, where no file has been read or its players are not a list; where the file
+/// does not name the player; and where it says nothing under `of` for them.
 fn said_of_player(world: &Accounts, name: &str, of: &str) -> serde_json::Value {
     let player = player_said(world, name)
         .unwrap_or_else(|| panic!("The file does not name the player {name}."));
@@ -1424,7 +1582,12 @@ fn says_no_handicap(world: &mut Accounts, name: String) {
 
 // What was played -------------------------------------------------------------------------------
 
-// The competition the file last read calls `name`, where it names one.
+/// The competition the file last read calls `name`, where it names one.
+///
+/// # Panics
+///
+/// As `said_of` does, where no file has been read or it says nothing of the competitions; and where
+/// the competitions are not a list.
 fn competition_found(world: &Accounts, name: &str) -> Option<serde_json::Value> {
     said_of(world, "competitions")
         .as_array()
@@ -1434,7 +1597,12 @@ fn competition_found(world: &Accounts, name: &str) -> Option<serde_json::Value> 
         .cloned()
 }
 
-// The competition the file last read calls `name`.
+/// The competition the file last read calls `name`.
+///
+/// # Panics
+///
+/// As `competition_found` does, where no file has been read or its competitions are not a list; and
+/// where the file does not name the competition.
 fn competition_said(world: &Accounts, name: &str) -> serde_json::Value {
     competition_found(world, name)
         .unwrap_or_else(|| panic!("The file does not name the competition {name}."))
@@ -1445,7 +1613,12 @@ fn does_not_name_the_competition(world: &mut Accounts, name: String) {
     assert_eq!(competition_found(world, &name), None);
 }
 
-// The one of `things` under `of` that `place` says, as "first".
+/// The one of `things` under `of` that `place` says, as "first".
+///
+/// # Panics
+///
+/// Where `thing` has no list under `of`; where `place` is not a place a scenario says, as
+/// `adding_competitions::round_index` says; and where the list has nothing in that place.
 fn placed(thing: &serde_json::Value, of: &str, place: &str) -> serde_json::Value {
     let things = thing[of]
         .as_array()
@@ -1456,21 +1629,43 @@ fn placed(thing: &serde_json::Value, of: &str, place: &str) -> serde_json::Value
         .unwrap_or_else(|| panic!("There is no {place} of {of}: {thing}"))
 }
 
+/// The game of the competition the file last read calls `competition` that `place` says, as
+/// "first".
+///
+/// # Panics
+///
+/// As `competition_said` and `placed` do: where the file last read does not name the competition,
+/// or has no game in that place.
 fn game_said(world: &Accounts, place: &str, competition: &str) -> serde_json::Value {
     placed(&competition_said(world, competition), "games", place)
 }
 
+/// The match of the competition the file last read calls `competition` that `place` says, as
+/// "first".
+///
+/// # Panics
+///
+/// As `competition_said` and `placed` do: where the file last read does not name the competition,
+/// or has no match in that place.
 fn match_said(world: &Accounts, place: &str, competition: &str) -> serde_json::Value {
     placed(&competition_said(world, competition), "matches", place)
 }
 
-// The names of the two a game or a match is between, in the order it has them.
+/// The names of the two a game or a match is between, in the order it has them.
+///
+/// # Panics
+///
+/// Where `thing` has no list of players.
 fn between(thing: &serde_json::Value) -> Vec<serde_json::Value> {
     let players = thing["players"].as_array().expect("its players");
     players.iter().map(|each| each["name"].clone()).collect()
 }
 
-// What `game` says under `of` of the player it calls `name`.
+/// What `game` says under `of` of the player it calls `name`.
+///
+/// # Panics
+///
+/// Where `game` has no list of players, or `name` did not play in it.
 fn said_of_side(game: &serde_json::Value, name: &str, of: &str) -> serde_json::Value {
     let players = game["players"].as_array().expect("its players");
     let player = players
@@ -1480,6 +1675,11 @@ fn said_of_side(game: &serde_json::Value, name: &str, of: &str) -> serde_json::V
     player[of].clone()
 }
 
+/// The id of the game the scenario played last.
+///
+/// # Panics
+///
+/// Where the scenario has no game.
 fn last_game(world: &Accounts) -> String {
     let game = world.tournaments.last_game.as_ref();
     game.expect("The scenario has no game.").to_string()
@@ -1627,7 +1827,12 @@ fn match_has_games(world: &mut Accounts, competition: String, count: usize) {
 
 // The teams and the tests -----------------------------------------------------------------------
 
-// The team the file last read calls `name`, where it names one.
+/// The team the file last read calls `name`, where it names one.
+///
+/// # Panics
+///
+/// As `said_of` does, where no file has been read or it says nothing of the teams; and where the
+/// teams are not a list.
 fn team_found(world: &Accounts, name: &str) -> Option<serde_json::Value> {
     said_of(world, "teams")
         .as_array()
@@ -1637,11 +1842,22 @@ fn team_found(world: &Accounts, name: &str) -> Option<serde_json::Value> {
         .cloned()
 }
 
+/// The team the file last read calls `name`.
+///
+/// # Panics
+///
+/// As `team_found` does, where no file has been read or its teams are not a list; and where the
+/// file does not name the team.
 fn team_said(world: &Accounts, name: &str) -> serde_json::Value {
     team_found(world, name).unwrap_or_else(|| panic!("The file does not name the team {name}."))
 }
 
-// The player of the team `team` the file calls `name`, where it names one.
+/// The player of the team `team` the file calls `name`, where it names one.
+///
+/// # Panics
+///
+/// As `team_said` does, where the file last read does not name the team; and where the team's
+/// players are not a list.
 fn team_player_found(world: &Accounts, team: &str, name: &str) -> Option<serde_json::Value> {
     team_said(world, team)["players"]
         .as_array()
@@ -1651,12 +1867,23 @@ fn team_player_found(world: &Accounts, team: &str, name: &str) -> Option<serde_j
         .cloned()
 }
 
+/// The player of the team `team` the file last read calls `name`.
+///
+/// # Panics
+///
+/// As `team_player_found` does, where the file last read does not name the team; and where it does
+/// not name the player of the team.
 fn team_player_said(world: &Accounts, team: &str, name: &str) -> serde_json::Value {
     team_player_found(world, team, name)
         .unwrap_or_else(|| panic!("The file does not name {name} of the team {team}."))
 }
 
-// What the tournament keeps the player of the team `team` called `name` by.
+/// What the tournament keeps the player of the team `team` called `name` by.
+///
+/// # Panics
+///
+/// Where nothing keeps tournaments; where no tournament has a team called `team`; and where the
+/// team has no player called `name`.
 async fn team_player_kept(world: &Accounts, team: &str, name: &str) -> String {
     let kept = world
         .team_called(team)
@@ -1670,15 +1897,33 @@ async fn team_player_kept(world: &Accounts, team: &str, name: &str) -> String {
         .to_string()
 }
 
+/// The test that `place` says, as "first", of the file last read.
+///
+/// # Panics
+///
+/// Where the export was not stood up behind the world or no file has been read; and, as `placed`
+/// does, where the file has no list of tests or no test in that place.
 fn test_said(world: &Accounts, place: &str) -> serde_json::Value {
     let read = export(world).read.clone().expect("No file has been read.");
     placed(&read, "tests", place)
 }
 
+/// The match that `place` says of the first test of the file last read.
+///
+/// # Panics
+///
+/// As `test_said` and `placed` do: where no file has been read, or it has no first test or no match
+/// of it in that place.
 fn match_of_test(world: &Accounts, place: &str) -> serde_json::Value {
     placed(&test_said(world, "first"), "matches", place)
 }
 
+/// The first game of the first match of the first test of the file last read.
+///
+/// # Panics
+///
+/// As `match_of_test` and `placed` do: where no file has been read, or it has no first test, or its
+/// first match has no first game.
 fn first_game_of_test(world: &Accounts) -> serde_json::Value {
     placed(&match_of_test(world, "first"), "games", "first")
 }

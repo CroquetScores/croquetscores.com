@@ -81,6 +81,11 @@ const fn identifier_of(sport: WorldRankingSport) -> &'static str {
     }
 }
 
+/// The world ranking list's sport the feature calls `name`.
+///
+/// # Panics
+///
+/// Where there is no world ranking list for `name`.
 fn sport_called(name: &str) -> WorldRankingSport {
     match name {
         "association croquet" | "association" => WorldRankingSport::AssociationCroquet,
@@ -89,6 +94,11 @@ fn sport_called(name: &str) -> WorldRankingSport {
     }
 }
 
+/// The moment `written`, as the features write one, without the milliseconds.
+///
+/// # Panics
+///
+/// Where `written` is not a moment as the features write one, without the milliseconds.
 fn the_moment_of(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace("Z", ".000Z")).expect("a moment")
 }
@@ -117,6 +127,12 @@ fn with_a_country(sport: WorldRankingSport, players: Vec<ListedPlayer>) -> Vec<L
 }
 
 impl Players {
+    /// What keeps the players, on a database of the scenario's own, made the first time anything
+    /// asks.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says.
     async fn standing(&mut self) -> &Standing {
         if self.standing.is_none() {
             let database = ScenarioDatabase::create().await;
@@ -131,6 +147,12 @@ impl Players {
         self.standing.as_ref().expect("stood up")
     }
 
+    /// The moment the scenario named, or now by the system's clock.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario named no moment and the system's clock is before 1970, or further from it
+    /// than a moment can be.
     fn at(&self) -> ReadOnlyDate {
         self.now.unwrap_or_else(|| {
             let milliseconds = SystemTime::now()
@@ -142,7 +164,15 @@ impl Players {
         })
     }
 
-    // `players` kept in a transaction of its own, as a request would keep them.
+    /// `players` kept in a transaction of its own, as a request would keep them.
+    ///
+    /// # Panics
+    ///
+    /// As `at` does, where the system's clock cannot be read as a moment; and where the scenario's
+    /// database cannot be made or reached, as `ScenarioDatabase::create` says. What keeps them
+    /// panics never in practice, as `PostgresWorldRankingPlayers::keep_association_croquet` says:
+    /// the transaction is held until the players are kept, and the tables of countries make
+    /// countries.
     async fn keep(
         &mut self,
         sport: WorldRankingSport,
@@ -158,7 +188,12 @@ impl Players {
             .await
     }
 
-    // The same, where what it is refused with is what the scenario is about.
+    /// The same, where what it is refused with is what the scenario is about.
+    ///
+    /// # Panics
+    ///
+    /// As `keep` does: where the clock cannot be read as a moment, or the scenario's database
+    /// cannot be made or reached.
     async fn attempt(&mut self, sport: WorldRankingSport, players: Vec<ListedPlayer>) {
         self.refused = self.keep(sport, players).await.err();
     }
@@ -171,8 +206,13 @@ impl Players {
         }
     }
 
-    // What is kept of one player, read from a connection of its own: their identifier, and when
-    // they changed and were archived, in milliseconds.
+    /// What is kept of one player, read from a connection of its own: their identifier, and when
+    /// they changed and were archived, in milliseconds.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says;
+    /// where the table cannot be read; and where nobody is kept as `world_ranking_id`.
     async fn kept_of(
         &mut self,
         sport: WorldRankingSport,
@@ -198,6 +238,12 @@ impl Players {
         )
     }
 
+    /// The names of every player kept on the list for `sport`, in order.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says,
+    /// or the table cannot be read.
     async fn names_kept(&mut self, sport: WorldRankingSport) -> Vec<String> {
         let table = table_of(sport);
         let mut outside = self.standing().await.database.connect().await;
@@ -210,7 +256,12 @@ impl Players {
     }
 }
 
-// Kept in the transaction underway, which the caller has begun.
+/// Kept in the transaction underway, which the caller has begun.
+///
+/// # Panics
+///
+/// Never in practice, as `PostgresWorldRankingPlayers::keep_association_croquet` says: the
+/// transaction is held until the players are kept, and the tables of countries make countries.
 async fn keep_within(
     store: &PostgresWorldRankingPlayers,
     sport: WorldRankingSport,
@@ -343,6 +394,12 @@ async fn two_kept_are_given_again(world: &mut Players, sport: String, one: i32, 
         .expect("The players were given.");
 }
 
+/// What giving the players was refused with.
+///
+/// # Panics
+///
+/// Where giving the players was not refused, or was refused with something other than a list
+/// refused.
 fn refused_of(world: &Players) -> &ListRefused {
     world
         .refused
@@ -583,7 +640,12 @@ async fn a_player_of_a_tournament(
     .expect("a player");
 }
 
-// The ids the one tournament player is kept with, a column for each sport.
+/// The ids the one tournament player is kept with, a column for each sport.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says;
+/// where the table cannot be read; and where not exactly one tournament player is called `name`.
 async fn ids_of_tournament_player(
     world: &mut Players,
     name: &str,

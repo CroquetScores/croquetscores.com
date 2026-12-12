@@ -24,6 +24,13 @@ use cucumber::{given, then, when};
 use crate::held_tournaments::{HeldTournaments, quoted};
 
 impl HeldTournaments {
+    /// Reads back the page of the tournament whose id is written `id`, for the steps after to
+    /// look at.
+    ///
+    /// # Panics
+    ///
+    /// Where the page cannot be read, or where the database cannot be made, as
+    /// `HeldTournaments::standing` says.
     async fn page_read_back(&mut self, id: &str) {
         let standing = self.standing().await;
         let pages = Arc::clone(&standing.pages);
@@ -35,6 +42,11 @@ impl HeldTournaments {
         self.of_pages.page = Some(page);
     }
 
+    /// The page that was read back.
+    ///
+    /// # Panics
+    ///
+    /// Where no page was asked for, or none was read.
     fn the_page(&self) -> &TournamentOfPage {
         self.of_pages
             .page
@@ -44,6 +56,12 @@ impl HeldTournaments {
             .expect("No page was read.")
     }
 
+    /// The team called `name`, as the pages read it.
+    ///
+    /// # Panics
+    ///
+    /// Where no team called `name` was read, or as `HeldTournaments::people_read` does: nobody was
+    /// asked for, or reading them failed.
     fn team_of_the_pages(&self, name: &str) -> &TeamOfTournamentPage {
         self.people_read()
             .teams
@@ -52,6 +70,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The competitions found in use.
+    ///
+    /// # Panics
+    ///
+    /// Where no competitions in use were asked for.
     fn in_use(&self) -> &[CompetitionInUse] {
         self.of_pages
             .in_use
@@ -67,6 +90,11 @@ impl HeldTournaments {
             .map_or_else(|| id.to_owned(), |made| made.name.clone())
     }
 
+    /// The competition the scenario calls `name`, among those found in use.
+    ///
+    /// # Panics
+    ///
+    /// Where no competitions in use were asked for, or `name` is not among them.
     fn the_competition_in_use(&mut self, name: &str) -> CompetitionInUse {
         self.in_use()
             .iter()
@@ -297,6 +325,11 @@ async fn names_read_back(world: &mut HeldTournaments, name: String) {
 }
 
 impl HeldTournaments {
+    /// The names of the players read, by their ids.
+    ///
+    /// # Panics
+    ///
+    /// Where no names of players were asked for.
     fn names_read(&self) -> &HashMap<String, String> {
         self.of_pages
             .names
@@ -304,7 +337,11 @@ impl HeldTournaments {
             .expect("No names of players were asked for.")
     }
 
-    // The id of the player the scenario made as `name` in `tournament`, as it is written.
+    /// The id of the player the scenario made as `name` in `tournament`, as it is written.
+    ///
+    /// # Panics
+    ///
+    /// Where no player called `name` was made in `tournament`.
     fn player_made(&self, name: &str, tournament: &str) -> String {
         self.games
             .players
@@ -415,9 +452,15 @@ fn competition_in_use_is_between(
 // A competition as its own page asks for it ---------------------------------------------------------
 
 impl HeldTournaments {
-    // A block whose matches are each the best of `best_of`, played in `rounds` rounds as `rules`
-    // say. Not the block the steps of a competition's games make, which is always the best of 1 in
-    // one round: what these scenarios are about is what a block says it is played as.
+    /// A block whose matches are each the best of `best_of`, played in `rounds` rounds as `rules`
+    /// say. Not the block the steps of a competition's games make, which is always the best of 1 in
+    /// one round: what these scenarios are about is what a block says it is played as.
+    ///
+    /// # Panics
+    ///
+    /// Where `name` is not a competition's name, `best_of` not a best of or `rounds` not a number
+    /// of rounds, or as `HeldTournaments::done_to` does: no tournament called `tournament` was
+    /// created, it refuses the block, or what it records cannot be projected.
     async fn block_made_as(
         &mut self,
         name: &str,
@@ -441,6 +484,11 @@ impl HeldTournaments {
         .await;
     }
 
+    /// The competition found for its page.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition was asked for, or none was found.
     fn the_competition_found(&self) -> &CompetitionOfPage {
         self.of_pages
             .competition
@@ -450,6 +498,11 @@ impl HeldTournaments {
             .expect("No competition was found.")
     }
 
+    /// The players read for a page.
+    ///
+    /// # Panics
+    ///
+    /// Where no players were asked for, or reading them failed.
     fn the_players_of_the_page(&self) -> &[PlayerOfPage] {
         self.of_pages
             .players
@@ -459,6 +512,12 @@ impl HeldTournaments {
             .unwrap_or_else(|failure| panic!("The players were not read: {failure}"))
     }
 
+    /// The player called `name`, among the players read for a page.
+    ///
+    /// # Panics
+    ///
+    /// Where no player called `name` was read, or as `HeldTournaments::the_players_of_the_page`
+    /// does.
     fn the_player_of_the_page(&self, name: &str) -> &PlayerOfPage {
         self.the_players_of_the_page()
             .iter()

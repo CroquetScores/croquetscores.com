@@ -36,7 +36,12 @@ const WEBSITES_TABLES: [&str; 5] = [
     "schema_migrations",
 ];
 
-// The website's tables that the database at `address` has, asked from a connection of its own.
+/// The website's tables that the database at `address` has, asked from a connection of its own.
+///
+/// # Panics
+///
+/// Where the database at `address` cannot be reached or asked what tables it has, or the connection
+/// to it cannot be closed.
 async fn tables_at(address: &str) -> Vec<String> {
     let mut connection = PgConnection::connect(address)
         .await
@@ -72,11 +77,23 @@ struct Script {
 impl RestoreWorld for Script {
     // The script's own way of making them, so that a failure is the migrations' as they fail, and
     // what is said of it is what the script makes of a real failure of theirs.
+    /// Makes the website's tables in the empty database at the address.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the migrations has been poisoned by a panic while it was held.
     async fn make_tables(&self, address: &str) -> Result<(), Failure> {
         let migrations = self.migrations.lock().expect("the migrations").clone();
         make_tables_by_migrating(address, &migrations).await
     }
 
+    /// Puts the data of the file into the tables of the database at the address.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the calls, on what was said, on the tables or on whether it fails has been
+    /// poisoned by a panic while it was held; or as `tables_at` does: where the database at the
+    /// address cannot be reached or asked what tables it has.
     async fn restore(&self, asked: &RestoreAsked) -> Result<(), Failure> {
         self.calls.lock().expect("the calls").push(asked.clone());
         *self.said_when_restored.lock().expect("what was said") =
@@ -89,6 +106,11 @@ impl RestoreWorld for Script {
         }
     }
 
+    /// Says `line` to whoever ran the script.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn say(&self, line: &str) {
         self.said
             .lock()
@@ -125,6 +147,12 @@ impl std::fmt::Debug for Restore {
 }
 
 impl Restore {
+    /// A scenario with an empty database of its own and nothing yet given to the script.
+    ///
+    /// # Panics
+    ///
+    /// As `ScenarioDatabase::create_empty` does: where the database server cannot be reached or
+    /// does not make the database.
     async fn new() -> Self {
         Self {
             database: Some(ScenarioDatabase::create_empty().await),
@@ -147,14 +175,23 @@ impl Restore {
         }
     }
 
+    /// The scenario's own database.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the scenario's database is made with the world.
     fn database(&self) -> &ScenarioDatabase {
         self.database.as_ref().expect("the scenario's database")
     }
 
-    // Named after the scenario's own database, which is named as the harness names them, so that
-    // one left behind by a run that was stopped is dropped by a later run as the harness's are
-    // (support/database.rs), and so that no name here is one of a database that was not made
-    // here.
+    /// Named after the scenario's own database, which is named as the harness names them, so that
+    /// one left behind by a run that was stopped is dropped by a later run as the harness's are
+    /// (`support/database.rs`), and so that no name here is one of a database that was not made
+    /// here.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `database` says.
     fn a_name_of_its_own(&mut self) -> String {
         let name = format!("{}_restored", self.database().name());
         if !self.made.contains(&name) {
@@ -163,18 +200,32 @@ impl Restore {
         name
     }
 
+    /// The name of the database given to the script.
+    ///
+    /// # Panics
+    ///
+    /// Where no name was given.
     fn name(&self) -> &str {
         self.name.as_deref().expect("No database name was given.")
     }
 
-    // The scenario's own server, at another database.
+    /// The scenario's own server, at another database.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the scenario's database is made with the world, and its address is one
+    /// `Url` reads.
     fn address_of(&self, database: &str) -> String {
         let mut url = Url::parse(&self.database().url()).expect("the scenario's address");
         url.set_path(&format!("/{database}"));
         url.into()
     }
 
-    // Whether the name given is a database of the server, asked as the scenario's own.
+    /// Whether the name given is a database of the server, asked as the scenario's own.
+    ///
+    /// # Panics
+    ///
+    /// Where no name was given, or where the server cannot be asked what databases it has.
     async fn is_there(&self) -> bool {
         sqlx::query("select 1 from pg_database where datname = $1")
             .bind(self.name())
@@ -184,21 +235,43 @@ impl Restore {
             .is_some()
     }
 
-    // The website's tables that the database of the name given has.
+    /// The website's tables that the database of the name given has.
+    ///
+    /// # Panics
+    ///
+    /// Where no name was given, or as `tables_at` does: where the database of that name cannot be
+    /// reached or asked what tables it has.
     async fn tables(&self) -> Vec<String> {
         tables_at(&self.address_of(self.name())).await
     }
 
+    /// What `pg_restore` was asked, where it was asked once.
+    ///
+    /// # Panics
+    ///
+    /// Where `pg_restore` was not asked exactly once, or where a lock on the calls has been poisoned
+    /// by a panic while it was held.
     fn called(&self) -> RestoreAsked {
         let calls = self.script.calls.lock().expect("the calls");
         assert_eq!(calls.len(), 1, "pg_restore was not asked once.");
         calls[0].clone()
     }
 
+    /// Everything the script said, a line to each thing.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn said(&self) -> String {
         self.script.said.lock().expect("what was said").join("\n")
     }
 
+    /// What the script had said when `pg_restore` was asked to begin.
+    ///
+    /// # Panics
+    ///
+    /// Where `pg_restore` was never asked, or where a lock on what was said has been poisoned by a
+    /// panic while it was held.
     fn said_when_restored(&self) -> Vec<String> {
         self.script
             .said_when_restored
@@ -208,15 +281,34 @@ impl Restore {
             .expect("pg_restore was never asked.")
     }
 
+    /// How the restore ended.
+    ///
+    /// # Panics
+    ///
+    /// Where the restore has not been run.
     fn exit(&self) -> Exit {
         self.exit.expect("The restore was never run.")
     }
 
+    /// Holds that the script said `words`, somewhere in what it said.
+    ///
+    /// # Panics
+    ///
+    /// Where the script did not say `words`, or where a lock on what was said has been poisoned by
+    /// a panic while it was held.
     fn says(&self, words: &str) {
         let said = self.said();
         assert!(said.contains(words), "It said: {said}");
     }
 
+    /// Runs the restore with the name and the file given, and a third thing where `third` says, and
+    /// keeps how it ended.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock the script keeps has been poisoned by a panic while it was held, or where the
+    /// database `pg_restore` is asked of cannot be reached or asked what tables it has, as
+    /// `Script::restore` says.
     async fn run(&mut self, third: bool) {
         let mut args = Vec::new();
         if let Some(name) = &self.name {
@@ -343,9 +435,15 @@ fn the_server_is_named_by_a_database_that_is_not_there(world: &mut Restore) {
 
 // What the migrations do
 
-// A folder of the scenario's own in place of the website's migrations, with one migration, named
-// as the website's first is, that fails with `why` for Postgres's reason. Raised by Postgres
-// itself, so that what reaches the script is what a migration that failed hands back.
+/// A folder of the scenario's own in place of the website's migrations, with one migration, named
+/// as the website's first is, that fails with `why` for Postgres's reason. Raised by Postgres
+/// itself, so that what reaches the script is what a migration that failed hands back.
+///
+/// # Panics
+///
+/// Where no dump file was made, whose folder the migration is written in; where `why` holds a
+/// quotation mark; where the folder or the migration cannot be written; or where a lock on the
+/// migrations has been poisoned by a panic while it was held.
 fn tables_cannot_be_made(world: &Restore, why: &str) {
     let folder = world.folder.as_ref().expect("No dump file was made.");
     let migrations = folder.join("migrations");
@@ -375,6 +473,11 @@ fn the_tables_cannot_be_made_because(world: &mut Restore, why: String) {
 
 // What pg_restore does
 
+/// Has `pg_restore` fail saying `words`, or succeed where there are none.
+///
+/// # Panics
+///
+/// Where a lock on whether it fails has been poisoned by a panic while it was held.
 fn fails_saying(world: &Restore, words: Option<String>) {
     *world.script.fails.lock().expect("whether it fails") = words;
 }

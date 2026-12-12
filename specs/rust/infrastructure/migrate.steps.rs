@@ -123,8 +123,8 @@ impl Migrating {
     ///
     /// # Panics
     ///
-    /// Where no database has been made yet, or it cannot be asked, as where it has no table of
-    /// the migrations applied.
+    /// Where no database has been made yet, or it cannot be asked, as where it has no table of the
+    /// migrations applied.
     async fn is_recorded(&self, name: &str) -> bool {
         sqlx::query_scalar("select exists (select from schema_migrations where name = $1)")
             .bind(name)

@@ -31,9 +31,13 @@ async fn every_read_model(world: &mut HeldTournaments) {
     world.standing().await;
 }
 
-// The id of what the scenario calls `name` in `made`, among things kept by their name and where
-// they are, as "Sam Someone of Spring Open" or "Sam Someone in Block A of Spring Open". There must
-// be exactly one, since a step that named two would say nothing of which.
+/// The id of what the scenario calls `name` in `made`, among things kept by their name and where
+/// they are, as "Sam Someone of Spring Open" or "Sam Someone in Block A of Spring Open". There must
+/// be exactly one, since a step that named two would say nothing of which.
+///
+/// # Panics
+///
+/// Where not exactly one thing was made called `name`.
 fn id_of<'a, T>(made: &'a [(String, T)], name: &str, joined: &str) -> &'a T {
     let prefix = format!("{name} {joined} ");
     let found: Vec<&T> = made
@@ -50,6 +54,11 @@ fn id_of<'a, T>(made: &'a [(String, T)], name: &str, joined: &str) -> &'a T {
     found[0]
 }
 
+/// The id of the tournament created called `name`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created.
 fn tournament_id(world: &HeldTournaments, name: &str) -> String {
     world
         .made
@@ -59,9 +68,17 @@ fn tournament_id(world: &HeldTournaments, name: &str) -> String {
         .unwrap_or_else(|| panic!("No tournament called {name} was created."))
 }
 
-// Each kind of row the feature names, by the table it is in, the column that finds it, and the id
-// of what the scenario calls `name` in that column. A tournament's address row is the one of the
-// address it has now, since a tournament renamed still holds the one it had before.
+/// Each kind of row the feature names, by the table it is in, the column that finds it, and the id
+/// of what the scenario calls `name` in that column. A tournament's address row is the one of the
+/// address it has now, since a tournament renamed still holds the one it had before.
+///
+/// # Panics
+///
+/// Where `which` is no kind of row the feature names, or nothing of that kind was made called
+/// `name`: no tournament was created, no competition added, not exactly one player or entry made,
+/// or, for an address, nothing says what the tournament is to be (as
+/// `HeldTournaments::the_to_be_of` does) or it starts on a date too short to have a year (as
+/// `ToBe::address` does).
 fn row_of(
     world: &mut HeldTournaments,
     which: &str,
@@ -119,9 +136,15 @@ fn row_of(
     }
 }
 
-// When the one row of that kind of what the scenario calls `name` last changed, in milliseconds,
-// and now as the database has it. A row with no moment, or more than one row, fails the step,
-// since it would then say nothing of when.
+/// When the one row of that kind of what the scenario calls `name` last changed, in milliseconds,
+/// and now as the database has it. A row with no moment, or more than one row, fails the step,
+/// since it would then say nothing of when.
+///
+/// # Panics
+///
+/// As `row_of` does, where the row named is of nothing made; where the scenario's database cannot
+/// be made or reached, as `HeldTournaments::standing` says; where the table cannot be read; and
+/// where there is not exactly one row, or the one row has no moment.
 async fn moment_of(world: &mut HeldTournaments, which: &str, name: &str) -> (i64, i64) {
     let (table, column, id) = row_of(world, which, name);
     let standing = world.standing().await;
@@ -185,7 +208,13 @@ async fn not_last_changed_in_the_future(world: &mut HeldTournaments, which: Stri
     );
 }
 
-// The year the tournament is in, and the one it was in before, where it was in one.
+/// The year the tournament is in, and the one it was in before, where it was in one.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created; where the scenario's database cannot be made or
+/// reached, as `HeldTournaments::standing` says; where the table cannot be read; and where it has
+/// no row for the tournament.
 async fn years_of(world: &mut HeldTournaments, name: &str) -> (i32, Option<i32>) {
     let id = tournament_id(world, name);
     let standing = world.standing().await;

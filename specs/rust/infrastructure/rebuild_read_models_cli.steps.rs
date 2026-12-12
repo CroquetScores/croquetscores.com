@@ -52,14 +52,29 @@ struct Record {
 type Moment = Arc<Mutex<ReadOnlyDate>>;
 type Kept = Arc<Mutex<Record>>;
 
+/// The moment `written` says.
+///
+/// # Panics
+///
+/// Where `written` is not a moment, which is a fault in the scenario.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(written).expect("a moment")
 }
 
+/// What the scenario's clock says now.
+///
+/// # Panics
+///
+/// Where the lock on the clock has been poisoned by a panic while it was held.
 fn now_of(moment: &Moment) -> ReadOnlyDate {
     *moment.lock().expect("the moment")
 }
 
+/// What has been kept of the run, held for as long as the answer is.
+///
+/// # Panics
+///
+/// Where the lock on what is kept has been poisoned by a panic while it was held.
 fn record(kept: &Kept) -> MutexGuard<'_, Record> {
     kept.lock().expect("the record")
 }
@@ -108,6 +123,11 @@ struct Script {
 }
 
 impl Default for Script {
+    /// A script that has not been run, with the clock at the moment every scenario starts at.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the moment every scenario starts at is written as a moment.
     fn default() -> Self {
         Self {
             folder: None,
@@ -154,6 +174,12 @@ impl DatabaseAccess for AsGiven {
         self.writer.turn_off_if_on(minutes, at, words).await
     }
 
+    /// Moves when the site is expected back, or fails as the scenario said it would, counting
+    /// each time it is asked.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what is kept has been poisoned by a panic while it was held.
     async fn move_return(
         &self,
         minutes: f64,
@@ -184,10 +210,22 @@ struct Clocked {
 
 #[async_trait]
 impl ScriptWorld for Clocked {
+    /// What the scenario's clock says now.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the clock has been poisoned by a panic while it was held.
     fn now(&self) -> ReadOnlyDate {
         now_of(&self.moment)
     }
 
+    /// Waits `duration`, which here moves the scenario's clock on by that much instead.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// held. Never otherwise in practice: a wait the script asks for is a few minutes, far from
+    /// where the milliseconds or the moment would run out.
     async fn wait(&self, duration: Duration) {
         record(&self.kept).happened.push(Happened::Waited(duration));
         let mut moment = self.moment.lock().expect("the moment");
@@ -195,6 +233,12 @@ impl ScriptWorld for Clocked {
         *moment = ReadOnlyDate::from_millis(moment.to_millis() + waited).expect("a moment");
     }
 
+    /// Says `line`, which here is kept with the moment it was said at.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// held.
     fn say(&self, line: &str) {
         let at = now_of(&self.moment).to_millis();
         record(&self.kept).happened.push(Happened::Said {
@@ -214,7 +258,11 @@ struct TakesAsLongAsSaid {
 }
 
 impl TakesAsLongAsSaid {
-    // What the site would be told now, kept where it changes.
+    /// What the site would be told now, kept where it changes.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what is kept has been poisoned by a panic while it was held.
     async fn note_the_return(&self, done: u64) {
         let DatabaseAccessState::Off {
             expected_back_at, ..
@@ -234,6 +282,15 @@ impl TakesAsLongAsSaid {
 
 #[async_trait]
 impl Rebuilding for TakesAsLongAsSaid {
+    /// Rebuilds the read models, which here takes as long as the scenario said, evenly over its
+    /// streams, moving the clock as each is done.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the clock or on what is kept has been poisoned by a panic while it was
+    /// held. Where the scenario has somebody turn database access on part of the way through, and
+    /// the file cannot be removed. Never otherwise in practice: what the scenario says it takes is
+    /// a matter of minutes, far from where a moment runs out.
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         record(&self.kept).calls += 1;
@@ -284,10 +341,20 @@ impl Rebuilding for TakesAsLongAsSaid {
 }
 
 impl Script {
+    /// What the scenario's clock says now.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the clock has been poisoned by a panic while it was held.
     fn now(&self) -> ReadOnlyDate {
         now_of(&self.moment)
     }
 
+    /// What writes the database access file.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet.
     fn writer(&self) -> Arc<FileDatabaseAccess> {
         Arc::clone(
             self.writer
@@ -296,10 +363,20 @@ impl Script {
         )
     }
 
+    /// What has been kept of the run, held for as long as the answer is.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what is kept has been poisoned by a panic while it was held.
     fn record(&self) -> MutexGuard<'_, Record> {
         record(&self.kept)
     }
 
+    /// Every line the script said, in order.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what is kept has been poisoned by a panic while it was held.
     fn said(&self) -> Vec<String> {
         self.record()
             .happened
@@ -311,12 +388,21 @@ impl Script {
             .collect()
     }
 
+    /// Everything the script said, a line to each thing.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what is kept has been poisoned by a panic while it was held.
     fn all_said(&self) -> String {
         self.said().join("\n")
     }
 
-    // Lower case on both sides, so that the step says what was said and not where its capitals
-    // fell.
+    /// Whether the script said `words` in any line. Lower case on both sides, so that the step says
+    /// what was said and not where its capitals fell.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what is kept has been poisoned by a panic while it was held.
     fn says(&self, words: &str) -> bool {
         let words = words.to_lowercase();
         self.said()
@@ -324,21 +410,40 @@ impl Script {
             .any(|line| line.to_lowercase().contains(&words))
     }
 
+    /// How the script ended.
+    ///
+    /// # Panics
+    ///
+    /// Where the script has not been run yet.
     fn exit(&self) -> Exit {
         self.exit.expect("The script has not been run.")
     }
 
+    /// What the reader read of database access after the script was run.
+    ///
+    /// # Panics
+    ///
+    /// Where database access has not been read yet.
     fn state(&self) -> &DatabaseAccessState {
         self.state
             .as_ref()
             .expect("Database access has not been read.")
     }
 
-    // Where each happened, by its place in what happened.
+    /// Where each happened, by its place in what happened.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what is kept has been poisoned by a panic while it was held.
     fn place_of(&self, wanted: impl Fn(&Happened) -> bool) -> Option<usize> {
         self.record().happened.iter().position(wanted)
     }
 
+    /// Each update the script said, by its place in what happened and the moment it was said at.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on what is kept has been poisoned by a panic while it was held.
     fn updates_at(&self) -> Vec<(usize, i64)> {
         self.record()
             .happened
