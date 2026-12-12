@@ -47,8 +47,8 @@ struct Script {
 
 #[async_trait]
 impl BackupWorld for Script {
-    /// Has `pg_dump` do as the scenario said it would: write the file, or fail, and take the time it
-    /// takes.
+    /// Has `pg_dump` do as the scenario said it would: write the file, or fail, and take the time
+    /// it takes.
     ///
     /// # Panics
     ///
@@ -293,7 +293,7 @@ impl Backup {
     /// # Panics
     ///
     /// As `folder` does, where the folder is named: no folder was made for the backups. And where
-    /// what the scenario's world is asked panics: a lock of its own is poisoned, or no moment was
+    /// what the scenario's world is asked panics: a lock of its own has been poisoned, or no moment was
     /// given.
     async fn run(&mut self, args: &[String]) {
         let settings = BackupSettings {

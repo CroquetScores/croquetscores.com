@@ -248,8 +248,8 @@ impl Accounts {
             .keep_with(site_key);
     }
 
-    /// Keeps what `account` recorded, through the read model, as a command would, and notes it among
-    /// the accounts kept. A refusal is kept for the scenario rather than failing the step.
+    /// Keeps what `account` recorded, through the read model, as a command would, and notes it
+    /// among the accounts kept. A refusal is kept for the scenario rather than failing the step.
     ///
     /// # Panics
     ///

@@ -249,8 +249,8 @@ impl Restore {
     ///
     /// # Panics
     ///
-    /// Where `pg_restore` was not asked exactly once, or where a lock on the calls has been poisoned
-    /// by a panic while it was held.
+    /// Where `pg_restore` was not asked exactly once, or where a lock on the calls has been
+    /// poisoned by a panic while it was held.
     fn called(&self) -> RestoreAsked {
         let calls = self.script.calls.lock().expect("the calls");
         assert_eq!(calls.len(), 1, "pg_restore was not asked once.");

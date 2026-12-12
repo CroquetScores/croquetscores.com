@@ -1101,7 +1101,7 @@ fn wrote(world: &Accounts) -> Vec<PathBuf> {
 /// # Panics
 ///
 /// As `wrote` does: where the export was not stood up behind the world, or the lock on what
-/// happened is poisoned.
+/// happened has been poisoned.
 fn writes_of(world: &Accounts, name: &str) -> usize {
     let made = export(world);
     let path = made.folder().join(name);
