@@ -13,10 +13,10 @@ use tokio::task::JoinHandle;
 
 use crate::accounts::{ListAnswer, Rankings};
 
-// How long a late answer is held back by: longer than the reading waits for one.
+/// How long a late answer is held back by: longer than the reading waits for one.
 pub const LATE_BY: Duration = Duration::from_secs(2);
 
-// Where the real site keeps each list, so that the paths are the real ones.
+/// Where the real site keeps each list, so that the paths are the real ones.
 fn path_for(sport: WorldRankingSport) -> &'static str {
     match sport {
         WorldRankingSport::AssociationCroquet => "/cgs/data_dir/names.dat",
@@ -24,13 +24,13 @@ fn path_for(sport: WorldRankingSport) -> &'static str {
     }
 }
 
-// A full name as its first name, then its surname, which is the rest.
+/// A full name as its first name, then its surname, which is the rest.
 fn split_name(full_name: &str) -> (&str, &str) {
     full_name.split_once(' ').unwrap_or((full_name, ""))
 }
 
-// A line for a player the scenario names by their full name, laid out as the real lists lay theirs
-// out: the first word is the player's first name, and the rest their surname.
+/// A line for a player the scenario names by their full name, laid out as the real lists lay theirs
+/// out: the first word is the player's first name, and the rest their surname.
 fn line_naming(sport: WorldRankingSport, number: u32, full_name: &str, country: &str) -> Vec<u8> {
     let (first, surname) = split_name(full_name);
     match sport {
@@ -151,7 +151,7 @@ impl FakeWorldRankings {
         }
     }
 
-    // Where the reading is told to find `sport`'s list.
+    /// Where the reading is told to find `sport`'s list.
     pub fn address_of(&self, sport: WorldRankingSport) -> String {
         format!("http://127.0.0.1:{}{}", self.port, path_for(sport))
     }
@@ -172,7 +172,8 @@ impl Rankings for FakeWorldRankings {
     ///
     /// # Panics
     ///
-    /// Where a lock on what it was told has been poisoned by a panic while it was held.
+    /// Where a lock on what it was told has been poisoned by a panic while it was held; and, never
+    /// in practice, where it has numbered more lines than a `u32` counts.
     fn names(&self, sport: WorldRankingSport, full_name: &str, country: Option<&str>) {
         let mut told = self.told();
         told.numbered += 1;

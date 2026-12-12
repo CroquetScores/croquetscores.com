@@ -19,35 +19,35 @@ use serde_json::json;
 
 use crate::database::ScenarioDatabase;
 
-// What the notes are asked of, on the scenario's own database.
+/// What the notes are asked of, on the scenario's own database.
 pub struct Standing {
     pub database: ScenarioDatabase,
     unit_of_work: Arc<UnitOfWork>,
     read_model: Arc<ManagerNotesByTournament>,
 }
 
-// Whoever writes, where nothing turns on it.
+/// Whoever writes, where nothing turns on it.
 const WRITER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 
 #[derive(Default, World)]
 pub struct ManagerNotes {
     pub standing: Option<Standing>,
-    // The moment the next event says it happened at.
+    /// The moment the next event says it happened at.
     now: Option<String>,
-    // The tournaments the scenario has named, by name.
+    /// The tournaments the scenario has named, by name.
     tournaments: Vec<(String, TournamentId)>,
-    // Every note added, by the title it was added with, and its events, in the order they were
-    // kept.
+    /// Every note added, by the title it was added with, and its events, in the order they were
+    /// kept.
     added: Vec<(String, ManagerNoteId, Vec<Event>)>,
-    // What the next adding or editing of each note, by the title it was added with, is to say.
+    /// What the next adding or editing of each note, by the title it was added with, is to say.
     saying: Vec<(String, String)>,
-    // Whether the rebuild takes the notes' streams the latest added first.
+    /// Whether the rebuild takes the notes' streams the latest added first.
     latest_first: bool,
-    // What the last looking for answered.
+    /// What the last looking for answered.
     found: Vec<ManagerNoteHeading>,
     taken: Option<Vec<String>>,
-    // What the last reading of one note answered, once one has been read: the note, nothing, or
-    // what it was refused with.
+    /// What the last reading of one note answered, once one has been read: the note, nothing, or
+    /// what it was refused with.
     read: Option<Result<Option<ManagerNoteRead>, String>>,
 }
 
@@ -92,6 +92,7 @@ impl ManagerNotes {
         self.now.clone().expect("The scenario has said no moment.")
     }
 
+    /// The id of the tournament the scenario calls `name`, made the first time it is named.
     fn tournament_called(&mut self, name: &str) -> TournamentId {
         if let Some((_, id)) = self.tournaments.iter().find(|(called, _)| called == name) {
             return id.clone();
@@ -116,7 +117,7 @@ impl ManagerNotes {
             .expect("projected");
     }
 
-    // What the note added with `title` is to say, which is nothing until the scenario says.
+    /// What the note added with `title` is to say, which is nothing until the scenario says.
     fn said_by(&self, title: &str) -> String {
         self.saying
             .iter()
@@ -203,10 +204,10 @@ impl ManagerNotes {
     }
 }
 
-// A stand-in for the slug a note's adding gives it, where nothing else has it: good enough for the
-// plain titles these scenarios use, and not for one with punctuation or accents, so no scenario
-// asserts on the slug of such a title. What makes the real slug is the domain's, and is specified
-// there (domain/tournaments/manager_note/add).
+/// A stand-in for the slug a note's adding gives it, where nothing else has it: good enough for the
+/// plain titles these scenarios use, and not for one with punctuation or accents, so no scenario
+/// asserts on the slug of such a title. What makes the real slug is the domain's, and is specified
+/// there (`domain/tournaments/manager_note/add`).
 fn slug_of(title: &str) -> String {
     title.to_lowercase().replace(' ', "-")
 }
@@ -224,24 +225,51 @@ fn is_to_say(world: &mut ManagerNotes, title: String, said: String) {
     world.saying.push((title, said));
 }
 
+/// Adds a note called `title` to the tournament called `name`, and projects its adding.
+///
+/// # Panics
+///
+/// Where the scenario has said no moment, where the scenario's database cannot be made, or where
+/// the read model does not take the event, as `ManagerNotes::add` says.
 #[given(expr = "the manager note {string} is added to the tournament {string}")]
 async fn added(world: &mut ManagerNotes, title: String, name: String) {
     world.add(&title, &name, ManagerNoteId::mint()).await;
 }
 
+/// Adds a note called `title` to the tournament called `name`, known by `id`, and projects its
+/// adding.
+///
+/// # Panics
+///
+/// Where `id` is not a manager note's id, where the scenario has said no moment, where the
+/// scenario's database cannot be made, or where the read model does not take the event, as
+/// `ManagerNotes::add` says.
 #[given(expr = "the manager note {string} is added to the tournament {string} as {string}")]
 async fn added_as(world: &mut ManagerNotes, title: String, name: String, id: String) {
     let id = ManagerNoteId::from_str(&id).expect("a note's id");
     world.add(&title, &name, id).await;
 }
 
-// Named by the title it was added with, as a scenario goes on naming it.
+/// Named by the title it was added with, as a scenario goes on naming it.
+///
+/// # Panics
+///
+/// Where no note was added called `title`, where the scenario has said no moment, where the
+/// scenario's database cannot be made, or where the read model does not take the event, as
+/// `ManagerNotes::append_to` says.
 #[given(expr = "the manager note {string} is edited to {string}")]
 async fn edited(world: &mut ManagerNotes, title: String, to: String) {
     let data = json!({"title": to, "description": world.said_by(&title)});
     world.append_to(&title, "manager-note-edited", data).await;
 }
 
+/// Deletes the note added with `title`, and projects its deleting.
+///
+/// # Panics
+///
+/// Where no note was added called `title`, where the scenario has said no moment, where the
+/// scenario's database cannot be made, or where the read model does not take the event, as
+/// `ManagerNotes::append_to` says.
 #[given(expr = "the manager note {string} is deleted")]
 async fn deleted(world: &mut ManagerNotes, title: String) {
     world
@@ -254,6 +282,12 @@ fn latest_first(world: &mut ManagerNotes) {
     world.latest_first = true;
 }
 
+/// Hands every note's events to the read model again, from the first.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or where the read model does not take them, as
+/// `ManagerNotes::project` says.
 #[when(expr = "the note's events are projected again")]
 async fn projected_again(world: &mut ManagerNotes) {
     for (_, id, events) in world.added.clone() {
@@ -261,7 +295,11 @@ async fn projected_again(world: &mut ManagerNotes) {
     }
 }
 
-// Emptied, then each stream in turn, as rebuilding the read models does, in one transaction.
+/// Emptied, then each stream in turn, as rebuilding the read models does, in one transaction.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or where rebuilding fails.
 #[when(expr = "the read model is rebuilt from the events")]
 async fn rebuilt(world: &mut ManagerNotes) {
     let mut streams: Vec<(ManagerNoteId, Vec<Event>)> = world
@@ -289,6 +327,11 @@ async fn rebuilt(world: &mut ManagerNotes) {
 
 // What it answers -------------------------------------------------------------------------------
 
+/// Looks for the manager notes of the tournament called `name`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or where looking for them fails.
 #[when(expr = "the manager notes of {string} are looked for")]
 async fn looked_for(world: &mut ManagerNotes, name: String) {
     let tournament = world.tournament_called(&name);
@@ -301,6 +344,11 @@ async fn looked_for(world: &mut ManagerNotes, name: String) {
         .expect("looked for");
 }
 
+/// Looks for the slugs the notes of the tournament called `name` have taken.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or where looking for them fails.
 #[when(expr = "the slugs taken by the notes of {string} are looked for")]
 async fn taken_looked_for(world: &mut ManagerNotes, name: String) {
     let tournament = world.tournament_called(&name);
@@ -324,6 +372,11 @@ fn first(world: &ManagerNotes) -> &ManagerNoteHeading {
     world.found.first().expect("No manager note was found.")
 }
 
+/// Checks the first manager note found is titled `title`.
+///
+/// # Panics
+///
+/// Where no manager note was found, or where the first is titled otherwise.
 #[then(expr = "the first manager note found is {string}")]
 fn first_found(world: &mut ManagerNotes, title: String) {
     assert_eq!(
@@ -334,6 +387,11 @@ fn first_found(world: &mut ManagerNotes, title: String) {
     );
 }
 
+/// Checks the second manager note found is titled `title`.
+///
+/// # Panics
+///
+/// Where fewer than two manager notes were found, or where the second is titled otherwise.
 #[then(expr = "the second manager note found is {string}")]
 fn second_found(world: &mut ManagerNotes, title: String) {
     assert_eq!(
@@ -344,31 +402,61 @@ fn second_found(world: &mut ManagerNotes, title: String) {
     );
 }
 
+/// Checks no manager note was found.
+///
+/// # Panics
+///
+/// Where a manager note was found.
 #[then(expr = "no manager notes are found")]
 fn none_found(world: &mut ManagerNotes) {
     assert!(world.found.is_empty(), "{:?}", world.found);
 }
 
+/// Checks `count` manager notes were found.
+///
+/// # Panics
+///
+/// Where another number was found.
 #[then(expr = "{int} manager note is found")]
 fn count_found(world: &mut ManagerNotes, count: usize) {
     assert_eq!(world.found.len(), count, "{:?}", world.found);
 }
 
+/// Checks the first manager note found is known by `id`.
+///
+/// # Panics
+///
+/// Where no manager note was found, or where the first is known by another id.
 #[then(expr = "the first manager note found is known by {string}")]
 fn first_known_by(world: &mut ManagerNotes, id: String) {
     assert_eq!(first(world).id, id);
 }
 
+/// Checks the first manager note found is found at `slug`.
+///
+/// # Panics
+///
+/// Where no manager note was found, or where the first is found at another slug.
 #[then(expr = "the first manager note found is found at {string}")]
 fn first_found_at(world: &mut ManagerNotes, slug: String) {
     assert_eq!(first(world).slug, slug);
 }
 
+/// Checks the first manager note found was written at `moment`.
+///
+/// # Panics
+///
+/// Where no manager note was found, or where the first was written at another moment.
 #[then(expr = "the first manager note found was written at {string}")]
 fn first_written_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(first(world).written_at.to_iso_string(), moment);
 }
 
+/// Checks the first manager note found last changed at `moment`.
+///
+/// # Panics
+///
+/// Where no manager note was found, or where the first last changed at another moment.
 #[then(expr = "the first manager note found last changed at {string}")]
 fn first_last_changed(world: &mut ManagerNotes, moment: String) {
     assert_eq!(first(world).changed_at.to_iso_string(), moment);
@@ -388,6 +476,12 @@ async fn now_in_millis(world: &mut ManagerNotes) -> i64 {
         .expect("now")
 }
 
+/// Checks the first manager note found was written no later than the database's now.
+///
+/// # Panics
+///
+/// Where no manager note was found, where the scenario's database cannot be made or reached, or
+/// where the note was written later than now.
 #[then(expr = "the first manager note found was written no later than now")]
 async fn first_written_by_now(world: &mut ManagerNotes) {
     let at = first(world).written_at;
@@ -395,6 +489,12 @@ async fn first_written_by_now(world: &mut ManagerNotes) {
     assert!(at.to_millis() <= now, "{at:?}");
 }
 
+/// Checks the first manager note found last changed no later than the database's now.
+///
+/// # Panics
+///
+/// Where no manager note was found, where the scenario's database cannot be made or reached, or
+/// where the note last changed later than now.
 #[then(expr = "the first manager note found last changed no later than now")]
 async fn first_last_changed_by_now(world: &mut ManagerNotes) {
     let at = first(world).changed_at;
@@ -407,15 +507,25 @@ async fn first_last_changed_by_now(world: &mut ManagerNotes) {
 /// # Panics
 ///
 /// Where nothing has been looked for.
-fn the_taken(world: &ManagerNotes) -> &Vec<String> {
+fn the_taken(world: &ManagerNotes) -> &[String] {
     world.taken.as_ref().expect("Nothing has been looked for.")
 }
 
+/// Checks `slug` is among the slugs taken.
+///
+/// # Panics
+///
+/// Where nothing has been looked for, or where `slug` is not among the slugs taken.
 #[then(expr = "{string} is among the slugs taken")]
 fn slug_taken(world: &mut ManagerNotes, slug: String) {
     assert!(the_taken(world).contains(&slug), "{:?}", world.taken);
 }
 
+/// Checks no slugs are taken.
+///
+/// # Panics
+///
+/// Where nothing has been looked for, or where a slug is taken.
 #[then(expr = "no slugs are taken")]
 fn nothing_taken(world: &mut ManagerNotes) {
     assert!(the_taken(world).is_empty(), "{:?}", world.taken);
@@ -423,6 +533,13 @@ fn nothing_taken(world: &mut ManagerNotes) {
 
 // What is kept beside what the list answers -------------------------------------------------------
 
+/// Checks the description kept for the note added with `title` is `said`.
+///
+/// # Panics
+///
+/// Where no note was added called `title`, where no row is kept for it or its description is empty,
+/// where the scenario's database cannot be made or reached, or where the description kept is
+/// another.
 #[then(expr = "the description kept for the manager note {string} is {string}")]
 async fn description_kept(world: &mut ManagerNotes, title: String, said: String) {
     assert_eq!(world.kept(&title, "description").await, said);
@@ -430,7 +547,11 @@ async fn description_kept(world: &mut ManagerNotes, title: String, said: String)
 
 // Reading one -------------------------------------------------------------------------------------
 
-// As a row kept before the table held descriptions is, which has none.
+/// As a row kept before the table held descriptions is, which has none.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, or does not take the change.
 #[given(expr = "the note was kept before descriptions were")]
 async fn kept_before_descriptions(world: &mut ManagerNotes) {
     let standing = world.standing().await;
@@ -440,6 +561,12 @@ async fn kept_before_descriptions(world: &mut ManagerNotes) {
         .expect("kept as it was");
 }
 
+/// Reads the manager note of the tournament called `name` at `slug`, keeping what it answers or
+/// what it was refused with.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made.
 #[when(expr = "the manager note of {string} at {string} is read")]
 async fn read(world: &mut ManagerNotes, name: String, slug: String) {
     let tournament = world.tournament_called(&name);
@@ -469,11 +596,21 @@ fn the_read(world: &ManagerNotes) -> &ManagerNoteRead {
         .expect("No note was read.")
 }
 
+/// Checks reading the note answered no note.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, or where a note was read.
 #[then(expr = "no note is read")]
 fn none_read(world: &mut ManagerNotes) {
     assert_eq!(world.read, Some(Ok(None)));
 }
 
+/// Checks reading the note was refused as not kept yet.
+///
+/// # Panics
+///
+/// Where reading the note was not refused, or was refused for another reason.
 #[then(expr = "the note is refused as not kept yet")]
 fn refused_as_not_kept(world: &mut ManagerNotes) {
     let Some(Err(failure)) = &world.read else {
@@ -482,11 +619,23 @@ fn refused_as_not_kept(world: &mut ManagerNotes) {
     assert!(failure.contains("not kept yet"), "{failure}");
 }
 
+/// Checks the note read is titled `title`.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, where no note was read, or where it
+/// is titled otherwise.
 #[then(expr = "the note read is {string}")]
 fn read_titled(world: &mut ManagerNotes, title: String) {
     assert_eq!(the_read(world).title, title);
 }
 
+/// Checks the note read is the one added with `title`.
+///
+/// # Panics
+///
+/// Where no note was added called `title`, where nothing has been read, where reading it was
+/// refused, where no note was read, or where another note was read.
 #[then(expr = "the note read is the one added as {string}")]
 fn read_is_added(world: &mut ManagerNotes, title: String) {
     let (_, id, _) = world
@@ -497,26 +646,56 @@ fn read_is_added(world: &mut ManagerNotes, title: String) {
     assert_eq!(the_read(world).id, id.value());
 }
 
+/// Checks the note read is at `slug`.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, where no note was read, or where it
+/// is at another slug.
 #[then(expr = "the note read is at {string}")]
 fn read_at(world: &mut ManagerNotes, slug: String) {
     assert_eq!(the_read(world).slug, slug);
 }
 
+/// Checks the note read says `said`.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, where no note was read, or where it
+/// says something else.
 #[then(expr = "the note read says {string}")]
 fn read_says(world: &mut ManagerNotes, said: String) {
     assert_eq!(the_read(world).description, said);
 }
 
+/// Checks the note read was written at `moment`.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, where no note was read, or where it
+/// was written at another moment.
 #[then(expr = "the note read was written at {string}")]
 fn read_written_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(the_read(world).written_at.to_iso_string(), moment);
 }
 
+/// Checks the note read was never edited.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, where no note was read, or where it
+/// was edited.
 #[then(expr = "the note read was never edited")]
 fn read_never_edited(world: &mut ManagerNotes) {
     assert_eq!(the_read(world).last_edited_at, None);
 }
 
+/// Checks the note read was last edited at `moment`.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, where no note was read, or where it
+/// was never edited or last edited at another moment.
 #[then(expr = "the note read was last edited at {string}")]
 fn read_edited_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(
@@ -525,6 +704,12 @@ fn read_edited_at(world: &mut ManagerNotes, moment: String) {
     );
 }
 
+/// Checks the note read last changed at `moment`.
+///
+/// # Panics
+///
+/// Where nothing has been read, where reading it was refused, where no note was read, or where it
+/// last changed at another moment.
 #[then(expr = "the note read last changed at {string}")]
 fn read_changed_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(the_read(world).changed_at.to_iso_string(), moment);

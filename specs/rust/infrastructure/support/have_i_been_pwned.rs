@@ -34,6 +34,12 @@ impl Service for FakeHaveIBeenPwned {
     }
 }
 
+/// Starts a fake of Have I Been Pwned, and a check that asks it and waits for it only briefly.
+///
+/// # Panics
+///
+/// Where the fake cannot be started, as `FakeHaveIBeenPwned::start` says, or where the check
+/// refuses the fake's address.
 #[given(expr = "a breached password check")]
 #[given(expr = "a fake of Have I Been Pwned")]
 async fn a_breached_password_check(world: &mut Checking) {
@@ -70,6 +76,13 @@ fn its_sha1(world: &Checking) -> String {
     )
 }
 
+/// Tells the fake of a breached hash that starts as the SHA-1 of `password` does for `shared`
+/// characters, and differs after them.
+///
+/// # Panics
+///
+/// Where `shared` is more than the 40 characters of a SHA-1, where no fake was stood up behind the
+/// world, or where a lock on what the fake was told has been poisoned by a panic while it was held.
 #[given(
     expr = "a breached hash sharing the first {int} characters of the SHA-1 of {string} is known"
 )]
@@ -81,31 +94,69 @@ fn a_hash_sharing_the_start(world: &mut Checking, shared: usize, password: Strin
     fake(world).knows(format!("{start}{other_rest}"));
 }
 
+/// Tells the fake to answer only once the check has stopped waiting.
+///
+/// # Panics
+///
+/// Where no fake was stood up behind the world, or where a lock on what the fake was told has been
+/// poisoned by a panic while it was held.
 #[given(expr = "the fake answers only after the check has stopped waiting")]
 fn answers_late(world: &mut Checking) {
     fake(world).answers(Answering::Late(SCENARIOS_WAIT * 4));
 }
 
+/// Tells the fake to answer with a failure.
+///
+/// # Panics
+///
+/// Where no fake was stood up behind the world, or where a lock on what the fake was told has been
+/// poisoned by a panic while it was held.
 #[given(expr = "the fake answers with a failure")]
 fn answers_with_a_failure(world: &mut Checking) {
     fake(world).answers(Answering::Failure);
 }
 
+/// Tells the fake to answer with a page rather than a list.
+///
+/// # Panics
+///
+/// Where no fake was stood up behind the world, or where a lock on what the fake was told has been
+/// poisoned by a panic while it was held.
 #[given(expr = "the fake answers with a page rather than a list")]
 fn answers_with_a_page(world: &mut Checking) {
     fake(world).answers(Answering::Page);
 }
 
+/// Tells the fake to answer with far more than any list holds.
+///
+/// # Panics
+///
+/// Where no fake was stood up behind the world, or where a lock on what the fake was told has been
+/// poisoned by a panic while it was held.
 #[given(expr = "the fake answers with far more than any list holds")]
 fn answers_with_too_much(world: &mut Checking) {
     fake(world).answers(Answering::TooMuch);
 }
 
+/// Tells the fake to answer with nothing.
+///
+/// # Panics
+///
+/// Where no fake was stood up behind the world, or where a lock on what the fake was told has been
+/// poisoned by a panic while it was held.
 #[given(expr = "the fake answers with nothing")]
 fn answers_with_nothing(world: &mut Checking) {
     fake(world).answers(Answering::Nothing);
 }
 
+/// Checks the fake was asked once, about the first `sent` characters of the SHA-1 of the last
+/// password checked.
+///
+/// # Panics
+///
+/// Where the fake was asked other than once, or about anything else; where nothing has been checked
+/// yet, or `sent` is more than the 40 characters of a SHA-1; where no fake was stood up behind the
+/// world; or where a lock on what the fake was told has been poisoned by a panic while it was held.
 #[then(expr = "the fake was asked about the first {int} characters of its SHA-1")]
 fn asked_about_the_start(world: &mut Checking, sent: usize) {
     let start = its_sha1(world)[..sent].to_owned();
@@ -122,6 +173,12 @@ fn asked_about_the_start(world: &mut Checking, sent: usize) {
     );
 }
 
+/// Checks nothing the fake was sent contains `said`.
+///
+/// # Panics
+///
+/// Where something the fake was sent contains `said`, where no fake was stood up behind the world,
+/// or where a lock on what the fake was told has been poisoned by a panic while it was held.
 #[then(expr = "nothing the fake was sent contains {string}")]
 fn sent_nothing_containing(world: &mut Checking, said: String) {
     for sent in fake(world).sent() {
@@ -130,6 +187,13 @@ fn sent_nothing_containing(world: &mut Checking, said: String) {
 }
 
 // In either case, since a hash written in small letters is the same hash.
+/// Checks nothing the fake was sent contains the whole SHA-1 of the last password checked.
+///
+/// # Panics
+///
+/// Where something the fake was sent contains the whole SHA-1 of the last password checked, in
+/// either case; where nothing has been checked yet; where no fake was stood up behind the world; or
+/// where a lock on what the fake was told has been poisoned by a panic while it was held.
 #[then(expr = "nothing the fake was sent contains the whole of its SHA-1")]
 fn sent_nothing_of_the_whole_hash(world: &mut Checking) {
     let whole = its_sha1(world);

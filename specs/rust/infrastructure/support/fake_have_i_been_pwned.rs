@@ -9,8 +9,8 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 
-// The rest of a hash nobody's password has, which every list carries, as every real answer carries
-// several hundred: an answer with nothing in it is not the list, and the check says so.
+/// The rest of a hash nobody's password has, which every list carries, as every real answer
+/// carries several hundred: an answer with nothing in it is not the list, and the check says so.
 const FILLER: &str = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:1";
 
 /// How the fake answers.
@@ -32,6 +32,7 @@ pub enum Answering {
     TooMuch,
 }
 
+/// What the fake has been told, and everything it has been sent.
 #[derive(Debug, Default)]
 struct Told {
     known: Vec<String>,
@@ -39,6 +40,7 @@ struct Told {
     sent: Vec<String>,
 }
 
+/// The fake, listening until it is stopped or dropped.
 #[derive(Debug)]
 pub struct FakeHaveIBeenPwned {
     port: u16,
@@ -46,6 +48,7 @@ pub struct FakeHaveIBeenPwned {
     listening: JoinHandle<()>,
 }
 
+/// An answer over HTTP with the status `status`, carrying `body` as plain text.
 fn answer(status: &str, body: &str) -> String {
     format!(
         "HTTP/1.1 {status}\r\nContent-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",

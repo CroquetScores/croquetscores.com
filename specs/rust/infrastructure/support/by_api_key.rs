@@ -71,6 +71,11 @@ impl Accounts {
     }
 }
 
+/// Stands up what keeps the accounts, with the read model of their API keys.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::ensure` says.
 #[given(expr = "the accounts by API key read model")]
 async fn the_read_model(world: &mut Accounts) {
     world.ensure().await;
@@ -96,8 +101,13 @@ fn to_make_a_day(world: &mut Accounts, count: u32) {
     world.keys_made.per_day = Some(f64::from(count));
 }
 
-// Made by the account itself, through the store, as making a key would keep it. A refusal is kept
-// for the scenario rather than failing the step.
+/// Made by the account itself, through the store, as making a key would keep it. A refusal is kept
+/// for the scenario rather than failing the step.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, where `address` is not an email address, where the
+/// account cannot be read back or kept, or where the limits given or the key's name are refused.
 #[given(expr = "the account for {string} makes the key {string}")]
 #[when(expr = "the account for {string} makes the key {string}")]
 async fn makes_the_key(world: &mut Accounts, address: String, name: String) {
@@ -140,8 +150,14 @@ fn new_limit_a_day(world: &mut Accounts, count: u32) {
     world.keys_made.new_per_day = Some(f64::from(count));
 }
 
-// Changed by somebody the scenario does not name, since who may change them is for changing them to
-// say.
+/// Changed by somebody the scenario does not name, since who may change them is for changing them
+/// to say.
+///
+/// # Panics
+///
+/// Where no key called `name` was made, where no new limit a minute or a day was given, where the
+/// limits are refused, where no account has been registered or it cannot be read back, or where the
+/// account refuses the change.
 #[given(expr = "the limits of the key {string} are changed")]
 #[when(expr = "the limits of the key {string} are changed")]
 async fn limits_changed(world: &mut Accounts, name: String) {
@@ -166,6 +182,12 @@ async fn limits_changed(world: &mut Accounts, name: String) {
         .await;
 }
 
+/// Revokes the key the scenario calls `name`, as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where no key called `name` was made, where no account was registered at `address` or it cannot
+/// be read back, or where the account refuses to revoke the key.
 #[given(expr = "the account for {string} revokes the key {string}")]
 #[when(expr = "the account for {string} revokes the key {string}")]
 async fn revokes_the_key(world: &mut Accounts, address: String, name: String) {
@@ -176,6 +198,11 @@ async fn revokes_the_key(world: &mut Accounts, address: String, name: String) {
         .await;
 }
 
+/// Looks for the key the scenario calls `name` in the read model, by its hash.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or where looking for it fails.
 #[when(expr = "the key {string} is looked for")]
 async fn looked_for(world: &mut Accounts, name: String) {
     let by_api_key = world.by_api_key();
@@ -218,21 +245,45 @@ async fn projected_again(world: &mut Accounts, kind: &str, name: &str) {
         .expect("projected");
 }
 
+/// Projects the making of the key `name` into the read model again.
+///
+/// # Panics
+///
+/// As `projected_again` does: where no account was kept, no key called `name` was made, nothing
+/// keeps accounts yet, or reading the events or projecting them fails.
 #[when(expr = "the making of the key {string} is projected again")]
 async fn making_again(world: &mut Accounts, name: String) {
     projected_again(world, "account-api-key-created", &name).await;
 }
 
+/// Projects the change to the limits of the key `name` into the read model again.
+///
+/// # Panics
+///
+/// As `projected_again` does: where no account was kept, no key called `name` was made, nothing
+/// keeps accounts yet, or reading the events or projecting them fails.
 #[when(expr = "the limits of the key {string} are projected again")]
 async fn limits_again(world: &mut Accounts, name: String) {
     projected_again(world, "account-api-key-limits-changed", &name).await;
 }
 
+/// Projects the revoking of the key `name` into the read model again.
+///
+/// # Panics
+///
+/// As `projected_again` does: where no account was kept, no key called `name` was made, nothing
+/// keeps accounts yet, or reading the events or projecting them fails.
 #[when(expr = "the revoking of the key {string} is projected again")]
 async fn revoking_again(world: &mut Accounts, name: String) {
     projected_again(world, "account-api-key-revoked", &name).await;
 }
 
+/// Notes every row of the table of keys, to be compared with later.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or where the database cannot be reached or does not take the
+/// query.
 #[given(expr = "the rows of the table of keys are noted")]
 async fn rows_noted(world: &mut Accounts) {
     world.keys_made.noted = world.key_rows().await;
@@ -262,33 +313,64 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     world.failure = outcome.err().map(|failure| code_of(&failure));
 }
 
+/// Rebuilds the read model from the events of every account kept, in the order they were kept.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the API key read model is rebuilt from the events")]
 async fn rebuilt(world: &mut Accounts) {
     let streams = world.kept.clone();
     rebuild(world, streams).await;
 }
 
+/// Rebuilds the read model from no events at all.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the API key read model is rebuilt from no events")]
 async fn rebuilt_from_none(world: &mut Accounts) {
     rebuild(world, Vec::new()).await;
 }
 
+/// Rebuilds the read model from the events of every account kept, the newest first.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the API key read model is rebuilt from the events, the newest account first")]
 async fn rebuilt_newest_first(world: &mut Accounts) {
     let streams = world.kept.iter().rev().cloned().collect();
     rebuild(world, streams).await;
 }
 
+/// Checks a key was found.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, or no key was found.
 #[then(expr = "a key is found")]
 fn a_key_is_found(world: &mut Accounts) {
     world.found_key();
 }
 
+/// Checks a key was looked for and none was found.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, or a key was found.
 #[then(expr = "no key is found")]
 fn no_key_is_found(world: &mut Accounts) {
     assert_eq!(world.keys_made.found, Some(None), "A key was found.");
 }
 
+/// Checks the key found belongs to the account last registered at `address`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address, where no account was registered at it, where nothing
+/// has been looked for or no key was found, or where the key belongs to another account.
 #[then(expr = "the key found belongs to the account for {string}")]
 async fn belongs_to(world: &mut Accounts, address: String) {
     let id = world
@@ -299,47 +381,100 @@ async fn belongs_to(world: &mut Accounts, address: String) {
     assert_eq!(world.found_key().account, id);
 }
 
+/// Checks the key found may read.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, or no key was found.
 #[then(expr = "the key found may read")]
 fn found_may_read(world: &mut Accounts) {
     // Every key that works may read: being found is being let read.
     world.found_key();
 }
 
+/// Checks the key found may write.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, where no key was found, or where the key found may not
+/// write.
 #[then(expr = "the key found may write")]
 fn found_may_write(world: &mut Accounts) {
     assert!(world.found_key().may_write);
 }
 
+/// Checks the key found may not write.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, where no key was found, or where the key found may write.
 #[then(expr = "the key found may not write")]
 fn found_may_not_write(world: &mut Accounts) {
     assert!(!world.found_key().may_write);
 }
 
+/// Checks the key found is limited to the tournament the scenario's key was limited to.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, where no key was found, or where the key found is limited
+/// otherwise.
 #[then(expr = "the key found is limited to that tournament")]
 fn limited_to_that(world: &mut Accounts) {
     assert_eq!(world.found_key().tournament, world.keys_made.tournament);
 }
 
+/// Checks the key found is limited to no tournament.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, where no key was found, or where the key found is limited
+/// to a tournament.
 #[then(expr = "the key found is limited to no tournament")]
 fn limited_to_none(world: &mut Accounts) {
     assert_eq!(world.found_key().tournament, None);
 }
 
+/// Checks the key found may make `count` requests a minute.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, where no key was found, or where the key found may make
+/// another number.
 #[then(expr = "the key found may make {int} requests a minute")]
 fn found_a_minute(world: &mut Accounts, count: i64) {
     assert_eq!(world.found_key().per_minute, count);
 }
 
+/// Checks the key found may make `count` requests a day.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, where no key was found, or where the key found may make
+/// another number.
 #[then(expr = "the key found may make {int} requests a day")]
 fn found_a_day(world: &mut Accounts, count: i64) {
     assert_eq!(world.found_key().per_day, count);
 }
 
+/// Checks the table of keys holds `count` rows.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, where the database cannot be reached or does not take the
+/// query, or where it holds another number of rows.
 #[then(expr = "the table of keys holds {int} row(s)")]
 async fn holds_rows(world: &mut Accounts, count: usize) {
     assert_eq!(world.key_rows().await.len(), count);
 }
 
+/// Checks the row of the key `name` was last changed at the moment `at`.
+///
+/// # Panics
+///
+/// Where no key called `name` was made, where `at` is not a moment, where nothing keeps accounts
+/// yet, where the database cannot be reached or does not take the query, or where the row was last
+/// changed at another moment or is not there.
 #[then(expr = "the row of the key {string} was last changed at {string}")]
 async fn last_changed_at(world: &mut Accounts, name: String, at: String) {
     let id = world.key_id(&name).value().to_owned();
@@ -352,6 +487,12 @@ async fn last_changed_at(world: &mut Accounts, name: String, at: String) {
     assert_eq!(millis, [moment(&at).to_millis().to_string()]);
 }
 
+/// Checks no row of the table of keys holds `text`.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, where the database cannot be reached or does not take the
+/// query, or where a row holds `text`.
 #[then(expr = "no row of the table of keys contains {string}")]
 async fn no_row_contains(world: &mut Accounts, text: String) {
     for row in world.key_rows().await {
@@ -359,6 +500,12 @@ async fn no_row_contains(world: &mut Accounts, text: String) {
     }
 }
 
+/// Checks the rows of the table of keys are as they were when they were noted.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, where the database cannot be reached or does not take the
+/// query, or where the rows have changed.
 #[then(expr = "the rows of the table of keys are as they were noted")]
 async fn as_noted(world: &mut Accounts) {
     assert_eq!(world.key_rows().await, world.keys_made.noted);

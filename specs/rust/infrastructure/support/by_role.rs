@@ -47,6 +47,12 @@ impl Accounts {
 }
 
 // Given by the account itself: who gives a role is for giving one to say.
+/// Gives the account the scenario is doing things to the role `role`, and keeps it.
+///
+/// # Panics
+///
+/// Where there is no role called `role`, where no account has been registered or nothing keeps
+/// accounts yet, or where the account cannot be read back, or where the account refuses the role.
 #[given(expr = "the account is given the role {string}")]
 async fn given_the_role(world: &mut Accounts, role: String) {
     let role = role_called(&role);
@@ -58,6 +64,13 @@ async fn given_the_role(world: &mut Accounts, role: String) {
         .await;
 }
 
+/// Takes the role `role` from the account the scenario is doing things to, and keeps it.
+///
+/// # Panics
+///
+/// Where there is no role called `role`, where no account has been registered or nothing keeps
+/// accounts yet, or where the account cannot be read back, or where the account refuses to give the
+/// role up.
 #[given(expr = "the role {string} is taken from the account")]
 async fn taken_from_the_account(world: &mut Accounts, role: String) {
     let role = role_called(&role);
@@ -69,6 +82,12 @@ async fn taken_from_the_account(world: &mut Accounts, role: String) {
         .await;
 }
 
+/// Looks in the read model for the accounts holding the role `role`.
+///
+/// # Panics
+///
+/// Where there is no role called `role`, where nothing keeps accounts yet, or where the read model
+/// cannot be read.
 #[when(expr = "the accounts holding the role {string} are looked for")]
 async fn looked_for(world: &mut Accounts, role: String) {
     let role = role_called(&role);
@@ -81,6 +100,12 @@ async fn looked_for(world: &mut Accounts, role: String) {
     );
 }
 
+/// Holds the accounts holding the role `role`, in a request of its own.
+///
+/// # Panics
+///
+/// Where there is no role called `role`, where nothing keeps accounts yet, or where the read model
+/// cannot be read.
 #[when(expr = "the accounts holding the role {string} are held")]
 async fn held(world: &mut Accounts, role: String) {
     let role = role_called(&role);
@@ -93,6 +118,13 @@ async fn held(world: &mut Accounts, role: String) {
     );
 }
 
+/// Projects the first account's events that add a role into the read model again, as its third
+/// event onwards.
+///
+/// # Panics
+///
+/// Where no account was kept, where nothing keeps accounts yet, or where its events cannot be read
+/// or projected.
 #[when(expr = "its roles are projected again")]
 async fn projected_again(world: &mut Accounts) {
     let first = world.kept_at(1);
@@ -112,12 +144,22 @@ async fn projected_again(world: &mut Accounts) {
         .expect("projected");
 }
 
+/// Rebuilds the read model from the stream of every account kept.
+///
+/// # Panics
+///
+/// As `rebuild` does: where nothing keeps accounts yet, or where the rebuild fails.
 #[when(expr = "the role read model is rebuilt from the events")]
 async fn rebuilt(world: &mut Accounts) {
     let streams = world.kept.clone();
     rebuild(world, streams).await;
 }
 
+/// Rebuilds the read model from no stream at all.
+///
+/// # Panics
+///
+/// As `rebuild` does: where nothing keeps accounts yet, or where the rebuild fails.
 #[when(expr = "the role read model is rebuilt from no events")]
 async fn rebuilt_from_none(world: &mut Accounts) {
     rebuild(world, Vec::new()).await;
@@ -145,12 +187,24 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     assert_eq!(world.failure, None, "The rebuild failed.");
 }
 
+/// Checks the first account kept is among the accounts found.
+///
+/// # Panics
+///
+/// Where no account was kept, where nothing has been looked for yet, or where the account is not
+/// among those found.
 #[then(expr = "the account is among them")]
 fn among_them(world: &mut Accounts) {
     let id = world.kept_at(1);
     assert!(world.the_held().contains(&id), "It is not among them.");
 }
 
+/// Checks the first account kept is among the accounts found, and only once.
+///
+/// # Panics
+///
+/// Where no account was kept, where nothing has been looked for yet, or where the account is not
+/// found exactly once.
 #[then(expr = "the account is among them, once")]
 fn among_them_once(world: &mut Accounts) {
     let id = world.kept_at(1);
@@ -160,6 +214,11 @@ fn among_them_once(world: &mut Accounts) {
     );
 }
 
+/// Checks no account was found.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet, or where an account was found.
 #[then(expr = "none is found")]
 fn none_is_found(world: &mut Accounts) {
     assert!(

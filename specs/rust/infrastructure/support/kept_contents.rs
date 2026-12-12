@@ -10,10 +10,10 @@ use serde_json::{Value, json};
 
 use crate::held_tournaments::HeldTournaments;
 
-// Whoever manages, where nothing turns on it.
+/// Whoever manages, where nothing turns on it.
 const MANAGER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 
-// Every change is made at the same moment, unless a scenario says when.
+/// Every change is made at the same moment, unless a scenario says when.
 const AT: &str = "2026-09-26T10:00:00.000Z";
 
 impl HeldTournaments {
@@ -124,6 +124,11 @@ impl HeldTournaments {
     }
 }
 
+/// Keeps the tournament contents read model, standing it up with the others.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `HeldTournaments::standing` says.
 #[given(expr = "the tournament contents read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
     world.keeping_contents = true;
@@ -132,21 +137,41 @@ async fn the_read_model(world: &mut HeldTournaments) {
 
 // What a player is to be --------------------------------------------------------------------------
 
+/// Says the player `called` is to have the world ranking name `ranked` when added.
+///
+/// # Panics
+///
+/// Never in practice: the player to be is made here, as an object, where there was none.
 #[given(expr = "the player {string} is to have the world ranking name {string}")]
 fn to_have_the_world_ranking_name(world: &mut HeldTournaments, called: String, ranked: String) {
     world.player_to_be(&called)["worldRankingName"] = json!(ranked);
 }
 
+/// Says the player `called` is to have the handicap `handicap` when added.
+///
+/// # Panics
+///
+/// Never in practice: the player to be is made here, as an object, where there was none.
 #[given(expr = "the player {string} is to have the handicap {string}")]
 fn to_have_the_handicap(world: &mut HeldTournaments, called: String, handicap: String) {
     world.player_to_be(&called)["handicap"] = json!(handicap);
 }
 
+/// Says the player `called` is to represent `representing` when added.
+///
+/// # Panics
+///
+/// Never in practice: the player to be is made here, as an object, where there was none.
 #[given(expr = "the player {string} is to represent {string}")]
 fn to_represent(world: &mut HeldTournaments, called: String, representing: String) {
     world.player_to_be(&called)["representing"] = json!(representing);
 }
 
+/// Says the player `called` is to fly the flag `flag` when added.
+///
+/// # Panics
+///
+/// Never in practice: the player to be is made here, as an object, where there was none.
 #[given(expr = "the player {string} is to fly the flag {string}")]
 fn to_fly_the_flag(world: &mut HeldTournaments, called: String, flag: String) {
     world.player_to_be(&called)["flag"] = json!(flag);
@@ -154,7 +179,12 @@ fn to_fly_the_flag(world: &mut HeldTournaments, called: String, flag: String) {
 
 // Players added and changed -----------------------------------------------------------------------
 
-// Found at the slug their name makes, as the tournament gives one to a player it adds.
+/// Found at the slug their name makes, as the tournament gives one to a player it adds.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is added to {string}")]
 async fn is_added(world: &mut HeldTournaments, called: String, tournament: String) {
     let mut player = world.player_to_be(&called).clone();
@@ -172,11 +202,23 @@ async fn is_added(world: &mut HeldTournaments, called: String, tournament: Strin
         .await;
 }
 
+/// Renames the player `called` to `renamed`, at the moment every change is made.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the update cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is renamed {string}")]
 async fn is_renamed(world: &mut HeldTournaments, called: String, renamed: String) {
     is_renamed_at(world, called, renamed, AT.to_owned()).await;
 }
 
+/// Renames the player `called` to `renamed` at `at`, calling them by their new name from here on.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the update cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is renamed {string} at {string}")]
 async fn is_renamed_at(world: &mut HeldTournaments, called: String, renamed: String, at: String) {
     world
@@ -186,6 +228,12 @@ async fn is_renamed_at(world: &mut HeldTournaments, called: String, renamed: Str
     world.the_player_made(&called).0 = renamed;
 }
 
+/// Gives the player `called` the world ranking name `ranked`.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the update cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is given the world ranking name {string}")]
 async fn is_given_the_world_ranking_name(
     world: &mut HeldTournaments,
@@ -197,6 +245,12 @@ async fn is_given_the_world_ranking_name(
         .await;
 }
 
+/// Gives the player `called` the handicap `handicap`.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the update cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is given the handicap {string}")]
 async fn is_given_the_handicap(world: &mut HeldTournaments, called: String, handicap: String) {
     world
@@ -204,6 +258,12 @@ async fn is_given_the_handicap(world: &mut HeldTournaments, called: String, hand
         .await;
 }
 
+/// Makes the player `called` represent `representing`.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the update cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is made to represent {string}")]
 async fn is_made_to_represent(world: &mut HeldTournaments, called: String, representing: String) {
     world
@@ -211,11 +271,23 @@ async fn is_made_to_represent(world: &mut HeldTournaments, called: String, repre
         .await;
 }
 
+/// Archives the player `called`, at the moment every change is made.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is archived")]
 async fn is_archived(world: &mut HeldTournaments, called: String) {
     is_archived_at(world, called, AT.to_owned()).await;
 }
 
+/// Archives the player `called` at `at`.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is archived at {string}")]
 async fn is_archived_at(world: &mut HeldTournaments, called: String, at: String) {
     let order = json!({ "order": 1 });
@@ -224,11 +296,23 @@ async fn is_archived_at(world: &mut HeldTournaments, called: String, at: String)
         .await;
 }
 
+/// Restores the player `called`, at the moment every change is made.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is restored")]
 async fn is_restored(world: &mut HeldTournaments, called: String) {
     is_restored_at(world, called, AT.to_owned()).await;
 }
 
+/// Restores the player `called` at `at`.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is restored at {string}")]
 async fn is_restored_at(world: &mut HeldTournaments, called: String, at: String) {
     world
@@ -236,8 +320,13 @@ async fn is_restored_at(world: &mut HeldTournaments, called: String, at: String)
         .await;
 }
 
-// A player's event in the stream of something other than a tournament, as a stream of the wrong
-// kind handed over by a fault would be. The stream is what is read back after.
+/// A player's event in the stream of something other than a tournament, as a stream of the wrong
+/// kind handed over by a fault would be. The stream is what is read back after.
+///
+/// # Panics
+///
+/// Where the event cannot be read from what it says, which is a fault in the step, or it cannot be
+/// projected, as `HeldTournaments::project` says.
 #[given(expr = "a player is added in a stream that is not a tournament's")]
 async fn added_elsewhere(world: &mut HeldTournaments) {
     let stream = format!("competition/{}", uuid::Uuid::new_v4());
@@ -255,7 +344,12 @@ async fn added_elsewhere(world: &mut HeldTournaments) {
     world.other_stream = Some(stream);
 }
 
-// Written straight into the table, as a row a fault left there would be.
+/// Written straight into the table, as a row a fault left there would be.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, or the scenario's database cannot be made
+/// or reached, or does not take the row.
 #[given(expr = "a player is kept of {string} that no event says")]
 async fn a_player_no_event_says(world: &mut HeldTournaments, tournament: String) {
     let id = world
@@ -305,6 +399,11 @@ async fn ranked(
     .expect("ranked");
 }
 
+/// Keeps player `number` of the association croquet rankings as `name`.
+///
+/// # Panics
+///
+/// As `ranked` does: where the database cannot be reached, or does not take the player.
 #[given(expr = "the association croquet rankings know player {int} as {string}")]
 async fn association_croquet_knows(world: &mut HeldTournaments, number: i32, name: String) {
     ranked(world, "ac", number, &name, None).await;
@@ -312,12 +411,23 @@ async fn association_croquet_knows(world: &mut HeldTournaments, number: i32, nam
 
 // From a country of their own until the scenario says which, since the list keeps a country for
 // every golf croquet player, and one name is kept once for each country.
+/// Keeps player `number` of the golf croquet rankings as `name`.
+///
+/// # Panics
+///
+/// As `ranked` does: where the database cannot be reached, or does not take the player.
 #[given(expr = "the golf croquet rankings know player {int} as {string}")]
 async fn golf_croquet_knows(world: &mut HeldTournaments, number: i32, name: String) {
     let unsaid = format!("unsaid-{number}");
     ranked(world, "gc", number, &name, Some(&unsaid)).await;
 }
 
+/// Makes golf croquet player `number` of the rankings from `country`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `HeldTournaments::standing` says, or
+/// does not take the change.
 #[given(expr = "golf croquet player {int} is from {string}")]
 async fn golf_croquet_from(world: &mut HeldTournaments, number: i32, country: String) {
     let standing = world.standing().await;
@@ -329,6 +439,12 @@ async fn golf_croquet_from(world: &mut HeldTournaments, number: i32, country: St
         .expect("from");
 }
 
+/// Archives player `number` of the association croquet rankings.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `HeldTournaments::standing` says, or
+/// does not take the change.
 #[given(expr = "the association croquet rankings have archived player {int}")]
 async fn association_croquet_archived(world: &mut HeldTournaments, number: i32) {
     let standing = world.standing().await;
@@ -343,6 +459,7 @@ async fn association_croquet_archived(world: &mut HeldTournaments, number: i32) 
 
 // What is held ------------------------------------------------------------------------------------
 
+/// A player as the table of tournament players keeps them, in the order `read_back_of` asks for.
 type PlayerRow = (
     String,
     String,
@@ -356,6 +473,12 @@ type PlayerRow = (
     i64,
 );
 
+/// Reads back the players the tournament `tournament` holds.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, or the database cannot be reached or does
+/// not answer, as `read_back_of` says.
 #[when(expr = "the players of {string} are read back")]
 async fn read_back(world: &mut HeldTournaments, tournament: String) {
     let id = world
@@ -367,6 +490,12 @@ async fn read_back(world: &mut HeldTournaments, tournament: String) {
     read_back_of(world, id).await;
 }
 
+/// Reads back the players held of the stream that is not a tournament's.
+///
+/// # Panics
+///
+/// Where no other stream was written to, or the database cannot be reached or does not answer, as
+/// `read_back_of` says.
 #[when(expr = "the players of that stream are read back")]
 async fn read_back_that_stream(world: &mut HeldTournaments) {
     let stream = world
@@ -415,22 +544,43 @@ async fn read_back_of(world: &mut HeldTournaments, id: String) {
         .collect();
 }
 
+/// Checks `count` players were read back.
+///
+/// # Panics
+///
+/// Where any other number of players was read back.
 #[then(regex = r"^(\d+) players? (?:is|are) held$")]
 fn players_held(world: &mut HeldTournaments, count: usize) {
     assert_eq!(world.players_held.len(), count, "{:?}", world.players_held);
 }
 
+/// Checks the player `name` is among those read back.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back.
 #[then(expr = "the player {string} is held")]
 fn is_held(world: &mut HeldTournaments, name: String) {
     world.held_player(&name);
 }
 
+/// Checks the player `name` is held with the world ranking name `ranked`.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held with another.
 #[then(expr = "the player {string} is held with the world ranking name {string}")]
 fn held_with_the_world_ranking_name(world: &mut HeldTournaments, name: String, ranked: String) {
     assert_eq!(world.held_player(&name)["worldRankingName"], ranked);
 }
 
 // As the number it is, written as the database writes it back: with no fraction where it is whole.
+/// Checks the player `name` is held with the handicap `handicap`.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held with another
+/// handicap, or none.
 #[then(expr = "the player {string} is held with the handicap {string}")]
 fn held_with_the_handicap(world: &mut HeldTournaments, name: String, handicap: String) {
     let held = world.held_player(&name)["handicap"]
@@ -439,41 +589,85 @@ fn held_with_the_handicap(world: &mut HeldTournaments, name: String, handicap: S
     assert_eq!(held, Some(handicap));
 }
 
+/// Checks the player `name` is held with no handicap.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held with one.
 #[then(expr = "the player {string} is held with no handicap")]
 fn held_with_no_handicap(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["handicap"], Value::Null);
 }
 
+/// Checks the player `name` is held representing `representing`.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held representing
+/// anything else.
 #[then(expr = "the player {string} is held representing {string}")]
 fn held_representing(world: &mut HeldTournaments, name: String, representing: String) {
     assert_eq!(world.held_player(&name)["representing"], representing);
 }
 
+/// Checks the player `name` is held representing nothing.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held representing
+/// something.
 #[then(expr = "the player {string} is held representing nothing")]
 fn held_representing_nothing(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["representing"], Value::Null);
 }
 
+/// Checks the player `name` is held flying the flag `flag`.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held flying another,
+/// or none.
 #[then(expr = "the player {string} is held flying the flag {string}")]
 fn held_flying_the_flag(world: &mut HeldTournaments, name: String, flag: String) {
     assert_eq!(world.held_player(&name)["flag"], flag);
 }
 
+/// Checks the player `name` is held with the slug `slug`.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held with another.
 #[then(expr = "the player {string} is held with the slug {string}")]
 fn held_with_the_slug(world: &mut HeldTournaments, name: String, slug: String) {
     assert_eq!(world.held_player(&name)["slug"], slug);
 }
 
+/// Checks the player `name` is held as archived.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are not held as archived.
 #[then(expr = "the player {string} is held as archived")]
 fn held_as_archived(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["archived"], true);
 }
 
+/// Checks the player `name` is held as not archived.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held as archived.
 #[then(expr = "the player {string} is held as not archived")]
 fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["archived"], false);
 }
 
+/// Checks the player `name` is held as last changed at `at`.
+///
+/// # Panics
+///
+/// Where `at` is not a moment, where no player called `name` is among those read back, or where
+/// they are held as last changed at another moment.
 #[then(expr = "the player {string} is held as last changed at {string}")]
 fn held_as_last_changed_at(world: &mut HeldTournaments, name: String, at: String) {
     let at = ReadOnlyDate::from_iso_string(&at)
@@ -482,6 +676,13 @@ fn held_as_last_changed_at(world: &mut HeldTournaments, name: String, at: String
     assert_eq!(world.held_player(&name)["changedAt"], at);
 }
 
+/// Checks the player `name` is held as last changed no later than now.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, where they are held with no moment they
+/// were changed, where the machine's clock cannot be read, as `chrono_now` says, or where they were
+/// changed later than now.
 #[then(expr = "the player {string} is held as last changed no later than now")]
 fn held_as_last_changed_by_now(world: &mut HeldTournaments, name: String) {
     let held = world.held_player(&name)["changedAt"]
@@ -506,6 +707,13 @@ fn chrono_now() -> i64 {
     .expect("a moment")
 }
 
+/// Checks the player `name` is held as player `number` of the association croquet rankings.
+///
+/// # Panics
+///
+/// Where the rankings keep no player `number`, as `HeldTournaments::ranked_id` says; where no
+/// player called `name` is among those read back; or where they are held as another player, or
+/// none.
 #[then(expr = "the player {string} is held as association croquet player {int}")]
 async fn held_as_association_croquet(world: &mut HeldTournaments, name: String, number: i32) {
     let id = world
@@ -514,6 +722,13 @@ async fn held_as_association_croquet(world: &mut HeldTournaments, name: String, 
     assert_eq!(world.held_player(&name)["ac"], json!(id));
 }
 
+/// Checks the player `name` is held as player `number` of the golf croquet rankings.
+///
+/// # Panics
+///
+/// Where the rankings keep no player `number`, as `HeldTournaments::ranked_id` says; where no
+/// player called `name` is among those read back; or where they are held as another player, or
+/// none.
 #[then(expr = "the player {string} is held as golf croquet player {int}")]
 async fn held_as_golf_croquet(world: &mut HeldTournaments, name: String, number: i32) {
     let id = world
@@ -522,11 +737,21 @@ async fn held_as_golf_croquet(world: &mut HeldTournaments, name: String, number:
     assert_eq!(world.held_player(&name)["gc"], json!(id));
 }
 
+/// Checks the player `name` is held as no player of the association croquet rankings.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held as one.
 #[then(expr = "the player {string} is held as no association croquet player")]
 fn held_as_no_association_croquet_player(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["ac"], Value::Null);
 }
 
+/// Checks the player `name` is held as no player of the golf croquet rankings.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held as one.
 #[then(expr = "the player {string} is held as no golf croquet player")]
 fn held_as_no_golf_croquet_player(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["gc"], Value::Null);

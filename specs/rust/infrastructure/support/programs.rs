@@ -9,13 +9,17 @@ use croquetscores_infrastructure::pg_dump::{Ended, Program, RunProgram};
 /// How the program a scenario stands in for ends.
 #[derive(Debug, Clone)]
 pub enum Ends {
+    /// It ends as this says.
     As(Ended),
     /// There is no such program on the computer.
     NotThere,
 }
 
+/// The scenario's own program runner: nothing is run, what was asked is kept, and it ends as the
+/// scenario said it would.
 #[derive(Debug)]
 pub struct ScenarioPrograms {
+    /// How the program ends.
     pub ends: Mutex<Ends>,
     /// Every program asked for, in the order they were.
     pub asked: Mutex<Vec<Program>>,

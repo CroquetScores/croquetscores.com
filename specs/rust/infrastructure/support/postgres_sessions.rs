@@ -12,6 +12,11 @@ use crate::database::ScenarioDatabase;
 use crate::keeping_sessions::KeepingSessions;
 use crate::opaque::Opaque;
 
+/// Stands up the store of sessions kept in Postgres, on a database of the scenario's own.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
 #[given("a store of sessions")]
 async fn a_store_of_sessions(world: &mut KeepingSessions) {
     let database = ScenarioDatabase::create().await;

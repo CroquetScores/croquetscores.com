@@ -93,7 +93,7 @@ impl std::fmt::Display for PlantedFailure {
 
 impl std::error::Error for PlantedFailure {}
 
-// What the handlers and the projection saw, shared with the world.
+/// What the handlers and the projection saw, shared with the world.
 #[derive(Debug, Default)]
 struct Seen {
     command_connections: Vec<i32>,
@@ -109,7 +109,7 @@ struct Seen {
 
 type Shared = Arc<Mutex<Seen>>;
 
-// What a command's handler does, in the order the scenario said it.
+/// What a command's handler does, in the order the scenario said it.
 #[derive(Debug, Clone)]
 enum Action {
     WriteNote(String),
@@ -122,7 +122,7 @@ enum Action {
     Fail,
 }
 
-// What a query's handler does.
+/// What a query's handler does.
 #[derive(Debug, Clone, Default)]
 struct QueryPlan {
     answer: String,
@@ -175,7 +175,7 @@ async fn read_notes(unit_of_work: &UnitOfWork) -> Result<Vec<String>, Failure> {
         .await?)
 }
 
-// The example events the projection is given: one kind, which means nothing.
+/// The example events the projection is given: one kind, which means nothing.
 struct Examples;
 
 impl EventRegistry for Examples {
@@ -193,7 +193,7 @@ impl EventRegistry for Examples {
     }
 }
 
-// A projection that writes its note, and records the connection it wrote on.
+/// A projection that writes its note, and records the connection it wrote on.
 struct WritesItsNote {
     note: String,
     unit_of_work: Arc<UnitOfWork>,
@@ -398,7 +398,7 @@ impl QueryHandler for ExampleQueryHandler {
     }
 }
 
-// Breaks a constraint that is checked only when the transaction commits, so that the commit fails.
+/// Breaks a constraint that is checked only when the transaction commits, so that the commit fails.
 struct BreaksItsConstraint {
     unit_of_work: Arc<UnitOfWork>,
 }
@@ -421,8 +421,8 @@ impl Behaviour for BreaksItsConstraint {
     }
 }
 
-// Takes the request's connection away when the handler fails, from another connection, so that
-// rolling back has nothing to roll back on.
+/// Takes the request's connection away when the handler fails, from another connection, so that
+/// rolling back has nothing to roll back on.
 struct TakesTheConnectionAway {
     unit_of_work: Arc<UnitOfWork>,
     database: String,
@@ -451,8 +451,8 @@ impl Behaviour for TakesTheConnectionAway {
     }
 }
 
-// Waits for the other request, or fails where it never comes, so that a request that failed before
-// it got here fails the scenario rather than leaving the other waiting for ever.
+/// Waits for the other request, or fails where it never comes, so that a request that failed before
+/// it got here fails the scenario rather than leaving the other waiting for ever.
 async fn meet(meeting: &Barrier) -> Result<(), Failure> {
     tokio::time::timeout(std::time::Duration::from_secs(10), meeting.wait())
         .await
@@ -460,7 +460,7 @@ async fn meet(meeting: &Barrier) -> Result<(), Failure> {
         .map_err(|_| "The other request never came.".into())
 }
 
-// What a field holds is shown as what it is, since what it holds cannot be.
+/// What a field holds is shown as what it is, since what it holds cannot be.
 pub struct Opaque<T>(T);
 
 impl<T> std::fmt::Debug for Opaque<T> {
@@ -680,6 +680,11 @@ impl Transacting {
 
 // Putting it together -------------------------------------------------------------
 
+/// Has the mediator's commands run in a transaction, over the scenario's database.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Transacting::ensure` says.
 #[given(expr = "a mediator whose commands run in a transaction")]
 #[given(expr = "the mediator's commands run in a transaction")]
 async fn commands_in_a_transaction(world: &mut Transacting) {
@@ -687,12 +692,22 @@ async fn commands_in_a_transaction(world: &mut Transacting) {
     world.commands_in_a_transaction = true;
 }
 
+/// Has the mediator's queries run in a read-only transaction, over the scenario's database.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Transacting::ensure` says.
 #[given(expr = "a mediator whose queries run in a read-only transaction")]
 async fn queries_read_only(world: &mut Transacting) {
     world.ensure().await;
     world.queries_read_only = true;
 }
 
+/// Makes the table the notes are kept in.
+///
+/// # Panics
+///
+/// Where there is no database yet, it cannot be reached, or it does not make the table.
 #[given(expr = "a place to keep notes")]
 async fn a_place_to_keep_notes(world: &mut Transacting) {
     sqlx::raw_sql("create table notes (note text not null)")
@@ -751,6 +766,11 @@ fn the_other_command_handler(world: &mut Transacting) {
     world.other_command = true;
 }
 
+/// Has the example command's handler fail once it has done what it was said to do so far.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
 #[given(expr = "the handler fails after writing the note")]
 #[given(expr = "the handler fails once the projection has run")]
 #[given(expr = "the command's handler fails once the query has answered")]
@@ -758,27 +778,52 @@ fn the_handler_fails_then(world: &mut Transacting) {
     world.actions().push(Action::Fail);
 }
 
+/// Has the example command's handler look for the note on another connection.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
 #[given(expr = "the handler looks for the note on another connection before it answers")]
 fn looks_on_another_connection(world: &mut Transacting) {
     world.actions().push(Action::LookOnAnotherConnection);
 }
 
+/// Has the example command's handler append an event, which a projection writing `note` is given.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
 #[given(expr = "an example projection that writes the note {string}")]
 fn an_example_projection(world: &mut Transacting, note: String) {
     world.projection = Some(note);
     world.actions().push(Action::Append);
 }
 
+/// Has the example command's handler send the other command.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
 #[given(expr = "the handler sends the other command once it has written the note")]
 fn sends_the_other_then(world: &mut Transacting) {
     world.actions().push(Action::SendTheOther);
 }
 
+/// Has the example command's handler ask the example query.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
 #[given(expr = "the command's handler asks the example query once it has written the note")]
 fn asks_the_query_then(world: &mut Transacting) {
     world.actions().push(Action::AskTheQuery);
 }
 
+/// Has the example command's handler write the note `note`.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
 #[given(expr = "the command's handler writes the note {string} once the query has answered")]
 fn writes_then(world: &mut Transacting, note: String) {
     world.actions().push(Action::WriteNote(note));
@@ -794,6 +839,11 @@ fn the_other_runs_its_own(world: &mut Transacting) {
     world.other_runs_its_own = true;
 }
 
+/// Makes a table with a constraint checked only at the commit, and has the command break it.
+///
+/// # Panics
+///
+/// Where there is no database yet, it cannot be reached, or it does not make the table.
 #[given(expr = "the commit will fail")]
 async fn the_commit_will_fail(world: &mut Transacting) {
     sqlx::raw_sql(
@@ -868,6 +918,11 @@ fn a_query_handler_waiting(world: &mut Transacting) {
     });
 }
 
+/// Has the example query's handler ask a reader.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example query, as `Transacting::query_plan` says.
 #[given(expr = "an example reader the handler asks")]
 fn a_reader(world: &mut Transacting) {
     world.query_plan().asks_a_reader = true;
@@ -880,6 +935,13 @@ fn written_between_the_reads(world: &mut Transacting, note: String) {
 
 // Sending and asking -------------------------------------------------------------------
 
+/// Sends the example command, and keeps its answer or its failure.
+///
+/// # Panics
+///
+/// Where there is no database yet, as `Transacting::mediator` says; or where a handler panics while
+/// it is sent, as `Mediator::send` says: a lock on what was seen has been poisoned, the handler
+/// appends with no projection said, or the mediator is gone before the handler sends to it.
 #[when(expr = "the example command is sent")]
 async fn the_example_command_is_sent(world: &mut Transacting) {
     let mediator = world.mediator();
@@ -887,6 +949,12 @@ async fn the_example_command_is_sent(world: &mut Transacting) {
     world.settled(outcome);
 }
 
+/// Sends two example commands at the same time.
+///
+/// # Panics
+///
+/// Where there is no database yet, as `Transacting::mediator` says; where a handler panics while
+/// they are sent, as `Mediator::send` says; or where either of them fails.
 #[when(expr = "two example commands are sent at the same time")]
 async fn two_commands(world: &mut Transacting) {
     let mediator = world.mediator();
@@ -898,6 +966,12 @@ async fn two_commands(world: &mut Transacting) {
     second.expect("sent");
 }
 
+/// Asks the example query, and keeps its answer or its failure.
+///
+/// # Panics
+///
+/// Where there is no database yet, as `Transacting::mediator` says; or where the handler panics
+/// while it is asked, as `Mediator::query` says: a lock on what was seen has been poisoned.
 #[when(expr = "the example query is asked")]
 async fn the_example_query_is_asked(world: &mut Transacting) {
     let mediator = world.mediator();
@@ -905,6 +979,12 @@ async fn the_example_query_is_asked(world: &mut Transacting) {
     world.settled(outcome);
 }
 
+/// Asks two example queries at the same time.
+///
+/// # Panics
+///
+/// Where there is no database yet, as `Transacting::mediator` says; where the handler panics while
+/// they are asked, as `Mediator::query` says; or where either of them fails.
 #[when(expr = "two example queries are asked at the same time")]
 async fn two_queries(world: &mut Transacting) {
     let mediator = world.mediator();
@@ -913,6 +993,12 @@ async fn two_queries(world: &mut Transacting) {
     second.expect("asked");
 }
 
+/// Asks the unit of work for its connection with no request underway, and keeps what it was refused
+/// with.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Transacting::ensure` says.
 #[when(expr = "the connection is asked for")]
 async fn the_connection_is_asked_for(world: &mut Transacting) {
     world.ensure().await;
@@ -925,12 +1011,22 @@ async fn the_connection_is_asked_for(world: &mut Transacting) {
 
 // What came of it -------------------------------------------------------------------------
 
+/// Checks the request was answered `answer`.
+///
+/// # Panics
+///
+/// Where it failed, or was answered something else.
 #[then(expr = "the answer is {string}")]
 fn the_answer_is(world: &mut Transacting, answer: String) {
     assert!(world.failure.is_none(), "It failed: {:?}", world.failure);
     assert_eq!(world.answer.as_deref(), Some(answer.as_str()));
 }
 
+/// Checks sending failed with the handler's own failure.
+///
+/// # Panics
+///
+/// Where it did not fail, or failed with something else.
 #[then(expr = "sending it fails with the handler's own failure")]
 fn fails_with_the_handlers_failure(world: &mut Transacting) {
     let failure = world.failure.as_ref().expect("It did not fail.");
@@ -940,6 +1036,11 @@ fn fails_with_the_handlers_failure(world: &mut Transacting) {
     );
 }
 
+/// Checks sending failed with the constraint the commit broke.
+///
+/// # Panics
+///
+/// Where it did not fail, or failed with something else.
 #[then(expr = "sending it fails with the commit's own failure")]
 fn fails_with_the_commits_failure(world: &mut Transacting) {
     let failure = world.failure.as_ref().expect("It did not fail.");
@@ -954,6 +1055,11 @@ fn fails_with_the_commits_failure(world: &mut Transacting) {
     );
 }
 
+/// Checks sending was refused with `code`.
+///
+/// # Panics
+///
+/// Where it did not fail, or was not refused with `code`.
 #[then(expr = "sending it is refused with {string}")]
 fn sending_is_refused_with(world: &mut Transacting, code: String) {
     let failure = world.failure.as_ref().expect("It was not refused.");
@@ -964,6 +1070,11 @@ fn sending_is_refused_with(world: &mut Transacting, code: String) {
     );
 }
 
+/// Checks asking failed because the transaction is read-only.
+///
+/// # Panics
+///
+/// Where it did not fail, or failed with something else.
 #[then(expr = "asking fails because the transaction is read-only")]
 fn read_only(world: &mut Transacting) {
     let failure = world.failure.as_ref().expect("It did not fail.");
@@ -975,32 +1086,64 @@ fn read_only(world: &mut Transacting) {
     assert_eq!(code.as_deref(), Some("25006"), "It failed with {failure:?}");
 }
 
+/// Checks asking for the connection was refused with `code`.
+///
+/// # Panics
+///
+/// Where it was not refused, or was refused with something else.
 #[then(expr = "asking is refused with {string}")]
 fn asking_is_refused_with(world: &mut Transacting, code: String) {
     assert_eq!(world.asked.as_deref(), Some(code.as_str()));
 }
 
+/// Checks the other command's handler was not called.
+///
+/// # Panics
+///
+/// Where it was called, or a lock on what was seen has been poisoned by a panic while it was held.
 #[then(expr = "the other command's handler has not been called")]
 fn the_other_not_called(world: &mut Transacting) {
     assert!(!world.seen().other_called);
 }
 
+/// Checks the note `note` was kept.
+///
+/// # Panics
+///
+/// Where it was not, or the notes cannot be read, as `Transacting::notes` says.
 #[then(expr = "the note {string} is there")]
 async fn the_note_is_there(world: &mut Transacting, note: String) {
     let notes = world.notes().await;
     assert!(notes.contains(&note), "The notes are {notes:?}.");
 }
 
+/// Checks no note was kept.
+///
+/// # Panics
+///
+/// Where one was, or the notes cannot be read, as `Transacting::notes` says.
 #[then(expr = "no notes are there")]
 async fn no_notes(world: &mut Transacting) {
     assert_eq!(world.notes().await, Vec::<String>::new());
 }
 
+/// Checks the handler looked for the note on another connection and did not find it.
+///
+/// # Panics
+///
+/// Where it did not look, it found it, or a lock on what was seen has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the handler did not find the note")]
 fn did_not_find(world: &mut Transacting) {
     assert_eq!(world.seen().handler_found_the_note, Some(false));
 }
 
+/// Checks the handler and the projection ran on the same connection.
+///
+/// # Panics
+///
+/// Where the projection did not run, they ran on different connections, or a lock on what was seen
+/// has been poisoned by a panic while it was held.
 #[then(expr = "the handler and the projection ran on the same connection")]
 fn handler_and_projection(world: &mut Transacting) {
     let seen = world.seen();
@@ -1014,6 +1157,12 @@ fn handler_and_projection(world: &mut Transacting) {
     );
 }
 
+/// Checks the query's handler and the reader ran on the same connection.
+///
+/// # Panics
+///
+/// Where the reader was not asked, they ran on different connections, or a lock on what was seen
+/// has been poisoned by a panic while it was held.
 #[then(expr = "the handler and the reader ran on the same connection")]
 fn handler_and_reader(world: &mut Transacting) {
     let seen = world.seen();
@@ -1027,6 +1176,12 @@ fn handler_and_reader(world: &mut Transacting) {
     );
 }
 
+/// Checks the command and the query ran on the same connection.
+///
+/// # Panics
+///
+/// Where either did not run on a connection, they ran on different ones, or a lock on what was seen
+/// has been poisoned by a panic while it was held.
 #[then(expr = "the command and the query ran on the same connection")]
 fn command_and_query(world: &mut Transacting) {
     let seen = world.seen();
@@ -1034,6 +1189,12 @@ fn command_and_query(world: &mut Transacting) {
     assert_eq!(seen.command_connections[0], seen.query_connections[0]);
 }
 
+/// Checks the two commands ran on different connections.
+///
+/// # Panics
+///
+/// Where other than two commands ran on a connection, they ran on the same one, or a lock on what
+/// was seen has been poisoned by a panic while it was held.
 #[then(expr = "the two commands ran on different connections")]
 fn two_commands_apart(world: &mut Transacting) {
     let seen = world.seen();
@@ -1041,6 +1202,12 @@ fn two_commands_apart(world: &mut Transacting) {
     assert_ne!(seen.command_connections[0], seen.command_connections[1]);
 }
 
+/// Checks the two queries ran on different connections.
+///
+/// # Panics
+///
+/// Where other than two queries ran on a connection, they ran on the same one, or a lock on what
+/// was seen has been poisoned by a panic while it was held.
 #[then(expr = "the two queries ran on different connections")]
 fn two_queries_apart(world: &mut Transacting) {
     let seen = world.seen();
@@ -1048,21 +1215,45 @@ fn two_queries_apart(world: &mut Transacting) {
     assert_ne!(seen.query_connections[0], seen.query_connections[1]);
 }
 
+/// Checks the handler looked for a transaction and found none.
+///
+/// # Panics
+///
+/// Where it did not look, it found one, or a lock on what was seen has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the handler found nothing underway")]
 fn found_nothing_underway(world: &mut Transacting) {
     assert_eq!(world.seen().found_underway, Some(false));
 }
 
+/// Checks the handler looked for a transaction and found one.
+///
+/// # Panics
+///
+/// Where it did not look, it found none, or a lock on what was seen has been poisoned by a panic
+/// while it was held.
 #[then(expr = "the handler found a transaction underway")]
 fn found_underway(world: &mut Transacting) {
     assert_eq!(world.seen().found_underway, Some(true));
 }
 
+/// Checks the query looked for the note and found it.
+///
+/// # Panics
+///
+/// Where it did not look, it did not find it, or a lock on what was seen has been poisoned by a
+/// panic while it was held.
 #[then(expr = "the query found the note")]
 fn the_query_found(world: &mut Transacting) {
     assert_eq!(world.seen().query_found_the_note, Some(true));
 }
 
+/// Checks the query's second read did not find the note `note`.
+///
+/// # Panics
+///
+/// Where the query did not read the notes a second time, it found the note, or a lock on what was
+/// seen has been poisoned by a panic while it was held.
 #[then(expr = "the query did not find the note {string}")]
 fn the_query_did_not_find(world: &mut Transacting, note: String) {
     // Read twice, or the scenario says nothing: a query that never got as far as its second read
@@ -1076,6 +1267,11 @@ fn the_query_did_not_find(world: &mut Transacting, note: String) {
 }
 
 // Given back once the pool has taken it back, which it does a moment after the request lets go.
+/// Checks every connection has been given back to the pool.
+///
+/// # Panics
+///
+/// Where there is no database yet, or a connection is still out after two seconds.
 #[then(expr = "every connection has been given back")]
 async fn every_connection_given_back(world: &mut Transacting) {
     let pool = world.database().pool();
@@ -1091,6 +1287,12 @@ async fn every_connection_given_back(world: &mut Transacting) {
 }
 
 // Asked from outside, as everybody else would see it.
+/// Checks no connection is left in a transaction.
+///
+/// # Panics
+///
+/// Where there is no database yet, it cannot be reached or does not answer, or a connection is
+/// still in a transaction after two seconds.
 #[then(expr = "no connection is left in a transaction")]
 async fn none_left_in_a_transaction(world: &mut Transacting) {
     let mut outside = world.database().connect().await;

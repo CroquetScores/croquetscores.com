@@ -20,46 +20,46 @@ use serde_json::json;
 
 use crate::database::ScenarioDatabase;
 
-// What the commentaries are asked of, on the scenario's own database.
+/// What the commentaries are asked of, on the scenario's own database.
 pub struct Standing {
     pub database: ScenarioDatabase,
     unit_of_work: Arc<UnitOfWork>,
     read_model: Arc<CommentariesByTournament>,
-    // The accounts' read model beside it, since whether a writer was forgotten is asked of that
-    // and not kept by the commentaries.
+    /// The accounts' read model beside it, since whether a writer was forgotten is asked of that
+    /// and not kept by the commentaries.
     accounts: Arc<AccountsByEmailAddress>,
 }
 
-// Whoever writes, where nothing turns on it.
+/// Whoever writes, where nothing turns on it.
 const WRITER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 
 #[derive(Default, World)]
 pub struct Commentaries {
     pub standing: Option<Standing>,
-    // The moment the next event says it happened at.
+    /// The moment the next event says it happened at.
     now: Option<String>,
-    // The tournaments the scenario has named, by name.
+    /// The tournaments the scenario has named, by name.
     tournaments: Vec<(String, TournamentId)>,
-    // Every commentary started, and its events, in the order they were started. A step names the
-    // latest started with a title, as a commentary started again with a title another gave up is
-    // the one that has it.
+    /// Every commentary started, and its events, in the order they were started. A step names the
+    /// latest started with a title, as a commentary started again with a title another gave up is
+    /// the one that has it.
     started: Vec<(String, CommentaryId, Vec<Event>)>,
-    // Every comment added, by what it first said.
+    /// Every comment added, by what it first said.
     comments: Vec<(String, CommentId)>,
-    // Whether a rebuild takes the commentaries' streams the latest started first.
+    /// Whether a rebuild takes the commentaries' streams the latest started first.
     latest_first: bool,
-    // What the last rebuild failed with, kept for the step that asks, since a scenario can be
-    // about whether it failed.
+    /// What the last rebuild failed with, kept for the step that asks, since a scenario can be
+    /// about whether it failed.
     rebuild_failed: Option<String>,
-    // The accounts the scenario has forgotten, each with the events of its stream.
+    /// The accounts the scenario has forgotten, each with the events of its stream.
     forgotten: Vec<(String, Vec<Event>)>,
-    // What the last looking for answered: the commentaries as they are listed, whoever wrote
-    // them, and as a reader is shown them, no forgotten writer's among them.
+    /// What the last looking for answered: the commentaries as they are listed, whoever wrote
+    /// them, and as a reader is shown them, no forgotten writer's among them.
     found: Vec<CommentaryListed>,
     shown: Vec<CommentaryChanged>,
-    // What the last looking for the titles and slugs taken answered.
+    /// What the last looking for the titles and slugs taken answered.
     taken: Option<CommentariesTaken>,
-    // What the last reading of one commentary answered, once one has been read.
+    /// What the last reading of one commentary answered, once one has been read.
     read: Option<Option<CommentaryRead>>,
 }
 
@@ -203,7 +203,7 @@ impl Commentaries {
     }
 }
 
-// The slug a commentary's start gives it, where nothing else has it.
+/// The slug a commentary's start gives it, where nothing else has it.
 fn slug_of(title: &str) -> String {
     title.to_lowercase().replace(' ', "-")
 }
@@ -215,21 +215,39 @@ fn the_moment(world: &mut Commentaries, moment: String) {
     world.now = Some(moment);
 }
 
+/// Starts the commentary `title` on the tournament `name`, at the slug its title gives it.
+///
+/// # Panics
+///
+/// As `Commentaries::start` does: where the scenario has said no moment, the scenario's database
+/// cannot be made or reached, or projecting fails.
 #[given(expr = "the commentary {string} is started on the tournament {string}")]
 async fn started(world: &mut Commentaries, title: String, name: String) {
     let slug = slug_of(&title);
     world.start(title, &name, slug, WRITER, true).await;
 }
 
+/// Starts the commentary `title` on the tournament `name`, written by `writer`, at the slug its
+/// title gives it.
+///
+/// # Panics
+///
+/// As `Commentaries::start` does: where the scenario has said no moment, the scenario's database
+/// cannot be made or reached, or projecting fails.
 #[given(expr = "the commentary {string} is started on the tournament {string} by {string}")]
 async fn started_by(world: &mut Commentaries, title: String, name: String, writer: String) {
     let slug = slug_of(&title);
     world.start(title, &name, slug, &writer, true).await;
 }
 
-// The account's events projected into the accounts' read model, as the projecting store does on
-// an append: registered first where the scenario has not, since the read model can only say an
-// account it has heard of was forgotten.
+/// The account's events projected into the accounts' read model, as the projecting store does on
+/// an append: registered first where the scenario has not, since the read model can only say an
+/// account it has heard of was forgotten.
+///
+/// # Panics
+///
+/// Where the scenario has said no moment, the scenario's database cannot be made or reached, or the
+/// accounts' read model does not take the events.
 #[given(expr = "the account {string} is forgotten")]
 async fn account_forgotten(world: &mut Commentaries, account: String) {
     let said = |name: &str, more: serde_json::Value| {
@@ -270,8 +288,13 @@ async fn account_forgotten(world: &mut Commentaries, account: String) {
         .expect("projected");
 }
 
-// A second commentary with a title another had, found at a slug of its own, since the first keeps
-// the slug it was found at when its title changes.
+/// A second commentary with a title another had, found at a slug of its own, since the first keeps
+/// the slug it was found at when its title changes.
+///
+/// # Panics
+///
+/// As `Commentaries::start` does: where the scenario has said no moment, the scenario's database
+/// cannot be made or reached, or projecting fails.
 #[given(
     expr = "the commentary {string} is started again on the tournament {string}, found at {string}"
 )]
@@ -279,8 +302,13 @@ async fn started_again(world: &mut Commentaries, title: String, name: String, sl
     world.start(title, &name, slug, WRITER, true).await;
 }
 
-// What a read model can hold that no stream does, as one left over from before, which a rebuild
-// must not keep.
+/// What a read model can hold that no stream does, as one left over from before, which a rebuild
+/// must not keep.
+///
+/// # Panics
+///
+/// As `Commentaries::start` does: where the scenario has said no moment, the scenario's database
+/// cannot be made or reached, or projecting fails.
 #[given(
     expr = "the read model holds the commentary {string} on the tournament {string} that no stream has"
 )]
@@ -321,6 +349,12 @@ impl Commentaries {
 }
 
 // Named by the title it was started with, as a scenario goes on naming it.
+/// Changes the title of the commentary started as `title` to `to`.
+///
+/// # Panics
+///
+/// Where the scenario has said no moment, no commentary was started called `title`, the scenario's
+/// database cannot be made or reached, or projecting fails.
 #[given(expr = "the title of {string} is changed to {string}")]
 async fn title_changed(world: &mut Commentaries, title: String, to: String) {
     let event = Event::from_stored(
@@ -343,6 +377,12 @@ async fn title_changed(world: &mut Commentaries, title: String, to: String) {
 }
 
 // Each comment is named by what it first said, so that the steps after it find it.
+/// Adds the comment `text` to the commentary started as `title`.
+///
+/// # Panics
+///
+/// As `Commentaries::append_to` does: where the scenario has said no moment, no commentary was
+/// started called `title`, the scenario's database cannot be made or reached, or projecting fails.
 #[given(expr = "the comment {string} is added to {string}")]
 async fn comment_added(world: &mut Commentaries, text: String, title: String) {
     let id = CommentId::mint();
@@ -353,8 +393,14 @@ async fn comment_added(world: &mut Commentaries, text: String, title: String) {
         .await;
 }
 
-// The same id as the comment that first said `text` in another commentary, which a comment of one
-// commentary may share with one of another's, since each is named within its own stream.
+/// The same id as the comment that first said `text` in another commentary, which a comment of one
+/// commentary may share with one of another's, since each is named within its own stream.
+///
+/// # Panics
+///
+/// Where no comment has said `text`, or as `Commentaries::append_to` does: where the scenario has
+/// said no moment, no commentary was started called `title`, the scenario's database cannot be made
+/// or reached, or projecting fails.
 #[given(expr = "the comment {string} is added to {string} with the same id")]
 async fn comment_added_with_the_same_id(world: &mut Commentaries, text: String, title: String) {
     let id = world.comment_said(&text);
@@ -364,8 +410,13 @@ async fn comment_added_with_the_same_id(world: &mut Commentaries, text: String, 
         .await;
 }
 
-// What a read model can hold of a commentary that its stream does not, which a rebuild must not
-// keep.
+/// What a read model can hold of a commentary that its stream does not, which a rebuild must not
+/// keep.
+///
+/// # Panics
+///
+/// As `Commentaries::append_to` does: where the scenario has said no moment, no commentary was
+/// started called `title`, the scenario's database cannot be made or reached, or projecting fails.
 #[given(expr = "the read model holds the comment {string} in {string} that its stream does not")]
 async fn comment_held_by_no_stream(world: &mut Commentaries, text: String, title: String) {
     let id = CommentId::mint();
@@ -376,6 +427,13 @@ async fn comment_held_by_no_stream(world: &mut Commentaries, text: String, title
         .await;
 }
 
+/// Edits the comment that first said `text`, in the commentary started as `title`, to say `to`.
+///
+/// # Panics
+///
+/// Where no comment has said `text`, or as `Commentaries::append_to` does: where the scenario has
+/// said no moment, no commentary was started called `title`, the scenario's database cannot be made
+/// or reached, or projecting fails.
 #[given(expr = "the comment {string} in {string} is edited to {string}")]
 async fn comment_edited(world: &mut Commentaries, text: String, title: String, to: String) {
     let id = world.comment_said(&text);
@@ -385,6 +443,13 @@ async fn comment_edited(world: &mut Commentaries, text: String, title: String, t
         .await;
 }
 
+/// Deletes the comment that first said `text` from the commentary started as `title`.
+///
+/// # Panics
+///
+/// Where no comment has said `text`, or as `Commentaries::append_to` does: where the scenario has
+/// said no moment, no commentary was started called `title`, the scenario's database cannot be made
+/// or reached, or projecting fails.
 #[given(expr = "the comment {string} in {string} is deleted")]
 async fn comment_deleted(world: &mut Commentaries, text: String, title: String) {
     let id = world.comment_said(&text);
@@ -394,6 +459,11 @@ async fn comment_deleted(world: &mut Commentaries, text: String, title: String) 
         .await;
 }
 
+/// Projects every commentary's events into the read model again, each stream from its first event.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, or projecting fails.
 #[when(expr = "every commentary's events are projected again")]
 async fn projected_again(world: &mut Commentaries) {
     for (_, id, events) in world.started.clone() {
@@ -406,9 +476,14 @@ fn latest_first(world: &mut Commentaries) {
     world.latest_first = true;
 }
 
-// Emptied, then each stream in turn, as rebuilding the read models does, in one transaction. An
-// account's stream is handed over with the commentaries', as a rebuild hands a read model every
-// stream there is, and the accounts' own read model is left as it was.
+/// Emptied, then each stream in turn, as rebuilding the read models does, in one transaction. An
+/// account's stream is handed over with the commentaries', as a rebuild hands a read model every
+/// stream there is, and the accounts' own read model is left as it was.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says. A
+/// rebuild that fails is kept for the steps after it, and does not panic here.
 #[when(expr = "the read model is rebuilt from the events")]
 async fn rebuilt(world: &mut Commentaries) {
     let mut streams: Vec<(String, Vec<Event>)> = world
@@ -435,6 +510,11 @@ async fn rebuilt(world: &mut Commentaries) {
     world.rebuild_failed = outcome.err().map(|failure| failure.to_string());
 }
 
+/// Checks the last rebuild did not fail.
+///
+/// # Panics
+///
+/// Where it failed.
 #[then(expr = "it is rebuilt without failing")]
 fn rebuilt_without_failing(world: &mut Commentaries) {
     world.assert_not_failed_rebuild();
@@ -442,6 +522,13 @@ fn rebuilt_without_failing(world: &mut Commentaries) {
 
 // What it answers -------------------------------------------------------------------------------
 
+/// Looks for the commentaries of the tournament `name`, as they are listed and as a reader is shown
+/// them.
+///
+/// # Panics
+///
+/// Where the last rebuild failed, the scenario's database cannot be made or reached, or looking
+/// fails.
 #[when(expr = "the commentaries of {string} are looked for")]
 async fn looked_for(world: &mut Commentaries, name: String) {
     world.assert_not_failed_rebuild();
@@ -462,12 +549,23 @@ async fn looked_for(world: &mut Commentaries, name: String) {
     world.shown = shown;
 }
 
+/// Looks for the titles and slugs taken by the commentaries of the tournament `name`.
+///
+/// # Panics
+///
+/// As `Commentaries::look_for_taken` does: where the last rebuild failed, the scenario's database
+/// cannot be made or reached, or looking fails.
 #[when(expr = "the titles and slugs taken by the commentaries of {string} are looked for")]
 async fn taken_looked_for(world: &mut Commentaries, name: String) {
     world.look_for_taken(&name, None).await;
 }
 
-// As the commentary started with the title `title` asks, which is not told of its own.
+/// As the commentary started with the title `title` asks, which is not told of its own.
+///
+/// # Panics
+///
+/// Where no commentary was started called `title`, or as `Commentaries::look_for_taken` does: where
+/// the last rebuild failed, the scenario's database cannot be made or reached, or looking fails.
 #[when(
     expr = "the titles and slugs taken by the commentaries of {string} other than {string} are looked for"
 )]
@@ -512,7 +610,11 @@ fn found<'a>(world: &'a Commentaries, title: &str) -> &'a CommentaryListed {
         .unwrap_or_else(|| panic!("{title} is not found: {:?}", world.found))
 }
 
-// Listed, and among those a reader is shown, which a forgotten writer's is not.
+/// Listed, and among those a reader is shown, which a forgotten writer's is not.
+///
+/// # Panics
+///
+/// Where the commentary `title` was not found, or is listed but not shown.
 #[then(expr = "the commentary {string} is found")]
 fn is_found(world: &mut Commentaries, title: String) {
     let id = &found(world, &title).id;
@@ -523,6 +625,11 @@ fn is_found(world: &mut Commentaries, title: String) {
     );
 }
 
+/// Checks the first commentary found is `title`.
+///
+/// # Panics
+///
+/// Where no commentary was found, or the first is another.
 #[then(expr = "the first commentary found is {string}")]
 fn first_found(world: &mut Commentaries, title: String) {
     assert_eq!(
@@ -531,6 +638,11 @@ fn first_found(world: &mut Commentaries, title: String) {
     );
 }
 
+/// Checks the second commentary found is `title`.
+///
+/// # Panics
+///
+/// Where fewer than two commentaries were found, or the second is another.
 #[then(expr = "the second commentary found is {string}")]
 fn second_found(world: &mut Commentaries, title: String) {
     assert_eq!(
@@ -539,6 +651,11 @@ fn second_found(world: &mut Commentaries, title: String) {
     );
 }
 
+/// Checks no commentary is shown, and none is listed but a forgotten writer's.
+///
+/// # Panics
+///
+/// Where a commentary is shown, or one listed is written by a writer who was not forgotten.
 #[then(expr = "no commentaries are found")]
 fn none_found(world: &mut Commentaries) {
     assert!(world.shown.is_empty(), "{:?}", world.shown);
@@ -556,22 +673,43 @@ fn none_found(world: &mut Commentaries) {
     assert!(listed_of_others.is_empty(), "{listed_of_others:?}");
 }
 
+/// Checks `count` commentaries are listed, and `count` shown.
+///
+/// # Panics
+///
+/// Where another number are listed or shown.
 #[then(expr = "{int} commentary is found")]
 fn count_found(world: &mut Commentaries, count: usize) {
     assert_eq!(world.found.len(), count, "{:?}", world.found);
     assert_eq!(world.shown.len(), count, "{:?}", world.shown);
 }
 
+/// Checks the commentary `title` found is at `slug`.
+///
+/// # Panics
+///
+/// Where the commentary `title` was not found, or is at another slug.
 #[then(expr = "the commentary {string} found is at {string}")]
 fn found_at(world: &mut Commentaries, title: String, slug: String) {
     assert_eq!(found(world, &title).slug, slug);
 }
 
+/// Checks the commentary `title` found is written by `writer`.
+///
+/// # Panics
+///
+/// Where the commentary `title` was not found, or is written by another.
 #[then(expr = "the commentary {string} found is written by {string}")]
 fn found_written_by(world: &mut Commentaries, title: String, writer: String) {
     assert_eq!(found(world, &title).writer, writer);
 }
 
+/// Checks the commentary `title` found last changed at `moment`, as it is listed and as a reader is
+/// shown it.
+///
+/// # Panics
+///
+/// Where the commentary `title` was not found, is not shown, or last changed at another moment.
 #[then(expr = "the commentary {string} found last changed at {string}")]
 fn found_last_changed(world: &mut Commentaries, title: String, moment: String) {
     let listed = found(world, &title);
@@ -586,12 +724,23 @@ fn found_last_changed(world: &mut Commentaries, title: String, moment: String) {
     );
 }
 
+/// Checks the first commentary found last changed at `moment`.
+///
+/// # Panics
+///
+/// Where no commentary was found, or the first last changed at another moment.
 #[then(expr = "the first commentary found last changed at {string}")]
 fn first_found_last_changed(world: &mut Commentaries, moment: String) {
     let first = world.found.first().expect("No commentary was found.");
     assert_eq!(first.changed_at.to_iso_string(), moment);
 }
 
+/// Checks the commentary `title` found last changed no later than the database's now.
+///
+/// # Panics
+///
+/// Where the commentary `title` was not found or last changed later, or where the scenario's
+/// database cannot be made or reached, or does not answer.
 #[then(expr = "the commentary {string} found last changed no later than now")]
 async fn found_last_changed_by_now(world: &mut Commentaries, title: String) {
     let at = found(world, &title).changed_at;
@@ -612,6 +761,11 @@ fn the_taken(world: &Commentaries) -> &CommentariesTaken {
     world.taken.as_ref().expect("Nothing has been looked for.")
 }
 
+/// Checks the title `title` is among those taken.
+///
+/// # Panics
+///
+/// Where it is not, or nothing has been looked for yet.
 #[then(expr = "the title {string} is among those taken")]
 fn title_taken(world: &mut Commentaries, title: String) {
     assert!(
@@ -621,6 +775,11 @@ fn title_taken(world: &mut Commentaries, title: String) {
     );
 }
 
+/// Checks the title `title` is not among those taken.
+///
+/// # Panics
+///
+/// Where it is, or nothing has been looked for yet.
 #[then(expr = "the title {string} is not among those taken")]
 fn title_not_taken(world: &mut Commentaries, title: String) {
     assert!(
@@ -630,16 +789,31 @@ fn title_not_taken(world: &mut Commentaries, title: String) {
     );
 }
 
+/// Checks the slug `slug` is not among those taken.
+///
+/// # Panics
+///
+/// Where it is, or nothing has been looked for yet.
 #[then(expr = "the slug {string} is not among those taken")]
 fn slug_not_taken(world: &mut Commentaries, slug: String) {
     assert!(!the_taken(world).slugs.contains(&slug), "{:?}", world.taken);
 }
 
+/// Checks the slug `slug` is among those taken.
+///
+/// # Panics
+///
+/// Where it is not, or nothing has been looked for yet.
 #[then(expr = "the slug {string} is among those taken")]
 fn slug_taken(world: &mut Commentaries, slug: String) {
     assert!(the_taken(world).slugs.contains(&slug), "{:?}", world.taken);
 }
 
+/// Checks no title and no slug is taken.
+///
+/// # Panics
+///
+/// Where any is, or nothing has been looked for yet.
 #[then(expr = "nothing is taken")]
 fn nothing_taken(world: &mut Commentaries) {
     let taken = the_taken(world);
@@ -651,6 +825,12 @@ fn nothing_taken(world: &mut Commentaries) {
 
 // Reading one ------------------------------------------------------------------------------------
 
+/// Reads the commentary of the tournament `name` at `slug`.
+///
+/// # Panics
+///
+/// Where the last rebuild failed, the scenario's database cannot be made or reached, or reading
+/// fails.
 #[when(expr = "the commentary of {string} at {string} is read")]
 async fn read(world: &mut Commentaries, name: String, slug: String) {
     world.assert_not_failed_rebuild();
@@ -711,32 +891,63 @@ async fn now_in_millis(world: &mut Commentaries) -> i64 {
         .expect("now")
 }
 
+/// Checks no commentary was read.
+///
+/// # Panics
+///
+/// Where one was read, or nothing has been read yet.
 #[then(expr = "no commentary is read")]
 fn none_read(world: &mut Commentaries) {
     assert_eq!(world.read, Some(None));
 }
 
+/// Checks the commentary read is titled `title`.
+///
+/// # Panics
+///
+/// Where it has another title, nothing has been read yet, or no commentary was read.
 #[then(expr = "the commentary read is {string}")]
 fn read_titled(world: &mut Commentaries, title: String) {
     assert_eq!(the_read(world).title, title);
 }
 
+/// Checks the commentary read is at `slug`.
+///
+/// # Panics
+///
+/// Where it is at another slug, nothing has been read yet, or no commentary was read.
 #[then(expr = "the commentary read is at {string}")]
 fn read_at(world: &mut Commentaries, slug: String) {
     assert_eq!(the_read(world).slug, slug);
 }
 
+/// Checks the commentary read is written by `writer`.
+///
+/// # Panics
+///
+/// Where it is written by another, nothing has been read yet, or no commentary was read.
 #[then(expr = "the commentary read is written by {string}")]
 fn read_written_by(world: &mut Commentaries, writer: String) {
     assert_eq!(the_read(world).writer, writer);
 }
 
+/// Checks the commentary read is the one started as `title`.
+///
+/// # Panics
+///
+/// Where it is another, no commentary was started called `title`, nothing has been read yet, or no
+/// commentary was read.
 #[then(expr = "the commentary read is the one started as {string}")]
 fn read_is_started(world: &mut Commentaries, title: String) {
     let (_, id, _) = &world.started[world.started_called(&title)];
     assert_eq!(the_read(world).id, id.value());
 }
 
+/// Checks the commentary read has no comments.
+///
+/// # Panics
+///
+/// Where it has any, nothing has been read yet, or no commentary was read.
 #[then(expr = "no comments are read")]
 fn no_comments_read(world: &mut Commentaries) {
     assert!(
@@ -746,16 +957,33 @@ fn no_comments_read(world: &mut Commentaries) {
     );
 }
 
+/// Checks the commentary read has `count` comments.
+///
+/// # Panics
+///
+/// Where it has another number, nothing has been read yet, or no commentary was read.
 #[then(expr = "{int} comment(s) is/are read")]
 fn count_read(world: &mut Commentaries, count: usize) {
     assert_eq!(the_read(world).comments.len(), count);
 }
 
+/// Checks the comment in `which` place of the commentary read says `text`.
+///
+/// # Panics
+///
+/// Where it says something else, or as `comment_read` does: where `which` is no place, nothing or
+/// no commentary was read, or it has no comment in that place.
 #[then(expr = "the {word} comment read says {string}")]
 fn comment_says(world: &mut Commentaries, which: String, text: String) {
     assert_eq!(comment_read(world, &which).text, text);
 }
 
+/// Checks the comment in `which` place of the commentary read is the one added saying `text`.
+///
+/// # Panics
+///
+/// Where it is another, where no comment has said `text`, or as `comment_read` does: where `which`
+/// is no place, nothing or no commentary was read, or it has no comment in that place.
 #[then(expr = "the {word} comment read is the one added saying {string}")]
 fn comment_is_added(world: &mut Commentaries, which: String, text: String) {
     assert_eq!(
@@ -764,6 +992,12 @@ fn comment_is_added(world: &mut Commentaries, which: String, text: String) {
     );
 }
 
+/// Checks the comment in `which` place of the commentary read was written at `moment`.
+///
+/// # Panics
+///
+/// Where it was written at another moment, or as `comment_read` does: where `which` is no place,
+/// nothing or no commentary was read, or it has no comment in that place.
 #[then(expr = "the {word} comment read was written at {string}")]
 fn comment_written_at(world: &mut Commentaries, which: String, moment: String) {
     assert_eq!(
@@ -772,11 +1006,23 @@ fn comment_written_at(world: &mut Commentaries, which: String, moment: String) {
     );
 }
 
+/// Checks the comment in `which` place of the commentary read was never edited.
+///
+/// # Panics
+///
+/// Where it was edited, or as `comment_read` does: where `which` is no place, nothing or no
+/// commentary was read, or it has no comment in that place.
 #[then(expr = "the {word} comment read was never edited")]
 fn comment_never_edited(world: &mut Commentaries, which: String) {
     assert_eq!(comment_read(world, &which).last_edited_at, None);
 }
 
+/// Checks the comment in `which` place of the commentary read was last edited at `moment`.
+///
+/// # Panics
+///
+/// Where it was never edited or last edited at another moment, or as `comment_read` does: where
+/// `which` is no place, nothing or no commentary was read, or it has no comment in that place.
 #[then(expr = "the {word} comment read was last edited at {string}")]
 fn comment_edited_at(world: &mut Commentaries, which: String, moment: String) {
     assert_eq!(
@@ -788,12 +1034,28 @@ fn comment_edited_at(world: &mut Commentaries, which: String, moment: String) {
 }
 
 // Not the moment the event says, which can be any, so no later than the database's now.
+/// Checks the comment in `which` place of the commentary read was written no later than the
+/// database's now.
+///
+/// # Panics
+///
+/// Where it was written later, where the scenario's database cannot be made or reached or does not
+/// answer, or as `comment_read` does: where `which` is no place, nothing or no commentary was read,
+/// or it has no comment in that place.
 #[then(expr = "the {word} comment read was written no later than now")]
 async fn comment_written_by_now(world: &mut Commentaries, which: String) {
     let at = comment_read(world, &which).written_at;
     assert!(at.to_millis() <= now_in_millis(world).await, "{at:?}");
 }
 
+/// Checks the comment in `which` place of the commentary read was last edited no later than the
+/// database's now.
+///
+/// # Panics
+///
+/// Where it was never edited or last edited later, where the scenario's database cannot be made or
+/// reached or does not answer, or as `comment_read` does: where `which` is no place, nothing or no
+/// commentary was read, or it has no comment in that place.
 #[then(expr = "the {word} comment read was last edited no later than now")]
 async fn comment_edited_by_now(world: &mut Commentaries, which: String) {
     let at = comment_read(world, &which)

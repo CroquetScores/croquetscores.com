@@ -8,8 +8,8 @@ use serde_json::Value;
 use tokio::io::AsyncReadExt;
 use tokio::net::TcpStream;
 
-// What is sent back: an answer, or nothing, the connection dropped as a service that hangs up
-// drops it.
+/// What is sent back: an answer, or nothing, the connection dropped as a service that hangs up
+/// drops it.
 pub enum Answer {
     Said(String),
     #[allow(dead_code)]
@@ -45,8 +45,13 @@ pub fn pairs_of(encoded: &str) -> HashMap<String, String> {
         .collect()
 }
 
-// The method, the target and the body of what was asked, or nothing where the connection ended
-// before the whole of it arrived.
+/// The method, the target and the body of what was asked, or nothing where the connection ended
+/// before the whole of it arrived.
+///
+/// # Panics
+///
+/// Never in practice: where what was asked says it has a body so long that its length and the
+/// headers' together are more than a `usize` holds, which no client of a fake sends.
 pub async fn asked(stream: &mut TcpStream) -> Option<(String, String, String)> {
     let mut read = Vec::new();
     let mut buffer = [0_u8; 4096];

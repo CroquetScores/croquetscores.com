@@ -17,8 +17,8 @@ use serde_json::json;
 use crate::database::ScenarioDatabase;
 use crate::things::{ThingEvent, Things};
 
-// How the example thing's events are kept: as "opened" and "renamed", saying the name and who
-// caused it and when.
+/// How the example thing's events are kept: as "opened" and "renamed", saying the name and who
+/// caused it and when.
 struct ThingEvents;
 
 fn unreadable(what: &str) -> Refused {
@@ -61,6 +61,11 @@ impl EventRegistry for ThingEvents {
     }
 }
 
+/// Stands the repository on the Postgres event store, in a database of the scenario's own.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
 #[given(expr = "an aggregate repository of example things")]
 async fn the_repository(world: &mut Things) {
     // Once a scenario, so that a database stood up is always the one dropped when it is over.

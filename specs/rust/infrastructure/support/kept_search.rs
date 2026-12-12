@@ -11,10 +11,10 @@ use serde_json::{Value, json};
 
 use crate::held_tournaments::HeldTournaments;
 
-// Whoever manages, where nothing turns on it.
+/// Whoever manages, where nothing turns on it.
 const MANAGER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 
-// Every change is made at the same moment, unless a scenario says when.
+/// Every change is made at the same moment, unless a scenario says when.
 const AT: &str = "2026-09-26T10:00:00.000Z";
 
 impl HeldTournaments {
@@ -41,6 +41,11 @@ impl HeldTournaments {
     }
 }
 
+/// Has the search's read model kept, and the read models stood up in the scenario's database.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `HeldTournaments::standing` says.
 #[given(expr = "the search read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
     world.keeping_search = true;
@@ -50,6 +55,12 @@ async fn the_read_model(world: &mut HeldTournaments) {
 // Players of a team -------------------------------------------------------------------------------
 
 // Of a team of their own, since which team is nothing a search keeps.
+/// Adds the team player `called` to `tournament`, in a team of their own.
+///
+/// # Panics
+///
+/// Where `called` is not a name a slug can be made of, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the team player {string} is added to {string}")]
 async fn team_player_added(world: &mut HeldTournaments, called: String, tournament: String) {
     let player = json!({
@@ -70,6 +81,12 @@ async fn team_player_added(world: &mut HeldTournaments, called: String, tourname
         .await;
 }
 
+/// Renames the team player `called` to `renamed`, and calls them by their new name from here on.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the team player {string} is renamed {string}")]
 async fn team_player_renamed(world: &mut HeldTournaments, called: String, renamed: String) {
     let name = json!({ "name": renamed });
@@ -82,6 +99,12 @@ async fn team_player_renamed(world: &mut HeldTournaments, called: String, rename
     made.2["name"] = json!(renamed);
 }
 
+/// Archives the team player `called` at `at`.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the team player {string} is archived at {string}")]
 async fn team_player_archived_at(world: &mut HeldTournaments, called: String, at: String) {
     let order = json!({ "order": 1 });
@@ -90,6 +113,12 @@ async fn team_player_archived_at(world: &mut HeldTournaments, called: String, at
         .await;
 }
 
+/// Restores the team player `called` at `at`.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
 #[given(expr = "the team player {string} is restored at {string}")]
 async fn team_player_restored_at(world: &mut HeldTournaments, called: String, at: String) {
     world
@@ -98,6 +127,11 @@ async fn team_player_restored_at(world: &mut HeldTournaments, called: String, at
 }
 
 // Written straight into the table, as a row a fault left there would be.
+/// Keeps a player for a search that no event says.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the row.
 #[given(expr = "a player is kept for a search that no event says")]
 async fn a_player_no_event_says(world: &mut HeldTournaments) {
     let standing = world.standing().await;
@@ -114,6 +148,12 @@ async fn a_player_no_event_says(world: &mut HeldTournaments) {
 // Competitions -----------------------------------------------------------------------------------
 
 // Each of the kinds a search keeps, as the competitions of support/held_tournaments.rs are added.
+/// Adds a competition of `kind` called `name` to `called`.
+///
+/// # Panics
+///
+/// Where the scenario already has a competition called `name`, no tournament called `called` was
+/// created, or the event cannot be appended, as `HeldTournaments::competition_added` says.
 #[given(regex = r#"^"(.*)" has a (block|knockout|swiss) "(.*)"$"#)]
 async fn has_a_competition(
     world: &mut HeldTournaments,
@@ -124,6 +164,12 @@ async fn has_a_competition(
     world.competition_added(&called, &name, &kind, true).await;
 }
 
+/// Archives the competition `name` of `called` under the name `renamed`.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `called`, or the event cannot be appended, as
+/// `HeldTournaments::competition_archived` says.
 #[given(expr = "{string} has its competition {string} archived as {string}")]
 async fn competition_archived_as(
     world: &mut HeldTournaments,
@@ -137,6 +183,11 @@ async fn competition_archived_as(
 }
 
 // Written straight into the table, as a row a fault left there would be.
+/// Keeps a tournament's or a competition's name for a search that no event says.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or does not take the row.
 #[given(regex = r"^a (tournament|competition) is kept for a search that no event says$")]
 async fn name_no_event_says(world: &mut HeldTournaments, kind: String) {
     let standing = world.standing().await;
@@ -159,6 +210,11 @@ async fn name_no_event_says(world: &mut HeldTournaments, kind: String) {
 
 // Every row of the table, each by the name the scenario calls its player, so that a row no player
 // of the scenario's has is counted too.
+/// Reads back the players a search finds.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or the table cannot be read.
 #[when(expr = "the players a search finds are read back")]
 async fn read_back(world: &mut HeldTournaments) {
     let standing = world.standing().await;
@@ -188,11 +244,22 @@ async fn read_back(world: &mut HeldTournaments) {
         .collect();
 }
 
+/// Checks the player `name` is held as found by `folded`.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or it is held as found by something
+/// else.
 #[cucumber::then(expr = "the player {string} is held as found by {string}")]
 fn held_as_found_by(world: &mut HeldTournaments, name: String, folded: String) {
     assert_eq!(world.held_player(&name)["foldedName"], folded);
 }
 
+/// Checks the player `name` is held as the person `person`.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or it is held as another person.
 #[cucumber::then(expr = "the player {string} is held as the person {string}")]
 fn held_as_the_person(world: &mut HeldTournaments, name: String, person: String) {
     assert_eq!(world.held_player(&name)["person"], person);
@@ -200,6 +267,11 @@ fn held_as_the_person(world: &mut HeldTournaments, name: String, person: String)
 
 // The names -------------------------------------------------------------------------------------
 
+/// Reads back every tournament's and every competition's name that a search finds.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or the tables cannot be read.
 #[when(expr = "the names a search finds are read back")]
 async fn names_read_back(world: &mut HeldTournaments) {
     let standing = world.standing().await;
@@ -216,8 +288,8 @@ async fn names_read_back(world: &mut HeldTournaments) {
 }
 
 impl HeldTournaments {
-    // When the name `folded` of a `kind` last changed, as it was read back, or nothing where no
-    // such name is held.
+    /// When the name `folded` of a `kind` last changed, as it was read back, or nothing where no
+    /// such name is held.
     fn name_held(&self, kind: &str, folded: &str) -> Option<i64> {
         self.search_names_held
             .iter()
@@ -226,6 +298,11 @@ impl HeldTournaments {
     }
 }
 
+/// Checks a name of `kind` found by `folded` was read back.
+///
+/// # Panics
+///
+/// Where no such name was read back.
 #[cucumber::then(regex = r#"^a (tournament|competition) is held as found by "(.*)"$"#)]
 fn a_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
     assert!(
@@ -235,6 +312,11 @@ fn a_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
     );
 }
 
+/// Checks no name of `kind` found by `folded` was read back.
+///
+/// # Panics
+///
+/// Where such a name was read back.
 #[cucumber::then(regex = r#"^no (tournament|competition) is held as found by "(.*)"$"#)]
 fn no_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
     assert!(
@@ -244,6 +326,11 @@ fn no_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
     );
 }
 
+/// Checks `count` names of `kind` were read back.
+///
+/// # Panics
+///
+/// Where another number of them was read back.
 #[cucumber::then(regex = r"^(\d+) (tournament|competition)s? (?:is|are) held to be found$")]
 fn so_many_names_held(world: &mut HeldTournaments, count: usize, kind: String) {
     let held = world
@@ -254,6 +341,11 @@ fn so_many_names_held(world: &mut HeldTournaments, count: usize, kind: String) {
     assert_eq!(held, count, "{:?}", world.search_names_held);
 }
 
+/// Checks the name of `kind` found by `folded` was read back as last changed at `at`.
+///
+/// # Panics
+///
+/// Where `at` is not a moment, no such name was read back, or it last changed at another moment.
 #[cucumber::then(
     regex = r#"^the (tournament|competition) found by "(.*)" is held as last changed at "(.*)"$"#
 )]
@@ -264,6 +356,13 @@ fn name_last_changed_at(world: &mut HeldTournaments, kind: String, folded: Strin
     assert_eq!(world.name_held(&kind, &folded), Some(at));
 }
 
+/// Checks the name of `kind` found by `folded` was read back as last changed no later than the
+/// database's now.
+///
+/// # Panics
+///
+/// Where no such name was read back, the scenario's database cannot be made or asked the time, or
+/// the name last changed later than now.
 #[cucumber::then(
     regex = r#"^the (tournament|competition) found by "(.*)" is held as last changed no later than now$"#
 )]

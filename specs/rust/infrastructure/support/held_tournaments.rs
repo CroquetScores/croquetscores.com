@@ -52,7 +52,7 @@ use serde_json::{Value, json};
 
 use crate::database::ScenarioDatabase;
 
-// What the tournaments are asked of, on the scenario's own database.
+/// What the tournaments are asked of, on the scenario's own database.
 pub struct Standing {
     pub database: ScenarioDatabase,
     pub unit_of_work: Arc<UnitOfWork>,
@@ -67,20 +67,20 @@ pub struct Standing {
     pub by_address: Arc<TournamentsByAddress>,
 }
 
-// Whoever manages, where nothing turns on it.
+/// Whoever manages, where nothing turns on it.
 const MANAGER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 
-// Every change is made at the same moment, unless a scenario says when: when is not what most of
-// these scenarios are about.
+/// Every change is made at the same moment, unless a scenario says when: when is not what most of
+/// these scenarios are about.
 const AT: &str = "2026-09-26T10:00:00.000Z";
 
-// The names a step says, each in quotes, in the order it says them.
+/// The names a step says, each in quotes, in the order it says them.
 #[allow(dead_code)]
 pub fn quoted(said: &str) -> Vec<&str> {
     said.split('"').skip(1).step_by(2).collect()
 }
 
-// What a tournament is to be, as an update says everything it is.
+/// What a tournament is to be, as an update says everything it is.
 #[derive(Debug, Clone)]
 pub struct ToBe {
     name: String,
@@ -93,9 +93,9 @@ pub struct ToBe {
     website: String,
     national: bool,
     international: bool,
-    // Set only by the steps of what the pages show, in support/of_pages.rs, as is the one below.
+    /// Set only by the steps of what the pages show, in `support/of_pages.rs`, as is the one below.
     pub subtitle: Option<String>,
-    // Whether a test level on matches is drawn, which an event leaves out unless it is.
+    /// Whether a test level on matches is drawn, which an event leaves out unless it is.
     pub level_tests_drawn: bool,
 }
 
@@ -148,8 +148,8 @@ impl ToBe {
     }
 }
 
-// A row of the tournaments table, or a tournament as a list of them holds it, so that the steps of
-// what is held ask either.
+/// A row of the tournaments table, or a tournament as a list of them holds it, so that the steps of
+/// what is held ask either.
 #[derive(Debug, Clone)]
 pub struct HeldRow {
     pub name: String,
@@ -163,13 +163,13 @@ pub struct HeldRow {
     pub archived: bool,
     pub national: bool,
     pub international: bool,
-    // Nothing where a list held it, since a list says nothing of when a tournament was archived
-    // or last changed.
+    /// Nothing where a list held it, since a list says nothing of when a tournament was archived
+    /// or last changed.
     pub moments: Option<HeldMoments>,
 }
 
-// When a row of the tournaments table says a tournament was archived and last changed, in
-// milliseconds.
+/// When a row of the tournaments table says a tournament was archived and last changed, in
+/// milliseconds.
 #[derive(Debug, Clone)]
 pub struct HeldMoments {
     archived_at: Option<i64>,
@@ -189,22 +189,22 @@ impl HeldRow {
     }
 }
 
-// A competition the scenario added, by the name it gave it, which a scenario keeps different from
-// every other's.
+/// A competition the scenario added, by the name it gave it, which a scenario keeps different from
+/// every other's.
 #[derive(Debug, Clone)]
 pub struct CompetitionMade {
     pub name: String,
     pub tournament: String,
-    // What the tournament was called when the competition was added to it, which is what a
-    // scenario goes on calling it by however the tournament is renamed afterwards.
+    /// What the tournament was called when the competition was added to it, which is what a
+    /// scenario goes on calling it by however the tournament is renamed afterwards.
     pub added_to: String,
     pub id: String,
-    // What it is now, as an update says it, where a step of this file added it. Nothing where the
-    // tournament itself did (support/in_tournaments.rs), which is asked what it is instead.
+    /// What it is now, as an update says it, where a step of this file added it. Nothing where the
+    /// tournament itself did (`support/in_tournaments.rs`), which is asked what it is instead.
     pub now: Value,
 }
 
-// A row of the competitions table, with the name of the tournament it is in.
+/// A row of the competitions table, with the name of the tournament it is in.
 #[derive(Debug, Clone)]
 struct HeldCompetition {
     id: String,
@@ -213,21 +213,21 @@ struct HeldCompetition {
     archived: bool,
 }
 
-// A team the scenario added, with what it was last said to be, since an update says everything it
-// is again.
+/// A team the scenario added, with what it was last said to be, since an update says everything it
+/// is again.
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
 pub struct TeamMade {
-    // What the scenario goes on calling it, which is the name it was added with.
+    /// What the scenario goes on calling it, which is the name it was added with.
     pub name: String,
-    // What it is called now.
+    /// What it is called now.
     pub called: String,
     pub tournament: String,
     pub id: TeamId,
     pub short_name: String,
 }
 
-// A player the scenario added to a team, by the name they were added with.
+/// A player the scenario added to a team, by the name they were added with.
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
 pub struct TeamPlayerMade {
@@ -238,133 +238,133 @@ pub struct TeamPlayerMade {
     pub id: TeamPlayerId,
 }
 
-// What the steps of what is in a tournament made and were told, in support/in_tournaments.rs: its
-// teams and their players, and what an app and the players' pages last read.
+/// What the steps of what is in a tournament made and were told, in `support/in_tournaments.rs`:
+/// its teams and their players, and what an app and the players' pages last read.
 #[derive(Debug, Default)]
 #[allow(dead_code)]
 pub struct InTournaments {
     pub teams: Vec<TeamMade>,
     pub team_players: Vec<TeamPlayerMade>,
-    // What the last reading of a tournament for an app answered, where one was read.
+    /// What the last reading of a tournament for an app answered, where one was read.
     pub read: Option<Option<TournamentForAppsRead>>,
-    // What the last reading of a competition for an app answered.
+    /// What the last reading of a competition for an app answered.
     pub competition: Option<CompetitionOfApps>,
-    // What the players' pages were last told, or why they were told nothing.
+    /// What the players' pages were last told, or why they were told nothing.
     pub people: Option<Result<PeopleOfTournament, String>>,
-    // What the last reading back of a team's players found in the table, a row to each.
+    /// What the last reading back of a team's players found in the table, a row to each.
     pub team_players_held: Vec<Value>,
 }
 
-// What the steps of a competition's games made and were told, in support/kept_games.rs. Each thing
-// is found by its name and where it is, written "Sam Someone of Spring Open", "Sam Someone in Block
-// A of Spring Open" and "the first in Block A of Spring Open", so that two competitions can each
-// have one.
+/// What the steps of a competition's games made and were told, in `support/kept_games.rs`. Each
+/// thing is found by its name and where it is, written "Sam Someone of Spring Open", "Sam Someone
+/// in Block A of Spring Open" and "the first in Block A of Spring Open", so that two competitions
+/// can each have one.
 #[derive(Debug, Default)]
 #[allow(dead_code)]
 pub struct KeptGames {
-    // Whether the games of each competition are kept too, which only the feature about them
-    // stands up.
+    /// Whether the games of each competition are kept too, which only the feature about them
+    /// stands up.
     pub keeping: bool,
-    // Each competition's own stream, by its id as it is written, with its events.
+    /// Each competition's own stream, by its id as it is written, with its events.
     pub streams: Vec<(String, Vec<Event>)>,
     pub players: Vec<(String, TournamentPlayerId)>,
     pub entries: Vec<(String, CompetitionPlayerId)>,
     pub games: Vec<(String, GameId)>,
-    // What the last reading back of a competition's games answered.
+    /// What the last reading back of a competition's games answered.
     pub kept: Option<GamesKept>,
-    // What the last reading back of a competition's standings answered.
+    /// What the last reading back of a competition's standings answered.
     pub standings: Option<StandingsKept>,
-    // Who the games read back are said to be played by, where a scenario says so in place of the
-    // players the competition keeps.
+    /// Who the games read back are said to be played by, where a scenario says so in place of the
+    /// players the competition keeps.
     pub who: Option<HashMap<String, WhoPlayed>>,
 }
 
-// What the steps of who has a part in each tournament made and were told, in
-// support/parts_in_tournaments.rs.
+/// What the steps of who has a part in each tournament made and were told, in
+/// `support/parts_in_tournaments.rs`.
 #[derive(Debug, Default)]
 #[allow(dead_code)]
 pub struct OfAccounts {
-    // Whether who has a part in each tournament is kept too, which only the feature about it
-    // stands up.
+    /// Whether who has a part in each tournament is kept too, which only the feature about it
+    /// stands up.
     pub keeping: bool,
-    // The account for each address the scenario names, made the first time it is named.
+    /// The account for each address the scenario names, made the first time it is named.
     pub accounts: HashMap<String, AccountId>,
-    // What the last list of an account's tournaments answered.
+    /// What the last list of an account's tournaments answered.
     pub found: Vec<TournamentOfAccount>,
-    // What the last looking for the part of an account in one tournament answered.
+    /// What the last looking for the part of an account in one tournament answered.
     pub part: Option<Option<PartInTournamentOfAccount>>,
 }
 
-// What the steps of what the pages show were told, in support/of_pages.rs.
+/// What the steps of what the pages show were told, in `support/of_pages.rs`.
 #[derive(Debug, Default)]
 #[allow(dead_code)]
 pub struct OfPages {
-    // What the last reading of a tournament's page answered, where one was read.
+    /// What the last reading of a tournament's page answered, where one was read.
     pub page: Option<Option<TournamentOfPage>>,
-    // What the last reading of a tournament's competitions in use answered.
+    /// What the last reading of a tournament's competitions in use answered.
     pub in_use: Option<Vec<CompetitionInUse>>,
-    // What the last reading of a competition for its own page answered.
+    /// What the last reading of a competition for its own page answered.
     pub competition: Option<Option<CompetitionOfPage>>,
-    // What the last reading of a competition's players for its page answered, or how it failed.
+    /// What the last reading of a competition's players for its page answered, or how it failed.
     pub players: Option<Result<Vec<PlayerOfPage>, String>>,
-    // What the last reading of the names of a tournament's players answered.
-    pub names: Option<std::collections::HashMap<String, String>>,
+    /// What the last reading of the names of a tournament's players answered.
+    pub names: Option<HashMap<String, String>>,
 }
 
 #[derive(Default, World)]
 pub struct HeldTournaments {
     pub standing: Option<Standing>,
-    // What each tournament the scenario has named is to be, by the name it is to have first.
+    /// What each tournament the scenario has named is to be, by the name it is to have first.
     to_be: Vec<(String, ToBe)>,
-    // Each tournament made, by the name the scenario goes on calling it, with its events.
+    /// Each tournament made, by the name the scenario goes on calling it, with its events.
     pub made: Vec<(String, TournamentId, Vec<Event>)>,
-    // What the last reading back found in the tables, or what the last list of an account's
-    // tournaments held.
+    /// What the last reading back found in the tables, or what the last list of an account's
+    /// tournaments held.
     pub held: Vec<HeldRow>,
-    // What the last asking of a list of tournaments answered.
+    /// What the last asking of a list of tournaments answered.
     listed: Vec<TournamentOfWebsite>,
-    // What the last asking of a website's years, or of an account's, answered.
+    /// What the last asking of a website's years, or of an account's, answered.
     pub years: Vec<i32>,
-    // What the scenario chose to narrow a website's tournaments by.
+    /// What the scenario chose to narrow a website's tournaments by.
     filter_chosen: FilterChosen,
-    // Whether it is a list of tournaments, every website's or one website's, that was last looked
-    // for, and not the tables' rows that were last read back.
+    /// Whether it is a list of tournaments, every website's or one website's, that was last looked
+    /// for, and not the tables' rows that were last read back.
     pub looked_for_a_list: bool,
-    // The website those played were last looked for on, where a scenario named one.
+    /// The website those played were last looked for on, where a scenario named one.
     played_on: Option<String>,
-    // Whether what is in each tournament is kept too, which only the features about it stand up.
+    /// Whether what is in each tournament is kept too, which only the features about it stand up.
     pub keeping_contents: bool,
-    // Whether the names a search finds are kept too, which only the features about them stand up.
+    /// Whether the names a search finds are kept too, which only the features about them stand up.
     pub keeping_search: bool,
-    // Whether the addresses each tournament has had, and its years, are kept too, which only the
-    // feature about when every read model's rows changed stands up here: the feature about them
-    // has a world of its own (support/by_address.rs).
+    /// Whether the addresses each tournament has had, and its years, are kept too, which only the
+    /// feature about when every read model's rows changed stands up here: the feature about them
+    /// has a world of its own (`support/by_address.rs`).
     pub keeping_addresses: bool,
-    // What each player the scenario names is to be when they are added, as an event says it. Read
-    // only by the steps of what is in a tournament, in support/kept_contents.rs, as are the two
-    // below.
+    /// What each player the scenario names is to be when they are added, as an event says it. Read
+    /// only by the steps of what is in a tournament, in `support/kept_contents.rs`, as are the two
+    /// below.
     #[allow(dead_code)]
     pub player_to_be: Vec<(String, Value)>,
-    // Each player added, by the name the scenario goes on calling them, with the tournament they
-    // were added to and what they are now, as an event says it.
+    /// Each player added, by the name the scenario goes on calling them, with the tournament they
+    /// were added to and what they are now, as an event says it.
     #[allow(dead_code)]
     pub players_made: Vec<(String, String, Value)>,
-    // What the last reading back of a tournament's players found in the table, a row to each.
+    /// What the last reading back of a tournament's players found in the table, a row to each.
     #[allow(dead_code)]
     pub players_held: Vec<Value>,
-    // What the last reading back of the names a search looks in found, a row to each: whether it is
-    // a tournament's or a competition's, the name as it is kept, and when it last changed.
+    /// What the last reading back of the names a search looks in found, a row to each: whether it
+    /// is a tournament's or a competition's, the name as it is kept, and when it last changed.
     #[allow(dead_code)]
     pub search_names_held: Vec<(String, String, i64)>,
-    // A stream that is not a tournament's, where a scenario wrote to one.
+    /// A stream that is not a tournament's, where a scenario wrote to one.
     #[allow(dead_code)]
     pub other_stream: Option<String>,
-    // Each competition added, in the order the scenario added them.
+    /// Each competition added, in the order the scenario added them.
     pub competitions_made: Vec<CompetitionMade>,
-    // What the last reading back found in the competitions table.
+    /// What the last reading back found in the competitions table.
     competitions_held: Vec<HeldCompetition>,
-    // How the last rebuild went, kept and not thrown so that a scenario can say it did not fail:
-    // one that fails is rolled back and leaves the tables as they were.
+    /// How the last rebuild went, kept and not thrown so that a scenario can say it did not fail:
+    /// one that fails is rolled back and leaves the tables as they were.
     rebuilt: Option<Result<(), String>>,
     #[allow(dead_code)]
     pub in_it: InTournaments,
@@ -374,11 +374,11 @@ pub struct HeldTournaments {
     pub of_pages: OfPages,
     #[allow(dead_code)]
     pub of_accounts: OfAccounts,
-    // The moment a scenario said the next tournament created, or account given a part, happened
-    // at, where it said one.
+    /// The moment a scenario said the next tournament created, or account given a part, happened
+    /// at, where it said one.
     #[allow(dead_code)]
     pub now: Option<String>,
-    // Whether a rebuild is to be given every competition's stream before any tournament's.
+    /// Whether a rebuild is to be given every competition's stream before any tournament's.
     competitions_first: bool,
 }
 
@@ -507,7 +507,7 @@ impl HeldTournaments {
         AccountId::from_str(MANAGER).expect("an account")
     }
 
-    // The account for `address`, made the first time it is named.
+    /// The account for `address`, made the first time it is named.
     pub fn account_for(&mut self, address: &str) -> AccountId {
         self.of_accounts
             .accounts
@@ -679,8 +679,8 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{tournament} has no {name}."))
     }
 
-    // A competition of the tournament `called` remembered by `name`, which is what a scenario goes
-    // on calling it whatever it is renamed.
+    /// A competition of the tournament `called` remembered by `name`, which is what a scenario goes
+    /// on calling it whatever it is renamed.
     #[allow(dead_code)]
     pub fn competition_remembered(&mut self, name: &str, called: &str) -> CompetitionId {
         let id = CompetitionId::mint();
@@ -886,12 +886,23 @@ impl HeldTournaments {
     }
 }
 
+/// Stands up the read models of the tournaments, on a database of the scenario's own.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `HeldTournaments::standing` says.
 #[given(expr = "the tournaments read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
     world.standing().await;
 }
 
-// Said again whole, with its new name, by the update of its own kind.
+/// Said again whole, with its new name, by the update of its own kind.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `called` by a step of this file, where `at` is
+/// not a moment, or where the update cannot be appended, as `HeldTournaments::competition_updated`
+/// says.
 #[given(expr = "the competition {string} of {string} is renamed {string} at {string}")]
 async fn competition_renamed_at(
     world: &mut HeldTournaments,
@@ -907,8 +918,12 @@ async fn competition_renamed_at(
 
 // What a tournament is to be -------------------------------------------------------------------
 
-// A tournament of one day on Croquet Scores unless the scenario says otherwise, played in the
-// region "vic" of the country "au".
+/// A tournament of one day on Croquet Scores unless the scenario says otherwise, played in the
+/// region "vic" of the country "au".
+///
+/// # Panics
+///
+/// Where the scenario has already said what a tournament called `name` is to be.
 #[given(expr = "a tournament {string} to start on {string}")]
 fn a_tournament_to_start_on(world: &mut HeldTournaments, name: String, day: String) {
     // A second would be one nothing asks, since what a tournament is to be is found by its name,
@@ -937,13 +952,22 @@ fn a_tournament_to_start_on(world: &mut HeldTournaments, name: String, day: Stri
     ));
 }
 
+/// Says the tournament `name` is to finish on `day`.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be.
 #[given(expr = "{string} to finish on {string}")]
 fn to_finish_on(world: &mut HeldTournaments, name: String, day: String) {
     world.the_to_be_of(&name).finishes = format!("{day}T00:00:00.000Z");
 }
 
-// In the first sport the website offers, since a tournament on Gateball Scores is a game of
-// gateball whatever else it is.
+/// In the first sport the website offers, since a tournament on Gateball Scores is a game of
+/// gateball whatever else it is.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be.
 #[given(expr = "{string} to be on the website {string}")]
 fn to_be_on_the_website(world: &mut HeldTournaments, name: String, website: String) {
     let to_be = world.the_to_be_of(&name);
@@ -956,32 +980,62 @@ fn to_be_on_the_website(world: &mut HeldTournaments, name: String, website: Stri
     to_be.website = website;
 }
 
+/// Says the tournament `name` is to be for the sport `sport`.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be.
 #[given(expr = "{string} to be for the sport {string}")]
 fn to_be_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) {
     world.the_to_be_of(&name).sport = sport;
 }
 
+/// Says the tournament `name` is to be played in the country `country`.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be.
 #[given(expr = "{string} to be played in the country {string}")]
 fn to_be_played_in_the_country(world: &mut HeldTournaments, name: String, country: String) {
     world.the_to_be_of(&name).country = country;
 }
 
+/// Says the tournament `name` is to be played in the region `region`.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be.
 #[given(expr = "{string} to be played in the region {string}")]
 fn to_be_played_in_the_region(world: &mut HeldTournaments, name: String, region: String) {
     world.the_to_be_of(&name).region = Some(region);
 }
 
+/// Says the tournament `name` is to be played in no region.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be.
 #[given(expr = "{string} to be played in no region")]
 fn to_be_played_in_no_region(world: &mut HeldTournaments, name: String) {
     world.the_to_be_of(&name).region = None;
 }
 
+/// Says the tournament `name` is to be national, and not international.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be.
 #[given(expr = "{string} to be national")]
 fn to_be_national(world: &mut HeldTournaments, name: String) {
     let to_be = world.the_to_be_of(&name);
     (to_be.national, to_be.international) = (true, false);
 }
 
+/// Says the tournament `name` is to be international, and not national.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be.
 #[given(expr = "{string} to be international")]
 fn to_be_international(world: &mut HeldTournaments, name: String) {
     let to_be = world.the_to_be_of(&name);
@@ -993,8 +1047,15 @@ fn to_be_international(world: &mut HeldTournaments, name: String) {
 // A step that is defined as a When as well as a Given is the same step, read as either, since what
 // one scenario sets up is what another does.
 
-// By the account for the address named, so that whoever a scenario says created a tournament
-// manages it; at the moment the scenario said, where it said one.
+/// By the account for the address named, so that whoever a scenario says created a tournament
+/// manages it; at the moment the scenario said, where it said one.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, where what it is to start on does not begin with a
+/// year, where the moment the scenario said is not one an event can say, or where the scenario's
+/// database cannot be made or the read models do not take the event, as `HeldTournaments::project`
+/// says.
 #[given(expr = "{string} is created by the account for {string}")]
 #[when(expr = "{string} is created by the account for {string}")]
 async fn is_created(world: &mut HeldTournaments, name: String, address: String) {
@@ -1008,12 +1069,25 @@ async fn is_created(world: &mut HeldTournaments, name: String, address: String) 
     world.project(id.value().to_owned(), 1, vec![event]).await;
 }
 
+/// Renames the tournament `name` to `renamed`, at the moment every change is made at unless a
+/// scenario says when.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, where no tournament called `name` was created, or where
+/// the update cannot be appended, as `renamed_at` says.
 #[given(expr = "{string} is renamed {string}")]
 #[when(expr = "{string} is renamed {string}")]
 async fn is_renamed(world: &mut HeldTournaments, name: String, renamed: String) {
     renamed_at(world, name, renamed, AT.to_owned()).await;
 }
 
+/// Renames the tournament `name` to `renamed` at `at`.
+///
+/// # Panics
+///
+/// Where `at` is not a moment, where nothing says what `name` is to be, where no tournament called
+/// `name` was created, or where the update cannot be appended, as `renamed_at` says.
 #[given(expr = "{string} is renamed {string} at {string}")]
 async fn is_renamed_at(world: &mut HeldTournaments, name: String, renamed: String, at: String) {
     renamed_at(world, name, renamed, at).await;
@@ -1050,14 +1124,26 @@ async fn renamed_at(world: &mut HeldTournaments, name: String, renamed: String, 
     }
 }
 
-// Its finish moved along with it where the new start is after it, since a tournament cannot finish
-// before it starts, and what finish it has is not what these scenarios are about.
+/// Its finish moved along with it where the new start is after it, since a tournament cannot finish
+/// before it starts, and what finish it has is not what these scenarios are about.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, where `day` does not begin with a year, or where the
+/// update cannot be appended, as `updated_to_start_on` says.
 #[given(expr = "{string} is updated to start on {string}")]
 #[when(expr = "{string} is updated to start on {string}")]
 async fn is_updated_to_start_on(world: &mut HeldTournaments, name: String, day: String) {
     updated_to_start_on(world, &name, &day, AT).await;
 }
 
+/// Updates the tournament `name` at `at` to start on `day`, and to finish then too where it
+/// finished before.
+///
+/// # Panics
+///
+/// Where `at` is not a moment, where nothing says what `name` is to be, where `day` does not begin
+/// with a year, or where the update cannot be appended, as `updated_to_start_on` says.
 #[given(expr = "{string} is updated to start on {string} at {string}")]
 async fn is_updated_to_start_on_at(
     world: &mut HeldTournaments,
@@ -1087,6 +1173,12 @@ async fn updated_to_start_on(world: &mut HeldTournaments, name: &str, day: &str,
         .await;
 }
 
+/// Updates the tournament `name` to be played in the country `country`.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, or where the update cannot be appended, as
+/// `HeldTournaments::updated` says.
 #[given(expr = "{string} is updated to be played in the country {string}")]
 async fn is_updated_to_be_played_in(world: &mut HeldTournaments, name: String, country: String) {
     world
@@ -1094,11 +1186,23 @@ async fn is_updated_to_be_played_in(world: &mut HeldTournaments, name: String, c
         .await;
 }
 
+/// Updates the tournament `name` to be for the sport `sport`.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, or where the update cannot be appended, as
+/// `HeldTournaments::updated` says.
 #[given(expr = "{string} is updated to be for the sport {string}")]
 async fn is_updated_to_be_for(world: &mut HeldTournaments, name: String, sport: String) {
     world.updated(&name, AT, |to_be| to_be.sport = sport).await;
 }
 
+/// Updates the tournament `name` to be national, and not international.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, or where the update cannot be appended, as
+/// `HeldTournaments::updated` says.
 #[given(expr = "{string} is updated to be national")]
 #[when(expr = "{string} is updated to be national")]
 async fn is_updated_to_be_national(world: &mut HeldTournaments, name: String) {
@@ -1109,6 +1213,12 @@ async fn is_updated_to_be_national(world: &mut HeldTournaments, name: String) {
         .await;
 }
 
+/// Updates the tournament `name` to be international, and not national.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, or where the update cannot be appended, as
+/// `HeldTournaments::updated` says.
 #[given(expr = "{string} is updated to be international")]
 #[when(expr = "{string} is updated to be international")]
 async fn is_updated_to_be_international(world: &mut HeldTournaments, name: String) {
@@ -1119,14 +1229,25 @@ async fn is_updated_to_be_international(world: &mut HeldTournaments, name: Strin
         .await;
 }
 
-// Everything it is to be but its website, which a tournament keeps as it was created, said again as
-// an update says it: what the scenario said it is to be since it was made.
+/// Everything it is to be but its website, which a tournament keeps as it was created, said again
+/// as an update says it: what the scenario said it is to be since it was made.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, or where the update cannot be appended, as
+/// `HeldTournaments::updated` says.
 #[given(expr = "{string} is updated to be as it is to be")]
 #[when(expr = "{string} is updated to be as it is to be")]
 async fn is_updated_to_be_as_it_is_to_be(world: &mut HeldTournaments, name: String) {
     world.updated(&name, AT, |_| {}).await;
 }
 
+/// Updates the tournament `name` to be played by teams.
+///
+/// # Panics
+///
+/// Where nothing says what `name` is to be, or where the update cannot be appended, as
+/// `HeldTournaments::updated` says.
 #[given(expr = "{string} is played by teams")]
 async fn is_played_by_teams(world: &mut HeldTournaments, name: String) {
     world.played_by_teams(&name).await;
@@ -1145,6 +1266,12 @@ impl HeldTournaments {
     }
 }
 
+/// Archives the tournament `name`, as whoever created it.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, where its first event names no account as its
+/// creator, or where the event cannot be appended, as `HeldTournaments::append_to` says.
 #[given(expr = "{string} is archived")]
 #[when(expr = "{string} is archived")]
 async fn is_archived(world: &mut HeldTournaments, name: String) {
@@ -1152,6 +1279,12 @@ async fn is_archived(world: &mut HeldTournaments, name: String) {
     world.append_to(&name, "tournament-archived", &data).await;
 }
 
+/// Restores the tournament `name`, as whoever created it.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, where its first event names no account as its
+/// creator, or where the event cannot be appended, as `HeldTournaments::append_to` says.
 #[given(expr = "{string} is restored")]
 #[when(expr = "{string} is restored")]
 async fn is_restored(world: &mut HeldTournaments, name: String) {
@@ -1159,8 +1292,13 @@ async fn is_restored(world: &mut HeldTournaments, name: String) {
     world.append_to(&name, "tournament-restored", &data).await;
 }
 
-// Every event of the one tournament the scenario made, from its first, as rebuilding would give
-// them.
+/// Every event of the one tournament the scenario made, from its first, as rebuilding would give
+/// them.
+///
+/// # Panics
+///
+/// Where no tournament was made, or where the scenario's database cannot be made or the read models
+/// do not take the events, as `HeldTournaments::project` says.
 #[when(expr = "its events are projected again")]
 async fn projected_again(world: &mut HeldTournaments) {
     let (_, id, events) = world
@@ -1171,8 +1309,12 @@ async fn projected_again(world: &mut HeldTournaments) {
     world.project(id.value().to_owned(), 1, events).await;
 }
 
-// A row no event of the scenario's made, as one left by a fault or by an event since refused would
-// be, which is what a rebuild is run to be rid of.
+/// A row no event of the scenario's made, as one left by a fault or by an event since refused would
+/// be, which is what a rebuild is run to be rid of.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or does not take the row.
 #[given(expr = "a tournament is held that no event says")]
 async fn held_that_no_event_says(world: &mut HeldTournaments) {
     let standing = world.standing().await;
@@ -1188,12 +1330,17 @@ async fn held_that_no_event_says(world: &mut HeldTournaments) {
     .expect("held");
 }
 
-// Every tournament's stream handed over again to each read model the scenario keeps, after its
-// tables are emptied, in one transaction as a rebuild runs: the tournaments first, since what is in
-// a tournament and what a search finds are written against them. The streams are the events the
-// scenario made and nothing else, which is what is meant by the events alone, with a stream for each
-// competition handed over before them where the scenario says the competitions' come first, and
-// after them otherwise where the scenario wrote to one.
+/// Every tournament's stream handed over again to each read model the scenario keeps, after its
+/// tables are emptied, in one transaction as a rebuild runs: the tournaments first, since what is
+/// in a tournament and what a search finds are written against them. The streams are the events the
+/// scenario made and nothing else, which is what is meant by the events alone, with a stream for
+/// each competition handed over before them where the scenario says the competitions' come first,
+/// and after them otherwise where the scenario wrote to one.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `HeldTournaments::standing` says. How the
+/// rebuild went is kept rather than panicked on.
 #[when(expr = "the read model is rebuilt from the events")]
 async fn rebuilt(world: &mut HeldTournaments) {
     let mut made: Vec<(String, Vec<Event>)> = world
@@ -1308,6 +1455,11 @@ fn competitions_streams(world: &HeldTournaments) -> Vec<(String, Vec<Event>)> {
         .collect()
 }
 
+/// Checks the last rebuild did not fail.
+///
+/// # Panics
+///
+/// Where nothing has been rebuilt, or where the rebuild failed.
 #[then(expr = "it is rebuilt without failing")]
 fn rebuilt_without_failing(world: &mut HeldTournaments) {
     assert_eq!(world.rebuilt, Some(Ok(())));
@@ -1315,16 +1467,34 @@ fn rebuilt_without_failing(world: &mut HeldTournaments) {
 
 // Its competitions --------------------------------------------------------------------------------
 
+/// Adds the block `name`, counting towards no world rankings, to the tournament `called`.
+///
+/// # Panics
+///
+/// Where the scenario already has a competition called `name`, where no tournament called `called`
+/// was created, or where the event cannot be appended, as `HeldTournaments::block_added` says.
 #[given(expr = "the block {string} is added to {string}")]
 async fn the_block_is_added(world: &mut HeldTournaments, name: String, called: String) {
     world.block_added(&called, &name, false).await;
 }
 
+/// Adds the block `name`, counting towards the world rankings, to the tournament `called`.
+///
+/// # Panics
+///
+/// Where the scenario already has a competition called `name`, where no tournament called `called`
+/// was created, or where the event cannot be appended, as `HeldTournaments::block_added` says.
 #[given(expr = "{string} has a competition {string} that counts towards the world rankings")]
 async fn has_a_competition_that_counts(world: &mut HeldTournaments, called: String, name: String) {
     world.block_added(&called, &name, true).await;
 }
 
+/// Adds the block `name`, counting towards no world rankings, to the tournament `called`.
+///
+/// # Panics
+///
+/// Where the scenario already has a competition called `name`, where no tournament called `called`
+/// was created, or where the event cannot be appended, as `HeldTournaments::block_added` says.
 #[given(
     expr = "{string} has a competition {string} that does not count towards the world rankings"
 )]
@@ -1336,6 +1506,12 @@ async fn has_a_competition_that_does_not_count(
     world.block_added(&called, &name, false).await;
 }
 
+/// Updates the block `name` of the tournament `called` to count towards the world rankings.
+///
+/// # Panics
+///
+/// Where no block called `name` was added to `called` by a step of this file, or where the update
+/// cannot be appended, as `HeldTournaments::block_updated` says.
 #[given(
     expr = "the competition {string} of {string} is changed to count towards the world rankings"
 )]
@@ -1345,6 +1521,12 @@ async fn changed_to_count(world: &mut HeldTournaments, name: String, called: Str
         .await;
 }
 
+/// Updates the block `name` of the tournament `called` not to count towards the world rankings.
+///
+/// # Panics
+///
+/// Where no block called `name` was added to `called` by a step of this file, or where the update
+/// cannot be appended, as `HeldTournaments::block_updated` says.
 #[given(
     expr = "the competition {string} of {string} is changed not to count towards the world rankings"
 )]
@@ -1380,6 +1562,12 @@ impl HeldTournaments {
     }
 }
 
+/// Archives the competition `name` of the tournament `called`.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `called`, where its creator cannot be found, or
+/// where the event cannot be appended, as `HeldTournaments::competition_archived` says.
 #[given(expr = "{string} has its competition {string} archived")]
 async fn has_its_competition_archived(world: &mut HeldTournaments, called: String, name: String) {
     world.competition_archived(&called, &name, None).await;
@@ -1405,12 +1593,22 @@ impl HeldTournaments {
     }
 }
 
+/// Restores the competition `name` of the tournament `called`.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `called`, where its creator cannot be found, or
+/// where the event cannot be appended, as `HeldTournaments::competition_restored` says.
 #[given(expr = "{string} has its competition {string} restored")]
 async fn has_its_competition_restored(world: &mut HeldTournaments, called: String, name: String) {
     world.competition_restored(&called, &name).await;
 }
 
-// Each with the name of the tournament it is in, so a competition in none is not read back.
+/// Each with the name of the tournament it is in, so a competition in none is not read back.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, or does not answer the query.
 #[when(expr = "the competitions are read back")]
 async fn competitions_read_back(world: &mut HeldTournaments) {
     let standing = world.standing().await;
@@ -1436,6 +1634,11 @@ async fn competitions_read_back(world: &mut HeldTournaments) {
         .collect();
 }
 
+/// Checks `count` competitions were read back.
+///
+/// # Panics
+///
+/// Where another number was read back.
 #[then(regex = r"^(\d+) competitions? (?:is|are) found$")]
 fn so_many_competitions_found(world: &mut HeldTournaments, count: usize) {
     assert_eq!(
@@ -1446,6 +1649,13 @@ fn so_many_competitions_found(world: &mut HeldTournaments, count: usize) {
     );
 }
 
+/// Checks the row of the competition `name` of `tournament` was last changed at `moment`.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to a tournament then called `tournament`, where
+/// `moment` is not a moment, where the scenario's database cannot be made or reached or holds no
+/// row of it, or where the row was last changed at another moment.
 #[then(expr = "the competition {string} of {string} is held as last changed at {string}")]
 async fn competition_held_last_changed_at(
     world: &mut HeldTournaments,
@@ -1458,26 +1668,56 @@ async fn competition_held_last_changed_at(
     assert_eq!(held, millis_of(&moment));
 }
 
+/// Checks the competition `name` is held as in the tournament `tournament`.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added, or it is not among those read back, or where it is
+/// held as in another tournament.
 #[then(expr = "the competition {string} is held as in {string}")]
 fn competition_held_as_in(world: &mut HeldTournaments, name: String, tournament: String) {
     assert_eq!(world.held_competition(&name).tournament, tournament);
 }
 
+/// Checks the competition `name` is held as archived.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added, or it is not among those read back, or where it is
+/// held as not archived.
 #[then(expr = "the competition {string} is held as archived")]
 fn competition_held_as_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.held_competition(&name).archived);
 }
 
+/// Checks the competition `name` is held as not archived.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added, or it is not among those read back, or where it is
+/// held as archived.
 #[then(expr = "the competition {string} is held as not archived")]
 fn competition_held_as_not_archived(world: &mut HeldTournaments, name: String) {
     assert!(!world.held_competition(&name).archived);
 }
 
+/// Checks the competition `name` is held as counting towards the world rankings.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added, or it is not among those read back, or where it is
+/// held as not counting.
 #[then(expr = "the competition {string} is held as counting towards the world rankings")]
 fn competition_held_as_counting(world: &mut HeldTournaments, name: String) {
     assert!(world.held_competition(&name).world_rankings);
 }
 
+/// Checks the competition `name` is held as not counting towards the world rankings.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added, or it is not among those read back, or where it is
+/// held as counting.
 #[then(expr = "the competition {string} is held as not counting towards the world rankings")]
 fn competition_held_as_not_counting(world: &mut HeldTournaments, name: String) {
     assert!(!world.held_competition(&name).world_rankings);
@@ -1501,7 +1741,11 @@ type Row = (
     i64,
 );
 
-// The days as text, since a day is what is kept, and the moments in milliseconds.
+/// The days as text, since a day is what is kept, and the moments in milliseconds.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, or does not answer the query.
 #[when(expr = "the tournaments are read back")]
 async fn read_back(world: &mut HeldTournaments) {
     let standing = world.standing().await;
@@ -1556,6 +1800,12 @@ async fn read_back(world: &mut HeldTournaments) {
         .collect();
 }
 
+/// Checks `count` tournaments were found, in the list last looked for or in the tables last read
+/// back, whichever the scenario last did.
+///
+/// # Panics
+///
+/// Where another number was found.
 #[then(regex = r"^(\d+) tournaments? (?:is|are) found$")]
 fn so_many_are_found(world: &mut HeldTournaments, count: usize) {
     if world.looked_for_a_list {
@@ -1565,6 +1815,12 @@ fn so_many_are_found(world: &mut HeldTournaments, count: usize) {
     }
 }
 
+/// Checks the tournament `name` was found, in the list last looked for or in the tables last read
+/// back, whichever the scenario last did.
+///
+/// # Panics
+///
+/// Where it was not found.
 #[then(expr = "{string} is found")]
 fn is_found(world: &mut HeldTournaments, name: String) {
     if world.looked_for_a_list {
@@ -1574,6 +1830,11 @@ fn is_found(world: &mut HeldTournaments, name: String) {
     }
 }
 
+/// Checks the tournament `name` is neither among those last read back nor among those last found.
+///
+/// # Panics
+///
+/// Where it is among them.
 #[then(expr = "{string} is not found")]
 fn is_not_found(world: &mut HeldTournaments, name: String) {
     let among = world.held.iter().map(|held| &held.name);
@@ -1586,41 +1847,89 @@ fn is_not_found(world: &mut HeldTournaments, name: String) {
     );
 }
 
+/// Checks the tournament `name` is held as starting on `day`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held as starting on
+/// another day.
 #[then(expr = "{string} is held as starting on {string}")]
 fn held_starting_on(world: &mut HeldTournaments, name: String, day: String) {
     assert_eq!(world.held(&name).starts, day);
 }
 
+/// Checks the tournament `name` is held as finishing on `day`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held as finishing on
+/// another day.
 #[then(expr = "{string} is held as finishing on {string}")]
 fn held_finishing_on(world: &mut HeldTournaments, name: String, day: String) {
     assert_eq!(world.held(&name).finishes, day);
 }
 
+/// Checks the tournament `name` is held at `address`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held at another
+/// address.
 #[then(expr = "{string} is held at the address {string}")]
 fn held_at_the_address(world: &mut HeldTournaments, name: String, address: String) {
     assert_eq!(world.held(&name).address, address);
 }
 
+/// Checks the tournament `name` is held as played in the country `country`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held as played in
+/// another country.
 #[then(expr = "{string} is held as played in the country {string}")]
 fn held_in_the_country(world: &mut HeldTournaments, name: String, country: String) {
     assert_eq!(world.held(&name).country, country);
 }
 
+/// Checks the tournament `name` is held as played in the region `region`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held as played in
+/// another region or in none.
 #[then(expr = "{string} is held as played in the region {string}")]
 fn held_in_the_region(world: &mut HeldTournaments, name: String, region: String) {
     assert_eq!(world.held(&name).region.as_deref(), Some(region.as_str()));
 }
 
+/// Checks the tournament `name` is held as played in no region.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held as played in a
+/// region.
 #[then(expr = "{string} is held as played in no region")]
 fn held_in_no_region(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held(&name).region, None);
 }
 
+/// Checks the tournament `name` is held as for the sport `sport`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held as for another
+/// sport.
 #[then(expr = "{string} is held as for the sport {string}")]
 fn held_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) {
     assert_eq!(world.held(&name).sport, sport);
 }
 
+/// Checks the tournament `name` is held as on the website `website`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, where it was held by a list, which
+/// says no website, or where it is held as on another website.
 #[then(expr = "{string} is held as on the website {string}")]
 fn held_on_the_website(world: &mut HeldTournaments, name: String, website: String) {
     let held = world.held(&name);
@@ -1649,6 +1958,12 @@ fn held_or_listed<T>(
     }
 }
 
+/// Checks the tournament `name` is held as national.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last read back or last found, or where it is held as
+/// not national.
 #[then(expr = "{string} is held as national")]
 fn held_as_national(world: &mut HeldTournaments, name: String) {
     assert!(held_or_listed(
@@ -1659,6 +1974,12 @@ fn held_as_national(world: &mut HeldTournaments, name: String) {
     ));
 }
 
+/// Checks the tournament `name` is held as not national.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last read back or last found, or where it is held as
+/// national.
 #[then(expr = "{string} is not held as national")]
 fn not_held_as_national(world: &mut HeldTournaments, name: String) {
     assert!(!held_or_listed(
@@ -1669,6 +1990,12 @@ fn not_held_as_national(world: &mut HeldTournaments, name: String) {
     ));
 }
 
+/// Checks the tournament `name` is held as international.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last read back or last found, or where it is held as
+/// not international.
 #[then(expr = "{string} is held as international")]
 fn held_as_international(world: &mut HeldTournaments, name: String) {
     assert!(held_or_listed(
@@ -1679,6 +2006,12 @@ fn held_as_international(world: &mut HeldTournaments, name: String) {
     ));
 }
 
+/// Checks the tournament `name` is held as not international.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last read back or last found, or where it is held as
+/// international.
 #[then(expr = "{string} is not held as international")]
 fn not_held_as_international(world: &mut HeldTournaments, name: String) {
     assert!(!held_or_listed(
@@ -1689,16 +2022,33 @@ fn not_held_as_international(world: &mut HeldTournaments, name: String) {
     ));
 }
 
+/// Checks the tournament `name` is held as archived.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held as not archived.
 #[then(expr = "the tournament {string} is held as archived")]
 fn held_as_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.held(&name).archived);
 }
 
+/// Checks the tournament `name` is held as not archived.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, or where it is held as archived.
 #[then(expr = "the tournament {string} is held as not archived")]
 fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
     assert!(!world.held(&name).archived);
 }
 
+/// Checks the tournament `name` is held as archived at `moment`.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment, where no tournament called `name` is among those read back,
+/// where it was held by a list, which says no moments, or where it is held as archived at another
+/// moment or at none.
 #[then(expr = "the tournament {string} is held as archived at {string}")]
 fn held_archived_at(world: &mut HeldTournaments, name: String, moment: String) {
     let at = ReadOnlyDate::from_iso_string(&moment.replace('Z', ".000Z")).expect("a moment");
@@ -1708,13 +2058,25 @@ fn held_archived_at(world: &mut HeldTournaments, name: String, moment: String) {
     );
 }
 
+/// Checks the tournament `name` is held as archived at no moment.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, where it was held by a list, which
+/// says no moments, or where it is held as archived at a moment.
 #[then(expr = "the tournament {string} is held as archived at no moment")]
 fn held_archived_at_no_moment(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held(&name).moments().archived_at, None);
 }
 
-// Read from the table, since the read models of a website's tournaments answer no question about
-// when a row changed, and a competition's and a game's are read the same way.
+/// Read from the table, since the read models of a website's tournaments answer no question about
+/// when a row changed, and a competition's and a game's are read the same way.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, where `moment` is not a moment, where the
+/// scenario's database cannot be made or reached or holds no row of it, or where the row was last
+/// changed at another moment.
 #[then(expr = "the tournament {string} is held as last changed at {string}")]
 async fn held_last_changed_at(world: &mut HeldTournaments, name: String, moment: String) {
     let (_, id, _) = world
@@ -1766,6 +2128,13 @@ pub async fn changed_at_held(
     held.unwrap_or_else(|| panic!("Nothing of {id} is held in {table}."))
 }
 
+/// Checks the tournament `name` is held as last changed no later than the database's now.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, where it was held by a list, which
+/// says no moments, where the scenario's database cannot be made or reached, or where it was last
+/// changed later than now.
 #[then(expr = "the tournament {string} is held as last changed no later than now")]
 async fn held_last_changed_by_now(world: &mut HeldTournaments, name: String) {
     let at = world.held(&name).moments().changed_at;
@@ -1779,6 +2148,11 @@ async fn held_last_changed_by_now(world: &mut HeldTournaments, name: String) {
 
 // What is asked across the websites ---------------------------------------------------------------
 
+/// Looks for the tournaments of every website, with their sports.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or where looking for them fails.
 #[when(expr = "the tournaments of every website are looked for")]
 async fn every_website_looked_for(world: &mut HeldTournaments) {
     let standing = world.standing().await;
@@ -1805,19 +2179,33 @@ fn listed<'a>(world: &'a HeldTournaments, name: &str) -> &'a TournamentOfWebsite
         .unwrap_or_else(|| panic!("{name} is not found: {:?}", world.listed))
 }
 
+/// Checks the tournament `name` was found for the sport `sport`.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last found, or where it was found for another sport.
 #[then(expr = "{string} is found for the sport {string}")]
 fn found_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) {
     assert_eq!(listed(world, &name).sport, sport);
 }
 
+/// Checks the list last looked for found nothing.
+///
+/// # Panics
+///
+/// Where it found a tournament.
 #[then(expr = "nothing is found")]
 fn nothing_is_found(world: &mut HeldTournaments) {
     assert!(world.listed.is_empty(), "{:?}", world.listed);
 }
 
+/// In the order it was found in, whichever was last looked for: a list of tournaments, or the rows
+/// an account's list held.
+///
+/// # Panics
+///
+/// Where there is no tournament found in that place, or where it is another tournament.
 #[then(regex = r#"^the (first|second) tournament found is "(.*)"$"#)]
-// In the order it was found in, whichever was last looked for: a list of tournaments, or the
-// rows an account's list held.
 fn the_place_found_is(world: &mut HeldTournaments, place: String, name: String) {
     let at = usize::from(place == "second");
     let found: Vec<&str> = if world.looked_for_a_list {
@@ -1874,11 +2262,26 @@ async fn starting_looked_for(world: &mut HeldTournaments, website: &str, first: 
     world.listed = listed;
 }
 
+/// Looks for the tournaments of croquetscores.com starting from `first` to `last`, narrowed by the
+/// filter the scenario chose.
+///
+/// # Panics
+///
+/// Where the filter the scenario chose is refused, where the scenario's database cannot be made, or
+/// where looking for them fails, as `starting_looked_for` says.
 #[when(expr = "the tournaments starting from {string} to {string} are looked for")]
 async fn starting_from_looked_for(world: &mut HeldTournaments, first: String, last: String) {
     starting_looked_for(world, "croquetscores.com", &first, &last).await;
 }
 
+/// Looks for the tournaments of `website` starting from `first` to `last`, narrowed by the filter
+/// the scenario chose.
+///
+/// # Panics
+///
+/// Where `website` is not a website, where the filter the scenario chose is refused, where the
+/// scenario's database cannot be made, or where looking for them fails, as `starting_looked_for`
+/// says.
 #[when(expr = "the tournaments starting on {string} from {string} to {string} are looked for")]
 async fn starting_on_looked_for(
     world: &mut HeldTournaments,
@@ -1889,6 +2292,13 @@ async fn starting_on_looked_for(
     starting_looked_for(world, &website, &first, &last).await;
 }
 
+/// Looks for the tournaments of croquetscores.com under way or starting from `first` to `last`,
+/// started from `started_from`, narrowed by the filter the scenario chose.
+///
+/// # Panics
+///
+/// Where the filter the scenario chose is refused, where the scenario's database cannot be made, or
+/// where looking for them fails.
 #[when(
     expr = "the tournaments under way or starting from {string} to {string}, started from {string}, are looked for"
 )]
@@ -1937,6 +2347,13 @@ async fn played_since(world: &mut HeldTournaments, since: i64) -> Vec<Tournament
         .expect("looked for")
 }
 
+/// Looks for the tournaments with a game changed at `since` or after.
+///
+/// # Panics
+///
+/// Where `since` is not a moment, where the website last named is not a website, where the filter
+/// the scenario chose is refused, where the scenario's database cannot be made, or where looking
+/// for them fails, as `played_since` says.
 #[when(expr = "the tournaments played since {string} are looked for")]
 async fn played_since_looked_for(world: &mut HeldTournaments, since: String) {
     let listed = played_since(world, millis_of(&since)).await;
@@ -1944,6 +2361,13 @@ async fn played_since_looked_for(world: &mut HeldTournaments, since: String) {
     world.listed = listed;
 }
 
+/// Looks for the tournaments of `website` with a game changed at `since` or after.
+///
+/// # Panics
+///
+/// Where `since` is not a moment, where `website` is not a website, where the filter the scenario
+/// chose is refused, where the scenario's database cannot be made, or where looking for them fails,
+/// as `played_since` says.
 #[when(expr = "the tournaments played on {string} since {string} are looked for")]
 async fn played_on_since_looked_for(world: &mut HeldTournaments, website: String, since: String) {
     world.played_on = Some(website);
@@ -1952,9 +2376,15 @@ async fn played_on_since_looked_for(world: &mut HeldTournaments, website: String
     world.listed = listed;
 }
 
-// Found among those played since the moment, and not among those played since a millisecond after
-// it, which is what being last played then is: the list answers which were played since a moment,
-// and says nothing of when each was.
+/// Found among those played since the moment, and not among those played since a millisecond after
+/// it, which is what being last played then is: the list answers which were played since a moment,
+/// and says nothing of when each was.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last found, where `moment` is not a moment, where
+/// looking for those played since then fails as `played_since` says, or where the tournament was
+/// not played since `moment` or was played after it.
 #[then(expr = "{string} is held as last played at {string}")]
 async fn held_as_last_played_at(world: &mut HeldTournaments, name: String, moment: String) {
     listed(world, &name);
@@ -1971,21 +2401,44 @@ async fn held_as_last_played_at(world: &mut HeldTournaments, name: String, momen
     );
 }
 
+/// Checks the tournament `name` was found as starting on `day`.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last found, or where it was found as starting on
+/// another day.
 #[then(expr = "{string} is found as starting on {string}")]
 fn found_as_starting_on(world: &mut HeldTournaments, name: String, day: String) {
     assert_eq!(listed(world, &name).starts, day);
 }
 
+/// Checks the tournament `name` was found as finishing on `day`.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last found, or where it was found as finishing on
+/// another day.
 #[then(expr = "{string} is found as finishing on {string}")]
 fn found_as_finishing_on(world: &mut HeldTournaments, name: String, day: String) {
     assert_eq!(listed(world, &name).finishes, day);
 }
 
+/// Checks the tournament `name` was found as played in the country `country`.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last found, or where it was found as played in another
+/// country.
 #[then(expr = "{string} is found as played in the country {string}")]
 fn found_as_played_in(world: &mut HeldTournaments, name: String, country: String) {
     assert_eq!(listed(world, &name).country, country);
 }
 
+/// Checks the tournament `name` was found at `address`.
+///
+/// # Panics
+///
+/// Where `name` is not among the tournaments last found, or where it was found at another address.
 #[then(expr = "{string} is found at the address {string}")]
 fn found_at_the_address(world: &mut HeldTournaments, name: String, address: String) {
     assert_eq!(listed(world, &name).address, address);
@@ -2012,11 +2465,23 @@ async fn years_looked_for(world: &mut HeldTournaments, website: &str, sport: Opt
     world.years = years;
 }
 
+/// Looks for the years of the website `website`.
+///
+/// # Panics
+///
+/// Where `website` is not a website, where the scenario's database cannot be made, or where looking
+/// for them fails, as `years_looked_for` says.
 #[when(expr = "the years of {string} are looked for")]
 async fn years_of_looked_for(world: &mut HeldTournaments, website: String) {
     years_looked_for(world, &website, None).await;
 }
 
+/// Looks for the years of the website `website` for the sport `sport`.
+///
+/// # Panics
+///
+/// Where `website` is not a website, where `sport` is not a sport, where the scenario's database
+/// cannot be made, or where looking for them fails, as `years_looked_for` says.
 #[when(expr = "the years of {string} for the sport {string} are looked for")]
 async fn years_of_the_sport_looked_for(
     world: &mut HeldTournaments,
@@ -2026,17 +2491,32 @@ async fn years_of_the_sport_looked_for(
     years_looked_for(world, &website, Some(&sport)).await;
 }
 
+/// Checks the year found in the first or second place is `year`.
+///
+/// # Panics
+///
+/// Where there is no year found in that place, or where it is another year.
 #[then(regex = r"^the (first|second) year is (\d+)$")]
 fn the_place_year_is(world: &mut HeldTournaments, place: String, year: i32) {
     let at = usize::from(place == "second");
     assert_eq!(world.years.get(at), Some(&year), "{:?}", world.years);
 }
 
+/// Checks `count` years were found.
+///
+/// # Panics
+///
+/// Where another number was found.
 #[then(regex = r"^(\d+) years? (?:is|are) found$")]
 fn so_many_years_found(world: &mut HeldTournaments, count: usize) {
     assert_eq!(world.years.len(), count, "{:?}", world.years);
 }
 
+/// Checks no year was found.
+///
+/// # Panics
+///
+/// Where a year was found.
 #[then(expr = "no year is found")]
 fn no_year_is_found(world: &mut HeldTournaments) {
     assert!(world.years.is_empty(), "{:?}", world.years);

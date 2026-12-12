@@ -31,8 +31,10 @@ use crate::fake_service::{Answer, asked, pairs_of, said, said_json};
 /// What the scenarios' site is known to Google by. It is nobody's: what matters is that whatever
 /// the site was given is what the fake is sent.
 pub const CLIENT_ID: &str = "the-scenarios-client";
+/// The client secret the scenarios' site is given, and the fake is sent.
 pub const CLIENT_SECRET: &str = "the scenarios' client secret";
 
+/// The credentials the scenarios' site is given for Google.
 pub fn credentials_for_scenarios() -> GoogleCredentials {
     GoogleCredentials {
         client_id: CLIENT_ID.to_owned(),
@@ -104,8 +106,8 @@ pub struct Says {
     pub changed_its_key: bool,
 }
 
-// What a code was given with: the nonce to write into its token, and the challenge its verifier
-// has to answer.
+/// What a code was given with: the nonce to write into its token, and the challenge its verifier
+/// has to answer.
 #[derive(Debug)]
 struct Issued {
     nonce: Option<String>,
@@ -120,10 +122,10 @@ struct Told {
     asked_for_its_keys: usize,
 }
 
-// Keys made once for the run: making one is slow enough to notice, and a scenario is not about
-// which key it is. The second is never published, and signs under the same name as the first, so
-// that a token signed with it is refused for its signature rather than for naming a key nobody has.
-// The third is the one Google changes to, published under a name of its own once it has.
+/// Keys made once for the run: making one is slow enough to notice, and a scenario is not about
+/// which key it is. The second is never published, and signs under the same name as the first, so
+/// that a token signed with it is refused for its signature rather than for naming a key nobody
+/// has. The third is the one Google changes to, published under a name of its own once it has.
 struct SigningKeys {
     published: KeyPair,
     unpublished: KeyPair,
@@ -151,7 +153,7 @@ fn base64url(bytes: impl AsRef<[u8]>) -> String {
     URL_SAFE_NO_PAD.encode(bytes)
 }
 
-// A key as Google publishes its own, under `name` and for `used_for`.
+/// A key as Google publishes its own, under `name` and for `used_for`.
 fn published(key: &KeyPair, name: &str, used_for: &str) -> Value {
     let public = key.public_key();
     json!({
@@ -187,8 +189,8 @@ fn signed(claims: &Value, key: &KeyPair, name: &str) -> String {
     format!("{signing}.{}", base64url(signature))
 }
 
-// A token saying it is not signed, as the specification writes one: no signature after the last
-// full stop.
+/// A token saying it is not signed, as the specification writes one: no signature after the last
+/// full stop.
 fn unsigned(claims: &Value) -> String {
     let heading = json!({ "alg": "none", "typ": "JWT" });
     format!(
@@ -204,6 +206,7 @@ fn a_secret() -> String {
 
 const HOUR_SECONDS: u64 = 60 * 60;
 
+/// A fake of Google's part in OpenID Connect, answering on a port of its own.
 #[derive(Debug)]
 pub struct FakeGoogle {
     at: String,

@@ -38,7 +38,7 @@ const fn table_of(sport: WorldRankingSport) -> &'static str {
     }
 }
 
-// The players, read as anybody would read them.
+/// The players, read as anybody would read them.
 struct KeptPlayers {
     database: ScenarioDatabase,
 }
@@ -236,7 +236,7 @@ const fn identifier_of(sport: WorldRankingSport) -> &'static str {
     }
 }
 
-// Every error said, in the words a log would have them in: what it says and its details.
+/// Every error said, in the words a log would have them in: what it says and its details.
 struct RecordedErrors(Arc<std::sync::Mutex<Vec<String>>>);
 
 impl ErrorLog for RecordedErrors {
@@ -253,7 +253,7 @@ impl ErrorLog for RecordedErrors {
     }
 }
 
-// The queue, refusing what it is given once the scenario says the administrator cannot be reached.
+/// The queue, refusing what it is given once the scenario says the administrator cannot be reached.
 struct RefusingQueue {
     queue: Arc<dyn EmailQueue>,
     refusing: Arc<AtomicBool>,
@@ -275,8 +275,8 @@ impl EmailQueue for RefusingQueue {
     }
 }
 
-// The reading of the lists, failing as the site itself fails while the scenario says it is broken,
-// and reading as it did before once it is mended.
+/// The reading of the lists, failing as the site itself fails while the scenario says it is broken,
+/// and reading as it did before once it is mended.
 struct BreakableLists {
     lists: Arc<dyn WorldRankingLists>,
     broken: Arc<AtomicBool>,
@@ -316,8 +316,8 @@ impl WorldRankingLists for BreakableLists {
     }
 }
 
-// The players kept, read back as the scenarios ask, once the scenario has said where the
-// administrator is.
+/// The players kept, read back as the scenarios ask, once the scenario has said where the
+/// administrator is.
 fn keeping_the_players(world: &mut Accounts, postgres: &PostgresAccounts) {
     world.world_rankings.keeping = Some(Opaque(Arc::new(KeptPlayers {
         database: postgres.database(),
@@ -326,6 +326,14 @@ fn keeping_the_players(world: &mut Accounts, postgres: &PostgresAccounts) {
 
 // Registered when the scenario says who the administrator is, since that is what the handler is made
 // with, as the site's is made with its config.
+/// Registers the import of the world ranking players, and the refresh of their names, made with the
+/// administrator at `address`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; or where the
+/// scenario's Background stood up no fake of the world rankings; or where nothing stands in front
+/// of the import to send it; or where the import or the refresh was registered already.
 #[given(expr = "the administrator of the site is at {string}")]
 async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: String) {
     let postgres = stood_up(world).await;
@@ -366,8 +374,13 @@ async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: Stri
         .expect("registered");
 }
 
-// Finding the players a name typed may be, in a read-only transaction, over the tables the import
-// keeps, as the player dialogs' offers are asked for.
+/// Finding the players a name typed may be, in a read-only transaction, over the tables the import
+/// keeps, as the player dialogs' offers are asked for.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says. Registering is
+/// never in practice refused: the mediator is new.
 #[given(expr = "the application's finding of world ranking players")]
 async fn the_applications_finding_of_world_ranking_players(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -383,8 +396,13 @@ async fn the_applications_finding_of_world_ranking_players(world: &mut Accounts)
         .expect("registered");
 }
 
-// An app's list of a sport's players, in a read-only transaction, over the tables the import keeps,
-// as the API asks for it.
+/// An app's list of a sport's players, in a read-only transaction, over the tables the import
+/// keeps, as the API asks for it.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says. Registering is
+/// never in practice refused: the mediator is new.
 #[given(expr = "the application's world ranking players for apps")]
 async fn the_applications_world_ranking_players_for_apps(world: &mut Accounts) {
     let postgres = stood_up(world).await;

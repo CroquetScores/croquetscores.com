@@ -4,7 +4,7 @@
 // written to accounts the keys seal, so each step is defined once, here. What stands behind them is
 // the Postgres event store, sealing account events with each account's key, on the scenario's
 // database (infrastructure/support/kept_accounts.rs). Included by the steps of those features.
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::str::FromStr;
 use std::sync::Arc;
@@ -17,6 +17,7 @@ use croquetscores_application::email_sender::OutgoingEmail;
 use croquetscores_application::email_writer::EmailToWrite;
 use croquetscores_application::event_store::EventStore;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::accounts::api_key_operations::ApiKeyFound;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::{Account, AccountId, ApiKeyId};
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
@@ -30,6 +31,7 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::account_event_sealing::PERSONAL;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::postgres_email_queue::QueuedEmail;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
@@ -37,11 +39,9 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use sqlx::Row;
 
-use crate::kept_accounts::{Keeping, KeptAccounts};
+use crate::kept_accounts::{Keeping, KeptAccounts, RecordingSender, RecordingWriter};
 
-use crate::kept_accounts::{RecordingSender, RecordingWriter};
-
-// The moment a scenario that names none is at.
+/// The moment a scenario that names none is at.
 const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 
 /// The features write a moment as the old site's tests do, without the milliseconds.
@@ -58,20 +58,16 @@ pub fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written).expect("a moment")
 }
 
+/// The code of `failure` where it is a refusal, or its words where it is not.
 pub fn code_of(failure: &Failure) -> String {
     failure
         .downcast_ref::<Refused>()
         .map_or_else(|| format!("{failure}"), |refused| refused.code().to_owned())
 }
 
-// What a field holds is shown as what it is, since what it holds cannot be.
+/// What a field holds is shown as what it is, since what it holds cannot be.
+#[derive(Default)]
 pub struct Opaque<T>(pub T);
-
-impl<T: Default> Default for Opaque<T> {
-    fn default() -> Self {
-        Self(T::default())
-    }
-}
 
 impl<T> fmt::Debug for Opaque<T> {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -81,19 +77,17 @@ impl<T> fmt::Debug for Opaque<T> {
 
 pub use crate::kept_accounts::a_key;
 
-// What the next key is made with, and the keys made, by what the scenario calls them.
+/// What the next key is made with, and the keys made, by what the scenario calls them.
 #[derive(Debug, Default)]
 pub struct KeysMade {
-    pub scope: Option<croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope>,
+    pub scope: Option<ApiKeyScope>,
     pub tournament: Option<String>,
     pub per_minute: Option<f64>,
     pub per_day: Option<f64>,
     pub new_per_minute: Option<f64>,
     pub new_per_day: Option<f64>,
-    pub ids: std::collections::HashMap<String, croquetscores_domain::accounts::account::ApiKeyId>,
-    pub found: Option<
-        Option<croquetscores_application::operations::accounts::api_key_operations::ApiKeyFound>,
-    >,
+    pub ids: HashMap<String, ApiKeyId>,
+    pub found: Option<Option<ApiKeyFound>>,
     pub noted: Vec<String>,
 }
 
@@ -104,21 +98,21 @@ pub struct Accounts {
     pub postgres: Option<Opaque<KeptAccounts>>,
     pub writer: Arc<RecordingWriter>,
     pub sender: Arc<RecordingSender>,
-    // What the scenario said the moment is, if it said.
+    /// What the scenario said the moment is, if it said.
     pub now: Option<ReadOnlyDate>,
     // Every account kept, in the order it was first kept, and by the address it was registered at.
     pub kept: Vec<AccountId>,
     pub registered_at: Vec<(String, Vec<AccountId>)>,
-    // The account the scenario is doing things to.
+    /// The account the scenario is doing things to.
     pub account: Option<Account>,
     // What reading accounts back found, in the order they were read, or how it was refused.
     pub read: Vec<Account>,
-    // The code of the last refusal, or the words of the last failure.
+    /// The code of the last refusal, or the words of the last failure.
     pub failure: Option<String>,
     pub found: Option<Option<AccountId>>,
-    // The keys made of the accounts by API key read model, in support/by_api_key.rs.
+    /// The keys made of the accounts by API key read model, in `support/by_api_key.rs`.
     pub keys_made: KeysMade,
-    // The accounts found holding a role, where they were looked for.
+    /// The accounts found holding a role, where they were looked for.
     pub held_by_role: Option<Vec<AccountId>>,
     // The name found of an account, where it was looked for, and the rows of the table of names
     // noted, in support/names.rs.
@@ -137,20 +131,16 @@ pub struct Accounts {
     pub listed: Vec<QueuedEmail>,
     pub queued_in_order: Vec<String>,
     pub command: Option<(String, String, bool)>,
-    // How each of two appends sent at once was answered.
+    /// How each of two appends sent at once was answered.
     pub outcomes: Vec<Option<String>>,
-    // The account an address was reserved for, before anything was kept of it.
+    /// The account an address was reserved for, before anything was kept of it.
     pub reserved: Option<AccountId>,
-    // The account a scenario is recording things on, before they are kept together.
+    /// The account a scenario is recording things on, before they are kept together.
     pub holding: Option<Account>,
-    // A key made for an account nothing was kept of, as it was kept then.
+    /// A key made for an account nothing was kept of, as it was kept then.
     pub key_made_before: Option<(AccountId, Vec<u8>)>,
-    // The read model of accounts_by_google_account.feature, with the key it names.
-    pub keyed_google: Option<
-        Opaque<
-            Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
-        >,
-    >,
+    /// The read model of `accounts_by_google_account.feature`, with the key it names.
+    pub keyed_google: Option<Opaque<Arc<AccountsByGoogleAccount>>>,
 }
 
 impl Accounts {
@@ -286,6 +276,7 @@ impl Accounts {
         }
         self.account = Some(account);
     }
+
     /// Registers the account `id` at `address`, and keeps it.
     ///
     /// # Panics
@@ -523,6 +514,11 @@ impl Accounts {
 
 // Starting -----------------------------------------------------------------
 
+/// Stands up everything that keeps accounts, on a database of the scenario's own.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::ensure` says.
 #[given(expr = "the site's key")]
 #[given(expr = "an account key store")]
 #[given(expr = "an email queue")]
@@ -531,6 +527,11 @@ async fn keeping_accounts(world: &mut Accounts) {
     world.ensure().await;
 }
 
+/// Says the moment it is.
+///
+/// # Panics
+///
+/// Where `written` is not a moment.
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Accounts, written: String) {
     world.now = Some(moment(&written));
@@ -538,6 +539,12 @@ fn the_moment(world: &mut Accounts, written: String) {
 
 // Registering, and what is done to an account ------------------------------
 
+/// Registers an account at `address`, and keeps it.
+///
+/// # Panics
+///
+/// Where `address` is not an email address, or the scenario's database cannot be made, as
+/// `Accounts::register` says.
 #[given(expr = "an account is registered at {string}")]
 #[when(expr = "an account is registered at {string}")]
 #[given(expr = "another account is registered at {string}")]
@@ -550,6 +557,12 @@ async fn an_account_is_registered(world: &mut Accounts, address: String) {
     world.register(&address, AccountId::mint()).await;
 }
 
+/// Registers the account `id` at `address`, and keeps it.
+///
+/// # Panics
+///
+/// Where `id` is not an account's id, `address` is not an email address, or the scenario's database
+/// cannot be made.
 #[given(expr = "an account {string} is registered at {string}")]
 #[when(expr = "an account {string} is registered at {string}")]
 async fn an_account_with_its_id_is_registered(world: &mut Accounts, id: String, address: String) {
@@ -558,11 +571,22 @@ async fn an_account_with_its_id_is_registered(world: &mut Accounts, id: String, 
         .await;
 }
 
+/// Registers an account at `address`, and keeps it.
+///
+/// # Panics
+///
+/// Where `address` is not an email address, or the scenario's database cannot be made, as
+/// `Accounts::register` says.
 #[given(expr = "an account for {string}")]
 async fn an_account_for(world: &mut Accounts, address: String) {
     world.register(&address, AccountId::mint()).await;
 }
 
+/// Brings an account at `address` over from the old site, and keeps it.
+///
+/// # Panics
+///
+/// Where `address` is not an email address, or the scenario's database cannot be made.
 #[given(expr = "an account for {string} is brought over from the old site")]
 async fn brought_over(world: &mut Accounts, address: String) {
     world.ensure().await;
@@ -577,6 +601,12 @@ async fn brought_over(world: &mut Accounts, address: String) {
     world.keep(account, Some(&address)).await;
 }
 
+/// Appends a registration to a new account's stream, expecting the stream to be at version 1
+/// already, and keeps the code of its refusal.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made.
 #[when(expr = "an account is registered expecting its stream to have been added to")]
 async fn registered_expecting_more(world: &mut Accounts) {
     world.ensure().await;
@@ -596,6 +626,12 @@ async fn registered_expecting_more(world: &mut Accounts) {
     world.failure = outcome.err().map(|failure| code_of(&failure));
 }
 
+/// Confirms the account's email address, giving it the name `name`, and keeps it.
+///
+/// # Panics
+///
+/// Where `name` is not a person's name, no account has been registered, it cannot be read back, or
+/// the account refuses to be confirmed.
 #[given(expr = "the account's email address is confirmed as {string}")]
 #[when(expr = "the account's email address is confirmed as {string}")]
 async fn confirmed_as(world: &mut Accounts, name: String) {
@@ -605,6 +641,12 @@ async fn confirmed_as(world: &mut Accounts, name: String) {
         .await;
 }
 
+/// Confirms the address of the account last registered at `address`, and keeps it.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, `address` is not an email address, the account
+/// cannot be read back, or it refuses to be confirmed.
 #[given(expr = "the account for {string} confirms its address")]
 #[when(expr = "the account for {string} confirms its address")]
 async fn the_account_for_confirms(world: &mut Accounts, address: String) {
@@ -615,6 +657,12 @@ async fn the_account_for_confirms(world: &mut Accounts, address: String) {
         .await;
 }
 
+/// Changes the account's name to `name`, and keeps it.
+///
+/// # Panics
+///
+/// Where `name` is not a person's name, no account has been registered, it cannot be read back, or
+/// the account refuses the name.
 #[given(expr = "the account's name is changed to {string}")]
 #[when(expr = "the account's name is changed to {string}")]
 async fn name_changed(world: &mut Accounts, name: String) {
@@ -624,6 +672,12 @@ async fn name_changed(world: &mut Accounts, name: String) {
         .await;
 }
 
+/// Asks to move the account to `address`, as `reference`, and keeps it.
+///
+/// # Panics
+///
+/// Where `address` is not an email address, no account has been registered, it cannot be read back,
+/// or the account refuses to be asked.
 #[given(expr = "moving the account to {string} is asked for, as {string}")]
 #[when(expr = "moving the account to {string} is asked for, as {string}")]
 async fn moving_asked(world: &mut Accounts, address: String, reference: String) {
@@ -637,6 +691,12 @@ async fn moving_asked(world: &mut Accounts, address: String, reference: String) 
         .await;
 }
 
+/// Moves the account to `address`, keeping `hash` as its email address hash.
+///
+/// # Panics
+///
+/// Where `address` is not an email address, no account has been registered, it cannot be read back,
+/// or the account refuses to be moved.
 #[given(expr = "the account is moved to {string} with the email address hash {string}")]
 #[when(expr = "the account is moved to {string} with the email address hash {string}")]
 async fn moved_with_hash(world: &mut Accounts, address: String, hash: String) {
@@ -650,6 +710,12 @@ async fn moved_with_hash(world: &mut Accounts, address: String, hash: String) {
         .await;
 }
 
+/// Moves the account last registered at `from` to `to`, confirming it first where it is not.
+///
+/// # Panics
+///
+/// Where no account was registered at `from`, either is not an email address, the account cannot
+/// be read back, or it refuses to be confirmed or moved.
 #[given(expr = "the account for {string} is moved to {string}")]
 #[when(expr = "the account for {string} is moved to {string}")]
 async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String) {
@@ -672,6 +738,12 @@ async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String
         .await;
 }
 
+/// Links the Google account `subject` to the account, and keeps it.
+///
+/// # Panics
+///
+/// Where no account has been registered, it cannot be read back, or the account refuses the Google
+/// account.
 #[given(expr = "the Google account {string} is linked to the account")]
 #[when(expr = "the Google account {string} is linked to the account")]
 async fn google_linked(world: &mut Accounts, subject: String) {
@@ -680,6 +752,12 @@ async fn google_linked(world: &mut Accounts, subject: String) {
         .await;
 }
 
+/// Makes an API key labelled `label` for the account, and keeps it.
+///
+/// # Panics
+///
+/// Where `label` is not a key's label, no account has been registered, it cannot be read back, or
+/// the account refuses to make the key.
 #[given(expr = "the account makes a key labelled {string}")]
 async fn makes_a_key(world: &mut Accounts, label: String) {
     let label = ApiKeyLabel::new(&label).expect("a label");
@@ -700,12 +778,22 @@ async fn makes_a_key(world: &mut Accounts, label: String) {
         .await;
 }
 
+/// Forgets the account, and keeps it.
+///
+/// # Panics
+///
+/// Where no account has been registered, or it cannot be read back.
 #[given(expr = "the account is forgotten")]
 #[when(expr = "the account is forgotten")]
 async fn the_account_is_forgotten(world: &mut Accounts) {
     world.change(|account, at| account.forget(at)).await;
 }
 
+/// Forgets the first account kept, and keeps it.
+///
+/// # Panics
+///
+/// Where no account was kept, or it cannot be read back.
 #[when(expr = "the first account is forgotten")]
 async fn the_first_account_is_forgotten(world: &mut Accounts) {
     let first = world.kept_at(1);
@@ -714,6 +802,12 @@ async fn the_first_account_is_forgotten(world: &mut Accounts) {
     world.change(|account, at| account.forget(at)).await;
 }
 
+/// Forgets the account last registered at `address`, and keeps it.
+///
+/// # Panics
+///
+/// Where no account was registered at `address`, `address` is not an email address, or the
+/// account cannot be read back.
 #[given(expr = "the account for {string} is forgotten")]
 #[when(expr = "the account for {string} is forgotten")]
 async fn the_account_for_is_forgotten(world: &mut Accounts, address: String) {
@@ -735,6 +829,11 @@ async fn reading(world: &mut Accounts, id: &AccountId) {
     }
 }
 
+/// Reads the account back, keeping it or the code of its refusal.
+///
+/// # Panics
+///
+/// Where no account has been registered, or nothing keeps accounts yet.
 #[when(expr = "the account is read back")]
 #[when(expr = "the account is read back with the new site's key")]
 async fn the_account_is_read_back(world: &mut Accounts) {
@@ -747,6 +846,11 @@ async fn the_account_is_read_back(world: &mut Accounts) {
     reading(world, &id).await;
 }
 
+/// Reads the account back twice, keeping each or the code of its refusal.
+///
+/// # Panics
+///
+/// Where no account has been registered, or nothing keeps accounts yet.
 #[when(expr = "the account is read back twice")]
 async fn read_back_twice(world: &mut Accounts) {
     let id = world
@@ -759,6 +863,11 @@ async fn read_back_twice(world: &mut Accounts) {
     reading(world, &id).await;
 }
 
+/// Reads the second account kept back, keeping it or the code of its refusal.
+///
+/// # Panics
+///
+/// Where fewer than two accounts were kept, or nothing keeps accounts yet.
 #[when(expr = "the second account is read back")]
 async fn the_second_account_is_read_back(world: &mut Accounts) {
     let second = world.kept_at(2);
@@ -778,6 +887,11 @@ impl Accounts {
     }
 }
 
+/// Checks the account read back last is called `name`.
+///
+/// # Panics
+///
+/// Where nothing was read back, or the account is called something else or nothing.
 #[then(expr = "the account is called {string}")]
 fn the_account_is_called(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -786,28 +900,53 @@ fn the_account_is_called(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the account read back last is reached at `address`.
+///
+/// # Panics
+///
+/// Where nothing was read back, or the account is reached at another address.
 #[then(expr = "the account is reached at {string}")]
 fn the_account_is_reached_at(world: &mut Accounts, address: String) {
     assert_eq!(world.last_read().email_address().as_str(), address);
 }
 
+/// Checks the account read back last is linked to the Google account `subject`.
+///
+/// # Panics
+///
+/// Where nothing was read back, or the account is linked to another Google account or none.
 #[then(expr = "the account is linked to the Google account {string}")]
 #[then(expr = "the Google account kept for the account is {string}")]
 fn the_google_account(world: &mut Accounts, subject: String) {
     assert_eq!(world.last_read().google_subject(), Some(subject.as_str()));
 }
 
+/// Checks the account was read back twice, called the same both times.
+///
+/// # Panics
+///
+/// Where it was not read back twice, or the two are called differently.
 #[then(expr = "it is called the same both times")]
 fn called_the_same(world: &mut Accounts) {
     assert_eq!(world.read.len(), 2, "It was not read back twice.");
     assert_eq!(world.read[0].name(), world.read[1].name());
 }
 
+/// Checks the account was reached at the same address both times it was read back.
+///
+/// # Panics
+///
+/// Where it was read back fewer than twice, or the two are reached at different addresses.
 #[then(expr = "it is reached at the same address both times")]
 fn reached_the_same(world: &mut Accounts) {
     assert_eq!(world.read[0].email_address(), world.read[1].email_address());
 }
 
+/// Checks the last refusal was `code`.
+///
+/// # Panics
+///
+/// Where nothing was refused, or it was refused with another code.
 #[then(expr = "reading it is refused with {string}")]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Accounts, code: String) {
@@ -818,6 +957,11 @@ fn it_is_refused_with(world: &mut Accounts, code: String) {
     );
 }
 
+/// Checks nothing was refused.
+///
+/// # Panics
+///
+/// Where it was refused.
 #[then(expr = "it is not refused")]
 fn it_is_not_refused(world: &mut Accounts) {
     assert_eq!(world.failure, None, "It was refused.");
@@ -867,18 +1011,36 @@ impl Accounts {
     }
 }
 
+/// Checks a key is kept for the account.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, the database cannot be read,
+/// or no key is kept for it.
 #[then(expr = "the account has a key")]
 async fn the_account_has_a_key(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
     assert!(world.kept_key_of(&id).await.is_some(), "It has no key.");
 }
 
+/// Checks the keys of the first two accounts kept differ.
+///
+/// # Panics
+///
+/// Where fewer than two accounts were kept, either has no key or one that cannot be opened, as
+/// `Accounts::key_of` says, or the two are the same.
 #[then(expr = "the two accounts' keys differ")]
 async fn the_two_keys_differ(world: &mut Accounts) {
     let (first, second) = (world.kept_at(1), world.kept_at(2));
     assert_ne!(world.key_of(&first).await, world.key_of(&second).await);
 }
 
+/// Checks no row of the key store holds the account's own key as it is.
+///
+/// # Panics
+///
+/// Where no account has been registered, its key cannot be opened, as `Accounts::key_of` says, the
+/// database cannot be read, or a row holds the key.
 #[then(expr = "no row of the account key store contains the account's key")]
 async fn no_row_holds_the_key(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -897,6 +1059,11 @@ async fn no_row_holds_the_key(world: &mut Accounts) {
     }
 }
 
+/// Checks the key store holds no key.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be read, or it holds a key.
 #[then(expr = "no key was made")]
 async fn no_key_was_made(world: &mut Accounts) {
     assert_eq!(
@@ -908,6 +1075,12 @@ async fn no_key_was_made(world: &mut Accounts) {
     );
 }
 
+/// Checks no event kept of the account holds `words`.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, the database cannot be read,
+/// or an event holds them.
 #[then(expr = "nothing kept of the account's events contains {string}")]
 async fn nothing_kept_contains(world: &mut Accounts, words: String) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -936,11 +1109,23 @@ async fn kept_name_of(world: &Accounts, position: usize) -> Value {
         .expect("a confirming")
 }
 
+/// Checks what the confirmings of the first two accounts keep as their names differs.
+///
+/// # Panics
+///
+/// Where fewer than two accounts were kept, either has no confirming, the database cannot be read,
+/// or the two are the same.
 #[then(expr = "what is kept of the two names differs")]
 async fn the_two_names_differ(world: &mut Accounts) {
     assert_ne!(kept_name_of(world, 1).await, kept_name_of(world, 2).await);
 }
 
+/// Encrypts `text` for the account twice, keeping both.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, or the key store refuses to
+/// encrypt.
 #[when(expr = "{string} is encrypted for the account twice")]
 async fn encrypted_twice(world: &mut Accounts, text: String) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -954,6 +1139,11 @@ async fn encrypted_twice(world: &mut Accounts, text: String) {
     }
 }
 
+/// Checks the two encryptions made differ.
+///
+/// # Panics
+///
+/// Where fewer than two encryptions were made, or the two are the same.
 #[then(expr = "the two encryptions differ")]
 fn the_two_encryptions_differ(world: &mut Accounts) {
     assert_ne!(world.encryptions[0], world.encryptions[1]);
@@ -985,6 +1175,14 @@ async fn write_name_over(world: &Accounts, position: usize, name: Value) {
         .expect("altered");
 }
 
+/// Alters one letter of what the first account's confirming keeps as its name, where the store
+/// cannot see.
+///
+/// # Panics
+///
+/// Where no account was kept, it has no confirming, what it keeps as the name is not text of at
+/// least five bytes, the letter changed is not one byte, or the database cannot be reached or does
+/// not take the change.
 #[given(expr = "what is kept of the account's name has been altered in the database")]
 async fn the_name_is_altered(world: &mut Accounts) {
     let kept = kept_name_of(world, 1).await;
@@ -995,6 +1193,13 @@ async fn the_name_is_altered(world: &mut Accounts) {
     write_name_over(world, 1, Value::String(altered)).await;
 }
 
+/// Copies what the first account's confirming keeps as its name over the second's, where the
+/// store cannot see.
+///
+/// # Panics
+///
+/// Where fewer than two accounts were kept, either has no confirming, or the database cannot be
+/// reached or does not take the change.
 #[given(
     expr = "what is kept of the first account's name has been copied over the second account's in the database"
 )]
@@ -1003,12 +1208,24 @@ async fn the_name_is_copied(world: &mut Accounts) {
     write_name_over(world, 2, first).await;
 }
 
+/// Notes every event kept of the account, as it is kept.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, or the database cannot be
+/// read.
 #[given(expr = "every event is noted")]
 async fn every_event_is_noted(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
     world.noted = world.events_of(&id).await;
 }
 
+/// Checks every event noted of the account is still kept.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, the database cannot be read,
+/// or an event noted is gone.
 #[then(expr = "the account's events are all still kept")]
 async fn all_still_kept(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -1023,6 +1240,12 @@ async fn all_still_kept(world: &mut Accounts) {
     }
 }
 
+/// Checks every event noted that held something personal is kept differently now.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, the database cannot be read,
+/// or such an event is gone or is kept as it was.
 #[then(expr = "every event that held something personal is kept differently")]
 async fn personal_kept_differently(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -1039,6 +1262,11 @@ async fn personal_kept_differently(world: &mut Accounts) {
     }
 }
 
+/// Makes an account key store with no site's key, keeping the code of its refusal.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::ensure` says.
 #[when(expr = "an account key store is made with no site's key")]
 async fn made_with_no_site_key(world: &mut Accounts) {
     world.ensure().await;
@@ -1047,11 +1275,23 @@ async fn made_with_no_site_key(world: &mut Accounts) {
         .map(|refused| refused.code().to_owned());
 }
 
+/// Keeps accounts with a new site's key from now on.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or the key store refuses the key, as `Accounts::keep_with`
+/// says.
 #[given(expr = "the account key store is made again with a different site's key")]
 fn made_again_with_another_key(world: &mut Accounts) {
     world.keep_with(&a_key());
 }
 
+/// Changes the site's key to a new one, noting every event kept beforehand.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be read, the key store refuses to change
+/// the key, or it refuses the new one.
 #[when(expr = "the site's key is changed to a new one")]
 async fn the_site_key_is_changed(world: &mut Accounts) {
     // What every event was before, to say afterwards that none was rewritten.
@@ -1070,6 +1310,11 @@ async fn the_site_key_is_changed(world: &mut Accounts) {
     world.keep_with(&new_key);
 }
 
+/// Checks every event of the accounts kept is kept exactly as it was noted.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be read, or an event is kept differently.
 #[then(expr = "every event is kept exactly as it was before")]
 async fn every_event_as_before(world: &mut Accounts) {
     let ids = world.kept.clone();
@@ -1082,9 +1327,10 @@ async fn every_event_as_before(world: &mut Accounts) {
 
 // The kinds of account event ---------------------------------------------------
 
-// The kinds of account event that hold nothing personal: no name, no email address and no Google
-// account. A kind is added here only after reading what it holds, and one that holds something
-// personal is added to what forgetting rewrites, `PERSONAL` in account_event_sealing.rs, instead.
+/// The kinds of account event that hold nothing personal: no name, no email address and no Google
+/// account. A kind is added here only after reading what it holds, and one that holds something
+/// personal is added to what forgetting rewrites, `PERSONAL` in `account_event_sealing.rs`,
+/// instead.
 const HOLDING_NOTHING_PERSONAL: &[&str] = &[
     "account-signed-in",
     "account-password-hashed-again",
@@ -1096,7 +1342,7 @@ const HOLDING_NOTHING_PERSONAL: &[&str] = &[
     "account-api-key-limits-changed",
 ];
 
-// A kind made up for the scenarios, which is only ever what a scenario says of it.
+/// A kind made up for the scenarios, which is only ever what a scenario says of it.
 const A_KIND: &str = "account-example-happened";
 
 #[given(expr = "a kind of account event the site knows")]
@@ -1123,6 +1369,11 @@ fn every_kind(world: &mut Accounts) {
         .collect();
 }
 
+/// Checks forgetting does not rewrite the kind of account event.
+///
+/// # Panics
+///
+/// Where no kind has been named, or forgetting rewrites it.
 #[given(expr = "forgetting does not rewrite it")]
 fn forgetting_does_not_rewrite_it(world: &mut Accounts) {
     assert!(
@@ -1132,12 +1383,22 @@ fn forgetting_does_not_rewrite_it(world: &mut Accounts) {
     );
 }
 
+/// Makes forgetting rewrite the kind of account event.
+///
+/// # Panics
+///
+/// Where no kind has been named.
 #[given(expr = "forgetting rewrites it")]
 fn forgetting_rewrites_it(world: &mut Accounts) {
     let kind = world.a_kind.clone().expect("a kind");
     world.rewritten.push(kind);
 }
 
+/// Checks the kind of account event is not said to hold nothing personal.
+///
+/// # Panics
+///
+/// Where no kind has been named, or it is said to hold nothing personal.
 #[given(expr = "it is not said to hold nothing personal")]
 fn not_said_to_hold_nothing(world: &mut Accounts) {
     assert!(
@@ -1147,6 +1408,11 @@ fn not_said_to_hold_nothing(world: &mut Accounts) {
     );
 }
 
+/// Says the kind of account event holds nothing personal.
+///
+/// # Panics
+///
+/// Where no kind has been named.
 #[given(expr = "it is said to hold nothing personal")]
 fn said_to_hold_nothing(world: &mut Accounts) {
     let kind = world.a_kind.clone().expect("a kind");
@@ -1165,11 +1431,21 @@ fn the_kinds_are_checked(world: &mut Accounts) {
     );
 }
 
+/// Checks the kind made up for the scenarios is the only one named as not accounted for.
+///
+/// # Panics
+///
+/// Where the kinds have not been checked, or another set of kinds is named.
 #[then(expr = "the kind is named as not accounted for")]
 fn the_kind_is_named(world: &mut Accounts) {
     assert_eq!(world.not_accounted_for, Some(vec![A_KIND.to_owned()]));
 }
 
+/// Checks every kind of account event is accounted for.
+///
+/// # Panics
+///
+/// Where the kinds have not been checked, or a kind is named as not accounted for.
 #[then(expr = "nothing is named as not accounted for")]
 fn nothing_is_named(world: &mut Accounts) {
     assert_eq!(
@@ -1181,6 +1457,12 @@ fn nothing_is_named(world: &mut Accounts) {
 
 // Finding accounts by their address ----------------------------------------------
 
+/// Looks for the account for `address` in the read model, keeping what is found.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, `address` is not an email address, or the read
+/// model fails to look.
 #[when(expr = "the account for {string} is looked for")]
 async fn looked_for(world: &mut Accounts, address: String) {
     world.ensure().await;
@@ -1194,6 +1476,12 @@ async fn looked_for(world: &mut Accounts, address: String) {
     );
 }
 
+/// Looks for the confirmed account for `address` in the read model, keeping what is found.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, `address` is not an email address, or the read model fails to
+/// look.
 #[when(expr = "the confirmed account for {string} is looked for")]
 async fn confirmed_looked_for(world: &mut Accounts, address: String) {
     let by_address = world.by_address();
@@ -1206,6 +1494,11 @@ async fn confirmed_looked_for(world: &mut Accounts, address: String) {
     );
 }
 
+/// Checks something was looked for, and nothing was found.
+///
+/// # Panics
+///
+/// Where nothing was looked for, or something was found.
 #[then(expr = "nothing is found")]
 fn nothing_is_found(world: &mut Accounts) {
     assert_eq!(
@@ -1215,6 +1508,11 @@ fn nothing_is_found(world: &mut Accounts) {
     );
 }
 
+/// Checks the first account registered is what was found.
+///
+/// # Panics
+///
+/// Where something else, or nothing, was found.
 #[then(expr = "it is found")]
 fn it_is_found(world: &mut Accounts) {
     let first = world
@@ -1225,6 +1523,11 @@ fn it_is_found(world: &mut Accounts) {
     assert_eq!(world.found.clone().flatten(), first);
 }
 
+/// Checks the second account registered at the first address is what was found.
+///
+/// # Panics
+///
+/// Where something else, or nothing, was found.
 #[then(expr = "the other account is found")]
 fn the_other_is_found(world: &mut Accounts) {
     let other = world
@@ -1235,6 +1538,11 @@ fn the_other_is_found(world: &mut Accounts) {
     assert_eq!(world.found.clone().flatten(), other);
 }
 
+/// Checks the read model of accounts by email address holds `count` rows.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be read, or it holds another number.
 #[then(expr = "the read model holds {int} row(s)")]
 async fn the_read_model_holds(world: &mut Accounts, count: usize) {
     assert_eq!(
@@ -1246,6 +1554,11 @@ async fn the_read_model_holds(world: &mut Accounts, count: usize) {
     );
 }
 
+/// Checks no row of the read model of accounts by email address holds an address hash.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be read, or a row holds one.
 #[then(expr = "the read model holds no address hash")]
 async fn holds_no_hash(world: &mut Accounts) {
     let held = world
@@ -1268,6 +1581,11 @@ async fn rows_as_text(world: &Accounts) -> Vec<String> {
         .await
 }
 
+/// Checks no row of the read model of accounts by email address holds `words`.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be read, or a row holds them.
 #[then(expr = "no row of the read model contains {string}")]
 async fn no_row_contains(world: &mut Accounts, words: String) {
     for row in rows_as_text(world).await {
@@ -1275,6 +1593,12 @@ async fn no_row_contains(world: &mut Accounts, words: String) {
     }
 }
 
+/// Checks no row of the read model of accounts by email address holds the SHA-256 of `words`, in
+/// hex.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be read, or a row holds it.
 #[then(expr = "no row of the read model contains the SHA-256 of {string}")]
 async fn no_row_contains_the_sha256(world: &mut Accounts, words: String) {
     let plain = hex::encode(Sha256::digest(words.as_bytes()));
@@ -1311,26 +1635,56 @@ async fn projected_again(world: &mut Accounts, kind: &str) {
         .expect("projected");
 }
 
+/// Projects the first account's registering again, by itself.
+///
+/// # Panics
+///
+/// Where no account was kept, or as `projected_again` does: the event cannot be read or is not
+/// taken.
 #[when(expr = "its registering is projected again")]
 async fn registering_again(world: &mut Accounts) {
     projected_again(world, "account-registered").await;
 }
 
+/// Projects the first account's confirming again, by itself.
+///
+/// # Panics
+///
+/// Where no account was kept, it has no confirming, or as `projected_again` does: the event cannot
+/// be read or is not taken.
 #[when(expr = "its confirming is projected again")]
 async fn confirming_again(world: &mut Accounts) {
     projected_again(world, "account-email-address-confirmed").await;
 }
 
+/// Projects the first account's forgetting again, by itself.
+///
+/// # Panics
+///
+/// Where no account was kept, it has no forgetting, or as `projected_again` does: the event cannot
+/// be read or is not taken.
 #[when(expr = "its forgetting is projected again")]
 async fn forgetting_again(world: &mut Accounts) {
     projected_again(world, "account-forgotten").await;
 }
 
+/// Projects the first account's move to another address again, by itself.
+///
+/// # Panics
+///
+/// Where no account was kept, it was never moved, or as `projected_again` does: the event cannot be
+/// read or is not taken.
 #[when(expr = "its move is projected again")]
 async fn move_again(world: &mut Accounts) {
     projected_again(world, "account-email-address-changed").await;
 }
 
+/// Deletes every account's key, straight from the key store's table.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or the database cannot be reached or does not take the
+/// deletion.
 #[given(expr = "every account's key is deleted")]
 async fn every_key_is_deleted(world: &mut Accounts) {
     let database = world.database();
@@ -1365,18 +1719,33 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     world.failure = outcome.err().map(|failure| code_of(&failure));
 }
 
+/// Rebuilds the read model from the accounts kept, in the order they were kept.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the read model is rebuilt from the events")]
 async fn rebuilt(world: &mut Accounts) {
     let streams = world.kept.clone();
     rebuild(world, streams).await;
 }
 
+/// Rebuilds the read model from the accounts kept, the newest first.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the read model is rebuilt from the events, the newest account first")]
 async fn rebuilt_newest_first(world: &mut Accounts) {
     let streams = world.kept.iter().rev().cloned().collect();
     rebuild(world, streams).await;
 }
 
+/// Checks the rebuild did not fail.
+///
+/// # Panics
+///
+/// Where it failed.
 #[then(expr = "it is rebuilt without failing")]
 fn rebuilt_without_failing(world: &mut Accounts) {
     assert_eq!(world.failure, None, "It failed.");
@@ -1389,11 +1758,21 @@ fn a_command_that_queues(world: &mut Accounts, kind: String, to: String) {
     world.command = Some((kind, to, false));
 }
 
+/// Makes the command fail once it has queued its email.
+///
+/// # Panics
+///
+/// Where there is no command.
 #[given(expr = "the command fails after queueing it")]
 fn the_command_fails(world: &mut Accounts) {
     world.command.as_mut().expect("There is no command.").2 = true;
 }
 
+/// Sends the command in a request of its own, keeping the code of its failure.
+///
+/// # Panics
+///
+/// Where there is no command, or nothing keeps accounts yet.
 #[when(expr = "the command is sent")]
 async fn the_command_is_sent(world: &mut Accounts) {
     let (kind, to, fails) = world.command.clone().expect("There is no command.");
@@ -1411,6 +1790,11 @@ async fn the_command_is_sent(world: &mut Accounts) {
     world.failure = outcome.err().map(|failure| code_of(&failure));
 }
 
+/// Queues an email of `kind` to `to`, keeping the code of a refusal.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::queue_email` says.
 #[given(expr = "the email {string} has been queued for {string}")]
 #[when(expr = "the email {string} has been queued for {string}")]
 #[given(expr = "the email {string} is queued for {string}")]
@@ -1420,6 +1804,12 @@ async fn queued_for(world: &mut Accounts, kind: String, to: String) {
     world.queue_email(email).await;
 }
 
+/// Queues an email of `kind` to `to` at `at`, keeping the code of a refusal.
+///
+/// # Panics
+///
+/// Where `at` is not a moment, or the scenario's database cannot be made, as
+/// `Accounts::queue_email` says.
 #[given(expr = "the email {string} is queued for {string} at {string}")]
 #[when(expr = "the email {string} is queued for {string} at {string}")]
 async fn queued_for_at(world: &mut Accounts, kind: String, to: String, at: String) {
@@ -1430,6 +1820,13 @@ async fn queued_for_at(world: &mut Accounts, kind: String, to: String, at: Strin
     world.queue_email(email).await;
 }
 
+/// Queues an email of `kind` to `to` at `at`, with a link that works until `until`, keeping the
+/// code of a refusal.
+///
+/// # Panics
+///
+/// Where `at` or `until` is not a moment, or the scenario's database cannot be made, as
+/// `Accounts::queue_email` says.
 #[given(
     expr = "the email {string} is queued for {string} at {string} with a link that works until {string}"
 )]
@@ -1452,6 +1849,11 @@ async fn queued_with_a_link_until(
     world.queue_email(email).await;
 }
 
+/// Queues an email of `kind` to `to` in `language`, keeping the code of a refusal.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::queue_email` says.
 #[given(expr = "the email {string} is queued for {string} in {string}")]
 #[when(expr = "the email {string} is queued for {string} in {string}")]
 async fn queued_in(world: &mut Accounts, kind: String, to: String, language: String) {
@@ -1462,6 +1864,12 @@ async fn queued_in(world: &mut Accounts, kind: String, to: String, language: Str
     world.queue_email(email).await;
 }
 
+/// Queues an email of `kind` to `to`, with replies going to `reply_to`, keeping the code of a
+/// refusal.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::queue_email` says.
 #[given(expr = "the email {string} is queued for {string} with replies to {string}")]
 #[when(expr = "the email {string} is queued for {string} with replies to {string}")]
 async fn queued_with_replies(world: &mut Accounts, kind: String, to: String, reply_to: String) {
@@ -1472,6 +1880,11 @@ async fn queued_with_replies(world: &mut Accounts, kind: String, to: String, rep
     world.queue_email(email).await;
 }
 
+/// Queues an email of `kind` to `to` with the link `link`, keeping the code of a refusal.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::queue_email` says.
 #[given(expr = "the email {string} is queued for {string} with the link {string}")]
 #[when(expr = "the email {string} is queued for {string} with the link {string}")]
 async fn queued_with_the_link(world: &mut Accounts, kind: String, to: String, link: String) {
@@ -1495,6 +1908,12 @@ impl Accounts {
     }
 }
 
+/// Queues an email of `kind` for the account, at its address, keeping the code of a refusal.
+///
+/// # Panics
+///
+/// Where no account has been registered, or the scenario's database cannot be made, as
+/// `Accounts::queue_email` says.
 #[given(expr = "the email {string} is queued for the account")]
 #[when(expr = "the email {string} is queued for the account")]
 async fn queued_for_the_account(world: &mut Accounts, kind: String) {
@@ -1502,12 +1921,24 @@ async fn queued_for_the_account(world: &mut Accounts, kind: String) {
     world.queue_email(email).await;
 }
 
+/// Queues an email asking the account to confirm its address, keeping the code of a refusal.
+///
+/// # Panics
+///
+/// Where no account has been registered, or the scenario's database cannot be made, as
+/// `Accounts::queue_email` says.
 #[when(expr = "an email is queued for the account")]
 async fn an_email_for_the_account(world: &mut Accounts) {
     let email = world.email_for_the_account("Email.ConfirmAddress");
     world.queue_email(email).await;
 }
 
+/// Queues an email of `kind` for the account with the link `link`, keeping the code of a refusal.
+///
+/// # Panics
+///
+/// Where no account has been registered, or the scenario's database cannot be made, as
+/// `Accounts::queue_email` says.
 #[when(expr = "the email {string} is queued for the account with the link {string}")]
 async fn queued_for_the_account_with_a_link(world: &mut Accounts, kind: String, link: String) {
     let mut email = world.email_for_the_account(&kind);
@@ -1517,6 +1948,11 @@ async fn queued_for_the_account_with_a_link(world: &mut Accounts, kind: String, 
 
 // Each numbered in what fills it, in the order it was queued, so that the order it is listed or
 // written in can be read off it.
+/// Queues `count` emails to `to`, one after another.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::queue_email` says.
 #[given(
     expr = "{int} emails have been queued for {string}, one after another, due at the same moment"
 )]
@@ -1529,6 +1965,13 @@ async fn many_queued(world: &mut Accounts, count: usize, to: String) {
     }
 }
 
+/// Alters one letter of what the queue keeps sealed of its one email, where the queue cannot see.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be reached or does not take the change,
+/// the queue does not hold exactly one email, what is kept is shorter than five bytes, or the
+/// letter changed is not one byte.
 #[given(expr = "what is kept of the email has been altered in the database")]
 async fn the_email_is_altered(world: &mut Accounts) {
     let database = world.database();
@@ -1571,17 +2014,32 @@ fn the_writer_cannot(world: &mut Accounts) {
     world.writer.cannot.store(true, Ordering::Relaxed);
 }
 
+/// Sends every email due at the scenario's moment, keeping the code of a failure.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `Accounts::send_at` says.
 #[given(expr = "what is queued is sent")]
 #[when(expr = "what is queued is sent")]
 async fn what_is_queued_is_sent(world: &mut Accounts) {
     world.send_at(world.moment()).await;
 }
 
+/// Sends every email due at the scenario's moment, keeping the code of a failure.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `Accounts::send_at` says.
 #[when(expr = "what is queued is sent with the new site's key")]
 async fn sent_with_the_new_key(world: &mut Accounts) {
     world.send_at(world.moment()).await;
 }
 
+/// Sends every email due at `at`, keeping the code of a failure.
+///
+/// # Panics
+///
+/// Where `at` is not a moment, or nothing keeps accounts yet, as `Accounts::send_at` says.
 #[given(expr = "what is queued is sent at {string}")]
 #[when(expr = "what is queued is sent at {string}")]
 async fn sent_at(world: &mut Accounts, at: String) {
@@ -1590,6 +2048,11 @@ async fn sent_at(world: &mut Accounts, at: String) {
 
 // The second begins once the first is part way through sending, after it has taken the email and
 // before it has taken it out of the queue, which is when two senders could both take it.
+/// Sends every email due at the scenario's moment with two senders at once.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or either sender fails.
 #[when(expr = "what is queued is sent by two senders at once")]
 async fn two_senders(world: &mut Accounts) {
     let queue = Arc::clone(&world.keeping().queue);
@@ -1603,6 +2066,12 @@ async fn two_senders(world: &mut Accounts) {
     second.expect("sent");
 }
 
+/// Tries sending the queue's one email `times` times, each as soon as it is due.
+///
+/// # Panics
+///
+/// Where the queue does not hold exactly one email, the email is given up before it has been tried
+/// `times` times, or nothing keeps accounts yet, or the queue cannot be read.
 #[given(expr = "sending the email has been tried {int} times, each as soon as it was due")]
 #[when(expr = "sending the email has been tried {int} times, each as soon as it was due")]
 async fn tried_times(world: &mut Accounts, times: usize) {
@@ -1613,11 +2082,21 @@ async fn tried_times(world: &mut Accounts, times: usize) {
     }
 }
 
+/// Lists every email in the queue.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or the queue cannot be read.
 #[when(expr = "what is queued is listed")]
 async fn what_is_listed(world: &mut Accounts) {
     world.listed = world.emails().await;
 }
 
+/// Checks the emails listed are in the order they were queued.
+///
+/// # Panics
+///
+/// Where they are listed in another order.
 #[then(expr = "the emails are listed in the order they were queued")]
 fn listed_in_order(world: &mut Accounts) {
     let numbers: Vec<String> = world
@@ -1634,6 +2113,12 @@ fn listed_in_order(world: &mut Accounts) {
     assert_eq!(numbers, world.queued_in_order);
 }
 
+/// Checks every email queued was sent, written in the order they were queued.
+///
+/// # Panics
+///
+/// Where another number was sent, they were written in another order, or a lock on what was sent or
+/// what was asked has been poisoned by a panic while it was held.
 #[then(expr = "the emails were sent in the order they were queued")]
 fn sent_in_order(world: &mut Accounts) {
     assert_eq!(world.sent().len(), world.queued_in_order.len());
@@ -1645,6 +2130,11 @@ fn sent_in_order(world: &mut Accounts) {
     assert_eq!(numbers, world.queued_in_order);
 }
 
+/// Checks an email of `kind` to `to` is in the queue.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the queue cannot be read, or no such email is in it.
 #[then(expr = "the email {string} is queued for {string}")]
 async fn the_email_is_queued(world: &mut Accounts, kind: String, to: String) {
     let emails = world.emails().await;
@@ -1657,6 +2147,12 @@ async fn the_email_is_queued(world: &mut Accounts, kind: String, to: String) {
 }
 
 // An email given up is kept a while, to be looked into, and is not waiting to be sent.
+/// Checks nothing in the queue is waiting to be sent.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the queue cannot be read, or an email in it has not been
+/// given up.
 #[then(expr = "nothing is queued to be sent")]
 async fn nothing_is_queued(world: &mut Accounts) {
     let waiting: Vec<QueuedEmail> = world
@@ -1671,11 +2167,22 @@ async fn nothing_is_queued(world: &mut Accounts) {
     );
 }
 
+/// Checks the queue holds `count` emails.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the queue cannot be read, or it holds another number.
 #[then(expr = "the queue holds {int} email(s)")]
 async fn the_queue_holds(world: &mut Accounts, count: usize) {
     assert_eq!(world.emails().await.len(), count);
 }
 
+/// Checks `to` was sent an email, and the writer was asked to write `kind`.
+///
+/// # Panics
+///
+/// Where `to` was sent nothing, the writer was not asked to write `kind`, or a lock on what was
+/// sent or what was asked has been poisoned by a panic while it was held.
 #[then(expr = "{string} was sent the email {string}")]
 fn was_sent_the_email(world: &mut Accounts, to: String, kind: String) {
     let sent = world.sent();
@@ -1689,6 +2196,12 @@ fn was_sent_the_email(world: &mut Accounts, to: String, kind: String) {
     );
 }
 
+/// Checks `to` was sent `count` emails.
+///
+/// # Panics
+///
+/// Where `to` was sent another number, or a lock on what was sent has been poisoned by a panic
+/// while it was held.
 #[then(expr = "{string} was sent {int} email(s)")]
 fn was_sent_count(world: &mut Accounts, to: String, count: usize) {
     assert_eq!(
@@ -1697,6 +2210,12 @@ fn was_sent_count(world: &mut Accounts, to: String, count: usize) {
     );
 }
 
+/// Checks the queue holds something, and no row of it holds `words`.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the database cannot be read, the queue holds nothing, or a row
+/// holds them.
 #[then(expr = "no row of the queue contains {string}")]
 async fn no_queue_row_contains(world: &mut Accounts, words: String) {
     let rows = world
@@ -1708,6 +2227,12 @@ async fn no_queue_row_contains(world: &mut Accounts, words: String) {
     }
 }
 
+/// Checks the email sent to `to` has replies going to `reply_to`.
+///
+/// # Panics
+///
+/// Where nothing was sent to `to`, its replies go elsewhere or nowhere, or a lock on what was sent
+/// has been poisoned by a panic while it was held.
 #[then(expr = "the email sent to {string} has replies going to {string}")]
 fn replies_going_to(world: &mut Accounts, to: String, reply_to: String) {
     let sent = world
@@ -1718,6 +2243,12 @@ fn replies_going_to(world: &mut Accounts, to: String, reply_to: String) {
     assert_eq!(sent.reply_to.as_deref(), Some(reply_to.as_str()));
 }
 
+/// Checks the email sent to `to` has no reply address.
+///
+/// # Panics
+///
+/// Where nothing was sent to `to`, it has a reply address, or a lock on what was sent has been
+/// poisoned by a panic while it was held.
 #[then(expr = "the email sent to {string} has no reply address")]
 fn no_reply_address(world: &mut Accounts, to: String) {
     let sent = world
@@ -1728,6 +2259,13 @@ fn no_reply_address(world: &mut Accounts, to: String) {
     assert_eq!(sent.reply_to, None);
 }
 
+/// Checks the email sent to `to` has the subject the writer wrote for the first email it was asked
+/// to write.
+///
+/// # Panics
+///
+/// Where nothing was sent to `to`, the writer was asked nothing, the subject is another, or
+/// a lock on what was sent or what was asked has been poisoned by a panic while it was held.
 #[then(expr = "the email sent to {string} has the subject the writer wrote")]
 fn the_subject(world: &mut Accounts, to: String) {
     let sent = world
@@ -1739,6 +2277,13 @@ fn the_subject(world: &mut Accounts, to: String) {
     assert_eq!(sent.subject, format!("The subject of {}", asked.kind));
 }
 
+/// Checks the email sent to `to` has the body the writer wrote for the first email it was asked to
+/// write.
+///
+/// # Panics
+///
+/// Where nothing was sent to `to`, the writer was asked nothing, the body is another, or a lock on
+/// what was sent or what was asked has been poisoned by a panic while it was held.
 #[then(expr = "the email sent to {string} has the body the writer wrote")]
 fn the_body(world: &mut Accounts, to: String) {
     let sent = world
@@ -1753,16 +2298,31 @@ fn the_body(world: &mut Accounts, to: String) {
     );
 }
 
+/// Checks the writer was asked to write an email of `kind`.
+///
+/// # Panics
+///
+/// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
 #[then(expr = "the writer was asked to write {string}")]
 fn asked_to_write(world: &mut Accounts, kind: String) {
     assert!(world.asked().iter().any(|email| email.kind == kind));
 }
 
+/// Checks the writer was asked to write an email in `language`.
+///
+/// # Panics
+///
+/// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
 #[then(expr = "the writer was asked to write it in {string}")]
 fn asked_in(world: &mut Accounts, language: String) {
     assert!(world.asked().iter().any(|email| email.language == language));
 }
 
+/// Checks the writer was given `link` to fill an email with.
+///
+/// # Panics
+///
+/// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
 #[then(expr = "the writer was given the link {string}")]
 fn given_the_link(world: &mut Accounts, link: String) {
     assert!(
@@ -1773,11 +2333,23 @@ fn given_the_link(world: &mut Accounts, link: String) {
     );
 }
 
+/// Checks sending the queue's one email has been tried `times` times.
+///
+/// # Panics
+///
+/// Where the queue does not hold exactly one email, nothing keeps accounts yet, the queue cannot be
+/// read, or it has been tried another number of times.
 #[then(expr = "sending the email has been tried {int} time(s)")]
 async fn tried(world: &mut Accounts, times: i32) {
     assert_eq!(world.the_email().await.tries, times);
 }
 
+/// Checks the queue's one email is to `to`, and sending it has been tried `times` times.
+///
+/// # Panics
+///
+/// Where the queue does not hold exactly one email, nothing keeps accounts yet, the queue cannot be
+/// read, or the email is to someone else or has been tried another number of times.
 #[then(expr = "sending the email to {string} has been tried {int} time(s)")]
 async fn tried_to(world: &mut Accounts, to: String, times: i32) {
     let email = world.the_email().await;
@@ -1785,6 +2357,12 @@ async fn tried_to(world: &mut Accounts, to: String, times: i32) {
     assert_eq!(email.tries, times);
 }
 
+/// Checks the queue's one email is due again `minutes` minutes after it was last tried.
+///
+/// # Panics
+///
+/// Where the queue does not hold exactly one email, nothing keeps accounts yet, or the queue cannot
+/// be read, the email has not been tried, or it is due at another moment.
 #[then(expr = "the email is due again {int} minute(s) after it last failed")]
 async fn due_again(world: &mut Accounts, minutes: i64) {
     let email = world.the_email().await;
@@ -1795,6 +2373,12 @@ async fn due_again(world: &mut Accounts, minutes: i64) {
     );
 }
 
+/// Checks exactly one email of `kind` to `to` is in the queue, given up.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, the queue cannot be read, or there is not exactly one such
+/// email given up.
 #[then(expr = "the email {string} for {string} is given up")]
 async fn given_up(world: &mut Accounts, kind: String, to: String) {
     let emails = world.emails().await;
@@ -1809,8 +2393,12 @@ async fn given_up(world: &mut Accounts, kind: String, to: String) {
 
 // What the scenarios added in the Rust port ask -----------------------------------
 
-// Each appends the account's registering, as the first event of its stream, in a request of its
-// own, both underway at once.
+/// Appends the same account's registering twice, each as the first event of its stream, in a
+/// request of its own, both underway at once, and keeps how each was answered.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `Accounts::ensure` says.
 #[when(expr = "two appends each register the same account at once")]
 async fn two_appends_register_at_once(world: &mut Accounts) {
     world.ensure().await;
@@ -1838,6 +2426,11 @@ async fn two_appends_register_at_once(world: &mut Accounts) {
     ];
 }
 
+/// Checks exactly one of the two appends was refused, with `code`.
+///
+/// # Panics
+///
+/// Where neither or both were refused, or one was refused with another code.
 #[then(expr = "one of them is refused with {string}")]
 fn one_is_refused_with(world: &mut Accounts, code: String) {
     let refused: Vec<&Option<String>> = world
@@ -1853,6 +2446,11 @@ fn one_is_refused_with(world: &mut Accounts, code: String) {
     );
 }
 
+/// Checks exactly one of the two appends was kept.
+///
+/// # Panics
+///
+/// Where neither or both were kept.
 #[then(expr = "the other is kept")]
 fn the_other_is_kept(world: &mut Accounts) {
     assert_eq!(
@@ -1867,6 +2465,13 @@ fn the_other_is_kept(world: &mut Accounts) {
     );
 }
 
+/// Forgets the account, appending its forgetting expecting its stream to be one event further on
+/// than it is, and keeps the code of its refusal.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, or the account cannot be read
+/// back.
 #[when(expr = "the account is forgotten expecting its stream to have been added to")]
 async fn forgotten_expecting_more(world: &mut Accounts) {
     let mut account = world.the_account().await;
@@ -1885,12 +2490,24 @@ async fn forgotten_expecting_more(world: &mut Accounts) {
     world.failure = outcome.err().map(|failure| code_of(&failure));
 }
 
+/// Checks every event kept of the account is kept exactly as it was noted.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, the database cannot be read,
+/// or an event is kept differently.
 #[then(expr = "every event is kept exactly as it was noted")]
 async fn kept_as_noted(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
     assert_eq!(world.events_of(&id).await, world.noted);
 }
 
+/// Checks the account's key is not marked as forgotten.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, the database cannot be read,
+/// the account has no key, or it is marked as forgotten.
 #[then(expr = "the account's key is not marked as forgotten")]
 async fn key_not_forgotten(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -1920,6 +2537,12 @@ impl Accounts {
     }
 }
 
+/// Changes the account's name to `name`, holding the change to be kept with what follows.
+///
+/// # Panics
+///
+/// Where `name` is not a person's name, the account refuses it, or, where no account is held,
+/// no account has been registered, nothing keeps accounts yet, or the account cannot be read back.
 #[given(expr = "the account's name is changed to {string}, not yet kept")]
 async fn renamed_not_kept(world: &mut Accounts, name: String) {
     let mut account = world.holding().await;
@@ -1928,6 +2551,12 @@ async fn renamed_not_kept(world: &mut Accounts, name: String) {
     world.holding = Some(account);
 }
 
+/// Forgets the account, holding the forgetting to be kept with what follows.
+///
+/// # Panics
+///
+/// Where no account is held and none can be read back: no account has been registered, nothing
+/// keeps accounts yet, or the account cannot be read back.
 #[given(expr = "the account is forgotten, not yet kept")]
 async fn forgotten_not_kept(world: &mut Accounts) {
     let mut account = world.holding().await;
@@ -1935,6 +2564,11 @@ async fn forgotten_not_kept(world: &mut Accounts) {
     world.holding = Some(account);
 }
 
+/// Keeps everything the account held recorded, in one append.
+///
+/// # Panics
+///
+/// Where the account has recorded nothing to keep, or nothing keeps accounts yet.
 #[when(expr = "what the account recorded is kept")]
 async fn what_was_recorded_is_kept(world: &mut Accounts) {
     let account = world
@@ -1944,6 +2578,12 @@ async fn what_was_recorded_is_kept(world: &mut Accounts) {
     world.keep(account, None).await;
 }
 
+/// Deletes the account's key, straight from the key store's table.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, or the database cannot be
+/// reached or does not take the deletion.
 #[given(expr = "the account's key is deleted")]
 async fn the_key_is_deleted(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -1957,6 +2597,12 @@ async fn the_key_is_deleted(world: &mut Accounts) {
 
 // Marked forgotten where nothing else is done, as no forgetting the site does leaves it: what is
 // asked is what sending does with an email whose account can no longer be written to.
+/// Marks the account's key as forgotten, straight in the key store's table.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, or the database cannot be
+/// reached or does not take the change.
 #[given(expr = "the account's key is marked as forgotten, its emails left in the queue")]
 async fn key_marked_forgotten(world: &mut Accounts) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -1968,6 +2614,12 @@ async fn key_marked_forgotten(world: &mut Accounts) {
         .expect("marked");
 }
 
+/// Reserves `address` for a new account, of which nothing is kept yet.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, `address` is not an email address, or the read
+/// model refuses to reserve it.
 #[given(expr = "the address {string} is reserved for a new account")]
 async fn reserved_for_a_new_account(world: &mut Accounts, address: String) {
     world.ensure().await;
@@ -1981,6 +2633,11 @@ async fn reserved_for_a_new_account(world: &mut Accounts, address: String) {
     world.reserved = Some(id);
 }
 
+/// Brings the account `address` was reserved for over from the old site, and keeps it.
+///
+/// # Panics
+///
+/// Where no address was reserved, `address` is not an email address, or nothing keeps accounts yet.
 #[given(expr = "that account is brought over from the old site at {string}")]
 async fn that_account_brought_over(world: &mut Accounts, address: String) {
     let id = world.reserved.clone().expect("No address was reserved.");
@@ -1997,6 +2654,12 @@ async fn that_account_brought_over(world: &mut Accounts, address: String) {
 
 // What the account's change of name says, read back with its key: what was kept, and not what was
 // asked for, since the two differ only where the change was kept as forgotten.
+/// Checks the account's change of name reads back as `name`.
+///
+/// # Panics
+///
+/// Where no account has been registered, nothing keeps accounts yet, its events cannot be read
+/// back, it has no change of name, or the change reads back as another name.
 #[then(expr = "the change of name reads back as {string}")]
 async fn the_change_of_name_reads_back_as(world: &mut Accounts, name: String) {
     let id = world.account.as_ref().expect("No account.").id().clone();
@@ -2016,6 +2679,12 @@ async fn the_change_of_name_reads_back_as(world: &mut Accounts, name: String) {
 }
 
 // A key made for the account and nothing else: what something gone wrong would leave.
+/// Makes a key for the account `id`, of which nothing else is kept, and notes it.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, `id` is not an account's id, the key store
+/// refuses to make the key, or it cannot then be read.
 #[given(expr = "a key was made for the account {string}")]
 async fn a_key_left_behind(world: &mut Accounts, id: String) {
     world.ensure().await;
@@ -2029,6 +2698,12 @@ async fn a_key_left_behind(world: &mut Accounts, id: String) {
     world.key_made_before = Some((id, kept));
 }
 
+/// Checks the key kept for the account is the one made before.
+///
+/// # Panics
+///
+/// Where no key was made before, nothing keeps accounts yet, the database cannot be read, or
+/// another key or none is kept.
 #[then(expr = "the account's key is the one made before")]
 async fn the_key_made_before(world: &mut Accounts) {
     let (id, before) = world
@@ -2038,6 +2713,12 @@ async fn the_key_made_before(world: &mut Accounts) {
     assert_eq!(world.kept_key_of(&id).await, Some(before));
 }
 
+/// Checks nothing is kept of the events of the account a key was made for.
+///
+/// # Panics
+///
+/// Where no key was made before, nothing keeps accounts yet, the database cannot be read, or its
+/// events are kept.
 #[then(expr = "nothing is kept of the account's events")]
 async fn nothing_kept_of_its_events(world: &mut Accounts) {
     let (id, _) = world
@@ -2050,6 +2731,12 @@ async fn nothing_kept_of_its_events(world: &mut Accounts) {
     );
 }
 
+/// Checks nothing is kept of the events of the account a key was made for.
+///
+/// # Panics
+///
+/// Where no key was made before, nothing keeps accounts yet, the database cannot be read, or its
+/// events are kept.
 #[given(expr = "nothing is kept of the account")]
 async fn nothing_kept_of_the_account(world: &mut Accounts) {
     let (id, _) = world
@@ -2062,6 +2749,11 @@ async fn nothing_kept_of_the_account(world: &mut Accounts) {
     );
 }
 
+/// Checks the last refusal was `code`.
+///
+/// # Panics
+///
+/// Where nothing was refused, or it was refused with another code.
 #[then(expr = "sending is refused with {string}")]
 fn sending_is_refused_with(world: &mut Accounts, code: String) {
     assert_eq!(

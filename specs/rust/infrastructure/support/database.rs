@@ -21,7 +21,9 @@ use tokio::sync::OnceCell;
 // from nothing a scenario says.
 const PREFIX: &str = "zzz_delete_me_rust_";
 
+/// The name of the run's template, made the first time a scenario asks for a database.
 static TEMPLATE: OnceCell<String> = OnceCell::const_new();
+/// How many databases the run has made, which numbers the next.
 static MADE: AtomicU32 = AtomicU32::new(0);
 
 /// Where to look: the environment's DATABASE_URL, or the one in the repository's own .env, which is
@@ -78,9 +80,10 @@ async fn connect(url: &str) -> PgConnection {
     })
 }
 
-// Whether the run that made a database is over, which is asked of /proc. Where there is no /proc,
-// on macOS or Windows, no run is taken to be over, and what was left behind waits for a run on a
-// machine that can tell: dropping a run's databases from under it would be worse than leaving them.
+/// Whether the run that made a database is over, which is asked of `/proc`. Where there is no
+/// `/proc`, on macOS or Windows, no run is taken to be over, and what was left behind waits for a
+/// run on a machine that can tell: dropping a run's databases from under it would be worse than
+/// leaving them.
 fn is_over(process: &str) -> bool {
     Path::new("/proc/self").exists()
         && process

@@ -11,11 +11,17 @@ use crate::counting_sign_ins::Counting;
 use crate::database::ScenarioDatabase;
 use crate::opaque::Opaque;
 
-// What the infrastructure stood up behind the world, besides the record: the database it is kept in.
+/// What the infrastructure stood up behind the world, besides the record: the database it is kept
+/// in.
 pub struct Kept {
     pub database: Option<ScenarioDatabase>,
 }
 
+/// Stands the record of failed sign ins on Postgres, in a database of the scenario's own.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
 #[given(expr = "a record of failed sign ins")]
 async fn a_record(world: &mut Counting) {
     // Once a scenario, so that a database stood up is always the one dropped when it is over.

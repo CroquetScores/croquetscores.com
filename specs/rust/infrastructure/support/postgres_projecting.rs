@@ -75,14 +75,14 @@ impl Projection<ExampleEvent> for WritesNote {
     }
 }
 
-// What the infrastructure stood up behind the world: the database the store keeps its events, and
-// the notes, in.
+/// What the infrastructure stood up behind the world: the database the store keeps its events, and
+/// the notes, in.
 pub struct Kept {
     pub database: Option<ScenarioDatabase>,
     unit_of_work: Arc<UnitOfWork>,
 }
 
-// The notes table, on the scenario's database.
+/// The notes table, on the scenario's database.
 struct NotesTable {
     unit_of_work: Arc<UnitOfWork>,
     url: String,
@@ -115,6 +115,11 @@ impl Notes for NotesTable {
     }
 }
 
+/// Stands up the Postgres event store on a database of the scenario's own, once a scenario.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
 #[given(expr = "an event store with projections")]
 async fn the_event_store(world: &mut Appending) {
     // Once a scenario, so that a database stood up is always the one dropped when it is over.
@@ -134,6 +139,12 @@ async fn the_event_store(world: &mut Appending) {
     });
 }
 
+/// Makes the notes table on the scenario's database, and the notes the projections write to it.
+///
+/// # Panics
+///
+/// Where the event store has not been stood up, or where the database cannot be reached or does not
+/// make the table.
 #[given(expr = "a place to keep notes")]
 async fn a_place_to_keep_notes(world: &mut Appending) {
     let kept = world.behind.get::<Kept>();

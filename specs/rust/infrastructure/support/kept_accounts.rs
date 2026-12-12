@@ -48,14 +48,14 @@ use sqlx::Row;
 
 use crate::database::ScenarioDatabase;
 
-// A key, for the site, for addresses, or for a request: what makes each is that nothing else
-// has it.
+/// A key, for the site, for addresses, or for a request: what makes each is that nothing else
+/// has it.
 pub fn a_key() -> String {
     AccountId::mint().uuid().to_owned()
 }
 
-// A writer that writes every email by its kind, or cannot write any, and remembers what it was
-// asked to write.
+/// A writer that writes every email by its kind, or cannot write any, and remembers what it was
+/// asked to write.
 #[derive(Debug, Default)]
 pub struct RecordingWriter {
     pub asked: Mutex<Vec<EmailToWrite>>,
@@ -83,13 +83,13 @@ impl EmailWriter for RecordingWriter {
     }
 }
 
-// A sender that sends, or fails to, as the scenario says, and remembers what it sent.
+/// A sender that sends, or fails to, as the scenario says, and remembers what it sent.
 #[derive(Debug, Default)]
 pub struct RecordingSender {
     pub sent: Mutex<Vec<OutgoingEmail>>,
     pub failing: AtomicBool,
-    // Told each time a sending begins, for the scenario that starts a second sender part way
-    // through the first's.
+    /// Told each time a sending begins, for the scenario that starts a second sender part way
+    /// through the first's.
     pub started: tokio::sync::Notify,
 }
 
@@ -113,7 +113,7 @@ impl EmailSender for RecordingSender {
     }
 }
 
-// The read model, shared by the projecting store and the steps that ask it.
+/// The read model, shared by the projecting store and the steps that ask it.
 struct Shared(Arc<AccountsByEmailAddress>);
 
 #[async_trait]
@@ -134,7 +134,7 @@ impl Projection<Event> for Shared {
     }
 }
 
-// The Google accounts' read model, shared the same way.
+/// The Google accounts' read model, shared the same way.
 struct SharedGoogle(Arc<AccountsByGoogleAccount>);
 
 #[async_trait]
@@ -155,7 +155,7 @@ impl Projection<Event> for SharedGoogle {
     }
 }
 
-// What the accounts are called, shared the same way.
+/// What the accounts are called, shared the same way.
 struct SharedNames(Arc<AccountNames>);
 
 #[async_trait]
@@ -176,7 +176,7 @@ impl Projection<Event> for SharedNames {
     }
 }
 
-// The accounts by role, shared the same way.
+/// The accounts by role, shared the same way.
 struct SharedRoles(Arc<AccountsByRole>);
 
 #[async_trait]
@@ -197,7 +197,7 @@ impl Projection<Event> for SharedRoles {
     }
 }
 
-// The accounts by API key, shared the same way.
+/// The accounts by API key, shared the same way.
 struct SharedKeys(Arc<AccountsByApiKey>);
 
 #[async_trait]
@@ -218,7 +218,7 @@ impl Projection<Event> for SharedKeys {
     }
 }
 
-// The tournaments by their addresses, shared the same way.
+/// The tournaments by their addresses, shared the same way.
 struct SharedTournamentAddresses(Arc<TournamentsByAddress>);
 
 #[async_trait]
@@ -239,7 +239,7 @@ impl Projection<Event> for SharedTournamentAddresses {
     }
 }
 
-// The tournaments, shared the same way.
+/// The tournaments, shared the same way.
 struct SharedTournaments(Arc<Tournaments>);
 
 #[async_trait]
@@ -260,7 +260,7 @@ impl Projection<Event> for SharedTournaments {
     }
 }
 
-// What is in each tournament, shared the same way.
+/// What is in each tournament, shared the same way.
 struct SharedContents(Arc<TournamentContents>);
 
 #[async_trait]
@@ -281,7 +281,7 @@ impl Projection<Event> for SharedContents {
     }
 }
 
-// The games of each competition, shared the same way.
+/// The games of each competition, shared the same way.
 struct SharedGames(Arc<CompetitionGames>);
 
 #[async_trait]
@@ -302,7 +302,7 @@ impl Projection<Event> for SharedGames {
     }
 }
 
-// The names a search finds, shared the same way.
+/// The names a search finds, shared the same way.
 struct SharedSearch(Arc<SearchByWebsite>);
 
 #[async_trait]
@@ -323,7 +323,7 @@ impl Projection<Event> for SharedSearch {
     }
 }
 
-// The part each account has in each tournament, shared the same way.
+/// The part each account has in each tournament, shared the same way.
 struct SharedParts(Arc<TournamentsByAccount>);
 
 #[async_trait]
@@ -344,7 +344,7 @@ impl Projection<Event> for SharedParts {
     }
 }
 
-// The commentaries by their tournaments, shared the same way.
+/// The commentaries by their tournaments, shared the same way.
 struct SharedCommentaries(Arc<CommentariesByTournament>);
 
 #[async_trait]
@@ -365,7 +365,7 @@ impl Projection<Event> for SharedCommentaries {
     }
 }
 
-// The manager notes by their tournaments, shared the same way.
+/// The manager notes by their tournaments, shared the same way.
 struct SharedManagerNotes(Arc<ManagerNotesByTournament>);
 
 #[async_trait]
@@ -386,7 +386,7 @@ impl Projection<Event> for SharedManagerNotes {
     }
 }
 
-// The read models of tournaments, which every projection of them is made from together.
+/// The read models of tournaments, which every projection of them is made from together.
 struct TournamentModels<'a> {
     addresses: &'a Arc<TournamentsByAddress>,
     commentaries: &'a Arc<CommentariesByTournament>,
@@ -400,7 +400,7 @@ struct TournamentModels<'a> {
 
 pub type Store = PostgresEventStore<SiteEvents>;
 
-// Everything that keeps accounts, made over one site's key. Made again when a scenario changes it.
+/// Everything that keeps accounts, made over one site's key. Made again when a scenario changes it.
 pub struct Keeping {
     pub site_key: String,
     pub keys: Arc<AccountKeys>,
@@ -409,6 +409,8 @@ pub struct Keeping {
     pub queue: Arc<PostgresEmailQueue>,
 }
 
+/// What keeps accounts in Postgres, on a database of the scenario's own, with the email queue and
+/// what writes and sends its emails.
 pub struct KeptAccounts {
     pub database: ScenarioDatabase,
     pub unit_of_work: Arc<UnitOfWork>,
@@ -542,7 +544,7 @@ impl KeptAccounts {
         );
     }
 
-    // Every read model, as the projecting store tells them of what is appended.
+    /// Every read model, as the projecting store tells them of what is appended.
     fn projections(
         by_address: &Arc<AccountsByEmailAddress>,
         by_google: &Arc<AccountsByGoogleAccount>,
@@ -630,6 +632,11 @@ impl KeptAccounts {
 
     /// `work` in a request of its own, as a command's would be.
     ///
+    /// # Errors
+    ///
+    /// As `UnitOfWork::in_transaction` fails: whatever `work` fails with, or the database's
+    /// failure.
+    ///
     /// # Panics
     ///
     /// Where `work` panics. Otherwise never in practice: a request being served holds its
@@ -643,6 +650,10 @@ impl KeptAccounts {
     }
 
     /// Appends through the projecting store, so that the read models are told, as a command would.
+    ///
+    /// # Errors
+    ///
+    /// Where the store refuses the events, or a read model cannot be told of them.
     ///
     /// # Panics
     ///
@@ -660,6 +671,11 @@ impl KeptAccounts {
     }
 
     /// The account `id`, read back from its stream.
+    ///
+    /// # Errors
+    ///
+    /// Where its events cannot be read, or are not ones an account can be made of, which is refused
+    /// with the account's own code.
     ///
     /// # Panics
     ///
@@ -716,6 +732,10 @@ impl KeptAccounts {
     }
 
     /// Sends every email due by `at`.
+    ///
+    /// # Errors
+    ///
+    /// As `PostgresEmailQueue::send_due` fails.
     ///
     /// # Panics
     ///

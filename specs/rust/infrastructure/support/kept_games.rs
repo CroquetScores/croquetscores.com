@@ -40,7 +40,7 @@ use serde_json::json;
 
 use crate::held_tournaments::{HeldTournaments, changed_at_held, millis_of, quoted};
 
-// What a scenario calls the one test of a tournament.
+/// What a scenario calls the one test of a tournament.
 const THE_TEST: &str = "the test";
 
 /// The one of `made` called `key`.
@@ -55,7 +55,7 @@ fn found<'a, T>(made: &'a [(String, T)], key: &str) -> &'a T {
         .unwrap_or_else(|| panic!("Nothing was made called {key}."))
 }
 
-// What `id` is called, among the things `made` by their names and where they are: the name alone.
+/// What `id` is called, among the things `made` by their names and where they are: the name alone.
 fn called<T>(made: &[(String, T)], id: &str, value: impl Fn(&T) -> &str) -> String {
     made.iter()
         .find(|(_, each)| value(each) == id)
@@ -113,7 +113,7 @@ fn told_of(tournament: &Tournament, id: &CompetitionId) -> CompetitionType {
     }
 }
 
-// Whether a game of the competition `id` of `tournament` can be drawn, as its rules say.
+/// Whether a game of the competition `id` of `tournament` can be drawn, as its rules say.
 fn draws_allowed_in(tournament: &Tournament, id: &CompetitionId) -> bool {
     tournament
         .competitions()
@@ -122,8 +122,8 @@ fn draws_allowed_in(tournament: &Tournament, id: &CompetitionId) -> bool {
         .is_some_and(|each| each.rules.draws_allowed)
 }
 
-// What is done to a competition is handed the competition, what its tournament tells it of
-// itself, who does it, when, and the tournament.
+/// What is done to a competition is handed the competition, what its tournament tells it of
+/// itself, who does it, when, and the tournament.
 pub struct Doing<'a> {
     pub told: &'a CompetitionType,
     pub by: &'a AccountId,
@@ -311,10 +311,12 @@ impl HeldTournaments {
         self.games.kept.as_ref().expect("Nothing was read back.")
     }
 
+    /// What the game `game` is known as, or its id where the scenario knows it by no label.
     fn label_of(&self, game: &str) -> String {
         called(&self.games.games, game, GameId::value)
     }
 
+    /// What the entry `player` is called, or its id where the scenario calls it nothing.
     pub fn name_of(&self, player: &str) -> String {
         called(&self.games.entries, player, CompetitionPlayerId::value)
     }
@@ -385,6 +387,11 @@ impl HeldTournaments {
     }
 }
 
+/// Stands up the competition games read model.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says.
 #[given(expr = "the competition games read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
     world.games.keeping = true;
@@ -393,7 +400,13 @@ async fn the_read_model(world: &mut HeldTournaments) {
 
 // Its competitions and their players --------------------------------------------------------------
 
-// A block of one round and a knockout of four places, each match the best of 1.
+/// A block of one round and a knockout of four places, each match the best of 1.
+///
+/// # Panics
+///
+/// Where `name` is not one a competition can have; or where no tournament called `tournament` was
+/// created, it cannot be read back or refuses the change, or the read models do not take what it
+/// records, as `HeldTournaments::done_to_at` says.
 #[given(
     regex = r#"^an? (block|knockout) named "([^"]*)"( that allows drawn results)? is made in "([^"]*)"$"#
 )]
@@ -462,8 +475,14 @@ async fn block_made(
         .await;
 }
 
-// A block of one round, each match the best of 1, added at `moment`, where when it was added is
-// what a scenario is about.
+/// A block of one round, each match the best of 1, added at `moment`, where when it was added is
+/// what a scenario is about.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment, or `name` is not one a competition can have; or where no
+/// tournament called `tournament` was created, it cannot be read back or refuses the change, or the
+/// read models do not take what it records, as `HeldTournaments::done_to_at` says.
 #[given(expr = "a block named {string} is made in {string} at {string}")]
 async fn block_made_at(
     world: &mut HeldTournaments,
@@ -475,6 +494,12 @@ async fn block_made_at(
     block_made(world, &name, &tournament, false, at).await;
 }
 
+/// Adds a player called `name` to `tournament`.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, it cannot be read back or refuses the
+/// change, or the read models do not take what it records, as `HeldTournaments::done_to_at` says.
 #[given(expr = "the player {string} is made in {string}")]
 async fn player_made(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = TournamentPlayerId::mint();
@@ -496,6 +521,14 @@ async fn player_made(world: &mut HeldTournaments, name: String, tournament: Stri
         .await;
 }
 
+/// Enters the player `player` of `tournament` in `competition`.
+///
+/// # Panics
+///
+/// Where no player called `player` was added to `tournament`, or is not in it; or where no
+/// competition called `competition` was made in `tournament`, either cannot be read from what it
+/// recorded, the competition refuses what is done to it, or the read models do not take what it
+/// records, as `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the player {string} is entered in {string} of {string}")]
 async fn player_entered(
     world: &mut HeldTournaments,
@@ -513,7 +546,14 @@ async fn player_entered(
     .await;
 }
 
-// At `moment`, where when it was done is what a scenario is about.
+/// At `moment`, where when it was done is what a scenario is about.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment; where no player called `player` was added to `tournament`, or is
+/// not in it; or where no competition called `competition` was made in `tournament`, either cannot
+/// be read from what it recorded, the competition refuses what is done to it, or the read models do
+/// not take what it records, as `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the player {string} is entered in {string} of {string} at {string}")]
 #[when(expr = "the player {string} is entered in {string} of {string} at {string}")]
 async fn player_entered_at(
@@ -562,6 +602,13 @@ async fn entered_at(
         .await;
 }
 
+/// Enters a bye in `competition` of `tournament`.
+///
+/// # Panics
+///
+/// Where no competition called `competition` was made in `tournament`, either cannot be read from
+/// what it recorded, the competition refuses what is done to it, or the read models do not take
+/// what it records, as `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "a bye is entered in {string} of {string}")]
 async fn bye_entered(world: &mut HeldTournaments, competition: String, tournament: String) {
     world
@@ -571,6 +618,15 @@ async fn bye_entered(world: &mut HeldTournaments, competition: String, tournamen
         .await;
 }
 
+/// Moves the player `player` in `competition` of `tournament` down, or withdraws or removes them,
+/// as `what` says.
+///
+/// # Panics
+///
+/// Where `player` was not entered in `competition` of `tournament`; or where no competition called
+/// `competition` was made in `tournament`, either cannot be read from what it recorded, the
+/// competition refuses what is done to it, or the read models do not take what it records, as
+/// `HeldTournaments::done_to_competition_at` says.
 #[given(
     regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" is (moved down|withdrawn|removed)$"#
 )]
@@ -593,7 +649,14 @@ async fn player_changed(
         .await;
 }
 
-// At `moment`, where when it was done is what a scenario is about.
+/// At `moment`, where when it was done is what a scenario is about.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment; where `player` was not entered in `competition` of `tournament`;
+/// or where no competition called `competition` was made in `tournament`, either cannot be read
+/// from what it recorded, the competition refuses what is done to it, or the read models do not
+/// take what it records, as `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the player {string} in {string} of {string} is withdrawn at {string}")]
 #[when(expr = "the player {string} in {string} of {string} is withdrawn at {string}")]
 async fn player_withdrawn_at(
@@ -612,9 +675,15 @@ async fn player_withdrawn_at(
         .await;
 }
 
-// At `moment`, where when it was done is what a scenario is about. Said to have played no games,
-// though they may have: a player who has is refused archiving, and that refusal is not what these
-// scenarios are about.
+/// At `moment`, where when it was done is what a scenario is about. Said to have played no games,
+/// though they may have: a player who has is refused archiving, and that refusal is not what these
+/// scenarios are about.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment; where no player called `player` was added to `tournament`; or
+/// where no tournament called `tournament` was created, it cannot be read back or refuses the
+/// change, or the read models do not take what it records, as `HeldTournaments::done_to_at` says.
 #[given(expr = "the player {string} of {string} is archived at {string}")]
 #[when(expr = "the player {string} of {string} is archived at {string}")]
 async fn player_archived_at(
@@ -632,6 +701,14 @@ async fn player_archived_at(
         .await;
 }
 
+/// Reverses the withdrawal of the player `player` in `competition` of `tournament`.
+///
+/// # Panics
+///
+/// Where `player` was not entered in `competition` of `tournament`; or where no competition called
+/// `competition` was made in `tournament`, either cannot be read from what it recorded, the
+/// competition refuses what is done to it, or the read models do not take what it records, as
+/// `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the withdrawal of the player {string} in {string} of {string} is reversed")]
 async fn player_withdrawal_reversed(
     world: &mut HeldTournaments,
@@ -647,6 +724,14 @@ async fn player_withdrawal_reversed(
         .await;
 }
 
+/// Moves the first bye of `competition` of `tournament` up, or removes it, as `what` says.
+///
+/// # Panics
+///
+/// Where the competition has no bye; or where no competition called `competition` was made in
+/// `tournament`, either cannot be read from what it recorded, the competition refuses what is done
+/// to it, or the read models do not take what it records, as
+/// `HeldTournaments::done_to_competition_at` says.
 #[given(regex = r#"^the bye of "([^"]*)" of "([^"]*)" is (moved up|removed)$"#)]
 async fn bye_changed(
     world: &mut HeldTournaments,
@@ -668,6 +753,15 @@ async fn bye_changed(
 
 // Its games ---------------------------------------------------------------------------------------
 
+/// Adds a game known as `label` to `competition` of `tournament`, won by `winner` against `loser`
+/// with those scores.
+///
+/// # Panics
+///
+/// Where either player was not entered in the competition, or a score is not one the tournament's
+/// website reads; or where no competition called `competition` was made in `tournament`, either
+/// cannot be read from what it recorded, the competition refuses what is done to it, or the read
+/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says.
 #[given(
     regex = r#"^"([^"]*)" beat "([^"]*)" (\S+) to (\S+) in "([^"]*)" of "([^"]*)" as "([^"]*)"$"#
 )]
@@ -693,6 +787,15 @@ async fn beat(
         .await;
 }
 
+/// Corrects the game known as `label` in `competition` of `tournament` to those scores.
+///
+/// # Panics
+///
+/// Where no game known as `label` was added to `competition` of `tournament`, or a score is not one
+/// the tournament's website reads; or where no competition called `competition` was made in
+/// `tournament`, either cannot be read from what it recorded, the competition refuses what is done
+/// to it, or the read models do not take what it records, as
+/// `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the game {string} in {string} of {string} is corrected to {int} to {int}")]
 async fn game_corrected(
     world: &mut HeldTournaments,
@@ -723,6 +826,15 @@ async fn game_corrected(
         .await;
 }
 
+/// Archives, restores or withdraws the game known as `label` in `competition` of `tournament`, as
+/// `what` says.
+///
+/// # Panics
+///
+/// Where no game known as `label` was added to `competition` of `tournament`; or where no
+/// competition called `competition` was made in `tournament`, either cannot be read from what it
+/// recorded, the competition refuses what is done to it, or the read models do not take what it
+/// records, as `HeldTournaments::done_to_competition_at` says.
 #[given(
     regex = r#"^the game "([^"]*)" in "([^"]*)" of "([^"]*)" is (archived|restored|withdrawn)$"#
 )]
@@ -745,9 +857,15 @@ async fn game_changed(
         .await;
 }
 
-// Said by an event made here, as the old site's events say it: the competition of the Rust port
-// does not reverse a game's withdrawal until the operation that asks it to is converted, and the
-// read model keeps what the event says whoever made it.
+/// Said by an event made here, as the old site's events say it: the competition of the Rust port
+/// does not reverse a game's withdrawal until the operation that asks it to is converted, and the
+/// read model keeps what the event says whoever made it.
+///
+/// # Panics
+///
+/// Where no game known as `label` was added to `competition` of `tournament`, or no competition
+/// called `competition` was; or where the event cannot be projected, as
+/// `HeldTournaments::append_to_competition` says.
 #[given(expr = "the withdrawal of the game {string} in {string} of {string} is reversed")]
 async fn game_withdrawal_reversed(
     world: &mut HeldTournaments,
@@ -819,12 +937,19 @@ impl HeldTournaments {
     }
 }
 
-// The kinds of competition a game can be added to besides a block, each match the best of 1. A
-// knockout has two places and a losers knockout takes the losers of the first round of a knockout
-// of four made for it, which is two places as well, so that the two players a game is between are
-// drawn to meet; either takes the one game. A test is between two teams made for it, each known
-// by the short name the test's name says, in a tournament played by teams, since no other has a
-// test.
+/// The kinds of competition a game can be added to besides a block, each match the best of 1. A
+/// knockout has two places and a losers knockout takes the losers of the first round of a knockout
+/// of four made for it, which is two places as well, so that the two players a game is between are
+/// drawn to meet; either takes the one game. A test is between two teams made for it, each known
+/// by the short name the test's name says, in a tournament played by teams, since no other has a
+/// test.
+///
+/// # Panics
+///
+/// Where `name` is not one a competition can have; where a test's name does not say its two teams'
+/// short names either side of " v "; or where the scenario already has a competition called `name`,
+/// or where no tournament called `tournament` was created, it cannot be read back or refuses the
+/// change, or the read models do not take what it records, as `HeldTournaments::done_to_at` says.
 #[given(regex = r#"^the (knockout|losers knockout|Swiss|test) "([^"]*)" is added to "([^"]*)"$"#)]
 async fn competition_of_kind_added(
     world: &mut HeldTournaments,
@@ -867,14 +992,15 @@ async fn competition_of_kind_added(
     }
 }
 
-// How the two who play a game added come to be in its competition.
+/// How the two who play a game added come to be in its competition.
 enum Playing {
-    // Players of the tournament, entered in the competition.
+    /// Players of the tournament, entered in the competition.
     Entered,
-    // Players of the tournament, each put in a place of a losers knockout, as the matches of the
-    // round it takes put them there.
+    /// Players of the tournament, each put in a place of a losers knockout, as the matches of the
+    /// round it takes put them there.
     Losers,
-    // A player of each of a test's teams, named by their own ids, since nobody is entered in a test.
+    /// A player of each of a test's teams, named by their own ids, since nobody is entered in a
+    /// test.
     Teams([TeamId; 2]),
 }
 
@@ -904,10 +1030,18 @@ fn playing_in(tournament: &Tournament, id: &CompetitionId) -> Playing {
     }
 }
 
-// Between two players made for the game and put in the competition when it is added, so that no
-// game of a block, a Swiss or a test is ever refused for a match already decided. Who won, and by how much, is not what these
-// scenarios are about. The players are put there at the usual moment and only the game at `at`, so
-// that the game is what says when the competition last changed.
+/// Between two players made for the game and put in the competition when it is added, so that no
+/// game of a block, a Swiss or a test is ever refused for a match already decided. Who won, and by
+/// how much, is not what these scenarios are about. The players are put there at the usual moment
+/// and only the game at `at`, so that the game is what says when the competition last changed.
+///
+/// # Panics
+///
+/// Where no competition called `competition` was made in `tournament`, or the tournament cannot be
+/// read back or has no such competition; where `moment` is not a moment; or where no competition
+/// called `competition` was made in `tournament`, either cannot be read from what it recorded, the
+/// competition refuses what is done to it, or the read models do not take what it records, as
+/// `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "a game is added to {string} of {string} at {string}")]
 async fn a_game_added_at(
     world: &mut HeldTournaments,
@@ -1021,6 +1155,14 @@ async fn a_game_added_at(
         .await;
 }
 
+/// Corrects the game added to `competition` of `tournament` at `moment`, at `corrected`.
+///
+/// # Panics
+///
+/// Where `corrected` or `moment` is not a moment, or no game was added then to `competition` of
+/// `tournament`; or where no competition called `competition` was made in `tournament`, either
+/// cannot be read from what it recorded, the competition refuses what is done to it, or the read
+/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the game added to {string} of {string} at {string} is corrected at {string}")]
 async fn game_added_corrected(
     world: &mut HeldTournaments,
@@ -1054,6 +1196,14 @@ async fn game_added_corrected(
         .await;
 }
 
+/// Archives the game added to `competition` of `tournament` at `moment`.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment, or no game was added then to `competition` of `tournament`; or
+/// where no competition called `competition` was made in `tournament`, either cannot be read from
+/// what it recorded, the competition refuses what is done to it, or the read models do not take
+/// what it records, as `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the game added to {string} of {string} at {string} is archived")]
 async fn game_added_archived(
     world: &mut HeldTournaments,
@@ -1070,6 +1220,14 @@ async fn game_added_archived(
         .await;
 }
 
+/// Restores the game added to `competition` of `tournament` at `moment`, at `restored`.
+///
+/// # Panics
+///
+/// Where `restored` or `moment` is not a moment, or no game was added then to `competition` of
+/// `tournament`; or where no competition called `competition` was made in `tournament`, either
+/// cannot be read from what it recorded, the competition refuses what is done to it, or the read
+/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the game added to {string} of {string} at {string} is restored at {string}")]
 async fn game_added_restored(
     world: &mut HeldTournaments,
@@ -1088,7 +1246,12 @@ async fn game_added_restored(
         .await;
 }
 
-// Every event of the competition's own stream, from its first, as rebuilding would give them.
+/// Every event of the competition's own stream, from its first, as rebuilding would give them.
+///
+/// # Panics
+///
+/// As `projected_again` does: where no competition called `competition` was made in `tournament`,
+/// or it has no events, or they cannot be projected.
 #[when(expr = "the events of {string} of {string} are projected again")]
 async fn added_projected_again(
     world: &mut HeldTournaments,
@@ -1098,6 +1261,14 @@ async fn added_projected_again(
     projected_again(world, competition, tournament).await;
 }
 
+/// Checks the game added to `competition` of `tournament` at `moment` is held as last changed at
+/// `changed`.
+///
+/// # Panics
+///
+/// Where `moment` or `changed` is not a moment, or no game was added then to `competition` of
+/// `tournament`; where the database cannot be reached, or holds no row of the game; or where it is
+/// held as last changed at another moment.
 #[then(
     expr = "the game added to {string} of {string} at {string} is held as last changed at {string}"
 )]
@@ -1115,8 +1286,14 @@ async fn game_added_held_last_changed_at(
 
 // A test and its games ----------------------------------------------------------------------------
 
-// Each team known by the first three letters of its name, and the test expected to have 10
-// matches, each the best of 1, played on the tournament's days.
+/// Each team known by the first three letters of its name, and the test expected to have 10
+/// matches, each the best of 1, played on the tournament's days.
+///
+/// # Panics
+///
+/// As `test_between` does: where no tournament called `tournament` was created, it cannot be read
+/// back or refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to_at` says.
 #[given(expr = "a test between {string} and {string} is made in {string}")]
 async fn test_made(world: &mut HeldTournaments, first: String, second: String, tournament: String) {
     let short_names = [&first, &second].map(|name| name.chars().take(3).collect::<String>());
@@ -1167,8 +1344,13 @@ async fn test_between(
         .await;
 }
 
-// The first for the first team of the tournament and the second for its second. A test's games
-// name a team's player by their own id, since nobody is entered in a test.
+/// The first for the first team of the tournament and the second for its second. A test's games
+/// name a team's player by their own id, since nobody is entered in a test.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, it cannot be read back or refuses the
+/// change, or the read models do not take what it records, as `HeldTournaments::done_to_at` says.
 #[given(expr = "the team players {string} and {string} play in the test of {string}")]
 async fn team_players_play(
     world: &mut HeldTournaments,
@@ -1202,6 +1384,14 @@ async fn team_players_play(
         .await;
 }
 
+/// Adds a game known as `label` to the test of `tournament`, won by `winner` against `loser` with
+/// those scores.
+///
+/// # Panics
+///
+/// Where either player does not play in the test, or a score is not one the tournament's website
+/// reads; or where no test was made in `tournament`, or it refuses the game, or the read models do
+/// not take what it records, as `HeldTournaments::done_to_competition_at` says.
 #[given(
     regex = r#"^"([^"]*)" beat "([^"]*)" (\S+) to (\S+) in the test of "([^"]*)" as "([^"]*)"$"#
 )]
@@ -1225,11 +1415,25 @@ async fn beat_in_the_test(
         .await;
 }
 
+/// Moves the game known as `label` in the test of `tournament` up a place.
+///
+/// # Panics
+///
+/// Where no game known as `label` was added to the test; or where no test was made in `tournament`,
+/// or it refuses the move, or the read models do not take what it records, as
+/// `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the game {string} in the test of {string} is moved up")]
 async fn game_moved_up(world: &mut HeldTournaments, label: String, tournament: String) {
     world.game_moved(&label, &tournament, Direction::Up).await;
 }
 
+/// Moves the game known as `label` in the test of `tournament` down a place.
+///
+/// # Panics
+///
+/// Where no game known as `label` was added to the test; or where no test was made in `tournament`,
+/// or it refuses the move, or the read models do not take what it records, as
+/// `HeldTournaments::done_to_competition_at` says.
 #[given(expr = "the game {string} in the test of {string} is moved down")]
 async fn game_moved_down(world: &mut HeldTournaments, label: String, tournament: String) {
     world.game_moved(&label, &tournament, Direction::Down).await;
@@ -1237,18 +1441,35 @@ async fn game_moved_down(world: &mut HeldTournaments, label: String, tournament:
 
 // What is read back -------------------------------------------------------------------------------
 
+/// Reads back the games, players and byes of `competition` of `tournament` the read model keeps.
+///
+/// # Panics
+///
+/// Where no competition called `competition` was made in `tournament`, or the scenario's database
+/// cannot be made or reached, or reading the games fails.
 #[when(regex = r#"^the (?:games|players|byes) of "([^"]*)" of "([^"]*)" are read back$"#)]
 async fn read_back(world: &mut HeldTournaments, competition: String, tournament: String) {
     world.games_read_back(&competition, &tournament).await;
 }
 
+/// Reads back the games of the test of `tournament` the read model keeps.
+///
+/// # Panics
+///
+/// Where no test was made in `tournament`, or the scenario's database cannot be made or reached, or
+/// reading the games fails.
 #[when(expr = "the games of the test of {string} are read back")]
 async fn test_read_back(world: &mut HeldTournaments, tournament: String) {
     world.games_read_back(THE_TEST, &tournament).await;
 }
 
-// As the read models answer where the tournament's has not been made again: the games, and nobody
-// they name.
+/// As the read models answer where the tournament's has not been made again: the games, and nobody
+/// they name.
+///
+/// # Panics
+///
+/// Where no competition called `competition` was made in `tournament`, or the scenario's database
+/// cannot be made or reached, or reading the games fails.
 #[when(expr = "the games of {string} of {string} are read back without who played them")]
 async fn read_back_without_who(
     world: &mut HeldTournaments,
@@ -1259,7 +1480,12 @@ async fn read_back_without_who(
     world.games.who = Some(HashMap::new());
 }
 
-// Every event of the competition's own stream, from its first, as rebuilding would give them.
+/// Every event of the competition's own stream, from its first, as rebuilding would give them.
+///
+/// # Panics
+///
+/// Where no competition called `competition` was made in `tournament`, or it has no events; or
+/// where they cannot be projected, as `HeldTournaments::project` says.
 #[when(expr = "the events of the competition {string} of {string} are projected again")]
 async fn projected_again(world: &mut HeldTournaments, competition: String, tournament: String) {
     let id = world.the_competition_id(&competition, &tournament);
@@ -1273,6 +1499,11 @@ async fn projected_again(world: &mut HeldTournaments, competition: String, tourn
     world.project(stream, 1, events).await;
 }
 
+/// Checks the games kept are those `said` names, in that order.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or other games are kept, or in another order.
 #[then(regex = r"^the games kept are (.+)$")]
 fn the_games_kept_are(world: &mut HeldTournaments, said: String) {
     let kept: Vec<String> = world
@@ -1284,21 +1515,44 @@ fn the_games_kept_are(world: &mut HeldTournaments, said: String) {
     assert_eq!(kept, quoted(&said));
 }
 
+/// Checks no games are kept.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or a game is kept.
 #[then(expr = "no games are kept")]
 fn no_games_are_kept(world: &mut HeldTournaments) {
     assert_eq!(world.kept().games, Vec::new());
 }
 
+/// Checks the game known as `label` is kept as won by `player`.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as won
+/// by somebody else.
 #[then(expr = "the game {string} is kept as won by {string}")]
 fn kept_as_won_by(world: &mut HeldTournaments, label: String, player: String) {
     assert_eq!(world.name_of(&world.game_kept(&label).winner), player);
 }
 
+/// Checks the game known as `label` is kept as lost by `player`.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as lost
+/// by somebody else.
 #[then(expr = "the game {string} is kept as lost by {string}")]
 fn kept_as_lost_by(world: &mut HeldTournaments, label: String, player: String) {
     assert_eq!(world.name_of(&world.game_kept(&label).loser), player);
 }
 
+/// Checks the game known as `label` is kept with the scores `winner` and `loser`.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept with
+/// other scores.
 #[then(expr = "the game {string} is kept with the scores {string} and {string}")]
 fn kept_with_the_scores(world: &mut HeldTournaments, label: String, winner: String, loser: String) {
     let game = world.game_kept(&label);
@@ -1308,52 +1562,111 @@ fn kept_with_the_scores(world: &mut HeldTournaments, label: String, winner: Stri
     );
 }
 
+/// Checks the game known as `label` is kept as drawn.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
+/// drawn.
 #[then(expr = "the game {string} is kept as drawn")]
 fn kept_as_drawn(world: &mut HeldTournaments, label: String) {
     assert!(world.game_kept(&label).drawn);
 }
 
+/// Checks the game known as `label` is kept as not drawn.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
+/// drawn.
 #[then(expr = "the game {string} is kept as not drawn")]
 fn kept_as_not_drawn(world: &mut HeldTournaments, label: String) {
     assert!(!world.game_kept(&label).drawn);
 }
 
+/// Checks the game known as `label` is kept as archived.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
+/// archived.
 #[then(expr = "the game {string} is kept as archived")]
 fn kept_as_archived(world: &mut HeldTournaments, label: String) {
     assert!(world.game_kept(&label).archived);
 }
 
+/// Checks the game known as `label` is kept as not archived.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
+/// archived.
 #[then(expr = "the game {string} is kept as not archived")]
 fn kept_as_not_archived(world: &mut HeldTournaments, label: String) {
     assert!(!world.game_kept(&label).archived);
 }
 
+/// Checks the game known as `label` is kept as withdrawn.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
+/// withdrawn.
 #[then(expr = "the game {string} is kept as withdrawn")]
 fn kept_as_withdrawn(world: &mut HeldTournaments, label: String) {
     assert!(world.game_kept(&label).withdrawn);
 }
 
+/// Checks the game known as `label` is kept as not withdrawn.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
+/// withdrawn.
 #[then(expr = "the game {string} is kept as not withdrawn")]
 fn kept_as_not_withdrawn(world: &mut HeldTournaments, label: String) {
     assert!(!world.game_kept(&label).withdrawn);
 }
 
+/// Checks telling the games read back is refused, for naming a player the competition lacks.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or the games were told, or telling them was refused for
+/// something else.
 #[then(expr = "telling them is refused")]
 fn telling_is_refused(world: &mut HeldTournaments) {
     let refused = world.told().expect_err("They were told.");
     assert!(refused.contains("names a player it lacks"), "{refused}");
 }
 
+/// Checks the game known as `label` is told as withdrawn.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, the games cannot be told, or the game known as `label` is
+/// not told, or is told as not withdrawn.
 #[then(expr = "the game {string} is told as withdrawn")]
 fn told_as_withdrawn(world: &mut HeldTournaments, label: String) {
     assert!(world.game_told(&label).withdrawn);
 }
 
+/// Checks the game known as `label` is told as not withdrawn.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, the games cannot be told, or the game known as `label` is
+/// not told, or is told as withdrawn.
 #[then(expr = "the game {string} is told as not withdrawn")]
 fn told_as_not_withdrawn(world: &mut HeldTournaments, label: String) {
     assert!(!world.game_told(&label).withdrawn);
 }
 
+/// Checks the players kept are those `said` names, in that order.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or other players are kept, or in another order.
 #[then(regex = r"^the players kept are (.+)$")]
 fn the_players_kept_are(world: &mut HeldTournaments, said: String) {
     let kept: Vec<String> = world
@@ -1365,16 +1678,34 @@ fn the_players_kept_are(world: &mut HeldTournaments, said: String) {
     assert_eq!(kept, quoted(&said));
 }
 
+/// Checks the player `player` is kept as withdrawn.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or the entry of `player` is not kept, or is kept as not
+/// withdrawn.
 #[then(expr = "the player {string} is kept as withdrawn")]
 fn player_kept_as_withdrawn(world: &mut HeldTournaments, player: String) {
     assert!(world.entry_kept(&player).withdrawn);
 }
 
+/// Checks the player `player` is kept as not withdrawn.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or the entry of `player` is not kept, or is kept as
+/// withdrawn.
 #[then(expr = "the player {string} is kept as not withdrawn")]
 fn player_kept_as_not_withdrawn(world: &mut HeldTournaments, player: String) {
     assert!(!world.entry_kept(&player).withdrawn);
 }
 
+/// Checks the players kept as withdrawn are those `said` names, in that order.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or other players are kept as withdrawn, or in another
+/// order.
 #[then(regex = r"^the players withdrawn kept are (.+)$")]
 fn the_players_withdrawn_kept_are(world: &mut HeldTournaments, said: String) {
     let kept: Vec<String> = world
@@ -1386,16 +1717,33 @@ fn the_players_withdrawn_kept_are(world: &mut HeldTournaments, said: String) {
     assert_eq!(kept, quoted(&said));
 }
 
+/// Checks how many byes are kept.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or some other number than `count` are kept.
 #[then(regex = r"^(\d+) byes? (?:is|are) kept$")]
 fn so_many_byes_kept(world: &mut HeldTournaments, count: usize) {
     assert_eq!(world.kept().byes.len(), count);
 }
 
+/// Checks no byes are kept.
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, or a bye is kept.
 #[then(expr = "no byes are kept")]
 fn no_byes_are_kept(world: &mut HeldTournaments) {
     assert_eq!(world.kept().byes, Vec::<i64>::new());
 }
 
+/// Checks one bye is kept, before the player `player` of `competition` of `tournament`.
+///
+/// # Panics
+///
+/// Where `player` was not entered in `competition` of `tournament`; where nothing has been read
+/// back yet, or their entry is not kept; or where some other number of byes than one is kept, or
+/// the bye is kept after them.
 #[then(expr = "1 bye is kept before the player {string} of {string} of {string}")]
 fn bye_kept_before(
     world: &mut HeldTournaments,
