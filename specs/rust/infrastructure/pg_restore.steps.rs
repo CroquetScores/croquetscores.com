@@ -164,7 +164,13 @@ fn asked_for_no_owners(world: &mut Restoring) {
 /// it was held; or where it was not given `--exit-on-error`.
 #[then(expr = "pg_restore is asked to stop at the first error")]
 fn asked_to_stop_at_the_first_error(world: &mut Restoring) {
-    assert!(world.asked().args.iter().any(|each| each == "--exit-on-error"));
+    assert!(
+        world
+            .asked()
+            .args
+            .iter()
+            .any(|each| each == "--exit-on-error")
+    );
 }
 
 /// Checks `pg_restore` was asked never to prompt for a password.
@@ -175,7 +181,13 @@ fn asked_to_stop_at_the_first_error(world: &mut Restoring) {
 /// it was held; or where it was not given `--no-password`.
 #[then(expr = "pg_restore is asked never to prompt for a password")]
 fn asked_never_to_prompt(world: &mut Restoring) {
-    assert!(world.asked().args.iter().any(|each| each == "--no-password"));
+    assert!(
+        world
+            .asked()
+            .args
+            .iter()
+            .any(|each| each == "--no-password")
+    );
 }
 
 /// Checks the last argument `pg_restore` was given is `file`.

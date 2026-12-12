@@ -286,7 +286,13 @@ async fn asked_and_the_computer_runs_it(world: &mut Dumping) {
 /// it was held, as `ScenarioPrograms::asked` says; or where it was not given `--format=custom`.
 #[then(expr = "pg_dump is asked for the custom format")]
 fn asked_for_the_custom_format(world: &mut Dumping) {
-    assert!(world.asked().args.iter().any(|each| each == "--format=custom"));
+    assert!(
+        world
+            .asked()
+            .args
+            .iter()
+            .any(|each| each == "--format=custom")
+    );
 }
 
 /// Checks `pg_dump` was asked to write `file`.
@@ -309,7 +315,13 @@ fn asked_to_write(world: &mut Dumping, file: String) {
 /// it was held, as `ScenarioPrograms::asked` says; or where it was not given `--no-password`.
 #[then(expr = "pg_dump is asked never to prompt for a password")]
 fn asked_never_to_prompt(world: &mut Dumping) {
-    assert!(world.asked().args.iter().any(|each| each == "--no-password"));
+    assert!(
+        world
+            .asked()
+            .args
+            .iter()
+            .any(|each| each == "--no-password")
+    );
 }
 
 /// Checks `pg_dump` was asked for the table `table`.
