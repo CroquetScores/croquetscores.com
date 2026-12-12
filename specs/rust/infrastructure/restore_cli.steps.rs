@@ -4,6 +4,7 @@
 //! scenario has them fail. `pg_restore` is the scenario's, so that what it was asked is read and it
 //! can be made to fail. Not a harness of cargo's: cucumber reads the feature and calls
 //! them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -135,16 +136,28 @@ struct Restore {
     file: Option<PathBuf>,
     file_is_given: bool,
     pg_dump: Option<String>,
-    /// What the server is named as, where it is not the scenario's own: nothing is no name at all.
-    server: Option<Option<String>>,
+    /// What the server is named as.
+    server: Server,
     script: Script,
     exit: Option<Exit>,
+}
+
+/// What the script is given as the server's address.
+#[derive(Debug, Default)]
+enum Server {
+    /// The scenario's own.
+    #[default]
+    Own,
+    /// No name at all.
+    Unnamed,
+    /// This address.
+    Named(String),
 }
 
 impl std::fmt::Debug for Restore {
     // Not the address, which holds a password.
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("Restore")
+        formatter.debug_struct("Restore").finish_non_exhaustive()
     }
 }
 
@@ -164,7 +177,7 @@ impl Restore {
             file: None,
             file_is_given: true,
             pg_dump: None,
-            server: None,
+            server: Server::Own,
             script: Script {
                 migrations: Mutex::new(migrations_directory()),
                 fails: Mutex::new(None),
@@ -323,10 +336,11 @@ impl Restore {
             args.push("a third thing".to_owned());
         }
         let settings = RestoreSettings {
-            database_url: self
-                .server
-                .clone()
-                .unwrap_or_else(|| Some(self.database().url())),
+            database_url: match &self.server {
+                Server::Own => Some(self.database().url()),
+                Server::Unnamed => None,
+                Server::Named(address) => Some(address.clone()),
+            },
             pg_dump_path: self.pg_dump.clone(),
         };
         self.exit = Some(run_restore(&args, &settings, &self.script).await);
@@ -442,12 +456,12 @@ fn the_settings_name_pg_dump_as(world: &mut Restore, program: String) {
 
 #[given(expr = "no server is named")]
 fn no_server_is_named(world: &mut Restore) {
-    world.server = Some(None);
+    world.server = Server::Unnamed;
 }
 
 #[given(expr = "the server is named {string}")]
 fn the_server_is_named(world: &mut Restore, address: String) {
-    world.server = Some(Some(address));
+    world.server = Server::Named(address);
 }
 
 /// Port 1 of this computer, which nothing listens on, so that the connection is refused at once.
@@ -461,7 +475,7 @@ fn the_server_is_not_there(world: &mut Restore) {
     let mut url = Url::parse(&world.database().url()).expect("the scenario's address");
     url.set_host(Some("127.0.0.1")).expect("a host");
     url.set_port(Some(1)).expect("a port");
-    world.server = Some(Some(url.into()));
+    world.server = Server::Named(url.into());
 }
 
 /// The scenario's own server, by the name of a database nobody made: the script asks the server
@@ -474,7 +488,7 @@ fn the_server_is_not_there(world: &mut Restore) {
 #[given(expr = "the server is named by a database that is not there")]
 fn the_server_is_named_by_a_database_that_is_not_there(world: &mut Restore) {
     let nowhere = format!("{}_never_made", world.database().name());
-    world.server = Some(Some(world.address_of(&nowhere)));
+    world.server = Server::Named(world.address_of(&nowhere));
 }
 
 // What the migrations do
@@ -523,6 +537,10 @@ fn the_tables_cannot_be_made(world: &mut Restore) {
 /// As `tables_cannot_be_made` does: where no dump file was made, `why` holds a quotation mark, the
 /// folder or the migration cannot be written, or a lock on the migrations has been poisoned by a
 /// panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the tables cannot be made because {string}")]
 fn the_tables_cannot_be_made_because(world: &mut Restore, why: String) {
     tables_cannot_be_made(world, &why);
@@ -662,6 +680,10 @@ async fn the_database_has_the_table(world: &mut Restore, table: String) {
 ///
 /// Where `pg_restore` was never asked, the database did not have `table` then, or where a lock on
 /// the tables has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the database had the table {string} when pg_restore was asked")]
 fn the_database_had_the_table_when_restored(world: &mut Restore, table: String) {
     let tables = world
@@ -682,6 +704,10 @@ fn the_database_had_the_table_when_restored(world: &mut Restore, table: String) 
 /// Where `pg_restore` was not asked exactly once, no dump file was made, no name was given, or it
 /// was asked of another file or database; or where a lock on the calls has been poisoned by a panic
 /// while it was held.
+#[allow(
+    clippy::manual_assert_eq,
+    reason = "assert_eq! would print the addresses, which hold the database's password"
+)]
 #[then(expr = "the file was restored into the database")]
 fn the_file_was_restored_into_the_database(world: &mut Restore) {
     let called = world.called();
@@ -697,6 +723,10 @@ fn the_file_was_restored_into_the_database(world: &mut Restore) {
 ///
 /// Where `pg_restore` was not asked exactly once, or it was asked of another program; or where a
 /// lock on the calls has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the file was restored by "(.*)"$"#)]
 fn the_file_was_restored_by(world: &mut Restore, program: String) {
     // The settings name pg_dump, and where pg_restore is follows from that; none named leaves it
@@ -779,6 +809,10 @@ fn the_restore_says_the_database_is_already_there(world: &mut Restore) {
 ///
 /// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
 /// while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the restore says {string}")]
 fn the_restore_says(world: &mut Restore, words: String) {
     world.says(&words);
@@ -790,6 +824,10 @@ fn the_restore_says(world: &mut Restore, words: String) {
 ///
 /// Where the restore was not run, or the script said `words`; or where a lock on what was said has
 /// been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the restore does not say {string}")]
 fn the_restore_does_not_say(world: &mut Restore, words: String) {
     let (_, said) = (world.exit(), world.said());
@@ -931,6 +969,10 @@ fn the_restore_does_not_say_the_database_was_created(world: &mut Restore) {
 ///
 /// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
 /// while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the restore says it is importing {string}")]
 fn the_restore_says_it_is_importing(world: &mut Restore, name: String) {
     world.says(&format!("Importing '{name}'..."));

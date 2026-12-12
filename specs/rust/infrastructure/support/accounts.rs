@@ -4,8 +4,17 @@
 //! written to accounts the keys seal, so each step is defined once, here. What stands behind them
 //! is the Postgres event store, sealing account events with each account's key, on the scenario's
 //! database (`infrastructure/support/kept_accounts.rs`). Included by the steps of those features.
+#[path = "lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
+
+// The application's own, so that what a world holds is shown one way across the layers. It is
+// held to its own layer's lints, and only `Opaque` of it is used here.
+#[path = "../../application/support/opaque.rs"]
+#[allow(dead_code, clippy::pedantic)]
+mod opaque;
+pub use lookup::Lookup;
 use std::collections::{BTreeMap, HashMap};
-use std::fmt;
 use std::str::FromStr;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -50,6 +59,10 @@ const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 ///
 /// Where `written` is not a moment.
 pub fn moment(written: &str) -> ReadOnlyDate {
+    #[allow(
+        clippy::case_sensitive_file_extension_comparisons,
+        reason = "the ending of a moment, not of a file name"
+    )]
     let written = if written.ends_with(".000Z") {
         written.to_owned()
     } else {
@@ -65,15 +78,7 @@ pub fn code_of(failure: &Failure) -> String {
         .map_or_else(|| format!("{failure}"), |refused| refused.code().to_owned())
 }
 
-/// What a field holds is shown as what it is, since what it holds cannot be.
-#[derive(Default)]
-pub struct Opaque<T>(pub T);
-
-impl<T> fmt::Debug for Opaque<T> {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("..")
-    }
-}
+pub use opaque::Opaque;
 
 pub use crate::kept_accounts::a_key;
 
@@ -87,7 +92,7 @@ pub struct KeysMade {
     pub new_per_minute: Option<f64>,
     pub new_per_day: Option<f64>,
     pub ids: HashMap<String, ApiKeyId>,
-    pub found: Option<Option<ApiKeyFound>>,
+    pub found: Lookup<ApiKeyFound>,
     pub noted: Vec<String>,
 }
 
@@ -100,23 +105,28 @@ pub struct Accounts {
     pub sender: Arc<RecordingSender>,
     /// What the scenario said the moment is, if it said.
     pub now: Option<ReadOnlyDate>,
-    // Every account kept, in the order it was first kept, and by the address it was registered at.
+    /// Every account kept, in the order it was first kept.
     pub kept: Vec<AccountId>,
-    pub registered_at: Vec<(String, Vec<AccountId>)>,
+    /// The accounts registered at each address, by the address as it is compared, each in the
+    /// order they were kept.
+    pub registered_at: HashMap<String, Vec<AccountId>>,
+    /// The address, as it is compared, the first account registered at an address was registered
+    /// at.
+    pub first_registered_at: Option<String>,
     /// The account the scenario is doing things to.
     pub account: Option<Account>,
     // What reading accounts back found, in the order they were read, or how it was refused.
     pub read: Vec<Account>,
     /// The code of the last refusal, or the words of the last failure.
     pub failure: Option<String>,
-    pub found: Option<Option<AccountId>>,
+    pub found: Lookup<AccountId>,
     /// The keys made of the accounts by API key read model, in `support/by_api_key.rs`.
     pub keys_made: KeysMade,
     /// The accounts found holding a role, where they were looked for.
     pub held_by_role: Option<Vec<AccountId>>,
     // The name found of an account, where it was looked for, and the rows of the table of names
     // noted, in support/names.rs.
-    pub name_found: Option<Option<String>>,
+    pub name_found: Lookup<String>,
     pub names_found: usize,
     pub names_noted: Vec<String>,
     pub noted: Vec<(i32, String, Value)>,
@@ -261,14 +271,12 @@ impl Accounts {
                         let comparable = EmailAddress::new(address)
                             .expect("an email address")
                             .comparable();
-                        match self
-                            .registered_at
-                            .iter_mut()
-                            .find(|(at, _)| *at == comparable)
-                        {
-                            Some((_, ids)) => ids.push(id.clone()),
-                            None => self.registered_at.push((comparable, vec![id.clone()])),
-                        }
+                        self.first_registered_at
+                            .get_or_insert_with(|| comparable.clone());
+                        self.registered_at
+                            .entry(comparable)
+                            .or_default()
+                            .push(id.clone());
                     }
                 }
             }
@@ -343,9 +351,8 @@ impl Accounts {
             .expect("an email address")
             .comparable();
         self.registered_at
-            .iter()
-            .find(|(at, _)| *at == comparable)
-            .map(|(_, ids)| ids.clone())
+            .get(&comparable)
+            .cloned()
             .unwrap_or_default()
     }
 
@@ -532,6 +539,10 @@ async fn keeping_accounts(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Accounts, written: String) {
     world.now = Some(moment(&written));
@@ -686,7 +697,7 @@ async fn moving_asked(world: &mut Accounts, address: String, reference: String) 
         .change(|account, at| {
             account
                 .ask_to_change_email_address(&address, &reference, at)
-                .expect("asked")
+                .expect("asked");
         })
         .await;
 }
@@ -705,7 +716,7 @@ async fn moved_with_hash(world: &mut Accounts, address: String, hash: String) {
         .change(|account, at| {
             account
                 .change_email_address(&address, &hash, at)
-                .expect("moved")
+                .expect("moved");
         })
         .await;
 }
@@ -786,7 +797,7 @@ async fn makes_a_key(world: &mut Accounts, label: String) {
 #[given(expr = "the account is forgotten")]
 #[when(expr = "the account is forgotten")]
 async fn the_account_is_forgotten(world: &mut Accounts) {
-    world.change(|account, at| account.forget(at)).await;
+    world.change(Account::forget).await;
 }
 
 /// Forgets the first account kept, and keeps it.
@@ -799,7 +810,7 @@ async fn the_first_account_is_forgotten(world: &mut Accounts) {
     let first = world.kept_at(1);
     let account = world.read_back(&first).await.expect("read back");
     world.account = Some(account);
-    world.change(|account, at| account.forget(at)).await;
+    world.change(Account::forget).await;
 }
 
 /// Forgets the account last registered at `address`, and keeps it.
@@ -812,7 +823,7 @@ async fn the_first_account_is_forgotten(world: &mut Accounts) {
 #[when(expr = "the account for {string} is forgotten")]
 async fn the_account_for_is_forgotten(world: &mut Accounts, address: String) {
     world.the_account_for(&address).await;
-    world.change(|account, at| account.forget(at)).await;
+    world.change(Account::forget).await;
 }
 
 // Reading accounts back ------------------------------------------------------
@@ -892,6 +903,10 @@ impl Accounts {
 /// # Panics
 ///
 /// Where nothing was read back, or the account is called something else or nothing.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account is called {string}")]
 fn the_account_is_called(world: &mut Accounts, name: String) {
     assert_eq!(
@@ -905,6 +920,10 @@ fn the_account_is_called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where nothing was read back, or the account is reached at another address.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account is reached at {string}")]
 fn the_account_is_reached_at(world: &mut Accounts, address: String) {
     assert_eq!(world.last_read().email_address().as_str(), address);
@@ -915,6 +934,10 @@ fn the_account_is_reached_at(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where nothing was read back, or the account is linked to another Google account or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account is linked to the Google account {string}")]
 #[then(expr = "the Google account kept for the account is {string}")]
 fn the_google_account(world: &mut Accounts, subject: String) {
@@ -947,6 +970,10 @@ fn reached_the_same(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "reading it is refused with {string}")]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Accounts, code: String) {
@@ -1468,12 +1495,11 @@ async fn looked_for(world: &mut Accounts, address: String) {
     world.ensure().await;
     let by_address = world.by_address();
     let address = EmailAddress::new(&address).expect("an email address");
-    world.found = Some(
-        world
-            .request(|| async { by_address.find(&address).await })
-            .await
-            .expect("looked"),
-    );
+    world.found = world
+        .request(|| async { by_address.find(&address).await })
+        .await
+        .expect("looked")
+        .into();
 }
 
 /// Looks for the confirmed account for `address` in the read model, keeping what is found.
@@ -1486,12 +1512,11 @@ async fn looked_for(world: &mut Accounts, address: String) {
 async fn confirmed_looked_for(world: &mut Accounts, address: String) {
     let by_address = world.by_address();
     let address = EmailAddress::new(&address).expect("an email address");
-    world.found = Some(
-        world
-            .request(|| async { by_address.find_confirmed(&address).await })
-            .await
-            .expect("looked"),
-    );
+    world.found = world
+        .request(|| async { by_address.find_confirmed(&address).await })
+        .await
+        .expect("looked")
+        .into();
 }
 
 /// Checks something was looked for, and nothing was found.
@@ -1503,7 +1528,7 @@ async fn confirmed_looked_for(world: &mut Accounts, address: String) {
 fn nothing_is_found(world: &mut Accounts) {
     assert_eq!(
         world.found,
-        Some(None),
+        Lookup::NothingFound,
         "Something was found, or nothing was looked for."
     );
 }
@@ -1516,11 +1541,12 @@ fn nothing_is_found(world: &mut Accounts) {
 #[then(expr = "it is found")]
 fn it_is_found(world: &mut Accounts) {
     let first = world
-        .registered_at
-        .first()
-        .and_then(|(_, ids)| ids.first())
+        .first_registered_at
+        .as_ref()
+        .and_then(|address| world.registered_at.get(address))
+        .and_then(|ids| ids.first())
         .cloned();
-    assert_eq!(world.found.clone().flatten(), first);
+    assert_eq!(world.found.as_found().cloned(), first);
 }
 
 /// Checks the second account registered at the first address is what was found.
@@ -1531,11 +1557,12 @@ fn it_is_found(world: &mut Accounts) {
 #[then(expr = "the other account is found")]
 fn the_other_is_found(world: &mut Accounts) {
     let other = world
-        .registered_at
-        .first()
-        .and_then(|(_, ids)| ids.get(1))
+        .first_registered_at
+        .as_ref()
+        .and_then(|address| world.registered_at.get(address))
+        .and_then(|ids| ids.get(1))
         .cloned();
-    assert_eq!(world.found.clone().flatten(), other);
+    assert_eq!(world.found.as_found().cloned(), other);
 }
 
 /// Checks the read model of accounts by email address holds `count` rows.
@@ -1559,6 +1586,10 @@ async fn the_read_model_holds(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where nothing keeps accounts yet, the database cannot be read, or a row holds one.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
 #[then(expr = "the read model holds no address hash")]
 async fn holds_no_hash(world: &mut Accounts) {
     let held = world
@@ -2183,6 +2214,10 @@ async fn the_queue_holds(world: &mut Accounts, count: usize) {
 ///
 /// Where `to` was sent nothing, the writer was not asked to write `kind`, or a lock on what was
 /// sent or what was asked has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} was sent the email {string}")]
 fn was_sent_the_email(world: &mut Accounts, to: String, kind: String) {
     let sent = world.sent();
@@ -2202,6 +2237,10 @@ fn was_sent_the_email(world: &mut Accounts, to: String, kind: String) {
 ///
 /// Where `to` was sent another number, or a lock on what was sent has been poisoned by a panic
 /// while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} was sent {int} email(s)")]
 fn was_sent_count(world: &mut Accounts, to: String, count: usize) {
     assert_eq!(
@@ -2233,6 +2272,10 @@ async fn no_queue_row_contains(world: &mut Accounts, words: String) {
 ///
 /// Where nothing was sent to `to`, its replies go elsewhere or nowhere, or a lock on what was sent
 /// has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email sent to {string} has replies going to {string}")]
 fn replies_going_to(world: &mut Accounts, to: String, reply_to: String) {
     let sent = world
@@ -2249,6 +2292,10 @@ fn replies_going_to(world: &mut Accounts, to: String, reply_to: String) {
 ///
 /// Where nothing was sent to `to`, it has a reply address, or a lock on what was sent has been
 /// poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email sent to {string} has no reply address")]
 fn no_reply_address(world: &mut Accounts, to: String) {
     let sent = world
@@ -2266,6 +2313,10 @@ fn no_reply_address(world: &mut Accounts, to: String) {
 ///
 /// Where nothing was sent to `to`, the writer was asked nothing, the subject is another, or
 /// a lock on what was sent or what was asked has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email sent to {string} has the subject the writer wrote")]
 fn the_subject(world: &mut Accounts, to: String) {
     let sent = world
@@ -2284,6 +2335,10 @@ fn the_subject(world: &mut Accounts, to: String) {
 ///
 /// Where nothing was sent to `to`, the writer was asked nothing, the body is another, or a lock on
 /// what was sent or what was asked has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email sent to {string} has the body the writer wrote")]
 fn the_body(world: &mut Accounts, to: String) {
     let sent = world
@@ -2303,6 +2358,10 @@ fn the_body(world: &mut Accounts, to: String) {
 /// # Panics
 ///
 /// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the writer was asked to write {string}")]
 fn asked_to_write(world: &mut Accounts, kind: String) {
     assert!(world.asked().iter().any(|email| email.kind == kind));
@@ -2313,6 +2372,10 @@ fn asked_to_write(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the writer was asked to write it in {string}")]
 fn asked_in(world: &mut Accounts, language: String) {
     assert!(world.asked().iter().any(|email| email.language == language));
@@ -2323,6 +2386,10 @@ fn asked_in(world: &mut Accounts, language: String) {
 /// # Panics
 ///
 /// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the writer was given the link {string}")]
 fn given_the_link(world: &mut Accounts, link: String) {
     assert!(
@@ -2754,6 +2821,10 @@ async fn nothing_kept_of_the_account(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "sending is refused with {string}")]
 fn sending_is_refused_with(world: &mut Accounts, code: String) {
     assert_eq!(

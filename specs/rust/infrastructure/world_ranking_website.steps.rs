@@ -5,19 +5,28 @@
 //! (`application/support/reading_world_ranking_lists.rs` and
 //! `application/support/world_rankings.rs`). Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "../application/support/accounts.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod accounts;
 #[path = "support/fake_world_rankings.rs"]
 mod fake_world_rankings;
 #[path = "../application/support/opaque.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod opaque;
 #[path = "../application/support/reading_world_ranking_lists.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 mod reading_world_ranking_lists;
 #[path = "support/world_ranking_site.rs"]
 mod world_ranking_site;
 #[path = "../application/support/world_rankings.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 mod world_rankings;
 
 use accounts::Accounts;

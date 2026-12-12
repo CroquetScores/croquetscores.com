@@ -20,7 +20,7 @@ use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, code_of, moment};
+use crate::accounts::{Accounts, Lookup, code_of, moment};
 
 impl Accounts {
     /// The read model of the accounts by their API keys.
@@ -53,10 +53,7 @@ impl Accounts {
     fn found_key(&self) -> &ApiKeyFound {
         self.keys_made
             .found
-            .as_ref()
-            .expect("Nothing was looked for.")
-            .as_ref()
-            .expect("No key was found.")
+            .expect_found("Nothing was looked for.", "No key was found.")
     }
 
     /// Every row of the table of keys, as text, in the order of their hashes.
@@ -211,7 +208,7 @@ async fn looked_for(world: &mut Accounts, name: String) {
         .request(|| async { by_api_key.find_by_hash(&hash).await })
         .await
         .expect("looked");
-    world.keys_made.found = Some(found);
+    world.keys_made.found = found.into();
 }
 
 /// The events of the first account kept named `kind`, about the key `name`, projected again.
@@ -295,13 +292,13 @@ async fn rows_noted(world: &mut Accounts) {
 ///
 /// Where nothing keeps accounts yet. Never otherwise in practice: a request being served holds its
 /// transaction until it is over, as `AccountsByApiKey::clear` says.
-async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
+async fn rebuild(world: &mut Accounts, streams: &[AccountId]) {
     let store = Arc::clone(&world.keeping().store);
     let by_api_key = world.by_api_key();
     let outcome = world
         .request(|| async {
             by_api_key.clear().await?;
-            for stream in &streams {
+            for stream in streams {
                 let events = store.events(stream.value()).await?;
                 by_api_key
                     .rebuild_from_stream(stream.value(), &events)
@@ -321,7 +318,7 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
 #[when(expr = "the API key read model is rebuilt from the events")]
 async fn rebuilt(world: &mut Accounts) {
     let streams = world.kept.clone();
-    rebuild(world, streams).await;
+    rebuild(world, &streams).await;
 }
 
 /// Rebuilds the read model from no events at all.
@@ -331,7 +328,7 @@ async fn rebuilt(world: &mut Accounts) {
 /// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the API key read model is rebuilt from no events")]
 async fn rebuilt_from_none(world: &mut Accounts) {
-    rebuild(world, Vec::new()).await;
+    rebuild(world, &[]).await;
 }
 
 /// Rebuilds the read model from the events of every account kept, the newest first.
@@ -341,8 +338,8 @@ async fn rebuilt_from_none(world: &mut Accounts) {
 /// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the API key read model is rebuilt from the events, the newest account first")]
 async fn rebuilt_newest_first(world: &mut Accounts) {
-    let streams = world.kept.iter().rev().cloned().collect();
-    rebuild(world, streams).await;
+    let streams: Vec<AccountId> = world.kept.iter().rev().cloned().collect();
+    rebuild(world, &streams).await;
 }
 
 /// Checks a key was found.
@@ -362,7 +359,11 @@ fn a_key_is_found(world: &mut Accounts) {
 /// Where nothing has been looked for yet, or a key was found.
 #[then(expr = "no key is found")]
 fn no_key_is_found(world: &mut Accounts) {
-    assert_eq!(world.keys_made.found, Some(None), "A key was found.");
+    assert_eq!(
+        world.keys_made.found,
+        Lookup::NothingFound,
+        "A key was found."
+    );
 }
 
 /// Checks the key found belongs to the account last registered at `address`.
@@ -371,8 +372,12 @@ fn no_key_is_found(world: &mut Accounts) {
 ///
 /// Where `address` is not an email address, where no account was registered at it, where nothing
 /// has been looked for or no key was found, or where the key belongs to another account.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the key found belongs to the account for {string}")]
-async fn belongs_to(world: &mut Accounts, address: String) {
+fn belongs_to(world: &mut Accounts, address: String) {
     let id = world
         .registered_for(&address)
         .last()

@@ -1,6 +1,7 @@
 //! The steps of `old_site_password_hasher.feature`, carried out against the old site's hasher. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (AI.md section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use cucumber::{World, given, then, when};
@@ -39,6 +40,10 @@ impl OldSite {
 /// # Panics
 ///
 /// Where the old site's hasher refuses `salt`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the old site's hasher, with the site-wide salt {string}")]
 fn the_old_sites_hasher(world: &mut OldSite, salt: String) {
     world.hasher = Some(OldSitePasswordHasher::new(Some(&salt)).expect("a salt"));
@@ -49,6 +54,10 @@ fn made_with_no_salt(world: &mut OldSite) {
     world.refusal = OldSitePasswordHasher::new(None).err();
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the old site's hasher is made with the site-wide salt {string}")]
 fn made_with_salt(world: &mut OldSite, salt: String) {
     world.refusal = OldSitePasswordHasher::new(Some(&salt)).err();
@@ -59,6 +68,10 @@ fn made_with_salt(world: &mut OldSite, salt: String) {
 /// # Panics
 ///
 /// Where there is no old site's hasher yet, as `OldSite::check` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "{string} is checked against the old hash {string}")]
 fn checked(world: &mut OldSite, password: String, kept: String) {
     world.check(&password, &kept);
@@ -69,6 +82,10 @@ fn checked(world: &mut OldSite, password: String, kept: String) {
 /// # Panics
 ///
 /// Where there is no old site's hasher yet, as `OldSite::check` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(
     expr = "{string} with its accent typed as part of the letter is checked against the old hash {string}"
 )]
@@ -81,6 +98,10 @@ fn checked_as_one_character(world: &mut OldSite, password: String, kept: String)
 /// # Panics
 ///
 /// Where there is no old site's hasher yet, as `OldSite::check` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(
     expr = "{string} with its accent typed after the letter is checked against the old hash {string}"
 )]
@@ -93,6 +114,10 @@ fn checked_as_letter_then_accent(world: &mut OldSite, password: String, kept: St
 /// # Panics
 ///
 /// Where there is no old site's hasher yet.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the old hash {string} is read")]
 fn the_old_hash_is_read(world: &mut OldSite, kept: String) {
     let hasher = world
@@ -137,6 +162,10 @@ fn it_does_not_match(world: &mut OldSite) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut OldSite, code: String) {
     let refusal = world.refusal.as_ref().expect("It was not refused.");

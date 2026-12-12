@@ -3,6 +3,11 @@
 //! handlers do whatever the scenario says, in the order it says it, and record which connection
 //! they ran on, so that a scenario can say two things ran in one transaction or did not. Included
 //! by the steps of both features.
+// The application's own, so that what a world holds is shown one way across the layers. It is
+// held to its own layer's lints, and only `Opaque` of it is used here.
+#[path = "../../application/support/opaque.rs"]
+#[allow(dead_code, clippy::pedantic)]
+mod opaque;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use async_trait::async_trait;
@@ -124,6 +129,10 @@ enum Action {
 
 /// What a query's handler does.
 #[derive(Debug, Clone, Default)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a switch a scenario sets on its own, not a state of one thing"
+)]
 struct QueryPlan {
     answer: String,
     fails: bool,
@@ -460,16 +469,13 @@ async fn meet(meeting: &Barrier) -> Result<(), Failure> {
         .map_err(|_| "The other request never came.".into())
 }
 
-/// What a field holds is shown as what it is, since what it holds cannot be.
-pub struct Opaque<T>(T);
-
-impl<T> std::fmt::Debug for Opaque<T> {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("..")
-    }
-}
+use opaque::Opaque;
 
 #[derive(Debug, Default, World)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a switch a scenario sets on its own, not a state of one thing"
+)]
 pub struct Transacting {
     pub database: Option<ScenarioDatabase>,
     unit_of_work: Option<Arc<UnitOfWork>>,
@@ -1016,6 +1022,10 @@ async fn the_connection_is_asked_for(world: &mut Transacting) {
 /// # Panics
 ///
 /// Where it failed, or was answered something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the answer is {string}")]
 fn the_answer_is(world: &mut Transacting, answer: String) {
     assert!(world.failure.is_none(), "It failed: {:?}", world.failure);
@@ -1060,6 +1070,10 @@ fn fails_with_the_commits_failure(world: &mut Transacting) {
 /// # Panics
 ///
 /// Where it did not fail, or was not refused with `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "sending it is refused with {string}")]
 fn sending_is_refused_with(world: &mut Transacting, code: String) {
     let failure = world.failure.as_ref().expect("It was not refused.");
@@ -1081,7 +1095,7 @@ fn read_only(world: &mut Transacting) {
     let code = failure
         .downcast_ref::<sqlx::Error>()
         .and_then(|database| database.as_database_error())
-        .and_then(|database| database.code().map(|code| code.into_owned()));
+        .and_then(|database| database.code().map(std::borrow::Cow::into_owned));
     // 25006 is read_only_sql_transaction.
     assert_eq!(code.as_deref(), Some("25006"), "It failed with {failure:?}");
 }
@@ -1091,6 +1105,10 @@ fn read_only(world: &mut Transacting) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused with something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "asking is refused with {string}")]
 fn asking_is_refused_with(world: &mut Transacting, code: String) {
     assert_eq!(world.asked.as_deref(), Some(code.as_str()));
@@ -1254,6 +1272,10 @@ fn the_query_found(world: &mut Transacting) {
 ///
 /// Where the query did not read the notes a second time, it found the note, or a lock on what was
 /// seen has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the query did not find the note {string}")]
 fn the_query_did_not_find(world: &mut Transacting, note: String) {
     // Read twice, or the scenario says nothing: a query that never got as far as its second read

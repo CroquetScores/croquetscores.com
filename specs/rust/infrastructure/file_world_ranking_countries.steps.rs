@@ -3,6 +3,7 @@
 //! the site reads them, so that what is read is what the files hold and not what the scenario
 //! means. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::collections::HashSet;
 
 use croquetscores_application::world_ranking_countries::WorldRankingCountries;
@@ -21,6 +22,10 @@ struct Lists {
     refusal: Option<Refused>,
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "an Association Croquet list that lists {string}")]
 fn an_ac_list_that_lists(world: &mut Lists, country: String) {
     let number = world.ac_rows.len() + 1;
@@ -32,6 +37,10 @@ fn an_ac_list_with_the_row(world: &mut Lists, row: String) {
     world.ac_rows.push(row);
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a Golf Croquet event in {string}")]
 fn a_gc_event_in(world: &mut Lists, letters: String) {
     let number = world.gc_rows.len() + 1;
@@ -51,6 +60,10 @@ fn a_gc_list_with_the_row(world: &mut Lists, row: String) {
 /// # Panics
 ///
 /// Never in practice, as `FileWorldRankingCountries::parse` and `countries_of` say.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(regex = r"^the countries of the (Association Croquet|Golf Croquet) list are asked for$")]
 fn the_countries_are_asked_for(world: &mut Lists, which: String) {
     let sport = if which == "Association Croquet" {
@@ -86,6 +99,10 @@ impl Lists {
 /// # Panics
 ///
 /// Where the list has not been read, or was refused, or does not name `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the list names the country {string}")]
 fn the_list_names(world: &mut Lists, code: String) {
     assert!(world.named().contains(&code), "Named {:?}.", world.named());
@@ -116,6 +133,10 @@ fn the_list_names_so_many(world: &mut Lists, count: usize) {
 /// # Panics
 ///
 /// Where reading the list was not refused, or was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "reading the list is refused with {string}")]
 fn reading_is_refused(world: &mut Lists, code: String) {
     let refusal = world.refusal.as_ref().expect("It was not refused.");

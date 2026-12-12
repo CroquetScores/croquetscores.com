@@ -2,6 +2,7 @@
 //! Postgres, with a world of its own, in `infrastructure/support/by_manager_notes.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/by_manager_notes.rs"]
 mod by_manager_notes;
 #[path = "support/database.rs"]

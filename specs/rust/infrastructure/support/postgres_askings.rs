@@ -14,7 +14,15 @@ use crate::opaque::Opaque;
 /// What the infrastructure stood up behind the world, besides the record: the database it is kept
 /// in.
 pub struct Kept {
-    pub database: Option<ScenarioDatabase>,
+    database: Option<ScenarioDatabase>,
+}
+
+impl Kept {
+    /// Takes the database out, for what drops it once the scenario is over; nothing is left behind
+    /// to be dropped twice.
+    pub fn take_database(&mut self) -> Option<ScenarioDatabase> {
+        self.database.take()
+    }
 }
 
 /// Stands up a record of password reset askings kept in Postgres, on a database of the scenario's

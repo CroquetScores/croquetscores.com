@@ -5,6 +5,7 @@
 //! that the script writes with, so that what is read is what the script left in the file. What
 //! happened is kept in order, so that the order is what is asserted. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
@@ -83,6 +84,10 @@ fn record(kept: &Kept) -> MutexGuard<'_, Record> {
 }
 
 /// What the rebuild is to be, as the scenario says.
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a switch a scenario sets on its own, not a state of one thing"
+)]
 #[derive(Debug, Clone)]
 struct ToBe {
     takes: f64,
@@ -500,6 +505,10 @@ fn a_file_that_does_not_exist(world: &mut Script) {
 ///
 /// Where `written` is not a moment, or a lock on the clock has been poisoned by a panic while it
 /// was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Script, written: String) {
     *world.moment.lock().expect("the moment") = moment(&written);
@@ -525,6 +534,10 @@ async fn turned_off(world: &mut Script, minutes: u32) {
 /// # Panics
 ///
 /// Where the number of streams is more than a `u64` holds, which no scenario says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r"^the rebuild takes (\d+) (minutes|seconds|milliseconds)(?: over (\d+) streams?)?$"
 )]
@@ -654,6 +667,10 @@ fn exits_with_failure(world: &mut Script) {
 ///
 /// Where no line the script said holds the words, or where a lock on what is kept has been poisoned
 /// by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the rebuild script says (.+)$")]
 fn says(world: &mut Script, words: String) {
     let wanted = match words.as_str() {
@@ -671,6 +688,10 @@ fn says(world: &mut Script, words: String) {
 ///
 /// Where a line the script said holds the words, or where a lock on what is kept has been poisoned
 /// by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the rebuild script does not say (.+)$")]
 fn does_not_say(world: &mut Script, words: String) {
     let wanted = if words == "how long it took" {
@@ -801,6 +822,10 @@ fn off_while_made(world: &mut Script) {
 ///
 /// Where `written` is not a moment, the site was expected back at another moment or none, or where
 /// a lock on what is kept has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "access had been turned off expected back at {string}")]
 fn had_been_turned_off_until(world: &mut Script, written: String) {
     assert_eq!(world.record().expected_back_at, Some(moment(&written)));
@@ -890,6 +915,10 @@ fn database_access_is_off(world: &mut Script) {
 ///
 /// Where database access has not been read or is on, `written` is not a moment, or the site is
 /// expected back at another moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "access is expected back at {string}")]
 fn expected_back_at(world: &mut Script, written: String) {
     let DatabaseAccessState::Off {
@@ -908,6 +937,10 @@ fn expected_back_at(world: &mut Script, written: String) {
 ///
 /// Where `written` is not a moment, the return was never moved or was first moved elsewhere, or
 /// where a lock on what is kept has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the expected return was first moved to {string}")]
 fn first_moved_to(world: &mut Script, written: String) {
     let returns = world.record().returns.clone();

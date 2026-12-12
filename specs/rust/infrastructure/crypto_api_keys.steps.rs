@@ -1,6 +1,7 @@
 //! The steps of `crypto_api_keys.feature`, carried out against the keys the site makes. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (AI.md section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_application::api_keys::{ApiKeys, MadeApiKey};
 use croquetscores_infrastructure::crypto_api_keys::{CryptoApiKeys, PREFIX};
 use cucumber::{World, then, when};
@@ -39,6 +40,10 @@ fn a_key_is_made(world: &mut Keys) {
     world.made.push(CryptoApiKeys.make());
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the key {string} is hashed")]
 fn the_key_is_hashed(world: &mut Keys, key: String) {
     world.hash = Some(CryptoApiKeys.hash(&key));
@@ -49,6 +54,10 @@ fn the_key_is_hashed(world: &mut Keys, key: String) {
 /// # Panics
 ///
 /// Where no key has been made, or the key does not begin with `start`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the key begins with {string}")]
 fn begins_with(world: &mut Keys, start: String) {
     assert!(
@@ -73,6 +82,10 @@ fn is_so_long(world: &mut Keys, length: usize) {
 /// # Panics
 ///
 /// Where no key has been made, or the key holds any other character.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the key holds nothing but letters, digits, {string} and {string}")]
 fn holds_nothing_but(world: &mut Keys, one: String, other: String) {
     assert!(
@@ -104,6 +117,10 @@ fn the_two_differ(world: &mut Keys) {
 /// # Panics
 ///
 /// Where no key has been hashed, or its hash is another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the hash is {string}")]
 fn the_hash_is(world: &mut Keys, hash: String) {
     assert_eq!(world.hash.as_deref(), Some(hash.as_str()));

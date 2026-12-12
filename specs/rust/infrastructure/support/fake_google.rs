@@ -71,6 +71,10 @@ pub enum Keys {
 
 /// The ways the fake is to misbehave. None, until a scenario says.
 #[derive(Debug, Clone, Copy, Default)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a way to misbehave a scenario sets on its own, and any may be set together"
+)]
 pub struct Misbehaving {
     pub signing: Option<Signing>,
     /// Naming another issuer than itself.
@@ -89,6 +93,15 @@ pub struct Misbehaving {
     pub keys: Option<Keys>,
 }
 
+/// What Google says of the reader's name.
+#[derive(Debug, Clone)]
+pub enum Named {
+    /// Google gives this name.
+    As(String),
+    /// Google gives no name.
+    Nameless,
+}
+
 /// What a scenario has Google say of the reader, and of itself. Each thing is asked for when a
 /// token is made, rather than defaulted, so that a scenario leaving one out fails for that rather
 /// than for what a default did.
@@ -97,8 +110,8 @@ pub struct Says {
     pub subject: Option<String>,
     pub email_address: Option<String>,
     pub verified: Option<bool>,
-    /// Nothing where the scenario is silent, and nothing inside where Google gives no name.
-    pub name: Option<Option<String>>,
+    /// Nothing where the scenario is silent.
+    pub name: Option<Named>,
     /// Google being away, as the site sees it: the back channel fails.
     pub unreachable: bool,
     /// Google has changed the key it signs with, as it does every few weeks: tokens are signed
@@ -365,16 +378,16 @@ fn answer(told: &Mutex<Told>, issuer: &str, method: &str, target: &str, body: &s
         let form = pairs_of(body);
         let sent = |name: &str| form.get(name).map_or("", String::as_str);
         // A code is good once, as Google's is.
-        let issued = told.codes.remove(sent("code"));
-        let answers_the_challenge = |issued: &Issued| {
-            issued.challenge.as_deref()
+        let given = told.codes.remove(sent("code"));
+        let answers_the_challenge = |given: &Issued| {
+            given.challenge.as_deref()
                 == Some(base64url(Sha256::digest(sent("code_verifier").as_bytes())).as_str())
         };
-        return match issued {
-            Some(issued)
+        return match given {
+            Some(given)
                 if sent("client_id") == CLIENT_ID
                     && sent("client_secret") == CLIENT_SECRET
-                    && answers_the_challenge(&issued) =>
+                    && answers_the_challenge(&given) =>
             {
                 said_json(
                     "200 OK",
@@ -382,7 +395,7 @@ fn answer(told: &Mutex<Told>, issuer: &str, method: &str, target: &str, body: &s
                         "access_token": a_secret(),
                         "token_type": "Bearer",
                         "expires_in": 3600,
-                        "id_token": token_for(&told, issuer, &issued),
+                        "id_token": token_for(&told, issuer, &given),
                     }),
                 )
             }
@@ -400,7 +413,7 @@ fn answer(told: &Mutex<Told>, issuer: &str, method: &str, target: &str, body: &s
 ///
 /// Where the clock is before 1970, the system cannot sign, or the scenario has not had Google say
 /// who the reader is, their email address, whether it is verified, or their name.
-fn token_for(told: &Told, issuer: &str, issued: &Issued) -> String {
+fn token_for(told: &Told, issuer: &str, given: &Issued) -> String {
     let (says, wrong) = (&told.says, told.misbehaving);
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -409,7 +422,7 @@ fn token_for(told: &Told, issuer: &str, issued: &Issued) -> String {
     let nonce = match wrong.nonce {
         Some(Nonce::Another) => Some(a_secret()),
         Some(Nonce::None) => None,
-        None => issued.nonce.clone(),
+        None => given.nonce.clone(),
     };
 
     let mut claims = Map::new();
@@ -461,7 +474,7 @@ fn token_for(told: &Told, issuer: &str, issued: &Issued) -> String {
         "email_verified",
         json!(says.verified.expect("Google says nothing of verifying.")),
     );
-    if let Some(name) = says.name.as_ref().expect("Google says nothing of a name.") {
+    if let Named::As(name) = says.name.as_ref().expect("Google says nothing of a name.") {
         claim("name", json!(name));
     }
     if let Some(nonce) = nonce {

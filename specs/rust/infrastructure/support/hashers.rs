@@ -182,6 +182,10 @@ fn the_hash_says(world: &Hashing, cost: &str) -> u32 {
 ///
 /// Where it says another algorithm, where the password has not been hashed, or where the hash
 /// cannot be read as a PHC string.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the hash says it was made with {string}")]
 fn made_with(world: &mut Hashing, algorithm: String) {
     let hash = world.hash(0);
@@ -355,6 +359,10 @@ fn should_be_made_again(world: &mut Hashing) {
 /// # Panics
 ///
 /// Where no hashers were stood up behind the world.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the old site's hash of {string}")]
 fn the_old_hash_of(world: &mut Hashing, password: String) {
     hashers(world).old_hash = Some(old_hash_of(&password));
@@ -366,6 +374,10 @@ fn the_old_hash_of(world: &mut Hashing, password: String) {
 /// # Panics
 ///
 /// Where no hashers were stood up behind the world.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the old site's hash of {string} with its accent typed after the letter")]
 fn the_old_hash_as_letter_then_accent(world: &mut Hashing, password: String) {
     hashers(world).old_hash = Some(old_hash_of(&as_letter_then_accent(&password)));
@@ -479,6 +491,10 @@ fn does_not_contain_the_old_hash(world: &mut Hashing) {
 ///
 /// Where it was not refused, or was refused with another code, or where no hashers were stood up
 /// behind the world.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Hashing, code: String) {
     assert_eq!(

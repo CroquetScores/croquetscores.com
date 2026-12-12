@@ -3,6 +3,7 @@
 //! Google's place. What that fake shares with the other fakes of outside services is in
 //! `infrastructure/support/fake_service.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/fake_google.rs"]
 mod fake_google;
 #[path = "support/fake_service.rs"]
@@ -15,7 +16,9 @@ use croquetscores_infrastructure::google_open_id_connect::{
     Asking, GoogleClaims, GoogleOpenIdConnect, Returned,
 };
 use cucumber::{World, given, then, when};
-use fake_google::{FakeGoogle, Keys, Misbehaving, Nonce, Signing, credentials_for_scenarios};
+use fake_google::{
+    FakeGoogle, Keys, Misbehaving, Named, Nonce, Signing, credentials_for_scenarios,
+};
 use sha2::{Digest, Sha256};
 
 /// Where the reader is sent back to. Nothing listens there: the fake only writes it into where it
@@ -191,7 +194,9 @@ fn google_has_not_verified(world: &mut Believing) {
 /// poisoned by a panic while it was held.
 #[given(expr = "Google calls the reader {string}")]
 fn google_calls_the_reader(world: &mut Believing, name: String) {
-    world.google().says(|says| says.name = Some(Some(name)));
+    world
+        .google()
+        .says(|says| says.name = Some(Named::As(name)));
 }
 
 /// Has Google give no name for the reader.
@@ -202,7 +207,9 @@ fn google_calls_the_reader(world: &mut Believing, name: String) {
 /// poisoned by a panic while it was held.
 #[given(expr = "Google gives no name")]
 fn google_gives_no_name(world: &mut Believing) {
-    world.google().says(|says| says.name = Some(None));
+    world
+        .google()
+        .says(|says| says.name = Some(Named::Nameless));
 }
 
 /// Has Google not answer at all.
@@ -253,11 +260,11 @@ async fn the_reader_has_been_sent(world: &mut Believing) {
         .and_then(|back| back.to_str().ok())
         .and_then(|back| reqwest::Url::parse(back).ok())
         .expect("Google sent the reader nowhere.");
-    let code = back
+    let (_, code) = back
         .query_pairs()
         .find(|(name, _)| name == "code")
-        .map(|(_, code)| code.into_owned())
         .unwrap_or_else(|| panic!("Google sent the reader back to {back}."));
+    let code = code.into_owned();
     world.sent = Some(Sent {
         code,
         code_verifier,
@@ -483,6 +490,10 @@ async fn who_came_back_has_been_asked(world: &mut Believing) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where they are known as another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the reader is known to Google as {string}")]
 fn the_reader_is_known_as(world: &mut Believing, subject: String) {
     assert_eq!(world.came_back().subject, subject);
@@ -494,6 +505,10 @@ fn the_reader_is_known_as(world: &mut Believing, subject: String) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where it is another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the reader's email address is {string}")]
 fn the_readers_email_address_is(world: &mut Believing, email_address: String) {
     assert_eq!(world.came_back().email_address, email_address);
@@ -527,6 +542,10 @@ fn the_email_address_is_not_verified(world: &mut Believing) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where they are called something else, or nothing.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the reader is called {string}")]
 fn the_reader_is_called(world: &mut Believing, name: String) {
     assert_eq!(world.came_back().name.as_deref(), Some(name.as_str()));
@@ -559,6 +578,10 @@ fn google_was_asked_for_its_keys(world: &mut Believing, times: usize) {
 /// # Panics
 ///
 /// Where who came back was not refused, or was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Believing, code: String) {
     let refusal = world

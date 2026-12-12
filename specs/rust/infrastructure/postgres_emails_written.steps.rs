@@ -1,10 +1,15 @@
 //! The steps of `postgres_emails_written.feature`, carried out against the record of emails written
 //! kept in Postgres. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "support/lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
 
+use lookup::Lookup;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -32,7 +37,7 @@ struct Written {
     moment: Option<ReadOnlyDate>,
     account: Option<AccountId>,
     counted: Option<u64>,
-    latest: Option<Option<ReadOnlyDate>>,
+    latest: Lookup<ReadOnlyDate>,
 }
 
 impl Written {
@@ -99,6 +104,10 @@ async fn the_record(world: &mut Written) {
 /// # Panics
 ///
 /// Where `written` is not a moment as the features write one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Written, written: String) {
     world.moment = Some(moment(&written));
@@ -170,7 +179,7 @@ async fn latest_asked(world: &mut Written) {
         .in_transaction(|| async { record.latest_at(&whom).await })
         .await
         .expect("asked");
-    world.latest = Some(latest);
+    world.latest = latest.into();
 }
 
 /// Checks the latest email was written at `at`.
@@ -179,9 +188,13 @@ async fn latest_asked(world: &mut Written) {
 ///
 /// Where `at` is not a moment as the features write one, where nothing was asked, or where the
 /// latest was written at another moment or never.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it was written at {string}")]
 fn written_at(world: &mut Written, at: String) {
-    assert_eq!(world.latest, Some(Some(moment(&at))));
+    assert_eq!(world.latest, Lookup::Found(moment(&at)));
 }
 
 // The first counts, says so, takes a moment and then writes; the second counts once the first has

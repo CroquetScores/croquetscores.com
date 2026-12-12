@@ -3,6 +3,10 @@
 //! switches, so that what the reader has remembered is not cleared by the writer writing, as the
 //! site's is not by a script in another process. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
+#[path = "support/scenario_clock.rs"]
+mod scenario_clock;
+
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -16,11 +20,9 @@ use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
 use cucumber::{World, given, then, when};
+use scenario_clock::{moment, now_of};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
-
-/// The moment a scenario starts at, where it names none.
-const STARTS_AT: &str = "2026-10-13T10:00:00.000Z";
 
 /// A reading of the file the scenario holds part of the way through: once the reader has read the
 /// file it says so on the first, and then waits on the second before it says what it read.
@@ -47,33 +49,12 @@ struct Access {
     both_refused: Vec<Option<String>>,
 }
 
-/// The features write a moment as the old site's tests do, without the milliseconds.
-///
-/// # Panics
-///
-/// Where `written` is not a moment as the features write one.
-fn moment(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
-}
-
 /// The code a change was refused with, or what went wrong where it was not a refusal.
 fn refusal_of(failure: &Failure) -> String {
     failure.downcast_ref::<DatabaseAccessRefused>().map_or_else(
         || failure.to_string(),
         |refused| refused.code().as_str().to_owned(),
     )
-}
-
-/// The moment the scenario has named, or the one it starts at.
-///
-/// # Panics
-///
-/// Where a lock on the moment has been poisoned by a panic while it was held.
-fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
-    moment
-        .lock()
-        .expect("the moment")
-        .unwrap_or_else(|| ReadOnlyDate::from_iso_string(STARTS_AT).expect("a moment"))
 }
 
 impl Access {
@@ -222,6 +203,10 @@ fn switches_over_a_file(world: &mut Access) {
 ///
 /// Where the folder cannot be made, as `switches_over_a_file` says, or the file cannot be
 /// written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a database access file holding {string}")]
 fn a_file_holding(world: &mut Access, text: String) {
     switches_over_a_file(world);
@@ -259,6 +244,10 @@ fn a_file_holding_words_that_are_not_text(world: &mut Access) {
 /// # Panics
 ///
 /// Where there is no database access file yet, or it cannot be written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the database access file is made to hold {string}")]
 fn the_file_is_made_to_hold(world: &mut Access, text: String) {
     world.holding(&text);
@@ -270,6 +259,10 @@ fn the_file_is_made_to_hold(world: &mut Access, text: String) {
 ///
 /// Where `written` is not a moment as the features write one, or a lock on the moment has been
 /// poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Access, written: String) {
     *world.moment.lock().expect("the moment") = Some(moment(&written));
@@ -506,6 +499,10 @@ fn database_access_is_off(world: &mut Access) {
 ///
 /// Where database access has not been read, was read to be on, or is expected back at another
 /// moment; or where `written` is not a moment as the features write one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "access is expected back at {string}")]
 fn expected_back_at(world: &mut Access, written: String) {
     let DatabaseAccessState::Off {
@@ -523,6 +520,10 @@ fn expected_back_at(world: &mut Access, written: String) {
 ///
 /// Where database access has not been read, was read to be on, or was turned off at another
 /// moment; or where `written` is not a moment as the features write one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "access was turned off at {string}")]
 fn turned_off_at(world: &mut Access, written: String) {
     let DatabaseAccessState::Off { turned_off_at, .. } = world.state() else {
@@ -536,6 +537,10 @@ fn turned_off_at(world: &mut Access, written: String) {
 /// # Panics
 ///
 /// Where database access has not been read, was read to be on, or tells readers something else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "readers are told {string}")]
 fn readers_are_told(world: &mut Access, said: String) {
     let DatabaseAccessState::Off { words, .. } = world.state() else {
@@ -582,6 +587,10 @@ fn it_is_refused_with(world: &mut Access, code: String) {
 /// # Panics
 ///
 /// Where neither or both were refused, or the one was refused with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "one of the two is refused with {string}")]
 fn one_of_the_two_is_refused_with(world: &mut Access, code: String) {
     let refused: Vec<&String> = world.both_refused.iter().flatten().collect();

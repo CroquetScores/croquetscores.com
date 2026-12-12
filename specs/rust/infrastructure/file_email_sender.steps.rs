@@ -2,6 +2,7 @@
 //! folder of the scenario's own, under the machine's folder for what is not kept, which is taken
 //! away once the scenario is over. Not a harness of cargo's: cucumber reads the feature and calls
 //! them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 use std::path::{Path, PathBuf};
 
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
@@ -156,6 +157,10 @@ fn a_file_email_sender(world: &mut Sending) {
 /// # Panics
 ///
 /// Where `written`, with milliseconds added, is not a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Sending, written: String) {
     // The feature writes a moment as the old site's tests do, without the milliseconds.
@@ -249,6 +254,10 @@ fn the_folder_holds(world: &mut Sending, count: usize) {
 /// # Panics
 ///
 /// Where the name begins otherwise, or as `Sending::the_file` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file's name begins {string}")]
 fn the_name_begins(world: &mut Sending, start: String) {
     let name = world.the_file();
@@ -260,6 +269,10 @@ fn the_name_begins(world: &mut Sending, start: String) {
 /// # Panics
 ///
 /// Where the name ends otherwise, or as `Sending::the_file` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file's name ends {string}")]
 fn the_name_ends(world: &mut Sending, end: String) {
     let name = world.the_file();
@@ -286,6 +299,10 @@ fn the_name_is_no_longer_than(world: &mut Sending, bytes: usize) {
 /// # Panics
 ///
 /// Where the file says it is to someone else, or as `Sending::heading` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says it is to {string}")]
 fn the_file_says_it_is_to(world: &mut Sending, to: String) {
     assert_eq!(world.heading("to"), to);
@@ -308,6 +325,10 @@ fn the_file_says_the_whole_address(world: &mut Sending) {
 /// # Panics
 ///
 /// Where the file says a reply goes elsewhere, or as `Sending::heading` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says a reply goes to {string}")]
 fn a_reply_goes_to(world: &mut Sending, reply_to: String) {
     assert_eq!(world.heading("reply-to"), reply_to);
@@ -331,6 +352,10 @@ fn does_not_say_where_a_reply_goes(world: &mut Sending) {
 /// # Panics
 ///
 /// Where the file says another subject, or as `Sending::heading` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says its subject is {string}")]
 fn the_subject_is(world: &mut Sending, subject: String) {
     assert_eq!(world.heading("subject"), subject);
@@ -341,6 +366,10 @@ fn the_subject_is(world: &mut Sending, subject: String) {
 /// # Panics
 ///
 /// Where the file does not hold `words`, or as `Sending::content` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file holds {string}")]
 fn the_file_holds(world: &mut Sending, words: String) {
     let content = world.content();
@@ -354,6 +383,10 @@ fn the_file_holds(world: &mut Sending, words: String) {
 /// # Panics
 ///
 /// Where the file opens an element named `name`, or as `Sending::content` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file contains no element named {string}")]
 fn contains_no_element_named(world: &mut Sending, name: String) {
     let content = world.content();

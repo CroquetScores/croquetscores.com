@@ -10,7 +10,7 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_infrastructure::account_names::AccountNames;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, code_of};
+use crate::accounts::{Accounts, Lookup, code_of};
 
 impl Accounts {
     /// The read model of what the accounts are called.
@@ -64,7 +64,7 @@ async fn looked_for(world: &mut Accounts, address: String) {
         .request(|| async { names.of(&[id.value().to_owned()]).await })
         .await
         .expect("looked");
-    world.name_found = Some(found.get(id.value()).cloned());
+    world.name_found = found.get(id.value()).cloned().into();
     world.names_found = found.len();
 }
 
@@ -177,7 +177,7 @@ async fn as_noted(world: &mut Accounts) {
 /// Where no name was looked for, or the one found is not `name`.
 #[then(expr = "the name found is {string}")]
 fn name_found(world: &mut Accounts, name: String) {
-    assert_eq!(world.name_found, Some(Some(name)));
+    assert_eq!(world.name_found, Lookup::Found(name));
 }
 
 /// Checks how many names the last look found.
@@ -197,7 +197,7 @@ fn so_many_found(world: &mut Accounts, count: usize) {
 /// Where no name was looked for, or one was found.
 #[then(expr = "no name is found")]
 fn no_name_found(world: &mut Accounts) {
-    assert_eq!(world.name_found, Some(None));
+    assert_eq!(world.name_found, Lookup::NothingFound);
 }
 
 /// Checks the row of the name of the account for `address` was last changed at `at`.

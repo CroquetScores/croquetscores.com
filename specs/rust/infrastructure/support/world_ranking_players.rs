@@ -4,9 +4,13 @@
 //! back from a connection of its own, so that only what was committed is read. Both sports' players
 //! are kept by the number the rankings give them, so the steps are the same for either and say
 //! which sport they are about. Included by the steps of the feature about keeping them.
+#[path = "world_ranking_tables.rs"]
+mod world_ranking_tables;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
+use world_ranking_tables::{identifier_of, table_of};
 
 use croquetscores_application::failure::Failure;
 use croquetscores_application::world_ranking_lists::{
@@ -68,21 +72,6 @@ impl std::fmt::Debug for Players {
     }
 }
 
-// Written out rather than made from the sport, as the store writes them.
-const fn table_of(sport: WorldRankingSport) -> &'static str {
-    match sport {
-        WorldRankingSport::AssociationCroquet => "ac_world_ranking_players",
-        WorldRankingSport::GolfCroquet => "gc_world_ranking_players",
-    }
-}
-
-const fn identifier_of(sport: WorldRankingSport) -> &'static str {
-    match sport {
-        WorldRankingSport::AssociationCroquet => "ac_world_ranking_id",
-        WorldRankingSport::GolfCroquet => "gc_world_ranking_id",
-    }
-}
-
 /// The world ranking list's sport the feature calls `name`.
 ///
 /// # Panics
@@ -102,7 +91,7 @@ fn sport_called(name: &str) -> WorldRankingSport {
 ///
 /// Where `written` is not a moment as the features write one, without the milliseconds.
 fn the_moment_of(written: &str) -> ReadOnlyDate {
-    ReadOnlyDate::from_iso_string(&written.replace("Z", ".000Z")).expect("a moment")
+    ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
 fn player(world_ranking_id: i32, name: &str, country: Option<String>) -> ListedPlayer {
@@ -291,6 +280,10 @@ async fn the_applications_world_ranking_players(world: &mut Players) {
 /// # Panics
 ///
 /// Where `written` is not a moment as the features write one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Players, written: String) {
     world.now = Some(the_moment_of(&written));
@@ -368,6 +361,10 @@ async fn is_given(world: &mut Players, sport: String, number: i32, name: String,
 /// # Panics
 ///
 /// Where there is no world ranking list for `sport`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r#"^the (association croquet|golf croquet) player (\d+) called "([^"]*)"(?: from "([^"]*)")? is to be given$"#
 )]
@@ -479,6 +476,10 @@ fn refused_of(world: &Players) -> &ListRefused {
 ///
 /// Where giving the players was not refused, or was refused with something other than a list
 /// refused, or other than names taken, or without `name` among them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the refusal names the name taken {string}")]
 fn the_refusal_names_the_name_taken(world: &mut Players, name: String) {
     match refused_of(world).refusal() {
@@ -493,6 +494,10 @@ fn the_refusal_names_the_name_taken(world: &mut Players, name: String) {
 ///
 /// Where giving the players was not refused, or was refused with something other than a list
 /// refused, or with another code.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "giving them is refused with {string}")]
 fn giving_them_is_refused_with(world: &mut Players, code: String) {
     assert_eq!(refused_of(world).code(), code);
@@ -757,6 +762,10 @@ async fn read_on_another_connection(world: &mut Players, sport: String) {
 ///
 /// Where there is no world ranking list for `sport`; where nothing was read, or what was read was
 /// of another sport's players; or where `name` was not among them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^"([^"]*)" is among the (association croquet|golf croquet) players read$"#)]
 fn is_among_those_read(world: &mut Players, name: String, sport: String) {
     let (read_of, names) = world.read_elsewhere.as_ref().expect("Nothing was read.");

@@ -16,7 +16,7 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use cucumber::{given, then, when};
 use serde_json::json;
 
-use crate::held_tournaments::{HeldRow, HeldTournaments};
+use crate::held_tournaments::{HeldRow, HeldTournaments, Lookup};
 
 /// Every change is made at the same moment, unless a scenario says when.
 const AT: &str = "2026-09-26T10:00:00.000Z";
@@ -71,7 +71,7 @@ impl HeldTournaments {
             .in_transaction(|| async { by_account.part_in(tournament, &account).await })
             .await
             .expect("looked for");
-        self.of_accounts.part = Some(found);
+        self.of_accounts.part = found.into();
     }
 
     /// The part that was found.
@@ -80,10 +80,10 @@ impl HeldTournaments {
     ///
     /// Where nothing has been looked for yet, or no part was found.
     fn the_part_found(&self) -> PartInTournamentOfAccount {
-        self.of_accounts
+        *self
+            .of_accounts
             .part
-            .expect("Nothing has been looked for.")
-            .expect("No part was found.")
+            .expect_found("Nothing has been looked for.", "No part was found.")
     }
 
     /// What a list answered, held as the tournaments' rows are so that the steps of what is held
@@ -584,6 +584,10 @@ async fn part_looked_for_in_written(world: &mut HeldTournaments, address: String
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as one it manages")]
 fn held_as_managed(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.found(&name).part, PartInList::Manager);
@@ -594,6 +598,10 @@ fn held_as_managed(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as one it scores")]
 fn held_as_scored(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.found(&name).part, PartInList::Scorer);
@@ -604,6 +612,10 @@ fn held_as_scored(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as one whose rankings it looks after")]
 fn held_as_ranked(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.found(&name).part, PartInList::RankingOfficer);
@@ -614,6 +626,10 @@ fn held_as_ranked(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it not archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as archived")]
 fn held_as_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.found(&name).archived);
@@ -624,6 +640,10 @@ fn held_as_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as not archived")]
 fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
     assert!(!world.found(&name).archived);
@@ -634,6 +654,10 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it not counting.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as counting towards the world rankings")]
 fn held_as_counting(world: &mut HeldTournaments, name: String) {
     assert!(world.found(&name).world_rankings);
@@ -644,6 +668,10 @@ fn held_as_counting(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it counting.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as not counting towards the world rankings")]
 fn held_as_not_counting(world: &mut HeldTournaments, name: String) {
     assert!(!world.found(&name).world_rankings);
@@ -654,6 +682,10 @@ fn held_as_not_counting(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where nothing has been looked for, or no part was found, or another part was.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the part found is {string}")]
 fn the_part_found_is(world: &mut HeldTournaments, part: String) {
     assert_eq!(world.the_part_found().part.code(), part);
@@ -666,7 +698,7 @@ fn the_part_found_is(world: &mut HeldTournaments, part: String) {
 /// Where nothing has been looked for, or a part was found.
 #[then(expr = "no part is found")]
 fn no_part_found(world: &mut HeldTournaments) {
-    assert_eq!(world.of_accounts.part, Some(None));
+    assert_eq!(world.of_accounts.part, Lookup::NothingFound);
 }
 
 /// Checks the tournament of the part found is archived.

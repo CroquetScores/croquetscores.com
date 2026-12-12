@@ -3,13 +3,18 @@
 //! `application/support/breach_checking.rs`, and those asking an outside service adds, in
 //! `infrastructure/support/have_i_been_pwned.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "../application/support/breach_checking.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 mod breach_checking;
 #[path = "support/fake_have_i_been_pwned.rs"]
 mod fake_have_i_been_pwned;
 #[path = "support/have_i_been_pwned.rs"]
 mod have_i_been_pwned;
 #[path = "../application/support/opaque.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod opaque;
 

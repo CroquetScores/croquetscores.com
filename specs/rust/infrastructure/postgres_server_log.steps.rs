@@ -3,6 +3,7 @@
 //! scenario's own. Not a harness of cargo's: cucumber reads the feature and calls them, and there
 //! are no tests besides (AI.md section 1). The world and the steps are in `support/server_logs.rs`,
 //! and the rows the scenarios put in the log in `support/server_log_rows.rs`.
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

@@ -5,6 +5,7 @@
 //! `infrastructure/support/kept_games.rs`, and steps of their own in
 //! `infrastructure/support/of_pages.rs`. Not a harness of cargo's: cucumber reads the feature and
 //! calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

@@ -107,12 +107,11 @@ async fn nothing_contains(world: &mut Accounts, text: String) {
 #[when(expr = "the Google account {string} is looked for")]
 async fn looked_for(world: &mut Accounts, subject: String) {
     let by_google = world.by_google();
-    world.found = Some(
-        world
-            .request(|| async { by_google.find(&subject).await })
-            .await
-            .expect("looked"),
-    );
+    world.found = world
+        .request(|| async { by_google.find(&subject).await })
+        .await
+        .expect("looked")
+        .into();
 }
 
 /// Projects the linking of the first account kept into the read model again.

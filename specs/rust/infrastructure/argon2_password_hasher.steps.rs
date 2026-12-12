@@ -2,11 +2,16 @@
 //! the password hasher's, in `application/support/hashing.rs`, and those the argon2 hasher adds, in
 //! `infrastructure/support/hashers.rs`. Not a harness of cargo's: cucumber reads the feature and
 //! calls them, and there are no tests besides (AI.md section 1).
+#![warn(clippy::pedantic)]
 #[path = "support/hashers.rs"]
 mod hashers;
 #[path = "../application/support/hashing.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 mod hashing;
 #[path = "../application/support/opaque.rs"]
+// The application's support is held to its own layer's lints, not these.
+#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod opaque;
 

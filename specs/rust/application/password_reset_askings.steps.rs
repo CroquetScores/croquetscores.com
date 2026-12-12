@@ -34,8 +34,7 @@ async fn main() {
                         .0
                         .as_mut()?
                         .downcast_mut::<postgres_askings::Kept>()?
-                        .database
-                        .take()
+                        .take_database()
                 }) {
                     database.discard().await;
                 }

@@ -5,6 +5,14 @@
 //! Each scenario says what its work does, one step at a time, and the work is done once, inside one
 //! transaction, the first time a step asks what came of it. Whether it batches is said by the steps
 //! that write, and a scenario that says both is a mistake.
+#![warn(clippy::pedantic)]
+// The step that deletes by the number ignores the text it is given, and cucumber's attribute hands
+// every captured argument on by its name in code of its own beside the step, out of reach of an
+// allow on the step.
+#![allow(
+    clippy::used_underscore_binding,
+    reason = "cucumber hands on by name an argument a step ignores"
+)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -36,7 +44,8 @@ enum Doing {
 struct Batching {
     database: Option<ScenarioDatabase>,
     doing: Vec<Doing>,
-    batching: Option<bool>,
+    /// Whether the work batches its writes, once the scenario has said.
+    batches: Option<bool>,
     /// Whether the work goes on to be committed where its batching failed.
     goes_on: bool,
     /// How the work ended, once it has been done.
@@ -47,7 +56,7 @@ struct Batching {
 
 impl std::fmt::Debug for Batching {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("Batching")
+        formatter.debug_struct("Batching").finish_non_exhaustive()
     }
 }
 
@@ -81,10 +90,10 @@ impl Batching {
     /// Where the scenario has already said the other of whether the work batches.
     fn does(&mut self, batching: bool, doing: Doing) {
         assert!(
-            self.batching.is_none_or(|said| said == batching),
+            self.batches.is_none_or(|said| said == batching),
             "A scenario says whether the work batches once."
         );
-        self.batching = Some(batching);
+        self.batches = Some(batching);
         self.doing.push(doing);
     }
 
@@ -119,7 +128,7 @@ impl Batching {
         if self.ended.is_none() {
             let unit_of_work = UnitOfWork::new(self.database().pool());
             let doing = self.doing.clone();
-            let batching = self.batching == Some(true);
+            let batching = self.batches == Some(true);
             let goes_on = self.goes_on;
             let mut read = Vec::new();
             let mut place = None;
@@ -297,6 +306,10 @@ fn a_unit_of_work(world: &mut Batching) {
 /// # Panics
 ///
 /// Where the scenario has already said the other of whether the work batches.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(regex = r"^(\d+) values are written (while batching|without batching)$")]
 fn values_are_written(world: &mut Batching, count: u32, how: String) {
     for each in 1..=count {
@@ -312,6 +325,10 @@ fn values_are_written(world: &mut Batching, count: u32, how: String) {
 /// # Panics
 ///
 /// Where the scenario has already said the other of whether the work batches.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(regex = r#"^the value "([^"]*)" is written(?: again)? (while batching|without batching)$"#)]
 fn the_value_is_written(world: &mut Batching, name: String, how: String) {
     world.does(
@@ -449,6 +466,10 @@ fn the_number_is_written(world: &mut Batching, number: i64) {
 ///
 /// Where `moment` is not a moment written as an ISO string, or where the scenario has already said
 /// the work does not batch.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the moment {string} is written while batching")]
 fn the_moment_is_written(world: &mut Batching, moment: String) {
     world.inserts(
@@ -606,6 +627,10 @@ fn naming_a_second_value(world: &mut Batching) {
 /// # Panics
 ///
 /// Where the scenario has already said the work does not batch.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a write naming a column there is not, {string}, is written while batching")]
 fn naming_a_column_there_is_not(world: &mut Batching, column: String) {
     world.writes(
@@ -632,6 +657,10 @@ fn ends_in_a_semicolon(world: &mut Batching) {
 /// # Panics
 ///
 /// Where the scenario has already said the other of whether the work batches.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(
     regex = r#"^the value "([^"]*)" is changed to "([^"]*)" expecting one row (while batching|without batching)$"#
 )]

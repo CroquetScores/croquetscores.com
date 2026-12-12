@@ -5,6 +5,11 @@
 //! keeps are made again from the events it made. Who has a part in each is kept too where a
 //! scenario stands that read model up, with its steps in `support/parts_in_tournaments.rs`.
 //! Included by the steps of the features about the tournaments read models.
+#[path = "lookup.rs"]
+#[allow(dead_code)]
+mod lookup;
+
+pub use lookup::Lookup;
 use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::Arc;
@@ -247,7 +252,7 @@ pub struct InTournaments {
     pub teams: Vec<TeamMade>,
     pub team_players: Vec<TeamPlayerMade>,
     /// What the last reading of a tournament for an app answered, where one was read.
-    pub read: Option<Option<TournamentForAppsRead>>,
+    pub read: Lookup<TournamentForAppsRead>,
     /// What the last reading of a competition for an app answered.
     pub competition: Option<CompetitionOfApps>,
     /// What the players' pages were last told, or why they were told nothing.
@@ -293,7 +298,7 @@ pub struct OfAccounts {
     /// What the last list of an account's tournaments answered.
     pub found: Vec<TournamentOfAccount>,
     /// What the last looking for the part of an account in one tournament answered.
-    pub part: Option<Option<PartInTournamentOfAccount>>,
+    pub part: Lookup<PartInTournamentOfAccount>,
 }
 
 /// What the steps of what the pages show were told, in `support/of_pages.rs`.
@@ -301,11 +306,11 @@ pub struct OfAccounts {
 #[allow(dead_code)]
 pub struct OfPages {
     /// What the last reading of a tournament's page answered, where one was read.
-    pub page: Option<Option<TournamentOfPage>>,
+    pub page: Lookup<TournamentOfPage>,
     /// What the last reading of a tournament's competitions in use answered.
     pub in_use: Option<Vec<CompetitionInUse>>,
     /// What the last reading of a competition for its own page answered.
-    pub competition: Option<Option<CompetitionOfPage>>,
+    pub competition: Lookup<CompetitionOfPage>,
     /// What the last reading of a competition's players for its page answered, or how it failed.
     pub players: Option<Result<Vec<PlayerOfPage>, String>>,
     /// What the last reading of the names of a tournament's players answered.
@@ -313,6 +318,10 @@ pub struct OfPages {
 }
 
 #[derive(Default, World)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a switch a scenario sets on its own, not a state of one thing"
+)]
 pub struct HeldTournaments {
     pub standing: Option<Standing>,
     /// What each tournament the scenario has named is to be, by the name it is to have first.
@@ -386,7 +395,7 @@ pub struct HeldTournaments {
 impl std::fmt::Debug for HeldTournaments {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter
-            .debug_struct("Tournaments")
+            .debug_struct("HeldTournaments")
             .field("held", &self.held)
             .field("listed", &self.listed)
             .field("years", &self.years)
@@ -925,6 +934,10 @@ async fn competition_renamed_at(
 /// # Panics
 ///
 /// Where the scenario has already said what a tournament called `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a tournament {string} to start on {string}")]
 fn a_tournament_to_start_on(world: &mut HeldTournaments, name: String, day: String) {
     // A second would be one nothing asks, since what a tournament is to be is found by its name,
@@ -958,6 +971,10 @@ fn a_tournament_to_start_on(world: &mut HeldTournaments, name: String, day: Stri
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} to finish on {string}")]
 fn to_finish_on(world: &mut HeldTournaments, name: String, day: String) {
     world.the_to_be_of(&name).finishes = format!("{day}T00:00:00.000Z");
@@ -969,15 +986,19 @@ fn to_finish_on(world: &mut HeldTournaments, name: String, day: String) {
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} to be on the website {string}")]
 fn to_be_on_the_website(world: &mut HeldTournaments, name: String, website: String) {
     let to_be = world.the_to_be_of(&name);
-    to_be.sport = if website == "gateballscores.com" {
+    let sport = if website == "gateballscores.com" {
         "gb"
     } else {
         "ac"
-    }
-    .to_owned();
+    };
+    sport.clone_into(&mut to_be.sport);
     to_be.website = website;
 }
 
@@ -986,6 +1007,10 @@ fn to_be_on_the_website(world: &mut HeldTournaments, name: String, website: Stri
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} to be for the sport {string}")]
 fn to_be_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) {
     world.the_to_be_of(&name).sport = sport;
@@ -996,6 +1021,10 @@ fn to_be_for_the_sport(world: &mut HeldTournaments, name: String, sport: String)
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} to be played in the country {string}")]
 fn to_be_played_in_the_country(world: &mut HeldTournaments, name: String, country: String) {
     world.the_to_be_of(&name).country = country;
@@ -1006,6 +1035,10 @@ fn to_be_played_in_the_country(world: &mut HeldTournaments, name: String, countr
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} to be played in the region {string}")]
 fn to_be_played_in_the_region(world: &mut HeldTournaments, name: String, region: String) {
     world.the_to_be_of(&name).region = Some(region);
@@ -1016,6 +1049,10 @@ fn to_be_played_in_the_region(world: &mut HeldTournaments, name: String, region:
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} to be played in no region")]
 fn to_be_played_in_no_region(world: &mut HeldTournaments, name: String) {
     world.the_to_be_of(&name).region = None;
@@ -1026,6 +1063,10 @@ fn to_be_played_in_no_region(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} to be national")]
 fn to_be_national(world: &mut HeldTournaments, name: String) {
     let to_be = world.the_to_be_of(&name);
@@ -1037,6 +1078,10 @@ fn to_be_national(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} to be international")]
 fn to_be_international(world: &mut HeldTournaments, name: String) {
     let to_be = world.the_to_be_of(&name);
@@ -1077,10 +1122,14 @@ async fn is_created(world: &mut HeldTournaments, name: String, address: String) 
 ///
 /// Where nothing says what `name` is to be, where no tournament called `name` was created, or where
 /// the update cannot be appended, as `renamed_at` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} is renamed {string}")]
 #[when(expr = "{string} is renamed {string}")]
 async fn is_renamed(world: &mut HeldTournaments, name: String, renamed: String) {
-    renamed_at(world, name, renamed, AT.to_owned()).await;
+    renamed_at(world, &name, &renamed, AT).await;
 }
 
 /// Renames the tournament `name` to `renamed` at `at`.
@@ -1089,9 +1138,13 @@ async fn is_renamed(world: &mut HeldTournaments, name: String, renamed: String) 
 ///
 /// Where `at` is not a moment, where nothing says what `name` is to be, where no tournament called
 /// `name` was created, or where the update cannot be appended, as `renamed_at` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} is renamed {string} at {string}")]
 async fn is_renamed_at(world: &mut HeldTournaments, name: String, renamed: String, at: String) {
-    renamed_at(world, name, renamed, at).await;
+    renamed_at(world, &name, &renamed, &at).await;
 }
 
 /// The tournament `name` renamed `renamed` at `at`, and called by its new name from here on.
@@ -1100,9 +1153,9 @@ async fn is_renamed_at(world: &mut HeldTournaments, name: String, renamed: Strin
 ///
 /// Where `HeldTournaments::updated` does: `at` is not a moment, nothing says what `name` is to be,
 /// or the update cannot be appended; or where no tournament called `name` was created.
-async fn renamed_at(world: &mut HeldTournaments, name: String, renamed: String, at: String) {
+async fn renamed_at(world: &mut HeldTournaments, name: &str, renamed: &str, at: &str) {
     world
-        .updated(&name, &at, |to_be| to_be.name.clone_from(&renamed))
+        .updated(name, at, |to_be| renamed.clone_into(&mut to_be.name))
         .await;
     // Called by its new name from here on.
     let at = world
@@ -1110,17 +1163,17 @@ async fn renamed_at(world: &mut HeldTournaments, name: String, renamed: String, 
         .iter()
         .position(|(each, _, _)| *each == name)
         .expect("made");
-    world.made[at].0.clone_from(&renamed);
+    renamed.clone_into(&mut world.made[at].0);
     let to_be = world
         .to_be
         .iter_mut()
         .find(|(called, _)| *called == name)
         .expect("to be");
-    to_be.0.clone_from(&renamed);
+    renamed.clone_into(&mut to_be.0);
     // Its competitions are the renamed tournament's from here on too.
     for made in &mut world.competitions_made {
         if made.tournament == name {
-            made.tournament.clone_from(&renamed);
+            renamed.clone_into(&mut made.tournament);
         }
     }
 }
@@ -1262,7 +1315,7 @@ impl HeldTournaments {
     /// As `updated` does: where nothing says what `name` is to be, or the update cannot be
     /// appended.
     pub async fn played_by_teams(&mut self, name: &str) {
-        self.updated(name, AT, |to_be| to_be.format = "Teams".to_owned())
+        self.updated(name, AT, |to_be| "Teams".clone_into(&mut to_be.format))
             .await;
     }
 }
@@ -1675,6 +1728,10 @@ async fn competition_held_last_changed_at(
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as in another tournament.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is held as in {string}")]
 fn competition_held_as_in(world: &mut HeldTournaments, name: String, tournament: String) {
     assert_eq!(world.held_competition(&name).tournament, tournament);
@@ -1686,6 +1743,10 @@ fn competition_held_as_in(world: &mut HeldTournaments, name: String, tournament:
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as not archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is held as archived")]
 fn competition_held_as_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.held_competition(&name).archived);
@@ -1697,6 +1758,10 @@ fn competition_held_as_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is held as not archived")]
 fn competition_held_as_not_archived(world: &mut HeldTournaments, name: String) {
     assert!(!world.held_competition(&name).archived);
@@ -1708,6 +1773,10 @@ fn competition_held_as_not_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as not counting.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is held as counting towards the world rankings")]
 fn competition_held_as_counting(world: &mut HeldTournaments, name: String) {
     assert!(world.held_competition(&name).world_rankings);
@@ -1719,6 +1788,10 @@ fn competition_held_as_counting(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as counting.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is held as not counting towards the world rankings")]
 fn competition_held_as_not_counting(world: &mut HeldTournaments, name: String) {
     assert!(!world.held_competition(&name).world_rankings);
@@ -1822,6 +1895,10 @@ fn so_many_are_found(world: &mut HeldTournaments, count: usize) {
 /// # Panics
 ///
 /// Where it was not found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is found")]
 fn is_found(world: &mut HeldTournaments, name: String) {
     if world.looked_for_a_list {
@@ -1836,6 +1913,10 @@ fn is_found(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where it is among them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is not found")]
 fn is_not_found(world: &mut HeldTournaments, name: String) {
     let among = world.held.iter().map(|held| &held.name);
@@ -1854,6 +1935,10 @@ fn is_not_found(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as starting on
 /// another day.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as starting on {string}")]
 fn held_starting_on(world: &mut HeldTournaments, name: String, day: String) {
     assert_eq!(world.held(&name).starts, day);
@@ -1865,6 +1950,10 @@ fn held_starting_on(world: &mut HeldTournaments, name: String, day: String) {
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as finishing on
 /// another day.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as finishing on {string}")]
 fn held_finishing_on(world: &mut HeldTournaments, name: String, day: String) {
     assert_eq!(world.held(&name).finishes, day);
@@ -1876,6 +1965,10 @@ fn held_finishing_on(world: &mut HeldTournaments, name: String, day: String) {
 ///
 /// Where no tournament called `name` is among those read back, or where it is held at another
 /// address.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held at the address {string}")]
 fn held_at_the_address(world: &mut HeldTournaments, name: String, address: String) {
     assert_eq!(world.held(&name).address, address);
@@ -1887,6 +1980,10 @@ fn held_at_the_address(world: &mut HeldTournaments, name: String, address: Strin
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as played in
 /// another country.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as played in the country {string}")]
 fn held_in_the_country(world: &mut HeldTournaments, name: String, country: String) {
     assert_eq!(world.held(&name).country, country);
@@ -1898,6 +1995,10 @@ fn held_in_the_country(world: &mut HeldTournaments, name: String, country: Strin
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as played in
 /// another region or in none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as played in the region {string}")]
 fn held_in_the_region(world: &mut HeldTournaments, name: String, region: String) {
     assert_eq!(world.held(&name).region.as_deref(), Some(region.as_str()));
@@ -1909,6 +2010,10 @@ fn held_in_the_region(world: &mut HeldTournaments, name: String, region: String)
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as played in a
 /// region.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as played in no region")]
 fn held_in_no_region(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held(&name).region, None);
@@ -1920,6 +2025,10 @@ fn held_in_no_region(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as for another
 /// sport.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as for the sport {string}")]
 fn held_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) {
     assert_eq!(world.held(&name).sport, sport);
@@ -1931,6 +2040,10 @@ fn held_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) 
 ///
 /// Where no tournament called `name` is among those read back, where it was held by a list, which
 /// says no website, or where it is held as on another website.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as on the website {string}")]
 fn held_on_the_website(world: &mut HeldTournaments, name: String, website: String) {
     let held = world.held(&name);
@@ -1965,6 +2078,10 @@ fn held_or_listed<T>(
 ///
 /// Where `name` is not among the tournaments last read back or last found, or where it is held as
 /// not national.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as national")]
 fn held_as_national(world: &mut HeldTournaments, name: String) {
     assert!(held_or_listed(
@@ -1981,6 +2098,10 @@ fn held_as_national(world: &mut HeldTournaments, name: String) {
 ///
 /// Where `name` is not among the tournaments last read back or last found, or where it is held as
 /// national.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is not held as national")]
 fn not_held_as_national(world: &mut HeldTournaments, name: String) {
     assert!(!held_or_listed(
@@ -1997,6 +2118,10 @@ fn not_held_as_national(world: &mut HeldTournaments, name: String) {
 ///
 /// Where `name` is not among the tournaments last read back or last found, or where it is held as
 /// not international.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is held as international")]
 fn held_as_international(world: &mut HeldTournaments, name: String) {
     assert!(held_or_listed(
@@ -2013,6 +2138,10 @@ fn held_as_international(world: &mut HeldTournaments, name: String) {
 ///
 /// Where `name` is not among the tournaments last read back or last found, or where it is held as
 /// international.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is not held as international")]
 fn not_held_as_international(world: &mut HeldTournaments, name: String) {
     assert!(!held_or_listed(
@@ -2028,6 +2157,10 @@ fn not_held_as_international(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as not archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is held as archived")]
 fn held_as_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.held(&name).archived);
@@ -2038,6 +2171,10 @@ fn held_as_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is held as not archived")]
 fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
     assert!(!world.held(&name).archived);
@@ -2050,6 +2187,10 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 /// Where `moment` is not a moment, where no tournament called `name` is among those read back,
 /// where it was held by a list, which says no moments, or where it is held as archived at another
 /// moment or at none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is held as archived at {string}")]
 fn held_archived_at(world: &mut HeldTournaments, name: String, moment: String) {
     let at = ReadOnlyDate::from_iso_string(&moment.replace('Z', ".000Z")).expect("a moment");
@@ -2065,6 +2206,10 @@ fn held_archived_at(world: &mut HeldTournaments, name: String, moment: String) {
 ///
 /// Where no tournament called `name` is among those read back, where it was held by a list, which
 /// says no moments, or where it is held as archived at a moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament {string} is held as archived at no moment")]
 fn held_archived_at_no_moment(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held(&name).moments().archived_at, None);
@@ -2185,6 +2330,10 @@ fn listed<'a>(world: &'a HeldTournaments, name: &str) -> &'a TournamentOfWebsite
 /// # Panics
 ///
 /// Where `name` is not among the tournaments last found, or where it was found for another sport.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is found for the sport {string}")]
 fn found_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) {
     assert_eq!(listed(world, &name).sport, sport);
@@ -2206,6 +2355,10 @@ fn nothing_is_found(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where there is no tournament found in that place, or where it is another tournament.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the (first|second) tournament found is "(.*)"$"#)]
 fn the_place_found_is(world: &mut HeldTournaments, place: String, name: String) {
     let at = usize::from(place == "second");
@@ -2408,6 +2561,10 @@ async fn held_as_last_played_at(world: &mut HeldTournaments, name: String, momen
 ///
 /// Where `name` is not among the tournaments last found, or where it was found as starting on
 /// another day.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is found as starting on {string}")]
 fn found_as_starting_on(world: &mut HeldTournaments, name: String, day: String) {
     assert_eq!(listed(world, &name).starts, day);
@@ -2419,6 +2576,10 @@ fn found_as_starting_on(world: &mut HeldTournaments, name: String, day: String) 
 ///
 /// Where `name` is not among the tournaments last found, or where it was found as finishing on
 /// another day.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is found as finishing on {string}")]
 fn found_as_finishing_on(world: &mut HeldTournaments, name: String, day: String) {
     assert_eq!(listed(world, &name).finishes, day);
@@ -2430,6 +2591,10 @@ fn found_as_finishing_on(world: &mut HeldTournaments, name: String, day: String)
 ///
 /// Where `name` is not among the tournaments last found, or where it was found as played in another
 /// country.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is found as played in the country {string}")]
 fn found_as_played_in(world: &mut HeldTournaments, name: String, country: String) {
     assert_eq!(listed(world, &name).country, country);
@@ -2440,6 +2605,10 @@ fn found_as_played_in(world: &mut HeldTournaments, name: String, country: String
 /// # Panics
 ///
 /// Where `name` is not among the tournaments last found, or where it was found at another address.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is found at the address {string}")]
 fn found_at_the_address(world: &mut HeldTournaments, name: String, address: String) {
     assert_eq!(listed(world, &name).address, address);
@@ -2497,6 +2666,10 @@ async fn years_of_the_sport_looked_for(
 /// # Panics
 ///
 /// Where there is no year found in that place, or where it is another year.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the (first|second) year is (\d+)$")]
 fn the_place_year_is(world: &mut HeldTournaments, place: String, year: i32) {
     let at = usize::from(place == "second");

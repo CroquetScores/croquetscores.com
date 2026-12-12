@@ -115,7 +115,7 @@ impl Addresses {
     ///
     /// Where the scenario has said no moment, `more` is not an object, or an event of `name` cannot
     /// be read from what it says, which is a fault in the steps.
-    fn event(&self, name: &str, more: serde_json::Value) -> Event {
+    fn event(&self, name: &str, more: &serde_json::Value) -> Event {
         let mut data = json!({
             "createdBy": "account/00000000-0000-4000-8000-000000000001",
             "occurredAt": self.moment(),
@@ -148,7 +148,7 @@ impl Addresses {
         if name == "tournament-created" {
             more["website"] = json!("croquetscores.com");
         }
-        self.event(name, more)
+        self.event(name, &more)
     }
 
     /// Projects `events` of the tournament `at`, in a request of its own, as an append would,
@@ -324,7 +324,7 @@ async fn moved(world: &mut Addresses, address: String) {
 /// be stood up.
 #[given(expr = "it is archived")]
 async fn archived(world: &mut Addresses) {
-    let archived = world.event("tournament-archived", json!({}));
+    let archived = world.event("tournament-archived", &json!({}));
     let at = world.made.len() - 1;
     world.record(at, vec![archived]).await;
 }
@@ -462,6 +462,10 @@ fn the_taken(world: &Addresses) -> &HashSet<String> {
 /// # Panics
 ///
 /// Where nothing has been looked for, or `address` is not among what was found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is among them")]
 fn among_them(world: &mut Addresses, address: String) {
     assert!(the_taken(world).contains(&address), "{:?}", world.taken);
@@ -472,6 +476,10 @@ fn among_them(world: &mut Addresses, address: String) {
 /// # Panics
 ///
 /// Where nothing has been looked for, or `address` is among what was found.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is not among them")]
 fn not_among_them(world: &mut Addresses, address: String) {
     assert!(!the_taken(world).contains(&address), "{:?}", world.taken);
