@@ -27,8 +27,12 @@ struct Saying {
 
 const DOMAIN: &str = "@example.com";
 
-// A well-made address exactly `bytes` long, all of it plain letters before the @, so that bytes
-// and characters are the same.
+/// A well-made address exactly `bytes` long, all of it plain letters before the @, so that bytes
+/// and characters are the same.
+///
+/// # Panics
+///
+/// Where `bytes` is shorter than the domain, which leaves no room for a name before it.
 fn address_of(bytes: usize) -> String {
     format!("{}{DOMAIN}", "a".repeat(bytes - DOMAIN.len()))
 }
@@ -42,12 +46,23 @@ fn unescape(text: &str) -> String {
 }
 
 impl Sending {
+    /// The folder the sender writes to.
+    ///
+    /// # Panics
+    ///
+    /// Where no file email sender has been made yet.
     fn folder(&self) -> &PathBuf {
         self.folder
             .as_ref()
             .expect("There is no file email sender.")
     }
 
+    /// Sends an email to `to`, saying what `saying` says, at the moment the scenario named.
+    ///
+    /// # Panics
+    ///
+    /// Where no file email sender has been made, where no moment has been named, or where the
+    /// sender does not send the email.
     async fn send(&mut self, to: String, saying: Saying) {
         let sender = self
             .sender
@@ -69,6 +84,12 @@ impl Sending {
             .expect("The email was not sent.");
     }
 
+    /// The names of the files in the sender's folder.
+    ///
+    /// # Panics
+    ///
+    /// Where no file email sender has been made, where the folder cannot be read, or where a
+    /// file's name is not one that can be read as text.
     fn files(&self) -> Vec<String> {
         std::fs::read_dir(self.folder())
             .expect("the folder")
@@ -81,18 +102,33 @@ impl Sending {
             .collect()
     }
 
+    /// The name of the one file in the sender's folder.
+    ///
+    /// # Panics
+    ///
+    /// Where the folder does not hold exactly one file, or as `Sending::files` does.
     fn the_file(&self) -> String {
         let mut files = self.files();
         assert_eq!(files.len(), 1, "The folder holds {} files.", files.len());
         files.remove(0)
     }
 
+    /// What the one file in the sender's folder holds.
+    ///
+    /// # Panics
+    ///
+    /// Where the file cannot be read, or as `Sending::the_file` does.
     fn content(&self) -> String {
         std::fs::read_to_string(self.folder().join(self.the_file())).expect("what the file holds")
     }
 
-    // What the file says in one of its headings, who the email is to or its subject, as a reader
-    // of the file sees it. A heading with markup inside it is not one.
+    /// What the file says in one of its headings, who the email is to or its subject, as a reader
+    /// of the file sees it. A heading with markup inside it is not one.
+    ///
+    /// # Panics
+    ///
+    /// Where the file does not say the heading `id`, or says it with markup inside it, or as
+    /// `Sending::content` does.
     fn heading(&self, id: &str) -> String {
         let content = self.content();
         let said = content

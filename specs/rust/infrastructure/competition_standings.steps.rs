@@ -115,6 +115,11 @@ async fn read_back(world: &mut HeldTournaments, competition: String, tournament:
     world.games.standings = Some(kept);
 }
 
+/// The standings that were read back.
+///
+/// # Panics
+///
+/// Where the standings have not been read back yet.
 fn kept(world: &HeldTournaments) -> &StandingsKept {
     world
         .games
@@ -123,6 +128,11 @@ fn kept(world: &HeldTournaments) -> &StandingsKept {
         .expect("Nothing was read back.")
 }
 
+/// The line of the standings read back that is `player`'s.
+///
+/// # Panics
+///
+/// Where the standings have not been read back yet, or hold no line for `player`.
 fn line_of<'a>(world: &'a HeldTournaments, player: &str) -> &'a StandingRead {
     kept(world)
         .standings

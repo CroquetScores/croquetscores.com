@@ -14,6 +14,12 @@ struct OldSite {
 }
 
 impl OldSite {
+    /// Checks `password` against `kept` with the old site's hasher, and keeps whether it matched or
+    /// what it was refused with.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no old site's hasher yet.
     fn check(&mut self, password: &str, kept: &str) {
         let hasher = self
             .hasher

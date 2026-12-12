@@ -48,12 +48,22 @@ impl Starting {
         self.settings.insert(key.to_owned(), written.into());
     }
 
+    /// What the loader answered.
+    ///
+    /// # Panics
+    ///
+    /// Where the settings have not been loaded yet.
     fn loaded(&self) -> &Result<Config, ConfigError> {
         self.loaded
             .as_ref()
             .expect("The settings have not been loaded.")
     }
 
+    /// The settings the loader made.
+    ///
+    /// # Panics
+    ///
+    /// Where the settings have not been loaded yet, or the loader refused them.
     fn config(&self) -> &Config {
         match self.loaded() {
             Ok(config) => config,
@@ -61,7 +71,11 @@ impl Starting {
         }
     }
 
-    // The folder the scenario made, made now if it has not been.
+    /// The folder the scenario made, made now if it has not been.
+    ///
+    /// # Panics
+    ///
+    /// Where the folder cannot be made in the system's temporary folder.
     fn folder(&mut self) -> PathBuf {
         self.folder
             .get_or_insert_with(|| {
@@ -72,18 +86,32 @@ impl Starting {
             .clone()
     }
 
-    // A folder that is not there is one inside a folder the scenario made, so that it is missing
-    // on any machine.
+    /// A folder that is not there is one inside a folder the scenario made, so that it is missing
+    /// on any machine.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's folder cannot be made, as `folder` does, or its path is not UTF-8, as
+    /// `written` does.
     fn nowhere(&mut self) -> String {
         written(self.folder().join("not-there"))
     }
 
-    // What a setting was told, to hold what the loader answered to.
+    /// What a setting was told, to hold what the loader answered to.
+    ///
+    /// # Panics
+    ///
+    /// Where the setting `key` was not told.
     fn told(&self, key: &str) -> PathBuf {
         PathBuf::from(self.settings.get(key).expect("The setting was not told."))
     }
 }
 
+/// `path` as text.
+///
+/// # Panics
+///
+/// Where `path` is not UTF-8.
 fn written(path: PathBuf) -> String {
     path.into_os_string()
         .into_string()

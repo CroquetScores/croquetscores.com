@@ -16,7 +16,11 @@ use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use tokio::sync::Notify;
 
-// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment as the old site's tests do, without the milliseconds.
+///
+/// # Panics
+///
+/// Where `written` is not a moment written as the features write one.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
@@ -32,18 +36,40 @@ struct Written {
 }
 
 impl Written {
+    /// The unit of work the record is kept through.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not yet said there is a record of emails written.
     fn unit_of_work(&self) -> Arc<UnitOfWork> {
         Arc::clone(self.unit_of_work.as_ref().expect("There is no record."))
     }
 
+    /// The record of emails written, kept in the scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// As `unit_of_work` does: where the scenario has not yet said there is a record of emails
+    /// written.
     fn record(&self) -> PostgresEmailsWritten {
         PostgresEmailsWritten::new(self.unit_of_work())
     }
 
+    /// The account the scenario writes to.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not yet said which account there is.
     fn the_account(&self) -> WrittenTo {
         WrittenTo::Account(self.account.clone().expect("There is no account."))
     }
 
+    /// Records that an email was written to `whom` at `at`.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not yet said there is a record of emails written, or the database
+    /// does not take what is recorded.
     async fn write_to(&self, whom: WrittenTo, at: ReadOnlyDate) {
         let record = self.record();
         self.unit_of_work()

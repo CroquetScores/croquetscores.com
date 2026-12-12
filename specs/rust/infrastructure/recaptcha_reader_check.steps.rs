@@ -33,13 +33,22 @@ struct Judging {
 }
 
 impl Judging {
+    /// The fake of reCAPTCHA.
+    ///
+    /// # Panics
+    ///
+    /// Where no fake of reCAPTCHA has been started.
     fn fake(&self) -> &FakeRecaptcha {
         self.fake.as_ref().expect("There is no fake of reCAPTCHA.")
     }
 
-    // The check is asked, and whatever comes back, a judgement or a refusal, is kept for the
-    // scenario to look at, so that a refusal fails the step that is about it rather than the step
-    // that asked.
+    /// The check is asked, and whatever comes back, a judgement or a refusal, is kept for the
+    /// scenario to look at, so that a refusal fails the step that is about it rather than the step
+    /// that asked.
+    ///
+    /// # Panics
+    ///
+    /// Where no fake of reCAPTCHA, with the check in front of it, has been started.
     async fn judge(&mut self, token: Option<&str>) {
         let check = self.check.as_ref().expect("There is no fake of reCAPTCHA.");
         match check.judge(token).await {
@@ -48,6 +57,11 @@ impl Judging {
         }
     }
 
+    /// Holds that the check judged the token as `judgement`.
+    ///
+    /// # Panics
+    ///
+    /// Where the judging was refused, or the judgement was another.
     fn judged_as(&self, judgement: Judgement) {
         assert!(
             self.refusal.is_none(),
@@ -57,8 +71,13 @@ impl Judging {
         assert_eq!(self.judgement, Some(judgement));
     }
 
-    // What the one request asked. Asked more than once, or not at all, is not a request a scenario
-    // can say anything about, so it is a failure rather than a pass.
+    /// What the one request asked. Asked more than once, or not at all, is not a request a scenario
+    /// can say anything about, so it is a failure rather than a pass.
+    ///
+    /// # Panics
+    ///
+    /// Where reCAPTCHA was not asked exactly once, or no fake of it has been started, or the lock
+    /// on what the fake was told has been poisoned by a panic while it was held.
     fn the_one_asked(&self) -> Asked {
         let mut asked = self.fake().asked();
         assert_eq!(asked.len(), 1, "reCAPTCHA was asked {} times.", asked.len());

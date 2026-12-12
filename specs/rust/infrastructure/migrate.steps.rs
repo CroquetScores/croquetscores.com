@@ -40,6 +40,11 @@ impl std::fmt::Debug for Migrating {
 }
 
 impl Migrating {
+    /// The scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// Where no database has been made yet.
     fn database(&self) -> &ScenarioDatabase {
         self.database.as_ref().expect("No database was made.")
     }
@@ -48,27 +53,52 @@ impl Migrating {
         self.folder.clone().unwrap_or_else(migrations_directory)
     }
 
+    /// The folder of migrations the scenario wrote for itself.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not made one.
     fn folder(&self) -> &PathBuf {
         self.folder
             .as_ref()
             .expect("No folder of migrations was made.")
     }
 
+    /// How the one run of the migrations ended.
+    ///
+    /// # Panics
+    ///
+    /// Where the migrations were not run exactly once.
     fn run(&self) -> &Result<Vec<String>, MigrateError> {
         assert_eq!(self.runs.len(), 1, "The migrations were not applied once.");
         &self.runs[0]
     }
 
+    /// The migrations the one run applied.
+    ///
+    /// # Panics
+    ///
+    /// Where the migrations were not run exactly once, as `run` does, or the run was refused.
     fn applied(&self) -> &[String] {
         self.run()
             .as_ref()
             .unwrap_or_else(|failure| panic!("Migrating was refused: {failure}"))
     }
 
+    /// What the one run of the migrations was refused with.
+    ///
+    /// # Panics
+    ///
+    /// Where the migrations were not run exactly once, as `run` does, or the run was not refused.
     fn refusal(&self) -> &MigrateError {
         self.run().as_ref().expect_err("Migrating was not refused.")
     }
 
+    /// Runs the scenario's own `sql` in its database.
+    ///
+    /// # Panics
+    ///
+    /// Where no database has been made yet, or the database does not take the statement.
     async fn execute(&self, sql: String) {
         sqlx::raw_sql(AssertSqlSafe(sql))
             .execute(&self.database().pool())
@@ -76,6 +106,11 @@ impl Migrating {
             .expect("the scenario's own statement");
     }
 
+    /// Whether the database has a table called `table`.
+    ///
+    /// # Panics
+    ///
+    /// Where no database has been made yet, or the database cannot be asked.
     async fn exists(&self, table: &str) -> bool {
         sqlx::query_scalar("select to_regclass($1) is not null")
             .bind(table)
@@ -84,6 +119,12 @@ impl Migrating {
             .expect("whether the table exists")
     }
 
+    /// Whether the migration `name` is recorded as applied.
+    ///
+    /// # Panics
+    ///
+    /// Where no database has been made yet, or it cannot be asked, as where it has no table of the
+    /// migrations applied.
     async fn is_recorded(&self, name: &str) -> bool {
         sqlx::query_scalar("select exists (select from schema_migrations where name = $1)")
             .bind(name)
@@ -92,6 +133,11 @@ impl Migrating {
             .expect("whether the migration is recorded")
     }
 
+    /// Writes a migration called `name` into the scenario's folder.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has made no folder of migrations, or the file cannot be written.
     fn write(&self, name: &str, contents: &str) {
         std::fs::write(self.folder().join(name), contents).expect("a file in the folder");
     }

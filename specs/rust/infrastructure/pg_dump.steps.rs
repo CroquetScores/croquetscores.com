@@ -86,14 +86,32 @@ impl std::fmt::Debug for Dumping {
 }
 
 impl Dumping {
+    /// The program `pg_dump` was run as.
+    ///
+    /// # Panics
+    ///
+    /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic
+    /// while it was held, as `ScenarioPrograms::asked` says.
     fn asked(&self) -> Program {
         self.programs.asked()
     }
 
+    /// What the program was given after `flag`, if it was given `flag`.
+    ///
+    /// # Panics
+    ///
+    /// As `Dumping::asked` does: where no program was asked for, or a lock on what was asked has
+    /// been poisoned by a panic while it was held, as `ScenarioPrograms::asked` says.
     fn after(&self, flag: &str) -> Option<String> {
         argument_after(&self.asked(), flag)
     }
 
+    /// What the program was given for the environment variable `variable`, if anything.
+    ///
+    /// # Panics
+    ///
+    /// As `Dumping::asked` does: where no program was asked for, or a lock on what was asked has
+    /// been poisoned by a panic while it was held, as `ScenarioPrograms::asked` says.
     fn environment(&self, variable: &str) -> Option<String> {
         self.asked().env.get(variable).cloned()
     }
@@ -108,6 +126,11 @@ impl Dumping {
         self.ended = Some(run_pg_dump(&request, run).await);
     }
 
+    /// What the dump was refused with.
+    ///
+    /// # Panics
+    ///
+    /// Where no dump has been asked for, or the dump was not refused.
     fn refusal(&self) -> &Refused {
         self.ended
             .as_ref()
@@ -116,10 +139,15 @@ impl Dumping {
             .expect_err("Nothing was refused.")
     }
 
-    // A program of the scenario's own, written to a folder of its own, which says `lines` on its
-    // standard error, with PGPASSWORD for what it was given as the password, and ends in `code`.
-    // Written in what the computer runs, a shell script or a batch file, so that the scenarios
-    // that run one are run on Windows as well as in CI and under WSL.
+    /// A program of the scenario's own, written to a folder of its own, which says `lines` on its
+    /// standard error, with `PGPASSWORD` for what it was given as the password, and ends in `code`.
+    /// Written in what the computer runs, a shell script or a batch file, so that the scenarios
+    /// that run one are run on Windows as well as in CI and under WSL.
+    ///
+    /// # Panics
+    ///
+    /// Where the program's folder or the program cannot be written, it cannot be made one that may
+    /// be run, or the temporary folder's path is not text.
     fn write_program(&mut self, lines: &[&str], code: u8) {
         let folder = std::env::temp_dir().join(format!(
             "zzz_delete_me_rust_programs_{}_{}",

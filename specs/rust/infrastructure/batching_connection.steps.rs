@@ -63,12 +63,22 @@ fn work_failed() -> Failure {
 }
 
 impl Batching {
+    /// The scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not made its database.
     fn database(&self) -> &ScenarioDatabase {
         self.database
             .as_ref()
             .expect("This scenario has nothing to write to.")
     }
 
+    /// Adds `doing` to the work, which batches its writes or not as `batching` says.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has already said the other of whether the work batches.
     fn does(&mut self, batching: bool, doing: Doing) {
         assert!(
             self.batching.is_none_or(|said| said == batching),
@@ -78,11 +88,20 @@ impl Batching {
         self.doing.push(doing);
     }
 
+    /// Adds a write of `sql` with `values` to the work, which batches its writes.
+    ///
+    /// # Panics
+    ///
+    /// As `does` does: where the scenario has already said the work does not batch.
     fn writes(&mut self, sql: &str, values: Vec<Value>) {
         self.does(true, Doing::Write(sql.to_owned(), values));
     }
 
-    // One row's worth of one kind of value.
+    /// One row's worth of one kind of value.
+    ///
+    /// # Panics
+    ///
+    /// As `writes` does: where the scenario has already said the work does not batch.
     fn inserts(&mut self, column: &str, value: Value) {
         self.writes(
             &format!("insert into batched_values (name, {column}) values ('v', $1)"),
@@ -90,7 +109,12 @@ impl Batching {
         );
     }
 
-    // The work is done the first time anything asks what came of it.
+    /// The work is done the first time anything asks what came of it.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not made its database. Otherwise never in practice: the work holds
+    /// its transaction until it is over, as `UnitOfWork::in_transaction` says.
     async fn done(&mut self) -> &Result<(), Failure> {
         if self.ended.is_none() {
             let unit_of_work = UnitOfWork::new(self.database().pool());
@@ -152,12 +176,23 @@ impl Batching {
         self.ended.as_ref().expect("how the work ended")
     }
 
+    /// Does the work, and holds that it did not fail.
+    ///
+    /// # Panics
+    ///
+    /// Where the work failed, or as `done` does: where the scenario has not made its database.
     async fn did_not_fail(&mut self) {
         if let Err(failure) = self.done().await {
             panic!("The work failed: {failure}");
         }
     }
 
+    /// Does the work, and answers how it failed.
+    ///
+    /// # Panics
+    ///
+    /// Where the work did not fail, or as `done` does: where the scenario has not made its
+    /// database.
     async fn failure(&mut self) -> &Failure {
         self.done()
             .await
@@ -165,6 +200,12 @@ impl Batching {
             .expect_err("The work did not fail.")
     }
 
+    /// The names the work left in the table, in the order they were written.
+    ///
+    /// # Panics
+    ///
+    /// Where the work failed, where the scenario has not made its database, or where the database
+    /// cannot be read.
     async fn names_kept(&mut self) -> Vec<String> {
         self.did_not_fail().await;
         sqlx::query_scalar("select name from batched_values order by place")
@@ -173,6 +214,11 @@ impl Batching {
             .expect("the names kept")
     }
 
+    /// How many rows the work left in the table, whether it failed or not.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not made its database, or where the database cannot be read.
     async fn count_kept(&mut self) -> i64 {
         let _ = self.done().await;
         sqlx::query_scalar("select count(*) from batched_values")
@@ -181,7 +227,12 @@ impl Batching {
             .expect("how many are kept")
     }
 
-    // One value of its own kind, read back as the database holds it.
+    /// One value of its own kind, read back as the database holds it.
+    ///
+    /// # Panics
+    ///
+    /// Where the work failed, where the scenario has not made its database, or where the database
+    /// cannot be read or holds no value of that kind in `column`.
     async fn kept<T>(&mut self, column: &str) -> T
     where
         T: for<'r> sqlx::Decode<'r, sqlx::Postgres> + sqlx::Type<sqlx::Postgres> + Send + Unpin,

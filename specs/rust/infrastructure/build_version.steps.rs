@@ -26,6 +26,11 @@ struct Version {
 }
 
 impl Version {
+    /// A folder of the scenario's own, in the system's temporary folder, removed after it.
+    ///
+    /// # Panics
+    ///
+    /// Where the folder cannot be made in the system's temporary folder.
     fn folder(&mut self) -> PathBuf {
         let folder = std::env::temp_dir().join(format!("build-version-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&folder).expect("a folder");
@@ -33,22 +38,41 @@ impl Version {
         folder
     }
 
+    /// The folder the history is in.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has made no history.
     fn history(&self) -> &Path {
         self.history
             .as_deref()
             .expect("The scenario has no history.")
     }
 
+    /// What was worked out of the history.
+    ///
+    /// # Panics
+    ///
+    /// Where the version has not been worked out yet.
     fn worked(&self) -> Option<u64> {
         self.worked.expect("The version has not been worked out.")
     }
 
+    /// What the site read of the version written down.
+    ///
+    /// # Panics
+    ///
+    /// Where the site has not read its version yet.
     fn read(&self) -> Option<u64> {
         self.read.expect("The site has not read its version.")
     }
 
-    // Where a version would be written down, in a folder of the build's own that is not there
-    // until something is written.
+    /// Where a version would be written down, in a folder of the build's own that is not there
+    /// until something is written.
+    ///
+    /// # Panics
+    ///
+    /// As `folder` does: where the folder cannot be made.
     fn record(&mut self) -> PathBuf {
         let recorded = self.folder().join("dist").join("version.json");
         self.recorded = Some(recorded.clone());
@@ -56,9 +80,13 @@ impl Version {
     }
 }
 
-// Git, told who is committing and to leave the repository as it is afterwards: there is nothing
-// to tidy in a history of empty commits. Nothing is read from standard input, so that a question
-// git asks is answered by its end rather than waited on.
+/// Git, told who is committing and to leave the repository as it is afterwards: there is nothing
+/// to tidy in a history of empty commits. Nothing is read from standard input, so that a question
+/// git asks is answered by its end rather than waited on.
+///
+/// # Panics
+///
+/// Where git cannot be started, or ends in failure.
 fn git(folder: &Path, args: &[&str]) {
     let ran = Command::new("git")
         .args([
@@ -86,6 +114,11 @@ fn git(folder: &Path, args: &[&str]) {
     );
 }
 
+/// Makes `count` empty commits in the history in `folder`.
+///
+/// # Panics
+///
+/// As `git` does: where git cannot be started, or ends in failure.
 fn commit(folder: &Path, count: usize) {
     for _ in 0..count {
         git(folder, &["commit", "--allow-empty", "-m", "A commit"]);

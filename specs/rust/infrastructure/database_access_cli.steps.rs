@@ -32,12 +32,20 @@ struct Script {
     state: Option<DatabaseAccessState>,
 }
 
-// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment as the old site's tests do, without the milliseconds.
+///
+/// # Panics
+///
+/// Where `written` is not a moment as the features write one.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
-// The moment the scenario has named, or the one it starts at.
+/// The moment the scenario has named, or the one it starts at.
+///
+/// # Panics
+///
+/// Where a lock on the moment has been poisoned by a panic while it was held.
 fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
     moment
         .lock()
@@ -46,10 +54,21 @@ fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
 }
 
 impl Script {
+    /// The moment the scenario has named, or the one it starts at.
+    ///
+    /// # Panics
+    ///
+    /// As `now_of` does: where the lock on the moment has been poisoned by a panic while it was
+    /// held.
     fn now(&self) -> ReadOnlyDate {
         now_of(&self.moment)
     }
 
+    /// The switch that reads the file as the site does.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet.
     fn reader(&self) -> Arc<FileDatabaseAccess> {
         Arc::clone(
             self.reader
@@ -58,6 +77,11 @@ impl Script {
         )
     }
 
+    /// The switch the script writes the file with.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet.
     fn writer(&self) -> Arc<FileDatabaseAccess> {
         Arc::clone(
             self.writer
@@ -66,17 +90,33 @@ impl Script {
         )
     }
 
+    /// How the script ended, and what it said.
+    ///
+    /// # Panics
+    ///
+    /// Where the script has not been run yet.
     fn outcome(&self) -> &DatabaseAccessOutcome {
         self.outcome.as_ref().expect("The script has not been run.")
     }
 
+    /// What the reader read last.
+    ///
+    /// # Panics
+    ///
+    /// Where database access has not been read yet.
     fn state(&self) -> &DatabaseAccessState {
         self.state
             .as_ref()
             .expect("Database access has not been read.")
     }
 
-    fn off(&self) -> (&ReadOnlyDate, &ReadOnlyDate, &Option<String>) {
+    /// When database access was turned off, when it is expected back, and the words it was turned
+    /// off with, as the reader read them last.
+    ///
+    /// # Panics
+    ///
+    /// Where database access has not been read yet, or was read as on.
+    fn off(&self) -> (&ReadOnlyDate, &ReadOnlyDate, Option<&String>) {
         let DatabaseAccessState::Off {
             turned_off_at,
             expected_back_at,
@@ -85,15 +125,25 @@ impl Script {
         else {
             panic!("Database access is on.");
         };
-        (turned_off_at, expected_back_at, words)
+        (turned_off_at, expected_back_at, words.as_ref())
     }
 
-    // What the site would find, so that "database access is off" is about the file the script left
-    // and not about what the reader remembered.
+    /// What the site would find, so that "database access is off" is about the file the script left
+    /// and not about what the reader remembered.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet.
     async fn read(&mut self) {
         self.state = Some(self.reader().current().await);
     }
 
+    /// Runs the script with `args` against the file, and reads back what it left.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet, the switch cannot be changed, or the lock on the
+    /// moment has been poisoned by a panic while it was held.
     async fn run(&mut self, args: Vec<String>) {
         let moment = Arc::clone(&self.moment);
         let now = move || now_of(&moment);
@@ -108,6 +158,11 @@ impl Script {
 
     // Lower case on both sides, so that the step says what was said and not where its capitals
     // fell.
+    /// Asserts that the script said `words`.
+    ///
+    /// # Panics
+    ///
+    /// Where the script has not been run yet, or did not say `words`.
     fn says(&self, words: &str) {
         let said = &self.outcome().said;
         assert!(
@@ -286,12 +341,12 @@ fn turned_off_at(world: &mut Script, written: String) {
 
 #[then(expr = "readers are told {string}")]
 fn readers_are_told(world: &mut Script, said: String) {
-    assert_eq!(world.off().2.as_deref(), Some(said.as_str()));
+    assert_eq!(world.off().2.map(String::as_str), Some(said.as_str()));
 }
 
 #[then(expr = "readers are told the usual sentence")]
 fn readers_are_told_the_usual_sentence(world: &mut Script) {
-    assert_eq!(world.off().2, &None);
+    assert_eq!(world.off().2, None);
 }
 
 #[tokio::main]

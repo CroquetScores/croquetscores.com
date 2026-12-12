@@ -47,6 +47,15 @@ struct Script {
 
 #[async_trait]
 impl BackupWorld for Script {
+    /// Has `pg_dump` do as the scenario said it would: write the file, or fail, and take the time
+    /// it takes.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the dumps asked for, on what `pg_dump` does or on the moment has been
+    /// poisoned by a panic while it was held; where the file is written to a path with no folder
+    /// above it; where no moment was given; or where the dump takes the moment further from 1970
+    /// than a moment can be.
     async fn dump(&self, asked: &DumpAsked) -> Result<(), Failure> {
         self.dumps.lock().expect("the dumps").push(asked.clone());
         let dump = self.dump.lock().expect("what pg_dump does");
@@ -77,6 +86,12 @@ impl BackupWorld for Script {
         Ok(())
     }
 
+    /// Sends the email, or fails as the scenario said the mail sender would.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on whether email fails, or on the emails sent, has been poisoned by a panic
+    /// while it was held.
     async fn send(&self, email: &EmailToSend) -> Result<(), Failure> {
         let fails = self.email_fails.lock().expect("whether email fails");
         if let Some(why) = fails.as_ref() {
@@ -86,6 +101,12 @@ impl BackupWorld for Script {
         Ok(())
     }
 
+    /// The moment the scenario gave.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the moment has been poisoned by a panic while it was held, or where no
+    /// moment was given.
     fn now(&self) -> ReadOnlyDate {
         self.moment
             .lock()
@@ -93,6 +114,11 @@ impl BackupWorld for Script {
             .expect("No moment was given.")
     }
 
+    /// Writes `line` where the scenario can read it back.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn say(&self, line: &str) {
         self.said
             .lock()
@@ -160,12 +186,22 @@ impl Drop for Backup {
 }
 
 impl Backup {
+    /// The folder made for the scenario.
+    ///
+    /// # Panics
+    ///
+    /// Where no folder was made for the backups.
     fn folder(&self) -> &PathBuf {
         self.folder
             .as_ref()
             .expect("No folder was made for the backups.")
     }
 
+    /// The names of the files in the folder made for the scenario.
+    ///
+    /// # Panics
+    ///
+    /// Where no folder was made for the backups, or it or one of its files cannot be read.
     fn files(&self) -> Vec<String> {
         std::fs::read_dir(self.folder())
             .expect("the folder")
@@ -178,17 +214,33 @@ impl Backup {
             .collect()
     }
 
+    /// What `pg_dump` does when it is asked, to be told otherwise.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what `pg_dump` does has been poisoned by a panic while it was held.
     fn dump(&self) -> std::sync::MutexGuard<'_, Dump> {
         self.script.dump.lock().expect("what pg_dump does")
     }
 
-    // The one dump that was asked for.
+    /// The one dump that was asked for.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the dumps asked for has been poisoned by a panic while it was held, or
+    /// where `pg_dump` was not asked exactly once.
     fn dumped(&self) -> DumpAsked {
         let dumps = self.script.dumps.lock().expect("the dumps");
         assert_eq!(dumps.len(), 1, "pg_dump was not asked once.");
         dumps[0].clone()
     }
 
+    /// The email sent last.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the emails sent has been poisoned by a panic while it was held, or where
+    /// no email was sent.
     fn last_email(&self) -> EmailToSend {
         self.script
             .emails
@@ -199,23 +251,50 @@ impl Backup {
             .expect("No email was sent.")
     }
 
+    /// The subject and the body of the email sent last.
+    ///
+    /// # Panics
+    ///
+    /// As `last_email` does: where no email was sent, or the lock on the emails has been poisoned.
     fn email_text(&self) -> String {
         let email = self.last_email();
         format!("{}\n{}", email.subject, email.body)
     }
 
+    /// Has the mail sender fail, saying `why`.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on whether email fails has been poisoned by a panic while it was held.
     fn email_fails_saying(&self, why: String) {
         *self.script.email_fails.lock().expect("whether email fails") = Some(why);
     }
 
+    /// Everything the script said, a line each.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was said has been poisoned by a panic while it was held.
     fn said(&self) -> String {
         self.script.said.lock().expect("what was said").join("\n")
     }
 
+    /// How the backup ended.
+    ///
+    /// # Panics
+    ///
+    /// Where the backup was never run.
     fn exit(&self) -> Exit {
         self.exit.expect("The backup was never run.")
     }
 
+    /// Runs the backup with `args`, the settings the scenario gave and the scenario's world.
+    ///
+    /// # Panics
+    ///
+    /// As `folder` does, where the folder is named: no folder was made for the backups. And where
+    /// what the scenario's world is asked panics: a lock of its own has been poisoned, or no moment
+    /// was given.
     async fn run(&mut self, args: &[String]) {
         let settings = BackupSettings {
             administrator: self.administrator.clone(),
@@ -441,6 +520,12 @@ fn the_email_body_has(world: &mut Backup, text: String) {
     assert!(body.contains(&text), "It is: {body}");
 }
 
+/// Asserts that the email sent last says `words`, in its subject or its body.
+///
+/// # Panics
+///
+/// Where the email sent last does not say `words`, or, as `last_email` does, where no email was
+/// sent.
 fn the_email_says(world: &Backup, words: &str) {
     let text = world.email_text();
     assert!(text.contains(words), "It says: {text}");

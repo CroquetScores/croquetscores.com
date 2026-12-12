@@ -63,6 +63,11 @@ fn the_countries_are_asked_for(world: &mut Lists, which: String) {
 }
 
 impl Lists {
+    /// The countries the list was read to name.
+    ///
+    /// # Panics
+    ///
+    /// Where the list has not been read, or was refused.
     fn named(&self) -> &HashSet<String> {
         self.named
             .as_ref()

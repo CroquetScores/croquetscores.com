@@ -39,19 +39,40 @@ struct Believing {
 }
 
 impl Believing {
+    /// The fake of Google the scenario started.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not started a fake of Google.
     fn google(&self) -> &FakeGoogle {
         self.google.as_ref().expect("There is no fake of Google.")
     }
 
+    /// The client that asks the fake of Google who came back.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not started a fake of Google, which the client is made for.
     fn client(&self) -> &GoogleOpenIdConnect {
         self.client.as_ref().expect("There is no fake of Google.")
     }
 
-    // One misbehaviour to a step, each the one thing wrong with what follows.
+    /// One misbehaviour to a step, each the one thing wrong with what follows.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not started a fake of Google, or as `FakeGoogle::misbehaves` does:
+    /// where a lock on what it was told has been poisoned by a panic while it was held.
     fn misbehave(&self, how: impl FnOnce(&mut Misbehaving)) {
         self.google().misbehaves(how);
     }
 
+    /// Who the client finds came back from the fake of Google, or why it refused them.
+    ///
+    /// # Panics
+    ///
+    /// Where nobody has been sent to Google, or where the scenario has not started a fake of
+    /// Google.
     async fn who_came_back(&self) -> Result<GoogleClaims, Refused> {
         let sent = self.sent.as_ref().expect("Nobody has been sent to Google.");
         self.client()
@@ -66,6 +87,12 @@ impl Believing {
 
     // Whatever came of it is kept for the scenario rather than failing the step: most of these
     // scenarios are about how it is refused.
+    /// Asks who came back from the fake of Google, and keeps the answer or the refusal.
+    ///
+    /// # Panics
+    ///
+    /// As `who_came_back` does: where nobody has been sent to Google, or where the scenario has not
+    /// started a fake of Google.
     async fn ask(&mut self) {
         (self.came_back, self.refusal) = match self.who_came_back().await {
             Ok(came_back) => (Some(came_back), None),
@@ -73,6 +100,11 @@ impl Believing {
         };
     }
 
+    /// Who came back, as the client found them.
+    ///
+    /// # Panics
+    ///
+    /// Where the client has not been asked, or refused who came back.
     fn came_back(&self) -> &GoogleClaims {
         self.came_back
             .as_ref()

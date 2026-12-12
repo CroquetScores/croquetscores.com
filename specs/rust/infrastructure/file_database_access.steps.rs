@@ -47,7 +47,11 @@ struct Access {
     both_refused: Vec<Option<String>>,
 }
 
-// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment as the old site's tests do, without the milliseconds.
+///
+/// # Panics
+///
+/// Where `written` is not a moment as the features write one.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_iso_string(&written.replace('Z', ".000Z")).expect("a moment")
 }
@@ -60,7 +64,11 @@ fn refusal_of(failure: &Failure) -> String {
     )
 }
 
-// The moment the scenario has named, or the one it starts at.
+/// The moment the scenario has named, or the one it starts at.
+///
+/// # Panics
+///
+/// Where a lock on the moment has been poisoned by a panic while it was held.
 fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
     moment
         .lock()
@@ -69,16 +77,32 @@ fn now_of(moment: &Mutex<Option<ReadOnlyDate>>) -> ReadOnlyDate {
 }
 
 impl Access {
+    /// The moment the scenario has named, or the one it starts at.
+    ///
+    /// # Panics
+    ///
+    /// As `now_of` does: where the lock on the moment has been poisoned by a panic while it was
+    /// held.
     fn now(&self) -> ReadOnlyDate {
         now_of(&self.moment)
     }
 
+    /// Where the database access file is.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet.
     fn path(&self) -> PathBuf {
         self.path
             .clone()
             .expect("There is no database access file.")
     }
 
+    /// The switch that reads the file as the site does.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet.
     fn reader(&self) -> Arc<FileDatabaseAccess> {
         Arc::clone(
             self.reader
@@ -87,6 +111,11 @@ impl Access {
         )
     }
 
+    /// The switch that writes the file as the script does.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet.
     fn writer(&self) -> Arc<FileDatabaseAccess> {
         Arc::clone(
             self.writer
@@ -95,12 +124,22 @@ impl Access {
         )
     }
 
+    /// What the reader last read.
+    ///
+    /// # Panics
+    ///
+    /// Where database access has not been read yet.
     fn state(&self) -> &DatabaseAccessState {
         self.state
             .as_ref()
             .expect("Database access has not been read.")
     }
 
+    /// Writes `text` into the database access file, as whatever wrote it last might have.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no database access file yet, or it cannot be written.
     fn holding(&self, text: &str) {
         std::fs::write(self.path(), text).expect("the file written");
     }
@@ -118,8 +157,14 @@ fn a_file_that_does_not_exist(world: &mut Access) {
     let _ = std::fs::remove_file(world.path());
 }
 
-// The folder and the two switches, made once for the scenario: a step that names the file again
-// is of the same file, and a second folder would be left behind.
+/// The folder and the two switches, made once for the scenario: a step that names the file again
+/// is of the same file, and a second folder would be left behind.
+///
+/// # Panics
+///
+/// Where the folder cannot be made in the system's temporary folder. What the switches are given
+/// panics later, when they use it, where the lock on the moment, on the faults or on the gate has
+/// been poisoned by a panic while it was held.
 fn switches_over_a_file(world: &mut Access) {
     if world.path.is_some() {
         return;

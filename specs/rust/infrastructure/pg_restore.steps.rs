@@ -42,20 +42,42 @@ impl std::fmt::Debug for Restoring {
 }
 
 impl Restoring {
+    /// The one program that was asked for.
+    ///
+    /// # Panics
+    ///
+    /// As `ScenarioPrograms::asked` does: where no program was asked for, or the lock on what was
+    /// asked has been poisoned by a panic while it was held.
     fn asked(&self) -> Program {
         self.programs.asked()
     }
 
+    /// What the program was given after `flag`, if it was given `flag`.
+    ///
+    /// # Panics
+    ///
+    /// As `ScenarioPrograms::asked` does: where no program was asked for, or the lock on what was
+    /// asked has been poisoned by a panic while it was held.
     fn after(&self, flag: &str) -> Option<String> {
         argument_after(&self.asked(), flag)
     }
 
+    /// How the restore ended.
+    ///
+    /// # Panics
+    ///
+    /// Where `pg_restore` was never asked to restore.
     fn ended(&self) -> &Result<(), Refused> {
         self.ended
             .as_ref()
             .expect("pg_restore was never asked to restore.")
     }
 
+    /// What the restore was refused with.
+    ///
+    /// # Panics
+    ///
+    /// Where `pg_restore` was never asked to restore, or nothing was refused.
     fn refusal(&self) -> &Refused {
         self.ended().as_ref().expect_err("Nothing was refused.")
     }
