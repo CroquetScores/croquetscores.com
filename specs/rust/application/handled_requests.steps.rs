@@ -1,9 +1,9 @@
-// The steps of handled_requests.feature, carried out against the handled requests kept in Postgres.
-// The steps are the application's, in application/support/claiming.rs, which the Postgres record's
-// feature is held to as well; what stands behind them is the infrastructure's, in
-// infrastructure/support/postgres_claiming.rs; and this puts the two together. Not a harness of
-// cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md section
-// 1).
+//! The steps of `handled_requests.feature`, carried out against the handled requests kept in
+//! Postgres. The steps are the application's, in `application/support/claiming.rs`, which the
+//! Postgres record's feature is held to as well; what stands behind them is the infrastructure's,
+//! in `infrastructure/support/postgres_claiming.rs`; and this puts the two together. Not a harness
+//! of cargo's: cucumber reads the feature and calls them, and there are no tests besides (`AI.md`
+//! section 1).
 #[path = "../application/support/claiming.rs"]
 mod claiming;
 #[path = "../infrastructure/support/database.rs"]

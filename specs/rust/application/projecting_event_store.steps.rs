@@ -1,10 +1,10 @@
-// The steps of projecting_event_store.feature, carried out against the application's projecting
-// store in front of the Postgres event store. They are in the infrastructure crate's targets and not
-// the application's because the feature is written for any store and these run it against the one
-// the application keeps its events in, which only the infrastructure may name: the steps are the
-// application's, and what stands behind them the infrastructure's, and this puts the two together.
-// Not a harness of cargo's: cucumber reads the feature and calls them, and there are no tests
-// besides (AI.md section 1).
+//! The steps of `projecting_event_store.feature`, carried out against the application's projecting
+//! store in front of the Postgres event store. They are in the infrastructure crate's targets and
+//! not the application's because the feature is written for any store and these run it against the
+//! one the application keeps its events in, which only the infrastructure may name: the steps are
+//! the application's, and what stands behind them the infrastructure's, and this puts the two
+//! together. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+//! tests besides (`AI.md` section 1).
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;

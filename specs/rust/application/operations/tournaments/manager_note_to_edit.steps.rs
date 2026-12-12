@@ -1,12 +1,12 @@
-// The steps of manager_note_to_edit.feature, carried out against the application's tournaments over
-// Postgres. They are in the infrastructure crate's targets because they put the application's
-// steps, in application/support/, in front of what the infrastructure stands up behind them, in
-// infrastructure/support/postgres_accounts.rs, which only the infrastructure may name; this puts
-// the two together and defines no steps of its own. The steps of asking for a manager note to edit are in
-// application/support/asking_for_manager_notes_to_edit.rs, and those every feature about manager notes share in
-// application/support/manager_notes.rs, and those every feature about tournaments shares in
-// application/support/tournaments.rs. Not a harness of cargo's: cucumber reads the feature and
-// calls them, and there are no tests besides (AI.md section 1).
+//! The steps of `manager_note_to_edit.feature`, carried out against the application's tournaments
+//! over Postgres. They are in the infrastructure crate's targets because they put the application's
+//! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
+//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
+//! the two together and defines no steps of its own. The steps of asking for a manager note to edit
+//! are in `application/support/asking_for_manager_notes_to_edit.rs`, and those every feature about
+//! manager notes share in `application/support/manager_notes.rs`, and those every feature about
+//! tournaments shares in `application/support/tournaments.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
