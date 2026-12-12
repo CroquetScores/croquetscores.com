@@ -44,7 +44,11 @@ use crate::kept_accounts::{RecordingSender, RecordingWriter};
 // The moment a scenario that names none is at.
 const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 
-// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment as the old site's tests do, without the milliseconds.
+///
+/// # Panics
+///
+/// Where `written` is not a moment.
 pub fn moment(written: &str) -> ReadOnlyDate {
     let written = if written.ends_with(".000Z") {
         written.to_owned()
@@ -150,37 +154,77 @@ pub struct Accounts {
 }
 
 impl Accounts {
+    /// The moment the scenario said it is, or the one a scenario that names none is at.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the moment a scenario that names none is at is written as a moment.
     pub fn moment(&self) -> ReadOnlyDate {
         self.now.unwrap_or_else(|| moment(THE_MOMENT))
     }
 
+    /// What keeps the accounts.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet: `ensure` has not been called.
     pub fn postgres(&self) -> &KeptAccounts {
         &self.postgres.as_ref().expect("Nothing keeps accounts.").0
     }
 
+    /// The scenario's database, which the accounts are kept in.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `postgres` says.
     pub fn database(&self) -> &crate::database::ScenarioDatabase {
         &self.postgres().database
     }
 
+    /// The unit of work the accounts are kept through.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `postgres` says.
     pub fn unit_of_work(&self) -> Arc<UnitOfWork> {
         Arc::clone(&self.postgres().unit_of_work)
     }
 
+    /// The stores and the queue the accounts are kept with.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `postgres` says.
     pub fn keeping(&self) -> &Keeping {
         &self.postgres().keeping
     }
 
+    /// The read model of accounts by email address.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `postgres` says.
     pub fn by_address(&self) -> Arc<AccountsByEmailAddress> {
         Arc::clone(&self.postgres().by_address)
     }
 
+    /// The hash the read model keeps of `address`.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `postgres` says, or where `address` is not an email
+    /// address.
     pub fn hash(&self, address: &str) -> String {
         self.postgres()
             .hash(&EmailAddress::new(address).expect("an email address"))
     }
 
-    // Everything that keeps accounts, on a database of the scenario's own, made the first time
-    // anything asks.
+    /// Everything that keeps accounts, on a database of the scenario's own, made the first time
+    /// anything asks.
+    ///
+    /// # Panics
+    ///
+    /// As `KeptAccounts::stand_up` does: where the scenario's database cannot be made.
     pub async fn ensure(&mut self) {
         if self.postgres.is_none() {
             let postgres =
@@ -189,8 +233,13 @@ impl Accounts {
         }
     }
 
-    // Keeps accounts with `site_key` from now on: its key store, and the store and queue sealing
-    // with it.
+    /// Keeps accounts with `site_key` from now on: its key store, and the store and queue sealing
+    /// with it.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or as `KeptAccounts::keep_with` does: where the key store
+    /// refuses `site_key`.
     pub fn keep_with(&mut self, site_key: &str) {
         self.postgres
             .as_mut()
@@ -199,8 +248,13 @@ impl Accounts {
             .keep_with(site_key);
     }
 
-    // Keeps what `account` recorded, through the read model, as a command would, and notes it among
-    // the accounts kept. A refusal is kept for the scenario rather than failing the step.
+    /// Keeps what `account` recorded, through the read model, as a command would, and notes it
+    /// among the accounts kept. A refusal is kept for the scenario rather than failing the step.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or where `registered_at` is not an email address.
+    /// Otherwise never in practice, as `UnitOfWork::in_transaction` says.
     pub async fn keep(&mut self, mut account: Account, registered_at: Option<&str>) {
         let id = account.id().clone();
         let outcome = self
@@ -232,6 +286,12 @@ impl Accounts {
         }
         self.account = Some(account);
     }
+    /// Registers the account `id` at `address`, and keeps it.
+    ///
+    /// # Panics
+    ///
+    /// Where `address` is not an email address, or as `ensure` does: where the scenario's database
+    /// cannot be made.
     pub async fn register(&mut self, address: &str, id: AccountId) {
         self.ensure().await;
         let at = self.moment();
@@ -244,7 +304,12 @@ impl Accounts {
         self.keep(account, Some(address)).await;
     }
 
-    // The account the scenario is doing things to, read back afresh, as a command would load it.
+    /// The account the scenario is doing things to, read back afresh, as a command would load it.
+    ///
+    /// # Panics
+    ///
+    /// Where no account has been registered, where nothing keeps accounts yet, or where the account
+    /// cannot be read back.
     pub async fn the_account(&mut self) -> Account {
         let id = self
             .account
@@ -255,17 +320,33 @@ impl Accounts {
         self.read_back(&id).await.expect("read back")
     }
 
+    /// The account `id`, read back from its events as a command would load it.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `postgres` says. Otherwise never in practice, as
+    /// `UnitOfWork::in_transaction` says.
     pub async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
         self.postgres().read_back(id).await
     }
 
-    // The account the scenario is doing things to, changed by `change`, and kept.
+    /// The account the scenario is doing things to, changed by `change`, and kept.
+    ///
+    /// # Panics
+    ///
+    /// As `the_account` does: where no account has been registered, where nothing keeps accounts
+    /// yet, or where the account cannot be read back.
     pub async fn change(&mut self, change: impl FnOnce(&mut Account, ReadOnlyDate)) {
         let mut account = self.the_account().await;
         change(&mut account, self.moment());
         self.keep(account, None).await;
     }
 
+    /// Every account registered at `address`, in the order they were kept.
+    ///
+    /// # Panics
+    ///
+    /// Where `address` is not an email address.
     pub fn registered_for(&self, address: &str) -> Vec<AccountId> {
         let comparable = EmailAddress::new(address)
             .expect("an email address")
@@ -277,6 +358,11 @@ impl Accounts {
             .unwrap_or_default()
     }
 
+    /// The account kept at `position`, counted from one, in the order they were first kept.
+    ///
+    /// # Panics
+    ///
+    /// Where fewer than `position` accounts were kept, or where `position` is nought.
     pub fn kept_at(&self, position: usize) -> AccountId {
         self.kept
             .get(position - 1)
@@ -284,6 +370,12 @@ impl Accounts {
             .unwrap_or_else(|| panic!("No account was kept {position}th."))
     }
 
+    /// Makes the last account registered at `address` the one the scenario is doing things to.
+    ///
+    /// # Panics
+    ///
+    /// Where no account was registered at `address`, where `address` is not an email address, or
+    /// where the account cannot be read back.
     pub async fn the_account_for(&mut self, address: &str) {
         let id = self
             .registered_for(address)
@@ -294,6 +386,12 @@ impl Accounts {
         self.account = Some(account);
     }
 
+    /// `work` in a request of its own, as a command's would be.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `postgres` says. Otherwise never in practice, as
+    /// `UnitOfWork::in_transaction` says.
     pub async fn request<T, Work, Working>(&self, work: Work) -> Result<T, Failure>
     where
         Work: FnOnce() -> Working,
@@ -302,11 +400,22 @@ impl Accounts {
         self.postgres().request(work).await
     }
 
+    /// The rows `sql` answers.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or where the database cannot be reached or does not answer
+    /// `sql`.
     pub async fn rows(&self, sql: &'static str) -> Vec<String> {
         self.postgres().rows(sql).await
     }
 
-    // The rows `sql` answers, given `bound` as its one parameter.
+    /// The rows `sql` answers, given `bound` as its one parameter.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or where the database cannot be reached or does not answer
+    /// `sql`.
     pub async fn rows_bound(&self, sql: &'static str, bound: &str) -> Vec<String> {
         sqlx::query_scalar(sql)
             .bind(bound)
@@ -315,10 +424,21 @@ impl Accounts {
             .expect("the rows")
     }
 
+    /// The events kept of the account `id`, in order: the version, the name and the data of each.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or where the database cannot be reached or read.
     pub async fn events_of(&self, id: &AccountId) -> Vec<(i32, String, Value)> {
         self.postgres().events_of(id).await
     }
 
+    /// Queues `email` in a request of its own, and keeps the code of a refusal.
+    ///
+    /// # Panics
+    ///
+    /// As `ensure` does: where the scenario's database cannot be made. Otherwise never in practice,
+    /// as `UnitOfWork::in_transaction` says.
     pub async fn queue_email(&mut self, email: EmailToQueue) {
         self.ensure().await;
         let queue = Arc::clone(&self.keeping().queue);
@@ -330,6 +450,11 @@ impl Accounts {
         }
     }
 
+    /// An email of `kind` to `to`, queued now, in English, for the site.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `moment` says.
     pub fn email(&self, kind: &str, to: &str) -> EmailToQueue {
         EmailToQueue {
             kind: kind.to_owned(),
@@ -344,26 +469,53 @@ impl Accounts {
         }
     }
 
+    /// Every email in the queue.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or where the queue cannot be read.
     pub async fn emails(&self) -> Vec<QueuedEmail> {
         self.postgres().emails().await
     }
 
+    /// Sends every email due at `at`, and keeps the code of a failure.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `postgres` says. Otherwise never in practice, as
+    /// `PostgresEmailQueue::send_due` says.
     pub async fn send_at(&mut self, at: ReadOnlyDate) {
         if let Err(failure) = self.postgres().send_at(at).await {
             self.failure = Some(code_of(&failure));
         }
     }
 
+    /// The one email in the queue.
+    ///
+    /// # Panics
+    ///
+    /// Where the queue does not hold exactly one email, where nothing keeps accounts yet, or where
+    /// the queue cannot be read.
     pub async fn the_email(&self) -> QueuedEmail {
         let emails = self.emails().await;
         assert_eq!(emails.len(), 1, "The queue holds {} emails.", emails.len());
         emails.into_iter().next().expect("one email")
     }
 
+    /// Every email the sender was given, in the order it was given them.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was sent has been poisoned by a panic while it was held.
     pub fn sent(&self) -> Vec<OutgoingEmail> {
         self.sender.sent.lock().expect("what was sent").clone()
     }
 
+    /// Every email the writer was asked to write, in the order it was asked.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was asked has been poisoned by a panic while it was held.
     pub fn asked(&self) -> Vec<EmailToWrite> {
         self.writer.asked.lock().expect("what was asked").clone()
     }
@@ -571,6 +723,11 @@ async fn the_account_for_is_forgotten(world: &mut Accounts, address: String) {
 
 // Reading accounts back ------------------------------------------------------
 
+/// Reads the account `id` back, and keeps it or the code of its refusal.
+///
+/// # Panics
+///
+/// As `Accounts::read_back` does: where nothing keeps accounts yet.
 async fn reading(world: &mut Accounts, id: &AccountId) {
     match world.read_back(id).await {
         Ok(account) => world.read.push(account),
@@ -609,6 +766,11 @@ async fn the_second_account_is_read_back(world: &mut Accounts) {
 }
 
 impl Accounts {
+    /// The account read back last.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing was read back.
     pub fn last_read(&self) -> &Account {
         self.read
             .last()
@@ -664,6 +826,11 @@ fn it_is_not_refused(world: &mut Accounts) {
 // The keys -----------------------------------------------------------------------
 
 impl Accounts {
+    /// The account key kept of `id`, sealed as it is kept, or nothing where none is.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or where the database cannot be reached or read.
     pub async fn kept_key_of(&self, id: &AccountId) -> Option<Vec<u8>> {
         let database = self.database();
         sqlx::query_scalar("select key from account_keys where account_id = $1")
@@ -673,8 +840,14 @@ impl Accounts {
             .expect("the account keys")
     }
 
-    // The account's own key, opened with the site's key as the store opens it: the nonce, the tag,
-    // then the key, bound to the account.
+    /// The account's own key, opened with the site's key as the store opens it: the nonce, the tag,
+    /// then the key, bound to the account.
+    ///
+    /// # Panics
+    ///
+    /// Where the account has no key, where what is kept is shorter than a nonce and a tag or cannot
+    /// be opened with the site's key, where nothing keeps accounts yet, or where the database
+    /// cannot be reached or read.
     pub async fn key_of(&self, id: &AccountId) -> Vec<u8> {
         let sealed = self.kept_key_of(id).await.expect("The account has no key.");
         let site_key: [u8; 32] = Sha256::digest(self.keeping().site_key.as_bytes()).into();
@@ -746,7 +919,12 @@ async fn nothing_kept_contains(world: &mut Accounts, words: String) {
     }
 }
 
-// What the named event of the account at `position` keeps as its name.
+/// What the named event of the account at `position` keeps as its name.
+///
+/// # Panics
+///
+/// Where fewer than `position` accounts were kept, where the account has no confirming, or where
+/// the database cannot be reached or read.
 async fn kept_name_of(world: &Accounts, position: usize) -> Value {
     let id = world.kept_at(position);
     world
@@ -781,8 +959,13 @@ fn the_two_encryptions_differ(world: &mut Accounts) {
     assert_ne!(world.encryptions[0], world.encryptions[1]);
 }
 
-// Altering what is kept of the confirming's name of the account at `position`, by writing `name`
-// over it, where the store cannot see.
+/// Altering what is kept of the confirming's name of the account at `position`, by writing `name`
+/// over it, where the store cannot see.
+///
+/// # Panics
+///
+/// Where fewer than `position` accounts were kept, where the account has no confirming, or where
+/// the database cannot be reached or does not take the change.
 async fn write_name_over(world: &Accounts, position: usize, name: Value) {
     let id = world.kept_at(position);
     let (version, _, mut data) = world
@@ -1073,6 +1256,12 @@ async fn holds_no_hash(world: &mut Accounts) {
     assert!(held.is_empty());
 }
 
+/// Every row of the read model of accounts by email address, as JSON.
+///
+/// # Panics
+///
+/// As `Accounts::rows` does: where nothing keeps accounts yet, or where the database cannot be
+/// reached or read.
 async fn rows_as_text(world: &Accounts) -> Vec<String> {
     world
         .rows("select row_to_json(accounts_by_email_address)::text from accounts_by_email_address")
@@ -1094,7 +1283,12 @@ async fn no_row_contains_the_sha256(world: &mut Accounts, words: String) {
     }
 }
 
-// The first event of `kind` of the first account kept, projected again by itself.
+/// The first event of `kind` of the first account kept, projected again by itself.
+///
+/// # Panics
+///
+/// Where no account was kept, where the first has no event of `kind`, where nothing keeps accounts
+/// yet, or where its events cannot be read or the read model does not take the event.
 async fn projected_again(world: &mut Accounts, kind: &str) {
     let first = world.kept_at(1);
     let store = Arc::clone(&world.keeping().store);
@@ -1146,8 +1340,13 @@ async fn every_key_is_deleted(world: &mut Accounts) {
         .expect("deleted");
 }
 
-// Rebuilt as rebuilding the read models does: emptied, then each account's stream in turn, in the
-// order given.
+/// Rebuilt as rebuilding the read models does: emptied, then each account's stream in turn, in the
+/// order given.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `Accounts::postgres` says. Otherwise never in practice, as
+/// `UnitOfWork::in_transaction` says.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let by_address = world.by_address();
     let store = Arc::clone(&world.keeping().store);
@@ -1282,6 +1481,11 @@ async fn queued_with_the_link(world: &mut Accounts, kind: String, to: String, li
 }
 
 impl Accounts {
+    /// An email of `kind` for the account the scenario is doing things to, at its address.
+    ///
+    /// # Panics
+    ///
+    /// Where no account has been registered.
     pub fn email_for_the_account(&self, kind: &str) -> EmailToQueue {
         let account = self.account.as_ref().expect("No account.");
         EmailToQueue {
@@ -1702,6 +1906,12 @@ async fn key_not_forgotten(world: &mut Accounts) {
 
 // Recorded and held, so that what is recorded next is kept in the same append.
 impl Accounts {
+    /// The account being recorded on and held, or the account read back afresh where none is held.
+    ///
+    /// # Panics
+    ///
+    /// Where none is held, as `the_account` does: where no account has been registered, where
+    /// nothing keeps accounts yet, or where the account cannot be read back.
     async fn holding(&mut self) -> Account {
         match self.holding.take() {
             Some(account) => account,

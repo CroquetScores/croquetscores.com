@@ -17,8 +17,12 @@ const MANAGER: &str = "account/123e4567-e89b-42d3-a456-426614174000";
 const AT: &str = "2026-09-26T10:00:00.000Z";
 
 impl HeldTournaments {
-    // What the player the scenario calls `called` is to be when added, made where it said nothing
-    // yet.
+    /// What the player the scenario calls `called` is to be when added, made where it said nothing
+    /// yet.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the player is made here where there was none.
     pub(crate) fn player_to_be(&mut self, called: &str) -> &mut Value {
         if !self.player_to_be.iter().any(|(each, _)| each == called) {
             self.player_to_be
@@ -32,6 +36,12 @@ impl HeldTournaments {
             .1
     }
 
+    /// The player the scenario calls `called`: their name, the tournament they were added to, and
+    /// what they are now.
+    ///
+    /// # Panics
+    ///
+    /// Where no player called `called` was added.
     pub(crate) fn the_player_made(&mut self, called: &str) -> &mut (String, String, Value) {
         self.players_made
             .iter_mut()
@@ -39,8 +49,13 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("No player called {called} was added."))
     }
 
-    // The player `called` changed as `change` leaves them, said as the whole of what they are now,
-    // as an update says it, at `at`.
+    /// The player `called` changed as `change` leaves them, said as the whole of what they are now,
+    /// as an update says it, at `at`.
+    ///
+    /// # Panics
+    ///
+    /// Where no player called `called` was added, or the update cannot be appended, as
+    /// `HeldTournaments::append_to` says.
     async fn player_updated(&mut self, called: &str, at: &str, change: impl FnOnce(&mut Value)) {
         let (_, tournament, now) = self.the_player_made(called);
         change(now);
@@ -52,8 +67,13 @@ impl HeldTournaments {
             .await;
     }
 
-    // An event of the player `called` at `at` that says nothing of them but who they are, and
-    // `more`.
+    /// An event of the player `called` at `at` that says nothing of them but who they are, and
+    /// `more`.
+    ///
+    /// # Panics
+    ///
+    /// Where no player called `called` was added, `more` is not an object, or the event cannot be
+    /// appended, as `HeldTournaments::append_to` says.
     async fn player_event(&mut self, called: &str, name: &str, at: &str, more: &Value) {
         let (_, tournament, now) = self.the_player_made(called);
         let mut said = json!({
@@ -68,6 +88,11 @@ impl HeldTournaments {
         self.append_to(&tournament, name, &said).await;
     }
 
+    /// The player `name` as the players were last read back.
+    ///
+    /// # Panics
+    ///
+    /// Where no player called `name` is among those read back.
     pub(crate) fn held_player(&self, name: &str) -> &Value {
         self.players_held
             .iter()
@@ -75,8 +100,12 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} is not held: {:?}", self.players_held))
     }
 
-    // The site's own id for the player numbered `number` in the list of the sport whose table is
-    // `table` and whose id is kept in `column`.
+    /// The site's own id for the player numbered `number` in the list of the sport whose table is
+    /// `table` and whose id is kept in `column`.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached, or `table` keeps no player numbered `number`.
     pub(crate) async fn ranked_id(&mut self, table: &str, column: &str, number: i32) -> String {
         let standing = self.standing().await;
         let mut connection = standing
@@ -249,7 +278,11 @@ async fn a_player_no_event_says(world: &mut HeldTournaments, tournament: String)
 
 // The world rankings' players ---------------------------------------------------------------------
 
-// As the rankings' lists keep a player, with an id of the site's own beside the rankings' number.
+/// As the rankings' lists keep a player, with an id of the site's own beside the rankings' number.
+///
+/// # Panics
+///
+/// Where the database cannot be reached, or does not take the player.
 async fn ranked(
     world: &mut HeldTournaments,
     sport: &str,
@@ -343,6 +376,11 @@ async fn read_back_that_stream(world: &mut HeldTournaments) {
     read_back_of(world, stream).await;
 }
 
+/// Reads back the players the tournament `id` holds.
+///
+/// # Panics
+///
+/// Where the database cannot be reached, or does not answer what is asked.
 async fn read_back_of(world: &mut HeldTournaments, id: String) {
     let standing = world.standing().await;
     let rows: Vec<PlayerRow> = sqlx::query_as(
@@ -452,6 +490,12 @@ fn held_as_last_changed_by_now(world: &mut HeldTournaments, name: String) {
     assert!(held <= chrono_now(), "{held} is later than now.");
 }
 
+/// Now, in milliseconds, as the machine's clock says.
+///
+/// # Panics
+///
+/// Where the machine's clock is set before 1970, or so far after it that its milliseconds cannot be
+/// counted.
 fn chrono_now() -> i64 {
     i64::try_from(
         std::time::SystemTime::now()

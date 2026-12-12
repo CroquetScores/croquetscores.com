@@ -55,6 +55,11 @@ pub struct FakeRecaptcha {
 }
 
 impl FakeRecaptcha {
+    /// A fake of reCAPTCHA, listening on a port of its own until it is dropped.
+    ///
+    /// # Panics
+    ///
+    /// Where no port can be had on the machine's own address.
     pub async fn start() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
         let port = listener.local_addr().expect("its address").port();
@@ -101,6 +106,11 @@ impl FakeRecaptcha {
         }
     }
 
+    /// What the fake has been told, held for as long as the answer is.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     fn told(&self) -> std::sync::MutexGuard<'_, Told> {
         self.told.lock().expect("what it was told")
     }
@@ -111,26 +121,46 @@ impl FakeRecaptcha {
     }
 
     /// Answers for `token` with `score`, as a token Google minted.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn scores(&self, token: String, score: f64) {
         self.told().scored.insert(token, score);
     }
 
     /// Answers that `token` is one it will not stand behind.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn will_not_accept(&self, token: String) {
         self.told().disowned.insert(token);
     }
 
     /// Answers that what it judged was `action` rather than registering.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn says_the_answer_was_for(&self, action: &str) {
         self.told().answers_for = action.to_owned();
     }
 
     /// Tells the fake how to answer from now on.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn answers(&self, how: Answering) {
         self.told().answering = how;
     }
 
     /// What each request asked, in order.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn asked(&self) -> Vec<Asked> {
         self.told().asked.clone()
     }

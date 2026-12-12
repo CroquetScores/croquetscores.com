@@ -14,16 +14,31 @@ use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, code_of};
 
+/// The role called `name`, as a feature writes it.
+///
+/// # Panics
+///
+/// Where there is no role called `name`.
 fn role_called(name: &str) -> Role {
     Role::read(&name.to_lowercase().replace(' ', "-"))
         .unwrap_or_else(|| panic!("There is no role called {name}."))
 }
 
 impl Accounts {
+    /// The read model of the accounts by the roles they hold.
+    ///
+    /// # Panics
+    ///
+    /// As `Accounts::postgres` does: where nothing keeps accounts yet.
     fn by_role(&self) -> Arc<AccountsByRole> {
         Arc::clone(&self.postgres().by_role)
     }
 
+    /// The accounts found holding a role.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been looked for yet.
     fn the_held(&self) -> &[AccountId] {
         self.held_by_role
             .as_deref()
@@ -108,7 +123,11 @@ async fn rebuilt_from_none(world: &mut Accounts) {
     rebuild(world, Vec::new()).await;
 }
 
-// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+/// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or the rebuild fails.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let by_role = world.by_role();

@@ -27,6 +27,11 @@ static MADE: AtomicU32 = AtomicU32::new(0);
 /// Where to look: the environment's DATABASE_URL, or the one in the repository's own .env, which is
 /// where the TypeScript harness reads it from. Never printed, since it holds the password. For what
 /// is asked of the server rather than of a scenario's database, such as closing one to connections.
+///
+/// # Panics
+///
+/// Where no `DATABASE_URL` is set and the repository's `.env` cannot be read, or has no
+/// `DATABASE_URL` in it.
 pub fn server_url() -> String {
     if let Ok(url) = std::env::var("DATABASE_URL") {
         return url;
@@ -42,7 +47,11 @@ pub fn server_url() -> String {
         .expect("the .env has no DATABASE_URL")
 }
 
-// The same server, at another database.
+/// The same server, at another database.
+///
+/// # Panics
+///
+/// Where `server` names no database, having no `/` before its query.
 fn url_for(server: &str, database: &str) -> String {
     let (without_query, query) = server
         .split_once('?')
@@ -56,6 +65,11 @@ fn url_for(server: &str, database: &str) -> String {
     )
 }
 
+/// A connection to the database at `url`.
+///
+/// # Panics
+///
+/// Where the database cannot be reached, which says to start it.
 async fn connect(url: &str) -> PgConnection {
     PgConnection::connect(url).await.unwrap_or_else(|failure| {
         panic!(
@@ -74,8 +88,14 @@ fn is_over(process: &str) -> bool {
             .is_ok_and(|number| !Path::new(&format!("/proc/{number}")).exists())
 }
 
-// Made once for the run, and copied for each scenario: copying a database is a fraction of the cost
-// of running every migration into an empty one.
+/// Made once for the run, and copied for each scenario: copying a database is a fraction of the
+/// cost of running every migration into an empty one.
+///
+/// # Panics
+///
+/// Where no `DATABASE_URL` is set and the repository's `.env` cannot be read or has none, as
+/// `server_url` says; where the database cannot be reached, as `connect` says; or where the server
+/// does not take what is asked of it, a migration cannot be read, or a migration fails.
 async fn template() -> &'static str {
     TEMPLATE
         .get_or_init(|| async {
@@ -130,6 +150,11 @@ async fn template() -> &'static str {
 }
 
 /// Drops the run's template. Called once, when the run is over.
+///
+/// # Panics
+///
+/// Where the template was made and its server can no longer be found or reached, as `server_url`
+/// and `connect` say.
 pub async fn finish() {
     if let Some(name) = TEMPLATE.get() {
         let mut maintenance = connect(&server_url()).await;
@@ -150,15 +175,33 @@ pub struct ScenarioDatabase {
 }
 
 impl ScenarioDatabase {
+    /// A scenario's database, made from the run's template.
+    ///
+    /// # Panics
+    ///
+    /// As `template` and `ScenarioDatabase::made_from` do: where the server cannot be found or
+    /// reached, or does not take what is asked of it, or a migration cannot be read or fails.
     pub async fn create() -> Self {
         Self::made_from(Some(template().await)).await
     }
 
     /// A database with no tables in it, for what is said of the migrations themselves.
+    ///
+    /// # Panics
+    ///
+    /// As `ScenarioDatabase::made_from` does: where the server cannot be found or reached, or does
+    /// not make the database.
     pub async fn create_empty() -> Self {
         Self::made_from(None).await
     }
 
+    /// A database of the scenario's own, copied from `template` or, where there is none, empty.
+    ///
+    /// # Panics
+    ///
+    /// Where no `DATABASE_URL` is set and the repository's `.env` cannot be read or has none, as
+    /// `server_url` says; where the database cannot be reached, as `connect` says; or where the
+    /// server does not make the database, or its address cannot be read.
     async fn made_from(template: Option<&str>) -> Self {
         let name = format!(
             "{PREFIX}{}_{}",
@@ -184,6 +227,11 @@ impl ScenarioDatabase {
     }
 
     /// Where the database is, for a connection made by something other than the scenario.
+    ///
+    /// # Panics
+    ///
+    /// Where no `DATABASE_URL` is set and the repository's `.env` cannot be read or has none, as
+    /// `server_url` says; or where its address names no database, as `url_for` says.
     pub fn url(&self) -> String {
         url_for(&server_url(), &self.name)
     }
@@ -199,11 +247,21 @@ impl ScenarioDatabase {
     }
 
     /// A connection of its own to the scenario's database, outside the pool.
+    ///
+    /// # Panics
+    ///
+    /// Where no `DATABASE_URL` is set and the repository's `.env` cannot be read or has none, as
+    /// `server_url` says; or where the database cannot be reached, as `connect` says.
     pub async fn connect(&self) -> PgConnection {
         connect(&url_for(&server_url(), &self.name)).await
     }
 
     /// Drops the database, with whatever is still connected to it.
+    ///
+    /// # Panics
+    ///
+    /// Where no `DATABASE_URL` is set and the repository's `.env` cannot be read or has none, as
+    /// `server_url` says; or where the database cannot be reached, as `connect` says.
     pub async fn discard(self) {
         self.pool.close().await;
         let mut maintenance = connect(&server_url()).await;

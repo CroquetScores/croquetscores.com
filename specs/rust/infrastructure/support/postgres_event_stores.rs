@@ -92,6 +92,11 @@ struct ExampleCommand {
 }
 
 impl ExampleCommand {
+    /// The example command, asked at the moment the scenarios' events happen.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the moment is written as a moment is, as `happened_at` says.
     fn asked() -> Self {
         Self {
             stamp: Stamp::new(happened_at(), None),
@@ -138,6 +143,13 @@ struct Appends {
 impl CommandHandler for Appends {
     type Command = ExampleCommand;
 
+    /// Appends the scenario's events, and does whatever else the scenario asked of the handler.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was read again has been poisoned by a panic while it was held; or never
+    /// in practice, where the store does, since a request being served holds its transaction until
+    /// it is over.
     async fn handle(&self, _command: &ExampleCommand) -> Result<(), Failure> {
         if let Some(meeting) = &self.meeting {
             meeting.wait().await;
@@ -180,10 +192,20 @@ pub struct Kept {
     read_again: Arc<std::sync::Mutex<Option<Result<usize, String>>>>,
 }
 
+/// What the infrastructure stood up behind the world.
+///
+/// # Panics
+///
+/// As `Opaque::get_mut` does: where nothing, or something else, was stood up behind the world.
 fn kept(world: &mut Stores) -> &mut Kept {
     world.behind.get_mut::<Kept>()
 }
 
+/// The database the stores keep their events in.
+///
+/// # Panics
+///
+/// Where nothing, or something else, was stood up behind the world, or there is no database.
 fn database(world: &Stores) -> &ScenarioDatabase {
     world
         .behind
@@ -193,6 +215,11 @@ fn database(world: &Stores) -> &ScenarioDatabase {
         .expect("There is no database.")
 }
 
+/// The example command's handler, as the scenario has asked it so far.
+///
+/// # Panics
+///
+/// Where nothing, or something else, was stood up behind the world, or no handler was registered.
 fn handler(world: &mut Stores) -> &mut Appends {
     kept(world)
         .handler
@@ -200,8 +227,13 @@ fn handler(world: &mut Stores) -> &mut Appends {
         .expect("No handler was registered.")
 }
 
-// A store over the scenario's database and its one unit of work, made the first time anything asks
-// for one.
+/// A store over the scenario's database and its one unit of work, made the first time anything asks
+/// for one.
+///
+/// # Panics
+///
+/// Where the database cannot be reached, as `ScenarioDatabase::create` says, or something other
+/// than what this file stands up was stood up behind the world.
 async fn store_in(world: &mut Stores, knows_the_other_kind: bool) -> Store {
     if world.behind.0.is_none() {
         let database = ScenarioDatabase::create().await;
@@ -223,7 +255,11 @@ async fn store_in(world: &mut Stores, knows_the_other_kind: bool) -> Store {
     ))
 }
 
-// The number the database gave the event at `version` of the scenario's stream.
+/// The number the database gave the event at `version` of the scenario's stream.
+///
+/// # Panics
+///
+/// Where there is no database, no stream was named, or the database cannot be reached.
 async fn number_of(world: &Stores, version: i32) -> Option<i64> {
     sqlx::query_scalar("select id from events where stream_id = $1 and version = $2")
         .bind(world.stream(0))
@@ -304,8 +340,14 @@ fn an_event_of_the_other_kind(world: &mut Stores, called: String) {
     });
 }
 
-// Kept by writing to the table directly, around the store, so that the order the rows are held in
-// is not the order of their versions.
+/// Kept by writing to the table directly, around the store, so that the order the rows are held in
+/// is not the order of their versions.
+///
+/// # Panics
+///
+/// Where no stream was named, there is no database, it cannot be reached, or it does not take the
+/// row, as it does not where the stream already has an event at `version`. Never where the example
+/// is written down, since the examples know it.
 async fn kept_around(world: &mut Stores, called: &str, version: i32) {
     let kept = Examples {
         knows_the_other_kind: true,
@@ -414,7 +456,12 @@ fn the_handler_fails(world: &mut Stores) {
     handler(world).fails_afterwards = true;
 }
 
-// The handler is registered as the command is sent, once the scenario has said all it will of it.
+/// The handler is registered as the command is sent, once the scenario has said all it will of it.
+///
+/// # Panics
+///
+/// Where nothing, or something else, was stood up behind the world, there is no mediator, or it
+/// already has a handler of the example command.
 fn mediator(world: &mut Stores) -> &Mediator {
     let kept = kept(world);
     if let Some(handler) = kept.handler.take() {

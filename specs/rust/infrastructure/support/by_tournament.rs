@@ -77,6 +77,12 @@ impl std::fmt::Debug for Commentaries {
 }
 
 impl Commentaries {
+    /// The read model and what it is asked through, stood up on a database of the scenario's own
+    /// the first time anything asks.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says.
     async fn standing(&mut self) -> &Standing {
         if self.standing.is_none() {
             let database = ScenarioDatabase::create().await;
@@ -97,6 +103,11 @@ impl Commentaries {
         self.standing.as_ref().expect("stood up")
     }
 
+    /// The moment the next event says it happened at.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said no moment.
     fn moment(&self) -> String {
         self.now.clone().expect("The scenario has said no moment.")
     }
@@ -110,12 +121,23 @@ impl Commentaries {
         id
     }
 
-    // Nothing is asked of a read model whose rebuild failed, since what it answers would be what
-    // was there before, and a scenario would pass on it.
+    /// Nothing is asked of a read model whose rebuild failed, since what it answers would be what
+    /// was there before, and a scenario would pass on it.
+    ///
+    /// # Panics
+    ///
+    /// Where the last rebuild failed.
     fn assert_not_failed_rebuild(&self) {
         assert_eq!(self.rebuild_failed, None, "The rebuild failed.");
     }
 
+    /// Projects `events` of `stream` into the read model, the first of them being event `first`, in
+    /// a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says,
+    /// or projecting fails.
     async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
         let standing = self.standing().await;
         let read_model = Arc::clone(&standing.read_model);
@@ -128,7 +150,11 @@ impl Commentaries {
 }
 
 impl Commentaries {
-    // Where in `started` the commentary a step names by `title` is.
+    /// Where in `started` the commentary a step names by `title` is.
+    ///
+    /// # Panics
+    ///
+    /// Where no commentary was started called `title`.
     fn started_called(&self, title: &str) -> usize {
         self.started
             .iter()
@@ -136,6 +162,11 @@ impl Commentaries {
             .unwrap_or_else(|| panic!("No commentary was started called {title}."))
     }
 
+    /// The comment that first said `text`.
+    ///
+    /// # Panics
+    ///
+    /// Where no comment has said `text`.
     fn comment_said(&self, text: &str) -> CommentId {
         self.comments
             .iter()
@@ -144,9 +175,15 @@ impl Commentaries {
             .unwrap_or_else(|| panic!("No comment has said {text}."))
     }
 
-    // Appends an event of `name` to the commentary started with `title`, at the scenario's moment,
-    // as its writer, and projects it. Where it is not `kept`, it is projected and left out of the
-    // stream, as if the read model held what no stream does.
+    /// Appends an event of `name` to the commentary started with `title`, at the scenario's moment,
+    /// as its writer, and projects it. Where it is not `kept`, it is projected and left out of the
+    /// stream, as if the read model held what no stream does.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said no moment, `name` and what it says are not an event the site
+    /// reads, no commentary was started called `title`, the scenario's database cannot be made or
+    /// reached, as `ScenarioDatabase::create` says, or projecting fails.
     async fn append_to(&mut self, title: &str, name: &str, more: serde_json::Value, kept: bool) {
         let mut data = json!({"createdBy": WRITER, "occurredAt": self.moment()});
         data.as_object_mut()
@@ -253,9 +290,14 @@ async fn held_by_no_stream(world: &mut Commentaries, title: String, name: String
 }
 
 impl Commentaries {
-    // Starts the commentary `title` on the tournament `name`, found at `slug`, written by `writer`;
-    // steps after it name it by `title`. Where it is not `kept`, it is projected and in no stream,
-    // as if the read model held what no stream does.
+    /// Starts the commentary `title` on the tournament `name`, found at `slug`, written by
+    /// `writer`; steps after it name it by `title`. Where it is not `kept`, it is projected and in
+    /// no stream, as if the read model held what no stream does.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has said no moment, the scenario's database cannot be made or reached, as
+    /// `ScenarioDatabase::create` says, or projecting fails.
     async fn start(&mut self, title: String, name: &str, slug: String, writer: &str, kept: bool) {
         let tournament = self.tournament_called(name);
         let event = Event::from_stored(
@@ -435,6 +477,13 @@ async fn taken_looked_for_by(world: &mut Commentaries, name: String, title: Stri
 }
 
 impl Commentaries {
+    /// Looks for the titles and slugs taken by the commentaries of the tournament `name`, other
+    /// than `except`'s.
+    ///
+    /// # Panics
+    ///
+    /// Where the last rebuild failed, the scenario's database cannot be made or reached, as
+    /// `ScenarioDatabase::create` says, or looking fails.
     async fn look_for_taken(&mut self, name: &str, except: Option<CommentaryId>) {
         self.assert_not_failed_rebuild();
         let tournament = self.tournament_called(name);
@@ -450,6 +499,11 @@ impl Commentaries {
     }
 }
 
+/// The commentary listed with the title `title` among those found.
+///
+/// # Panics
+///
+/// Where none was found with the title `title`.
 fn found<'a>(world: &'a Commentaries, title: &str) -> &'a CommentaryListed {
     world
         .found
@@ -549,6 +603,11 @@ async fn found_last_changed_by_now(world: &mut Commentaries, title: String) {
     assert!(at.to_millis() <= now, "{at:?}");
 }
 
+/// The titles and slugs found taken.
+///
+/// # Panics
+///
+/// Where nothing has been looked for yet.
 fn the_taken(world: &Commentaries) -> &CommentariesTaken {
     world.taken.as_ref().expect("Nothing has been looked for.")
 }
@@ -606,6 +665,11 @@ async fn read(world: &mut Commentaries, name: String, slug: String) {
     world.read = Some(read);
 }
 
+/// The commentary that was read.
+///
+/// # Panics
+///
+/// Where nothing has been read yet, or no commentary was read.
 fn the_read(world: &Commentaries) -> &CommentaryRead {
     world
         .read
@@ -615,7 +679,12 @@ fn the_read(world: &Commentaries) -> &CommentaryRead {
         .expect("No commentary was read.")
 }
 
-// The comment in `which` place, as "first" or "second", of the commentary read.
+/// The comment in `which` place, as "first" or "second", of the commentary read.
+///
+/// # Panics
+///
+/// Where `which` is neither "first" nor "second", nothing has been read yet, no commentary was
+/// read, or it has no comment in that place.
 fn comment_read<'a>(world: &'a Commentaries, which: &str) -> &'a CommentRead {
     let place = match which {
         "first" => 0,
@@ -628,6 +697,12 @@ fn comment_read<'a>(world: &'a Commentaries, which: &str) -> &'a CommentRead {
         .unwrap_or_else(|| panic!("No {which} comment was read."))
 }
 
+/// The database's clock, in milliseconds from the start of 1970.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says, or
+/// the database does not answer.
 async fn now_in_millis(world: &mut Commentaries) -> i64 {
     let standing = world.standing().await;
     sqlx::query_scalar("select round(extract(epoch from now()) * 1000)::bigint")

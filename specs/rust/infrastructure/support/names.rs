@@ -13,10 +13,20 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, code_of};
 
 impl Accounts {
+    /// The read model of what the accounts are called.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `Accounts::postgres` says.
     fn names(&self) -> Arc<AccountNames> {
         Arc::clone(&self.postgres().names)
     }
 
+    /// The account registered last for `address`.
+    ///
+    /// # Panics
+    ///
+    /// Where `address` is not an email address, or no account was registered for it.
     fn account_registered_for(&self, address: &str) -> AccountId {
         self.registered_for(address)
             .last()
@@ -24,6 +34,13 @@ impl Accounts {
             .unwrap_or_else(|| panic!("No account was registered for {address}."))
     }
 
+    /// Every row of the read model, its account, its name and when it changed, in the order of the
+    /// accounts.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or the read model cannot be read, as `Accounts::rows`
+    /// says.
     async fn rows_of_names(&self) -> Vec<String> {
         self.rows(
             "select account_id || ' ' || name || ' ' || changed_at::text from account_names
@@ -82,7 +99,13 @@ async fn rebuilt_from_none(world: &mut Accounts) {
     rebuild(world, Vec::new()).await;
 }
 
-// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+/// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `Accounts::keeping` says. Clearing and rebuilding the read
+/// model are each never in practice, as `AccountNames::clear` says: the request holds its
+/// transaction until it is over.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let names = world.names();

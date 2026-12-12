@@ -43,6 +43,11 @@ use crate::held_tournaments::{HeldTournaments, changed_at_held, millis_of, quote
 // What a scenario calls the one test of a tournament.
 const THE_TEST: &str = "the test";
 
+/// The one of `made` called `key`.
+///
+/// # Panics
+///
+/// Where nothing was made called `key`.
 fn found<'a, T>(made: &'a [(String, T)], key: &str) -> &'a T {
     made.iter()
         .find(|(each, _)| each == key)
@@ -58,8 +63,12 @@ fn called<T>(made: &[(String, T)], id: &str, value: impl Fn(&T) -> &str) -> Stri
         .unwrap_or_else(|| id.to_owned())
 }
 
-// What the tournament tells its competition `id` of itself, as an operation on the competition
-// would: what kind it is, with a knockout's draw, and a test's teams' players.
+/// What the tournament tells its competition `id` of itself, as an operation on the competition
+/// would: what kind it is, with a knockout's draw, and a test's teams' players.
+///
+/// # Panics
+///
+/// Where the tournament has no competition `id`.
 fn told_of(tournament: &Tournament, id: &CompetitionId) -> CompetitionType {
     let found = tournament
         .competitions()
@@ -124,9 +133,15 @@ pub struct Doing<'a> {
 }
 
 impl HeldTournaments {
-    // `doing` done to the competition `competition` of `tournament` by whoever manages the
-    // tournament, as the tournament tells it of itself now, and what it records appended to the
-    // competition's own stream.
+    /// `doing` done to the competition `competition` of `tournament` by whoever manages the
+    /// tournament, as the tournament tells it of itself now, and what it records appended to the
+    /// competition's own stream.
+    ///
+    /// # Panics
+    ///
+    /// As `done_to_competition_at` does: where no competition called `competition` was made in
+    /// `tournament`, either cannot be read from what it recorded, the competition refuses what is
+    /// done to it, or the read models do not take what it records.
     pub async fn done_to_competition(
         &mut self,
         competition: &str,
@@ -137,7 +152,13 @@ impl HeldTournaments {
             .await;
     }
 
-    // The same, done at `at`, where when it was done is what a scenario is about.
+    /// The same, done at `at`, where when it was done is what a scenario is about.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `competition` was made in `tournament`, either cannot be read
+    /// from what it recorded, the competition refuses what is done to it, or the read models do not
+    /// take what it records.
     async fn done_to_competition_at(
         &mut self,
         competition: &str,
@@ -171,6 +192,11 @@ impl HeldTournaments {
             .await;
     }
 
+    /// The id `player` was entered in `competition` of `tournament` with.
+    ///
+    /// # Panics
+    ///
+    /// Where `player` was not entered in `competition` of `tournament`.
     pub fn the_entry(
         &self,
         player: &str,
@@ -184,6 +210,11 @@ impl HeldTournaments {
         .clone()
     }
 
+    /// The id of the game known as `label` in `competition` of `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where no game known as `label` was added to `competition` of `tournament`.
     fn the_game(&self, label: &str, competition: &str, tournament: &str) -> GameId {
         found(
             &self.games.games,
@@ -192,6 +223,15 @@ impl HeldTournaments {
         .clone()
     }
 
+    /// A game known as `label`, won by `winner` against `loser` with those scores, added to
+    /// `competition` of `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where either player was not entered in the competition, a score is not one the tournament's
+    /// website reads, or as `done_to_competition_at` does: where no competition called
+    /// `competition` was made in `tournament`, either cannot be read from what it recorded, the
+    /// competition refuses what is done to it, or the read models do not take what it records.
     async fn game_added(
         &mut self,
         (winner, loser): (&str, &str),
@@ -227,6 +267,14 @@ impl HeldTournaments {
         .await;
     }
 
+    /// The game known as `label` in the test of `tournament` moved one place in `direction`.
+    ///
+    /// # Panics
+    ///
+    /// Where no game known as `label` was added to the test, or as `done_to_competition_at` does:
+    /// where no competition called `competition` was made in `tournament`, either cannot be read
+    /// from what it recorded, the competition refuses what is done to it, or the read models do not
+    /// take what it records.
     async fn game_moved(&mut self, label: &str, tournament: &str, direction: Direction) {
         let game = self.the_game(label, THE_TEST, tournament);
         self.done_to_competition(THE_TEST, tournament, |each, with| {
@@ -235,6 +283,13 @@ impl HeldTournaments {
         .await;
     }
 
+    /// The games of `competition` of `tournament` read back from the read model, in a request of
+    /// their own.
+    ///
+    /// # Panics
+    ///
+    /// Where no competition called `competition` was made in `tournament`, the scenario's database
+    /// cannot be made, or the reading fails.
     async fn games_read_back(&mut self, competition: &str, tournament: &str) {
         let id = self.the_competition_id(competition, tournament);
         let standing = self.standing().await;
@@ -247,6 +302,11 @@ impl HeldTournaments {
         self.games.kept = Some(kept);
     }
 
+    /// What the read model was read back as keeping.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been read back yet.
     fn kept(&self) -> &GamesKept {
         self.games.kept.as_ref().expect("Nothing was read back.")
     }
@@ -259,6 +319,11 @@ impl HeldTournaments {
         called(&self.games.entries, player, CompetitionPlayerId::value)
     }
 
+    /// The game known as `label`, as it was read back.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been read back yet, or the game known as `label` is not kept.
     fn game_kept(&self, label: &str) -> &GameKept {
         self.kept()
             .games
@@ -267,6 +332,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{label} is not kept."))
     }
 
+    /// The entry of `player`, as it was read back.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been read back yet, or the entry of `player` is not kept.
     fn entry_kept(&self, player: &str) -> &EntryKept {
         self.kept()
             .entries
@@ -275,10 +345,14 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{player} is not kept."))
     }
 
-    // What is told of the games read back, as a block's are. The tournament's read model is what
-    // says who each player is, and is not what these scenarios are about, so they are said here:
-    // each player the competition keeps, by the name the scenario calls them, unless the scenario
-    // said who played.
+    /// What is told of the games read back, as a block's are. The tournament's read model is what
+    /// says who each player is, and is not what these scenarios are about, so they are said here:
+    /// each player the competition keeps, by the name the scenario calls them, unless the scenario
+    /// said who played.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been read back yet.
     fn told(&self) -> Result<Vec<GameToTell>, String> {
         let kept = self.kept();
         let who = self.games.who.clone().unwrap_or_else(|| {
@@ -296,6 +370,12 @@ impl HeldTournaments {
         games_to_tell("block", kept, &who).map_err(|failure| failure.to_string())
     }
 
+    /// What is told of the game known as `label`.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been read back yet, the games cannot be told, or the game known as `label`
+    /// is not told.
     fn game_told(&self, label: &str) -> GameToTell {
         self.told()
             .expect("told")
@@ -345,8 +425,13 @@ async fn competition_made(
         .await;
 }
 
-// A block of one round, each match the best of 1, that allows drawn results where `draws` says,
-// added at `at`.
+/// A block of one round, each match the best of 1, that allows drawn results where `draws` says,
+/// added at `at`.
+///
+/// # Panics
+///
+/// Where `name` is not one a competition can have, or, as `done_to_at` does, no tournament called
+/// `tournament` was created, it refuses the block, or the read models do not take what it records.
 async fn block_made(
     world: &mut HeldTournaments,
     name: &str,
@@ -442,6 +527,14 @@ async fn player_entered_at(
     entered_at(world, &player, &competition, &tournament, at).await;
 }
 
+/// `player` of `tournament` entered in `competition` at `at`.
+///
+/// # Panics
+///
+/// Where no player called `player` was added to `tournament`, or is not in it, or as
+/// `done_to_competition_at` does: where no competition called `competition` was made in
+/// `tournament`, either cannot be read from what it recorded, the competition refuses what is done
+/// to it, or the read models do not take what it records.
 async fn entered_at(
     world: &mut HeldTournaments,
     player: &str,
@@ -676,8 +769,12 @@ async fn game_withdrawal_reversed(
 
 // A game known by when it was added ---------------------------------------------------------------
 
-// What a game added at `moment` is called among the games made, with its competition and
-// tournament, the moment written to the millisecond so that it is the same however it is said.
+/// What a game added at `moment` is called among the games made, with its competition and
+/// tournament, the moment written to the millisecond so that it is the same however it is said.
+///
+/// # Panics
+///
+/// Where `moment` is not a moment, which is a fault in the scenario.
 fn added_at(moment: &str, competition: &str, tournament: &str) -> String {
     let at = ReadOnlyDate::from_millis(millis_of(moment)).expect("a moment");
     format!(
@@ -687,6 +784,11 @@ fn added_at(moment: &str, competition: &str, tournament: &str) -> String {
 }
 
 impl HeldTournaments {
+    /// The id of the game added to `competition` of `tournament` at `moment`.
+    ///
+    /// # Panics
+    ///
+    /// Where `moment` is not a moment, or no game was added then to `competition` of `tournament`.
     fn the_game_added(&self, moment: &str, competition: &str, tournament: &str) -> GameId {
         found(
             &self.games.games,
@@ -695,7 +797,14 @@ impl HeldTournaments {
         .clone()
     }
 
-    // The game added to `competition` of `tournament` at `moment` changed by `doing`, at `at`.
+    /// The game added to `competition` of `tournament` at `moment` changed by `doing`, at `at`.
+    ///
+    /// # Panics
+    ///
+    /// Where no game was added then to `competition` of `tournament`, as `the_game_added` does, or
+    /// as `done_to_competition_at` does: where no competition called `competition` was made in
+    /// `tournament`, either cannot be read from what it recorded, the competition refuses what is
+    /// done to it, or the read models do not take what it records.
     async fn game_added_changed(
         &mut self,
         (competition, tournament, moment): (&str, &str, &str),
@@ -769,6 +878,11 @@ enum Playing {
     Teams([TeamId; 2]),
 }
 
+/// How the two who play a game of the competition `id` of `tournament` come to be in it.
+///
+/// # Panics
+///
+/// Where the tournament has no competition `id`.
 fn playing_in(tournament: &Tournament, id: &CompetitionId) -> Playing {
     let shape = tournament
         .competitions()
@@ -1013,8 +1127,13 @@ async fn test_made(world: &mut HeldTournaments, first: String, second: String, t
     test_between(world, THE_TEST, &tournament, teams).await;
 }
 
-// A test remembered as `name`, between two teams made for it, each with its name and its short
-// name, expected to have 10 matches, each the best of 1, played on the tournament's days.
+/// A test remembered as `name`, between two teams made for it, each with its name and its short
+/// name, expected to have 10 matches, each the best of 1, played on the tournament's days.
+///
+/// # Panics
+///
+/// As `done_to` does: where no tournament called `tournament` was created, it refuses the teams or
+/// the test, or the read models do not take what it records.
 async fn test_between(
     world: &mut HeldTournaments,
     name: &str,

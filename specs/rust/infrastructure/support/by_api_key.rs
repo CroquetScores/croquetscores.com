@@ -23,10 +23,20 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, code_of, moment};
 
 impl Accounts {
+    /// The read model of the accounts by their API keys.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `Accounts::postgres` says.
     fn by_api_key(&self) -> Arc<AccountsByApiKey> {
         Arc::clone(&self.postgres().by_api_key)
     }
 
+    /// The id of the key the scenario calls `name`.
+    ///
+    /// # Panics
+    ///
+    /// Where no key called `name` was made.
     fn key_id(&self, name: &str) -> ApiKeyId {
         self.keys_made
             .ids
@@ -35,6 +45,11 @@ impl Accounts {
             .unwrap_or_else(|| panic!("No key {name} was made."))
     }
 
+    /// The key that was found.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been looked for yet, or no key was found.
     fn found_key(&self) -> &ApiKeyFound {
         self.keys_made
             .found
@@ -44,6 +59,12 @@ impl Accounts {
             .expect("No key was found.")
     }
 
+    /// Every row of the table of keys, as text, in the order of their hashes.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or the database cannot be reached or does not take the
+    /// query, as `Accounts::rows` says.
     async fn key_rows(&self) -> Vec<String> {
         self.rows("select r::text from accounts_by_api_key r order by key_hash")
             .await
@@ -166,7 +187,12 @@ async fn looked_for(world: &mut Accounts, name: String) {
     world.keys_made.found = Some(found);
 }
 
-// The events of the first account kept named `kind`, about the key `name`, projected again.
+/// The events of the first account kept named `kind`, about the key `name`, projected again.
+///
+/// # Panics
+///
+/// Where no account was kept, no key called `name` was made, nothing keeps accounts yet, or reading
+/// the events or projecting them fails.
 async fn projected_again(world: &mut Accounts, kind: &str, name: &str) {
     let first = world.kept_at(1);
     let key = world.key_id(name).value().to_owned();
@@ -212,7 +238,12 @@ async fn rows_noted(world: &mut Accounts) {
     world.keys_made.noted = world.key_rows().await;
 }
 
-// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+/// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet. Never otherwise in practice: a request being served holds its
+/// transaction until it is over, as `AccountsByApiKey::clear` says.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let by_api_key = world.by_api_key();

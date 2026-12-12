@@ -20,6 +20,11 @@ const SCENARIOS_WAIT: Duration = Duration::from_millis(500);
 // The fake is told the hash of exactly what it is given; nothing listening is as unreachable as a
 // service gets.
 impl Service for FakeHaveIBeenPwned {
+    /// From now on, `password`, spelled exactly as it is given, has been breached.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     fn knows_breached(&self, password: &str) {
         self.knows(hex::encode_upper(Sha1::digest(password.as_bytes())));
     }
@@ -40,13 +45,22 @@ async fn a_breached_password_check(world: &mut Checking) {
     world.behind.put(fake);
 }
 
+/// The fake of Have I Been Pwned the check asks.
+///
+/// # Panics
+///
+/// As `Opaque::get` does: where no fake of Have I Been Pwned was stood up behind the world.
 fn fake(world: &Checking) -> &FakeHaveIBeenPwned {
     world.behind.get::<Arc<FakeHaveIBeenPwned>>()
 }
 
 // What asking an outside service adds ------------------------------------
 
-// The SHA-1 of the last password checked, as the service writes hashes.
+/// The SHA-1 of the last password checked, as the service writes hashes.
+///
+/// # Panics
+///
+/// Where nothing has been checked yet.
 fn its_sha1(world: &Checking) -> String {
     sha1_of(
         world

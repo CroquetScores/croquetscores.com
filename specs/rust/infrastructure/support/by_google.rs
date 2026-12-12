@@ -16,6 +16,11 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, Opaque, code_of};
 
 impl Accounts {
+    /// The read model of the accounts by their Google account, over the scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// As `postgres` does: where nothing keeps accounts yet.
     fn by_google(&self) -> Arc<AccountsByGoogleAccount> {
         Arc::clone(&self.postgres().by_google)
     }
@@ -112,7 +117,11 @@ async fn rebuilt_from_none(world: &mut Accounts) {
     rebuild(world, Vec::new()).await;
 }
 
-// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+/// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `postgres` does, or the rebuild fails.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let by_google = world.by_google();

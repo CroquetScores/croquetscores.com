@@ -54,6 +54,12 @@ struct WritesNote {
 
 #[async_trait]
 impl Projection<ExampleEvent> for WritesNote {
+    /// Writes the projection's note, in the transaction the append is in.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `Connection::get` says: a request being served holds its transaction
+    /// until it is over.
     async fn project(
         &self,
         _stream: &str,
@@ -93,6 +99,11 @@ impl Notes for NotesTable {
 
     // Asked on a connection of its own, as everybody else would see it, and not on the one that
     // wrote.
+    /// Every note kept, in order.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached, or does not answer.
     async fn kept(&self) -> Vec<String> {
         let mut connection = <sqlx::PgConnection as sqlx::Connection>::connect(&self.url)
             .await

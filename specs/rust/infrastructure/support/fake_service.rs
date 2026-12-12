@@ -31,7 +31,12 @@ pub fn said_json(status: &str, body: &Value) -> Answer {
     )
 }
 
-// What a form, or the part of an address after its question mark, says, each name with its value.
+/// What a form, or the part of an address after its question mark, says, each name with its value.
+///
+/// # Panics
+///
+/// Never in practice: an address with any text after its question mark parses, since what an
+/// address cannot hold there is escaped rather than refused.
 pub fn pairs_of(encoded: &str) -> HashMap<String, String> {
     reqwest::Url::parse(&format!("http://fake/?{encoded}"))
         .expect("a form")

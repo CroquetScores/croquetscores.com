@@ -26,14 +26,26 @@ const AT: &str = "2026-09-26T10:00:00.000Z";
 const RANKED: [&str; 2] = ["ac", "gc"];
 
 impl HeldTournaments {
-    // An event of `name` about the account at `address`, made by whoever created `called`, at the
-    // moment the scenario said, where it said one.
+    /// An event of `name` about the account at `address`, made by whoever created `called`, at the
+    /// moment the scenario said, where it said one.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created, `name` and what it says are not an event
+    /// the site reads, or projecting it fails, as `HeldTournaments::creator_of` and
+    /// `HeldTournaments::append_to` say.
     async fn about_an_account(&mut self, called: &str, name: &str, address: &str) {
         let at = self.now.clone().unwrap_or_else(|| AT.to_owned());
         self.about_an_account_at(called, name, address, &at).await;
     }
 
-    // The same, at `at`, where a scenario says when with the step itself.
+    /// The same, at `at`, where a scenario says when with the step itself.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created, `name` and what it says are not an event
+    /// the site reads, or projecting it fails, as `HeldTournaments::creator_of` and
+    /// `HeldTournaments::append_to` say.
     async fn about_an_account_at(&mut self, called: &str, name: &str, address: &str, at: &str) {
         let account = self.account_for(address);
         let data = json!({
@@ -44,6 +56,12 @@ impl HeldTournaments {
         self.append_to(called, name, &data).await;
     }
 
+    /// Looks for the part the account at `address` has in the tournament `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says,
+    /// or looking fails.
     async fn part_looked_for(&mut self, tournament: &str, address: &str) {
         let account = self.account_for(address);
         let standing = self.standing().await;
@@ -56,6 +74,11 @@ impl HeldTournaments {
         self.of_accounts.part = Some(found);
     }
 
+    /// The part that was found.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been looked for yet, or no part was found.
     fn the_part_found(&self) -> PartInTournamentOfAccount {
         self.of_accounts
             .part
@@ -92,6 +115,11 @@ impl HeldTournaments {
         self.of_accounts.found = found;
     }
 
+    /// The tournament called `name` among those a list found.
+    ///
+    /// # Panics
+    ///
+    /// Where the list found no tournament called `name`.
     fn found(&self, name: &str) -> &TournamentOfAccount {
         self.of_accounts
             .found
@@ -100,6 +128,14 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} is not found: {:?}", self.of_accounts.found))
     }
 
+    /// When the read model last changed the part of the account at `address` in the tournament
+    /// `called`.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created or it cannot be read, the scenario's
+    /// database cannot be made or reached, as `ScenarioDatabase::create` says, or the read model
+    /// holds no such part, or the moment it keeps is further from 1970 than a moment can be.
     async fn changed_at(&mut self, address: &str, called: &str) -> ReadOnlyDate {
         let account = self.account_for(address);
         let tournament = self.the_tournament(called).id().value().to_owned();
@@ -117,6 +153,11 @@ impl HeldTournaments {
     }
 }
 
+/// The website at `host`.
+///
+/// # Panics
+///
+/// Where `host` is not a website's.
 fn website(host: &str) -> Website {
     Website::from_str(host).expect("a website")
 }
@@ -243,6 +284,12 @@ async fn block_restored(world: &mut HeldTournaments, block: String, called: Stri
 
 // Looking -----------------------------------------------------------------------------------------
 
+/// Looks for the tournaments of the account at `address`, on the website at `host`, in `year`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says,
+/// looking fails, or `host` is not a website's.
 async fn tournaments_looked_for(world: &mut HeldTournaments, address: &str, host: &str, year: i32) {
     let account = world.account_for(address);
     let standing = world.standing().await;
@@ -274,6 +321,12 @@ async fn tournaments_on_looked_for(
     tournaments_looked_for(world, &address, &host, year).await;
 }
 
+/// Looks for the years of the account at `address`'s tournaments, on the website at `host`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `ScenarioDatabase::create` says,
+/// looking fails, or `host` is not a website's.
 async fn years_looked_for(world: &mut HeldTournaments, address: &str, host: &str) {
     let account = world.account_for(address);
     let standing = world.standing().await;

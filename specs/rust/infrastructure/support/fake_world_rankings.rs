@@ -74,6 +74,12 @@ fn answer(status: &str, body: &[u8]) -> Vec<u8> {
 }
 
 impl FakeWorldRankings {
+    /// The lists, served on a port of their own until they are dropped.
+    ///
+    /// # Panics
+    ///
+    /// Where no port on 127.0.0.1 can be listened on. A lock on what it was told, poisoned by a
+    /// panic while it was held, panics the task answering a request, and not this.
     pub async fn start() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
         let port = listener.local_addr().expect("its address").port();
@@ -150,12 +156,23 @@ impl FakeWorldRankings {
         format!("http://127.0.0.1:{}{}", self.port, path_for(sport))
     }
 
+    /// What it has been told, held until the guard is dropped.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     fn told(&self) -> std::sync::MutexGuard<'_, Told> {
         self.told.lock().expect("what it was told")
     }
 }
 
 impl Rankings for FakeWorldRankings {
+    /// Adds a line naming `full_name` to `sport`'s list, with the country a golf croquet line says,
+    /// as the three letters that sport writes it in, which an association croquet line does not.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     fn names(&self, sport: WorldRankingSport, full_name: &str, country: Option<&str>) {
         let mut told = self.told();
         told.numbered += 1;
@@ -163,6 +180,11 @@ impl Rankings for FakeWorldRankings {
         told.lines.entry(sport.code()).or_default().push(line);
     }
 
+    /// Takes every line naming `full_name` off `sport`'s list.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     fn no_longer_names(&self, sport: WorldRankingSport, full_name: &str) {
         let (first, surname) = split_name(full_name);
         if let Some(lines) = self.told().lines.get_mut(sport.code()) {
@@ -174,6 +196,12 @@ impl Rankings for FakeWorldRankings {
         }
     }
 
+    /// Gives the player named `was` the name `now`, as the rankings do when a player's name is
+    /// corrected: the line keeps its number, so it is still the same player.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     fn renames(&self, sport: WorldRankingSport, was: &str, now: &str) {
         let (old_first, old_surname) = split_name(was);
         let (first, surname) = split_name(now);
@@ -196,6 +224,11 @@ impl Rankings for FakeWorldRankings {
         }
     }
 
+    /// Adds `line` to `sport`'s list exactly as it is written.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     fn has(&self, sport: WorldRankingSport, line: &[u8]) {
         self.told()
             .lines
@@ -204,10 +237,20 @@ impl Rankings for FakeWorldRankings {
             .push(line.to_vec());
     }
 
+    /// Empties `sport`'s list.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     fn empties(&self, sport: WorldRankingSport) {
         self.told().lines.insert(sport.code(), Vec::new());
     }
 
+    /// Answers `sport`'s list as `how` says.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     fn answers(&self, sport: WorldRankingSport, how: ListAnswer) {
         self.told().answers.insert(sport.code(), Answer(how));
     }
@@ -216,6 +259,11 @@ impl Rankings for FakeWorldRankings {
         self.listening.abort();
     }
 
+    /// The path of every request made of it, in order.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     fn asked(&self) -> Vec<String> {
         self.told().asked.clone()
     }

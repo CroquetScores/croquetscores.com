@@ -63,6 +63,11 @@ pub struct RecordingWriter {
 }
 
 impl EmailWriter for RecordingWriter {
+    /// Writes `email` by its kind, or refuses where the scenario says it cannot.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was asked has been poisoned by a panic while it was held.
     fn write(&self, email: &EmailToWrite) -> Result<WrittenEmail, Failure> {
         if self.cannot.load(Ordering::Relaxed) {
             return Err("The writer cannot write it.".into());
@@ -90,6 +95,11 @@ pub struct RecordingSender {
 
 #[async_trait]
 impl EmailSender for RecordingSender {
+    /// Sends `email`, or fails where the scenario says it does.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it sent has been poisoned by a panic while it was held.
     async fn send(&self, email: OutgoingEmail, _at: ReadOnlyDate) -> Result<(), Failure> {
         // A moment spent sending, as any real sender spends one, during which a second sender may
         // look at the queue.
@@ -108,6 +118,12 @@ struct Shared(Arc<AccountsByEmailAddress>);
 
 #[async_trait]
 impl Projection<Event> for Shared {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `AccountsByEmailAddress::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -123,6 +139,12 @@ struct SharedGoogle(Arc<AccountsByGoogleAccount>);
 
 #[async_trait]
 impl Projection<Event> for SharedGoogle {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `AccountsByGoogleAccount::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -138,6 +160,12 @@ struct SharedNames(Arc<AccountNames>);
 
 #[async_trait]
 impl Projection<Event> for SharedNames {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `AccountNames::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -153,6 +181,12 @@ struct SharedRoles(Arc<AccountsByRole>);
 
 #[async_trait]
 impl Projection<Event> for SharedRoles {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `AccountsByRole::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -168,6 +202,12 @@ struct SharedKeys(Arc<AccountsByApiKey>);
 
 #[async_trait]
 impl Projection<Event> for SharedKeys {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `AccountsByApiKey::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -183,6 +223,12 @@ struct SharedTournamentAddresses(Arc<TournamentsByAddress>);
 
 #[async_trait]
 impl Projection<Event> for SharedTournamentAddresses {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `TournamentsByAddress::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -198,6 +244,12 @@ struct SharedTournaments(Arc<Tournaments>);
 
 #[async_trait]
 impl Projection<Event> for SharedTournaments {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `Tournaments::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -213,6 +265,12 @@ struct SharedContents(Arc<TournamentContents>);
 
 #[async_trait]
 impl Projection<Event> for SharedContents {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `TournamentContents::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -228,6 +286,12 @@ struct SharedGames(Arc<CompetitionGames>);
 
 #[async_trait]
 impl Projection<Event> for SharedGames {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `CompetitionGames::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -243,6 +307,12 @@ struct SharedSearch(Arc<SearchByWebsite>);
 
 #[async_trait]
 impl Projection<Event> for SharedSearch {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `SearchByWebsite::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -258,6 +328,12 @@ struct SharedParts(Arc<TournamentsByAccount>);
 
 #[async_trait]
 impl Projection<Event> for SharedParts {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `TournamentsByAccount::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -273,6 +349,12 @@ struct SharedCommentaries(Arc<CommentariesByTournament>);
 
 #[async_trait]
 impl Projection<Event> for SharedCommentaries {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `CommentariesByTournament::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -288,6 +370,12 @@ struct SharedManagerNotes(Arc<ManagerNotesByTournament>);
 
 #[async_trait]
 impl Projection<Event> for SharedManagerNotes {
+    /// Writes what `events` mean for the read model, the first of them being event `first_event` of
+    /// `stream`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `ManagerNotesByTournament::project` says.
     async fn project(
         &self,
         stream: &str,
@@ -344,8 +432,12 @@ pub struct KeptAccounts {
 }
 
 impl KeptAccounts {
-    // Everything that keeps accounts, on a database of the scenario's own, writing and sending its
-    // emails with `writer` and `sender`.
+    /// Everything that keeps accounts, on a database of the scenario's own, writing and sending its
+    /// emails with `writer` and `sender`.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be made, as `ScenarioDatabase::create` says.
     pub async fn stand_up(writer: Arc<RecordingWriter>, sender: Arc<RecordingSender>) -> Self {
         let database = ScenarioDatabase::create().await;
         let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
@@ -418,8 +510,12 @@ impl KeptAccounts {
         }
     }
 
-    // Keeps accounts with `site_key` from now on: its key store, and the store and queue sealing
-    // with it.
+    /// Keeps accounts with `site_key` from now on: its key store, and the store and queue sealing
+    /// with it.
+    ///
+    /// # Panics
+    ///
+    /// Where `site_key` is empty or only spaces, which `AccountKeys::new` refuses.
     pub fn keep_with(&mut self, site_key: &str) {
         self.keeping = Self::keeping(
             site_key,
@@ -478,6 +574,11 @@ impl KeptAccounts {
         ]
     }
 
+    /// The key store with `site_key`, and the stores and the queue sealing with it.
+    ///
+    /// # Panics
+    ///
+    /// Where `site_key` is empty or only spaces, which `AccountKeys::new` refuses.
     fn keeping(
         site_key: &str,
         unit_of_work: &Arc<UnitOfWork>,
@@ -517,11 +618,22 @@ impl KeptAccounts {
         }
     }
 
+    /// `address`, hashed as the read model of addresses hashes it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: an HMAC takes a key of any length, as
+    /// `KeyedEmailAddressHasher::hash` says.
     pub fn hash(&self, address: &EmailAddress) -> String {
         self.hasher.hash(address)
     }
 
-    // `work` in a request of its own, as a command's would be.
+    /// `work` in a request of its own, as a command's would be.
+    ///
+    /// # Panics
+    ///
+    /// Where `work` panics. Otherwise never in practice: a request being served holds its
+    /// transaction until it is over, as `UnitOfWork::in_transaction` says.
     pub async fn request<T, Work, Working>(&self, work: Work) -> Result<T, Failure>
     where
         Work: FnOnce() -> Working,
@@ -530,7 +642,12 @@ impl KeptAccounts {
         self.unit_of_work.in_transaction(work).await
     }
 
-    // Appends through the projecting store, so that the read models are told, as a command would.
+    /// Appends through the projecting store, so that the read models are told, as a command would.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over, as
+    /// `UnitOfWork::in_transaction` says.
     pub async fn append(
         &self,
         id: &AccountId,
@@ -542,6 +659,12 @@ impl KeptAccounts {
             .await
     }
 
+    /// The account `id`, read back from its stream.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over, as
+    /// `UnitOfWork::in_transaction` says.
     pub async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
         let store = Arc::clone(&self.keeping.store);
         let events = self
@@ -550,6 +673,12 @@ impl KeptAccounts {
         Account::from_stream(id.clone(), &events).map_err(|failure| failure.code().into())
     }
 
+    /// The rows `sql` finds, each one text.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take `sql`, as `ScenarioDatabase::connect`
+    /// says.
     pub async fn rows(&self, sql: &'static str) -> Vec<String> {
         sqlx::query_scalar(sql)
             .fetch_all(&mut self.database.connect().await)
@@ -557,6 +686,12 @@ impl KeptAccounts {
             .expect("the rows")
     }
 
+    /// The version, name and data of each event kept for `id`, in order, as the table holds them.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the query, as
+    /// `ScenarioDatabase::connect` says.
     pub async fn events_of(&self, id: &AccountId) -> Vec<(i32, String, Value)> {
         sqlx::query("select version, name, data from events where stream_id = $1 order by version")
             .bind(id.value())
@@ -568,6 +703,11 @@ impl KeptAccounts {
             .collect()
     }
 
+    /// Every email in the queue.
+    ///
+    /// # Panics
+    ///
+    /// Where the queue cannot be read.
     pub async fn emails(&self) -> Vec<QueuedEmail> {
         let queue = Arc::clone(&self.keeping.queue);
         self.request(|| async { queue.emails().await })
@@ -575,6 +715,11 @@ impl KeptAccounts {
             .expect("the queue")
     }
 
+    /// Sends every email due by `at`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `PostgresEmailQueue::send_due` says.
     pub async fn send_at(&self, at: ReadOnlyDate) -> Result<(), Failure> {
         self.keeping.queue.send_due(at).await
     }

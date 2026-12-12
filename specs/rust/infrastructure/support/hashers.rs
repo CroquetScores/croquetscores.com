@@ -44,6 +44,11 @@ pub struct Hashers {
     older_way: Option<OlderWay>,
 }
 
+/// The hashers stood up behind the world.
+///
+/// # Panics
+///
+/// Where no hashers were stood up behind the world, as `Opaque::get_mut` says.
 fn hashers(world: &mut Hashing) -> &mut Hashers {
     world.behind.get_mut::<Hashers>()
 }
@@ -63,6 +68,11 @@ impl PasswordHasher for Counting {
         self.hasher.hash(password).await
     }
 
+    /// Checks `password` against `hash`, counting what each hasher was asked while it checked.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the counts has been poisoned by a panic while it was held.
     async fn check(&self, password: &str, hash: Option<&str>) -> Result<PasswordCheck, Failure> {
         let before = (self.argon2.asked(), self.old_site.asked());
         let checked = self.hasher.check(password, hash).await;
@@ -130,6 +140,12 @@ async fn took_no_more_than_twice_as_long(world: &mut Hashing) {
 
 // What choosing argon2id adds -----------------------------------------------
 
+/// What the first hash made says of `cost`, as a number.
+///
+/// # Panics
+///
+/// Where the password has not been hashed, where the hash cannot be read as a PHC string, or
+/// where it says nothing of `cost`.
 fn the_hash_says(world: &Hashing, cost: &str) -> u32 {
     let hash = world.hash(0);
     let parsed = PasswordHash::new(&hash).expect("a hash that can be read");
@@ -179,6 +195,11 @@ impl Default for OlderWay {
 }
 
 impl Hashers {
+    /// The older way a hash is to be made, as the steps so far have changed it.
+    ///
+    /// # Panics
+    ///
+    /// Where no hash has been made some older way.
     fn older_way(&mut self) -> &mut OlderWay {
         self.older_way
             .as_mut()
@@ -187,6 +208,12 @@ impl Hashers {
 }
 
 impl Hashing {
+    /// The hash of the password made the older way, by argon2 itself.
+    ///
+    /// # Panics
+    ///
+    /// Where no hash has been made some older way, where no password has been given, where the
+    /// steps have changed a cost to one argon2 does not take, or where argon2 does not hash it.
     fn that_hash(&mut self) -> String {
         let way = hashers(self)
             .older_way
@@ -287,14 +314,25 @@ async fn the_old_hash_is_imported(world: &mut Hashing) {
 }
 
 impl Hashers {
+    /// The hash that was imported.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been imported.
     fn imported(&self) -> String {
         self.imported_hash
             .clone()
             .expect("Nothing has been imported.")
     }
 
-    // What the imported hash holds after its mark and the account's salt: the argon2id hash of the
-    // old hash.
+    /// What the imported hash holds after its mark and the account's salt, the argon2id hash of
+    /// the old hash, says of `cost`, as a number.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been imported, where the imported hash is shorter than its mark and a
+    /// salt, where what follows them cannot be read as a PHC string, or where it says nothing of
+    /// `cost`.
     fn imported_says(&self, cost: &str) -> u32 {
         let imported = self.imported();
         let wrapped = &imported[IMPORTED.len() + 24..];

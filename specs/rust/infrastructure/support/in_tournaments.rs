@@ -29,15 +29,30 @@ use crate::held_tournaments::{HeldTournaments, TeamMade, TeamPlayerMade, quoted}
 // The website every tournament is on, where a scenario names none.
 const ITS_WEBSITE: &str = "croquetscores.com";
 
+/// A competition of one game a match.
+///
+/// # Panics
+///
+/// Never in practice: one is a best of.
 fn one() -> BestOf {
     BestOf::new(1.0).expect("a best of")
 }
 
+/// The competition's name `name`.
+///
+/// # Panics
+///
+/// Where `name` is not one a competition can have, which is a fault in the scenario.
 fn named(name: &str) -> CompetitionName {
     CompetitionName::new(name).expect("a name")
 }
 
 impl HeldTournaments {
+    /// The id of the tournament `called`, as it is written.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created.
     pub(crate) fn the_id_of(&self, called: &str) -> String {
         self.made
             .iter()
@@ -46,6 +61,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("No tournament called {called} was created."))
     }
 
+    /// The team called `name` that was added to `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where `tournament` has no team called `name`.
     fn the_team_made(&mut self, name: &str, tournament: &str) -> &mut TeamMade {
         self.in_it
             .teams
@@ -54,6 +74,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{tournament} has no team called {name}."))
     }
 
+    /// The player called `name` that was added to `team` of `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where `team` of `tournament` has no player called `name`.
     fn the_team_player_made(&self, name: &str, team: &str, tournament: &str) -> TeamPlayerMade {
         self.in_it
             .team_players
@@ -63,7 +88,13 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{team} of {tournament} has no player called {name}."))
     }
 
-    // The team said again as it is now, since an update says everything it is.
+    /// The team said again as it is now, since an update says everything it is.
+    ///
+    /// # Panics
+    ///
+    /// Where `tournament` has no team called `name`; or, as `done_to` does, where no tournament
+    /// called `tournament` was created, it refuses the change, or the read models do not take what
+    /// it records.
     async fn team_updated(&mut self, name: &str, tournament: &str) {
         let team = self.the_team_made(name, tournament).clone();
         self.done_to(tournament, |each, by, at| {
@@ -77,6 +108,11 @@ impl HeldTournaments {
         .await;
     }
 
+    /// The tournament an app was told of.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was asked for, or none was read.
     fn read_for_an_app(&self) -> &TournamentForAppsRead {
         self.in_it
             .read
@@ -86,6 +122,12 @@ impl HeldTournaments {
             .expect("No tournament was read.")
     }
 
+    /// The player called `name` an app was told of.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was asked for or read, as `read_for_an_app` does, or no player called
+    /// `name` was read.
     fn player_read(&self, name: &str) -> &PlayerForApps {
         self.read_for_an_app()
             .players
@@ -94,6 +136,12 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The team called `name` an app was told of.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was asked for or read, as `read_for_an_app` does, or no team called
+    /// `name` was read.
     fn team_read(&self, name: &str) -> &TeamForApps {
         self.read_for_an_app()
             .teams
@@ -102,6 +150,12 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The competition called `name` an app was told of.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was asked for or read, as `read_for_an_app` does, or no competition
+    /// called `name` was read.
     fn competition_read(&self, name: &str) -> &CompetitionForApps {
         self.read_for_an_app()
             .competitions
@@ -110,6 +164,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The people of the tournament the players' pages were told of.
+    ///
+    /// # Panics
+    ///
+    /// Where nobody was asked for, or the asking failed.
     pub(crate) fn people_read(&self) -> &PeopleOfTournament {
         self.in_it
             .people
@@ -119,6 +178,12 @@ impl HeldTournaments {
             .unwrap_or_else(|failure| panic!("Nobody was read back: {failure}"))
     }
 
+    /// The player called `name` the players' pages were told of.
+    ///
+    /// # Panics
+    ///
+    /// As `people_read` does, where nobody was asked for or the asking failed, or where no player
+    /// called `name` was read.
     fn player_of_the_pages(&self, name: &str) -> &PlayerOfTournamentPage {
         self.people_read()
             .players
@@ -127,6 +192,12 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The player called `name` of `team` the players' pages were told of.
+    ///
+    /// # Panics
+    ///
+    /// As `people_read` does, where nobody was asked for or the asking failed, or where `team` was
+    /// not read with a player called `name`.
     fn team_player_of_the_pages(&self, name: &str, team: &str) -> &TeamPlayerOfTournamentPage {
         self.people_read()
             .teams
@@ -136,6 +207,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// What the read model holds of the team player called `name`.
+    ///
+    /// # Panics
+    ///
+    /// Where it holds no team player called `name`.
     fn held_team_player(&self, name: &str) -> &Value {
         self.in_it
             .team_players_held
@@ -144,7 +220,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} is not held: {:?}", self.in_it.team_players_held))
     }
 
-    // The tournament whose id is written `id` asked for as the API asks, in a request of its own.
+    /// The tournament whose id is written `id` asked for as the API asks, in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made, as `standing` does, or the asking fails.
     async fn ask_for_an_app(&mut self, website: &str, id: &str) {
         let standing = self.standing().await;
         let contents = Arc::clone(&standing.contents);
@@ -156,6 +236,12 @@ impl HeldTournaments {
         self.in_it.read = Some(read);
     }
 
+    /// The competition `competition` of `tournament` asked for as the API asks, in a request of its
+    /// own.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made, as `standing` does, or the asking fails.
     async fn ask_for_a_competition(&mut self, tournament: &str, competition: &str) {
         let standing = self.standing().await;
         let contents = Arc::clone(&standing.contents);
@@ -192,6 +278,13 @@ async fn team_added_flying(
     add_the_team(world, name, tournament, short, Some(flag)).await;
 }
 
+/// The team `name` added to `tournament` with the short name `short`, flying `flag` where there is
+/// one.
+///
+/// # Panics
+///
+/// As `done_to` does: where no tournament called `tournament` was created, it refuses the change,
+/// or the read models do not take what it records.
 async fn add_the_team(
     world: &mut HeldTournaments,
     name: String,
