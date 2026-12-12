@@ -1,6 +1,6 @@
-// What stands behind the password reset askings' feature: "a record of password reset askings" is
-// the one kept in Postgres, on a database of the scenario's own. The world and the steps are the
-// application's (specs/rust/application/support/counting_askings.rs).
+//! What stands behind the password reset askings' feature: "a record of password reset askings" is
+//! the one kept in Postgres, on a database of the scenario's own. The world and the steps are the
+//! application's (`specs/rust/application/support/counting_askings.rs`).
 use std::sync::Arc;
 
 use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
@@ -11,11 +11,18 @@ use crate::counting_askings::Asking;
 use crate::database::ScenarioDatabase;
 use crate::opaque::Opaque;
 
-// What the infrastructure stood up behind the world, besides the record: the database it is kept in.
+/// What the infrastructure stood up behind the world, besides the record: the database it is kept
+/// in.
 pub struct Kept {
     pub database: Option<ScenarioDatabase>,
 }
 
+/// Stands up a record of password reset askings kept in Postgres, on a database of the scenario's
+/// own, once a scenario.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, as `ScenarioDatabase::create` says.
 #[given(expr = "a record of password reset askings")]
 async fn a_record(world: &mut Asking) {
     // Once a scenario, so that a database stood up is always the one dropped when it is over.

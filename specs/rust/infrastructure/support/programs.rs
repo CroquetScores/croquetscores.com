@@ -1,6 +1,6 @@
-// A program runner that is the scenario's own, for the features that say what a program of the
-// computer would be run with and what is made of its answer: nothing is run, what was asked is
-// kept, and it ends as the scenario said it would. Included by the steps of each such feature.
+//! A program runner that is the scenario's own, for the features that say what a program of the
+//! computer would be run with and what is made of its answer: nothing is run, what was asked is
+//! kept, and it ends as the scenario said it would. Included by the steps of each such feature.
 use std::sync::Mutex;
 
 use async_trait::async_trait;
@@ -14,6 +14,8 @@ pub enum Ends {
     NotThere,
 }
 
+/// The scenario's own program runner: nothing is run, what was asked is kept, and it ends as the
+/// scenario said it would.
 #[derive(Debug)]
 pub struct ScenarioPrograms {
     pub ends: Mutex<Ends>,
@@ -34,6 +36,12 @@ impl Default for ScenarioPrograms {
 }
 
 impl ScenarioPrograms {
+    /// Has the program end in success, saying nothing.
+    ///
+    /// # Panics
+    ///
+    /// As `end` does: where a lock on how the program ends has been poisoned by a panic while it
+    /// was held.
     pub fn ends_in_success(&self) {
         self.end(Ends::As(Ended {
             code: Some(0),
@@ -41,6 +49,12 @@ impl ScenarioPrograms {
         }));
     }
 
+    /// Has the program end in failure, saying `said`.
+    ///
+    /// # Panics
+    ///
+    /// As `end` does: where a lock on how the program ends has been poisoned by a panic while it
+    /// was held.
     pub fn ends_in_failure(&self, said: &str) {
         self.end(Ends::As(Ended {
             code: Some(1),
@@ -48,15 +62,31 @@ impl ScenarioPrograms {
         }));
     }
 
+    /// Takes the program off the computer, so that asking for it finds nothing there.
+    ///
+    /// # Panics
+    ///
+    /// As `end` does: where a lock on how the program ends has been poisoned by a panic while it
+    /// was held.
     pub fn is_not_there(&self) {
         self.end(Ends::NotThere);
     }
 
+    /// Has the program end as `ends` says.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on how the program ends has been poisoned by a panic while it was held.
     fn end(&self, ends: Ends) {
         *self.ends.lock().expect("how the program ends") = ends;
     }
 
-    /// The one program that was asked for.
+    /// The first program that was asked for: the features that ask this have one asked for.
+    ///
+    /// # Panics
+    ///
+    /// Where no program was asked for, or where a lock on what was asked has been poisoned by a
+    /// panic while it was held.
     pub fn asked(&self) -> Program {
         self.asked
             .lock()
@@ -69,6 +99,12 @@ impl ScenarioPrograms {
 
 #[async_trait]
 impl RunProgram for ScenarioPrograms {
+    /// Runs `program`, and answers how it ended.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was asked, or on how the program ends, has been poisoned by a panic
+    /// while it was held.
     async fn run(&self, program: &Program) -> std::io::Result<Ended> {
         self.asked
             .lock()

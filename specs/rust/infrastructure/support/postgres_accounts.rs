@@ -1,11 +1,11 @@
-// What stands behind the application's features about accounts and tournaments: the accounts and
-// tournaments kept in Postgres, on a database of the scenario's own
-// (infrastructure/support/kept_accounts.rs), and each part of the application, stood up over them
-// as the site stands it up, with what the scenarios ask of it put
-// around what it is given. The world and the steps are the application's
-// (specs/rust/application/support/accounts.rs and those beside it), which ask what keeps the
-// accounts through `KeepsAccounts` and send what they ask through the mediator put together here.
-// Included by the steps of every feature of the application about accounts.
+//! What stands behind the application's features about accounts and tournaments: the accounts and
+//! tournaments kept in Postgres, on a database of the scenario's own
+//! (`infrastructure/support/kept_accounts.rs`), and each part of the application, stood up over
+//! them as the site stands it up, with what the scenarios ask of it put around what it is given.
+//! The world and the steps are the application's (`specs/rust/application/support/accounts.rs` and
+//! those beside it), which ask what keeps the accounts through `KeepsAccounts` and send what they
+//! ask through the mediator put together here. Included by the steps of every feature of the
+//! application about accounts.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -349,33 +349,44 @@ mod server_log_rows;
 #[path = "postgres_world_rankings.rs"]
 mod postgres_world_rankings;
 
-// What signing in checks and hashes its passwords with: the application's hasher, which checks
-// today's hashes and the old site's, and the argon2 it checks with, which counts every check, real
-// ones and those against no hash alike.
+/// What signing in checks and hashes its passwords with: the application's hasher, which checks
+/// today's hashes and the old site's, and the argon2 it checks with, which counts every check, real
+/// ones and those against no hash alike.
 struct SigningIn {
     argon2: Arc<Argon2id>,
     hasher: Arc<ImportedPasswordHasher>,
 }
 
-// What keeps the accounts, and the password hasher, made the first time anything stood up asks for
-// it, so that everything stood up beside it checks and hashes alike.
+/// What keeps the accounts, and the password hasher, made the first time anything stood up asks for
+/// it, so that everything stood up beside it checks and hashes alike.
 pub struct PostgresAccounts {
     kept: KeptAccounts,
     signing_in: tokio::sync::OnceCell<SigningIn>,
 }
 
 impl PostgresAccounts {
-    // The scenario's database, to be dropped once the scenario is over.
+    /// The scenario's database, to be dropped once the scenario is over.
     pub fn database(&self) -> ScenarioDatabase {
         self.kept.database.clone()
     }
 
+    /// What signing in checks and hashes its passwords with.
+    ///
+    /// # Panics
+    ///
+    /// Where the application's password hasher has not been stood up yet.
     fn signing_in(&self) -> &SigningIn {
         self.signing_in
             .get()
             .expect("The application's password hasher has not been stood up.")
     }
 
+    /// The application's password hasher, made the first time anything asks for it.
+    ///
+    /// # Panics
+    ///
+    /// Where Argon2 or its hashing thread fails while the hasher is made ready. The scenarios' salt
+    /// for the old site's hashes is always one it takes.
     async fn hasher(&self) -> Arc<ImportedPasswordHasher> {
         let signing_in = self
             .signing_in
@@ -474,18 +485,40 @@ impl PostgresAccounts {
 
 #[async_trait]
 impl KeepsAccounts for PostgresAccounts {
+    /// The keyed hash of `address` an account is found by.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: an HMAC takes a key of any length, as `KeyedEmailAddressHasher::hash`
+    /// says.
     fn hash(&self, address: &EmailAddress) -> String {
         self.kept.hash(address)
     }
 
+    /// Appends `events` to the account's stream, which is expected to be at `expected`, as a
+    /// command would.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn append(&self, id: &AccountId, expected: u64, events: &[Event]) -> Result<(), Failure> {
         self.kept.append(id, expected, events).await
     }
 
+    /// The account, as a command would load it.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read_back(&self, id: &AccountId) -> Result<Account, Failure> {
         self.kept.read_back(id).await
     }
 
+    /// The account found at `address`, in any case.
+    ///
+    /// # Panics
+    ///
+    /// Where looking for the account fails.
     async fn find(&self, address: &EmailAddress) -> Option<AccountId> {
         let by_address = Arc::clone(&self.kept.by_address);
         self.kept
@@ -494,6 +527,11 @@ impl KeepsAccounts for PostgresAccounts {
             .expect("looked")
     }
 
+    /// How many accounts are found at `address`, which is one at most where nothing has gone wrong.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn accounts_at(&self, address: &EmailAddress) -> usize {
         let accounts: i64 = sqlx::query_scalar(
             "select count(*) from accounts_by_email_address where email_address_hash = $1",
@@ -505,6 +543,11 @@ impl KeepsAccounts for PostgresAccounts {
         usize::try_from(accounts).expect("a count")
     }
 
+    /// Every email queued, given up or not, in the order it was queued.
+    ///
+    /// # Panics
+    ///
+    /// Where reading the queue fails.
     async fn emails(&self) -> Vec<SeenEmail> {
         self.kept
             .emails()
@@ -524,6 +567,12 @@ impl KeepsAccounts for PostgresAccounts {
             .collect()
     }
 
+    /// The name and what was kept of each of the account's events, in the order they were kept, as
+    /// they are kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn kept_events(&self, id: &AccountId) -> Vec<(String, Value)> {
         self.kept
             .events_of(id)
@@ -533,6 +582,11 @@ impl KeepsAccounts for PostgresAccounts {
             .collect()
     }
 
+    /// Counts an email of `kind` as written to `to` at `at`, as sending it would have.
+    ///
+    /// # Panics
+    ///
+    /// Where recording it fails.
     async fn record_written(&self, to: &WrittenTo, kind: &str, at: ReadOnlyDate) {
         let written = self.written();
         self.kept
@@ -541,16 +595,32 @@ impl KeepsAccounts for PostgresAccounts {
             .expect("recorded");
     }
 
+    /// Whom every email counted as written was written to, as each is kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn written_to(&self) -> Vec<String> {
         self.kept
             .rows("select written_to from emails_written")
             .await
     }
 
+    /// How many passwords have been checked, against a hash or against none.
+    ///
+    /// # Panics
+    ///
+    /// Where the application's password hasher has not been stood up yet.
     fn passwords_checked(&self) -> usize {
         self.signing_in().argon2.asked()
     }
 
+    /// What an account brought over from the old site with `password` is kept with: the old site's
+    /// hash of it, imported as the site imports one.
+    ///
+    /// # Panics
+    ///
+    /// Where importing the hash fails.
     async fn brought_over_with(&self, password: &str) -> String {
         self.hasher()
             .await
@@ -563,6 +633,11 @@ impl KeepsAccounts for PostgresAccounts {
         hash.starts_with(IMPORTED)
     }
 
+    /// Keeps an entry in the server's log as the logger's stream would have written it.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not keep the entry.
     async fn keep_log_line(
         &self,
         at: ReadOnlyDate,
@@ -573,10 +648,20 @@ impl KeepsAccounts for PostgresAccounts {
         server_log_rows::keep_line(&self.kept.database, at, message, severity, reference).await;
     }
 
+    /// What every entry kept in the server's log says, in no order.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn log_messages(&self) -> Vec<String> {
         server_log_rows::messages_kept(&self.kept.database).await
     }
 
+    /// Takes every kept event away, as nothing on the site does.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the statement.
     async fn lose_the_events(&self) {
         sqlx::raw_sql("delete from events")
             .execute(&mut self.kept.database.connect().await)
@@ -587,12 +672,22 @@ impl KeepsAccounts for PostgresAccounts {
 
 #[async_trait]
 impl KeepsTournaments for PostgresAccounts {
+    /// The tournament, as a command would load it, or nothing where nothing is kept of it.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails, or they are not a tournament.
     async fn tournament(&self, id: &TournamentId) -> Option<Tournament> {
         let events = self.tournament_events(id).await;
         (!events.is_empty())
             .then(|| Tournament::from_stream(id.clone(), &events).expect("a tournament"))
     }
 
+    /// Every event kept of the tournament, in the order it was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails.
     async fn tournament_events(&self, id: &TournamentId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
@@ -601,6 +696,11 @@ impl KeepsTournaments for PostgresAccounts {
             .expect("its events")
     }
 
+    /// How many tournaments are kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
     async fn tournaments_kept(&self) -> usize {
         let kept: i64 = sqlx::query_scalar(
             "select count(distinct stream_id) from events where stream_id like 'tournament/%'",
@@ -611,6 +711,11 @@ impl KeepsTournaments for PostgresAccounts {
         usize::try_from(kept).expect("a count")
     }
 
+    /// Every event kept in `stream`, in the order it was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails.
     async fn stream_events(&self, stream: &str) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
@@ -619,6 +724,12 @@ impl KeepsTournaments for PostgresAccounts {
             .expect("its events")
     }
 
+    /// Appends `events` to `stream`, which is at `expected`, through the projecting store in a
+    /// request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Where appending fails.
     async fn append(&self, stream: &str, expected: u64, events: &[Event]) {
         let projecting = self.projecting();
         self.kept
@@ -630,6 +741,11 @@ impl KeepsTournaments for PostgresAccounts {
 
 #[async_trait]
 impl KeepsCommentaries for PostgresAccounts {
+    /// The tournament's commentaries as its read model lists them, the most recently started first.
+    ///
+    /// # Panics
+    ///
+    /// Where reading them fails.
     async fn commentaries_of(&self, tournament: &TournamentId) -> Vec<CommentaryListed> {
         let commentaries = Arc::clone(&self.kept.commentaries);
         self.kept
@@ -638,12 +754,22 @@ impl KeepsCommentaries for PostgresAccounts {
             .expect("its commentaries")
     }
 
+    /// The commentary, as a command would load it, or nothing where nothing is kept of it.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails, or they are not a commentary.
     async fn commentary(&self, id: &CommentaryId) -> Option<Commentary> {
         let events = self.commentary_events(id).await;
         (!events.is_empty())
             .then(|| Commentary::from_stream(id.clone(), &events).expect("a commentary"))
     }
 
+    /// Every event kept of the commentary, in the order it was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails.
     async fn commentary_events(&self, id: &CommentaryId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
@@ -655,6 +781,11 @@ impl KeepsCommentaries for PostgresAccounts {
 
 #[async_trait]
 impl KeepsManagerNotes for PostgresAccounts {
+    /// The tournament's notes as its read model lists them, the most recently written first.
+    ///
+    /// # Panics
+    ///
+    /// Where reading them fails.
     async fn manager_notes_of(&self, tournament: &TournamentId) -> Vec<ManagerNoteHeading> {
         let notes = Arc::clone(&self.kept.manager_notes);
         self.kept
@@ -663,12 +794,22 @@ impl KeepsManagerNotes for PostgresAccounts {
             .expect("its manager notes")
     }
 
+    /// The note, as a command would load it, or nothing where nothing is kept of it.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails, or they are not a manager note.
     async fn manager_note(&self, id: &ManagerNoteId) -> Option<ManagerNote> {
         let events = self.manager_note_events(id).await;
         (!events.is_empty())
             .then(|| ManagerNote::from_stream(id.clone(), &events).expect("a manager note"))
     }
 
+    /// Every event kept of the note, in the order it was kept.
+    ///
+    /// # Panics
+    ///
+    /// Where reading its events fails.
     async fn manager_note_events(&self, id: &ManagerNoteId) -> Vec<Event> {
         let store = Arc::clone(&self.kept.keeping.store);
         self.kept
@@ -678,8 +819,13 @@ impl KeepsManagerNotes for PostgresAccounts {
     }
 }
 
-// What keeps the scenario's accounts, made the first time anything stood up asks, with the site's
-// links beside it, so that what one part makes and another reads are signed with the one key.
+/// What keeps the scenario's accounts, made the first time anything stood up asks, with the site's
+/// links beside it, so that what one part makes and another reads are signed with the one key.
+///
+/// # Panics
+///
+/// Where something other than what keeps accounts in Postgres was stood up behind the world, or the
+/// scenario's database cannot be made or reached, as `KeptAccounts::stand_up` says.
 async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
     if world.keeping.is_none() {
         let kept = KeptAccounts::stand_up(Arc::default(), Arc::default()).await;
@@ -700,7 +846,12 @@ async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
     Arc::clone(world.behind.get::<Arc<PostgresAccounts>>())
 }
 
-// The application's password hasher, made the first time anything stood up asks for it.
+/// The application's password hasher, made the first time anything stood up asks for it.
+///
+/// # Panics
+///
+/// As `stood_up` does: where something else was stood up behind the world, or the scenario's
+/// database cannot be made or reached.
 async fn the_application_hasher(world: &mut Accounts) -> Arc<ImportedPasswordHasher> {
     let hasher = stood_up(world).await.hasher().await;
     if world.passwords.is_none() {
@@ -709,6 +860,11 @@ async fn the_application_hasher(world: &mut Accounts) -> Arc<ImportedPasswordHas
     hasher
 }
 
+/// The validation standing in front of the mediator, which `what` is registered with.
+///
+/// # Panics
+///
+/// Where nothing stands in front of `what` to validate it.
 fn validation(world: &Accounts, what: &str) -> ValidationBehaviour {
     world
         .validation
@@ -716,6 +872,11 @@ fn validation(world: &Accounts, what: &str) -> ValidationBehaviour {
         .unwrap_or_else(|| panic!("Nothing stands in front of {what} to validate it."))
 }
 
+/// The mediator `what` is sent through.
+///
+/// # Panics
+///
+/// Where nothing stands in front of `what` to send it.
 fn mediator<'a>(world: &'a mut Accounts, what: &str) -> &'a mut Mediator {
     world
         .mediator
@@ -723,8 +884,8 @@ fn mediator<'a>(world: &'a mut Accounts, what: &str) -> &'a mut Mediator {
         .unwrap_or_else(|| panic!("Nothing stands in front of {what} to send it."))
 }
 
-// A mediator validating each command first, so that one breaking a rule is refused before a
-// transaction is opened for it, and running it in a transaction then.
+/// A mediator validating each command first, so that one breaking a rule is refused before a
+/// transaction is opened for it, and running it in a transaction then.
 fn a_mediator<'a>(world: &'a mut Accounts, postgres: &PostgresAccounts) -> &'a mut Mediator {
     let validation = ValidationBehaviour::default();
     world.validation = Some(validation.clone());
@@ -738,8 +899,8 @@ fn a_mediator<'a>(world: &'a mut Accounts, postgres: &PostgresAccounts) -> &'a m
 
 // What is put around what the parts are given ----------------------------------------------------
 
-// The store the accounts are kept in, which fails every append once the scenario says recording the
-// account will, so that what is kept with the account can be seen to go with it.
+/// The store the accounts are kept in, which fails every append once the scenario says recording
+/// the account will, so that what is kept with the account can be seen to go with it.
 struct Refusing {
     store: Arc<ProjectingEventStore<Store>>,
     refusing: Arc<AtomicBool>,
@@ -749,6 +910,13 @@ struct Refusing {
 impl EventStore for Refusing {
     type Event = Event;
 
+    /// Appends `events` to the stream, which must be at `expected_version`, unless the scenario has
+    /// said recording the account fails.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over, as the
+    /// projecting store's Postgres store says.
     async fn append_events(
         &self,
         stream: &str,
@@ -763,13 +931,19 @@ impl EventStore for Refusing {
             .await
     }
 
+    /// Every event in the stream, in the order it was appended.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over, as the
+    /// projecting store's Postgres store says.
     async fn events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
         self.store.events(stream).await
     }
 }
 
-// The accounts confirming and setting a new password keep, whose loads are taken in pairs once the
-// scenario says so.
+/// The accounts confirming and setting a new password keep, whose loads are taken in pairs once the
+/// scenario says so.
 struct Paired {
     store: Arc<ProjectingEventStore<Store>>,
     pairing: Arc<Mutex<Option<Arc<Pairing>>>>,
@@ -779,6 +953,12 @@ struct Paired {
 impl EventStore for Paired {
     type Event = Event;
 
+    /// Appends `events` to the stream, which must be at `expected_version`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over, as the
+    /// projecting store's Postgres store says.
     async fn append_events(
         &self,
         stream: &str,
@@ -790,6 +970,13 @@ impl EventStore for Paired {
             .await
     }
 
+    /// Every event in the stream, in the order it was appended, the load waiting for the other of a
+    /// pair where the scenario has said loads are paired.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the pairing has been poisoned by a panic while it was held. Never otherwise
+    /// in practice: a request being served holds its transaction until it is over.
     async fn events(&self, stream: &str) -> Result<Vec<Event>, Failure> {
         let pairing = self.pairing.lock().expect("the pairing").clone();
         if let Some(pairing) = pairing
@@ -806,11 +993,11 @@ impl EventStore for Paired {
     }
 }
 
-// The commentaries' read model, held just after it says what the tournament's commentaries have
-// taken, until whatever is asked at once has been told too, once the scenario says two are. Where
-// nothing is asked at once nothing is held, and one that cannot be told until the other is done,
-// since asking takes a lock of the tournament's, goes on alone after a moment, as it would had
-// nothing held it.
+/// The commentaries' read model, held just after it says what the tournament's commentaries have
+/// taken, until whatever is asked at once has been told too, once the scenario says two are. Where
+/// nothing is asked at once nothing is held, and one that cannot be told until the other is done,
+/// since asking takes a lock of the tournament's, goes on alone after a moment, as it would had
+/// nothing held it.
 struct HeldAtOnce {
     read_model:
         Arc<croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament>,
@@ -819,6 +1006,13 @@ struct HeldAtOnce {
 
 #[async_trait]
 impl TournamentCommentaries for HeldAtOnce {
+    /// The titles and slugs the tournament's commentaries have taken, held until whatever is asked
+    /// at once has been told too.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the holding has been poisoned by a panic while it was held. Never otherwise
+    /// in practice: a request being served holds its transaction until it is over.
     async fn taken(
         &self,
         tournament: &TournamentId,
@@ -836,14 +1030,31 @@ impl TournamentCommentaries for HeldAtOnce {
         Ok(taken)
     }
 
+    /// Each commentary of `tournament` with when it last changed, the most recently started first,
+    /// its writer not forgotten.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<CommentaryChanged>, Failure> {
         self.read_model.of(tournament).await
     }
 
+    /// The tournament's commentaries, the most recently started first.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn listed(&self, tournament: &TournamentId) -> Result<Vec<CommentaryListed>, Failure> {
         self.read_model.listed(tournament).await
     }
 
+    /// The commentary of `tournament` found at `slug`, with its comments, or nothing where no
+    /// commentary of it has the slug.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(
         &self,
         tournament: &TournamentId,
@@ -853,9 +1064,9 @@ impl TournamentCommentaries for HeldAtOnce {
     }
 }
 
-// The manager notes' read model, held just after it says which slugs the tournament's notes have
-// taken, as the commentaries' is: until whatever is asked at once has been told too, once the
-// scenario says two are.
+/// The manager notes' read model, held just after it says which slugs the tournament's notes have
+/// taken, as the commentaries' is: until whatever is asked at once has been told too, once the
+/// scenario says two are.
 struct NotesHeldAtOnce {
     read_model:
         Arc<croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament>,
@@ -864,10 +1075,22 @@ struct NotesHeldAtOnce {
 
 #[async_trait]
 impl TournamentManagerNotes for NotesHeldAtOnce {
+    /// The notes of `tournament` not deleted, the most recently written first.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn of(&self, tournament: &TournamentId) -> Result<Vec<ManagerNoteHeading>, Failure> {
         self.read_model.of(tournament).await
     }
 
+    /// Every slug the notes of `tournament` have, deleted or not, held until whatever is asked at
+    /// once has been told too.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on the holding has been poisoned by a panic while it was held. Never otherwise
+    /// in practice: a request being served holds its transaction until it is over.
     async fn slugs_taken_in(&self, tournament: &TournamentId) -> Result<Vec<String>, Failure> {
         let taken = self.read_model.slugs_taken_in(tournament).await?;
         let barrier = self.holding.lock().expect("the holding").clone();
@@ -881,6 +1104,12 @@ impl TournamentManagerNotes for NotesHeldAtOnce {
         Ok(taken)
     }
 
+    /// The note of `tournament` found at `slug`, with what it says, or nothing where no note of it
+    /// not deleted has the slug.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn read(
         &self,
         tournament: &TournamentId,
@@ -890,9 +1119,9 @@ impl TournamentManagerNotes for NotesHeldAtOnce {
     }
 }
 
-// The application's hasher, which does what the scenario said is to be done while a password is
-// checked before it checks it: in a task of its own, since what is done is kept in a request of its
-// own, and the signing in it happens during is still underway on this one.
+/// The application's hasher, which does what the scenario said is to be done while a password is
+/// checked before it checks it: in a task of its own, since what is done is kept in a request of
+/// its own, and the signing in it happens during is still underway on this one.
 struct Interrupting {
     hasher: Arc<ImportedPasswordHasher>,
     while_checking: Arc<Mutex<Option<WhileChecking>>>,
@@ -904,6 +1133,12 @@ impl PasswordHasher for Interrupting {
         self.hasher.hash(password).await
     }
 
+    /// Whether `password` is the one `hash` was made from, once what the scenario said is done
+    /// meanwhile is done.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what is done has been poisoned by a panic while it was held.
     async fn check(&self, password: &str, hash: Option<&str>) -> Result<PasswordCheck, Failure> {
         let done = self.while_checking.lock().expect("what is done").take();
         if let Some(done) = done {
@@ -913,9 +1148,9 @@ impl PasswordHasher for Interrupting {
     }
 }
 
-// The accounts found by their Google account, doing what the scenario said the next finding does
-// besides: in a task of its own, since what is done is kept in a request of its own, and the
-// signing in it happens during is still underway on this one.
+/// The accounts found by their Google account, doing what the scenario said the next finding does
+/// besides: in a task of its own, since what is done is kept in a request of its own, and the
+/// signing in it happens during is still underway on this one.
 struct WatchedGoogle {
     read_model:
         Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
@@ -924,6 +1159,13 @@ struct WatchedGoogle {
 
 #[async_trait]
 impl AccountsByGoogleAccount for WatchedGoogle {
+    /// The account the Google account `subject` is linked to, where it is linked to one, doing what
+    /// the scenario said the next finding does besides.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
+    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find(&self, subject: &str) -> Result<Option<AccountId>, Failure> {
         let next = self.next.lock().expect("what the next does").take();
         match next {
@@ -938,8 +1180,8 @@ impl AccountsByGoogleAccount for WatchedGoogle {
     }
 }
 
-// The accounts found by their address, doing what the scenario said the next finding does to the
-// account once it is found.
+/// The accounts found by their address, doing what the scenario said the next finding does to the
+/// account once it is found.
 struct WatchedAddress {
     read_model: Arc<AccountsByEmailAddress>,
     next: Arc<Mutex<Option<WhileChecking>>>,
@@ -947,6 +1189,13 @@ struct WatchedAddress {
 
 #[async_trait]
 impl FindsAccountByAddress for WatchedAddress {
+    /// The account `address` belongs to, where it has one, doing what the scenario said the next
+    /// finding does to it once it is found.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
+    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         let found = self.read_model.find(address).await?;
         let next = self.next.lock().expect("what the next does").take();
@@ -959,6 +1208,13 @@ impl FindsAccountByAddress for WatchedAddress {
 
 #[async_trait]
 impl FindsConfirmedAccountByAddress for WatchedAddress {
+    /// The account `address` belongs to, where it is confirmed and not forgotten, doing what the
+    /// scenario said the next finding does to it once it is found.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the next finding does has been poisoned by a panic while it was held.
+    /// Never otherwise in practice: a request being served holds its transaction until it is over.
     async fn find_confirmed(&self, address: &EmailAddress) -> Result<Option<AccountId>, Failure> {
         let found = self.read_model.find_confirmed(address).await?;
         let next = self.next.lock().expect("what the next does").take();
@@ -975,6 +1231,13 @@ impl FindsConfirmedAccountByAddress for WatchedAddress {
 // when nothing has yet, and are put in the one already there when something has, so that a
 // scenario can send a request of one kind carrying the id another kind claimed.
 
+/// Stands up the application's registering, in the mediator already there or in a new one.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's registering")]
 async fn the_applications_registering(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1001,8 +1264,15 @@ async fn the_applications_registering(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Confirming, and asking what a link to confirm is worth, are put in the mediator registering stood
-// up, beside registering, over the same accounts, links and validation.
+/// Confirming, and asking what a link to confirm is worth, are put in the mediator registering
+/// stood up, beside registering, over the same accounts, links and validation.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where no mediator,
+/// or no validation, stands in front of it yet; where the mediator already has a handler for what
+/// it stands up; or where the validation already has a validator for it, or was left poisoned by a
+/// validator that panicked.
 #[given(expr = "the application's confirming")]
 async fn the_applications_confirming(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1031,9 +1301,15 @@ async fn the_applications_confirming(world: &mut Accounts) {
     mediator.handle_query(worth).expect("registered");
 }
 
-// Put in the mediator registering stands up, over the same accounts, queue, record of emails
-// written, requests already handled and links, so that confirming, stood up beside it, reads the
-// links it sends.
+/// Put in the mediator registering stands up, over the same accounts, queue, record of emails
+/// written, requests already handled and links, so that confirming, stood up beside it, reads the
+/// links it sends.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's sending of the confirmation link again")]
 async fn the_applications_sending_again(world: &mut Accounts) {
     the_applications_registering(world).await;
@@ -1050,8 +1326,15 @@ async fn the_applications_sending_again(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Signing in's handler over the accounts, the accounts found by their address, and the application's
-// password hasher; and signing in with Google's beside it, as the application has the two.
+/// Signing in's handler over the accounts, the accounts found by their address, and the
+/// application's password hasher; and signing in with Google's beside it, as the application has
+/// the two.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where Argon2 fails
+/// while the application's hasher is made ready; or where the mediator already has a handler for
+/// what it stands up.
 #[given(expr = "the application's signing in")]
 #[given(expr = "the application's signing in with Google")]
 async fn the_applications_signing_in(world: &mut Accounts) {
@@ -1086,6 +1369,13 @@ async fn the_applications_signing_in(world: &mut Accounts) {
 
 // Validated first, though asking has no rules of its own, so that what stands beside it in the
 // mediator is validated too.
+/// Stands up the application's asking to set a password, in the mediator already there or in a new
+/// one.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; or where the
+/// mediator already has a handler for what it stands up.
 #[given(expr = "the application's asking to set a password")]
 async fn the_applications_asking_to_set_a_password(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1104,8 +1394,14 @@ async fn the_applications_asking_to_set_a_password(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Over the accounts found by their address, which the scenario can have forget an account just
-// after finding it.
+/// Over the accounts found by their address, which the scenario can have forget an account just
+/// after finding it.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's asking for a way back in")]
 async fn the_applications_asking_for_a_way_back_in(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1132,9 +1428,16 @@ async fn the_applications_asking_for_a_way_back_in(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Setting, and asking what a link to set a new password is worth, are put in the mediator asking
-// for a way back in, or asking to set a password, stood up, over the same accounts, links and
-// record of requests carried out, with the application's password hasher.
+/// Setting, and asking what a link to set a new password is worth, are put in the mediator asking
+/// for a way back in, or asking to set a password, stood up, over the same accounts, links and
+/// record of requests carried out, with the application's password hasher.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where Argon2 fails
+/// while the application's hasher is made ready; where no mediator, or no validation, stands in
+/// front of it yet; where the mediator already has a handler for what it stands up; or where the
+/// validation already has a validator for it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's setting of new passwords")]
 async fn the_applications_setting(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1169,8 +1472,15 @@ async fn the_applications_setting(world: &mut Accounts) {
     mediator.handle_query(worth).expect("registered");
 }
 
-// Put in the mediator asking for a way back in stood up, over the same accounts, with the
-// application's password hasher and the email queue.
+/// Put in the mediator asking for a way back in stood up, over the same accounts, with the
+/// application's password hasher and the email queue.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where Argon2 fails
+/// while the application's hasher is made ready; where no mediator, or no validation, stands in
+/// front of it yet; where the mediator already has a handler for what it stands up; or where the
+/// validation already has a validator for it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's changing of passwords")]
 async fn the_applications_changing_passwords(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1190,6 +1500,13 @@ async fn the_applications_changing_passwords(world: &mut Accounts) {
         .expect("registered");
 }
 
+/// Stands up the application's changing of names, in the mediator already there or in a new one.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's changing of names")]
 async fn the_applications_changing_names(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1208,9 +1525,16 @@ async fn the_applications_changing_names(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Asking to move, moving and asking what a link to move is worth, put in the mediator registering
-// stands up, beside registering, over the same accounts, queue and links, with the application's
-// password hasher.
+/// Asking to move, moving and asking what a link to move is worth, put in the mediator registering
+/// stands up, beside registering, over the same accounts, queue and links, with the application's
+/// password hasher.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where Argon2 fails
+/// while the application's hasher is made ready; where the mediator already has a handler for what
+/// it stands up; or where the validation already has a validator for it, or was left poisoned by a
+/// validator that panicked.
 #[given(expr = "the application's changing of email addresses")]
 async fn the_applications_changing_email_addresses(world: &mut Accounts) {
     the_applications_registering(world).await;
@@ -1251,8 +1575,14 @@ async fn the_applications_changing_email_addresses(world: &mut Accounts) {
     mediator.handle_query(worth).expect("registered");
 }
 
-// Finding profiles, asked in a read-only transaction, as every query is, with the application's
-// password hasher beside it, for the accounts given a password.
+/// Finding profiles, asked in a read-only transaction, as every query is, with the application's
+/// password hasher beside it, for the accounts given a password.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where Argon2 fails
+/// while the application's hasher is made ready; or where the mediator already has a handler for
+/// what it stands up.
 #[given(expr = "the application's finding of profiles")]
 async fn the_applications_finding_of_profiles(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1265,9 +1595,15 @@ async fn the_applications_finding_of_profiles(world: &mut Accounts) {
     mediator.handle_query(handler).expect("registered");
 }
 
-// What the accounts page asks of the application: giving roles, over the accounts found by their
-// address, and taking them and listing who holds them, over the accounts found by the roles they
-// hold.
+/// What the accounts page asks of the application: giving roles, over the accounts found by their
+/// address, and taking them and listing who holds them, over the accounts found by the roles they
+/// hold.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's accounts")]
 async fn the_applications_accounts(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1301,8 +1637,14 @@ async fn the_applications_accounts(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Making keys, with the keys the site makes, and listing an account's keys, asked in a read-only
-// transaction, as every query is.
+/// Making keys, with the keys the site makes, and listing an account's keys, asked in a read-only
+/// transaction, as every query is.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's creating of API keys")]
 async fn the_applications_creating_of_api_keys(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1321,8 +1663,14 @@ async fn the_applications_creating_of_api_keys(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Making keys, as creating them is stood up, and knowing who a key sent belongs to, asked of the
-// accounts by API key, as every request an app makes asks it.
+/// Making keys, as creating them is stood up, and knowing who a key sent belongs to, asked of the
+/// accounts by API key, as every request an app makes asks it.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's identifying of API keys")]
 async fn the_applications_identifying_of_api_keys(world: &mut Accounts) {
     the_applications_creating_of_api_keys(world).await;
@@ -1335,8 +1683,14 @@ async fn the_applications_identifying_of_api_keys(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Changing the limits of keys, beside making, listing and knowing them, with the keys found by their
-// ids in the accounts by API key.
+/// Changing the limits of keys, beside making, listing and knowing them, with the keys found by
+/// their ids in the accounts by API key.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's changing of the limits of API keys")]
 async fn the_applications_changing_of_the_limits_of_api_keys(world: &mut Accounts) {
     the_applications_identifying_of_api_keys(world).await;
@@ -1353,8 +1707,14 @@ async fn the_applications_changing_of_the_limits_of_api_keys(world: &mut Account
         .expect("registered");
 }
 
-// Revoking keys, beside making and listing them, and knowing them, so that a key revoked can be
-// shown to be known to nobody.
+/// Revoking keys, beside making and listing them, and knowing them, so that a key revoked can be
+/// shown to be known to nobody.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's revoking of API keys")]
 async fn the_applications_revoking_of_api_keys(world: &mut Accounts) {
     the_applications_identifying_of_api_keys(world).await;
@@ -1369,8 +1729,14 @@ async fn the_applications_revoking_of_api_keys(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Listing the keys of every account, found in the accounts by API key, beside revoking keys and
-// changing their limits, which change what is listed.
+/// Listing the keys of every account, found in the accounts by API key, beside revoking keys and
+/// changing their limits, which change what is listed.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's listing of every account's API keys")]
 async fn the_applications_listing_of_every_accounts_api_keys(world: &mut Accounts) {
     the_applications_changing_of_the_limits_of_api_keys(world).await;
@@ -1391,8 +1757,13 @@ async fn the_applications_listing_of_every_accounts_api_keys(world: &mut Account
         .expect("registered");
 }
 
-// Asking to forget an account, forgetting it, and asking what a link to confirm forgetting is worth,
-// over the accounts found by their roles, which say who the administrators are.
+/// Asking to forget an account, forgetting it, and asking what a link to confirm forgetting is
+/// worth, over the accounts found by their roles, which say who the administrators are.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; or where the
+/// mediator already has a handler for what it stands up.
 #[given(expr = "the application's forgetting of accounts")]
 async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1422,15 +1793,25 @@ async fn the_applications_forgetting_of_accounts(world: &mut Accounts) {
     mediator.handle_query(worth).expect("registered");
 }
 
-// A mediator running each report in a transaction of its own, as whatever found the service down
-// asks it, which reporting is put in once the scenario says where the administrator is.
+/// A mediator running each report in a transaction of its own, as whatever found the service down
+/// asks it, which reporting is put in once the scenario says where the administrator is.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says.
 #[given(expr = "the application's reporting of unreachable services")]
 async fn the_applications_reporting_of_unreachable_services(world: &mut Accounts) {
     let postgres = stood_up(world).await;
     a_mediator(world, &postgres);
 }
 
-// Where the site is set up to tell its administrator, which reporting is made with.
+/// Where the site is set up to tell its administrator, which reporting is made with.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where no mediator,
+/// or no validation, stands in front of it yet; or where the mediator already has a handler for
+/// what it stands up.
 #[given(expr = "the site's administrator is at {string}")]
 async fn the_administrator_is_at(world: &mut Accounts, address: String) {
     let postgres = stood_up(world).await;
@@ -1444,9 +1825,15 @@ async fn the_administrator_is_at(world: &mut Accounts, address: String) {
         .expect("registered");
 }
 
-// Reading and pruning the server's log, over the accounts that say who is an administrator and the log kept in
-// the scenario's database, asked in a read-only transaction, as every query is. What is in the log
-// is put there by the scenario's own steps, as the logger's stream would have written it.
+/// Reading and pruning the server's log, over the accounts that say who is an administrator and the
+/// log kept in the scenario's database, asked in a read-only transaction, as every query is. What
+/// is in the log is put there by the scenario's own steps, as the logger's stream would have
+/// written it.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; or where the
+/// mediator already has a handler for what it stands up.
 #[given(expr = "the application's server log")]
 async fn the_applications_server_log(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1465,9 +1852,14 @@ async fn the_applications_server_log(world: &mut Accounts) {
         .expect("registered");
 }
 
-// Asking when an account may ask again, which is read from what was written and asked in a
-// read-only transaction as every query is. Asking itself is put in the mediator once the people to
-// ask are named, since they are what its handler is made with.
+/// Asking when an account may ask again, which is read from what was written and asked in a
+/// read-only transaction as every query is. Asking itself is put in the mediator once the people to
+/// ask are named, since they are what its handler is made with.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; or where the
+/// mediator already has a handler for what it stands up.
 #[given(expr = "the application's asking for emergency access")]
 async fn the_applications_asking_for_emergency_access(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -1479,6 +1871,13 @@ async fn the_applications_asking_for_emergency_access(world: &mut Accounts) {
     mediator.handle_query(handler).expect("registered");
 }
 
+/// Stands up the application's asking for emergency access, with the emergency contacts at
+/// `contacts`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says, nothing stands in
+/// front of asking for emergency access to send it, or its handler is already registered.
 async fn asking_the(world: &mut Accounts, contacts: Vec<String>) {
     let postgres = stood_up(world).await;
     let handler = AskForEmergencyAccessHandler::new(
@@ -1492,20 +1891,39 @@ async fn asking_the(world: &mut Accounts, contacts: Vec<String>) {
         .expect("registered");
 }
 
+/// Puts asking for emergency access, with the emergency contacts at `first` and `second`, in the
+/// mediator.
+///
+/// # Panics
+///
+/// As `asking_the` does: where the scenario's database cannot be made or reached, nothing stands in
+/// front of asking for emergency access to send it, or its handler is already registered.
 #[given(expr = "the emergency contacts are at {string} and {string}")]
 async fn the_contacts_are_at(world: &mut Accounts, first: String, second: String) {
     asking_the(world, vec![first, second]).await;
 }
 
+/// Puts asking for emergency access, with no emergency contacts, in the mediator.
+///
+/// # Panics
+///
+/// As `asking_the` does: where the scenario's database cannot be made or reached, nothing stands in
+/// front of asking for emergency access to send it, or its handler is already registered.
 #[given(expr = "no emergency contacts are set")]
 async fn no_contacts(world: &mut Accounts) {
     asking_the(world, Vec::new()).await;
 }
 
-// What is done to tournaments, over the tournaments and the accounts that run them, with every
-// address a tournament has been found at, and the administrator told of what they would want to
-// know of at "administrator@example.com". Accounts are found by their address over the read model
-// the scenario can have forget an account just after finding it.
+/// What is done to tournaments, over the tournaments and the accounts that run them, with every
+/// address a tournament has been found at, and the administrator told of what they would want to
+/// know of at "administrator@example.com". Accounts are found by their address over the read model
+/// the scenario can have forget an account just after finding it.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's tournaments")]
 async fn the_applications_tournaments(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -2477,9 +2895,16 @@ async fn the_applications_tournaments(world: &mut Accounts) {
         .expect("registered");
 }
 
-// The application's tournaments, with making and revoking keys beside them in the one mediator, and
-// asking what a key may do in a tournament: the key known as every request an app makes knows it,
-// from the accounts by API key, and the part its account has asked of the tournaments by account.
+/// The application's tournaments, with making and revoking keys beside them in the one mediator,
+/// and asking what a key may do in a tournament: the key known as every request an app makes knows
+/// it, from the accounts by API key, and the part its account has asked of the tournaments by
+/// account.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's tournaments and API keys")]
 async fn the_applications_tournaments_and_api_keys(world: &mut Accounts) {
     the_applications_tournaments(world).await;
@@ -2514,8 +2939,8 @@ async fn the_applications_tournaments_and_api_keys(world: &mut Accounts) {
         .expect("registered");
 }
 
-// The application's games, each asking a request of its own, as an operation's asking is part of
-// the request it serves.
+/// The application's games, each asking a request of its own, as an operation's asking is part of
+/// the request it serves.
 struct GamesInARequest {
     games: GamesKeptByCompetitions<Arc<ProjectingEventStore<Store>>>,
     unit_of_work: Arc<UnitOfWork>,
@@ -2523,6 +2948,11 @@ struct GamesInARequest {
 
 #[async_trait]
 impl Games for GamesInARequest {
+    /// Whether `player` has played any game in use in `tournament`, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn has_played(
         &self,
         tournament: &TournamentId,
@@ -2533,6 +2963,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Whether changing the knockout `competition` of `tournament` to a draw of `draw`'s shape
+    /// moves a player who has played in it, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn moves_a_player_who_has_played(
         &self,
         tournament: &TournamentId,
@@ -2547,6 +2983,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Which rounds of the knockout `competition` of `tournament` have a match won by playing it,
+    /// and which have any game in use, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn knockout_rounds_played(
         &self,
         tournament: &TournamentId,
@@ -2557,6 +2999,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Whether the player of a team `player` has played any game in use in any of the tests of
+    /// `tournament`, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn team_player_has_played(
         &self,
         tournament: &TournamentId,
@@ -2567,6 +3015,11 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Every player who has played any game in use in `tournament`, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn players_who_have_played(
         &self,
         tournament: &TournamentId,
@@ -2576,6 +3029,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Every player of a team who has played any game in use in any of the tests of `tournament`,
+    /// asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn team_players_who_have_played(
         &self,
         tournament: &TournamentId,
@@ -2585,6 +3044,12 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// Whether the competition `competition` of `tournament` has any game kept, not only one in
+    /// use, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn has_any_in(
         &self,
         tournament: &TournamentId,
@@ -2595,6 +3060,11 @@ impl Games for GamesInARequest {
             .await
     }
 
+    /// What has been played in the test `test` of `tournament`, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: a request being served holds its transaction until it is over.
     async fn played_in(
         &self,
         tournament: &TournamentId,
@@ -2606,8 +3076,14 @@ impl Games for GamesInARequest {
     }
 }
 
-// The application's tournaments, and its games: the ones the tournaments' competitions keep, read
-// from the event store as an operation would.
+/// The application's tournaments, and its games: the ones the tournaments' competitions keep, read
+/// from the event store as an operation would.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where the mediator
+/// already has a handler for what it stands up; or where the validation already has a validator for
+/// it, or was left poisoned by a validator that panicked.
 #[given(expr = "the application's games")]
 async fn the_applications_games(world: &mut Accounts) {
     the_applications_tournaments(world).await;

@@ -1,8 +1,9 @@
-// The steps of a tournament's teams, their players and its competitions, and of what an app and the
-// players' pages are told of what is in it, over the world of the tournaments the read models hold,
-// in support/held_tournaments.rs. Each is added and changed by the tournament itself, so that what
-// the read model is given is what the application would give it, and what it answers is asked as
-// the application asks. Included by the steps of the features about what is in a tournament.
+//! The steps of a tournament's teams, their players and its competitions, and of what an app and
+//! the players' pages are told of what is in it, over the world of the tournaments the read models
+//! hold, in `support/held_tournaments.rs`. Each is added and changed by the tournament itself, so
+//! that what the read model is given is what the application would give it, and what it answers is
+//! asked as the application asks. Included by the steps of the features about what is in a
+//! tournament.
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::tournament_contents::{
@@ -26,18 +27,33 @@ use serde_json::{Value, json};
 
 use crate::held_tournaments::{HeldTournaments, TeamMade, TeamPlayerMade, quoted};
 
-// The website every tournament is on, where a scenario names none.
+/// The website every tournament is on, where a scenario names none.
 const ITS_WEBSITE: &str = "croquetscores.com";
 
+/// A competition of one game a match.
+///
+/// # Panics
+///
+/// Never in practice: one is a best of.
 fn one() -> BestOf {
     BestOf::new(1.0).expect("a best of")
 }
 
+/// The competition's name `name`.
+///
+/// # Panics
+///
+/// Where `name` is not one a competition can have, which is a fault in the scenario.
 fn named(name: &str) -> CompetitionName {
     CompetitionName::new(name).expect("a name")
 }
 
 impl HeldTournaments {
+    /// The id of the tournament `called`, as it is written.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created.
     pub(crate) fn the_id_of(&self, called: &str) -> String {
         self.made
             .iter()
@@ -46,6 +62,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("No tournament called {called} was created."))
     }
 
+    /// The team called `name` that was added to `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where `tournament` has no team called `name`.
     fn the_team_made(&mut self, name: &str, tournament: &str) -> &mut TeamMade {
         self.in_it
             .teams
@@ -54,6 +75,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{tournament} has no team called {name}."))
     }
 
+    /// The player called `name` that was added to `team` of `tournament`.
+    ///
+    /// # Panics
+    ///
+    /// Where `team` of `tournament` has no player called `name`.
     fn the_team_player_made(&self, name: &str, team: &str, tournament: &str) -> TeamPlayerMade {
         self.in_it
             .team_players
@@ -63,7 +89,13 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{team} of {tournament} has no player called {name}."))
     }
 
-    // The team said again as it is now, since an update says everything it is.
+    /// The team said again as it is now, since an update says everything it is.
+    ///
+    /// # Panics
+    ///
+    /// Where `tournament` has no team called `name`; or, as `done_to` does, where no tournament
+    /// called `tournament` was created, it refuses the change, or the read models do not take what
+    /// it records.
     async fn team_updated(&mut self, name: &str, tournament: &str) {
         let team = self.the_team_made(name, tournament).clone();
         self.done_to(tournament, |each, by, at| {
@@ -77,6 +109,11 @@ impl HeldTournaments {
         .await;
     }
 
+    /// The tournament an app was told of.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was asked for, or none was read.
     fn read_for_an_app(&self) -> &TournamentForAppsRead {
         self.in_it
             .read
@@ -86,6 +123,12 @@ impl HeldTournaments {
             .expect("No tournament was read.")
     }
 
+    /// The player called `name` an app was told of.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was asked for or read, as `read_for_an_app` does, or no player called
+    /// `name` was read.
     fn player_read(&self, name: &str) -> &PlayerForApps {
         self.read_for_an_app()
             .players
@@ -94,6 +137,12 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The team called `name` an app was told of.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was asked for or read, as `read_for_an_app` does, or no team called
+    /// `name` was read.
     fn team_read(&self, name: &str) -> &TeamForApps {
         self.read_for_an_app()
             .teams
@@ -102,6 +151,12 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The competition called `name` an app was told of.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament was asked for or read, as `read_for_an_app` does, or no competition
+    /// called `name` was read.
     fn competition_read(&self, name: &str) -> &CompetitionForApps {
         self.read_for_an_app()
             .competitions
@@ -110,6 +165,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The people of the tournament the players' pages were told of.
+    ///
+    /// # Panics
+    ///
+    /// Where nobody was asked for, or the asking failed.
     pub(crate) fn people_read(&self) -> &PeopleOfTournament {
         self.in_it
             .people
@@ -119,6 +179,12 @@ impl HeldTournaments {
             .unwrap_or_else(|failure| panic!("Nobody was read back: {failure}"))
     }
 
+    /// The player called `name` the players' pages were told of.
+    ///
+    /// # Panics
+    ///
+    /// As `people_read` does, where nobody was asked for or the asking failed, or where no player
+    /// called `name` was read.
     fn player_of_the_pages(&self, name: &str) -> &PlayerOfTournamentPage {
         self.people_read()
             .players
@@ -127,6 +193,12 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// The player called `name` of `team` the players' pages were told of.
+    ///
+    /// # Panics
+    ///
+    /// As `people_read` does, where nobody was asked for or the asking failed, or where `team` was
+    /// not read with a player called `name`.
     fn team_player_of_the_pages(&self, name: &str, team: &str) -> &TeamPlayerOfTournamentPage {
         self.people_read()
             .teams
@@ -136,6 +208,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} was not read."))
     }
 
+    /// What the read model holds of the team player called `name`.
+    ///
+    /// # Panics
+    ///
+    /// Where it holds no team player called `name`.
     fn held_team_player(&self, name: &str) -> &Value {
         self.in_it
             .team_players_held
@@ -144,7 +221,11 @@ impl HeldTournaments {
             .unwrap_or_else(|| panic!("{name} is not held: {:?}", self.in_it.team_players_held))
     }
 
-    // The tournament whose id is written `id` asked for as the API asks, in a request of its own.
+    /// The tournament whose id is written `id` asked for as the API asks, in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made, as `standing` does, or the asking fails.
     async fn ask_for_an_app(&mut self, website: &str, id: &str) {
         let standing = self.standing().await;
         let contents = Arc::clone(&standing.contents);
@@ -156,6 +237,12 @@ impl HeldTournaments {
         self.in_it.read = Some(read);
     }
 
+    /// The competition `competition` of `tournament` asked for as the API asks, in a request of its
+    /// own.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be made, as `standing` does, or the asking fails.
     async fn ask_for_a_competition(&mut self, tournament: &str, competition: &str) {
         let standing = self.standing().await;
         let contents = Arc::clone(&standing.contents);
@@ -174,11 +261,23 @@ impl HeldTournaments {
 
 // Its teams and their players ---------------------------------------------------------------------
 
+/// Adds the team `name` to `tournament` with the short name `short`.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, it refuses the change, or the read models
+/// do not take what it records, as `HeldTournaments::done_to` says.
 #[given(expr = "the team {string} is added to {string} with the short name {string}")]
 async fn team_added(world: &mut HeldTournaments, name: String, tournament: String, short: String) {
     add_the_team(world, name, tournament, short, None).await;
 }
 
+/// Adds the team `name` to `tournament` with the short name `short`, flying the flag `flag`.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, it refuses the change, or the read models
+/// do not take what it records, as `HeldTournaments::done_to` says.
 #[given(
     expr = "the team {string} is added to {string} with the short name {string}, flying the flag {string}"
 )]
@@ -192,6 +291,13 @@ async fn team_added_flying(
     add_the_team(world, name, tournament, short, Some(flag)).await;
 }
 
+/// The team `name` added to `tournament` with the short name `short`, flying `flag` where there is
+/// one.
+///
+/// # Panics
+///
+/// As `done_to` does: where no tournament called `tournament` was created, it refuses the change,
+/// or the read models do not take what it records.
 async fn add_the_team(
     world: &mut HeldTournaments,
     name: String,
@@ -220,6 +326,13 @@ async fn add_the_team(
 }
 
 // Called by the name it was added with from here on, as a scenario goes on calling it.
+/// Renames the team `name` of `tournament` to `renamed`.
+///
+/// # Panics
+///
+/// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
+/// it refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to` says.
 #[given(expr = "the team {string} of {string} is renamed {string}")]
 async fn team_renamed(
     world: &mut HeldTournaments,
@@ -231,6 +344,13 @@ async fn team_renamed(
     world.team_updated(&name, &tournament).await;
 }
 
+/// Gives the team `name` of `tournament` the short name `short`.
+///
+/// # Panics
+///
+/// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
+/// it refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to` says.
 #[given(expr = "the team {string} of {string} is given the short name {string}")]
 async fn team_given_the_short_name(
     world: &mut HeldTournaments,
@@ -242,6 +362,13 @@ async fn team_given_the_short_name(
     world.team_updated(&name, &tournament).await;
 }
 
+/// Archives the team `name` of `tournament`.
+///
+/// # Panics
+///
+/// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
+/// it refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to` says.
 #[given(expr = "the team {string} of {string} is archived")]
 async fn team_archived(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_team_made(&name, &tournament).id.clone();
@@ -250,6 +377,13 @@ async fn team_archived(world: &mut HeldTournaments, name: String, tournament: St
         .await;
 }
 
+/// Restores the team `name` of `tournament`.
+///
+/// # Panics
+///
+/// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
+/// it refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to` says.
 #[given(expr = "the team {string} of {string} is restored")]
 async fn team_restored(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_team_made(&name, &tournament).id.clone();
@@ -258,6 +392,13 @@ async fn team_restored(world: &mut HeldTournaments, name: String, tournament: St
         .await;
 }
 
+/// Moves the team `name` of `tournament` up.
+///
+/// # Panics
+///
+/// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
+/// it refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to` says.
 #[given(expr = "the team {string} of {string} is moved up")]
 async fn team_moved_up(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_team_made(&name, &tournament).id.clone();
@@ -268,6 +409,13 @@ async fn team_moved_up(world: &mut HeldTournaments, name: String, tournament: St
         .await;
 }
 
+/// Adds the player `name` to the team `team` of `tournament`.
+///
+/// # Panics
+///
+/// Where `tournament` has no team called `team`, or no tournament called `tournament` was created,
+/// it refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to` says.
 #[given(expr = "the player {string} is added to the team {string} of {string}")]
 async fn team_player_added(
     world: &mut HeldTournaments,
@@ -294,6 +442,13 @@ async fn team_player_added(
         .await;
 }
 
+/// Renames the player `name` of the team `team` of `tournament` to `renamed`.
+///
+/// # Panics
+///
+/// Where no player called `name` was added to the team `team` of `tournament`, or no tournament
+/// called `tournament` was created, it refuses the change, or the read models do not take what it
+/// records, as `HeldTournaments::done_to` says.
 #[given(expr = "the player {string} of the team {string} of {string} is renamed {string}")]
 async fn team_player_renamed(
     world: &mut HeldTournaments,
@@ -314,6 +469,13 @@ async fn team_player_renamed(
         .await;
 }
 
+/// Archives the player `name` of the team `team` of `tournament`.
+///
+/// # Panics
+///
+/// Where no player called `name` was added to the team `team` of `tournament`, or no tournament
+/// called `tournament` was created, it refuses the change, or the read models do not take what it
+/// records, as `HeldTournaments::done_to` says.
 #[given(expr = "the player {string} of the team {string} of {string} is archived")]
 async fn team_player_archived(
     world: &mut HeldTournaments,
@@ -329,6 +491,13 @@ async fn team_player_archived(
         .await;
 }
 
+/// Restores the player `name` of the team `team` of `tournament`.
+///
+/// # Panics
+///
+/// Where no player called `name` was added to the team `team` of `tournament`, or no tournament
+/// called `tournament` was created, it refuses the change, or the read models do not take what it
+/// records, as `HeldTournaments::done_to` says.
 #[given(expr = "the player {string} of the team {string} of {string} is restored")]
 async fn team_player_restored(
     world: &mut HeldTournaments,
@@ -347,6 +516,13 @@ async fn team_player_restored(
 // Its competitions --------------------------------------------------------------------------------
 
 // A second of a name is the one the scenario means from there on, which is why it says "again".
+/// Adds a competition of `kind` called `name` to `tournament`.
+///
+/// # Panics
+///
+/// Where `name` is not one a competition can have, or no tournament called `tournament` was
+/// created, it refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to` says.
 #[given(regex = r#"^a (block|Swiss|knockout) called "([^"]*)" is added(?: again)? to "([^"]*)"$"#)]
 async fn competition_added(
     world: &mut HeldTournaments,
@@ -381,6 +557,13 @@ async fn competition_added(
 
 // Remembered by its two teams' short names as they are when it is added, which is what a scenario
 // goes on calling it.
+/// Adds the test between the teams `first` and `second` to `tournament`.
+///
+/// # Panics
+///
+/// Where `tournament` has no team called `first` or `second`, or no tournament called `tournament`
+/// was created, it refuses the change, or the read models do not take what it records, as
+/// `HeldTournaments::done_to` says.
 #[given(expr = "the test between {string} and {string} is added to {string}")]
 async fn test_added(
     world: &mut HeldTournaments,
@@ -409,6 +592,13 @@ async fn test_added(
         .await;
 }
 
+/// Renames the block `name` of `tournament` to `renamed`.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `tournament`, `renamed` is not one a competition
+/// can have, or no tournament called `tournament` was created, it refuses the change, or the read
+/// models do not take what it records, as `HeldTournaments::done_to` says.
 #[given(expr = "the block {string} of {string} is renamed {string}")]
 async fn block_renamed(
     world: &mut HeldTournaments,
@@ -434,6 +624,13 @@ async fn block_renamed(
         .await;
 }
 
+/// Archives the block or test `name` of `tournament`.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `tournament`, or no tournament called
+/// `tournament` was created, it refuses the change, or the read models do not take what it records,
+/// as `HeldTournaments::done_to` says.
 #[given(regex = r#"^the (?:block|test) "([^"]*)" is archived in "([^"]*)"$"#)]
 async fn competition_archived(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_competition_id(&name, &tournament);
@@ -444,6 +641,13 @@ async fn competition_archived(world: &mut HeldTournaments, name: String, tournam
         .await;
 }
 
+/// Restores the block or test `name` of `tournament`.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `tournament`, or no tournament called
+/// `tournament` was created, it refuses the change, or the read models do not take what it records,
+/// as `HeldTournaments::done_to` says.
 #[given(regex = r#"^the (?:block|test) "([^"]*)" is restored in "([^"]*)"$"#)]
 async fn competition_restored(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_competition_id(&name, &tournament);
@@ -454,6 +658,13 @@ async fn competition_restored(world: &mut HeldTournaments, name: String, tournam
         .await;
 }
 
+/// Moves the block `name` of `tournament` up.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `tournament`, or no tournament called
+/// `tournament` was created, it refuses the change, or the read models do not take what it records,
+/// as `HeldTournaments::done_to` says.
 #[given(expr = "the block {string} is moved up in {string}")]
 async fn competition_moved_up(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_competition_id(&name, &tournament);
@@ -466,18 +677,36 @@ async fn competition_moved_up(world: &mut HeldTournaments, name: String, tournam
 
 // What an app is told -----------------------------------------------------------------------------
 
+/// Asks for `tournament` as an app would, on the website every tournament is on.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, the scenario's database cannot be made, or
+/// the asking fails, as `HeldTournaments::ask_for_an_app` says.
 #[when(expr = "{string} is read for an app")]
 async fn read_for_an_app(world: &mut HeldTournaments, tournament: String) {
     let id = world.the_id_of(&tournament);
     world.ask_for_an_app(ITS_WEBSITE, &id).await;
 }
 
+/// Asks for `tournament` as an app would, on the website `website`.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, the scenario's database cannot be made, or
+/// the asking fails, as `HeldTournaments::ask_for_an_app` says.
 #[when(expr = "{string} is read for an app on the website {string}")]
 async fn read_for_an_app_on(world: &mut HeldTournaments, tournament: String, website: String) {
     let id = world.the_id_of(&tournament);
     world.ask_for_an_app(&website, &id).await;
 }
 
+/// Asks for a tournament there is not, as an app would.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or the asking fails, as
+/// `HeldTournaments::ask_for_an_app` says.
 #[when(expr = "a tournament there is not is read for an app")]
 async fn none_read_for_an_app(world: &mut HeldTournaments) {
     world
@@ -485,6 +714,13 @@ async fn none_read_for_an_app(world: &mut HeldTournaments) {
         .await;
 }
 
+/// Asks for the competition `name` of `tournament`, as an app would.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `tournament`, no tournament called `tournament`
+/// was created, the scenario's database cannot be made, or the asking fails, as
+/// `HeldTournaments::ask_for_a_competition` says.
 #[when(expr = "the competition {string} of {string} is read for an app")]
 async fn competition_read_for_an_app(
     world: &mut HeldTournaments,
@@ -496,6 +732,14 @@ async fn competition_read_for_an_app(
     world.ask_for_a_competition(&of, &competition).await;
 }
 
+/// Asks for the competition `name` of `tournament` as one of the tournament `other`, as an app
+/// would.
+///
+/// # Panics
+///
+/// Where no competition called `name` was added to `tournament`, no tournament called `other` was
+/// created, the scenario's database cannot be made, or the asking fails, as
+/// `HeldTournaments::ask_for_a_competition` says.
 #[when(expr = "the competition {string} of {string} is read for an app as one of {string}")]
 async fn competition_read_as_one_of(
     world: &mut HeldTournaments,
@@ -508,6 +752,12 @@ async fn competition_read_as_one_of(
     world.ask_for_a_competition(&of, &competition).await;
 }
 
+/// Asks for a competition of a tournament there is not, as an app would.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or the asking fails, as
+/// `HeldTournaments::ask_for_a_competition` says.
 #[when(expr = "a competition of a tournament there is not is read for an app")]
 async fn competition_of_none_read(world: &mut HeldTournaments) {
     world
@@ -515,11 +765,21 @@ async fn competition_of_none_read(world: &mut HeldTournaments) {
         .await;
 }
 
+/// Checks the tournament asked for was not found.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or one was read.
 #[then(expr = "no tournament is read")]
 fn no_tournament_is_read(world: &mut HeldTournaments) {
     assert_eq!(world.in_it.read, Some(None));
 }
 
+/// Checks the players read are those `said` names, in its order.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, or other players were read.
 #[then(regex = r"^the players read are (.+)$")]
 fn the_players_read_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -531,11 +791,22 @@ fn the_players_read_are(world: &mut HeldTournaments, said: String) {
     assert_eq!(read, quoted(&said));
 }
 
+/// Checks no players were read.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, or players were read.
 #[then(expr = "no players are read")]
 fn no_players_are_read(world: &mut HeldTournaments) {
     assert_eq!(world.read_for_an_app().players, Vec::new());
 }
 
+/// Checks the player `name` was read with the world ranking name `said`.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the player was not read, or was read with
+/// another world ranking name.
 #[then(expr = "the player {string} is read with the world ranking name {string}")]
 fn player_read_with_the_world_ranking_name(
     world: &mut HeldTournaments,
@@ -545,21 +816,44 @@ fn player_read_with_the_world_ranking_name(
     assert_eq!(world.player_read(&name).world_ranking_name, said);
 }
 
+/// Checks the player `name` was read with the handicap `said`.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the player was not read, or was read with
+/// no handicap or another one.
 #[then(expr = "the player {string} is read with the handicap {string}")]
 fn player_read_with_the_handicap(world: &mut HeldTournaments, name: String, said: String) {
     assert_eq!(world.player_read(&name).handicap, Some(said));
 }
 
+/// Checks the player `name` was read with no handicap.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the player was not read, or was read with a
+/// handicap.
 #[then(expr = "the player {string} is read with no handicap")]
 fn player_read_with_no_handicap(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.player_read(&name).handicap, None);
 }
 
+/// Checks the player `name` was read representing `said`.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the player was not read, or was read
+/// representing nothing or something else.
 #[then(expr = "the player {string} is read representing {string}")]
 fn player_read_representing(world: &mut HeldTournaments, name: String, said: String) {
     assert_eq!(world.player_read(&name).representing, Some(said));
 }
 
+/// Checks the teams read are those `said` names, in its order.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, or other teams were read.
 #[then(regex = r"^the teams read are (.+)$")]
 fn the_teams_read_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -571,11 +865,23 @@ fn the_teams_read_are(world: &mut HeldTournaments, said: String) {
     assert_eq!(read, quoted(&said));
 }
 
+/// Checks the team `name` was read with the short name `said`.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the team was not read, or was read with
+/// another short name.
 #[then(expr = "the team {string} is read with the short name {string}")]
 fn team_read_with_the_short_name(world: &mut HeldTournaments, name: String, said: String) {
     assert_eq!(world.team_read(&name).short_name, said);
 }
 
+/// Checks the team `name` was read with the players `said` names, in its order.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the team was not read, or was read with
+/// other players.
 #[then(regex = r#"^the team "([^"]*)" is read with the players (.+)$"#)]
 fn team_read_with_the_players(world: &mut HeldTournaments, name: String, said: String) {
     let read: Vec<&str> = world
@@ -587,11 +893,23 @@ fn team_read_with_the_players(world: &mut HeldTournaments, name: String, said: S
     assert_eq!(read, quoted(&said));
 }
 
+/// Checks the team `name` was read with no players.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the team was not read, or was read with
+/// players.
 #[then(expr = "the team {string} is read with no players")]
 fn team_read_with_no_players(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.team_read(&name).players, Vec::new());
 }
 
+/// Checks the player `name` of the team `team` was read with the world ranking name `said`.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the team or its player was not read, or the
+/// player was read with another world ranking name.
 #[then(
     expr = "the player {string} of the team {string} is read with the world ranking name {string}"
 )]
@@ -610,6 +928,11 @@ fn team_player_read_with_the_world_ranking_name(
     assert_eq!(player.world_ranking_name, said);
 }
 
+/// Checks the competitions read are those `said` names, in its order.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, or other competitions were read.
 #[then(regex = r"^the competitions read are (.+)$")]
 fn the_competitions_read_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -621,21 +944,43 @@ fn the_competitions_read_are(world: &mut HeldTournaments, said: String) {
     assert_eq!(read, quoted(&said));
 }
 
+/// Checks no competitions were read.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, or competitions were read.
 #[then(expr = "no competitions are read")]
 fn no_competitions_are_read(world: &mut HeldTournaments) {
     assert_eq!(world.read_for_an_app().competitions, Vec::new());
 }
 
+/// Checks the competition `name` was read as one of `kind`.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the competition was not read, or was read
+/// as another kind.
 #[then(regex = r#"^the competition "([^"]*)" is read as an? (block|swiss|knockout|test)$"#)]
 fn competition_read_as(world: &mut HeldTournaments, name: String, kind: String) {
     assert_eq!(world.competition_read(&name).kind, kind);
 }
 
+/// Checks the competition `name` was read at the address `address`.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the competition was not read, or was read
+/// at another address.
 #[then(expr = "the competition {string} is read at the address {string}")]
 fn competition_read_at(world: &mut HeldTournaments, name: String, address: String) {
     assert_eq!(world.competition_read(&name).address, address);
 }
 
+/// Checks the competition asked for was found.
+///
+/// # Panics
+///
+/// Where no competition was asked for, or it was not found.
 #[then(expr = "the competition is found")]
 fn the_competition_is_found(world: &mut HeldTournaments) {
     assert!(
@@ -648,6 +993,11 @@ fn the_competition_is_found(world: &mut HeldTournaments) {
     );
 }
 
+/// Checks the tournament asked for was found without the competition.
+///
+/// # Panics
+///
+/// Where no competition was asked for, or something else was found.
 #[then(expr = "no competition is found")]
 fn no_competition_is_found(world: &mut HeldTournaments) {
     assert_eq!(
@@ -656,6 +1006,11 @@ fn no_competition_is_found(world: &mut HeldTournaments) {
     );
 }
 
+/// Checks the tournament of the competition asked for was not found.
+///
+/// # Panics
+///
+/// Where no competition was asked for, or something else was found.
 #[then(expr = "no tournament is found")]
 fn no_tournament_is_found(world: &mut HeldTournaments) {
     assert_eq!(
@@ -667,6 +1022,12 @@ fn no_tournament_is_found(world: &mut HeldTournaments) {
 // What the players' pages are told ----------------------------------------------------------------
 
 // A refusal is what some scenarios are about, so it is kept to be asked of.
+/// Reads back the people of `tournament` for its pages, keeping a refusal.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, or the scenario's database cannot be made,
+/// as `HeldTournaments::standing` says.
 #[when(expr = "the people of {string} are read back for its pages")]
 async fn people_read_back(world: &mut HeldTournaments, tournament: String) {
     let id = world.the_id_of(&tournament);
@@ -680,6 +1041,12 @@ async fn people_read_back(world: &mut HeldTournaments, tournament: String) {
 }
 
 // As a player kept before slugs were is, which no event of the scenario's can make.
+/// Loses the slug kept for the player `name` of `tournament`.
+///
+/// # Panics
+///
+/// Where no player called `name` was added, they are not a player of `tournament`, or the
+/// scenario's database cannot be made or does not take the change.
 #[given(expr = "the slug kept for {string} of {string} is lost")]
 async fn slug_lost(world: &mut HeldTournaments, name: String, tournament: String) {
     let (_, of, player) = world.the_player_made(&name).clone();
@@ -692,11 +1059,22 @@ async fn slug_lost(world: &mut HeldTournaments, name: String, tournament: String
         .expect("lost");
 }
 
+/// Checks the player `name` was read for the pages with no slug.
+///
+/// # Panics
+///
+/// Where nobody was asked for, the asking failed, the player was not read, or was read with a slug,
+/// as `HeldTournaments::player_of_the_pages` says.
 #[then(expr = "the player {string} is read with no slug")]
 fn read_with_no_slug(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.player_of_the_pages(&name).slug, None);
 }
 
+/// Checks reading the people back for the pages was refused.
+///
+/// # Panics
+///
+/// Where nobody was asked for, or they were read back.
 #[then(expr = "the people are not read back")]
 fn people_not_read_back(world: &mut HeldTournaments) {
     assert!(
@@ -706,11 +1084,23 @@ fn people_not_read_back(world: &mut HeldTournaments) {
     );
 }
 
+/// Checks the player `name` was read for the pages as archived.
+///
+/// # Panics
+///
+/// Where nobody was asked for, the asking failed, the player was not read, or was read as not
+/// archived.
 #[then(expr = "the player {string} is read as archived")]
 fn read_as_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.player_of_the_pages(&name).archived);
 }
 
+/// Checks the player `name` of the team `team` was read for the pages with the slug `slug`.
+///
+/// # Panics
+///
+/// Where nobody was asked for, the asking failed, the player was not read, or was read with no slug
+/// or another one.
 #[then(expr = "the player {string} of the team {string} is read with the slug {string}")]
 fn team_player_read_with_the_slug(
     world: &mut HeldTournaments,
@@ -724,6 +1114,12 @@ fn team_player_read_with_the_slug(
     );
 }
 
+/// Checks the player `name` of the team `team` was read for the pages as archived.
+///
+/// # Panics
+///
+/// Where nobody was asked for, the asking failed, the player was not read, or was read as not
+/// archived.
 #[then(expr = "the player {string} of the team {string} is read as archived")]
 fn team_player_read_as_archived(world: &mut HeldTournaments, name: String, team: String) {
     assert!(world.team_player_of_the_pages(&name, &team).archived);
@@ -733,6 +1129,11 @@ fn team_player_read_as_archived(world: &mut HeldTournaments, name: String, team:
 
 // The ids a team's player is kept with, one for each sport, read from the table, since what an app
 // is told does not say them.
+/// Reads back the players of the team `team` of `tournament`, with the ids they are kept with.
+///
+/// # Panics
+///
+/// Where `tournament` has no team called `team`, or the scenario's database cannot be made or read.
 #[when(expr = "the players of the team {string} of {string} are read back")]
 async fn team_players_read_back(world: &mut HeldTournaments, team: String, tournament: String) {
     let id = world.the_team_made(&team, &tournament).id.clone();
@@ -752,6 +1153,13 @@ async fn team_players_read_back(world: &mut HeldTournaments, team: String, tourn
         .collect();
 }
 
+/// Checks the team's player `name` is held as the golf croquet world ranking player numbered
+/// `number`.
+///
+/// # Panics
+///
+/// Where the database cannot be reached or keeps no such world ranking player, as
+/// `HeldTournaments::ranked_id` says, the team's player is not held, or is held as another player.
 #[then(expr = "the team's player {string} is held as golf croquet player {int}")]
 async fn team_player_held_as_golf_croquet(world: &mut HeldTournaments, name: String, number: i32) {
     let id = world
@@ -760,6 +1168,11 @@ async fn team_player_held_as_golf_croquet(world: &mut HeldTournaments, name: Str
     assert_eq!(world.held_team_player(&name)["gc"], json!(id));
 }
 
+/// Checks the team's player `name` is held as no association croquet world ranking player.
+///
+/// # Panics
+///
+/// Where the team's player is not held, or is held as one.
 #[then(expr = "the team's player {string} is held as no association croquet player")]
 fn team_player_held_as_no_association_croquet(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_team_player(&name)["ac"], Value::Null);

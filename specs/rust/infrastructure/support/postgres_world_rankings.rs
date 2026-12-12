@@ -1,8 +1,9 @@
-// What the application's features about the world rankings stand on in Postgres: the players kept on
-// the scenario's database, read back from a connection of its own so that only what was committed
-// is read, and the import over them, which is registered when the scenario says where the
-// administrator is, since that is what it is made with, as the site's is made with its config. Put
-// beside the accounts (infrastructure/support/postgres_accounts.rs), whose parts it stands over.
+//! What the application's features about the world rankings stand on in Postgres: the players kept
+//! on the scenario's database, read back from a connection of its own so that only what was
+//! committed is read, and the import over them, which is registered when the scenario says where
+//! the administrator is, since that is what it is made with, as the site's is made with its config.
+//! Put beside the accounts (`infrastructure/support/postgres_accounts.rs`), whose parts it stands
+//! over.
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -38,13 +39,19 @@ const fn table_of(sport: WorldRankingSport) -> &'static str {
     }
 }
 
-// The players, read as anybody would read them.
+/// The players, read as anybody would read them.
 struct KeptPlayers {
     database: ScenarioDatabase,
 }
 
 #[async_trait]
 impl KeepsWorldRankings for KeptPlayers {
+    /// Every name kept for `sport`, archived or not.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the query, as
+    /// `ScenarioDatabase::connect` says.
     async fn names_kept(&self, sport: WorldRankingSport) -> Vec<String> {
         let mut outside = self.database.connect().await;
         sqlx::query_scalar(AssertSqlSafe(format!(
@@ -56,6 +63,13 @@ impl KeepsWorldRankings for KeptPlayers {
         .expect("a read")
     }
 
+    /// Whether the player of `sport` called `name` is archived, or nothing where nobody is kept by
+    /// it.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the query, as
+    /// `ScenarioDatabase::connect` says.
     async fn archived(&self, sport: WorldRankingSport, name: &str) -> Option<bool> {
         let mut outside = self.database.connect().await;
         sqlx::query_scalar(AssertSqlSafe(format!(
@@ -68,6 +82,14 @@ impl KeepsWorldRankings for KeptPlayers {
         .expect("a read")
     }
 
+    /// Puts a player called `name` straight into `sport`'s table, as an import would have left
+    /// them, with the next world ranking number and, where the sport has countries, from England.
+    /// Nothing where a player of that name is already there.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the player, as
+    /// `ScenarioDatabase::connect` says.
     async fn put_in(&self, sport: WorldRankingSport, name: &str) {
         let mut outside = self.database.connect().await;
         let (table, identifier) = (table_of(sport), identifier_of(sport));
@@ -88,6 +110,13 @@ impl KeepsWorldRankings for KeptPlayers {
         .expect("a player put in");
     }
 
+    /// Puts a golf croquet player called `name` from `country` straight into its table, with the
+    /// next world ranking number, whether or not a player of that name is there already.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the player, as
+    /// `ScenarioDatabase::connect` says.
     async fn put_in_from(&self, name: &str, country: &str) {
         let mut outside = self.database.connect().await;
         sqlx::query(
@@ -104,20 +133,45 @@ impl KeepsWorldRankings for KeptPlayers {
         .expect("a player put in");
     }
 
+    /// Changes when the player of `sport` called `name` last changed, straight in the table.
+    ///
+    /// # Panics
+    ///
+    /// As `KeptPlayers::set` does: where the database cannot be reached or does not take the
+    /// change, or where `name` is not kept just once.
     async fn last_changed_at(&self, sport: WorldRankingSport, name: &str, at: &str) {
         self.set(sport, name, "changed_at = $2::timestamptz", at)
             .await;
     }
 
+    /// Changes when the player of `sport` called `name` was archived, straight in the table.
+    ///
+    /// # Panics
+    ///
+    /// As `KeptPlayers::set` does: where the database cannot be reached or does not take the
+    /// change, or where `name` is not kept just once.
     async fn archived_at(&self, sport: WorldRankingSport, name: &str, at: &str) {
         self.set(sport, name, "archived_at = $2::timestamptz", at)
             .await;
     }
 
+    /// Changes where the player of `sport` called `name` is from, straight in the table.
+    ///
+    /// # Panics
+    ///
+    /// As `KeptPlayers::set` does: where the database cannot be reached or does not take the
+    /// change, or where `name` is not kept just once.
     async fn is_from(&self, sport: WorldRankingSport, name: &str, country: &str) {
         self.set(sport, name, "country = $2", country).await;
     }
 
+    /// Changes the world ranking number of the player of `sport` called `name`, straight in the
+    /// table.
+    ///
+    /// # Panics
+    ///
+    /// As `KeptPlayers::set` does: where the database cannot be reached or does not take the
+    /// change, or where `name` is not kept just once.
     async fn numbered(&self, sport: WorldRankingSport, name: &str, number: i64) {
         self.set(
             sport,
@@ -128,6 +182,12 @@ impl KeepsWorldRankings for KeptPlayers {
         .await;
     }
 
+    /// The site's own identifier for each player of `sport` called `name`.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the query, as
+    /// `ScenarioDatabase::connect` says.
     async fn identifiers(&self, sport: WorldRankingSport, name: &str) -> Vec<String> {
         let mut outside = self.database.connect().await;
         sqlx::query_scalar(AssertSqlSafe(format!(
@@ -143,9 +203,15 @@ impl KeepsWorldRankings for KeptPlayers {
 }
 
 impl KeptPlayers {
-    // One thing of a player already put in, changed straight in the table. What is changed is
-    // written out by the method that asks, and never taken from the scenario, whose value is bound
-    // as text and made what the column holds by the statement.
+    /// One thing of a player already put in, changed straight in the table. What is changed is
+    /// written out by the method that asks, and never taken from the scenario, whose value is bound
+    /// as text and made what the column holds by the statement.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached, as `ScenarioDatabase::connect` says, or does not take
+    /// the change, as it does not a value the column cannot hold; or where `name` is not kept just
+    /// once.
     async fn set(&self, sport: WorldRankingSport, name: &str, change: &str, value: &str) {
         let mut outside = self.database.connect().await;
         let changed = sqlx::query(AssertSqlSafe(format!(
@@ -171,10 +237,15 @@ const fn identifier_of(sport: WorldRankingSport) -> &'static str {
     }
 }
 
-// Every error said, in the words a log would have them in: what it says and its details.
+/// Every error said, in the words a log would have them in: what it says and its details.
 struct RecordedErrors(Arc<std::sync::Mutex<Vec<String>>>);
 
 impl ErrorLog for RecordedErrors {
+    /// Keeps `message` and its details, in the words a log would have them in.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what was logged has been poisoned by a panic while it was held.
     fn error(&self, message: &str, details: &Value) {
         self.0
             .lock()
@@ -183,7 +254,7 @@ impl ErrorLog for RecordedErrors {
     }
 }
 
-// The queue, refusing what it is given once the scenario says the administrator cannot be reached.
+/// The queue, refusing what it is given once the scenario says the administrator cannot be reached.
 struct RefusingQueue {
     queue: Arc<dyn EmailQueue>,
     refusing: Arc<AtomicBool>,
@@ -191,6 +262,12 @@ struct RefusingQueue {
 
 #[async_trait]
 impl EmailQueue for RefusingQueue {
+    /// Puts `email` in the queue, in the transaction of the request being served, or refuses it
+    /// where the scenario says the administrator cannot be reached.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `PostgresEmailQueue::queue` says.
     async fn queue(&self, email: EmailToQueue) -> Result<(), Failure> {
         if self.refusing.load(Ordering::SeqCst) {
             return Err("The queue refused it.".into());
@@ -199,8 +276,8 @@ impl EmailQueue for RefusingQueue {
     }
 }
 
-// The reading of the lists, failing as the site itself fails while the scenario says it is broken,
-// and reading as it did before once it is mended.
+/// The reading of the lists, failing as the site itself fails while the scenario says it is broken,
+/// and reading as it did before once it is mended.
 struct BreakableLists {
     lists: Arc<dyn WorldRankingLists>,
     broken: Arc<AtomicBool>,
@@ -217,19 +294,31 @@ impl BreakableLists {
 
 #[async_trait]
 impl WorldRankingLists for BreakableLists {
+    /// Every player on association croquet's list, each world ranking number once, or a failure
+    /// while the scenario says the reading is broken.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `WorldRankingWebsite::association_croquet_players` says.
     async fn association_croquet_players(&self) -> Result<Vec<ListedPlayer>, Failure> {
         self.check()?;
         self.lists.association_croquet_players().await
     }
 
+    /// Every player on golf croquet's list, each with their country, or a failure while the
+    /// scenario says the reading is broken.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `WorldRankingWebsite::golf_croquet_players` says.
     async fn golf_croquet_players(&self) -> Result<Vec<ListedPlayer>, Failure> {
         self.check()?;
         self.lists.golf_croquet_players().await
     }
 }
 
-// The players kept, read back as the scenarios ask, once the scenario has said where the
-// administrator is.
+/// The players kept, read back as the scenarios ask, once the scenario has said where the
+/// administrator is.
 fn keeping_the_players(world: &mut Accounts, postgres: &PostgresAccounts) {
     world.world_rankings.keeping = Some(Opaque(Arc::new(KeptPlayers {
         database: postgres.database(),
@@ -238,6 +327,14 @@ fn keeping_the_players(world: &mut Accounts, postgres: &PostgresAccounts) {
 
 // Registered when the scenario says who the administrator is, since that is what the handler is made
 // with, as the site's is made with its config.
+/// Registers the import of the world ranking players, and the refresh of their names, made with the
+/// administrator at `address`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; or where the
+/// scenario's Background stood up no fake of the world rankings; or where nothing stands in front
+/// of the import to send it; or where the import or the refresh was registered already.
 #[given(expr = "the administrator of the site is at {string}")]
 async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: String) {
     let postgres = stood_up(world).await;
@@ -278,8 +375,13 @@ async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: Stri
         .expect("registered");
 }
 
-// Finding the players a name typed may be, in a read-only transaction, over the tables the import
-// keeps, as the player dialogs' offers are asked for.
+/// Finding the players a name typed may be, in a read-only transaction, over the tables the import
+/// keeps, as the player dialogs' offers are asked for.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says. Registering is
+/// never in practice refused: the mediator is new.
 #[given(expr = "the application's finding of world ranking players")]
 async fn the_applications_finding_of_world_ranking_players(world: &mut Accounts) {
     let postgres = stood_up(world).await;
@@ -295,8 +397,13 @@ async fn the_applications_finding_of_world_ranking_players(world: &mut Accounts)
         .expect("registered");
 }
 
-// An app's list of a sport's players, in a read-only transaction, over the tables the import keeps,
-// as the API asks for it.
+/// An app's list of a sport's players, in a read-only transaction, over the tables the import
+/// keeps, as the API asks for it.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says. Registering is
+/// never in practice refused: the mediator is new.
 #[given(expr = "the application's world ranking players for apps")]
 async fn the_applications_world_ranking_players_for_apps(world: &mut Accounts) {
     let postgres = stood_up(world).await;

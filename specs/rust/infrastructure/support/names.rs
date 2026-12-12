@@ -1,6 +1,6 @@
-// The steps of what the accounts are called: the read model the world's accounts are projected
-// into, looked in, projected into again and rebuilt. Included by the steps of the read model's
-// feature.
+//! The steps of what the accounts are called: the read model the world's accounts are projected
+//! into, looked in, projected into again and rebuilt. Included by the steps of the read model's
+//! feature.
 use std::sync::Arc;
 
 use croquetscores_application::event_store::EventStore;
@@ -13,10 +13,20 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, code_of};
 
 impl Accounts {
+    /// The read model of what the accounts are called.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, as `Accounts::postgres` says.
     fn names(&self) -> Arc<AccountNames> {
         Arc::clone(&self.postgres().names)
     }
 
+    /// The account registered last for `address`.
+    ///
+    /// # Panics
+    ///
+    /// Where `address` is not an email address, or no account was registered for it.
     fn account_registered_for(&self, address: &str) -> AccountId {
         self.registered_for(address)
             .last()
@@ -24,6 +34,13 @@ impl Accounts {
             .unwrap_or_else(|| panic!("No account was registered for {address}."))
     }
 
+    /// Every row of the read model, its account, its name and when it changed, in the order of the
+    /// accounts.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or the read model cannot be read, as `Accounts::rows`
+    /// says.
     async fn rows_of_names(&self) -> Vec<String> {
         self.rows(
             "select account_id || ' ' || name || ' ' || changed_at::text from account_names
@@ -33,6 +50,12 @@ impl Accounts {
     }
 }
 
+/// Looks for the name of the account registered last for `address`.
+///
+/// # Panics
+///
+/// Where no account was registered for `address`, or nothing keeps accounts yet. Looking is never
+/// in practice refused: the request holds its transaction until it is over.
 #[when(expr = "the name of the account for {string} is looked for")]
 async fn looked_for(world: &mut Accounts, address: String) {
     let id = world.account_registered_for(&address);
@@ -45,7 +68,12 @@ async fn looked_for(world: &mut Accounts, address: String) {
     world.names_found = found.len();
 }
 
-// The account's own events projected again, as appending them again would, from its first.
+/// The account's own events projected again, as appending them again would, from its first.
+///
+/// # Panics
+///
+/// Where no account is being changed, or nothing keeps accounts yet, or the account's events cannot
+/// be read back or projected.
 #[when(expr = "its names are projected again")]
 async fn projected_again(world: &mut Accounts) {
     let id = world
@@ -65,24 +93,45 @@ async fn projected_again(world: &mut Accounts) {
         .expect("projected");
 }
 
+/// Rebuilds the read model from every account's events, in the order they were kept.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the name read model is rebuilt from the events")]
 async fn rebuilt(world: &mut Accounts) {
     let streams = world.kept.clone();
     rebuild(world, streams).await;
 }
 
+/// Rebuilds the read model from every account's events, the newest account first.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the name read model is rebuilt from the events, the newest account first")]
 async fn rebuilt_newest_first(world: &mut Accounts) {
     let streams = world.kept.iter().rev().cloned().collect();
     rebuild(world, streams).await;
 }
 
+/// Rebuilds the read model from no events at all.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the name read model is rebuilt from no events")]
 async fn rebuilt_from_none(world: &mut Accounts) {
     rebuild(world, Vec::new()).await;
 }
 
-// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+/// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `Accounts::keeping` says. Clearing and rebuilding the read
+/// model are each never in practice, as `AccountNames::clear` says: the request holds its
+/// transaction until it is over.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let names = world.names();
@@ -99,32 +148,64 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     world.failure = outcome.err().map(|failure| code_of(&failure));
 }
 
+/// Notes every row of the read model, to be compared with later.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or the read model cannot be read.
 #[given(expr = "the rows of the table of names are noted")]
 async fn noted(world: &mut Accounts) {
     world.names_noted = world.rows_of_names().await;
 }
 
+/// Checks the read model's rows are the ones noted.
+///
+/// # Panics
+///
+/// Where no rows were noted, or the rows are not the ones noted, or nothing keeps accounts yet, or
+/// the read model cannot be read.
 #[then(expr = "the rows of the table of names are as they were noted")]
 async fn as_noted(world: &mut Accounts) {
     assert!(!world.names_noted.is_empty(), "No rows were noted.");
     assert_eq!(world.rows_of_names().await, world.names_noted);
 }
 
+/// Checks the name found is `name`.
+///
+/// # Panics
+///
+/// Where no name was looked for, or the one found is not `name`.
 #[then(expr = "the name found is {string}")]
 fn name_found(world: &mut Accounts, name: String) {
     assert_eq!(world.name_found, Some(Some(name)));
 }
 
+/// Checks how many names the last look found.
+///
+/// # Panics
+///
+/// Where it found some other number than `count`.
 #[then(expr = "{int} name(s) is/are found")]
 fn so_many_found(world: &mut Accounts, count: usize) {
     assert_eq!(world.names_found, count);
 }
 
+/// Checks the last look found no name.
+///
+/// # Panics
+///
+/// Where no name was looked for, or one was found.
 #[then(expr = "no name is found")]
 fn no_name_found(world: &mut Accounts) {
     assert_eq!(world.name_found, Some(None));
 }
 
+/// Checks the row of the name of the account for `address` was last changed at `at`.
+///
+/// # Panics
+///
+/// Where no account was registered for `address`, or nothing keeps accounts yet, or the database
+/// cannot be reached, or the row was last changed at some other moment, or is not there.
 #[then(expr = "the row of the name of the account for {string} was last changed at {string}")]
 async fn last_changed_at(world: &mut Accounts, address: String, at: String) {
     let id = world.account_registered_for(&address);
@@ -140,6 +221,13 @@ async fn last_changed_at(world: &mut Accounts, address: String, at: String) {
 }
 
 // Not the moment the event says, which can be any, so no later than the database's now.
+/// Checks the row of the name of the account for `address` was last changed no later than the
+/// database's now.
+///
+/// # Panics
+///
+/// Where no account was registered for `address`, or nothing keeps accounts yet, or the database
+/// cannot be reached, or the row was changed later than now, or is not there.
 #[then(expr = "the row of the name of the account for {string} was last changed no later than now")]
 async fn last_changed_by_now(world: &mut Accounts, address: String) {
     let id = world.account_registered_for(&address);

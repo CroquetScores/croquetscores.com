@@ -1,7 +1,7 @@
-// A fake of Have I Been Pwned's range search, on a port of its own, which answers as the service
-// does: the rest of every breached hash beginning with the five characters asked about. It knows
-// only what a scenario tells it, answers however the scenario says, and keeps everything it was
-// sent. Stopping it leaves nothing listening, which is as unreachable as a service gets.
+//! A fake of Have I Been Pwned's range search, on a port of its own, which answers as the service
+//! does: the rest of every breached hash beginning with the five characters asked about. It knows
+//! only what a scenario tells it, answers however the scenario says, and keeps everything it was
+//! sent. Stopping it leaves nothing listening, which is as unreachable as a service gets.
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -9,8 +9,8 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 
-// The rest of a hash nobody's password has, which every list carries, as every real answer carries
-// several hundred: an answer with nothing in it is not the list, and the check says so.
+/// The rest of a hash nobody's password has, which every list carries, as every real answer
+/// carries several hundred: an answer with nothing in it is not the list, and the check says so.
 const FILLER: &str = "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:1";
 
 /// How the fake answers.
@@ -32,6 +32,7 @@ pub enum Answering {
     TooMuch,
 }
 
+/// What the fake has been told, and everything it has been sent.
 #[derive(Debug, Default)]
 struct Told {
     known: Vec<String>,
@@ -39,6 +40,7 @@ struct Told {
     sent: Vec<String>,
 }
 
+/// The fake, listening until it is stopped or dropped.
 #[derive(Debug)]
 pub struct FakeHaveIBeenPwned {
     port: u16,
@@ -46,6 +48,7 @@ pub struct FakeHaveIBeenPwned {
     listening: JoinHandle<()>,
 }
 
+/// An answer over HTTP with the status `status`, carrying `body` as plain text.
 fn answer(status: &str, body: &str) -> String {
     format!(
         "HTTP/1.1 {status}\r\nContent-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -54,6 +57,12 @@ fn answer(status: &str, body: &str) -> String {
 }
 
 impl FakeHaveIBeenPwned {
+    /// Starts the fake, listening on a port of its own, knowing no breached password and answering
+    /// with a list.
+    ///
+    /// # Panics
+    ///
+    /// Where no port on the loopback address can be had, or its address cannot be read.
     pub async fn start() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
         let port = listener.local_addr().expect("its address").port();
@@ -125,16 +134,28 @@ impl FakeHaveIBeenPwned {
     }
 
     /// Tells the fake that the password whose SHA-1 is `hash` has been breached.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn knows(&self, hash: String) {
         self.told.lock().expect("what it was told").known.push(hash);
     }
 
     /// Tells the fake how to answer from now on.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn answers(&self, how: Answering) {
         self.told.lock().expect("what it was told").answering = how;
     }
 
     /// Everything the fake has been sent, each request as it arrived.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn sent(&self) -> Vec<String> {
         self.told.lock().expect("what it was told").sent.clone()
     }

@@ -1,15 +1,15 @@
-// What the fakes of the services outside the site have in common: reading what they were asked off
-// a connection, and writing an answer back. Each fake is a real server on a port of its
-// own rather than something put in the place of the client, so that what the site puts on the wire
-// is what the scenarios look at. Included by the steps of every feature with such a fake.
+//! What the fakes of the services outside the site have in common: reading what they were asked off
+//! a connection, and writing an answer back. Each fake is a real server on a port of its
+//! own rather than something put in the place of the client, so that what the site puts on the wire
+//! is what the scenarios look at. Included by the steps of every feature with such a fake.
 use std::collections::HashMap;
 
 use serde_json::Value;
 use tokio::io::AsyncReadExt;
 use tokio::net::TcpStream;
 
-// What is sent back: an answer, or nothing, the connection dropped as a service that hangs up
-// drops it.
+/// What is sent back: an answer, or nothing, the connection dropped as a service that hangs up
+/// drops it.
 pub enum Answer {
     Said(String),
     #[allow(dead_code)]
@@ -31,7 +31,12 @@ pub fn said_json(status: &str, body: &Value) -> Answer {
     )
 }
 
-// What a form, or the part of an address after its question mark, says, each name with its value.
+/// What a form, or the part of an address after its question mark, says, each name with its value.
+///
+/// # Panics
+///
+/// Never in practice: an address with any text after its question mark parses, since what an
+/// address cannot hold there is escaped rather than refused.
 pub fn pairs_of(encoded: &str) -> HashMap<String, String> {
     reqwest::Url::parse(&format!("http://fake/?{encoded}"))
         .expect("a form")
@@ -40,8 +45,13 @@ pub fn pairs_of(encoded: &str) -> HashMap<String, String> {
         .collect()
 }
 
-// The method, the target and the body of what was asked, or nothing where the connection ended
-// before the whole of it arrived.
+/// The method, the target and the body of what was asked, or nothing where the connection ended
+/// before the whole of it arrived.
+///
+/// # Panics
+///
+/// Never in practice: where what was asked says it has a body so long that its length and the
+/// headers' together are more than a `usize` holds, which no client of a fake sends.
 pub async fn asked(stream: &mut TcpStream) -> Option<(String, String, String)> {
     let mut read = Vec::new();
     let mut buffer = [0_u8; 4096];

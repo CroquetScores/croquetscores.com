@@ -1,15 +1,15 @@
-// A fake of Google's part in OpenID Connect, on a port of its own. It answers where Google
-// answers: the page a reader is sent to, the endpoint a code is exchanged at, and the keys a token
-// is checked with. It says whatever a scenario has Google say and signs it with a key made for the
-// run. The site is pointed at it and checks what it says exactly as it would check Google, so a
-// scenario that passes has had its token's signature, issuer, audience, nonce and PKCE checked for
-// real.
-//
-// It signs its tokens itself, with the cryptography library and not with the library the site
-// checks them with, so that a token is not believed only because one library agrees with itself.
-//
-// It can be told to misbehave, one way at a time, so that a scenario can hold each of those checks
-// to a token that fails it and nothing else.
+//! A fake of Google's part in `OpenID Connect`, on a port of its own. It answers where Google
+//! answers: the page a reader is sent to, the endpoint a code is exchanged at, and the keys a token
+//! is checked with. It says whatever a scenario has Google say and signs it with a key made for the
+//! run. The site is pointed at it and checks what it says exactly as it would check Google, so a
+//! scenario that passes has had its token's signature, issuer, audience, nonce and PKCE checked for
+//! real.
+//!
+//! It signs its tokens itself, with the cryptography library and not with the library the site
+//! checks them with, so that a token is not believed only because one library agrees with itself.
+//!
+//! It can be told to misbehave, one way at a time, so that a scenario can hold each of those checks
+//! to a token that fails it and nothing else.
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -31,8 +31,10 @@ use crate::fake_service::{Answer, asked, pairs_of, said, said_json};
 /// What the scenarios' site is known to Google by. It is nobody's: what matters is that whatever
 /// the site was given is what the fake is sent.
 pub const CLIENT_ID: &str = "the-scenarios-client";
+/// The client secret the scenarios' site is given, and the fake is sent.
 pub const CLIENT_SECRET: &str = "the scenarios' client secret";
 
+/// The credentials the scenarios' site is given for Google.
 pub fn credentials_for_scenarios() -> GoogleCredentials {
     GoogleCredentials {
         client_id: CLIENT_ID.to_owned(),
@@ -104,8 +106,8 @@ pub struct Says {
     pub changed_its_key: bool,
 }
 
-// What a code was given with: the nonce to write into its token, and the challenge its verifier
-// has to answer.
+/// What a code was given with: the nonce to write into its token, and the challenge its verifier
+/// has to answer.
 #[derive(Debug)]
 struct Issued {
     nonce: Option<String>,
@@ -120,10 +122,10 @@ struct Told {
     asked_for_its_keys: usize,
 }
 
-// Keys made once for the run: making one is slow enough to notice, and a scenario is not about
-// which key it is. The second is never published, and signs under the same name as the first, so
-// that a token signed with it is refused for its signature rather than for naming a key nobody has.
-// The third is the one Google changes to, published under a name of its own once it has.
+/// Keys made once for the run: making one is slow enough to notice, and a scenario is not about
+/// which key it is. The second is never published, and signs under the same name as the first, so
+/// that a token signed with it is refused for its signature rather than for naming a key nobody
+/// has. The third is the one Google changes to, published under a name of its own once it has.
 struct SigningKeys {
     published: KeyPair,
     unpublished: KeyPair,
@@ -133,6 +135,11 @@ struct SigningKeys {
 const KEY_NAME: &str = "scenarios";
 const CHANGED_KEY_NAME: &str = "scenarios-changed";
 
+/// The keys made for the run, made the first time they are asked for.
+///
+/// # Panics
+///
+/// Where the system cannot make an RSA key, having no random numbers to give.
 fn the_keys() -> &'static SigningKeys {
     static KEYS: OnceLock<SigningKeys> = OnceLock::new();
     KEYS.get_or_init(|| SigningKeys {
@@ -146,7 +153,7 @@ fn base64url(bytes: impl AsRef<[u8]>) -> String {
     URL_SAFE_NO_PAD.encode(bytes)
 }
 
-// A key as Google publishes its own, under `name` and for `used_for`.
+/// A key as Google publishes its own, under `name` and for `used_for`.
 fn published(key: &KeyPair, name: &str, used_for: &str) -> Value {
     let public = key.public_key();
     json!({
@@ -159,6 +166,11 @@ fn published(key: &KeyPair, name: &str, used_for: &str) -> Value {
     })
 }
 
+/// A token of `claims`, signed with `key` under the name `name`.
+///
+/// # Panics
+///
+/// Where the system cannot sign, having no random numbers to give.
 fn signed(claims: &Value, key: &KeyPair, name: &str) -> String {
     let heading = json!({ "alg": "RS256", "kid": name, "typ": "JWT" });
     let signing = format!(
@@ -177,8 +189,8 @@ fn signed(claims: &Value, key: &KeyPair, name: &str) -> String {
     format!("{signing}.{}", base64url(signature))
 }
 
-// A token saying it is not signed, as the specification writes one: no signature after the last
-// full stop.
+/// A token saying it is not signed, as the specification writes one: no signature after the last
+/// full stop.
 fn unsigned(claims: &Value) -> String {
     let heading = json!({ "alg": "none", "typ": "JWT" });
     format!(
@@ -194,6 +206,7 @@ fn a_secret() -> String {
 
 const HOUR_SECONDS: u64 = 60 * 60;
 
+/// A fake of Google's part in signing a reader in, answering on a port of its own.
 #[derive(Debug)]
 pub struct FakeGoogle {
     at: String,
@@ -202,6 +215,11 @@ pub struct FakeGoogle {
 }
 
 impl FakeGoogle {
+    /// The fake, listening on a port of its own on this machine and answering until it is dropped.
+    ///
+    /// # Panics
+    ///
+    /// Where no port on this machine can be listened on.
     pub async fn start() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
         let port = listener.local_addr().expect("its address").port();
@@ -240,11 +258,19 @@ impl FakeGoogle {
     }
 
     /// Changes what Google says of the reader, or of itself.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn says(&self, change: impl FnOnce(&mut Says)) {
         change(&mut self.told.lock().expect("what it was told").says);
     }
 
     /// How many times the fake has been asked for its keys.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn asked_for_its_keys(&self) -> usize {
         self.told
             .lock()
@@ -253,6 +279,10 @@ impl FakeGoogle {
     }
 
     /// Changes how the fake misbehaves from now on.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what it was told has been poisoned by a panic while it was held.
     pub fn misbehaves(&self, change: impl FnOnce(&mut Misbehaving)) {
         change(&mut self.told.lock().expect("what it was told").misbehaving);
     }
@@ -264,6 +294,13 @@ impl Drop for FakeGoogle {
     }
 }
 
+/// What the fake answers `method` at `target` with `body`, as Google would answer it.
+///
+/// # Panics
+///
+/// Where a lock on what it was told has been poisoned by a panic while it was held; where the
+/// reader is sent to be asked without somewhere to go back to, or with an address to go back to
+/// that cannot be read; or where the token it is to give cannot be made, as `token_for` says.
 fn answer(told: &Mutex<Told>, issuer: &str, method: &str, target: &str, body: &str) -> Answer {
     let mut told = told.lock().expect("what it was told");
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
@@ -356,8 +393,13 @@ fn answer(told: &Mutex<Told>, issuer: &str, method: &str, target: &str, body: &s
     said_json("404 Not Found", &json!({}))
 }
 
-// A good token, with the one thing about it changed that the scenario has it misbehave by, and
-// nothing else.
+/// A good token, with the one thing about it changed that the scenario has it misbehave by, and
+/// nothing else.
+///
+/// # Panics
+///
+/// Where the clock is before 1970, the system cannot sign, or the scenario has not had Google say
+/// who the reader is, their email address, whether it is verified, or their name.
 fn token_for(told: &Told, issuer: &str, issued: &Issued) -> String {
     let (says, wrong) = (&told.says, told.misbehaving);
     let now = SystemTime::now()

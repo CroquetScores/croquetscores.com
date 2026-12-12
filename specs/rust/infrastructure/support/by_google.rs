@@ -1,8 +1,8 @@
-// The steps of the accounts by their Google account: the read model the world's accounts are
-// projected into, looked in, projected into again and rebuilt; and, for how a Google account is
-// kept, a read model of its own over the scenario's database, with the key the scenario names,
-// handed the linking event as the projecting store would hand it. Included by the steps of the
-// read model's feature.
+//! The steps of the accounts by their Google account: the read model the world's accounts are
+//! projected into, looked in, projected into again and rebuilt; and, for how a Google account is
+//! kept, a read model of its own over the scenario's database, with the key the scenario names,
+//! handed the linking event as the projecting store would hand it. Included by the steps of the
+//! read model's feature.
 use std::sync::Arc;
 
 use croquetscores_application::event_store::EventStore;
@@ -16,11 +16,22 @@ use cucumber::{given, then, when};
 use crate::accounts::{Accounts, Opaque, code_of};
 
 impl Accounts {
+    /// The read model of the accounts by their Google account, over the scenario's database.
+    ///
+    /// # Panics
+    ///
+    /// As `postgres` does: where nothing keeps accounts yet.
     fn by_google(&self) -> Arc<AccountsByGoogleAccount> {
         Arc::clone(&self.postgres().by_google)
     }
 }
 
+/// Stands up what keeps accounts, and a read model of the accounts by their Google account over it,
+/// keeping them with `key`.
+///
+/// # Panics
+///
+/// As `Accounts::ensure` does: where the scenario's database cannot be made.
 #[given(expr = "the accounts by Google account read model, with the key {string}")]
 async fn the_read_model(world: &mut Accounts, key: String) {
     world.ensure().await;
@@ -30,6 +41,11 @@ async fn the_read_model(world: &mut Accounts, key: String) {
     ))));
 }
 
+/// Projects an account being linked to the Google account `subject` into the keyed read model.
+///
+/// # Panics
+///
+/// Where the keyed read model has not been made, or does not take the linking event.
 #[when(expr = "an account is linked to the Google account {string}")]
 async fn linked(world: &mut Accounts, subject: String) {
     let read_model = Arc::clone(
@@ -51,6 +67,12 @@ async fn linked(world: &mut Accounts, subject: String) {
         .expect("projected");
 }
 
+/// Checks the read model keeps the one Google account it holds as `hash`.
+///
+/// # Panics
+///
+/// Where the read model keeps another hash, or more or fewer than one, or where nothing keeps
+/// accounts yet or the database cannot be read.
 #[then(expr = "the Google account is kept as {string}")]
 async fn kept_as(world: &mut Accounts, hash: String) {
     assert_eq!(
@@ -61,6 +83,12 @@ async fn kept_as(world: &mut Accounts, hash: String) {
     );
 }
 
+/// Checks no row of the read model holds `text`.
+///
+/// # Panics
+///
+/// Where a row of the read model holds `text`, or where nothing keeps accounts yet or the database
+/// cannot be read.
 #[then(expr = "nothing the read model keeps contains {string}")]
 async fn nothing_contains(world: &mut Accounts, text: String) {
     for row in world
@@ -71,6 +99,11 @@ async fn nothing_contains(world: &mut Accounts, text: String) {
     }
 }
 
+/// Looks for the account linked to the Google account `subject`, and keeps what was found.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, or where looking fails.
 #[when(expr = "the Google account {string} is looked for")]
 async fn looked_for(world: &mut Accounts, subject: String) {
     let by_google = world.by_google();
@@ -82,6 +115,12 @@ async fn looked_for(world: &mut Accounts, subject: String) {
     );
 }
 
+/// Projects the linking of the first account kept into the read model again.
+///
+/// # Panics
+///
+/// Where no account was kept, where nothing keeps accounts yet, or where its events cannot be read
+/// or the read model does not take them.
 #[when(expr = "its linking is projected again")]
 async fn linking_again(world: &mut Accounts) {
     let first = world.kept_at(1);
@@ -101,18 +140,32 @@ async fn linking_again(world: &mut Accounts) {
         .expect("projected");
 }
 
+/// Rebuilds the read model from the events of every account kept.
+///
+/// # Panics
+///
+/// As `rebuild` does: where nothing keeps accounts yet, or where the rebuild fails.
 #[when(expr = "the Google read model is rebuilt from the events")]
 async fn rebuilt(world: &mut Accounts) {
     let streams = world.kept.clone();
     rebuild(world, streams).await;
 }
 
+/// Rebuilds the read model from no events.
+///
+/// # Panics
+///
+/// As `rebuild` does: where nothing keeps accounts yet, or where the rebuild fails.
 #[when(expr = "the Google read model is rebuilt from no events")]
 async fn rebuilt_from_none(world: &mut Accounts) {
     rebuild(world, Vec::new()).await;
 }
 
-// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+/// Rebuilt as rebuilding the read models does: emptied, then each of `streams` in turn.
+///
+/// # Panics
+///
+/// Where nothing keeps accounts yet, as `postgres` does, or the rebuild fails.
 async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let by_google = world.by_google();

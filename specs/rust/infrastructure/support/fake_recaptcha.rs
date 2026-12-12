@@ -1,7 +1,7 @@
-// A fake of Google's reCAPTCHA siteverify, on a port of its own, which answers as a scenario says
-// and keeps what it was asked. It is a real server rather than something put in the place of the
-// client so that what the check puts on the wire, the method, the form and the secret key in it,
-// is what the scenarios look at.
+//! A fake of Google's reCAPTCHA siteverify, on a port of its own, which answers as a scenario says
+//! and keeps what it was asked. It is a real server rather than something put in the place of the
+//! client so that what the check puts on the wire, the method, the form and the secret key in it,
+//! is what the scenarios look at.
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -40,13 +40,14 @@ pub enum Answering {
 struct Told {
     scored: HashMap<String, f64>,
     disowned: HashSet<String>,
-    // What its answers say they were for. Registering, until a scenario says the answer came back
-    // for something else.
+    /// What its answers say they were for. Registering, until a scenario says the answer came back
+    /// for something else.
     answers_for: String,
     answering: Answering,
     asked: Vec<Asked>,
 }
 
+/// A fake of Google's reCAPTCHA siteverify, answering on a port of its own.
 #[derive(Debug)]
 pub struct FakeRecaptcha {
     port: u16,
@@ -55,6 +56,11 @@ pub struct FakeRecaptcha {
 }
 
 impl FakeRecaptcha {
+    /// A fake of reCAPTCHA, listening on a port of its own until it is dropped.
+    ///
+    /// # Panics
+    ///
+    /// Where no port can be had on the machine's own address.
     pub async fn start() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
         let port = listener.local_addr().expect("its address").port();
@@ -101,6 +107,11 @@ impl FakeRecaptcha {
         }
     }
 
+    /// What the fake has been told, held for as long as the answer is.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     fn told(&self) -> std::sync::MutexGuard<'_, Told> {
         self.told.lock().expect("what it was told")
     }
@@ -111,26 +122,46 @@ impl FakeRecaptcha {
     }
 
     /// Answers for `token` with `score`, as a token Google minted.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn scores(&self, token: String, score: f64) {
         self.told().scored.insert(token, score);
     }
 
     /// Answers that `token` is one it will not stand behind.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn will_not_accept(&self, token: String) {
         self.told().disowned.insert(token);
     }
 
     /// Answers that what it judged was `action` rather than registering.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn says_the_answer_was_for(&self, action: &str) {
         self.told().answers_for = action.to_owned();
     }
 
     /// Tells the fake how to answer from now on.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn answers(&self, how: Answering) {
         self.told().answering = how;
     }
 
     /// What each request asked, in order.
+    ///
+    /// # Panics
+    ///
+    /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn asked(&self) -> Vec<Asked> {
         self.told().asked.clone()
     }
@@ -163,13 +194,13 @@ fn answer(told: &Told, token: &str) -> Answer {
     }
 }
 
-// Google's own shape. A token nobody scored is one it never minted, which is what an answer with
-// success false says; error-codes is sent with it because Google sends it, and is not something
-// the check reads.
-//
-// A token a scenario has both scored and disowned gets the score back beside the refusal, which
-// Google never does. That is the point of it: it is how a scenario says the refusal is what the
-// check reads, rather than the check being right for want of a score to read.
+/// Google's own shape. A token nobody scored is one it never minted, which is what an answer with
+/// `success` false says; `error-codes` is sent with it because Google sends it, and is not
+/// something the check reads.
+///
+/// A token a scenario has both scored and disowned gets the score back beside the refusal, which
+/// Google never does. That is the point of it: it is how a scenario says the refusal is what the
+/// check reads, rather than the check being right for want of a score to read.
 fn judgement(told: &Told, token: &str) -> Value {
     let score = told.scored.get(token);
     let refused = told.disowned.contains(token) || score.is_none();
