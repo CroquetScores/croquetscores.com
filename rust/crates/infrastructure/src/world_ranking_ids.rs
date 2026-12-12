@@ -219,15 +219,15 @@ pub async fn look_for_ids_again(
             .as_ref()
             .and_then(|name| known.get(&played_sport)?.get(name))
             .and_then(|same| id_among(same, &represents, country.as_deref()));
-        let (now_ac, now_gc) = match played_sport.as_str() {
+        let (association, golf) = match played_sport.as_str() {
             "ac" => (found, None),
             "gc" => (None, found),
             _ => (None, None),
         };
-        if was_ac != now_ac || was_gc != now_gc {
+        if was_ac != association || was_gc != golf {
             ids.push(id);
-            acs.push(now_ac);
-            gcs.push(now_gc);
+            acs.push(association);
+            gcs.push(golf);
         }
     }
     if ids.is_empty() {

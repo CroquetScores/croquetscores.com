@@ -48,6 +48,10 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
 
 // A tournament as a list selects it, by the names `COLUMNS` gives its columns.
 #[derive(sqlx::FromRow)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a row as the statement selects it, a column to a field"
+)]
 struct Row {
     tournament_id: String,
     name: String,

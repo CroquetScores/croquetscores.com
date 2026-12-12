@@ -1,4 +1,4 @@
-//! Which version of the website a build is (build_version.feature): the number of commits on main,
+//! Which version of the website a build is (`build_version.feature`): the number of commits on main,
 //! worked out when the site is built and written down beside the build for the site to read as it
 //! starts. The record is written and read as the TypeScript site writes and reads it, so that
 //! either reads what the other's build wrote down.

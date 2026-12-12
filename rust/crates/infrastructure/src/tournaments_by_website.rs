@@ -100,7 +100,10 @@ fn narrowed_by(filter: &TournamentFilter, first: usize) -> (String, Vec<String>)
     let mut values = Vec::new();
     for (column, value) in chosen {
         let Some(value) = value else { continue };
-        conditions.push_str(&format!(" and t.{column} = ${}", first + values.len()));
+        conditions.push_str(" and t.");
+        conditions.push_str(column);
+        conditions.push_str(" = $");
+        conditions.push_str(&(first + values.len()).to_string());
         values.push(value);
     }
     (conditions, values)

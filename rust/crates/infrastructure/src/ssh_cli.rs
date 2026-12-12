@@ -1,4 +1,4 @@
-//! The script that signs the administrator in to the server (ssh_cli.feature).
+//! The script that signs the administrator in to the server (`ssh_cli.feature`).
 //!
 //! It decides who signs in and where, and nothing more: the signing in itself is the world's it
 //! is handed, so nothing here reaches another computer.

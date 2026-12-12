@@ -117,6 +117,10 @@ impl Tournaments {
 
     // What projecting and rebuilding both do, since a rebuild hands over the events a projection
     // was handed, and each is written so that writing it twice leaves what writing it once did.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm for each kind of event, read best side by side"
+    )]
     async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         // A competition's own events say only when it last changed, since they do not say which
         // tournament it is in. No other stream is held here.

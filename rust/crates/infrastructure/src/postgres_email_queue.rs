@@ -317,17 +317,16 @@ impl PostgresEmailQueue {
         };
         let said: Value = serde_json::from_str(&opened).map_err(|_| unreadable())?;
         let text = |key: &str| said.get(key).and_then(Value::as_str).map(str::to_owned);
-        let fill = said
-            .get("fill")
-            .and_then(Value::as_object)
-            .map(|fill| {
-                fill.iter()
-                    .filter_map(|(name, value)| {
-                        value.as_str().map(|value| (name.clone(), value.to_owned()))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+        let fill =
+            said.get("fill")
+                .and_then(Value::as_object)
+                .map_or_else(Default::default, |fill| {
+                    fill.iter()
+                        .filter_map(|(name, value)| {
+                            value.as_str().map(|value| (name.clone(), value.to_owned()))
+                        })
+                        .collect()
+                });
         Ok(Some(Sealed {
             to: text("to").ok_or_else(unreadable)?,
             // An email kept before emails said which website they were from is the site's own.

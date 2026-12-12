@@ -1,5 +1,5 @@
 //! Copies the server's log into the database as it is written, for an administrator to read
-//! (postgres_server_log.feature).
+//! (`postgres_server_log.feature`).
 //!
 //! It is what the logger writes to. A line goes to the file first, as it always did and before
 //! anything else is done with it, so what the file holds is the logger's output exactly, whether
@@ -132,6 +132,15 @@ pub struct ServerLogStreamOptions {
     pub complain: Option<Complaint>,
 }
 
+impl std::fmt::Debug for ServerLogStreamOptions {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ServerLogStreamOptions")
+            .field("keep_from", &self.keep_from)
+            .finish_non_exhaustive()
+    }
+}
+
 const A_SECOND: Duration = Duration::from_secs(1);
 const AN_HOUR: i64 = 60 * 60 * 1000;
 const SEVEN_DAYS: i64 = 7 * 24 * AN_HOUR;
@@ -221,6 +230,14 @@ struct Inner {
 #[derive(Clone)]
 pub struct ServerLogStream {
     inner: Arc<Inner>,
+}
+
+impl std::fmt::Debug for ServerLogStream {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ServerLogStream")
+            .finish_non_exhaustive()
+    }
 }
 
 impl ServerLogStream {
@@ -345,6 +362,12 @@ impl ServerLogStream {
     }
 
     // The row a line is kept as, or none for a line less severe than the stream is asked to keep.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::float_cmp,
+        reason = "a level is cast and compared back exactly to find whether it is a small whole \
+                  number, and a moment is cut to its millisecond once it is known to be in range"
+    )]
     fn row_of(&self, line: &str) -> Result<Option<LogRow>, String> {
         let text = line
             .strip_suffix('\n')

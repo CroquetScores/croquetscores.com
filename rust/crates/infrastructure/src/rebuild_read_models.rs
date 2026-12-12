@@ -1,6 +1,6 @@
 //! Every read model the Rust site has, made again from every event kept, in one transaction
-//! (rebuild_read_models.feature); and what a rebuild says of how far it has got, which the script
-//! that runs one turns into what it says to an administrator (rebuild_read_models_cli.feature).
+//! (`rebuild_read_models.feature`); and what a rebuild says of how far it has got, which the script
+//! that runs one turns into what it says to an administrator (`rebuild_read_models_cli.feature`).
 //!
 //! Each read model is emptied once, and then handed each stream, whole, one at a time. Which stream
 //! comes first says nothing, so each has to work whichever it is, which each read model's own
@@ -292,7 +292,7 @@ impl ReadModelsRebuild {
 /// The tables a rebuild fills, read from the database `connection` is to, each quoted, ready to be
 /// written into a statement: every table but those a rebuild leaves alone, so that a table added
 /// later is counted among them until it is named as one of those. Public so that a scenario that
-/// empties every read model empties these and no others (rebuilding_read_models.feature).
+/// empties every read model empties these and no others (`rebuilding_read_models.feature`).
 ///
 /// # Errors
 ///

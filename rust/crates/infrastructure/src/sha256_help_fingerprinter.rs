@@ -1,4 +1,4 @@
-//! The help's fingerprint, made as the TypeScript site makes it (postgres_help_search_index.feature).
+//! The help's fingerprint, made as the TypeScript site makes it (`postgres_help_search_index.feature`).
 
 use croquetscores_application::help_search_index::HelpFingerprinter;
 use sha2::{Digest, Sha256};

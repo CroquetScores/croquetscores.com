@@ -1,5 +1,5 @@
 //! The script that has the server deploy a commit, from the administrator's own computer
-//! (deploy_cli.feature).
+//! (`deploy_cli.feature`).
 //!
 //! It chooses the commit and says when it will not go on, and nothing more: git, the settings and
 //! the connection to the server are the world's it is handed, so nothing here reaches GitHub or
@@ -75,7 +75,7 @@ pub async fn run_deploy(args: &[String], host: Option<&str>, world: &dyn DeployW
     if names.len() > 1 || names.iter().any(|name| name.starts_with('-')) {
         return failed(world, &usage());
     }
-    let named = names.first().copied().unwrap_or("origin/main");
+    let branch = names.first().copied().unwrap_or("origin/main");
 
     let Some(host) = host.map(str::trim).filter(|host| !host.is_empty()) else {
         return failed(
@@ -92,20 +92,20 @@ pub async fn run_deploy(args: &[String], host: Option<&str>, world: &dyn DeployW
         );
     }
 
-    let on_github = named.starts_with("origin/");
+    let on_github = branch.starts_with("origin/");
     let reference = if on_github {
-        format!("refs/remotes/{named}")
+        format!("refs/remotes/{branch}")
     } else {
-        format!("refs/heads/{named}")
+        format!("refs/heads/{branch}")
     };
     let Some(commit) = world.resolve(&reference).await else {
         return failed(
             world,
             &if on_github {
-                format!("GitHub has no branch {named}.")
+                format!("GitHub has no branch {branch}.")
             } else {
                 format!(
-                    "This computer has no branch {named}. Name GitHub's copy as origin/{named}."
+                    "This computer has no branch {branch}. Name GitHub's copy as origin/{branch}."
                 )
             },
         );
@@ -117,12 +117,12 @@ pub async fn run_deploy(args: &[String], host: Option<&str>, world: &dyn DeployW
         return failed(
             world,
             &format!(
-                "The commit of {named} is only on this computer, and the server gets its commits from GitHub. Push {named} first."
+                "The commit of {branch} is only on this computer, and the server gets its commits from GitHub. Push {branch} first."
             ),
         );
     }
 
-    world.say(&format!("Deploying {named}, the commit {commit}."));
+    world.say(&format!("Deploying {branch}, the commit {commit}."));
     let options = DeployOptions {
         skip_database_update,
     };

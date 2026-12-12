@@ -1,5 +1,5 @@
 //! The standings of each block and Swiss, worked out when the competition changes and kept, so that
-//! whatever reads them reads the same rows (competition_standings.feature).
+//! whatever reads them reads the same rows (`competition_standings.feature`).
 //!
 //! It is not a projection of its own. The two read models whose rows the standings are worked out
 //! of call it after every event that can change them: the games', for a competition's own events,

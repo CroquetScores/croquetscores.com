@@ -1,5 +1,5 @@
 //! The attempts at signing in that failed, in Postgres, as `PostgresFailedSignIns.ts` keeps them for
-//! the TypeScript site (failed_sign_ins.feature).
+//! the TypeScript site (`failed_sign_ins.feature`).
 //!
 //! An attempt is written down as it is made, under a lock held by the email address and by the
 //! address it came from, and forgotten again when it turns out to have worked. That is what makes

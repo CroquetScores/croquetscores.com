@@ -1,4 +1,4 @@
-//! The help as it is searched, kept in Postgres (postgres_help_search_index.feature).
+//! The help as it is searched, kept in Postgres (`postgres_help_search_index.feature`).
 //!
 //! It is the table the TypeScript site keeps it in, made the same way, so that either site finds
 //! the help the other made and does not make it again.

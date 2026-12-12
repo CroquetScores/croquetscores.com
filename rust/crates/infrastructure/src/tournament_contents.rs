@@ -37,6 +37,7 @@ use croquetscores_domain::tournaments::tournament_player::{
 };
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
+use sqlx::PgConnection;
 
 use crate::competition_standings::{StandingsToMake, stand_competition};
 use crate::unit_of_work::UnitOfWork;
@@ -109,6 +110,10 @@ fn competition_name(name: &str) -> Result<String, Failure> {
 }
 
 // An order as the table keeps it, which is a whole number however the event wrote it.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the table keeps a whole number, and a fraction is cut towards nought as before"
+)]
 fn position(order: &Number) -> Result<i64, Failure> {
     order
         .as_i64()
@@ -305,6 +310,10 @@ impl TournamentContents {
 
     // Each team and team player is written alone, as its event says, so that a tournament with
     // many teams changes one row for each event rather than every one of them.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm for each kind of event, read best side by side"
+    )]
     async fn project_teams(&self, stream: &str, event: &Event) -> Result<(), Failure> {
         match event {
             Event::TeamAdded(added) => {
@@ -575,6 +584,10 @@ impl TournamentContents {
 
     // Written to the row of the competition the tournaments' read model made, and never inserted
     // here, so that a competition is kept once whichever read model of it is told first.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm for each kind of event, read best side by side"
+    )]
     async fn project_competitions(&self, event: &Event) -> Result<(), Failure> {
         match event {
             Event::BlockAdded(added) => {
@@ -693,6 +706,10 @@ impl TournamentContents {
     // Croquet, which every competition says; what each match is the best of, which a block and a
     // test say, as the TypeScript keeps it; a block's rounds and tie break, which its placings are
     // worked out by; a knockout's draw; and how many matches a test is expected to have.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm for each kind of event, read best side by side"
+    )]
     async fn project_rules(&self, event: &Event) -> Result<(), Failure> {
         let (rules, best_of) = match event {
             Event::BlockAdded(added) => {
@@ -1075,6 +1092,53 @@ type CompetitionRow = (
     Option<i64>,
 );
 
+// The teams of the tournament `tournament` that are not archived, each with its players that are
+// not, as an app is told them.
+async fn teams_for_apps(
+    connection: &mut PgConnection,
+    tournament: &str,
+) -> Result<Vec<TeamForApps>, Failure> {
+    let teams: Vec<(String, String, String)> = sqlx::query_as(
+        "select team_id, name, short_name from tournament_teams
+          where tournament_id = $1 and not archived
+          order by position, team_id",
+    )
+    .bind(tournament)
+    .fetch_all(&mut *connection)
+    .await?;
+    let team_players: Vec<(String, String, String, String)> = sqlx::query_as(
+        "select p.player_id, p.team_id, p.name, p.world_ranking_name
+           from tournament_team_players p
+           join tournament_teams t on t.team_id = p.team_id
+          where t.tournament_id = $1 and not p.archived",
+    )
+    .bind(tournament)
+    .fetch_all(&mut *connection)
+    .await?;
+
+    Ok(teams
+        .into_iter()
+        .map(|(id, name, short_name)| {
+            let mut players: Vec<TeamPlayerForApps> = team_players
+                .iter()
+                .filter(|(_, team, _, _)| *team == id)
+                .map(|(id, _, name, world_ranking_name)| TeamPlayerForApps {
+                    id: id.clone(),
+                    name: name.clone(),
+                    world_ranking_name: world_ranking_name.clone(),
+                })
+                .collect();
+            players.sort_by(|one, other| by_name(&one.name, &other.name));
+            TeamForApps {
+                id,
+                name,
+                short_name,
+                players,
+            }
+        })
+        .collect())
+}
+
 #[async_trait]
 impl Asked for TournamentContents {
     /// The tournament `tournament`, by its id as it is written, of the website `website`, with its
@@ -1139,23 +1203,6 @@ impl Asked for TournamentContents {
             .bind(tournament)
             .fetch_all(&mut *connection.get())
             .await?;
-        let teams: Vec<(String, String, String)> = sqlx::query_as(
-            "select team_id, name, short_name from tournament_teams
-              where tournament_id = $1 and not archived
-              order by position, team_id",
-        )
-        .bind(tournament)
-        .fetch_all(&mut *connection.get())
-        .await?;
-        let team_players: Vec<(String, String, String, String)> = sqlx::query_as(
-            "select p.player_id, p.team_id, p.name, p.world_ranking_name
-               from tournament_team_players p
-               join tournament_teams t on t.team_id = p.team_id
-              where t.tournament_id = $1 and not p.archived",
-        )
-        .bind(tournament)
-        .fetch_all(&mut *connection.get())
-        .await?;
 
         let competitions = competitions
             .into_iter()
@@ -1183,27 +1230,7 @@ impl Asked for TournamentContents {
             )
             .collect();
         players.sort_by(|one, other| by_name(&one.name, &other.name));
-        let teams = teams
-            .into_iter()
-            .map(|(id, name, short_name)| {
-                let mut players: Vec<TeamPlayerForApps> = team_players
-                    .iter()
-                    .filter(|(_, team, _, _)| *team == id)
-                    .map(|(id, _, name, world_ranking_name)| TeamPlayerForApps {
-                        id: id.clone(),
-                        name: name.clone(),
-                        world_ranking_name: world_ranking_name.clone(),
-                    })
-                    .collect();
-                players.sort_by(|one, other| by_name(&one.name, &other.name));
-                TeamForApps {
-                    id,
-                    name,
-                    short_name,
-                    players,
-                }
-            })
-            .collect();
+        let teams = teams_for_apps(connection.get(), tournament).await?;
 
         Ok(Some(TournamentForAppsRead {
             id,

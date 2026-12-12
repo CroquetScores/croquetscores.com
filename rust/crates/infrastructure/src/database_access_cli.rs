@@ -1,4 +1,4 @@
-//! The script that turns the site's database access on and off (database_access_cli.feature).
+//! The script that turns the site's database access on and off (`database_access_cli.feature`).
 //!
 //! It uses the switch and nothing else: no database, so that it works whether the database is there
 //! or not. What it is given and what it says are what the TypeScript site's script is given and
@@ -136,7 +136,7 @@ pub fn refusal_said(code: DatabaseAccessCode) -> String {
 }
 
 /// The script's work, with the arguments as the command line gives them
-/// (database_access_cli.feature).
+/// (`database_access_cli.feature`).
 ///
 /// # Errors
 ///

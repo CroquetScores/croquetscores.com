@@ -1,8 +1,8 @@
-//! The settings the site is started with (config.feature), read once and handed out typed. A site
+//! The settings the site is started with (`config.feature`), read once and handed out typed. A site
 //! whose settings are unusable does not start, and is told every one at fault at once.
 //!
 //! The settings are named and read as the TypeScript site names and reads them, so that one
-//! environment starts either. Only those config.feature holds are here, the ones no site starts
+//! environment starts either. Only those `config.feature` holds are here, the ones no site starts
 //! without, the proxies the site believes (the web tier's `trusted_proxy.feature`), whether search
 //! engines are welcome (its `search_engines.feature`), whether Advantage Golf Croquet is offered
 //! (its `advantage_golf_croquet.feature`) and how many pages an address may ask for in a minute
@@ -17,6 +17,7 @@
 
 use std::collections::HashMap;
 use std::fmt;
+use std::hash::BuildHasher;
 use std::net::IpAddr;
 use std::num::NonZeroU32;
 use std::path::{Path, PathBuf};
@@ -67,7 +68,7 @@ pub struct Config {
     /// how many the database accepts, which only whoever set the site up knows.
     pub database_connection_limit: u32,
     /// The least time between two emails to the administrator saying the database cannot be
-    /// reached (database_outage.rs), in minutes. Counted in the running site's memory, since the
+    /// reached (`database_outage.rs`), in minutes. Counted in the running site's memory, since the
     /// database is what cannot be reached.
     pub database_unreachable_email_interval_minutes: NonZeroU32,
     /// What the session's cookie is signed with.
@@ -91,7 +92,7 @@ pub struct Config {
     pub log_level: Severity,
     /// The port the site listens on.
     pub port: u16,
-    /// Where the switch for database access is kept (file_database_access.rs), as it was written:
+    /// Where the switch for database access is kept (`file_database_access.rs`), as it was written:
     /// one named from where it is is found from the root of the site's folder, by the site.
     pub database_access_file: PathBuf,
     /// What a call to the test control must carry, where the site has one.
@@ -182,7 +183,10 @@ impl std::error::Error for ConfigError {}
 
 // What a setting says, trimmed, and nothing where it is blank or not there: a blank value is what
 // .env holds for a key nobody has filled in, so it means absent.
-fn said<'a>(settings: &'a HashMap<String, String>, key: &str) -> Option<&'a str> {
+fn said<'a, S: BuildHasher>(
+    settings: &'a HashMap<String, String, S>,
+    key: &str,
+) -> Option<&'a str> {
     settings
         .get(key)
         .map(|written| trim(written))
@@ -242,8 +246,8 @@ pub fn is_scratch_database(database_url: &str) -> bool {
 // The addresses in EMERGENCY_CONTACT_EMAIL_ADDRESSES, separated by commas. One that is not an
 // address stops the site starting: a mistyped one would be an emergency asked of nobody, and nobody
 // would know until it was needed.
-fn read_emergency_contacts(
-    settings: &HashMap<String, String>,
+fn read_emergency_contacts<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> Vec<String> {
     let key = "EMERGENCY_CONTACT_EMAIL_ADDRESSES";
@@ -302,8 +306,8 @@ fn is_address_or_range(named: &str) -> bool {
 // proxies: a misspelling left to mean nothing would leave a deployment counting every reader as
 // its proxy, and the first anybody would know of it is readers told to try again later for
 // something none of them had done.
-fn read_trusted_proxies(
-    settings: &HashMap<String, String>,
+fn read_trusted_proxies<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> Vec<String> {
     let key = "TRUSTED_PROXY";
@@ -339,14 +343,18 @@ fn read_trusted_proxies(
 // Both or neither, as reCAPTCHA's keys are: a name with no secret cannot exchange a code, and a
 // secret with no name has nobody to be. A blank setting is what .env holds for a key nobody has
 // filled in, so it means none.
-fn read_google_credentials(settings: &HashMap<String, String>) -> Option<GoogleCredentials> {
+fn read_google_credentials<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
+) -> Option<GoogleCredentials> {
     Some(GoogleCredentials {
         client_id: said(settings, "GOOGLE_CLIENT_ID")?.to_owned(),
         client_secret: said(settings, "GOOGLE_CLIENT_SECRET")?.to_owned(),
     })
 }
 
-fn read_recaptcha_keys(settings: &HashMap<String, String>) -> Option<RecaptchaKeys> {
+fn read_recaptcha_keys<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
+) -> Option<RecaptchaKeys> {
     Some(RecaptchaKeys {
         site_key: said(settings, "RECAPTCHA_SITE_KEY")?.to_owned(),
         secret_key: said(settings, "RECAPTCHA_SECRET_KEY")?.to_owned(),
@@ -356,8 +364,8 @@ fn read_recaptcha_keys(settings: &HashMap<String, String>) -> Option<RecaptchaKe
 // Yes or no and nothing else, however it is capitalised, because a misspelling left to mean one of
 // them would have to mean the one that lets the site be found, or else a site that was meant to be
 // would never be.
-fn read_search_engines_welcome(
-    settings: &HashMap<String, String>,
+fn read_search_engines_welcome<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> bool {
     let key = "SEARCH_ENGINES_WELCOME";
@@ -380,8 +388,8 @@ fn read_search_engines_welcome(
 // Yes or no and nothing else, however it is capitalised: a misspelling left to mean one of them
 // would have to mean the one that offers a major change before it was meant to be, or else one
 // that was meant to be offered would quietly never be.
-fn read_advantage_golf_croquet(
-    settings: &HashMap<String, String>,
+fn read_advantage_golf_croquet<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> bool {
     let key = "ADVANTAGE_GOLF_CROQUET";
@@ -414,8 +422,8 @@ const DEFAULT_PAGE_REQUESTS_A_MINUTE: u32 = 120;
 // four thousand million is refused with what is not a number, as the connection limit is, where
 // the TypeScript site would take it, since an allowance so large is no allowance and whoever
 // wrote it meant something else.
-fn read_page_requests_a_minute(
-    settings: &HashMap<String, String>,
+fn read_page_requests_a_minute<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> u32 {
     let key = "PAGE_REQUESTS_A_MINUTE";
@@ -436,8 +444,8 @@ fn read_page_requests_a_minute(
 
 // Where the lists are, which a deployment is told only where it must not ask the rankings' own
 // site (the scenarios stand another in its place): both or neither.
-fn read_world_ranking_addresses(
-    settings: &HashMap<String, String>,
+fn read_world_ranking_addresses<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> WorldRankingAddresses {
     const ASSOCIATION_CROQUET: &str = "WORLD_RANKING_AC_ADDRESS";
@@ -480,8 +488,8 @@ fn read_world_ranking_addresses(
     }
 }
 
-fn read_world_ranking_wait(
-    settings: &HashMap<String, String>,
+fn read_world_ranking_wait<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> Duration {
     let key = "WORLD_RANKING_WAIT_MILLISECONDS";
@@ -502,8 +510,8 @@ fn read_world_ranking_wait(
 
 // More than a pool can be told to hold is refused with what is not a number, since no database
 // accepts so many and whoever wrote it meant something else.
-fn read_database_connection_limit(
-    settings: &HashMap<String, String>,
+fn read_database_connection_limit<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> u32 {
     let key = "DATABASE_CONNECTION_LIMIT";
@@ -528,7 +536,10 @@ pub const DEFAULT_PORT: u16 = 3000;
 // A port there is one of, or nothing said. Blank is nothing said, as it is for every setting here,
 // and not port 0, which would have the machine choose one and leave a site that looks well and
 // that nobody can find.
-fn read_port(settings: &HashMap<String, String>, problems: &mut Vec<String>) -> u16 {
+fn read_port<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
+    problems: &mut Vec<String>,
+) -> u16 {
     let key = "PORT";
     let Some(written) = said(settings, key) else {
         return DEFAULT_PORT;
@@ -557,34 +568,35 @@ pub const DEFAULT_DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES: NonZeroU32 =
 
 // A whole number of minutes, one or more, and refused otherwise: a fraction, a unit after it or a
 // word would be read by somebody as something, and the site would wait for what nobody meant.
-fn read_database_unreachable_email_interval(
-    settings: &HashMap<String, String>,
+fn read_database_unreachable_email_interval<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> NonZeroU32 {
     let key = "DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES";
     let Some(written) = said(settings, key) else {
         return DEFAULT_DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES;
     };
-    match whole_number(written)
+    let Some(minutes) = whole_number(written)
         .and_then(|minutes| u32::try_from(minutes).ok())
         .and_then(NonZeroU32::new)
-    {
-        Some(minutes) => minutes,
-        None => {
-            problems.push(format!(
-                "{key} must be a whole number of minutes, one or more, not {}.",
-                quoted(written)
-            ));
-            DEFAULT_DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES
-        }
-    }
+    else {
+        problems.push(format!(
+            "{key} must be a whole number of minutes, one or more, not {}.",
+            quoted(written)
+        ));
+        return DEFAULT_DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES;
+    };
+    minutes
 }
 
 // Warnings and what is worse unless told, since the log is read for what went wrong and a line for
 // every request buried it. Capitals are let through, since a level is written either way, and
 // anything that is not one is refused and not read as the nearest, because a site left logging
 // nothing for a misspelling would be silent about what went wrong.
-fn read_log_level(settings: &HashMap<String, String>, problems: &mut Vec<String>) -> Severity {
+fn read_log_level<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
+    problems: &mut Vec<String>,
+) -> Severity {
     const LEVELS: [Severity; 6] = [
         Severity::Trace,
         Severity::Debug,
@@ -618,8 +630,13 @@ fn read_log_level(settings: &HashMap<String, String>, problems: &mut Vec<String>
 // What the specs say the version is: a whole number, "none", or nothing said. Anything else stops
 // the site starting, as every other setting not understood does, since a number that is not one
 // would be passed on as the version.
-fn read_test_site_version(
-    settings: &HashMap<String, String>,
+#[expect(
+    clippy::option_option,
+    reason = "nothing said and \"none\" said are told apart, and the site reads the version \
+              as one that may be none, put in place of the built one"
+)]
+fn read_test_site_version<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> Option<Option<u64>> {
     let key = "TEST_SITE_VERSION";
@@ -638,8 +655,8 @@ fn read_test_site_version(
 }
 
 // A whole number of requests above none, or nothing said.
-fn read_test_requests_a_day(
-    settings: &HashMap<String, String>,
+fn read_test_requests_a_day<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> Option<u64> {
     let key = "TEST_API_REQUESTS_A_DAY_WITH_NO_KEY";
@@ -665,8 +682,8 @@ enum Missing {
 // A folder the specs say, which has to be one, so that a name mistyped stops the site starting and
 // says which setting it was, rather than a site with an empty help or its emails written somewhere
 // nobody looks.
-fn read_test_folder(
-    settings: &HashMap<String, String>,
+fn read_test_folder<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     key: &str,
     missing: Missing,
     problems: &mut Vec<String>,
@@ -694,8 +711,8 @@ fn read_test_folder(
 
 // Where Google answers when the specs stand another in its place: one address, at which the
 // stand-in answers everywhere Google does.
-fn read_test_google_endpoints(
-    settings: &HashMap<String, String>,
+fn read_test_google_endpoints<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
 ) -> GoogleEndpoints {
     let key = "TEST_GOOGLE_ADDRESS";
@@ -734,12 +751,71 @@ const REQUIRED: [&str; 7] = [
     "ADMINISTRATOR_EMAIL_FROM_NAME",
 ];
 
+// What only a site with the test control is told, which is not read at all for one without it, so
+// that nothing written there changes such a site, or stops it starting.
+struct ForTests {
+    #[expect(clippy::option_option, reason = "as `read_test_site_version` gives it")]
+    site_version: Option<Option<u64>>,
+    requests_a_day_with_no_key: Option<u64>,
+    help_search_directory: Option<PathBuf>,
+    help_directory: Option<PathBuf>,
+    email_folder: Option<PathBuf>,
+    google_endpoints: GoogleEndpoints,
+}
+
+// What a site is told for the specs, where it is `tested`, and the Google it would sign in with
+// otherwise.
+fn read_for_tests<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
+    tested: bool,
+    problems: &mut Vec<String>,
+) -> ForTests {
+    let test_site_version = tested
+        .then(|| read_test_site_version(settings, problems))
+        .flatten();
+    let test_requests_a_day_with_no_key = tested
+        .then(|| read_test_requests_a_day(settings, problems))
+        .flatten();
+    let test_help_search_directory = tested
+        .then(|| {
+            read_test_folder(
+                settings,
+                "TEST_HELP_SEARCH_DIRECTORY",
+                Missing::Refused,
+                problems,
+            )
+        })
+        .flatten();
+    let test_help_directory = tested
+        .then(|| read_test_folder(settings, "TEST_HELP_DIRECTORY", Missing::Refused, problems))
+        .flatten();
+    let test_email_folder = tested
+        .then(|| read_test_folder(settings, "TEST_EMAIL_FOLDER", Missing::Allowed, problems))
+        .flatten();
+    let google_endpoints = if tested {
+        read_test_google_endpoints(settings, problems)
+    } else {
+        GoogleEndpoints::googles_own()
+    };
+
+    ForTests {
+        site_version: test_site_version,
+        requests_a_day_with_no_key: test_requests_a_day_with_no_key,
+        help_search_directory: test_help_search_directory,
+        help_directory: test_help_directory,
+        email_folder: test_email_folder,
+        google_endpoints,
+    }
+}
+
 /// The settings `settings` holds, each by the name the environment gives it.
 ///
 /// # Errors
 ///
 /// Every setting that is missing or not understood, all of them at once.
-pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigError> {
+pub fn load_config<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
+) -> Result<Config, ConfigError> {
     let mut problems = Vec::new();
 
     let missing: Vec<&str> = REQUIRED
@@ -776,50 +852,7 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
             "TEST_CONTROL_TOKEN is only for a database the specs made, whose name begins {SCRATCH_DATABASE_PREFIX}."
         ));
     }
-    // What only a site with the test control is told is not read at all for one without it, so
-    // that nothing written there changes such a site, or stops it starting.
-    let tested = test_control_token.is_some();
-    let test_site_version = tested
-        .then(|| read_test_site_version(settings, &mut problems))
-        .flatten();
-    let test_requests_a_day_with_no_key = tested
-        .then(|| read_test_requests_a_day(settings, &mut problems))
-        .flatten();
-    let test_help_search_directory = tested
-        .then(|| {
-            read_test_folder(
-                settings,
-                "TEST_HELP_SEARCH_DIRECTORY",
-                Missing::Refused,
-                &mut problems,
-            )
-        })
-        .flatten();
-    let test_help_directory = tested
-        .then(|| {
-            read_test_folder(
-                settings,
-                "TEST_HELP_DIRECTORY",
-                Missing::Refused,
-                &mut problems,
-            )
-        })
-        .flatten();
-    let test_email_folder = tested
-        .then(|| {
-            read_test_folder(
-                settings,
-                "TEST_EMAIL_FOLDER",
-                Missing::Allowed,
-                &mut problems,
-            )
-        })
-        .flatten();
-    let google_endpoints = if tested {
-        read_test_google_endpoints(settings, &mut problems)
-    } else {
-        GoogleEndpoints::googles_own()
-    };
+    let for_tests = read_for_tests(settings, test_control_token.is_some(), &mut problems);
 
     if !problems.is_empty() {
         return Err(ConfigError { problems });
@@ -840,18 +873,18 @@ pub fn load_config(settings: &HashMap<String, String>) -> Result<Config, ConfigE
         port,
         database_access_file,
         test_control_token,
-        test_site_version,
-        test_help_search_directory,
-        test_help_directory,
-        test_email_folder,
-        test_requests_a_day_with_no_key,
+        test_site_version: for_tests.site_version,
+        test_help_search_directory: for_tests.help_search_directory,
+        test_help_directory: for_tests.help_directory,
+        test_email_folder: for_tests.email_folder,
+        test_requests_a_day_with_no_key: for_tests.requests_a_day_with_no_key,
         trusted_proxies,
         search_engines_welcome,
         advantage_golf_croquet,
         page_requests_a_minute,
         world_ranking_addresses,
         world_ranking_wait,
-        google_endpoints,
+        google_endpoints: for_tests.google_endpoints,
         google: read_google_credentials(settings),
         recaptcha: read_recaptcha_keys(settings),
         old_site_password_salt: said(settings, "OLD_SITE_PASSWORD_SALT").map(str::to_owned),

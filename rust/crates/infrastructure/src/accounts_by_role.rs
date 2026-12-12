@@ -30,7 +30,7 @@ impl std::fmt::Debug for AccountsByRole {
     }
 }
 
-fn accounts(written: Vec<String>) -> Result<Vec<AccountId>, Failure> {
+fn accounts(written: &[String]) -> Result<Vec<AccountId>, Failure> {
     written
         .iter()
         .map(|id| AccountId::from_str(id).map_err(|failure| as_refusal(failure).into()))
@@ -138,7 +138,7 @@ impl Finding for AccountsByRole {
                 .bind(role.written())
                 .fetch_all(self.unit_of_work.connection()?.get())
                 .await?;
-        accounts(written)
+        accounts(&written)
     }
 
     // Locks the rows as they are read. Under read committed, a second request waiting on them reads
@@ -156,6 +156,6 @@ impl Finding for AccountsByRole {
         .bind(role.written())
         .fetch_all(self.unit_of_work.connection()?.get())
         .await?;
-        accounts(written)
+        accounts(&written)
     }
 }

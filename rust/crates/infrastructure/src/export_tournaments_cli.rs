@@ -1,5 +1,5 @@
 //! The script that exports the tournaments of croquet and of gateball to a folder of files, which
-//! is a Git repository of its own (export_tournaments_cli.feature).
+//! is a Git repository of its own (`export_tournaments_cli.feature`).
 //!
 //! It checks what it is told and the folder it is given, and writes a file for each public
 //! tournament of the two websites, at its address, saying what the tournament is, who played in it
@@ -157,7 +157,9 @@ impl Said {
                 for (at, (name, each)) in said.iter().enumerate() {
                     into.push_str(if at == 0 { "\n" } else { ",\n" });
                     into.push_str(&"  ".repeat(depth + 1));
-                    into.push_str(&format!("\"{name}\": "));
+                    into.push('"');
+                    into.push_str(name);
+                    into.push_str("\": ");
                     each.written(depth + 1, into);
                 }
                 into.push('\n');
@@ -723,6 +725,10 @@ fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Resu
 // The files the folder could hold of a tournament, by their names from the folder: under a year
 // of four digits, then a sport, as a tournament's address is, since only there is a file the
 // script wrote. Whether it did is asked of each file before it is taken away.
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "the TypeScript site's script takes `.json` as it is written, and so does this"
+)]
 fn tournament_files_in(folder: &Path) -> std::io::Result<Vec<String>> {
     fn folders_in(folder: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
         let mut found = Vec::new();
@@ -868,6 +874,10 @@ async fn pull(world: &dyn ExportWorld, folder: &Path, remote: &str) -> Result<Pu
 
 // Whether `name` is where a tournament's file would be: a year of four digits, a sport, and a
 // name of JSON.
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "the TypeScript site's script takes `.json` as it is written, and so does this"
+)]
 fn is_a_tournaments_name(name: &str) -> bool {
     let parts: Vec<&str> = name.split('/').collect();
     matches!(parts.as_slice(), [year, sport, file]
@@ -939,7 +949,11 @@ async fn to_commit(
 
 // Ended by a nought, since a name may hold any other character, a new line among them.
 fn listed(names: &[String]) -> String {
-    names.iter().map(|name| format!("{name}\0")).collect()
+    names.iter().fold(String::new(), |mut listed, name| {
+        listed.push_str(name);
+        listed.push('\0');
+        listed
+    })
 }
 
 // The paths from the input, read literally, so that a name holding a character Git would read as
@@ -1170,6 +1184,147 @@ impl Failing<'_> {
     }
 }
 
+// Writes each file wanted that was read, and answers the names of those that changed.
+fn write_wanted(
+    world: &dyn ExportWorld,
+    folder: &Path,
+    wanted: &[(String, Option<String>)],
+) -> std::io::Result<Vec<String>> {
+    let mut written = Vec::new();
+    for (name, contents) in wanted {
+        // Not read, since the record says it is as it should be.
+        let Some(contents) = contents else {
+            continue;
+        };
+        if write_file(world, &folder.join(name), contents)? {
+            written.push(name.clone());
+        }
+    }
+    Ok(written)
+}
+
+// What a run did, as it is said and committed: how many tournaments were written, how many were
+// already as they should be, and how many files were removed.
+struct Counts {
+    written: String,
+    already: String,
+    removed: String,
+}
+
+fn counts_of(wanted: usize, written: usize, removed: usize) -> Counts {
+    let already = wanted - written;
+    let it = if already == 1 { "it" } else { "they" };
+    Counts {
+        written: counted(written, "tournament", "tournaments"),
+        already: format!(
+            "{} already as {it} should be",
+            counted(already, "tournament", "tournaments")
+        ),
+        removed: counted(removed, "file", "files"),
+    }
+}
+
+// Pushes the folder to `remote` where it has a commit the remote does not, and says what was done.
+async fn pushed(
+    world: &dyn ExportWorld,
+    folder: &Path,
+    failing: &Failing<'_>,
+    remote: &str,
+    pulled: &Pulled,
+    committed: usize,
+) -> Exit {
+    // Pushed where the folder has a commit the remote does not, which is one an earlier run made
+    // and could not push as much as this run's own.
+    let head = world
+        .git(folder, &["rev-parse", "--verify", "-q", "HEAD"], None)
+        .await
+        .ok()
+        .filter(|ended| ended.code == 0)
+        .map(|ended| ended.said.trim().to_owned());
+    if head.is_none_or(|head| head == pulled.remote_head) {
+        if committed == 0 {
+            world.say("There was nothing to commit.");
+        }
+        return Exit::Success;
+    }
+    match world
+        .git(folder, &["push", remote, &pulled.branch], None)
+        .await
+    {
+        Ok(pushed) if pushed.code == 0 => {}
+        Ok(pushed) => {
+            return failing
+                .failed("pushing the folder", Some(&why_of(&pushed)))
+                .await;
+        }
+        Err(failure) => {
+            return failing
+                .failed("pushing the folder", Some(&failure.to_string()))
+                .await;
+        }
+    }
+    world.say("The files were pushed.");
+    Exit::Success
+}
+
+// The remote the folder publishes to, and what pulling from it brought, where it is a Git
+// repository with a remote that pulls forward; or the exit of a run that failed for want of one.
+async fn published_by(
+    world: &dyn ExportWorld,
+    folder: &Path,
+    failing: &mut Failing<'_>,
+) -> Result<(String, Pulled), Exit> {
+    if !folder.join(".git").exists() {
+        return Err(failing
+            .failed("that the folder is not a Git repository", None)
+            .await);
+    }
+    let remotes = match world.git(folder, &["remote"], None).await {
+        Ok(remotes) => remotes,
+        Err(failure) => {
+            return Err(failing
+                .failed(
+                    "asking the folder for its remote",
+                    Some(&failure.to_string()),
+                )
+                .await);
+        }
+    };
+    let names: Vec<&str> = remotes
+        .said
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect();
+    // Origin where there is one, since that is what Git calls the remote a folder was cloned
+    // from and pushes to unless told otherwise; Git lists the others by name, not by which
+    // matters.
+    let remote = match names
+        .iter()
+        .find(|name| **name == "origin")
+        .or(names.first())
+    {
+        Some(remote) if remotes.code == 0 => (*remote).to_owned(),
+        _ => return Err(failing.failed("that the folder has no remote", None).await),
+    };
+    // Where Git cannot say it, a failure is hidden by what an address looks like instead.
+    failing.remote_address = world
+        .git(folder, &["remote", "get-url", &remote], None)
+        .await
+        .ok()
+        .filter(|address| address.code == 0)
+        .map(|address| address.said.trim().to_owned());
+
+    // Pulled before anything is written, so that what is written is laid over what is
+    // published; and only forward, since a merge made with nobody looking is somebody's files
+    // quietly changed.
+    let pulled = match pull(world, folder, &remote).await {
+        Ok(pulled) => pulled,
+        Err(why) => return Err(failing.failed("pulling the folder", Some(&why)).await),
+    };
+    Ok((remote, pulled))
+}
+
 /// The script's work, with the arguments as the command line gives them: checks that the folder it
 /// is told is there, is a Git repository and has a remote, and says where it is not; pulls the
 /// folder from its remote, only forward; then writes each public tournament of the websites
@@ -1216,58 +1371,14 @@ pub async fn run_export_tournaments(
     // Said once and in one place what a test leaves alone: every call of Git, which is the
     // repository, its remote, the pull, and the staging, the commit and the push, so that the files
     // can be looked at without publishing them.
-    let mut published = None;
-    if !test {
-        if !folder.join(".git").exists() {
-            return failing
-                .failed("that the folder is not a Git repository", None)
-                .await;
+    let published = if test {
+        None
+    } else {
+        match published_by(world, &folder, &mut failing).await {
+            Ok(published) => Some(published),
+            Err(exit) => return exit,
         }
-        let remotes = match world.git(&folder, &["remote"], None).await {
-            Ok(remotes) => remotes,
-            Err(failure) => {
-                return failing
-                    .failed(
-                        "asking the folder for its remote",
-                        Some(&failure.to_string()),
-                    )
-                    .await;
-            }
-        };
-        let names: Vec<&str> = remotes
-            .said
-            .lines()
-            .map(str::trim)
-            .filter(|line| !line.is_empty())
-            .collect();
-        // Origin where there is one, since that is what Git calls the remote a folder was cloned
-        // from and pushes to unless told otherwise; Git lists the others by name, not by which
-        // matters.
-        let remote = match names
-            .iter()
-            .find(|name| **name == "origin")
-            .or(names.first())
-        {
-            Some(remote) if remotes.code == 0 => (*remote).to_owned(),
-            _ => return failing.failed("that the folder has no remote", None).await,
-        };
-        // Where Git cannot say it, a failure is hidden by what an address looks like instead.
-        failing.remote_address = world
-            .git(&folder, &["remote", "get-url", &remote], None)
-            .await
-            .ok()
-            .filter(|address| address.code == 0)
-            .map(|address| address.said.trim().to_owned());
-
-        // Pulled before anything is written, so that what is written is laid over what is
-        // published; and only forward, since a merge made with nobody looking is somebody's files
-        // quietly changed.
-        let pulled = match pull(world, &folder, &remote).await {
-            Ok(pulled) => pulled,
-            Err(why) => return failing.failed("pulling the folder", Some(&why)).await,
-        };
-        published = Some((remote, pulled));
-    }
+    };
 
     // Read before anything is written, so that a tournament that cannot be read fails the run with
     // nothing changed. A test leaves the folder's Git directory alone with the rest of Git, and so
@@ -1286,22 +1397,14 @@ pub async fn run_export_tournaments(
         }
     };
     let wanted = &read_result.wanted;
-    let mut written = Vec::new();
-    for (name, text) in wanted {
-        // Not read, since the record says it is as it should be.
-        let Some(text) = text else {
-            continue;
-        };
-        match write_file(world, &folder.join(name), text) {
-            Ok(true) => written.push(name.clone()),
-            Ok(false) => {}
-            Err(failure) => {
-                return failing
-                    .failed("writing a file", Some(&failure.to_string()))
-                    .await;
-            }
+    let written = match write_wanted(world, &folder, wanted) {
+        Ok(written) => written,
+        Err(failure) => {
+            return failing
+                .failed("writing a file", Some(&failure.to_string()))
+                .await;
         }
-    }
+    };
     // Taken away only once every file has been written: a file taken away cannot be told from one
     // whose tournament was archived, and so waits for a run that finished.
     let removed = match remove_files_not_wanted(&folder, wanted) {
@@ -1321,14 +1424,11 @@ pub async fn run_export_tournaments(
         world.say(&format!("The record could not be kept: {failure}"));
     }
 
-    let already = wanted.len() - written.len();
-    let written_count = counted(written.len(), "tournament", "tournaments");
-    let it = if already == 1 { "it" } else { "they" };
-    let already = format!(
-        "{} already as {it} should be",
-        counted(already, "tournament", "tournaments")
-    );
-    let removed = counted(removed, "file", "files");
+    let Counts {
+        written: written_count,
+        already,
+        removed,
+    } = counts_of(wanted.len(), written.len(), removed);
     world.say(&format!(
         "{} read.",
         counted(read_result.read, "tournament", "tournaments")
@@ -1358,36 +1458,5 @@ pub async fn run_export_tournaments(
         world.say(&format!("Committed {committed} files."));
     }
 
-    // Pushed where the folder has a commit the remote does not, which is one an earlier run made
-    // and could not push as much as this run's own.
-    let head = world
-        .git(&folder, &["rev-parse", "--verify", "-q", "HEAD"], None)
-        .await
-        .ok()
-        .filter(|ended| ended.code == 0)
-        .map(|ended| ended.said.trim().to_owned());
-    if head.is_none_or(|head| head == pulled.remote_head) {
-        if committed == 0 {
-            world.say("There was nothing to commit.");
-        }
-        return Exit::Success;
-    }
-    match world
-        .git(&folder, &["push", &remote, &pulled.branch], None)
-        .await
-    {
-        Ok(pushed) if pushed.code == 0 => {}
-        Ok(pushed) => {
-            return failing
-                .failed("pushing the folder", Some(&why_of(&pushed)))
-                .await;
-        }
-        Err(failure) => {
-            return failing
-                .failed("pushing the folder", Some(&failure.to_string()))
-                .await;
-        }
-    }
-    world.say("The files were pushed.");
-    Exit::Success
+    pushed(world, &folder, &failing, &remote, &pulled, committed).await
 }

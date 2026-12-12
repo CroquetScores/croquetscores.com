@@ -6,7 +6,7 @@
 //! A tournament's players are kept with the id of the world ranking player they are
 //! (`ac_world_ranking_id` or `gc_world_ranking_id`, by the sport), which is found by the name the
 //! tournament says the rankings know them by and, where two players have it, by who they represent
-//! and where the tournament is played (tournament_contents.rs). So a game is a ranking player's
+//! and where the tournament is played (`tournament_contents.rs`). So a game is a ranking player's
 //! where one of its sides has their id, whether or not the competition counts towards the rankings.
 //!
 //! A side that has no id is nobody's, as a side the rankings' names did not tell apart is: an
@@ -77,6 +77,46 @@ type GameRow = (
     Option<String>,
     String,
 );
+
+// A game as the statement reads it, as it is told of the player whose games they are.
+fn game_of(
+    (
+        id,
+        tournament_id,
+        competition_id,
+        is_winner,
+        winner_score,
+        loser_score,
+        drawn,
+        archived,
+        withdrawn,
+        added_at,
+        changed_at,
+        opponent_id,
+        opponent_name,
+    ): GameRow,
+) -> Result<KeptWorldRankingPlayerGame, Failure> {
+    let (score, opponent_score) = if is_winner {
+        (winner_score, loser_score)
+    } else {
+        (loser_score, winner_score)
+    };
+    Ok(KeptWorldRankingPlayerGame {
+        id,
+        tournament_id,
+        competition_id,
+        won: is_winner && !drawn,
+        score,
+        opponent_score,
+        opponent_id,
+        opponent_name,
+        drawn,
+        archived,
+        withdrawn,
+        added_at: added_at.map(ReadOnlyDate::from_millis).transpose()?,
+        changed_at: ReadOnlyDate::from_millis(changed_at)?,
+    })
+}
 
 #[async_trait]
 impl WorldRankingPlayerGamesKept for WorldRankingPlayerGames {
@@ -183,44 +223,7 @@ impl WorldRankingPlayerGamesKept for WorldRankingPlayerGames {
         .await?;
         let games = rows
             .into_iter()
-            .map(
-                |(
-                    id,
-                    tournament_id,
-                    competition_id,
-                    is_winner,
-                    winner_score,
-                    loser_score,
-                    drawn,
-                    archived,
-                    withdrawn,
-                    added_at,
-                    changed_at,
-                    opponent_id,
-                    opponent_name,
-                )| {
-                    let (score, opponent_score) = if is_winner {
-                        (winner_score, loser_score)
-                    } else {
-                        (loser_score, winner_score)
-                    };
-                    Ok::<_, Failure>(KeptWorldRankingPlayerGame {
-                        id,
-                        tournament_id,
-                        competition_id,
-                        won: is_winner && !drawn,
-                        score,
-                        opponent_score,
-                        opponent_id,
-                        opponent_name,
-                        drawn,
-                        archived,
-                        withdrawn,
-                        added_at: added_at.map(ReadOnlyDate::from_millis).transpose()?,
-                        changed_at: ReadOnlyDate::from_millis(changed_at)?,
-                    })
-                },
-            )
+            .map(game_of)
             .collect::<Result<Vec<_>, Failure>>()?;
         Ok(Some(games))
     }

@@ -1,4 +1,4 @@
-//! The writes of a piece of work, kept back and sent together (batching_connection.feature).
+//! The writes of a piece of work, kept back and sent together (`batching_connection.feature`).
 //!
 //! Making the read models again is millions of writes, and what each costs is not the writing but
 //! the asking: a round trip for every statement, when the database has nothing to wait for. A write

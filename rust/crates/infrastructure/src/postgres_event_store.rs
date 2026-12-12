@@ -25,6 +25,14 @@ pub struct PostgresEventStore<R: EventRegistry> {
     sealing: Arc<dyn KeptEventSealing>,
 }
 
+impl<R: EventRegistry> std::fmt::Debug for PostgresEventStore<R> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PostgresEventStore")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What is done to an event between being written down and being kept, and between being read and
 /// being read back: encrypting what is personal in it, say. Given the stream it belongs to, since
 /// that decides whose it is. It may ask for the request's connection itself, so the store lets go of
@@ -104,7 +112,7 @@ impl<R: EventRegistry> PostgresEventStore<R> {
 
 impl<R: EventRegistry> PostgresEventStore<R> {
     /// Every stream there is, by its name, in the order of the names, which says nothing of when it
-    /// was begun. What rebuilding the read models counts its work in (rebuild_read_models.feature).
+    /// was begun. What rebuilding the read models counts its work in (`rebuild_read_models.feature`).
     /// Not part of the event store the application is handed, since no command or query has any
     /// business reading every stream.
     ///

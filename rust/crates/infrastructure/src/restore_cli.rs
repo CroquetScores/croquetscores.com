@@ -1,7 +1,7 @@
 //! The script that makes a database, makes the website's tables in it, and puts a backup file's
-//! data into them (restore_cli.feature).
+//! data into them (`restore_cli.feature`).
 //!
-//! It reads what either site's backup wrote, since both are pg_dump's own, and is told what the
+//! It reads what either site's backup wrote, since both are `pg_dump`'s own, and is told what the
 //! TypeScript site's script is told: a name and a file.
 
 use std::path::Path;
@@ -17,25 +17,47 @@ use crate::pg_restore::pg_restore_program_for;
 use crate::pool::{PoolSettings, connected_to, create_pool};
 use crate::without_address::without_address;
 
-/// What the script is told, as its settings give it. Not to be written out for debugging, since
-/// the address holds the database's password.
+/// What the script is told, as its settings give it. Written out for debugging without the
+/// database's address, since the address holds the database's password.
 #[derive(Clone, PartialEq, Eq)]
 pub struct RestoreSettings {
     /// `DATABASE_URL`: where the Postgres is, and who it is asked as. Its own database is not the
     /// one made, and is not touched.
     pub database_url: Option<String>,
-    /// `PG_DUMP_PATH`, which names where pg_restore is as well: it is beside pg_dump
-    /// (pg_restore.feature).
+    /// `PG_DUMP_PATH`, which names where `pg_restore` is as well: it is beside `pg_dump`
+    /// (`pg_restore.feature`).
     pub pg_dump_path: Option<String>,
 }
 
-/// What pg_restore is asked for. Not to be written out for debugging either, for the same reason.
+impl std::fmt::Debug for RestoreSettings {
+    // The address is left out: it holds the password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RestoreSettings")
+            .field("pg_dump_path", &self.pg_dump_path)
+            .finish_non_exhaustive()
+    }
+}
+
+/// What `pg_restore` is asked for. Written out for debugging without the address either, for the
+/// same reason.
 #[derive(Clone, PartialEq, Eq)]
 pub struct RestoreAsked {
     /// The address of the database the file's data is put into, whose tables have been made.
     pub address: String,
     pub file: String,
     pub program: Option<String>,
+}
+
+impl std::fmt::Debug for RestoreAsked {
+    // The address is left out: it holds the password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RestoreAsked")
+            .field("file", &self.file)
+            .field("program", &self.program)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What the script is given of the world it runs in.
@@ -50,7 +72,7 @@ pub trait RestoreWorld: Send + Sync {
     async fn make_tables(&self, address: &str) -> Result<(), Failure>;
 
     /// Puts the data of the file into the tables of the database at the address
-    /// (pg_restore.feature).
+    /// (`pg_restore.feature`).
     ///
     /// # Errors
     ///

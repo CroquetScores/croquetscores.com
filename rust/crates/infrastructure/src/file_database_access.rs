@@ -1,5 +1,5 @@
 //! Database access kept in a file the site reads without its database
-//! (file_database_access.feature).
+//! (`file_database_access.feature`).
 //!
 //! A file that cannot be read as what it should be is access on, and is logged as a fault: a
 //! switch that failed shut would take the site down for a typing mistake in a file nobody is
@@ -53,6 +53,15 @@ pub struct FileDatabaseAccessOptions {
     /// How the file is read. The file system, with none; given so that the scenarios can count
     /// the readings and hold one part of the way through.
     pub read_file: Option<ReadFile>,
+}
+
+impl std::fmt::Debug for FileDatabaseAccessOptions {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("FileDatabaseAccessOptions")
+            .field("path", &self.path)
+            .finish_non_exhaustive()
+    }
 }
 
 // A whole number of minutes from 1 to the most, said as the code of the rule it broke.
@@ -109,7 +118,8 @@ fn written(
         Value::from(expected_back_at.to_iso_string())
     );
     if let Some(words) = words {
-        text.push_str(&format!(",\"words\":{}", Value::from(words)));
+        text.push_str(",\"words\":");
+        text.push_str(&Value::from(words).to_string());
     }
     text.push('}');
     text

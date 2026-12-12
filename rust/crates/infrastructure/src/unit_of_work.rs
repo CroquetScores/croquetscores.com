@@ -13,7 +13,7 @@
 //! panicking, drops its transaction with it, which rolls it back and gives the connection back.
 //!
 //! A piece of work may ask for its writes to be kept back and sent together, which is what makes
-//! a rebuild of every read model something that finishes (batching_connection.feature). What is
+//! a rebuild of every read model something that finishes (`batching_connection.feature`). What is
 //! kept back belongs to the request too, and is held beside its transaction.
 //!
 //! A command is given a transaction it writes in, by the transaction behaviour, and a query a
@@ -22,12 +22,11 @@
 //! application's transactions, which this is too.
 //!
 //! Every request reaches the database through this, so it is the one place that sees them all, and
-//! it is where a database that cannot be reached is said as that (database_unavailable.feature),
+//! it is where a database that cannot be reached is said as that (`database_unavailable.feature`),
 //! rather than left to be recognised by whatever a page happens to catch: refused with
 //! `Database.Unreachable`, or with `Database.Busy` where it is there but every connection is in use.
 
 use std::future::Future;
-use std::ops::DerefMut;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -118,10 +117,16 @@ impl Drop for Waiting<'_> {
 /// The connection of the request being served, held until it is let go.
 pub struct Connection(OwnedMutexGuard<Served>);
 
+impl std::fmt::Debug for Connection {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("Connection").finish_non_exhaustive()
+    }
+}
+
 impl Connection {
     /// The connection itself, to run a query on.
     pub fn get(&mut self) -> &mut PgConnection {
-        self.0.transaction.deref_mut()
+        &mut self.0.transaction
     }
 }
 
@@ -190,7 +195,7 @@ impl UnitOfWork {
     // A transaction begun by `begin`, or as the pool begins one where there is none, from a
     // connection the pool gives out.
     async fn begun(&self, begin: Option<&'static str>) -> Result<Underway, Failure> {
-        let begun = {
+        let outcome = {
             let _waiting = Waiting::on(&self.waiting);
             match begin {
                 Some(statement) => self.pool.begin_with(statement).await,
@@ -198,8 +203,8 @@ impl UnitOfWork {
             }
         };
         // Once this request has stopped waiting, so that what is said waiting is the others.
-        match begun {
-            Ok(begun) => Ok(begun),
+        match outcome {
+            Ok(transaction) => Ok(transaction),
             Err(failure) => Err(self.connection_failed(failure).await),
         }
     }
@@ -543,9 +548,9 @@ impl UnitOfWork {
         Serve: FnOnce() -> Serving,
         Serving: Future<Output = Result<T, Failure>>,
     {
-        let begun = self.begun(begin).await?;
+        let transaction = self.begun(begin).await?;
         let slot: Slot = Arc::new(Mutex::new(Served {
-            transaction: begun,
+            transaction,
             batching: None,
         }));
         // Called inside the scope, so that anything `serve` does before it first waits is done as

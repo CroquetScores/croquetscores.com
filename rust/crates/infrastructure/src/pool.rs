@@ -1,19 +1,19 @@
-//! The pool the site's connections to its database are taken from (pool.feature).
+//! The pool the site's connections to its database are taken from (`pool.feature`).
 //!
-//! A database named localhost is on the computer the site runs on, so 127.0.0.1 reaches the same
-//! one. It is said that way because localhost is looked up as ::1 before 127.0.0.1 where a computer
-//! lists them in that order, Windows with Docker Desktop among them, and nothing answers on ::1, so
+//! A database named localhost is on the computer the site runs on, so `127.0.0.1` reaches the same
+//! one. It is said that way because localhost is looked up as `::1` before `127.0.0.1` where a computer
+//! lists them in that order, Windows with Docker Desktop among them, and nothing answers on `::1`, so
 //! every new connection waits there first. That was about a fifth of the time the TypeScript site's
 //! scenarios spent, and the address is read here as that site reads it, so that one setting names
 //! one database to both.
 //!
 //! Only localhost, and only by name: any other host was chosen by whoever set the site up. Not done
 //! for production alone because nothing here says which is which, and it is the same computer either
-//! way. The one way it could go wrong is a Postgres that listens on ::1 and not on IPv4, which its
+//! way. The one way it could go wrong is a Postgres that listens on `::1` and not on IPv4, which its
 //! default of listening on localhost does not do.
 //!
 //! Nor where the connection is encrypted: it may check the name it connects to against the name its
-//! certificate was made out to, and a certificate made out to localhost does not match 127.0.0.1.
+//! certificate was made out to, and a certificate made out to localhost does not match `127.0.0.1`.
 //! Every mode but `disable` is left, the ones that check no name included, as the TypeScript site
 //! leaves them: a wait is better than working out which modes a driver checks under.
 
@@ -70,7 +70,7 @@ fn asks_for_encryption(url: &Url) -> bool {
 }
 
 /// The address a pool made for `address` connects to: `address` itself, but for a database named
-/// localhost that is connected to without encryption, which is connected to as 127.0.0.1.
+/// localhost that is connected to without encryption, which is connected to as `127.0.0.1`.
 ///
 /// An address that cannot be read is given back as it came, so that the failure is the database
 /// driver's, in its own words, and names the setting at fault.

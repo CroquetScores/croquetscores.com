@@ -1,8 +1,8 @@
 //! The script that backs up the website's events, accounts' keys and world ranking players to a
-//! file (backup_cli.feature).
+//! file (`backup_cli.feature`).
 //!
 //! What it writes, and what it calls it, is what the TypeScript site's script writes and calls it:
-//! the four tables as pg_dump makes them, in a file named for the moment the run began. So a folder
+//! the four tables as `pg_dump` makes them, in a file named for the moment the run began. So a folder
 //! of backups may hold files either made, and either restores them.
 
 use std::path::Path;
@@ -25,8 +25,8 @@ pub const TABLES_BACKED_UP: [&str; 4] = [
     "gc_world_ranking_players",
 ];
 
-/// What the script is told, as its settings give it. Not to be written out for debugging, since
-/// the address holds the database's password.
+/// What the script is told, as its settings give it. Written out for debugging without the
+/// database's address, since the address holds the database's password.
 #[derive(Clone, PartialEq, Eq)]
 pub struct BackupSettings {
     /// Who is told how it went.
@@ -35,11 +35,24 @@ pub struct BackupSettings {
     pub website_database: Option<String>,
     /// The folder the copies are kept in.
     pub folder: Option<String>,
-    /// The program that dumps, where it is not pg_dump of the computer's own.
+    /// The program that dumps, where it is not `pg_dump` of the computer's own.
     pub program: Option<String>,
 }
 
-/// What pg_dump is asked for. Not to be written out for debugging either, for the same reason.
+impl std::fmt::Debug for BackupSettings {
+    // The database's address is left out: it holds the password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("BackupSettings")
+            .field("administrator", &self.administrator)
+            .field("folder", &self.folder)
+            .field("program", &self.program)
+            .finish_non_exhaustive()
+    }
+}
+
+/// What `pg_dump` is asked for. Written out for debugging without the address either, for the same
+/// reason.
 #[derive(Clone, PartialEq, Eq)]
 pub struct DumpAsked {
     /// The address of the website's database.
@@ -48,6 +61,18 @@ pub struct DumpAsked {
     pub file: String,
     pub tables: Vec<String>,
     pub program: Option<String>,
+}
+
+impl std::fmt::Debug for DumpAsked {
+    // The database's address is left out: it holds the password.
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("DumpAsked")
+            .field("file", &self.file)
+            .field("tables", &self.tables)
+            .field("program", &self.program)
+            .finish_non_exhaustive()
+    }
 }
 
 /// An email to the administrator.
@@ -62,7 +87,7 @@ pub struct EmailToSend {
 #[async_trait]
 pub trait BackupWorld: Send + Sync {
     /// Has the tables of the website's database dumped into the file, by the program
-    /// (pg_dump.feature).
+    /// (`pg_dump.feature`).
     ///
     /// # Errors
     ///

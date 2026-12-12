@@ -45,6 +45,10 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
 
 // An order as the table keeps it: a whole number, which an event may write as 15000.0. A fraction is
 // refused, as the table would refuse it, rather than cut to the order of another.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the order is whole, checked first; one past what the table holds stops at its end"
+)]
 fn position(order: &Number) -> Result<i64, Failure> {
     order
         .as_i64()
@@ -525,6 +529,69 @@ type GameRow = (
     Option<i64>,
 );
 
+// A game as the table keeps it, as it is told.
+fn game_kept(
+    (
+        id,
+        winner,
+        winner_score,
+        loser,
+        loser_score,
+        drawn,
+        archived,
+        withdrawn,
+        changed_at,
+        added_at,
+    ): GameRow,
+) -> Result<GameKept, Failure> {
+    let moment = |millis: i64| -> Result<ReadOnlyDate, Failure> {
+        Ok(ReadOnlyDate::from_millis(millis).map_err(as_refusal)?)
+    };
+    Ok(GameKept {
+        id,
+        winner,
+        winner_score,
+        loser,
+        loser_score,
+        drawn,
+        archived,
+        withdrawn,
+        changed_at: moment(changed_at)?,
+        added_at: added_at.map(moment).transpose()?,
+    })
+}
+
+// An entry as the table keeps it, as it is told.
+fn entry_kept(
+    (
+        id,
+        tournament_player_id,
+        order,
+        withdrawn,
+        match_wins,
+        match_losses,
+        game_wins,
+        game_losses,
+        hoops_for,
+        hoops_against,
+    ): EntryRow,
+) -> EntryKept {
+    EntryKept {
+        id,
+        tournament_player_id,
+        order: i64::from(order),
+        withdrawn,
+        carried: Carried {
+            match_wins: i64::from(match_wins),
+            match_losses: i64::from(match_losses),
+            game_wins: i64::from(game_wins),
+            game_losses: i64::from(game_losses),
+            hoops_for: i64::from(hoops_for),
+            hoops_against: i64::from(hoops_against),
+        },
+    }
+}
+
 #[async_trait]
 impl Asked for CompetitionGames {
     /// What is kept of the games of the competition `competition`, as its id is written.
@@ -584,70 +651,12 @@ impl Asked for CompetitionGames {
             }),
             _ => None,
         };
-        let moment = |millis: i64| -> Result<ReadOnlyDate, Failure> {
-            Ok(ReadOnlyDate::from_millis(millis).map_err(as_refusal)?)
-        };
         Ok(GamesKept {
             games: games
                 .into_iter()
-                .map(
-                    |(
-                        id,
-                        winner,
-                        winner_score,
-                        loser,
-                        loser_score,
-                        drawn,
-                        archived,
-                        withdrawn,
-                        changed_at,
-                        added_at,
-                    )| {
-                        Ok(GameKept {
-                            id,
-                            winner,
-                            winner_score,
-                            loser,
-                            loser_score,
-                            drawn,
-                            archived,
-                            withdrawn,
-                            changed_at: moment(changed_at)?,
-                            added_at: added_at.map(moment).transpose()?,
-                        })
-                    },
-                )
+                .map(game_kept)
                 .collect::<Result<_, Failure>>()?,
-            entries: entries
-                .into_iter()
-                .map(
-                    |(
-                        id,
-                        tournament_player_id,
-                        order,
-                        withdrawn,
-                        match_wins,
-                        match_losses,
-                        game_wins,
-                        game_losses,
-                        hoops_for,
-                        hoops_against,
-                    )| EntryKept {
-                        id,
-                        tournament_player_id,
-                        order: i64::from(order),
-                        withdrawn,
-                        carried: Carried {
-                            match_wins: i64::from(match_wins),
-                            match_losses: i64::from(match_losses),
-                            game_wins: i64::from(game_wins),
-                            game_losses: i64::from(game_losses),
-                            hoops_for: i64::from(hoops_for),
-                            hoops_against: i64::from(hoops_against),
-                        },
-                    },
-                )
-                .collect(),
+            entries: entries.into_iter().map(entry_kept).collect(),
             withdrawals: withdrawals.into_iter().map(|(id,)| id).collect(),
             byes: byes.into_iter().map(|(order,)| i64::from(order)).collect(),
             draw,
