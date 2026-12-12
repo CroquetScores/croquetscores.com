@@ -9,7 +9,6 @@ use croquetscores_infrastructure::pg_dump::{Ended, Program, RunProgram};
 /// How the program a scenario stands in for ends.
 #[derive(Debug, Clone)]
 pub enum Ends {
-    /// It ends as this says.
     As(Ended),
     /// There is no such program on the computer.
     NotThere,
@@ -19,7 +18,6 @@ pub enum Ends {
 /// scenario said it would.
 #[derive(Debug)]
 pub struct ScenarioPrograms {
-    /// How the program ends.
     pub ends: Mutex<Ends>,
     /// Every program asked for, in the order they were.
     pub asked: Mutex<Vec<Program>>,
@@ -83,7 +81,7 @@ impl ScenarioPrograms {
         *self.ends.lock().expect("how the program ends") = ends;
     }
 
-    /// The one program that was asked for.
+    /// The first program that was asked for: the features that ask this have one asked for.
     ///
     /// # Panics
     ///

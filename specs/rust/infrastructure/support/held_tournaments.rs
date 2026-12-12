@@ -120,7 +120,8 @@ impl ToBe {
     ///
     /// # Panics
     ///
-    /// As `address` does: where what it starts on does not begin with a year.
+    /// As `address` does: where what it starts on is shorter than the four characters of a year, or
+    /// its fourth is not the end of a character.
     fn says(&self, at: &str) -> Value {
         let mut said = json!({
             "createdBy": MANAGER,
