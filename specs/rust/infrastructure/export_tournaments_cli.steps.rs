@@ -282,6 +282,10 @@ enum Happened {
 /// What the script's world keeps from one run to the next: the scenario's screen, each Git command
 /// it ran, each file it wrote and each email it sent, and whether writing or sending is to fail.
 #[derive(Default)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a failure a scenario sets on its own, and any of them may be set together"
+)]
 struct Script {
     said: Mutex<Vec<String>>,
     happened: Mutex<Vec<Happened>>,
@@ -804,6 +808,10 @@ fn committed_to_the_remote(world: &Accounts, name: &str, text: &str) {
 ///
 /// As `committed_to_the_remote` does: where no folder for the export was made, a folder or a file
 /// cannot be written, or Git cannot be run or fails.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the remote has the file {string} that the folder does not")]
 fn the_remote_has_the_file(world: &mut Accounts, name: String) {
     committed_to_the_remote(world, &name, "Notes somebody else wrote");
@@ -861,6 +869,10 @@ fn the_remote_cannot_be_pulled_from(world: &mut Accounts) {
 ///
 /// Where no folder for the export was made; where the path given cannot be written as text; or
 /// where Git cannot be run or fails to add the remote.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the folder also has the remote {string}, which is not there")]
 fn also_has_a_remote_not_there(world: &mut Accounts, name: String) {
     let made = export(world);
@@ -912,6 +924,10 @@ fn pushing_fails_because(world: &mut Accounts, because: String) {
 /// # Panics
 ///
 /// Where no folder for the export was made.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the remote's address holds the password {string}")]
 fn the_address_holds_a_password(world: &mut Accounts, password: String) {
     export_mut(world).script.remotes_address_holds =
@@ -964,6 +980,10 @@ fn committing_works(world: &mut Accounts) {
 ///
 /// Where no folder for the export was made, or the repository's list of what to ignore, or its
 /// folder, cannot be written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the folder's Git is told to ignore {string}")]
 fn told_to_ignore(world: &mut Accounts, pattern: String) {
     let exclude = export(world)
@@ -980,6 +1000,10 @@ fn told_to_ignore(world: &mut Accounts, pattern: String) {
 /// # Panics
 ///
 /// Where no folder for the export was made, or Git cannot be run or fails to stage it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the file {string} is staged")]
 fn the_file_is_staged(world: &mut Accounts, name: String) {
     git(&export(world).folder(), &["add", "--", &name]);
@@ -1098,6 +1122,10 @@ fn says_the_line(world: &Accounts, line: &str) {
 ///
 /// Where it did not; or, as `says_the_line` does, where no folder for the export was made or a lock
 /// on what was said has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the export script says {string}")]
 fn says_the_words(world: &mut Accounts, line: String) {
     says_the_line(world, &line);
@@ -1384,6 +1412,10 @@ fn the_email_says(world: &Accounts, words: &str) {
 /// Where it was sent to another address; or, as `Export::last_email` does, where no folder for the
 /// export was made, no email was sent, or a lock on the emails has been poisoned by a panic while
 /// it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "an email was sent to {string}")]
 fn an_email_was_sent_to(world: &mut Accounts, to: String) {
     assert_eq!(export(world).last_email().to, to);
@@ -1439,6 +1471,10 @@ fn the_email_says_pushing_failed(world: &mut Accounts) {
 ///
 /// Where it does not; or, as `the_email_says` does, where no folder for the export was made, no
 /// email was sent, or a lock on the emails has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email says why: {string}")]
 fn the_email_says_why(world: &mut Accounts, why: String) {
     the_email_says(world, &format!("Why: {why}"));
@@ -1450,6 +1486,10 @@ fn the_email_says_why(world: &mut Accounts, why: String) {
 ///
 /// Where it is another; or, as `Export::last_email` does, where no folder for the export was made,
 /// no email was sent, or a lock on the emails has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email subject is {string}")]
 fn the_email_subject_is(world: &mut Accounts, subject: String) {
     assert_eq!(export(world).last_email().subject, subject);
@@ -1461,6 +1501,10 @@ fn the_email_subject_is(world: &mut Accounts, subject: String) {
 ///
 /// Where it does; or, as `Export::email_text` does, where no folder for the export was made, no
 /// email was sent, or a lock on the emails has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the email does not contain {string}")]
 fn the_email_does_not_contain(world: &mut Accounts, text: String) {
     let said = export(world).email_text();
@@ -1503,6 +1547,10 @@ fn the_folder_has_no_files(world: &mut Accounts) {
 ///
 /// Where it does not; where no folder for the export was made; or, as `Export::files` does, where a
 /// file of the folder cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the folder has the file {string}")]
 fn the_folder_has_the_file(world: &mut Accounts, name: String) {
     let files = export(world).files();
@@ -1515,6 +1563,10 @@ fn the_folder_has_the_file(world: &mut Accounts, name: String) {
 ///
 /// Where it does; where no folder for the export was made; or, as `Export::files` does, where a
 /// file of the folder cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the folder does not have the file {string}")]
 fn the_folder_does_not_have_the_file(world: &mut Accounts, name: String) {
     let files = export(world).files();
@@ -1542,6 +1594,10 @@ fn the_folder_does_not_have_the_folder(world: &mut Accounts, name: String) {
 ///
 /// Where it says something else; where the folder did not have it as the last run began; where no
 /// folder for the export was made; or where the file cannot be read now.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file {string} is as it was")]
 fn is_as_it_was(world: &mut Accounts, name: String) {
     let was = export(world).before.get(&name).cloned();
@@ -1589,6 +1645,10 @@ fn writes_of(world: &Accounts, name: &str) -> usize {
 ///
 /// Where it wrote it another number of times; or, as `writes_of` does, where no folder for the
 /// export was made or a lock on what happened has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file {string} was written once")]
 fn written_once(world: &mut Accounts, name: String) {
     assert_eq!(writes_of(world, &name), 1);
@@ -1601,6 +1661,10 @@ fn written_once(world: &mut Accounts, name: String) {
 ///
 /// Where it wrote it another number of times; or, as `writes_of` does, where no folder for the
 /// export was made or a lock on what happened has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file {string} was written twice")]
 fn written_twice(world: &mut Accounts, name: String) {
     assert_eq!(writes_of(world, &name), 2);
@@ -1614,6 +1678,10 @@ fn written_twice(world: &mut Accounts, name: String) {
 /// Where the file was never written under another name beginning with its own, is not there under
 /// its own, or is still there under the other; where no folder for the export was made; or where a
 /// lock on what happened has been poisoned by a panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} was written to another name and then renamed")]
 fn written_and_renamed(world: &mut Accounts, name: String) {
     let made = export(world);
@@ -1659,6 +1727,10 @@ fn was_pulled(happened: &[Happened]) -> Option<usize> {
 /// Where the folder was not pulled, the file was not written, or it was written before the pull;
 /// where no folder for the export was made; or where a lock on what happened has been poisoned by a
 /// panic while it was held.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the folder was pulled before {string} was written")]
 fn pulled_before_written(world: &mut Accounts, name: String) {
     let made = export(world);
@@ -1758,6 +1830,10 @@ fn commits_in(folder: &Path) -> String {
 /// Where the last commit neither added nor changed it; or, as `changed_by_the_last_commit` does,
 /// where no folder for the export was made, or Git cannot be run or fails, as it does where the
 /// folder has no commit.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the folder's last commit has the file {string}")]
 fn last_commit_has(world: &mut Accounts, name: String) {
     let held = changed_by_the_last_commit(world);
@@ -1787,6 +1863,10 @@ fn changed_by_the_last_commit(world: &Accounts) -> Vec<String> {
 ///
 /// Where it has it; or, as `in_the_last_commit` does, where no folder for the export was made, or
 /// Git cannot be run or fails, as it does where the folder has no commit.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the folder's last commit does not have the file {string}")]
 fn last_commit_does_not_have(world: &mut Accounts, name: String) {
     let held = in_the_last_commit(world);
@@ -1799,6 +1879,10 @@ fn last_commit_does_not_have(world: &mut Accounts, name: String) {
 ///
 /// Where it did not; or, as `changed_by_the_last_commit` does, where no folder for the export was
 /// made, or Git cannot be run or fails, as it does where the folder has no commit.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the folder's last commit has removed the file {string}")]
 fn last_commit_removed(world: &mut Accounts, name: String) {
     let held = changed_by_the_last_commit(world);
@@ -1824,6 +1908,10 @@ fn last_commit_message_says(world: &mut Accounts, count: u32) {
 /// # Panics
 ///
 /// Where it is; where no folder for the export was made; or where Git cannot be run or fails.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file {string} is not staged")]
 fn is_not_staged(world: &mut Accounts, name: String) {
     let staged = names_in(
@@ -1839,6 +1927,10 @@ fn is_not_staged(world: &mut Accounts, name: String) {
 ///
 /// Where it does not; or, as `on_the_remote` does, where no folder for the export was made, or Git
 /// cannot be run or fails, as it does where the remote has no main.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the remote has the file {string}")]
 fn the_remote_has(world: &mut Accounts, name: String) {
     let held = on_the_remote(world);
@@ -1851,6 +1943,10 @@ fn the_remote_has(world: &mut Accounts, name: String) {
 ///
 /// Where it does; or, as `on_the_remote` does, where no folder for the export was made, or Git
 /// cannot be run or fails, as it does where the remote has no main.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the remote does not have the file {string}")]
 fn the_remote_does_not_have(world: &mut Accounts, name: String) {
     let held = on_the_remote(world);
@@ -1887,8 +1983,7 @@ fn the_folder_has_one_commit(world: &mut Accounts) {
 /// fails.
 #[then(expr = "the folder has no commits")]
 fn the_folder_has_no_commits(world: &mut Accounts) {
-    let commits = git(&export(world).folder(), &["rev-list", "--count", "--all"]);
-    assert_eq!(commits.trim(), "0");
+    assert_eq!(commits_in(&export(world).folder()), "0");
 }
 
 // What a file says -------------------------------------------------------------------------------
@@ -1911,6 +2006,10 @@ fn text_of(world: &Accounts, name: &str) -> String {
 ///
 /// Where the file says `words`; or, as `text_of` does, where no folder for the export was made or
 /// the file cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file {string} does not contain {string}")]
 fn does_not_contain(world: &mut Accounts, name: String, words: String) {
     let text = text_of(world, &name);
@@ -1924,6 +2023,10 @@ fn does_not_contain(world: &mut Accounts, name: String, words: String) {
 ///
 /// Where the file is not JSON; or, as `text_of` does, where no folder for the export was made or
 /// the file cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the file {string} is read")]
 fn the_file_is_read(world: &mut Accounts, name: String) {
     let text = text_of(world, &name);
@@ -1937,6 +2040,10 @@ fn the_file_is_read(world: &mut Accounts, name: String) {
 ///
 /// Where it is not; or, as `text_of` does, where no folder for the export was made or the file
 /// cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file {string} is JSON")]
 fn the_file_is_json(world: &mut Accounts, name: String) {
     let text = text_of(world, &name);
@@ -2048,6 +2155,10 @@ fn said_of(world: &Accounts, name: &str) -> serde_json::Value {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the tournament's name is {string}")]
 fn says_the_name(world: &mut Accounts, name: String) {
     assert_eq!(said_of(world, "name"), name);
@@ -2059,6 +2170,10 @@ fn says_the_name(world: &mut Accounts, name: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `sport`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the sport is {string}")]
 fn says_the_sport(world: &mut Accounts, sport: String) {
     assert_eq!(said_of(world, "sport"), sport);
@@ -2070,6 +2185,10 @@ fn says_the_sport(world: &mut Accounts, sport: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `firstDay`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the first day is {string}")]
 fn says_the_first_day(world: &mut Accounts, day: String) {
     assert_eq!(said_of(world, "firstDay"), day);
@@ -2081,6 +2200,10 @@ fn says_the_first_day(world: &mut Accounts, day: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `lastDay`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the last day is {string}")]
 fn says_the_last_day(world: &mut Accounts, day: String) {
     assert_eq!(said_of(world, "lastDay"), day);
@@ -2092,6 +2215,10 @@ fn says_the_last_day(world: &mut Accounts, day: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `country`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the country is {string}")]
 fn says_the_country(world: &mut Accounts, country: String) {
     assert_eq!(said_of(world, "country"), country);
@@ -2103,6 +2230,10 @@ fn says_the_country(world: &mut Accounts, country: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `region`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the region is {string}")]
 fn says_the_region(world: &mut Accounts, region: String) {
     assert_eq!(said_of(world, "region"), region);
@@ -2126,6 +2257,10 @@ fn says_the_layout(world: &mut Accounts, layout: u32) {
 ///
 /// Where it says another; where no tournament called `name` was created; or, as `said_of` does,
 /// where no folder for the export was made, no file has been read, or it says no id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the tournament's id is the one the site keeps {string} by")]
 fn says_the_id(world: &mut Accounts, name: String) {
     let id = world.tournament_named(&name);
@@ -2139,6 +2274,10 @@ fn says_the_id(world: &mut Accounts, name: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `level`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the file says the tournament is (not )?(national|international)$")]
 fn says_whether(world: &mut Accounts, not: String, level: String) {
     assert_eq!(said_of(world, &level), not.is_empty());
@@ -2152,6 +2291,10 @@ fn says_whether(world: &mut Accounts, not: String, level: String) {
 ///
 /// Where the line says them otherwise, or the file has no line of its players; or, as `text_of`
 /// does, where no folder for the export was made or the file cannot be read.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file {string} writes its players as {string}")]
 fn writes_its_players_as(world: &mut Accounts, name: String, written: String) {
     let text = text_of(world, &name);
@@ -2202,6 +2345,10 @@ fn said_of_player(world: &Accounts, name: &str, of: &str) -> serde_json::Value {
 ///
 /// Where it is another, or there is none; or, as `said_of` does, where no folder for the export was
 /// made, no file has been read, or it says nothing of the players.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first player named is {string}")]
 fn first_player_named(world: &mut Accounts, name: String) {
     let players = said_of(world, "players");
@@ -2214,6 +2361,10 @@ fn first_player_named(world: &mut Accounts, name: String) {
 ///
 /// Where it does not; or, as `player_said` does, where no folder for the export was made, no file
 /// has been read, or it says nothing of the players or they are not a list.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file names the player {string}")]
 fn names_the_player(world: &mut Accounts, name: String) {
     assert!(player_said(world, &name).is_some());
@@ -2225,6 +2376,10 @@ fn names_the_player(world: &mut Accounts, name: String) {
 ///
 /// Where it does; or, as `player_said` does, where no folder for the export was made, no file has
 /// been read, or it says nothing of the players or they are not a list.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file does not name the player {string}")]
 fn does_not_name_the_player(world: &mut Accounts, name: String) {
     assert_eq!(player_said(world, &name), None);
@@ -2253,6 +2408,10 @@ async fn says_the_players_id(world: &mut Accounts, name: String) {
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `representing` for
 /// them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says {string} represents {string}")]
 fn says_represents(world: &mut Accounts, name: String, representing: String) {
     assert_eq!(said_of_player(world, &name, "representing"), representing);
@@ -2265,6 +2424,10 @@ fn says_represents(world: &mut Accounts, name: String, representing: String) {
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `representing` for
 /// them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says {string} represents nothing")]
 fn says_represents_nothing(world: &mut Accounts, name: String) {
     assert!(said_of_player(world, &name, "representing").is_null());
@@ -2277,6 +2440,10 @@ fn says_represents_nothing(world: &mut Accounts, name: String) {
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `worldRankingName`
 /// for them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the world rankings know {string} as {string}")]
 fn says_the_world_rankings_know(world: &mut Accounts, name: String, known_as: String) {
     assert_eq!(said_of_player(world, &name, "worldRankingName"), known_as);
@@ -2289,6 +2456,10 @@ fn says_the_world_rankings_know(world: &mut Accounts, name: String, known_as: St
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `handicap` for
 /// them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says {string} has the handicap {string}")]
 fn says_the_handicap(world: &mut Accounts, name: String, handicap: String) {
     assert_eq!(said_of_player(world, &name, "handicap"), handicap);
@@ -2301,6 +2472,10 @@ fn says_the_handicap(world: &mut Accounts, name: String, handicap: String) {
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `handicap` for
 /// them.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says {string} has no handicap")]
 fn says_no_handicap(world: &mut Accounts, name: String) {
     assert!(said_of_player(world, &name, "handicap").is_null());
@@ -2340,6 +2515,10 @@ fn competition_said(world: &Accounts, name: &str) -> serde_json::Value {
 ///
 /// Where it does; or, as `competition_found` does, where no folder for the export was made, no file
 /// has been read, or it says nothing of the competitions or they are not a list.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file does not name the competition {string}")]
 fn does_not_name_the_competition(world: &mut Accounts, name: String) {
     assert_eq!(competition_found(world, &name), None);
@@ -2423,6 +2602,10 @@ fn last_game(world: &Accounts) -> String {
 ///
 /// As `competition_said` does: where no folder for the export was made, no file has been read, its
 /// competitions are not a list, or it does not name the competition.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file names the competition {string}")]
 fn names_the_competition(world: &mut Accounts, name: String) {
     competition_said(world, &name);
@@ -2453,6 +2636,10 @@ async fn says_the_competitions_id(world: &mut Accounts, name: String) {
 ///
 /// Where they are the same; or, as `competition_said` does, where no folder for the export was
 /// made, no file has been read, or it does not name either competition.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the ids of the competitions {string} and {string} differ")]
 fn competition_ids_differ(world: &mut Accounts, first: String, second: String) {
     assert_ne!(
@@ -2467,6 +2654,10 @@ fn competition_ids_differ(world: &mut Accounts, first: String, second: String) {
 ///
 /// Where it says another; or, as `competition_said` does, where no folder for the export was made,
 /// no file has been read, or it does not name the competition.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the file says "([^"]*)" is a (block|knockout|Swiss)$"#)]
 fn says_the_kind(world: &mut Accounts, name: String, kind: String) {
     assert_eq!(competition_said(world, &name)["kind"], kind.to_lowercase());
@@ -2481,6 +2672,10 @@ fn says_the_kind(world: &mut Accounts, name: String, kind: String) {
 /// file has been read, it does not name the competition, or the competition has no game in that
 /// place, `place` is not a place a scenario says, or the game has no list of players, as `between`
 /// says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} game of {string} is between {string} and {string}")]
 fn game_is_between(
     world: &mut Accounts,
@@ -2503,6 +2698,10 @@ fn game_is_between(
 /// Where it has another; where the scenario has no game, as `last_game` says; or, as `game_said`
 /// does, where no folder for the export was made, no file has been read, it does not name the
 /// competition, or the competition has no game in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first game of {string} has the id the competition keeps its last game by")]
 fn game_has_the_id(world: &mut Accounts, competition: String) {
     assert_eq!(
@@ -2519,6 +2718,10 @@ fn game_has_the_id(world: &mut Accounts, competition: String) {
 /// Where they are the same; or, as `game_said` does, where no folder for the export was made, no
 /// file has been read, it does not name the competition, or the competition has no game in that
 /// place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the ids of the first and second games of {string} differ")]
 fn game_ids_differ(world: &mut Accounts, competition: String) {
     assert_ne!(
@@ -2553,6 +2756,10 @@ async fn game_says_the_players_id(world: &mut Accounts, competition: String, nam
 /// Where it says another score; or, as `game_said` does, where no folder for the export was made,
 /// no file has been read, it does not name the competition, or the competition has no game in that
 /// place, or `name` did not play in the game, as `said_of_side` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "in the first game of {string} {string} scored {int}")]
 fn game_says_the_score(world: &mut Accounts, competition: String, name: String, score: u32) {
     let game = game_said(world, "first", &competition);
@@ -2566,6 +2773,10 @@ fn game_says_the_score(world: &mut Accounts, competition: String, name: String, 
 ///
 /// Where it is otherwise; or, as `game_said` does, where no folder for the export was made, no file
 /// has been read, it does not name the competition, or the competition has no game in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the first game of "([^"]*)" is (not )?(withdrawn|drawn)$"#)]
 fn game_is(world: &mut Accounts, competition: String, not: String, which: String) {
     assert_eq!(
@@ -2580,6 +2791,10 @@ fn game_is(world: &mut Accounts, competition: String, not: String, which: String
 ///
 /// Where it has another number, or no list of games; or, as `competition_said` does, where no
 /// folder for the export was made, no file has been read, or it does not name the competition.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} has {int} game")]
 fn has_games(world: &mut Accounts, competition: String, count: usize) {
     let said = competition_said(world, &competition);
@@ -2595,6 +2810,10 @@ fn has_games(world: &mut Accounts, competition: String, count: usize) {
 /// no file has been read, or it does not name the competition, `place` is not a place a scenario
 /// says, or the competition has no match in that place; or where the match has no list of players,
 /// as `between` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} match of {string} is between {string} and {string}")]
 fn match_is_between(
     world: &mut Accounts,
@@ -2618,6 +2837,10 @@ fn match_is_between(
 /// was made, no file has been read, or it does not name the competition, the competition has no
 /// first match, or the match no second game; or where the game has no list of players, as `between`
 /// says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second game of the first match of {string} is between {string} and {string}")]
 fn game_of_match_is_between(
     world: &mut Accounts,
@@ -2637,6 +2860,10 @@ fn game_of_match_is_between(
 /// Where it has another; where the scenario has no game, as `last_game` says; or, as `match_said`
 /// and `placed` do, where no folder for the export was made, no file has been read, or it does not
 /// name the competition, the competition has no first match, or the match no first game.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     expr = "the first game of the first match of {string} has the id the competition keeps its last game by"
 )]
@@ -2675,6 +2902,10 @@ async fn game_of_match_says_the_players_id(
 /// Where it has another number, or no list of games; or, as `match_said` does, where no folder for
 /// the export was made, no file has been read, or it does not name the competition, or the
 /// competition has no first match.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first match of {string} has {int} games")]
 fn match_has_games(world: &mut Accounts, competition: String, count: usize) {
     let said = match_said(world, "first", &competition);
@@ -2790,6 +3021,10 @@ fn first_game_of_test(world: &Accounts) -> serde_json::Value {
 ///
 /// As `team_said` does: where no folder for the export was made, no file has been read, it says
 /// nothing of the teams or they are not a list, or it does not name the team.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file names the team {string}")]
 fn names_the_team(world: &mut Accounts, name: String) {
     team_said(world, &name);
@@ -2801,6 +3036,10 @@ fn names_the_team(world: &mut Accounts, name: String) {
 ///
 /// Where it does; or, as `team_found` does, where no folder for the export was made, no file has
 /// been read, or it says nothing of the teams or they are not a list.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file does not name the team {string}")]
 fn does_not_name_the_team(world: &mut Accounts, name: String) {
     assert_eq!(team_found(world, &name), None);
@@ -2813,6 +3052,10 @@ fn does_not_name_the_team(world: &mut Accounts, name: String) {
 /// Where it says otherwise; or, as `team_said` does, where no folder for the export was made, no
 /// file has been read, it says nothing of the teams or they are not a list, or it does not name the
 /// team.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the team {string} is known for short as {string}")]
 fn team_known_for_short(world: &mut Accounts, name: String, short: String) {
     assert_eq!(team_said(world, &name)["shortName"], short);
@@ -2825,6 +3068,10 @@ fn team_known_for_short(world: &mut Accounts, name: String, short: String) {
 /// As `team_player_said` does: where no folder for the export was made, no file has been read, it
 /// does not name the team, the team's players are not a list, or it does not name the player of the
 /// team.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the team {string} has the player {string}")]
 fn team_has_the_player(world: &mut Accounts, team: String, name: String) {
     team_player_said(world, &team, &name);
@@ -2836,6 +3083,10 @@ fn team_has_the_player(world: &mut Accounts, team: String, name: String) {
 ///
 /// Where it does; or, as `team_player_found` does, where no folder for the export was made, no file
 /// has been read, it does not name the team, or the team's players are not a list.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the team {string} does not have the player {string}")]
 fn team_does_not_have_the_player(world: &mut Accounts, team: String, name: String) {
     assert_eq!(team_player_found(world, &team, &name), None);
@@ -2848,6 +3099,10 @@ fn team_does_not_have_the_player(world: &mut Accounts, team: String, name: Strin
 ///
 /// Where it says otherwise; or, as `team_player_said` does, where no folder for the export was
 /// made, no file has been read, or it does not name the team or the player of it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the file says the world rankings know {string} of the team {string} as {string}")]
 fn team_player_known_as(world: &mut Accounts, name: String, team: String, known_as: String) {
     assert_eq!(
@@ -2892,6 +3147,10 @@ async fn says_the_team_players_id(world: &mut Accounts, name: String, team: Stri
 /// Where it is between others; or, as `test_said` does, where no folder for the export was made, no
 /// file has been read, `place` is not a place a scenario says, or the file has no list of tests or
 /// no test in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} test is between {string} and {string}")]
 fn test_is_between(world: &mut Accounts, place: String, first: String, second: String) {
     assert_eq!(
@@ -2906,6 +3165,10 @@ fn test_is_between(world: &mut Accounts, place: String, first: String, second: S
 ///
 /// Where it is another; or, as `test_said` does, where no folder for the export was made, no file
 /// has been read, the file has no list of tests or no test in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first team of the first test is {string}")]
 fn first_team_of_the_test(world: &mut Accounts, name: String) {
     assert_eq!(test_said(world, "first")["teams"][0], name);
@@ -2931,6 +3194,10 @@ fn test_is_the_best_of(world: &mut Accounts, best_of: u32) {
 /// made, no file has been read, `place` is not a place a scenario says, or the file has no first
 /// test or the test no match in that place; or where the match has no list of players, as `between`
 /// says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} match of the first test is between {string} and {string}")]
 fn match_of_test_is_between(world: &mut Accounts, place: String, first: String, second: String) {
     assert_eq!(between(&match_of_test(world, &place)), [first, second]);
@@ -2957,6 +3224,10 @@ fn match_of_test_has_games(world: &mut Accounts, count: usize) {
 /// Where it says another score; or, as `first_game_of_test` does, where no folder for the export
 /// was made, no file has been read, or the file has no first test, the test no first match, or the
 /// match no first game; or where `name` did not play in the game, as `said_of_side` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "in the first game of the first match of the first test {string} scored {int}")]
 fn scored_in_test(world: &mut Accounts, name: String, score: u32) {
     let game = first_game_of_test(world);
@@ -3049,6 +3320,10 @@ fn test_game_not_withdrawn(world: &mut Accounts) {
 /// Where it is in another, or in none; or, as `test_said` does, where no folder for the export was
 /// made, no file has been read, `place` is not a place a scenario says, or the file has no list of
 /// tests or no test in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} test is in the group {string}")]
 fn test_in_the_group(world: &mut Accounts, place: String, group: String) {
     assert_eq!(test_said(world, &place)["group"], group);
@@ -3061,6 +3336,10 @@ fn test_in_the_group(world: &mut Accounts, place: String, group: String) {
 /// Where it is in one; or, as `test_said` does, where no folder for the export was made, no file
 /// has been read, `place` is not a place a scenario says, or the file has no list of tests or no
 /// test in that place.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the {word} test is in no group")]
 fn test_in_no_group(world: &mut Accounts, place: String) {
     assert!(test_said(world, &place)["group"].is_null());

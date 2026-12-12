@@ -10,6 +10,7 @@ use croquetscores_application::operations::tournaments::manager_note_operations:
 };
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
@@ -122,8 +123,7 @@ impl ManagerNotes {
         self.saying
             .iter()
             .find(|(named, _)| named == title)
-            .map(|(_, said)| said.clone())
-            .unwrap_or_default()
+            .map_or_else(String::new, |(_, said)| said.clone())
     }
 
     /// Appends an event of `name` to the note added with `title`, at the scenario's moment, as its
@@ -190,8 +190,9 @@ impl ManagerNotes {
             .added
             .iter()
             .find(|(added, _, _)| added == title)
-            .map(|(_, id, _)| id.clone())
-            .unwrap_or_else(|| panic!("No note was added called {title}."));
+            .unwrap_or_else(|| panic!("No note was added called {title}."))
+            .1
+            .clone();
         let standing = self.standing().await;
         // The column is one this file names, never one a scenario says.
         sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
@@ -711,7 +712,7 @@ fn read_never_edited(world: &mut ManagerNotes) {
 #[then(expr = "the note read was last edited at {string}")]
 fn read_edited_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(
-        the_read(world).last_edited_at.map(|at| at.to_iso_string()),
+        the_read(world).last_edited_at.map(ReadOnlyDate::to_iso_string),
         Some(moment)
     );
 }

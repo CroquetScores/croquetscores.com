@@ -66,12 +66,12 @@ fn id_of<'a, T>(made: &'a [(String, T)], name: &str, joined: &str) -> &'a T {
 ///
 /// Where no tournament called `name` was created.
 fn tournament_id(world: &HeldTournaments, name: &str) -> String {
-    world
+    let (_, id, _) = world
         .made
         .iter()
         .find(|(each, _, _)| each == name)
-        .map(|(_, id, _)| id.value().to_owned())
-        .unwrap_or_else(|| panic!("No tournament called {name} was created."))
+        .unwrap_or_else(|| panic!("No tournament called {name} was created."));
+    id.value().to_owned()
 }
 
 /// Each kind of row the feature names, by the table it is in, the column that finds it, and the id
@@ -112,8 +112,9 @@ fn row_of(
                 .competitions_made
                 .iter()
                 .find(|made| made.name == name)
-                .map(|made| made.id.clone())
-                .unwrap_or_else(|| panic!("No competition called {name} was added."));
+                .unwrap_or_else(|| panic!("No competition called {name} was added."))
+                .id
+                .clone();
             if which == "competition" {
                 ("competitions", "competition_id", id)
             } else {

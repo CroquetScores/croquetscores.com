@@ -250,6 +250,10 @@ async fn read_back(world: &mut HeldTournaments) {
 ///
 /// Where no player called `name` is among those read back, or it is held as found by something
 /// else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[cucumber::then(expr = "the player {string} is held as found by {string}")]
 fn held_as_found_by(world: &mut HeldTournaments, name: String, folded: String) {
     assert_eq!(world.held_player(&name)["foldedName"], folded);
@@ -260,6 +264,10 @@ fn held_as_found_by(world: &mut HeldTournaments, name: String, folded: String) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or it is held as another person.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[cucumber::then(expr = "the player {string} is held as the person {string}")]
 fn held_as_the_person(world: &mut HeldTournaments, name: String, person: String) {
     assert_eq!(world.held_player(&name)["person"], person);
@@ -303,6 +311,10 @@ impl HeldTournaments {
 /// # Panics
 ///
 /// Where no such name was read back.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[cucumber::then(regex = r#"^a (tournament|competition) is held as found by "(.*)"$"#)]
 fn a_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
     assert!(
@@ -317,6 +329,10 @@ fn a_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
 /// # Panics
 ///
 /// Where such a name was read back.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[cucumber::then(regex = r#"^no (tournament|competition) is held as found by "(.*)"$"#)]
 fn no_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
     assert!(
@@ -331,6 +347,10 @@ fn no_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
 /// # Panics
 ///
 /// Where another number of them was read back.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[cucumber::then(regex = r"^(\d+) (tournament|competition)s? (?:is|are) held to be found$")]
 fn so_many_names_held(world: &mut HeldTournaments, count: usize, kind: String) {
     let held = world
@@ -346,6 +366,10 @@ fn so_many_names_held(world: &mut HeldTournaments, count: usize, kind: String) {
 /// # Panics
 ///
 /// Where `at` is not a moment, no such name was read back, or it last changed at another moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[cucumber::then(
     regex = r#"^the (tournament|competition) found by "(.*)" is held as last changed at "(.*)"$"#
 )]

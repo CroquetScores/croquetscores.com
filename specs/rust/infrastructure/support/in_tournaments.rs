@@ -58,8 +58,10 @@ impl HeldTournaments {
         self.made
             .iter()
             .find(|(each, _, _)| each == called)
-            .map(|(_, id, _)| id.value().to_owned())
             .unwrap_or_else(|| panic!("No tournament called {called} was created."))
+            .1
+            .value()
+            .to_owned()
     }
 
     /// The team called `name` that was added to `tournament`.
@@ -780,7 +782,10 @@ fn no_tournament_is_read(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where no tournament was asked for, or none was read, or other players were read.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the players read are (.+)$")]
 fn the_players_read_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -808,7 +813,10 @@ fn no_players_are_read(world: &mut HeldTournaments) {
 ///
 /// Where no tournament was asked for, or none was read, the player was not read, or was read with
 /// another world ranking name.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is read with the world ranking name {string}")]
 fn player_read_with_the_world_ranking_name(
     world: &mut HeldTournaments,
@@ -824,7 +832,10 @@ fn player_read_with_the_world_ranking_name(
 ///
 /// Where no tournament was asked for, or none was read, the player was not read, or was read with
 /// no handicap or another one.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is read with the handicap {string}")]
 fn player_read_with_the_handicap(world: &mut HeldTournaments, name: String, said: String) {
     assert_eq!(world.player_read(&name).handicap, Some(said));
@@ -836,7 +847,10 @@ fn player_read_with_the_handicap(world: &mut HeldTournaments, name: String, said
 ///
 /// Where no tournament was asked for, or none was read, the player was not read, or was read with a
 /// handicap.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is read with no handicap")]
 fn player_read_with_no_handicap(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.player_read(&name).handicap, None);
@@ -848,7 +862,10 @@ fn player_read_with_no_handicap(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no tournament was asked for, or none was read, the player was not read, or was read
 /// representing nothing or something else.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is read representing {string}")]
 fn player_read_representing(world: &mut HeldTournaments, name: String, said: String) {
     assert_eq!(world.player_read(&name).representing, Some(said));
@@ -859,7 +876,10 @@ fn player_read_representing(world: &mut HeldTournaments, name: String, said: Str
 /// # Panics
 ///
 /// Where no tournament was asked for, or none was read, or other teams were read.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the teams read are (.+)$")]
 fn the_teams_read_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -877,7 +897,10 @@ fn the_teams_read_are(world: &mut HeldTournaments, said: String) {
 ///
 /// Where no tournament was asked for, or none was read, the team was not read, or was read with
 /// another short name.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is read with the short name {string}")]
 fn team_read_with_the_short_name(world: &mut HeldTournaments, name: String, said: String) {
     assert_eq!(world.team_read(&name).short_name, said);
@@ -889,7 +912,10 @@ fn team_read_with_the_short_name(world: &mut HeldTournaments, name: String, said
 ///
 /// Where no tournament was asked for, or none was read, the team was not read, or was read with
 /// other players.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the team "([^"]*)" is read with the players (.+)$"#)]
 fn team_read_with_the_players(world: &mut HeldTournaments, name: String, said: String) {
     let read: Vec<&str> = world
@@ -907,7 +933,10 @@ fn team_read_with_the_players(world: &mut HeldTournaments, name: String, said: S
 ///
 /// Where no tournament was asked for, or none was read, the team was not read, or was read with
 /// players.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} is read with no players")]
 fn team_read_with_no_players(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.team_read(&name).players, Vec::new());
@@ -919,7 +948,10 @@ fn team_read_with_no_players(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no tournament was asked for, or none was read, the team or its player was not read, or the
 /// player was read with another world ranking name.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     expr = "the player {string} of the team {string} is read with the world ranking name {string}"
 )]
@@ -943,7 +975,10 @@ fn team_player_read_with_the_world_ranking_name(
 /// # Panics
 ///
 /// Where no tournament was asked for, or none was read, or other competitions were read.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the competitions read are (.+)$")]
 fn the_competitions_read_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -971,7 +1006,10 @@ fn no_competitions_are_read(world: &mut HeldTournaments) {
 ///
 /// Where no tournament was asked for, or none was read, the competition was not read, or was read
 /// as another kind.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the competition "([^"]*)" is read as an? (block|swiss|knockout|test)$"#)]
 fn competition_read_as(world: &mut HeldTournaments, name: String, kind: String) {
     assert_eq!(world.competition_read(&name).kind, kind);
@@ -983,7 +1021,10 @@ fn competition_read_as(world: &mut HeldTournaments, name: String, kind: String) 
 ///
 /// Where no tournament was asked for, or none was read, the competition was not read, or was read
 /// at another address.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition {string} is read at the address {string}")]
 fn competition_read_at(world: &mut HeldTournaments, name: String, address: String) {
     assert_eq!(world.competition_read(&name).address, address);
@@ -1078,7 +1119,10 @@ async fn slug_lost(world: &mut HeldTournaments, name: String, tournament: String
 ///
 /// Where nobody was asked for, the asking failed, the player was not read, or was read with a slug,
 /// as `HeldTournaments::player_of_the_pages` says.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is read with no slug")]
 fn read_with_no_slug(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.player_of_the_pages(&name).slug, None);
@@ -1104,7 +1148,10 @@ fn people_not_read_back(world: &mut HeldTournaments) {
 ///
 /// Where nobody was asked for, the asking failed, the player was not read, or was read as not
 /// archived.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} is read as archived")]
 fn read_as_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.player_of_the_pages(&name).archived);
@@ -1116,7 +1163,10 @@ fn read_as_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where nobody was asked for, the asking failed, the player was not read, or was read with no slug
 /// or another one.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of the team {string} is read with the slug {string}")]
 fn team_player_read_with_the_slug(
     world: &mut HeldTournaments,
@@ -1136,7 +1186,10 @@ fn team_player_read_with_the_slug(
 ///
 /// Where nobody was asked for, the asking failed, the player was not read, or was read as not
 /// archived.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of the team {string} is read as archived")]
 fn team_player_read_as_archived(world: &mut HeldTournaments, name: String, team: String) {
     assert!(world.team_player_of_the_pages(&name, &team).archived);
@@ -1190,7 +1243,10 @@ async fn team_player_held_as_golf_croquet(world: &mut HeldTournaments, name: Str
 /// # Panics
 ///
 /// Where the team's player is not held, or is held as one.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team's player {string} is held as no association croquet player")]
 fn team_player_held_as_no_association_croquet(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_team_player(&name)["ac"], Value::Null);

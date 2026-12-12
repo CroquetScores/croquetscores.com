@@ -302,6 +302,7 @@ async fn a_server_log(world: &mut ServerLogs, from: String) {
 ///
 /// Where `written` is not a moment, as `moment` says, or where a lock on the moment has been
 /// poisoned by a panic while it was held.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut ServerLogs, written: String) {
     *world.now.lock().expect("the moment") = Some(moment(&written));
@@ -312,6 +313,7 @@ fn the_moment(world: &mut ServerLogs, written: String) {
 /// # Panics
 ///
 /// Where `from` names no severity, as `severity` says.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(regex = r"^a logger told to write from the severity (\w+)$")]
 fn a_logger_told_to_write_from(world: &mut ServerLogs, from: String) {
     world.logger_from = Some(severity(&from));
@@ -359,6 +361,7 @@ macro_rules! logged {
 /// Where `written` names no severity, as `severity` says, or where there is no server log kept in
 /// the database yet, as `ServerLogs::writing` says. A panic while logging is kept to be asked
 /// about, and is not this step's.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[given(
     regex = r#"^the server logs "([^"]*)" at the severity (\w+)(?: with the reference "([^"]*)")?$"#
 )]
@@ -380,6 +383,7 @@ fn the_server_logs(world: &mut ServerLogs, message: String, written: String, ref
 ///
 /// Where `written` names no severity, as `severity` says, or where there is no server log kept in
 /// the database yet, as `ServerLogs::writing` says.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[when(
     regex = r#"^the server logs "([^"]*)" at the severity (\w+) with a null character in its reference$"#
 )]
@@ -394,6 +398,7 @@ fn the_server_logs_a_null_character(world: &mut ServerLogs, message: String, wri
 ///
 /// Where `written` names no severity, as `severity` says, or where there is no server log kept in
 /// the database yet, as `ServerLogs::writing` says.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[when(regex = r#"^the server logs "([^"]*)" at the severity (\w+) for the address "([^"]*)"$"#)]
 fn the_server_logs_for_an_address(
     world: &mut ServerLogs,
@@ -421,6 +426,7 @@ fn the_server_logs_for_an_address(
 ///
 /// Where `written` names no severity, as `severity` says, or where there is no server log kept in
 /// the database yet, as `ServerLogs::writing` says.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[when(regex = r"^the server logs (\d+) lines at the severity (\w+)$")]
 fn the_server_logs_so_many_lines(world: &mut ServerLogs, count: usize, written: String) {
     let at = severity(&written);
@@ -441,6 +447,7 @@ fn the_server_logs_so_many_lines(world: &mut ServerLogs, count: usize, written: 
 ///
 /// Where there is no server log kept in the database yet, as `ServerLogs::writing` says. A panic
 /// while writing is kept to be asked about, and is not this step's.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[when(expr = "the server writes {string} to its log")]
 fn the_server_writes(world: &mut ServerLogs, text: String) {
     let stream = world.writing().stream.clone();
@@ -706,6 +713,7 @@ async fn looked_up(world: &mut ServerLogs, text: String, from: String) {
 /// # Panics
 ///
 /// Where nothing has been read, no entry was read, or the first says something else.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(expr = "the first entry read says {string}")]
 fn first_says(world: &mut ServerLogs, said: String) {
     assert_eq!(
@@ -730,6 +738,7 @@ fn so_many_read(world: &mut ServerLogs, count: usize) {
 ///
 /// Where `written` names no severity, nothing has been read, no entry was read, or the first has
 /// another severity.
+#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
 #[then(regex = r"^the first entry read has the severity (\w+)$")]
 fn first_has_the_severity(world: &mut ServerLogs, written: String) {
     assert_eq!(

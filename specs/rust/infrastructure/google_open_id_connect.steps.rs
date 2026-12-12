@@ -16,7 +16,9 @@ use croquetscores_infrastructure::google_open_id_connect::{
     Asking, GoogleClaims, GoogleOpenIdConnect, Returned,
 };
 use cucumber::{World, given, then, when};
-use fake_google::{FakeGoogle, Keys, Misbehaving, Nonce, Signing, credentials_for_scenarios};
+use fake_google::{
+    FakeGoogle, Keys, Misbehaving, Named, Nonce, Signing, credentials_for_scenarios,
+};
 use sha2::{Digest, Sha256};
 
 /// Where the reader is sent back to. Nothing listens there: the fake only writes it into where it
@@ -192,7 +194,9 @@ fn google_has_not_verified(world: &mut Believing) {
 /// poisoned by a panic while it was held.
 #[given(expr = "Google calls the reader {string}")]
 fn google_calls_the_reader(world: &mut Believing, name: String) {
-    world.google().says(|says| says.name = Some(Some(name)));
+    world
+        .google()
+        .says(|says| says.name = Some(Named::As(name)));
 }
 
 /// Has Google give no name for the reader.
@@ -203,7 +207,9 @@ fn google_calls_the_reader(world: &mut Believing, name: String) {
 /// poisoned by a panic while it was held.
 #[given(expr = "Google gives no name")]
 fn google_gives_no_name(world: &mut Believing) {
-    world.google().says(|says| says.name = Some(None));
+    world
+        .google()
+        .says(|says| says.name = Some(Named::Nameless));
 }
 
 /// Has Google not answer at all.
@@ -254,11 +260,11 @@ async fn the_reader_has_been_sent(world: &mut Believing) {
         .and_then(|back| back.to_str().ok())
         .and_then(|back| reqwest::Url::parse(back).ok())
         .expect("Google sent the reader nowhere.");
-    let code = back
+    let (_, code) = back
         .query_pairs()
         .find(|(name, _)| name == "code")
-        .map(|(_, code)| code.into_owned())
         .unwrap_or_else(|| panic!("Google sent the reader back to {back}."));
+    let code = code.into_owned();
     world.sent = Some(Sent {
         code,
         code_verifier,

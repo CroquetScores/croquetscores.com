@@ -125,6 +125,10 @@ async fn the_read_model(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where nothing says what a tournament called `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} is subtitled {string}")]
 fn is_subtitled(world: &mut HeldTournaments, name: String, subtitle: String) {
     world.the_to_be_of(&name).subtitle = Some(subtitle);
@@ -135,9 +139,13 @@ fn is_subtitled(world: &mut HeldTournaments, name: String, subtitle: String) {
 /// # Panics
 ///
 /// Where nothing says what a tournament called `name` is to be.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "{string} is to be played by teams")]
 fn to_be_played_by_teams(world: &mut HeldTournaments, name: String) {
-    world.the_to_be_of(&name).format = "Teams".to_owned();
+    "Teams".clone_into(&mut world.the_to_be_of(&name).format);
 }
 
 /// Updates the tournament `name` to draw a test level on matches.
@@ -214,6 +222,10 @@ fn no_page_is_read(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where no page was asked for, or none was read, or where it is called anything else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament's page is called {string}")]
 fn page_called(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.the_page().name, name);
@@ -244,6 +256,10 @@ fn page_has_no_subtitle(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where no page was asked for, or none was read, or where it is played in another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament's page is played in the country {string}")]
 fn page_played_in_the_country(world: &mut HeldTournaments, country: String) {
     assert_eq!(world.the_page().country, country);
@@ -254,6 +270,10 @@ fn page_played_in_the_country(world: &mut HeldTournaments, country: String) {
 /// # Panics
 ///
 /// Where no page was asked for, or none was read, or where it starts on another day.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament's page starts on {string}")]
 fn page_starts_on(world: &mut HeldTournaments, day: String) {
     assert_eq!(world.the_page().starts, day);
@@ -264,6 +284,10 @@ fn page_starts_on(world: &mut HeldTournaments, day: String) {
 /// # Panics
 ///
 /// Where no page was asked for, or none was read, or where it finishes on another day.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the tournament's page finishes on {string}")]
 fn page_finishes_on(world: &mut HeldTournaments, day: String) {
     assert_eq!(world.the_page().finishes, day);
@@ -275,6 +299,10 @@ fn page_finishes_on(world: &mut HeldTournaments, day: String) {
 ///
 /// Where no page was asked for, or none was read, or where its competitions are any others, or in
 /// another order.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the competitions of the page are (.+)$")]
 fn the_competitions_of_the_page_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -292,6 +320,10 @@ fn the_competitions_of_the_page_are(world: &mut HeldTournaments, said: String) {
 ///
 /// Where no page was asked for, or none was read, where the page has no competition or its first is
 /// not a test, or where the test is between any other teams.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first competition of the page is the test of {string} and {string}")]
 fn first_competition_is_the_test_of(world: &mut HeldTournaments, first: String, second: String) {
     let teams = world
@@ -356,6 +388,10 @@ fn page_does_not_draw_a_level_test(world: &mut HeldTournaments) {
 ///
 /// Where nobody was asked for, or the asking failed, as `HeldTournaments::people_read` says; or
 /// where the teams are any others, or in another order.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the teams of the pages are (.+)$")]
 fn the_teams_of_the_pages_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -384,6 +420,10 @@ fn the_pages_have_no_teams(world: &mut HeldTournaments) {
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it is not archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} of the pages is archived")]
 fn team_of_the_pages_archived(world: &mut HeldTournaments, name: String) {
     assert!(world.team_of_the_pages(&name).archived);
@@ -395,6 +435,10 @@ fn team_of_the_pages_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it is archived.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} of the pages is not archived")]
 fn team_of_the_pages_not_archived(world: &mut HeldTournaments, name: String) {
     assert!(!world.team_of_the_pages(&name).archived);
@@ -406,6 +450,10 @@ fn team_of_the_pages_not_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it is known for short by another name.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} of the pages is known for short as {string}")]
 fn team_of_the_pages_known_for_short(world: &mut HeldTournaments, name: String, short: String) {
     assert_eq!(world.team_of_the_pages(&name).short_name, short);
@@ -417,6 +465,10 @@ fn team_of_the_pages_known_for_short(world: &mut HeldTournaments, name: String, 
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it flies another flag, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} of the pages flies the flag {string}")]
 fn team_of_the_pages_flies(world: &mut HeldTournaments, name: String, flag: String) {
     assert_eq!(world.team_of_the_pages(&name).flag, Some(flag));
@@ -428,6 +480,10 @@ fn team_of_the_pages_flies(world: &mut HeldTournaments, name: String, flag: Stri
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it flies one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team {string} of the pages flies no flag")]
 fn team_of_the_pages_flies_no_flag(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.team_of_the_pages(&name).flag, None);
@@ -439,6 +495,10 @@ fn team_of_the_pages_flies_no_flag(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it has any other players, or in another order.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the team "([^"]*)" of the pages has the players (.+)$"#)]
 fn team_of_the_pages_has_the_players(world: &mut HeldTournaments, name: String, said: String) {
     let read: Vec<&str> = world
@@ -457,6 +517,10 @@ fn team_of_the_pages_has_the_players(world: &mut HeldTournaments, name: String, 
 ///
 /// Where nobody was asked for, or the asking failed, as `HeldTournaments::people_read` says; or
 /// where `name` is not among the players.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is one of the players of the pages")]
 fn one_of_the_players_of_the_pages(world: &mut HeldTournaments, name: String) {
     let read = &world.people_read().players;
@@ -514,12 +578,13 @@ impl HeldTournaments {
     ///
     /// Where no player called `name` was made in `tournament`.
     fn player_made(&self, name: &str, tournament: &str) -> String {
-        self.games
+        let (_, id) = self
+            .games
             .players
             .iter()
             .find(|(key, _)| *key == format!("{name} of {tournament}"))
-            .map(|(_, id)| id.value().to_owned())
-            .unwrap_or_else(|| panic!("No player called {name} was made in {tournament}."))
+            .unwrap_or_else(|| panic!("No player called {name} was made in {tournament}."));
+        id.value().to_owned()
     }
 }
 
@@ -529,6 +594,10 @@ impl HeldTournaments {
 ///
 /// Where no player called `player` was made in `tournament`, or no names of players were asked for,
 /// or where the player is named anything else, or not at all.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the name of the player {string} of {string} is {string}")]
 fn name_of_player(world: &mut HeldTournaments, player: String, tournament: String, name: String) {
     let id = world.player_made(&player, &tournament);
@@ -541,6 +610,10 @@ fn name_of_player(world: &mut HeldTournaments, player: String, tournament: Strin
 ///
 /// Where no player called `player` was made in `tournament`, or no names of players were asked for,
 /// or where the player is named.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of {string} is not named")]
 fn player_not_named(world: &mut HeldTournaments, player: String, tournament: String) {
     let id = world.player_made(&player, &tournament);
@@ -573,6 +646,10 @@ async fn in_use_read_back(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no competitions in use were asked for, or where they are any others, or in another order.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the competitions in use are (.+)$")]
 fn the_competitions_in_use_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<String> = world
@@ -599,6 +676,10 @@ fn no_competitions_are_in_use(world: &mut HeldTournaments) {
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where it is of
 /// another kind.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the competition in use "([^"]*)" is an? (block|knockout|test)$"#)]
 fn competition_in_use_is(world: &mut HeldTournaments, name: String, kind: String) {
     assert_eq!(world.the_competition_in_use(&name).kind, kind);
@@ -610,6 +691,10 @@ fn competition_in_use_is(world: &mut HeldTournaments, name: String, kind: String
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where it names a
 /// team.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition in use {string} has no teams")]
 fn competition_in_use_has_no_teams(world: &mut HeldTournaments, name: String) {
     let found = world.the_competition_in_use(&name);
@@ -622,6 +707,10 @@ fn competition_in_use_has_no_teams(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where it is
 /// expected to have another number, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition in use {string} is expected to have {int} matches")]
 fn competition_in_use_expected(world: &mut HeldTournaments, name: String, matches: u32) {
     assert_eq!(
@@ -636,6 +725,10 @@ fn competition_in_use_expected(world: &mut HeldTournaments, name: String, matche
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where they are the
 /// best of another number, or it has no best-of.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition in use {string} has matches the best of {int}")]
 fn competition_in_use_best_of(world: &mut HeldTournaments, name: String, games: u32) {
     assert_eq!(world.the_competition_in_use(&name).best_of, Some(games));
@@ -646,6 +739,10 @@ fn competition_in_use_best_of(world: &mut HeldTournaments, name: String, games: 
 /// # Panics
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where it has one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition in use {string} has no best-of of a test")]
 fn competition_in_use_no_best_of(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.the_competition_in_use(&name).best_of, None);
@@ -659,6 +756,10 @@ fn competition_in_use_no_best_of(world: &mut HeldTournaments, name: String) {
 /// Where no tournament called `tournament` was created or its events cannot be read back, where it
 /// has no team called `first` or `second`, where no competitions in use were asked for, or `name`
 /// is not among them, or where the competition is between any other teams.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     expr = "the competition in use {string} is between the teams {string} and {string} of {string}"
 )]
@@ -674,8 +775,10 @@ fn competition_in_use_is_between(
         of.teams()
             .into_iter()
             .find(|each| each.name().as_str() == called)
-            .map(|each| each.id().value().to_owned())
             .unwrap_or_else(|| panic!("{tournament} has no team called {called}."))
+            .id()
+            .value()
+            .to_owned()
     };
     let found = world.the_competition_in_use(&name);
     assert_eq!(
@@ -856,6 +959,10 @@ fn no_competition_found(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where no competition was asked for, or none was found, or where it is called anything else.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the competition found is called {string}")]
 fn competition_found_called(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.the_competition_found().name, name);
@@ -866,6 +973,10 @@ fn competition_found_called(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no competition was asked for, or none was found, or where it is of another kind.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the competition found is an? (block|test)$")]
 fn competition_found_is(world: &mut HeldTournaments, kind: String) {
     assert_eq!(world.the_competition_found().kind, kind);
@@ -1008,6 +1119,10 @@ async fn players_read_back(world: &mut HeldTournaments, competition: String, tou
 ///
 /// Where no players were asked for, or reading them failed, or where they are any others, or in
 /// another order.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the players of the page are (.+)$")]
 fn the_players_of_the_page_are(world: &mut HeldTournaments, said: String) {
     let read: Vec<&str> = world
@@ -1040,6 +1155,10 @@ fn the_players_cannot_be_read(world: &mut HeldTournaments) {
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they have another handicap, or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of the page has the handicap {string}")]
 fn player_of_the_page_handicap(world: &mut HeldTournaments, name: String, handicap: String) {
     assert_eq!(world.the_player_of_the_page(&name).handicap, Some(handicap));
@@ -1052,6 +1171,10 @@ fn player_of_the_page_handicap(world: &mut HeldTournaments, name: String, handic
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they have one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of the page has no handicap")]
 fn player_of_the_page_no_handicap(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.the_player_of_the_page(&name).handicap, None);
@@ -1074,6 +1197,10 @@ fn the_page_has_no_players(world: &mut HeldTournaments) {
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they have another slug.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of the page has the slug {string}")]
 fn player_of_the_page_has_the_slug(world: &mut HeldTournaments, name: String, slug: String) {
     assert_eq!(world.the_player_of_the_page(&name).slug, slug);
@@ -1086,6 +1213,10 @@ fn player_of_the_page_has_the_slug(world: &mut HeldTournaments, name: String, sl
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they are not withdrawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of the page is withdrawn")]
 fn player_of_the_page_withdrawn(world: &mut HeldTournaments, name: String) {
     assert!(world.the_player_of_the_page(&name).withdrawn);
@@ -1098,6 +1229,10 @@ fn player_of_the_page_withdrawn(world: &mut HeldTournaments, name: String) {
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they are withdrawn.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the player {string} of the page is not withdrawn")]
 fn player_of_the_page_not_withdrawn(world: &mut HeldTournaments, name: String) {
     assert!(!world.the_player_of_the_page(&name).withdrawn);

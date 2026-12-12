@@ -386,6 +386,7 @@ impl Projection<Event> for SharedManagerNotes {
 }
 
 /// The read models of tournaments, which every projection of them is made from together.
+#[derive(Clone, Copy)]
 struct TournamentModels<'a> {
     addresses: &'a Arc<TournamentsByAddress>,
     commentaries: &'a Arc<CommentariesByTournament>,

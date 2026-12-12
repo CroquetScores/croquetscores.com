@@ -145,7 +145,7 @@ impl FakeRecaptcha {
     ///
     /// Where a lock on what the fake was told has been poisoned by a panic while it was held.
     pub fn says_the_answer_was_for(&self, action: &str) {
-        self.told().answers_for = action.to_owned();
+        action.clone_into(&mut self.told().answers_for);
     }
 
     /// Tells the fake how to answer from now on.
