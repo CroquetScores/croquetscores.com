@@ -3,6 +3,9 @@
 //! `web_app_manifest.rs`. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/drawn.rs"]
+mod drawn;
+
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
@@ -21,7 +24,8 @@ use croquetscores_web::layout::{
 use croquetscores_web::text_size_script::TEXT_SIZE_SCRIPT;
 use croquetscores_web::theme::Theme;
 use cucumber::{World, given, then, when};
-use scraper::{ElementRef, Html, Selector};
+use drawn::{selector, words_of};
+use scraper::{ElementRef, Html};
 use url::Url;
 
 /// Every language the site offers, by what the steps call it, which is its name in English.
@@ -205,25 +209,6 @@ impl Page {
             Html::parse_fragment(drawn)
         }
     }
-}
-
-/// The selector `css` is written as.
-///
-/// # Panics
-///
-/// Where `css` is not a selector.
-fn selector(css: &str) -> Selector {
-    Selector::parse(css).unwrap_or_else(|_| panic!("{css} is a selector."))
-}
-
-/// The words an element says, with every run of white space as one space, as a reader sees them.
-fn words_of(element: ElementRef<'_>) -> String {
-    element
-        .text()
-        .collect::<String>()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 /// Every element of `drawn` that `css` finds.

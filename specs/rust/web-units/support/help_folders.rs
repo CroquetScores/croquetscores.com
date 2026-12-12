@@ -17,7 +17,8 @@ use croquetscores_web::languages::spanish::SPANISH;
 use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
 
-fn root() -> PathBuf {
+/// The root of the repository, which the help and the languages are found from.
+pub fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 

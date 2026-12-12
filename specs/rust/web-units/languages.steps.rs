@@ -3,22 +3,25 @@
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/help_folders.rs"]
+#[allow(
+    dead_code,
+    reason = "the languages' steps read the help's folders their own way, and use only its root"
+)]
+mod help_folders;
+
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::{Path, PathBuf};
 
 use croquetscores_web::country_order::{MOST_PLAYED_IN, PLAYED_IN_SINCE_2025};
 use cucumber::{World, given, then};
+use help_folders::root;
 
 /// Nothing is carried from one step to the next: each asks the files as they are.
 #[derive(Debug, Default, World)]
 struct Languages;
 
 /// The root of the repository.
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
-}
-
 /// The names in a folder that `keep` gives a name for, in order.
 ///
 /// # Panics

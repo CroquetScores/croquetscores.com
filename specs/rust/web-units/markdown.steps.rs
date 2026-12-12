@@ -2,10 +2,14 @@
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
 #![warn(clippy::pedantic)]
+#[path = "support/drawn.rs"]
+mod drawn;
+
 use croquetscores_web::markdown::markdown_without_html;
 use cucumber::gherkin::Step;
 use cucumber::{World, given, then, when};
-use scraper::{ElementRef, Html, Selector};
+use drawn::{selector, words_of};
+use scraper::{ElementRef, Html};
 
 /// The Markdown a scenario wrote, and what it was drawn as.
 #[derive(Debug, Default, World)]
@@ -24,25 +28,6 @@ impl Drawing {
     fn drawn(&self) -> Html {
         Html::parse_fragment(self.drawn.as_deref().expect("Nothing has been drawn."))
     }
-}
-
-/// Reads `css` as a selector.
-///
-/// # Panics
-///
-/// Where `css` is not a selector.
-fn selector(css: &str) -> Selector {
-    Selector::parse(css).unwrap_or_else(|_| panic!("{css} is a selector."))
-}
-
-/// The words an element says, with every run of white space as one space, as a reader sees them.
-fn words_of(element: ElementRef<'_>) -> String {
-    element
-        .text()
-        .collect::<String>()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 /// The links in what was drawn.
