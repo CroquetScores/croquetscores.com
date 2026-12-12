@@ -3,10 +3,6 @@
 //! were kept. No domain type leaves the site, so the specs that ask need to know none. The fields
 //! are named as the TypeScript control names them, since the same steps read both.
 
-// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
-// time until the whole crate is (#1498's conventions).
-#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
-
 use croquetscores_domain::tournaments::competition::Competition;
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCount;
 use croquetscores_domain::tournaments::manager_note::ManagerNote;

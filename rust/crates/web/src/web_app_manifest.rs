@@ -9,6 +9,7 @@
 //! keep, so it has no manifest and its pages link to none.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::sync::Arc;
 
 use axum::Router;
@@ -60,6 +61,10 @@ fn picture_of(assets: &Assets, site: Site, file: &str) -> String {
 /// writes it. The app is the whole website, opened at its home page and known by it, so that the
 /// address it is opened at can change without a phone taking it for another app, and with no
 /// controls of the browser's own.
+///
+/// # Panics
+///
+/// Where an icon it names is not among the site's files, as `Assets::url` does.
 #[must_use]
 pub fn manifest_of(assets: &Assets, website: Website, name: &str) -> String {
     let site = website.site();
@@ -81,6 +86,11 @@ pub fn manifest_of(assets: &Assets, website: Website, name: &str) -> String {
 }
 
 /// The router given, with the manifest on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_web_app_manifest<S>(router: Router<S>, assets: Arc<Assets>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -210,7 +220,10 @@ fn head_links(assets: &Assets, website: Website) -> String {
             ),
         ]);
     }
-    tags.iter().map(|tag| format!("    {tag}\n")).collect()
+    tags.iter().fold(String::new(), |mut written, tag| {
+        let _ = writeln!(written, "    {tag}");
+        written
+    })
 }
 
 /// Where the help says how the site is put on a home screen.
@@ -303,6 +316,11 @@ const INSTALL_SCRIPT: &str = r#"          <script>
 /// reader who turns the offer down has still not put the site there and the browser will not
 /// offer again at once, so the link comes back; one who accepts has, and has neither. A site
 /// already open as an installed app has nothing to offer.
+///
+/// # Panics
+///
+/// Where the reader's language, and the one it falls back to, have no words for a key it says, as
+/// `Speaking::say` does.
 #[must_use]
 pub fn install_offer(speaking: &Speaking<'_>) -> String {
     format!(

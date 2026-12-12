@@ -16,10 +16,6 @@
 //! answered by whatever the router answers for an address it does not have: a route of its own
 //! would have to imitate that answer, and could be told from it the moment the two differed.
 
-// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
-// time until the whole crate is (#1498's conventions).
-#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
-
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;

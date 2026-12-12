@@ -1,4 +1,4 @@
-//! When a request arrived (requested_at.feature).
+//! When a request arrived (`requested_at.feature`).
 //!
 //! Every command says when it was asked for, and nothing below the web tier reads a clock. So the
 //! moment is decided here, once, as a request arrives, and a route hands it to whatever it sends by
@@ -22,6 +22,7 @@
 //! with its zone, and not a bare instant, so that taking the reading's time of day as if it were
 //! UTC's is a mistake the scenarios can catch.
 
+use std::future::ready;
 use std::sync::Arc;
 
 use axum::Router;
@@ -78,8 +79,13 @@ where
     }))
 }
 
-// The instant the reading is, whatever zone it was read in. Also what the email queue is sent
-// what is due by (email_queue_sending.rs), which reads the same clock.
+/// The instant the reading is, whatever zone it was read in. Also what the email queue is sent
+/// what is due by (`email_queue_sending.rs`), which reads the same clock.
+///
+/// # Panics
+///
+/// Never in practice: only where a clock reads a moment the site cannot hold, and every moment jiff
+/// can read is one the site can.
 pub(crate) fn moment_of(reading: &ZonedDateTime) -> ReadOnlyDate {
     // Every moment jiff can read is a moment of the site's: its years run from -9999 to 9999, and
     // a moment of the site's may be some 270,000 years either side of 1970.
@@ -98,12 +104,16 @@ where
 {
     type Rejection = Response;
 
-    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
-        parts.extensions.get::<Self>().copied().ok_or_else(|| {
+    // Ready at once, since reading the stamp waits on nothing.
+    fn from_request_parts(
+        parts: &mut Parts,
+        _state: &S,
+    ) -> impl Future<Output = Result<Self, Self::Rejection>> + Send {
+        ready(parts.extensions.get::<Self>().copied().ok_or_else(|| {
             Failed(Failure::from(
                 "A route was given a request never stamped with the moment it arrived.",
             ))
             .into_response()
-        })
+        }))
     }
 }

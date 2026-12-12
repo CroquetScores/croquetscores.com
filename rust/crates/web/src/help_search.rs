@@ -1,9 +1,10 @@
 //! A question put to the help, and the pages that answer it, as `helpSearch.ts` answers it for the
-//! TypeScript site (help_search.feature, and helpSearch.feature against the running site).
+//! TypeScript site (`help_search.feature`, and helpSearch.feature against the running site).
 //!
 //! Asked by the API, for the panel's script, and by the first page of the help, for its form, and
 //! answered here once for both, so that the two cannot give different answers.
 
+use std::fmt;
 use std::future::Future;
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -47,9 +48,19 @@ pub const HELP_SEARCH_API_PATH: &str = "/api/site/help/search";
 /// codes the TypeScript site names them by, which is what a program is answered with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HelpQuestionRefused {
+    /// No question was asked.
     QuestionMissing,
+    /// The question was too long to be one.
     QuestionTooLong,
 }
+
+impl fmt::Display for HelpQuestionRefused {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for HelpQuestionRefused {}
 
 impl HelpQuestionRefused {
     /// What the refusal is named by.
@@ -65,6 +76,7 @@ impl HelpQuestionRefused {
 /// A page that answers a question, as it is shown.
 #[derive(Debug, Clone, PartialEq)]
 pub struct HelpAnswer {
+    /// What the page is called.
     pub title: String,
     /// Where the page is.
     pub url: String,
@@ -72,6 +84,8 @@ pub struct HelpAnswer {
     /// `<mark>`. Done here and not by whoever shows it, which would have to escape the text and
     /// only then put the marks back.
     pub snippet: String,
+    /// How well it answers, between 0 and 1: more for a better answer, and only to be compared
+    /// with the others answering the same question.
     pub score: f64,
 }
 
@@ -113,7 +127,7 @@ where
     Search: Fn(String, String, String) -> Searched,
     Searched: Future<Output = Result<Vec<HelpSearchResult>, Failure>>,
 {
-    let question = asked.map(trimmed_as_javascript_does).unwrap_or_default();
+    let question = asked.map_or_default(trimmed_as_javascript_does);
     if question.is_empty() {
         return Ok(Err(HelpQuestionRefused::QuestionMissing));
     }

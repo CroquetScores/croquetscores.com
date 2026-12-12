@@ -1,5 +1,5 @@
 //! The site's emails, written from the catalogue of the language each is to be written in, as
-//! the site's pages are (email_writer.feature). The email queue asks for them as it sends: it
+//! the site's pages are (`email_writer.feature`). The email queue asks for them as it sends: it
 //! holds no words, and knows only what it asks of a writer, which the application declares. This
 //! answers it, and whatever puts the site together hands it to the queue.
 

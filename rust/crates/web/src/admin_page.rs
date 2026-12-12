@@ -15,6 +15,7 @@
 //! address names on, so that a deep link reloads rather than being not there.
 
 use std::collections::{BTreeMap, HashMap};
+use std::fmt::Write as _;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -309,10 +310,10 @@ fn places_in(built: &str) -> io::Result<Places> {
 /// reload for nothing.
 fn build_of(page: &str) -> String {
     let hash = Sha256::digest(page.as_bytes());
-    hash.iter()
-        .take(8)
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
+    hash.iter().take(8).fold(String::new(), |mut build, byte| {
+        let _ = write!(build, "{byte:02x}");
+        build
+    })
 }
 
 // Where an opening tag such as `<html` first begins and where its `>` is, as the pattern
@@ -341,6 +342,11 @@ fn title_at(page: &str) -> Option<(usize, usize)> {
 
 /// The router given, with the admin on it: its files, and its page at every other address beneath
 /// `/admin/`, or where it has not been built, an answer that says so at every one of them.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_admin<S>(router: Router<S>, admin: Option<Arc<AdminPage>>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -559,18 +565,14 @@ fn admin_words(
     // Whoever administers the site is named in the words that say who to contact, from how the
     // site is set up and not from the catalogue.
     let fill = HashMap::from([("administratorName", admin.administrator_name.as_str())]);
-    let mut words: BTreeMap<String, String> = speaking
-        .offered
-        .first()
-        .map(|first| {
-            first
-                .words
-                .keys()
-                .filter(|key| said_by_the_admin(key))
-                .map(|key| (key.clone(), speaking.say(key, &fill)))
-                .collect()
-        })
-        .unwrap_or_default();
+    let mut words: BTreeMap<String, String> = speaking.offered.first().map_or_default(|first| {
+        first
+            .words
+            .keys()
+            .filter(|key| said_by_the_admin(key))
+            .map(|key| (key.clone(), speaking.say(key, &fill)))
+            .collect()
+    });
     // Who the page's links to email the administrator are to, which are made of them and not of
     // words, so they are given on their own; what the administrator's message about a deleted
     // tournament is begun from says of the site, which only the server knows; and whether this
@@ -604,6 +606,12 @@ fn alert_bar(alert: &str) -> String {
 }
 
 /// The admin's page as it is sent to whoever the request with `extensions` at `address` is from.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website or spoken to, as `website_of` and `speaking_of`
+/// say; or where the reader's language, and the one it falls back to, have no words for a key it
+/// says, as `Speaking::say` does.
 #[must_use]
 pub fn admin_page(
     admin: &AdminPage,
@@ -720,12 +728,11 @@ fn without_lang_or_dir(attributes: &str) -> String {
                 })
             })
             .flatten();
-        match taken_out {
-            Some(length) => rest = &rest[length..],
-            None => {
-                kept.push(first);
-                rest = &rest[first.len_utf8()..];
-            }
+        if let Some(length) = taken_out {
+            rest = &rest[length..];
+        } else {
+            kept.push(first);
+            rest = &rest[first.len_utf8()..];
         }
     }
     kept

@@ -5,7 +5,7 @@
 //! It is the web tier's, and not the application's, because it is what a page wants: the
 //! application is never asked whether a reader is a person. The composition root hands the site
 //! one (server.rs): reCAPTCHA, where the site has its keys, the test control's stand-in, on a site
-//! given a token (test_control_reader_check.rs), and on any other a check that takes every reader
+//! given a token (`test_control_reader_check.rs`), and on any other a check that takes every reader
 //! for a person.
 
 use async_trait::async_trait;

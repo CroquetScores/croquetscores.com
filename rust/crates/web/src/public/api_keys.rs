@@ -791,6 +791,11 @@ fn show_dialog(
 
 /// The router given, with the page on it, the pages that add and revoke a key without scripting,
 /// and what the script asks the site's tournaments' names of.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_api_keys_page(
     router: Router<Arc<Mediator>>,
     pages: &Arc<PublicPages>,

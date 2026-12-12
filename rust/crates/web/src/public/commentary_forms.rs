@@ -179,6 +179,11 @@ fn broken_in(failure: &Failure) -> Option<Vec<BrokenRule>> {
 }
 
 /// The router given, with both pages on it: shown, and sent.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_commentary_forms(
     router: Router<Arc<Mediator>>,
     pages: &Arc<PublicPages>,

@@ -231,12 +231,11 @@ pub fn number_of(body: &Value, field: &str) -> f64 {
 pub fn numbers_of(body: &Value, field: &str) -> Vec<f64> {
     body.get(field)
         .and_then(Value::as_array)
-        .map(|each| {
+        .map_or_default(|each| {
             each.iter()
                 .map(|value| value.as_f64().unwrap_or(f64::NAN))
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 /// A count of a carry forward, as `countOf` reads it: nothing where nothing was typed, the number

@@ -56,6 +56,11 @@ pub const HOME_PATH: &str = "/";
 const TABLES: [&str; 2] = ["recent", "upcoming"];
 
 /// The router given, with the page on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_home_page(
     router: Router<Arc<Mediator>>,
     pages: Arc<PublicPages>,

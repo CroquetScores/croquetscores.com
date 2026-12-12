@@ -4,4 +4,5 @@
 
 use crate::help_synonyms::HelpSynonyms;
 
+/// What readers of Swedish ask with, each paired with what the help says.
 pub const SWEDISH: &HelpSynonyms = &[];

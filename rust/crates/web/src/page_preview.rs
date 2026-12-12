@@ -19,6 +19,7 @@
 //! request was placed on and never from the host it was sent with.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -147,7 +148,10 @@ async fn previewed(request: Request, next: Next) -> Response {
         ),
         r#"<meta name="twitter:card" content="summary" />"#.to_owned(),
     ]);
-    let written: String = tags.iter().map(|tag| format!("    {tag}\n")).collect();
+    let written = tags.iter().fold(String::new(), |mut written, tag| {
+        let _ = writeln!(written, "    {tag}");
+        written
+    });
     let sent = format!("{}{written}  {}", &page[..head_end], &page[head_end..]);
 
     Response::from_parts(parts, Body::from(sent))

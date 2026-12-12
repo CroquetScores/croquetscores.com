@@ -22,6 +22,11 @@ use crate::site::site_name_of;
 pub const REGISTRATIONS_SUSPENDED_PATH: &str = "/account/registrations-suspended";
 
 /// The router given, with the page on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_registrations_suspended_page<S>(
     router: Router<S>,
     pages: Arc<PublicPages>,

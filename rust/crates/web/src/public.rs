@@ -2,10 +2,6 @@
 //! as `src/web/public` is for the TypeScript site. Each arrives here as the features that ask it
 //! are converted (#1178).
 
-// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
-// time until the whole crate is (#1498's conventions).
-#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
-
 use std::fmt;
 use std::sync::Arc;
 
@@ -127,6 +123,11 @@ impl fmt::Debug for PublicPages {
 /// The router given, with every page of the public site the Rust site has so far on it, each
 /// sending what it is asked to the mediator the router holds, so that a page that arrives is added
 /// here and the site as a command is left as it is.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_public_pages(
     router: Router<Arc<Mediator>>,
     pages: &Arc<PublicPages>,

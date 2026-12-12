@@ -7,6 +7,7 @@
 //! the help is listed once, when the site is started and before it answers anybody, so that
 //! nothing else is held up by the wait.
 
+use std::fmt;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -34,9 +35,20 @@ where
 }
 
 /// The built help in a directory, as [`help_pages_to_search_in`] makes it.
+///
+/// Its `Debug` writes out the folder, and leaves out what says the languages, which is a function.
 pub struct HelpPagesToSearchIn<Tags> {
     directory: PathBuf,
     tags: Tags,
+}
+
+impl<Tags> fmt::Debug for HelpPagesToSearchIn<Tags> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("HelpPagesToSearchIn")
+            .field("directory", &self.directory)
+            .finish_non_exhaustive()
+    }
 }
 
 #[async_trait]
@@ -94,14 +106,13 @@ where
                     headings: page
                         .get("headings")
                         .and_then(Value::as_array)
-                        .map(|headings| {
+                        .map_or_default(|headings| {
                             headings
                                 .iter()
                                 .filter_map(Value::as_str)
                                 .map(str::to_owned)
                                 .collect()
-                        })
-                        .unwrap_or_default(),
+                        }),
                     text: page
                         .get("text")
                         .and_then(Value::as_str)
@@ -122,6 +133,11 @@ fn unreadable(path: &Path, error: &io::Error) -> Failure {
 // every system, since that is how the help's address names a page. `within` is the folder of it
 // being read, "" for the whole of it. A name that is not Unicode is no page's, since an address
 // could not name it, and is passed over.
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "the build writes the help's pages as .json, and the TypeScript site compares the \
+              name with its case"
+)]
 fn json_below(directory: &Path, within: &str) -> io::Result<Vec<String>> {
     let mut found = Vec::new();
     for entry in fs::read_dir(directory.join(within))? {

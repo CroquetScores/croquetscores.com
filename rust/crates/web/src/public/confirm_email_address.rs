@@ -269,6 +269,11 @@ fn form_for(speaking: &Speaking<'_>, carried: &str, request_id: &str, typed: &Ty
 }
 
 /// The router given, with the page on it: shown, and sent.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_confirm_email_address_page(
     router: Router<Arc<Mediator>>,
     pages: Arc<PublicPages>,

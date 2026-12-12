@@ -1,6 +1,6 @@
 //! The help as the site reads it: the pages of every language that scripts/build-help.mjs wrote,
 //! read from disk when one is asked for, as `helpLibrary.ts` reads them for the TypeScript site
-//! (help_library.feature). The help is rarely read and there are a few hundred pages, so keeping
+//! (`help_library.feature`). The help is rarely read and there are a few hundred pages, so keeping
 //! them in memory would cost every site time to start and room to run for the sake of a few
 //! milliseconds on a page few readers open.
 //!
@@ -13,7 +13,7 @@
 //! where the build puts them, the screenshots showing the site in that language.
 //!
 //! Of each page what a page of the help is drawn with is read, its title and its markup, and when a
-//! page of what's new says it was released, which the alert announcing it goes by (whats_new.rs).
+//! page of what's new says it was released, which the alert announcing it goes by (`whats_new.rs`).
 
 use std::ffi::OsStr;
 use std::io::ErrorKind;

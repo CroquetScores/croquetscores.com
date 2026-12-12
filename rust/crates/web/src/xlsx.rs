@@ -1,10 +1,13 @@
-//! A spreadsheet written as the smallest .xlsx that Excel, LibreOffice and Google Sheets all open,
-//! as `xlsx.ts` writes it for the TypeScript site: one worksheet of text and whole numbers, with
-//! cells that can be bold or a day. It is written by hand rather than with a library because that
-//! is all the rankings file needs, and a library to write it would be a dependency for one file.
+//! A spreadsheet written as the smallest .xlsx that Excel, `LibreOffice` and Google Sheets all
+//! open, as `xlsx.ts` writes it for the TypeScript site: one worksheet of text and whole numbers,
+//! with cells that can be bold or a day. It is written by hand rather than with a library because
+//! that is all the rankings file needs, and a library to write it would be a dependency for one
+//! file.
 //!
 //! An .xlsx is a zip of XML parts. The zip is written with nothing compressed, since the file is a
 //! few kilobytes and a reader opens a stored entry as it does a deflated one.
+
+use std::fmt::Write as _;
 
 /// What a cell holds: text, a whole number, or nothing.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -129,19 +132,19 @@ fn cell_xml(cell: &Cell, at: &str) -> String {
 }
 
 fn worksheet_xml(rows: &[Vec<Cell>]) -> String {
-    let written: String = rows
+    let written = rows
         .iter()
         .enumerate()
-        .map(|(at, row)| {
+        .fold(String::new(), |mut written, (at, row)| {
             let number = at + 1;
             let cells: String = row
                 .iter()
                 .enumerate()
                 .map(|(column, cell)| cell_xml(cell, &format!("{}{number}", letter_of(column))))
                 .collect();
-            format!(r#"<row r="{number}">{cells}</row>"#)
-        })
-        .collect();
+            let _ = write!(written, r#"<row r="{number}">{cells}</row>"#);
+            written
+        });
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>{written}</sheetData></worksheet>"
     )

@@ -18,6 +18,11 @@ use crate::request_body::said_in;
 pub const LANGUAGE_PATH: &str = "/language";
 
 /// The router given, with the choice of language on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_language_route<S>(router: Router<S>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,

@@ -2,6 +2,8 @@
 //! The outermost layer, so nothing of the domain, the application or the infrastructure names
 //! anything here.
 
+#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
+
 pub mod account_menu;
 pub mod address_to_log;
 pub mod admin_page;

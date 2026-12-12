@@ -1,4 +1,4 @@
-//! Refusing changes asked for by another site (cross_site.feature).
+//! Refusing changes asked for by another site (`cross_site.feature`).
 //!
 //! A page on another site can make a reader's browser post a form here, and the browser sends
 //! along everything it holds for this site when it does. So a request that would change

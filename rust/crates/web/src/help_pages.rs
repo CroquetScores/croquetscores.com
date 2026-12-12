@@ -1,5 +1,5 @@
 //! How a page of the help, written in Markdown among the files of docs/help, becomes a page of
-//! the site (help_pages.feature).
+//! the site (`help_pages.feature`).
 //!
 //! The pages name each other by the file they are written in and show their pictures by where
 //! they sit among the files, because that is how they read where they are written, in an editor
@@ -10,7 +10,7 @@
 //! for the help to be searched. The pages a page links to, the pictures it shows and the date a
 //! page of what's new says it was released, which `helpPages.ts` also gives, are for the build
 //! of the help, which is still the TypeScript one's, and wait for it. What's new reads the date
-//! the build wrote (help_library.rs).
+//! the build wrote (`help_library.rs`).
 
 use pulldown_cmark::{CowStr, Event, LinkType, Tag, TagEnd};
 
@@ -30,6 +30,7 @@ pub const HELP_IMAGES_PATH: &str = "/help/images";
 pub struct ConvertedHelpPage {
     /// The first heading, which is what the page is called.
     pub title: String,
+    /// The page, as the HTML of its article.
     pub html: String,
     /// Every heading, in the order written, as the words it says.
     pub headings: Vec<String>,
@@ -332,6 +333,11 @@ impl Words {
 
 /// The Markdown `source` of the page at `page_path`, which is where it is among its language's
 /// files, as "tournament-managers/index.md".
+///
+/// # Panics
+///
+/// Where the Markdown of the page holds markup that does not begin with a tag, as
+/// `as_markdown_it_reads` says, which is never so in practice.
 #[must_use]
 pub fn convert_help_page(source: &str, page_path: &str) -> ConvertedHelpPage {
     let source = as_markdown_it_reads(source);

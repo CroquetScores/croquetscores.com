@@ -1,6 +1,6 @@
-//! What sends the email queue (email_queue_sending.feature). An email is queued in the transaction
-//! of the command it is about, and sent outside any request: every 10 seconds while the server is
-//! up, the queue is sent what is due by the moment the server's clock reads.
+//! What sends the email queue (`email_queue_sending.feature`). An email is queued in the
+//! transaction of the command it is about, and sent outside any request: every 10 seconds while the
+//! server is up, the queue is sent what is due by the moment the server's clock reads.
 //!
 //! In the server rather than in a process of its own, which would be a second thing to deploy,
 //! watch and restart; and here in the web tier because it reads the server's clock, and nothing
@@ -65,6 +65,10 @@ pub struct EmailQueueSending {
 /// What it answers is kept for as long as the server is up, to stop it with. Let go of, the
 /// sending goes on until the runtime ends, which ends it where it stands: so a server that forgot
 /// to keep it still sends, and only stops less well.
+///
+/// # Panics
+///
+/// Where it is not called from within a Tokio runtime, as `tokio::spawn` says.
 #[must_use]
 pub fn start_sending(queue: Arc<dyn QueueToSend>, clock: Clock) -> EmailQueueSending {
     let stopping = Arc::new(Notify::new());

@@ -2,7 +2,7 @@
 //! its writers write in it: a tournament's subtitle (layout.rs), a manager's note (note.rs) and a
 //! commentary's comments (commentary.rs, markdown.feature).
 //!
-//! The help is read by the same reader (help_pages.rs), and both are made to read as markdown-it
+//! The help is read by the same reader (`help_pages.rs`), and both are made to read as markdown-it
 //! does in the same ways, which is why that reading is here and shared rather than in either.
 
 use std::ops::Range;
@@ -13,7 +13,7 @@ use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
 
 /// Tables and struck through words, which markdown-it reads as it is set for the TypeScript
 /// site. Not the reader's own bookmarks for headings: it takes any words in braces for one, and
-/// help_pages.feature shows those that are not a bookmark as written.
+/// `help_pages.feature` shows those that are not a bookmark as written.
 pub(crate) const OPTIONS: Options = Options::ENABLE_TABLES.union(Options::ENABLE_STRIKETHROUGH);
 
 /// Whether an address would run something, or read a file of the reader's, when followed.
@@ -378,15 +378,15 @@ fn drawn_without_html(source: &str) -> String {
 }
 
 /// `source` with a backslash written before each character of a web address written out in it
-/// that this reader would otherwise take for Markdown: "https://example.com/_draw_" is one
-/// address, and not "https://example.com/" and "draw" in italics.
+/// that this reader would otherwise take for Markdown: `https://example.com/_draw_` is one
+/// address, and not `https://example.com/` and "draw" in italics.
 ///
 /// markdown-it finds such an address as it reads the words, before it looks for emphasis, and
 /// this reader cannot be asked to, so what an address is made of is escaped before it reads them.
 /// An email address is found once the words are read, as markdown-it finds one, and is left.
 /// Each is escaped from the words outside a link, a picture and code, where an address is drawn
-/// as a link (markdown_without_html), and the whole read again until no more are found, as tags
-/// are escaped (as_markdown_it_reads).
+/// as a link (`markdown_without_html`), and the whole read again until no more are found, as tags
+/// are escaped (`as_markdown_it_reads`).
 fn with_web_addresses_kept_whole(source: &str) -> String {
     let mut source = source.to_owned();
     loop {
@@ -455,7 +455,7 @@ fn unescaped_markdown(source: &str, range: Range<usize>) -> Vec<usize> {
 }
 
 /// `events` with each run of words as one. A tilde alone, and what a refused link was written
-/// as, are put back as words of their own (read_as_markdown_it), and an address may run across
+/// as, are put back as words of their own (`read_as_markdown_it`), and an address may run across
 /// them, as it does for markdown-it, which never took them out of the words around them.
 fn in_runs<'a>(events: Vec<(Event<'a>, Range<usize>)>) -> Vec<Event<'a>> {
     let mut runs: Vec<Event<'a>> = Vec::new();
@@ -494,7 +494,7 @@ fn link_opening(address: &str, title: &str) -> String {
 ///
 /// Each address after the first is looked for in the whole of `words`, from where the one before
 /// it ended, so that what comes before it is judged by the character that is there.
-fn with_addresses_as_links<'a>(words: &str, events: &mut Vec<Event<'a>>) {
+fn with_addresses_as_links(words: &str, events: &mut Vec<Event<'_>>) {
     let mut from = 0;
     while let Some((found, address)) = first_address(words, from) {
         if found.start > from {

@@ -43,10 +43,6 @@
 //! operations the API has on every site (server.rs), as the TypeScript control sends it to the
 //! site's own.
 
-// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
-// time until the whole crate is (#1498's conventions).
-#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
-
 use std::collections::BTreeMap;
 use std::convert::Infallible;
 use std::str::FromStr;

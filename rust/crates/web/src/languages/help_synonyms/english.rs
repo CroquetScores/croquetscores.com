@@ -6,6 +6,7 @@
 
 use crate::help_synonyms::HelpSynonyms;
 
+/// What readers of English ask with, each paired with what the help says.
 pub const ENGLISH: &HelpSynonyms = &[
     ("visible", "publish"),
     ("live", "publish"),

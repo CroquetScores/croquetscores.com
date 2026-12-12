@@ -11,7 +11,7 @@
 //! address that can be linked to, and going back goes to the page before.
 //!
 //! A link from another site can set this cookie, since pressing a heading asks for a page and the
-//! cross-site check is for requests that change something (cross_site.rs). What it changes is the
+//! cross-site check is for requests that change something (`cross_site.rs`). What it changes is the
 //! order a reader is shown lists of public tournaments in, which they put back with one press, so
 //! it is not refused.
 
@@ -38,6 +38,7 @@ pub const FORGET: &str = "forget";
 /// One list that can be sorted: the name it is remembered under, the parts of a page's address
 /// that sort it, and how the address asked sorts it, written as the page writes it, where that is
 /// a sorting the page would honour.
+#[derive(Debug)]
 pub struct Sortable {
     /// The name it is remembered under.
     pub name: String,
@@ -57,13 +58,11 @@ fn key_of(page: &str, list: &str) -> String {
 // cookie that remembers nothing, however it came to be, which reading it as a query gives: what is
 // not a pair of a name and a value is a name with nothing.
 fn kept(headers: &HeaderMap) -> Vec<(String, String)> {
-    decoded_cookie_of(headers, SORTING_COOKIE)
-        .map(|written| {
-            form_urlencoded::parse(written.as_bytes())
-                .into_owned()
-                .collect()
-        })
-        .unwrap_or_default()
+    decoded_cookie_of(headers, SORTING_COOKIE).map_or_default(|written| {
+        form_urlencoded::parse(written.as_bytes())
+            .into_owned()
+            .collect()
+    })
 }
 
 /// How each list of `page` was last sorted on the device whose request carried `headers`, by the

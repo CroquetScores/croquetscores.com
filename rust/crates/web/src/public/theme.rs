@@ -31,6 +31,11 @@ pub(crate) const A_YEAR: u64 = 60 * 60 * 24 * 365;
 pub(crate) const KEPT_BY_THE_SERVER: &str = "Path=/; HttpOnly; Secure; SameSite=Lax";
 
 /// The router given, with the choice of theme on it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_theme_route<S>(router: Router<S>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,

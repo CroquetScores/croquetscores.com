@@ -172,6 +172,11 @@ fn back_to(asked: &TournamentCommentaryToRead) -> Response {
 }
 
 /// The router given, with the comment's pages on it: editing it, and deleting it.
+///
+/// # Panics
+///
+/// Never in practice: only where a route it adds is at an address already on the router, as
+/// `Router::route` says, and no two of the site's routes share one.
 pub fn register_edit_comment_pages(
     router: Router<Arc<Mediator>>,
     pages: &Arc<PublicPages>,

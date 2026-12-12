@@ -9,10 +9,6 @@
 //! Part of the test control, and guarded as it is: put among the control's own routes
 //! (`test_control.rs`), which answer only to the token.
 
-// Held to pedantic Clippy, and to documenting and debugging every public item, a module at a
-// time until the whole crate is (#1498's conventions).
-#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
-
 use std::sync::Arc;
 
 use axum::Router;
