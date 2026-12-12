@@ -5,9 +5,9 @@
 //! feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "../application/support/breach_checking.rs"]
 mod breach_checking;
-#[path = "../infrastructure/support/fake_have_i_been_pwned.rs"]
+#[path = "support/fake_have_i_been_pwned.rs"]
 mod fake_have_i_been_pwned;
-#[path = "../infrastructure/support/have_i_been_pwned.rs"]
+#[path = "support/have_i_been_pwned.rs"]
 mod have_i_been_pwned;
 #[path = "../application/support/opaque.rs"]
 #[allow(dead_code)]

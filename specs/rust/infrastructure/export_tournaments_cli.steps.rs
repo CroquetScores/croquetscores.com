@@ -3021,13 +3021,13 @@ fn does_not_say_how_the_teams_stand(world: &mut Accounts) {
     }
 }
 
-/// Looked for under every key of the file, as a flag could be said of a team, of a team's player or
-/// of a player in a game.
+/// Checks the file read says no flag. Looked for under every key of the file, as a flag could be
+/// said of a team, of a team's player or of a player in a game.
 ///
 /// # Panics
 ///
-/// Where it says one under any key; or where no folder for the export was made, no file has been
-/// read.
+/// Where it says one under any key, where no folder for the export was made, or where no file has
+/// been read.
 #[then(expr = "the file says no flag")]
 fn says_no_flag(world: &mut Accounts) {
     fn has_flag(said: &serde_json::Value) -> bool {

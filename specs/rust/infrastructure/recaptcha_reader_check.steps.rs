@@ -3,9 +3,9 @@
 //! pointed at in Google's place. What that fake shares with the other fakes of outside services is
 //! in `infrastructure/support/fake_service.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "../infrastructure/support/fake_recaptcha.rs"]
+#[path = "support/fake_recaptcha.rs"]
 mod fake_recaptcha;
-#[path = "../infrastructure/support/fake_service.rs"]
+#[path = "support/fake_service.rs"]
 mod fake_service;
 
 use std::time::Duration;

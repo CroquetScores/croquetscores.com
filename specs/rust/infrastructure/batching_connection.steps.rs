@@ -5,7 +5,7 @@
 //! Each scenario says what its work does, one step at a time, and the work is done once, inside one
 //! transaction, the first time a step asks what came of it. Whether it batches is said by the steps
 //! that write, and a scenario that says both is a mistake.
-#[path = "../infrastructure/support/database.rs"]
+#[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
 
