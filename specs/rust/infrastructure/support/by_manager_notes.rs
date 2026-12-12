@@ -378,7 +378,10 @@ fn first(world: &ManagerNotes) -> &ManagerNoteHeading {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first is titled otherwise.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first manager note found is {string}")]
 fn first_found(world: &mut ManagerNotes, title: String) {
     assert_eq!(
@@ -394,7 +397,10 @@ fn first_found(world: &mut ManagerNotes, title: String) {
 /// # Panics
 ///
 /// Where fewer than two manager notes were found, or where the second is titled otherwise.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the second manager note found is {string}")]
 fn second_found(world: &mut ManagerNotes, title: String) {
     assert_eq!(
@@ -430,7 +436,10 @@ fn count_found(world: &mut ManagerNotes, count: usize) {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first is known by another id.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first manager note found is known by {string}")]
 fn first_known_by(world: &mut ManagerNotes, id: String) {
     assert_eq!(first(world).id, id);
@@ -441,7 +450,10 @@ fn first_known_by(world: &mut ManagerNotes, id: String) {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first is found at another slug.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first manager note found is found at {string}")]
 fn first_found_at(world: &mut ManagerNotes, slug: String) {
     assert_eq!(first(world).slug, slug);
@@ -452,7 +464,10 @@ fn first_found_at(world: &mut ManagerNotes, slug: String) {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first was written at another moment.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first manager note found was written at {string}")]
 fn first_written_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(first(world).written_at.to_iso_string(), moment);
@@ -463,7 +478,10 @@ fn first_written_at(world: &mut ManagerNotes, moment: String) {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first last changed at another moment.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first manager note found last changed at {string}")]
 fn first_last_changed(world: &mut ManagerNotes, moment: String) {
     assert_eq!(first(world).changed_at.to_iso_string(), moment);
@@ -523,7 +541,10 @@ fn the_taken(world: &ManagerNotes) -> &[String] {
 /// # Panics
 ///
 /// Where nothing has been looked for, or where `slug` is not among the slugs taken.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "{string} is among the slugs taken")]
 fn slug_taken(world: &mut ManagerNotes, slug: String) {
     assert!(the_taken(world).contains(&slug), "{:?}", world.taken);
@@ -633,7 +654,10 @@ fn refused_as_not_kept(world: &mut ManagerNotes) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// is titled otherwise.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the note read is {string}")]
 fn read_titled(world: &mut ManagerNotes, title: String) {
     assert_eq!(the_read(world).title, title);
@@ -645,7 +669,10 @@ fn read_titled(world: &mut ManagerNotes, title: String) {
 ///
 /// Where no note was added called `title`, where nothing has been read, where reading it was
 /// refused, where no note was read, or where another note was read.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the note read is the one added as {string}")]
 fn read_is_added(world: &mut ManagerNotes, title: String) {
     let (_, id, _) = world
@@ -662,7 +689,10 @@ fn read_is_added(world: &mut ManagerNotes, title: String) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// is at another slug.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the note read is at {string}")]
 fn read_at(world: &mut ManagerNotes, slug: String) {
     assert_eq!(the_read(world).slug, slug);
@@ -674,7 +704,10 @@ fn read_at(world: &mut ManagerNotes, slug: String) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// says something else.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the note read says {string}")]
 fn read_says(world: &mut ManagerNotes, said: String) {
     assert_eq!(the_read(world).description, said);
@@ -686,7 +719,10 @@ fn read_says(world: &mut ManagerNotes, said: String) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// was written at another moment.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the note read was written at {string}")]
 fn read_written_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(the_read(world).written_at.to_iso_string(), moment);
@@ -712,7 +748,9 @@ fn read_never_edited(world: &mut ManagerNotes) {
 #[then(expr = "the note read was last edited at {string}")]
 fn read_edited_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(
-        the_read(world).last_edited_at.map(ReadOnlyDate::to_iso_string),
+        the_read(world)
+            .last_edited_at
+            .map(ReadOnlyDate::to_iso_string),
         Some(moment)
     );
 }
@@ -723,7 +761,10 @@ fn read_edited_at(world: &mut ManagerNotes, moment: String) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// last changed at another moment.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the note read last changed at {string}")]
 fn read_changed_at(world: &mut ManagerNotes, moment: String) {
     assert_eq!(the_read(world).changed_at.to_iso_string(), moment);
