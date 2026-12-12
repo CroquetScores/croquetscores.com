@@ -74,7 +74,8 @@ fn the_site_is_told_advantage_golf_croquet_is(world: &mut Offering, setting: Str
 ///
 /// # Panics
 ///
-/// Where the settings are refused, or `host` is not a website.
+/// Where the scenario has told the site nothing of Advantage Golf Croquet, the settings are
+/// refused, or `host` is not a website.
 #[when(expr = "Advantage Golf Croquet is asked of {string}")]
 fn advantage_golf_croquet_is_asked_of(world: &mut Offering, host: String) {
     let config = world

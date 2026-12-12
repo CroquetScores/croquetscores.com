@@ -14,13 +14,13 @@ mod application;
 // Included under a name the steps beneath never use themselves, as server.steps.rs does, since the
 // check that nothing beneath names the web tier (layers.feature) counts every module a runner of
 // the web tier's has as the web tier's, wherever its file is.
-/// The clock the application is built with, which the sitemap does not read.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod scenario_database;
+// The clock the application is built with, which the sitemap does not read.
+#[path = "support/clock.rs"]
+#[allow(dead_code)]
+mod scenario_clock;
 
 use std::sync::Arc;
 

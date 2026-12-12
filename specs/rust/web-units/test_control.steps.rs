@@ -12,14 +12,14 @@ mod application;
 // The files of the steps beneath are included under names those steps never use themselves,
 // since the check that nothing beneath names the web tier (layers.feature) counts every module a
 // runner of the web tier's has as the web tier's, wherever its file is.
-/// The server's clock, which the application's harness gives the application, under the name the
-/// harness knows it by. Nothing in this feature sets it.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod scenario_database;
+// The server's clock, which the application's harness gives the application, under the name the
+// harness knows it by. Nothing in this feature sets it.
+#[path = "support/clock.rs"]
+#[allow(dead_code)]
+mod scenario_clock;
 
 use std::collections::HashMap;
 

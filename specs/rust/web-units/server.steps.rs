@@ -14,14 +14,14 @@ mod application;
 #[path = "../application/support/examples.rs"]
 #[allow(dead_code)]
 mod example_requests;
-/// The server's clock, which the application's harness gives the application, under the name the
-/// harness knows it by. Nothing in this feature sets it.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod scenario_database;
+// The server's clock, which the application's harness gives the application, under the name the
+// harness knows it by. Nothing in this feature sets it.
+#[path = "support/clock.rs"]
+#[allow(dead_code)]
+mod scenario_clock;
 
 use std::sync::{Arc, Mutex};
 
