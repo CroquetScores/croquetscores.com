@@ -112,7 +112,10 @@ fn ends_in_success(world: &mut Restoring) {
 /// # Panics
 ///
 /// Where a lock on how `pg_restore` ends has been poisoned by a panic while it was held.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "pg_restore ends in failure saying {string}")]
 fn ends_in_failure(world: &mut Restoring, said: String) {
     world.programs.ends_in_failure(&said);
@@ -200,7 +203,10 @@ fn asked_never_to_prompt(world: &mut Restoring) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held; or where its last argument is another, or it was given none.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^the last argument to pg_restore is "(.*)"$"#)]
 fn the_last_argument_is(world: &mut Restoring, file: String) {
     assert_eq!(world.asked().args.last(), Some(&file));
@@ -256,7 +262,10 @@ fn asked_for_the_user(world: &mut Restoring, user: String) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held; or where its environment has another `PGPASSWORD`, or none.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "pg_restore's environment has the password {string}")]
 fn the_environment_has_the_password(world: &mut Restoring, password: String) {
     assert_eq!(world.asked().env.get("PGPASSWORD"), Some(&password));
@@ -268,7 +277,10 @@ fn the_environment_has_the_password(world: &mut Restoring, password: String) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held; or where one of them has it.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "none of pg_restore's arguments has the text {string}")]
 fn none_of_the_arguments_has(world: &mut Restoring, text: String) {
     for each in world.asked().args {
@@ -282,7 +294,10 @@ fn none_of_the_arguments_has(world: &mut Restoring, text: String) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held; or where it was run as another.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r#"^pg_restore was run as "(.*)"$"#)]
 fn was_run_as(world: &mut Restoring, program: String) {
     assert_eq!(world.asked().command, program);
@@ -315,7 +330,10 @@ fn was_not_run(world: &mut Restoring) {
 ///
 /// Where `pg_restore` was never asked to restore, or nothing was refused, as `Restoring::refusal`
 /// says; or where it was refused with another code.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Restoring, code: String) {
     assert_eq!(world.refusal().code(), code);
@@ -327,7 +345,10 @@ fn it_is_refused_with(world: &mut Restoring, code: String) {
 ///
 /// Where `pg_restore` was never asked to restore, or nothing was refused, as `Restoring::refusal`
 /// says; or where the refusal does not say `words`.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the refusal of pg_restore says {string}")]
 fn the_refusal_says(world: &mut Restoring, words: String) {
     let said = world.refusal().message();
@@ -340,7 +361,10 @@ fn the_refusal_says(world: &mut Restoring, words: String) {
 ///
 /// Where `pg_restore` was never asked to restore, or nothing was refused, as `Restoring::refusal`
 /// says; or where the refusal says `words`.
-#[allow(clippy::needless_pass_by_value, reason = "cucumber hands a step what it captured by value")]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the refusal of pg_restore does not say {string}")]
 fn the_refusal_does_not_say(world: &mut Restoring, words: String) {
     let said = world.refusal().message();
