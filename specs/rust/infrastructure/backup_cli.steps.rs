@@ -293,8 +293,8 @@ impl Backup {
     /// # Panics
     ///
     /// As `folder` does, where the folder is named: no folder was made for the backups. And where
-    /// what the scenario's world is asked panics: a lock of its own has been poisoned, or no moment was
-    /// given.
+    /// what the scenario's world is asked panics: a lock of its own has been poisoned, or no moment
+    /// was given.
     async fn run(&mut self, args: &[String]) {
         let settings = BackupSettings {
             administrator: self.administrator.clone(),
