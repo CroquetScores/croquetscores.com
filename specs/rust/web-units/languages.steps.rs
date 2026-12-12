@@ -21,7 +21,6 @@ use help_folders::root;
 #[derive(Debug, Default, World)]
 struct Languages;
 
-/// The root of the repository.
 /// The names in a folder that `keep` gives a name for, in order.
 ///
 /// # Panics

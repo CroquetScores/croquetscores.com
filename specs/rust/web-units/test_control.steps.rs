@@ -24,11 +24,11 @@ mod scenario_clock;
 
 // The steps that give the site accounts, tournaments and world ranking players, named for the
 // control under names nothing beneath uses, for the same reason as the files above.
-#[path = "test_control/accounts.rs"]
+#[path = "support/test_control/accounts.rs"]
 mod control_of_accounts;
-#[path = "test_control/tournaments.rs"]
+#[path = "support/test_control/tournaments.rs"]
 mod control_of_tournaments;
-#[path = "test_control/world_rankings.rs"]
+#[path = "support/test_control/world_rankings.rs"]
 mod control_of_world_rankings;
 
 use std::collections::HashMap;

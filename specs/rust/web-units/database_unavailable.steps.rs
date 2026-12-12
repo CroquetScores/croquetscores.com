@@ -22,18 +22,18 @@ mod application;
 mod example_requests;
 #[path = "support/example_routes.rs"]
 mod example_routes;
-#[path = "../application/support/lookup.rs"]
-#[allow(
-    dead_code,
-    reason = "each world that includes it uses only some of its methods"
-)]
-mod lookup;
 #[path = "support/clock.rs"]
 #[allow(dead_code)]
 mod scenario_clock;
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod scenario_database;
+#[path = "../application/support/lookup.rs"]
+#[allow(
+    dead_code,
+    reason = "each world that includes it uses only some of its methods"
+)]
+mod scenario_lookup;
 
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -57,8 +57,8 @@ use croquetscores_web::errors::Failed;
 use cucumber::{World, given, then, when};
 use example_requests::ExampleRange;
 use example_routes::{sending, sends, words};
-use lookup::Lookup;
 use regex::Regex;
+use scenario_lookup::Lookup;
 use serde_json::Value;
 use sqlx::pool::PoolConnection;
 use sqlx::{PgPool, Postgres};

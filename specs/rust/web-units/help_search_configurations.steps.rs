@@ -3,12 +3,15 @@
 //! `docs/help`. Not a harness of cargo's: cucumber reads the feature and calls these, and there
 //! are no tests besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
+// Under a name the steps beneath never use themselves, since the check that nothing beneath names
+// the web tier (layers.feature) counts every module a runner of the web tier's has as the web
+// tier's.
 #[path = "../application/support/lookup.rs"]
 #[allow(
     dead_code,
     reason = "each world that includes it uses only some of its methods"
 )]
-mod lookup;
+mod scenario_lookup;
 
 use std::collections::BTreeMap;
 
@@ -19,7 +22,7 @@ use cucumber::{World, given, then, when};
 mod help_folders;
 
 use help_folders::{help_folders, tag_of};
-use lookup::Lookup;
+use scenario_lookup::Lookup;
 
 /// The language a scenario asked for, the folders of the help, and how each is to be searched.
 #[derive(Debug, Default, World)]

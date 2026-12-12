@@ -10,20 +10,23 @@
 )]
 mod scenario_folders;
 
+// Under a name the steps beneath never use themselves, since the check that nothing beneath names
+// the web tier (layers.feature) counts every module a runner of the web tier's has as the web
+// tier's.
 #[path = "../application/support/lookup.rs"]
 #[allow(
     dead_code,
     reason = "each world that includes it uses only some of its methods"
 )]
-mod lookup;
+mod scenario_lookup;
 
 use std::fs;
 use std::path::PathBuf;
 
 use croquetscores_web::help_library::{HelpLibrary, HelpPage};
 use cucumber::{World, given, then, when};
-use lookup::Lookup;
 use scenario_folders::a_folder_of_its_own;
+use scenario_lookup::Lookup;
 use serde_json::json;
 
 /// The help a scenario built in a folder of its own, and what was read from it.
