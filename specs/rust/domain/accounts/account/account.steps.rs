@@ -4,13 +4,16 @@
 //! what it is, is said in more than one of them, and a step is defined once. Not a harness of
 //! cargo's: cucumber reads the features and calls these, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::str::FromStr;
 
-use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, ApiKeyId};
+use croquetscores_domain::accounts::account::{
+    Account, AccountError, AccountId, ApiKeyId, ApiKeyOfAccount,
+};
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
 use croquetscores_domain::accounts::value_objects::api_key_limits::ApiKeyLimits;
@@ -50,17 +53,12 @@ fn hash_of(password: &str) -> String {
 
 // Written out as hashes rather than made from a password: nothing here is a password, and
 // hashing a literal makes code scanning read it as a hard-coded one.
-fn a_password_hash() -> String {
-    "stand-in$the-first-hash".to_string()
-}
-
-fn a_better_hash() -> String {
-    "stand-in$the-better-hash".to_string()
-}
-
-fn a_new_password_hash() -> String {
-    "stand-in$the-later-hash".to_string()
-}
+/// The hash a scenario that does not say confirms the account's email address with.
+const A_PASSWORD_HASH: &str = "stand-in$the-first-hash";
+/// The hash the account's password is hashed again as.
+const A_BETTER_HASH: &str = "stand-in$the-better-hash";
+/// The hash of the new password set on the account.
+const A_NEW_PASSWORD_HASH: &str = "stand-in$the-later-hash";
 
 /// The scenario's hash of an email address, a stand-in since the account only carries it.
 fn address_hash_of(address: &str) -> String {
@@ -128,8 +126,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario named no account.
-    fn id(&self) -> AccountId {
-        self.id.clone().expect("no account was named")
+    fn id(&self) -> &AccountId {
+        self.id.as_ref().expect("no account was named")
     }
 
     /// The account's own id, written out, as what it records says who caused it.
@@ -212,7 +210,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario has no account, or it holds no key made as the one the scenario makes.
-    fn key(&self) -> &croquetscores_domain::accounts::account::ApiKeyOfAccount {
+    fn key(&self) -> &ApiKeyOfAccount {
         self.account()
             .api_keys()
             .iter()
@@ -246,6 +244,10 @@ fn name(written: &str) -> PersonName {
 /// # Panics
 ///
 /// Where `account` cannot be read as an account id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "it is asked for by {string}")]
 fn it_is_asked_for_by(world: &mut Accounts, account: String) {
     world.asked_by = Some(Asker::Account(id_of(&account)));
@@ -256,6 +258,10 @@ fn it_is_asked_for_by(world: &mut Accounts, account: String) {
 /// # Panics
 ///
 /// Where `account` cannot be read as an account id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "it is asked for by {string}, who is a world ranking officer for {string}")]
 fn it_is_asked_for_by_an_officer(world: &mut Accounts, account: String, sport: String) {
     world.asked_by = Some(Asker::WorldRankingOfficer {
@@ -269,6 +275,10 @@ fn it_is_asked_for_by_an_officer(world: &mut Accounts, account: String, sport: S
 /// # Panics
 ///
 /// Where `account` cannot be read as an account id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "it is asked for by {string}, who administers the site")]
 fn it_is_asked_for_by_an_administrator(world: &mut Accounts, account: String) {
     world.asked_by = Some(Asker::Administrator(id_of(&account)));
@@ -281,6 +291,10 @@ fn it_is_asked_for_by_an_administrator(world: &mut Accounts, account: String) {
 /// # Panics
 ///
 /// Where `written` cannot be read as an account id.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the account {string}")]
 fn the_account(world: &mut Accounts, written: String) {
     world.id = Some(id_of(&written));
@@ -347,6 +361,10 @@ fn registered(world: &Accounts, written: &str) -> Event {
 /// # Panics
 ///
 /// Where the scenario named no account, or no moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a stream where an account was registered at {string}")]
 fn a_stream_where_an_account_was_registered(world: &mut Accounts, written: String) {
     let event = registered(world, &written);
@@ -358,6 +376,10 @@ fn a_stream_where_an_account_was_registered(world: &mut Accounts, written: Strin
 /// # Panics
 ///
 /// Where the scenario named no account, or no moment, or no name was given.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a stream where an account was brought over at {string}")]
 fn a_stream_where_an_account_was_brought_over(world: &mut Accounts, written: String) {
     let event = Event::AccountBroughtOver(AccountBroughtOver {
@@ -394,9 +416,13 @@ fn confirmed(world: &Accounts, name: &str, password_hash: Option<String>) -> Eve
 /// # Panics
 ///
 /// Where the scenario named no account, or no moment.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "its email address was confirmed as {string}")]
 fn its_email_address_was_confirmed_as(world: &mut Accounts, written: String) {
-    let event = confirmed(world, &written, Some(a_password_hash()));
+    let event = confirmed(world, &written, Some(A_PASSWORD_HASH.to_owned()));
     world.push(event);
 }
 
@@ -479,7 +505,7 @@ fn its_password_was_hashed_again(world: &mut Accounts) {
     let event = Event::PasswordHashedAgain(PasswordHashedAgain {
         created_by: world.own_id(),
         occurred_at: world.now().to_iso_string(),
-        password_hash: a_better_hash(),
+        password_hash: A_BETTER_HASH.to_owned(),
     });
     world.push(event);
 }
@@ -494,7 +520,7 @@ fn a_new_password_was_set_on_the_account(world: &mut Accounts) {
     let event = Event::PasswordSet(PasswordSet {
         created_by: world.own_id(),
         occurred_at: world.now().to_iso_string(),
-        password_hash: a_new_password_hash(),
+        password_hash: A_NEW_PASSWORD_HASH.to_owned(),
     });
     world.push(event);
 }
@@ -504,6 +530,10 @@ fn a_new_password_was_set_on_the_account(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario named no moment, or no role is called `role`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the role {string} was added to it")]
 fn the_role_was_added_to_it(world: &mut Accounts, role: String) {
     let event = Event::RoleAdded(RoleAdded {
@@ -519,6 +549,10 @@ fn the_role_was_added_to_it(world: &mut Accounts, role: String) {
 /// # Panics
 ///
 /// Where the scenario named no moment, or no role is called `role`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the role {string} was removed from it")]
 fn the_role_was_removed_from_it(world: &mut Accounts, role: String) {
     let event = Event::RoleRemoved(RoleRemoved {
@@ -612,8 +646,12 @@ fn the_limits_of_the_key_were_changed(world: &mut Accounts) {
     world.push(event);
 }
 
+/// A limit the scenario gave, as an event writes it.
 fn number_of(count: f64) -> Number {
-    #[allow(clippy::cast_possible_truncation)]
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a limit a scenario gives is read by `{int}`, so is a whole number an i64 holds"
+    )]
     Number::from(count as i64)
 }
 
@@ -712,7 +750,7 @@ fn the_last_thing_kept_has_requests_a_minute(world: &mut Accounts, count: i64) {
 #[given("the account is rebuilt from the stream")]
 #[when("the account is rebuilt from the stream")]
 fn the_account_is_rebuilt_from_the_stream(world: &mut Accounts) {
-    match Account::from_stream(world.id(), &world.stream) {
+    match Account::from_stream(world.id().clone(), &world.stream) {
         Ok(account) => world.account = Some(account),
         Err(refusal) => world.refusal = Some(refusal.code().to_owned()),
     }
@@ -727,11 +765,15 @@ fn the_account_is_rebuilt_from_the_stream(world: &mut Accounts) {
 /// Where the scenario named no account, or no moment, or the domain refuses `written` as an email
 /// address, or the domain panics on registering it, which `Account::register` says never happens in
 /// practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "an account is registered at {string}")]
 fn an_account_is_registered_at(world: &mut Accounts, written: String) {
     let hash = world.address_hash(&written);
     world.account = Some(Account::register(
-        world.id(),
+        world.id().clone(),
         &address(&written),
         &hash,
         world.now(),
@@ -745,6 +787,10 @@ fn an_account_is_registered_at(world: &mut Accounts, written: String) {
 /// Where the scenario named no account, or no moment, or no name was given, or the domain refuses
 /// the name or `written` as an email address, or the domain panics on bringing it over, which
 /// `Account::bring_over` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "an account is brought over at {string}")]
 fn an_account_is_brought_over_at(world: &mut Accounts, written: String) {
     let hash = world.address_hash(&written);
@@ -754,7 +800,7 @@ fn an_account_is_brought_over_at(world: &mut Accounts, written: String) {
         .unwrap_or_else(|| AN_OLD_SITE_HASH.to_owned());
     let called = name(world.name.as_deref().expect("no name was given"));
     world.account = Some(Account::bring_over(
-        world.id(),
+        world.id().clone(),
         &called,
         &address(&written),
         &hash,
@@ -770,9 +816,9 @@ fn an_account_is_brought_over_at(world: &mut Accounts, written: String) {
 /// Where the scenario named no moment, or there is no account to confirm, or the domain refuses
 /// `called` as a person's name, or the domain panics on confirming it, which `Account::confirm`
 /// says never happens in practice.
-fn confirm(world: &mut Accounts, called: &str, password_hash: Option<String>) {
+fn confirm(world: &mut Accounts, called: &str, password_hash: Option<&str>) {
     let at = world.now();
-    world.ask(|account, _| account.confirm(&name(called), password_hash.as_deref(), at));
+    world.ask(|account, _| account.confirm(&name(called), password_hash, at));
 }
 
 /// Confirms the account's email address as `called`.
@@ -781,9 +827,13 @@ fn confirm(world: &mut Accounts, called: &str, password_hash: Option<String>) {
 ///
 /// As `confirm` does: where the scenario named no moment, or there is no account to confirm, or the
 /// domain refuses `called` as a person's name, or panics on confirming it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the account's email address is confirmed as {string}")]
 fn the_accounts_email_address_is_confirmed_as(world: &mut Accounts, called: String) {
-    confirm(world, &called, Some(a_password_hash()));
+    confirm(world, &called, Some(A_PASSWORD_HASH));
 }
 
 /// Confirms the account's email address with the password hash `hash`.
@@ -792,12 +842,16 @@ fn the_accounts_email_address_is_confirmed_as(world: &mut Accounts, called: Stri
 ///
 /// As `confirm` does: where the scenario named no moment, or there is no account to confirm, or the
 /// domain panics on confirming it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the account's email address is confirmed with the password hash {string}")]
 fn the_accounts_email_address_is_confirmed_with_the_password_hash(
     world: &mut Accounts,
     hash: String,
 ) {
-    confirm(world, A_NAME, Some(hash));
+    confirm(world, A_NAME, Some(&hash));
 }
 
 /// Confirms the account's email address with no password.
@@ -817,12 +871,16 @@ fn the_accounts_email_address_is_confirmed_with_no_password(world: &mut Accounts
 ///
 /// As `confirm` does: where the scenario named no moment, or there is no account to confirm, or the
 /// domain panics on confirming it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the account's email address is confirmed with the password {string}")]
 fn the_accounts_email_address_is_confirmed_with_the_password(
     world: &mut Accounts,
     password: String,
 ) {
-    confirm(world, A_NAME, Some(hash_of(&password)));
+    confirm(world, A_NAME, Some(&hash_of(&password)));
 }
 
 /// Changes the account's name to `called`.
@@ -832,6 +890,10 @@ fn the_accounts_email_address_is_confirmed_with_the_password(
 /// Where the scenario named no moment, or there is no account to ask, or the domain refuses
 /// `called` as a person's name, or the domain panics on changing it, which `Account::change_name`
 /// says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the account's name is changed to {string}")]
 fn the_accounts_name_is_changed_to(world: &mut Accounts, called: String) {
     let at = world.now();
@@ -845,6 +907,10 @@ fn the_accounts_name_is_changed_to(world: &mut Accounts, called: String) {
 /// Where the scenario named no moment, or there is no account to ask, or no reference was given, or
 /// the domain refuses `written` as an email address, or the domain panics on asking it, which
 /// `Account::ask_to_change_email_address` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "moving the account to {string} is asked for")]
 fn moving_the_account_is_asked_for(world: &mut Accounts, written: String) {
     let at = world.now();
@@ -861,6 +927,10 @@ fn moving_the_account_is_asked_for(world: &mut Accounts, written: String) {
 /// Where the scenario named no moment, or there is no account to ask, or the domain refuses
 /// `written` as an email address, or the domain panics on moving it, which
 /// `Account::change_email_address` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the account is moved to {string}")]
 fn the_account_is_moved_to(world: &mut Accounts, written: String) {
     let at = world.now();
@@ -891,7 +961,7 @@ fn the_account_is_signed_in_to(world: &mut Accounts) {
 #[when("a new password is set on the account")]
 fn a_new_password_is_set_on_the_account(world: &mut Accounts) {
     let at = world.now();
-    world.ask(|account, _| account.set_new_password(&a_new_password_hash(), at));
+    world.ask(|account, _| account.set_new_password(A_NEW_PASSWORD_HASH, at));
 }
 
 /// Sets a hash of the password `password` on the account.
@@ -900,6 +970,10 @@ fn a_new_password_is_set_on_the_account(world: &mut Accounts) {
 ///
 /// Where the scenario named no moment, or there is no account to ask, or the domain panics on
 /// setting it, which `Account::set_new_password` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the new password {string} is set on the account")]
 fn the_new_password_is_set_on_the_account(world: &mut Accounts, password: String) {
     let at = world.now();
@@ -915,7 +989,7 @@ fn the_new_password_is_set_on_the_account(world: &mut Accounts, password: String
 #[when("its password is hashed again")]
 fn its_password_is_hashed_again(world: &mut Accounts) {
     let at = world.now();
-    world.ask(|account, _| account.hash_password_again(&a_better_hash(), at));
+    world.ask(|account, _| account.hash_password_again(A_BETTER_HASH, at));
 }
 
 /// Hashes the account's password `password` again.
@@ -924,6 +998,10 @@ fn its_password_is_hashed_again(world: &mut Accounts) {
 ///
 /// Where the scenario named no moment, or there is no account to ask, or the domain panics on
 /// hashing it, which `Account::hash_password_again` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "its password {string} is hashed again")]
 fn its_password_is_hashed_again_as(world: &mut Accounts, password: String) {
     let at = world.now();
@@ -936,6 +1014,10 @@ fn its_password_is_hashed_again_as(world: &mut Accounts, password: String) {
 ///
 /// Where the scenario named no moment, or there is no account to ask, or the domain panics on
 /// linking it, which `Account::link_google_account` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the Google account {string} is linked to the account")]
 fn the_google_account_is_linked_to_the_account(world: &mut Accounts, subject: String) {
     let at = world.now();
@@ -948,6 +1030,10 @@ fn the_google_account_is_linked_to_the_account(world: &mut Accounts, subject: St
 ///
 /// Where the scenario named no moment, or there is no account to ask, or no role is called `role`,
 /// or the domain panics on adding it, which `Account::add_role` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the role {string} is added to the account")]
 fn the_role_is_added_to_the_account(world: &mut Accounts, role: String) {
     let (at, by) = (world.now(), world.asker());
@@ -961,6 +1047,10 @@ fn the_role_is_added_to_the_account(world: &mut Accounts, role: String) {
 /// Where the scenario named no moment, or there is no account to ask, or no role is called `role`,
 /// or the domain panics on removing it, which `Account::remove_role` says never happens in
 /// practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the role {string} is removed from the account")]
 fn the_role_is_removed_from_the_account(world: &mut Accounts, role: String) {
     let (at, by) = (world.now(), world.asker());
@@ -974,6 +1064,10 @@ fn the_role_is_removed_from_the_account(world: &mut Accounts, role: String) {
 /// Where the scenario named no moment, or there is no account to ask, or the domain refuses `label`
 /// as a key's label, or the domain panics on making it, which `Account::create_api_key` says never
 /// happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the account makes a key labelled {string}")]
 fn the_account_makes_a_key_labelled(world: &mut Accounts, label: String) {
     let at = world.now();
@@ -1263,6 +1357,10 @@ fn first_is_being_forgotten(world: &mut Accounts) {
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its registering, or it
 /// says another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its registering says the email address hash {string}")]
 fn its_registering_says_the_email_address_hash(world: &mut Accounts, hash: String) {
     let Event::AccountRegistered(registered) = world.first_recorded() else {
@@ -1277,6 +1375,10 @@ fn its_registering_says_the_email_address_hash(world: &mut Accounts, hash: Strin
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its being brought over,
 /// or it says another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its being brought over says the email address hash {string}")]
 fn its_being_brought_over_says_the_email_address_hash(world: &mut Accounts, hash: String) {
     let Event::AccountBroughtOver(brought) = world.first_recorded() else {
@@ -1291,6 +1393,10 @@ fn its_being_brought_over_says_the_email_address_hash(world: &mut Accounts, hash
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its name being changed,
 /// or it says another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its name being changed says the name {string}")]
 fn its_name_being_changed_says_the_name(world: &mut Accounts, called: String) {
     let Event::NameChanged(changed) = world.first_recorded() else {
@@ -1306,6 +1412,10 @@ fn its_name_being_changed_says_the_name(world: &mut Accounts, called: String) {
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its email address being
 /// changed, or it says another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its email address being changed says the email address hash {string}")]
 fn its_email_address_being_changed_says_the_hash(world: &mut Accounts, hash: String) {
     let Event::EmailAddressChanged(changed) = world.first_recorded() else {
@@ -1320,6 +1430,10 @@ fn its_email_address_being_changed_says_the_hash(world: &mut Accounts, hash: Str
 ///
 /// Where the scenario has no account, or the first thing it recorded is not a Google account being
 /// linked, or it says another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its Google account being linked says the subject {string}")]
 fn its_google_account_being_linked_says_the_subject(world: &mut Accounts, subject: String) {
     let Event::GoogleAccountLinked(linked) = world.first_recorded() else {
@@ -1334,6 +1448,10 @@ fn its_google_account_being_linked_says_the_subject(world: &mut Accounts, subjec
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its being given a role,
 /// or no role is called `role`, or it says another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its being given a role says the role {string}")]
 fn its_being_given_a_role_says_the_role(world: &mut Accounts, role: String) {
     let Event::RoleAdded(added) = world.first_recorded() else {
@@ -1348,6 +1466,10 @@ fn its_being_given_a_role_says_the_role(world: &mut Accounts, role: String) {
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its losing a role, or
 /// no role is called `role`, or it says another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "its losing a role says the role {string}")]
 fn its_losing_a_role_says_the_role(world: &mut Accounts, role: String) {
     let Event::RoleRemoved(removed) = world.first_recorded() else {
@@ -1374,6 +1496,10 @@ fn key_being_made(world: &Accounts) -> &ApiKeyCreated {
 ///
 /// As `key_being_made` does: where there is no account, or the first thing it recorded is not a key
 /// being made; or where it says otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the key being made says the label {string}")]
 fn the_key_being_made_says_the_label(world: &mut Accounts, label: String) {
     assert_eq!(key_being_made(world).label, label);
@@ -1385,6 +1511,10 @@ fn the_key_being_made_says_the_label(world: &mut Accounts, label: String) {
 ///
 /// As `key_being_made` does: where there is no account, or the first thing it recorded is not a key
 /// being made; or where it says otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the key being made says the hash {string}")]
 fn the_key_being_made_says_the_hash(world: &mut Accounts, hash: String) {
     assert_eq!(key_being_made(world).key_hash, hash);
@@ -1396,6 +1526,10 @@ fn the_key_being_made_says_the_hash(world: &mut Accounts, hash: String) {
 ///
 /// As `key_being_made` does: where there is no account, or the first thing it recorded is not a key
 /// being made; or where it says otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the key being made says the scope {string}")]
 fn the_key_being_made_says_the_scope(world: &mut Accounts, scope: String) {
     assert_eq!(key_being_made(world).scope, scope);
@@ -1501,6 +1635,10 @@ fn the_limits_being_changed_were_caused_by_whoever_changed_them(world: &mut Acco
 /// Where the scenario has no account, or it recorded nothing, or something it recorded was caused
 /// by another, or the domain panics on writing it as JSON, which `Event::data` says never happens
 /// in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "what it recorded was caused by {string}")]
 fn what_it_recorded_was_caused_by(world: &mut Accounts, cause: String) {
     let recorded = world.account().recorded();
@@ -1518,6 +1656,10 @@ fn what_it_recorded_was_caused_by(world: &mut Accounts, cause: String) {
 /// Where the scenario has no account, or it recorded nothing, or something it recorded contains
 /// `words`, or the domain panics on writing it as JSON, which `Event::data` says never happens in
 /// practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "what it recorded does not contain {string}")]
 fn what_it_recorded_does_not_contain(world: &mut Accounts, words: String) {
     let recorded = world.account().recorded();
@@ -1537,6 +1679,10 @@ fn what_it_recorded_does_not_contain(world: &mut Accounts, words: String) {
 ///
 /// Where the scenario has no account, or it is reached at another, or the domain panics on saying
 /// where, which `Account::email_address` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account is reached at {string}")]
 fn the_account_is_reached_at(world: &mut Accounts, written: String) {
     assert_eq!(world.account().email_address().as_str(), written);
@@ -1547,6 +1693,10 @@ fn the_account_is_reached_at(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where the scenario has no account, or it is called otherwise, or nothing.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account is called {string}")]
 fn the_account_is_called(world: &mut Accounts, called: String) {
     assert_eq!(
@@ -1600,6 +1750,10 @@ fn the_account_has_no_password(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario has no account, or it is another, or it has none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account's password hash is {string}")]
 fn the_accounts_password_hash_is(world: &mut Accounts, hash: String) {
     assert_eq!(world.account().password_hash(), Some(hash.as_str()));
@@ -1612,10 +1766,7 @@ fn the_accounts_password_hash_is(world: &mut Accounts, hash: String) {
 /// Where the scenario has no account, or it is another, or it has none.
 #[then("the account's password hash is the one it was set with")]
 fn the_accounts_password_hash_is_the_one_it_was_set_with(world: &mut Accounts) {
-    assert_eq!(
-        world.account().password_hash(),
-        Some(a_new_password_hash().as_str())
-    );
+    assert_eq!(world.account().password_hash(), Some(A_NEW_PASSWORD_HASH));
 }
 
 /// Checks that the account's password hash is the one its password was hashed again with.
@@ -1625,10 +1776,7 @@ fn the_accounts_password_hash_is_the_one_it_was_set_with(world: &mut Accounts) {
 /// Where the scenario has no account, or it is another, or it has none.
 #[then("the account's password hash is the one it was hashed again with")]
 fn the_accounts_password_hash_is_the_one_it_was_hashed_again_with(world: &mut Accounts) {
-    assert_eq!(
-        world.account().password_hash(),
-        Some(a_better_hash().as_str())
-    );
+    assert_eq!(world.account().password_hash(), Some(A_BETTER_HASH));
 }
 
 /// Checks that the account's password was set at the moment written as `written`.
@@ -1661,6 +1809,10 @@ fn the_accounts_password_was_never_set(world: &mut Accounts) {
 ///
 /// Where the scenario has no account, or it is to another address, or no move was asked for as
 /// `reference`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the move asked for as {string} is to {string}")]
 fn the_move_asked_for_is_to(world: &mut Accounts, reference: String, written: String) {
     let moved = world
@@ -1675,9 +1827,25 @@ fn the_move_asked_for_is_to(world: &mut Accounts, reference: String, written: St
 /// # Panics
 ///
 /// Where the scenario has no account, or one is.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "no move is asked for as {string}")]
 fn no_move_is_asked_for_as(world: &mut Accounts, reference: String) {
     assert!(world.account().move_asked_for(&reference).is_none());
+}
+
+/// A copy of the account, rebuilt from its stream and everything it recorded since, to be asked
+/// something without changing what a later step looks at.
+///
+/// # Panics
+///
+/// Where the scenario has no account or named none, or rebuilding the copy is refused.
+fn copy_of_the_account(world: &Accounts) -> Account {
+    let mut events = world.stream.clone();
+    events.extend_from_slice(world.account().recorded());
+    Account::from_stream(world.id().clone(), &events).expect("an account")
 }
 
 // Whether an account is linked is asked as anything else would ask it: by linking. Asked of a copy,
@@ -1691,11 +1859,13 @@ fn no_move_is_asked_for_as(world: &mut Accounts, reference: String) {
 /// Where the scenario has no account, or rebuilding a copy of it is refused, or it is linked to
 /// another Google account or none, or the domain panics on linking the copy, which
 /// `Account::link_google_account` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account is linked to the Google account {string}")]
 fn the_account_is_linked_to_the_google_account(world: &mut Accounts, subject: String) {
-    let mut events = world.stream.clone();
-    events.extend_from_slice(world.account().recorded());
-    let mut copy = Account::from_stream(world.id(), &events).expect("an account");
+    let mut copy = copy_of_the_account(world);
     let linked = copy.link_google_account(&subject, moment(0));
     assert!(linked.is_ok(), "it is linked to another: {linked:?}");
     assert!(copy.recorded().is_empty(), "it was linked to none");
@@ -1712,9 +1882,7 @@ fn the_account_is_linked_to_the_google_account(world: &mut Accounts, subject: St
 /// `Account::link_google_account` says never happens in practice.
 #[then("the account is linked to no Google account")]
 fn the_account_is_linked_to_no_google_account(world: &mut Accounts) {
-    let mut events = world.stream.clone();
-    events.extend_from_slice(world.account().recorded());
-    let mut copy = Account::from_stream(world.id(), &events).expect("an account");
+    let mut copy = copy_of_the_account(world);
     copy.link_google_account("a-google-account-never-seen", moment(0))
         .expect("a link");
     assert_eq!(copy.recorded().len(), 1);
@@ -1741,6 +1909,10 @@ fn holds(world: &Accounts, role: &str) -> bool {
 ///
 /// As `holds` does: where there is no account, or no role is called `role`; or where it does not
 /// hold it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account holds the role {string}")]
 fn the_account_holds_the_role(world: &mut Accounts, role: String) {
     assert!(holds(world, &role));
@@ -1751,6 +1923,10 @@ fn the_account_holds_the_role(world: &mut Accounts, role: String) {
 /// # Panics
 ///
 /// As `holds` does: where there is no account, or no role is called `role`; or where it holds it.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account does not hold the role {string}")]
 fn the_account_does_not_hold_the_role(world: &mut Accounts, role: String) {
     assert!(!holds(world, &role));
@@ -1771,6 +1947,10 @@ fn the_account_holds_keys(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where the scenario has no account, or it holds one.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "`assert_eq!` would change the step's failure message"
+)]
 #[then("the account holds no keys")]
 fn the_account_holds_no_keys(world: &mut Accounts) {
     assert!(world.account().api_keys().is_empty());
@@ -1856,6 +2036,10 @@ fn the_account_does_not_ask_as_a_world_ranking_officer(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario has no account, or it does not.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account asks as a world ranking officer for {string}")]
 fn the_account_asks_as_a_world_ranking_officer_for(world: &mut Accounts, sport: String) {
     assert!(world.account().asker().looks_after(&sport));
@@ -1866,6 +2050,10 @@ fn the_account_asks_as_a_world_ranking_officer_for(world: &mut Accounts, sport: 
 /// # Panics
 ///
 /// Where the scenario has no account, or it does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account does not ask as a world ranking officer for {string}")]
 fn the_account_does_not_ask_as_a_world_ranking_officer_for(world: &mut Accounts, sport: String) {
     assert!(!world.account().asker().looks_after(&sport));
@@ -1877,6 +2065,10 @@ fn the_account_does_not_ask_as_a_world_ranking_officer_for(world: &mut Accounts,
 ///
 /// Where the scenario has no account, or `written` cannot be read as an account id, or it asks as
 /// another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the account asks as {string}")]
 fn the_account_asks_as(world: &mut Accounts, written: String) {
     assert_eq!(world.account().asker().account(), &id_of(&written));
@@ -1899,6 +2091,10 @@ fn it_is_not_refused(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Accounts, code: String) {
     assert_eq!(world.refusal.as_deref(), Some(code.as_str()));

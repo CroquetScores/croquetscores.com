@@ -1,6 +1,7 @@
 //! The steps of `slug.feature`, carried out against `rust/crates/domain/src/text/slug.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::{Slug, SlugError};
@@ -12,11 +13,19 @@ struct Slugs {
     made: Option<Result<Slug, SlugError>>,
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a slug is made from the name {string}")]
 fn a_slug_is_made_from_the_name(world: &mut Slugs, name: String) {
     world.made = Some(Slug::from_name(&name));
 }
 
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a slug is read from {string}")]
 fn a_slug_is_read_from(world: &mut Slugs, written: String) {
     world.made = Some(Slug::from_str(&written));
@@ -27,6 +36,10 @@ fn a_slug_is_read_from(world: &mut Slugs, written: String) {
 /// # Panics
 ///
 /// Where no slug was made or read, or it was refused, or it is not written `written`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the slug is written {string}")]
 fn the_slug_is_written(world: &mut Slugs, written: String) {
     match world.made.as_ref().expect("no slug was made or read") {
@@ -41,6 +54,10 @@ fn the_slug_is_written(world: &mut Slugs, written: String) {
 ///
 /// Where no slug was made or read, or one was made, or it was refused for breaking another rule
 /// than `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Slugs, code: String) {
     match world.made.as_ref().expect("no slug was made or read") {
@@ -49,14 +66,18 @@ fn it_is_refused_for_breaking(world: &mut Slugs, code: String) {
     }
 }
 
-// Named as U+ and the code point in hexadecimal, since the character cannot be seen or
-// told from another that looks the same.
-/// Makes a slug from a name of two letters with the character `code_point` between them.
+/// Makes a slug from a name of two letters with the character `code_point` between them. The
+/// character is named as U+ and the code point in hexadecimal, since it cannot be seen or told from
+/// another that looks the same.
 ///
 /// # Panics
 ///
 /// Where `code_point` is not written `U+` and hexadecimal digits, or the digits are not a
 /// character.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a slug is made from the name with the character {word} between two letters")]
 fn a_slug_is_made_with_the_character_between_two_letters(world: &mut Slugs, code_point: String) {
     let digits = code_point

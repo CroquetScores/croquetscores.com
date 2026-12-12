@@ -1,13 +1,22 @@
 //! The steps of `team_name.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/team_name.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::team_name::{TeamName, TeamNameCode};
-use croquetscores_domain::validation::{Code, ValidationError};
+use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, then, when};
 
 #[path = "../../support/unescape.rs"]
 mod unescape;
 use unescape::unescape;
+
+#[path = "../../support/value_objects_made.rs"]
+#[allow(
+    dead_code,
+    reason = "each value object's steps use only the checks its feature asks for"
+)]
+mod value_objects_made;
+use value_objects_made::{assert_refused_for, expect_made};
 
 type Made = Result<TeamName, ValidationError<TeamNameCode>>;
 
@@ -33,6 +42,10 @@ impl TeamNames {
 /// # Panics
 ///
 /// Where `written` has something escaped in it that a scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the team name {string} is made")]
 fn the_team_name_is_made(world: &mut TeamNames, written: String) {
     world.made = Some(TeamName::new(&unescape(&written)));
@@ -63,12 +76,13 @@ fn a_team_name_with_spaces_around_it_is_made(world: &mut TeamNames, length: usiz
 ///
 /// Where the team name is not written `written`, or no team name was made, or it was refused; or
 /// where `written` has something escaped in it that a scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the team name is written {string}")]
 fn the_team_name_is_written(world: &mut TeamNames, written: String) {
-    match world.made() {
-        Ok(name) => assert_eq!(name.as_str(), unescape(&written)),
-        Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
-    }
+    assert_eq!(expect_made(world.made()).as_str(), unescape(&written));
 }
 
 /// Checks that the team name was made.
@@ -78,9 +92,7 @@ fn the_team_name_is_written(world: &mut TeamNames, written: String) {
 /// Where no team name was made, or it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut TeamNames) {
-    if let Err(refusal) = world.made() {
-        panic!("it was refused for breaking {}", refusal.code().as_str());
-    }
+    expect_made(world.made());
 }
 
 /// Checks that the team name was refused for breaking the rule `code`.
@@ -88,12 +100,13 @@ fn it_is_not_refused(world: &mut TeamNames) {
 /// # Panics
 ///
 /// Where no team name was made, it was not refused, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut TeamNames, code: String) {
-    match world.made() {
-        Ok(name) => panic!("it was made, as {name}"),
-        Err(refusal) => assert_eq!(refusal.code().as_str(), code),
-    }
+    assert_refused_for(world.made(), &code);
 }
 
 fn main() {

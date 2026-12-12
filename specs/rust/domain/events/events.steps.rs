@@ -1,12 +1,14 @@
 //! The steps of `events.feature`, carried out against `rust/crates/domain/src/events.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::collections::HashSet;
+use std::fs;
 use std::str::FromStr;
 
 use croquetscores_domain::events::{Event, Kind, ReadError};
 use cucumber::{World, given, then, when};
-use serde_json::Value;
+use serde_json::{Map, Value, json};
 
 /// Where the examples are, a file to each kind, named for it. They are made up, and say what an
 /// event of the kind looks like with every field it can have.
@@ -80,9 +82,8 @@ fn each_kind_is_looked_up(world: &mut Events) {
         .collect();
 }
 
-// Counted as names and not as kinds, so that two kinds kept under one name are
-// seen as fewer, which counting the list of kinds cannot show.
-/// Counts the different names the kinds are kept under.
+/// Counts the different names the kinds are kept under: as names and not as kinds, so that two
+/// kinds kept under one name are seen as fewer, which counting the list of kinds cannot show.
 #[when("the names of the kinds are counted")]
 fn the_names_of_the_kinds_are_counted(world: &mut Events) {
     let names: HashSet<&str> = Kind::ALL.iter().map(|kind| kind.name()).collect();
@@ -94,14 +95,17 @@ fn the_names_of_the_kinds_are_counted(world: &mut Events) {
 /// # Panics
 ///
 /// Where no name was looked up, or it was refused, or the kind found is not kept under `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the kind found is kept under {string}")]
 fn the_kind_found_is_kept_under(world: &mut Events, name: String) {
     assert_eq!(world.found().name(), name);
 }
 
-// One step for both ways of saying it: what was counted differs, and the
-// scenario says which, in the step that counted.
-/// Checks how many were counted.
+/// Checks how many were counted. One step for both ways of saying it: what was counted differs,
+/// and the scenario says which, in the step that counted.
 ///
 /// # Panics
 ///
@@ -133,6 +137,10 @@ fn each_is_found_as_itself(world: &mut Events) {
 ///
 /// Where neither a name was looked up nor an event read, or both were, or what was asked for was
 /// not refused, or it was refused with another code than `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Events, code: String) {
     let refusal = match (world.looked_up.as_ref(), world.read.as_ref()) {
@@ -152,7 +160,7 @@ fn it_is_refused_with(world: &mut Events, code: String) {
 /// Where there is no example for `name`, or it cannot be read, or it is not JSON.
 fn example(name: &str) -> Value {
     let path = format!("{EXAMPLES}/{name}.json");
-    let text = std::fs::read_to_string(&path)
+    let text = fs::read_to_string(&path)
         .unwrap_or_else(|failure| panic!("there is no example at {path}: {failure}"));
     serde_json::from_str(&text).unwrap_or_else(|failure| panic!("{path} is not JSON: {failure}"))
 }
@@ -169,9 +177,9 @@ fn given_as(what: &str) -> Value {
         "a number" => Value::from(7),
         "a text" => Value::from("x"),
         "a yes or no" => Value::Bool(true),
-        "a list of texts" => serde_json::json!(["a"]),
-        "a list of numbers" => serde_json::json!([1]),
-        "an empty list" => serde_json::json!([]),
+        "a list of texts" => json!(["a"]),
+        "a list of numbers" => json!([1]),
+        "an empty list" => json!([]),
         other => panic!("{other} is not a kind of value a scenario can give"),
     }
 }
@@ -181,12 +189,24 @@ fn given_as(what: &str) -> Value {
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object.
-fn kept_object(world: &mut Events) -> &mut serde_json::Map<String, Value> {
+fn kept_object(world: &mut Events) -> &mut Map<String, Value> {
     let (_, data) = world.kept.as_mut().expect("no event was kept");
     let Value::Object(keys) = data else {
         panic!("the example is not an object");
     };
     keys
+}
+
+/// The value of `key` in the event kept, to change; `to` says what the step was to do with it,
+/// where there is no `key`.
+///
+/// # Panics
+///
+/// Where no event was kept, or it is not an object, as `kept_object` says, or it has no `key`.
+fn kept_value<'a>(world: &'a mut Events, key: &str, to: &str) -> &'a mut Value {
+    kept_object(world)
+        .get_mut(key)
+        .unwrap_or_else(|| panic!("the example has no {key} to {to}"))
 }
 
 /// Keeps the event `name` as its example says it.
@@ -206,16 +226,19 @@ fn the_kept_event_as_in_its_example(world: &mut Events, name: String) {
 /// # Panics
 ///
 /// Where `what` is not a kind of value a scenario can give, as `given_as` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the kept event {string} is given as {}")]
 fn the_kept_event_is_given_as(world: &mut Events, name: String, what: String) {
     world.kept = Some((name, given_as(&what)));
 }
 
-// What an event says, as a list in the order its fields are declared, which is
-// also an event to a derived reader that reads a list field by field. For a kind
-// whose fields are declared in the order their names sort in, which the maps
-// here keep them in: the one this is asked of says who caused it, then when.
-/// Keeps the event `name` as a list of what its example says.
+/// Keeps the event `name` as a list of what its example says: what an event says, as a list in the
+/// order its fields are declared, which is also an event to a derived reader that reads a list
+/// field by field. For a kind whose fields are declared in the order their names sort in, which the
+/// maps here keep them in: the one this is asked of says who caused it, then when.
 ///
 /// # Panics
 ///
@@ -232,13 +255,16 @@ fn the_kept_event_is_a_list(world: &mut Events, name: String) {
     ));
 }
 
-// A key that is not there to be left out, or changed, would make the scenario
-// say nothing, so it is a mistake in the scenario and is said to be.
-/// Leaves `key` out of the event kept.
+/// Leaves `key` out of the event kept. A key that is not there to be left out, or changed, would
+/// make the scenario say nothing, so it is a mistake in the scenario and is said to be.
 ///
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object, or it has no `key` to leave out.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "it has no {string}")]
 fn it_has_no(world: &mut Events, key: String) {
     assert!(
@@ -252,12 +278,13 @@ fn it_has_no(world: &mut Events, key: String) {
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object, or it has no `key` to make null.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "its {string} is null")]
 fn its_is_null(world: &mut Events, key: String) {
-    let slot = kept_object(world)
-        .get_mut(&key)
-        .unwrap_or_else(|| panic!("the example has no {key} to make null"));
-    *slot = Value::Null;
+    *kept_value(world, &key, "make null") = Value::Null;
 }
 
 /// Makes `key` of the event kept a value of the kind `what`.
@@ -266,11 +293,13 @@ fn its_is_null(world: &mut Events, key: String) {
 ///
 /// Where no event was kept, or it is not an object, or it has no `key` to change, or `what` is not
 /// a kind of value a scenario can give, as `given_as` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "its {string} is given as {}")]
 fn its_is_given_as(world: &mut Events, key: String, what: String) {
-    let slot = kept_object(world)
-        .get_mut(&key)
-        .unwrap_or_else(|| panic!("the example has no {key} to change"));
+    let slot = kept_value(world, &key, "change");
     *slot = given_as(&what);
 }
 
@@ -279,12 +308,13 @@ fn its_is_given_as(world: &mut Events, key: String, what: String) {
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object, or it has no `key` to change.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "its {string} is the text {string}")]
 fn its_is_the_text(world: &mut Events, key: String, text: String) {
-    let slot = kept_object(world)
-        .get_mut(&key)
-        .unwrap_or_else(|| panic!("the example has no {key} to change"));
-    *slot = Value::from(text);
+    *kept_value(world, &key, "change") = Value::from(text);
 }
 
 /// Adds `key` to the event kept.
@@ -292,6 +322,10 @@ fn its_is_the_text(world: &mut Events, key: String, text: String) {
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object, or it has `key` already.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "it has an extra key {string}")]
 fn it_has_an_extra_key(world: &mut Events, key: String) {
     let before = kept_object(world).insert(key.clone(), Value::from(1));
@@ -346,6 +380,10 @@ fn it_is_not_refused(world: &mut Events) {
 /// # Panics
 ///
 /// Where the event was not read leniently, or the keys it had no field for are not `keys`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the keys it had no field for are {string}")]
 fn the_keys_it_had_no_field_for_are(world: &mut Events, keys: String) {
     let unknown = world
@@ -374,6 +412,10 @@ fn it_had_a_field_for_every_key(world: &mut Events) {
 /// # Panics
 ///
 /// Where no event was written, or `key` was written.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "there is no {string} in what was written")]
 fn there_is_no_key_in_what_was_written(world: &mut Events, key: String) {
     let (_, written) = world.written.as_ref().expect("no event was written");
@@ -415,7 +457,7 @@ fn what_was_written_is_what_was_kept(world: &mut Events) {
 /// Where there is no folder of examples, or it or a file in it cannot be read.
 #[when("the examples are listed")]
 fn the_examples_are_listed(world: &mut Events) {
-    let mut listed: Vec<String> = std::fs::read_dir(EXAMPLES)
+    let mut listed: Vec<String> = fs::read_dir(EXAMPLES)
         .unwrap_or_else(|failure| panic!("there is no folder of examples at {EXAMPLES}: {failure}"))
         .map(|entry| {
             let file = entry.expect("a file in the examples").file_name();
@@ -423,7 +465,8 @@ fn the_examples_are_listed(world: &mut Events) {
             // Anything that is not a .json file keeps its whole name, which is
             // no kind's, so that it is found among what has no business there.
             file.strip_suffix(".json")
-                .map_or(file.clone(), str::to_owned)
+                .map(str::to_owned)
+                .unwrap_or(file)
         })
         .collect();
     listed.sort();

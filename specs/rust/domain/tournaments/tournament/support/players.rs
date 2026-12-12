@@ -1,0 +1,1106 @@
+//! The steps of the tournament's features about its players: what a player is to be added as or
+//! updated to, what happened to the stream's players, what is asked of a player, and what the
+//! players are and what the tournament recorded of them.
+
+use std::str::FromStr;
+
+use croquetscores_domain::accounts::asker::Asker;
+use croquetscores_domain::events::{
+    Event, Number, TeamPlayerUpdated, TournamentPlayerAdded, TournamentPlayerMoved,
+    TournamentPlayerUpdated, TournamentPlayersSpacedOut,
+};
+use croquetscores_domain::tournaments::orders::Direction;
+use croquetscores_domain::tournaments::tournament::Tournament;
+use croquetscores_domain::tournaments::tournament_player::{
+    TournamentPlayer, TournamentPlayerDetails, TournamentPlayerId,
+};
+use cucumber::{given, then, when};
+
+use super::{
+    PlayerSaid, Tournaments, code_of, direction_of, first_recorded_is, team_having,
+    team_player_named,
+};
+
+/// The player of `tournament` called `name`.
+///
+/// # Panics
+///
+/// Where `tournament` has no player called `name`.
+fn player_named(tournament: &Tournament, name: &str) -> TournamentPlayer {
+    tournament
+        .players()
+        .into_iter()
+        .find(|player| player.name().as_str() == name)
+        .unwrap_or_else(|| panic!("the tournament has no player {name}"))
+        .clone()
+}
+
+/// The tournament player id written as `written`.
+///
+/// # Panics
+///
+/// Where `written` is not a tournament player id.
+fn player_id(written: &str) -> TournamentPlayerId {
+    TournamentPlayerId::from_str(written).expect("a tournament player id")
+}
+
+impl Tournaments {
+    /// The player called `name` of the tournament the stream makes, where `player_named` is the
+    /// player of a tournament in hand.
+    ///
+    /// # Panics
+    ///
+    /// Where the stream does not make a tournament, as `stream` says or by being refused, or the
+    /// tournament has no player called `name`.
+    fn player_of(&mut self, name: &str) -> TournamentPlayer {
+        let tournament = self.rebuilt().expect("a stream that makes a tournament");
+        player_named(&tournament, name)
+    }
+}
+
+#[given(expr = "the tournament player id {string}")]
+fn the_tournament_player_id(world: &mut Tournaments, id: String) {
+    world.player.id = Some(id);
+}
+
+#[given(expr = "the player is to represent {string}")]
+fn the_player_is_to_represent(world: &mut Tournaments, representing: String) {
+    world.player.representing = Some(representing);
+}
+
+#[given(expr = "the player is to fly the flag {string}")]
+fn the_player_is_to_fly_the_flag(world: &mut Tournaments, flag: String) {
+    world.player.flag = Some(flag);
+}
+
+#[given(expr = "the player is to have the world ranking name {string}")]
+fn the_player_is_to_have_the_world_ranking_name(world: &mut Tournaments, name: String) {
+    world.player.world_ranking_name = Some(name);
+}
+
+/// Says the player `name` was added to the stream's tournament as `id`, as the scenario says the
+/// player is to be.
+///
+/// # Panics
+///
+/// Where adding the player is refused, or as `happened` does; or the domain panics on it, which
+/// `Tournament::add_player` says never happens in practice.
+fn add_player_as(world: &mut Tournaments, name: &str, id: TournamentPlayerId) {
+    let said = world.player.clone();
+    world.happened(|tournament, by, at| {
+        tournament
+            .add_player(
+                id,
+                &TournamentPlayerDetails {
+                    name,
+                    representing: said.representing.as_deref(),
+                    handicap: said.handicap.as_deref(),
+                    flag: said.flag.as_deref(),
+                    world_ranking_name: said.world_ranking_name.as_deref(),
+                },
+                by,
+                at,
+            )
+            .map_err(code_of)
+    });
+}
+
+/// Says the player `name` was added to the stream's tournament.
+///
+/// # Panics
+///
+/// As `add_player_as` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was added to it")]
+fn the_player_was_added_to_it(world: &mut Tournaments, name: String) {
+    add_player_as(world, &name, TournamentPlayerId::mint());
+}
+
+/// Says the player `name` was added to the stream's tournament as `id`.
+///
+/// # Panics
+///
+/// Where `id` is not a tournament player id, or as `add_player_as` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was added to it as {string}")]
+fn the_player_was_added_to_it_as(world: &mut Tournaments, name: String, id: String) {
+    // Said of the player by their name only, as the feature says.
+    let said = std::mem::take(&mut world.player);
+    add_player_as(world, &name, player_id(&id));
+    world.player = said;
+}
+
+/// Says the player `name` was archived.
+///
+/// # Panics
+///
+/// Where the stream's tournament has no player called `name`, or archiving them is refused, or as
+/// `happened` does; or the domain panics on it, which `Tournament::archive_player` says never
+/// happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was archived")]
+fn the_player_was_archived(world: &mut Tournaments, name: String) {
+    let id = world.player_of(&name).id().clone();
+    world.happened(|tournament, by, at| {
+        tournament
+            .archive_player(&id, false, by, at)
+            .map_err(code_of)
+    });
+}
+
+/// Says the player `name` was restored.
+///
+/// # Panics
+///
+/// Where the stream's tournament has no player called `name`, or restoring them is refused, or as
+/// `happened` does; or the domain panics on it, which `Tournament::restore_player` says never
+/// happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was restored")]
+fn the_player_was_restored(world: &mut Tournaments, name: String) {
+    let id = world.player_of(&name).id().clone();
+    world.happened(|tournament, by, at| tournament.restore_player(&id, by, at).map_err(code_of));
+}
+
+/// Says the player `name` was updated to be called `called`.
+///
+/// # Panics
+///
+/// Where the stream's tournament has no player called `name`, or updating them is refused, or as
+/// `happened` does; or the domain panics on it, which `Tournament::update_player` says never
+/// happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was updated to be called {string}")]
+fn the_player_was_updated_to_be_called(world: &mut Tournaments, name: String, called: String) {
+    let id = world.player_of(&name).id().clone();
+    world.happened(|tournament, by, at| {
+        tournament
+            .update_player(
+                &id,
+                &TournamentPlayerDetails {
+                    name: &called,
+                    ..TournamentPlayerDetails::default()
+                },
+                by,
+                at,
+            )
+            .map_err(code_of)
+    });
+}
+
+/// Says the player `name` was updated to be known in the world rankings as `known`.
+///
+/// # Panics
+///
+/// Where the stream's tournament has no player called `name`, or updating them is refused, or as
+/// `happened` does; or the domain panics on it, which `Tournament::update_player` says never
+/// happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was updated to be known in the world rankings as {string}")]
+fn the_player_was_updated_to_be_known_as(world: &mut Tournaments, name: String, known: String) {
+    let id = world.player_of(&name).id().clone();
+    world.happened(|tournament, by, at| {
+        tournament
+            .update_player(
+                &id,
+                &TournamentPlayerDetails {
+                    name: &name,
+                    world_ranking_name: Some(&known),
+                    ..TournamentPlayerDetails::default()
+                },
+                by,
+                at,
+            )
+            .map_err(code_of)
+    });
+}
+
+/// Kept as nothing asked of the tournament would have kept it, which is what the old site is held
+/// to reading.
+///
+/// # Panics
+///
+/// Where the stream does not make a tournament, as `stream` says or by being refused; where neither
+/// the tournament nor any of its teams has a player called `name`; or where no account or no moment
+/// has been named.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was kept as updated to be called {string}")]
+fn the_player_was_kept_as_updated_to_be_called(
+    world: &mut Tournaments,
+    name: String,
+    called: String,
+) {
+    // A player of the tournament, or else of the team that holds one of that name, as a team's
+    // player's update is kept.
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    if !tournament
+        .players()
+        .iter()
+        .any(|player| player.name().as_str() == name)
+    {
+        let team = team_having(&tournament, &name);
+        let player = team_player_named(&team, &name);
+        let (by, at) = world.kept_by();
+        world.push_kept(Event::TeamPlayerUpdated(TeamPlayerUpdated {
+            created_by: by,
+            occurred_at: at,
+            team_id: team.id().to_string(),
+            player_id: player.id().to_string(),
+            name: called,
+            world_ranking_name: None,
+        }));
+        return;
+    }
+    let id = world.player_of(&name).id().to_string();
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TournamentPlayerUpdated(TournamentPlayerUpdated {
+        created_by: by,
+        occurred_at: at,
+        player_id: id,
+        name: called,
+        representing: None,
+        handicap: None,
+        flag: None,
+        world_ranking_name: None,
+    }));
+}
+
+/// Keeps the player `name` as moved to the order `order`, whether or not asking the tournament
+/// would have moved them there.
+///
+/// # Panics
+///
+/// Where the stream does not make a tournament, as `stream` says or by being refused, or the
+/// tournament has no player called `name`; or where no account or no moment has been named.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was moved to the order {int}")]
+fn the_player_was_moved_to_the_order(world: &mut Tournaments, name: String, order: i64) {
+    let id = world.player_of(&name).id().to_string();
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TournamentPlayerMoved(TournamentPlayerMoved {
+        created_by: by,
+        occurred_at: at,
+        player_id: id,
+        order: Number::from(order),
+    }));
+}
+
+/// Kept as nothing asked of the tournament would have kept it.
+///
+/// # Panics
+///
+/// Where no account or no moment has been named.
+#[given(expr = "the player {string} was kept as added as {string}")]
+fn the_player_was_kept_as_added_as(world: &mut Tournaments, name: String, id: String) {
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TournamentPlayerAdded(TournamentPlayerAdded {
+        created_by: by,
+        occurred_at: at,
+        player_id: id,
+        name,
+        slug: "a-player".to_owned(),
+        representing: None,
+        handicap: None,
+        flag: None,
+        world_ranking_name: None,
+        order: Number::from(50_000),
+    }));
+}
+
+/// Keeps the stream's tournament's players as spaced out, lowest order first.
+///
+/// # Panics
+///
+/// Where the stream does not make a tournament, as `stream` says or by being refused, or no account
+/// or no moment has been named.
+#[given("the players were spaced out")]
+fn the_players_were_spaced_out(world: &mut Tournaments) {
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    // In the order the domain spaces them out in: lowest order first, the archived among them.
+    let mut players = tournament.players();
+    players.sort_by_key(|player| player.order());
+    let player_ids = players
+        .iter()
+        .map(|player| player.id().to_string())
+        .collect();
+    let (by, at) = world.kept_by();
+    world.push_kept(Event::TournamentPlayersSpacedOut(
+        TournamentPlayersSpacedOut {
+            created_by: by,
+            occurred_at: at,
+            player_ids,
+        },
+    ));
+}
+
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} has played no games")]
+fn the_player_has_played_no_games(world: &mut Tournaments, name: String) {
+    world.players_with_games.remove(&name);
+}
+
+#[given(expr = "the player {string} has played games")]
+fn the_player_has_played_games(world: &mut Tournaments, name: String) {
+    world.players_with_games.insert(name);
+}
+
+#[given(expr = "the update calls the player {string}")]
+fn the_update_calls_the_player(world: &mut Tournaments, name: String) {
+    world.player_update.name = Some(name);
+}
+
+#[given(expr = "the update has the player represent {string}")]
+fn the_update_has_the_player_represent(world: &mut Tournaments, representing: String) {
+    world.player_update.representing = Some(representing);
+}
+
+#[given(expr = "the update has the player fly the flag {string}")]
+fn the_update_has_the_player_fly_the_flag(world: &mut Tournaments, flag: String) {
+    world.player_update.flag = Some(flag);
+}
+
+#[given(expr = "the update gives the player the handicap {string}")]
+fn the_update_gives_the_player_the_handicap(world: &mut Tournaments, handicap: String) {
+    world.player_update.handicap = Some(handicap);
+}
+
+#[given(expr = "the update gives the player the world ranking name {string}")]
+fn the_update_gives_the_player_the_world_ranking_name(world: &mut Tournaments, name: String) {
+    world.player_update.world_ranking_name = Some(name);
+}
+
+/// Has whoever asks ask as a world ranking officer for the sport `sport`.
+///
+/// # Panics
+///
+/// Where nobody is said to ask and no account has been named.
+#[given(expr = "that account is a world ranking officer for {string}")]
+fn that_account_is_a_world_ranking_officer_for(world: &mut Tournaments, sport: String) {
+    let account = world.by().account().clone();
+    world.asker = Some(Asker::WorldRankingOfficer {
+        account,
+        sports: vec![sport],
+    });
+}
+
+/// What was kept, written over after the fact, said of a player's events.
+///
+/// # Panics
+///
+/// Where there is no stream, as `stream` says, or nothing has been kept in it; where the last thing
+/// kept has no `thing` of a player that the step can write over; or where an order is not a number,
+/// or is not finite.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the last thing kept has the player {word} {string}")]
+fn the_last_thing_kept_has_the_player(world: &mut Tournaments, thing: String, kept: String) {
+    let mut stream = world.stream();
+    let last = stream.last_mut().expect("nothing has been kept");
+    let order = || {
+        let written = kept.parse::<f64>().expect("an order");
+        Number::from_f64(written)
+            .map(|number| {
+                // A whole number is written as one, as the old site writes it.
+                if number.as_f64().is_some_and(|value| value.fract() == 0.0) {
+                    #[allow(
+                        clippy::cast_possible_truncation,
+                        reason = "a kept order or number is a small whole number here, which an i64 holds exactly"
+                    )]
+                    Number::from(written as i64)
+                } else {
+                    number
+                }
+            })
+            .expect("an order")
+    };
+    match (last, thing.as_str()) {
+        (Event::TournamentPlayerAdded(event), "id") => event.player_id = kept,
+        (Event::TournamentPlayerAdded(event), "name") => event.name = kept,
+        (Event::TournamentPlayerAdded(event), "flag") => event.flag = Some(kept),
+        (Event::TournamentPlayerAdded(event), "slug") => event.slug = kept,
+        (Event::TournamentPlayerAdded(event), "order") => event.order = order(),
+        (Event::TournamentPlayerAdded(event), "moment") => event.occurred_at = kept,
+        (Event::TournamentPlayerUpdated(event), "id") => event.player_id = kept,
+        (Event::TournamentPlayerUpdated(event), "name") => event.name = kept,
+        (Event::TournamentPlayerUpdated(event), "flag") => event.flag = Some(kept),
+        (Event::TournamentPlayerUpdated(event), "moment") => event.occurred_at = kept,
+        (Event::TournamentPlayerArchived(event), "order") => event.order = order(),
+        (Event::TournamentPlayerArchived(event), "moment") => event.occurred_at = kept,
+        (Event::TournamentPlayerMoved(event), "order") => event.order = order(),
+        (Event::TournamentPlayerMoved(event), "moment") => event.occurred_at = kept,
+        (Event::TournamentPlayerRestored(event), "moment") => event.occurred_at = kept,
+        (Event::TournamentPlayersSpacedOut(event), "moment") => event.occurred_at = kept,
+        (other, thing) => panic!("no {thing} to say of {other:?}"),
+    }
+    world.kept = Some(stream);
+}
+
+/// Writes over the last thing kept so that it is of a player the tournament does not have.
+///
+/// # Panics
+///
+/// Where there is no stream, as `stream` says, or nothing has been kept in it; or where the last
+/// thing kept is not of a player, or is the players being spaced out with none among them.
+#[given("the last thing kept is of a player the tournament does not have")]
+fn the_last_thing_kept_is_of_a_player_the_tournament_does_not_have(world: &mut Tournaments) {
+    let mut stream = world.stream();
+    let nobody = TournamentPlayerId::mint().to_string();
+    match stream.last_mut().expect("nothing has been kept") {
+        Event::TournamentPlayerUpdated(event) => event.player_id = nobody,
+        Event::TournamentPlayerArchived(event) => event.player_id = nobody,
+        Event::TournamentPlayerRestored(event) => event.player_id = nobody,
+        Event::TournamentPlayerMoved(event) => event.player_id = nobody,
+        Event::TournamentPlayersSpacedOut(event) => event.player_ids[0] = nobody,
+        other => panic!("not what is kept of a player: {other:?}"),
+    }
+    world.kept = Some(stream);
+}
+
+// What it is asked of a player ------------------------------------------------------
+
+/// Asks the tournament to add the player `name`, as the scenario says the player is to be.
+///
+/// # Panics
+///
+/// Where the id the scenario gives the player is not a tournament player id, or the scenario has no
+/// tournament, names no moment, or names nobody to ask, as `ask` says; or the domain panics on it,
+/// which `Tournament::add_player` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is added")]
+fn the_player_is_added(world: &mut Tournaments, name: String) {
+    let said = world.player.clone();
+    let id = said
+        .id
+        .as_deref()
+        .map_or_else(TournamentPlayerId::mint, player_id);
+    world.ask(|tournament, by, at| {
+        tournament
+            .add_player(
+                id,
+                &TournamentPlayerDetails {
+                    name: &name,
+                    representing: said.representing.as_deref(),
+                    handicap: None,
+                    flag: said.flag.as_deref(),
+                    world_ranking_name: said.world_ranking_name.as_deref(),
+                },
+                by,
+                at,
+            )
+            .map_err(code_of)
+    });
+}
+
+/// What `player` is, said again with what the scenario's update changes.
+fn update_details<'a>(
+    said: &'a PlayerSaid,
+    player: Option<&'a TournamentPlayer>,
+    flag: Option<&'a str>,
+    name: &'a str,
+) -> TournamentPlayerDetails<'a> {
+    TournamentPlayerDetails {
+        name: said.name.as_deref().unwrap_or(name),
+        representing: said
+            .representing
+            .as_deref()
+            .or(player.and_then(TournamentPlayer::representing)),
+        handicap: said
+            .handicap
+            .as_deref()
+            .or(player.and_then(TournamentPlayer::handicap)),
+        flag: said.flag.as_deref().or(flag),
+        world_ranking_name: said.world_ranking_name.as_deref(),
+    }
+}
+
+/// Asks the tournament to update the player known by `id`, who is `player` where the tournament has
+/// them, as the scenario's update says.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, names no moment, or names nobody to ask, as `ask` says; or
+/// the domain panics on it, which `Tournament::update_player` says never happens in practice.
+fn update_the_player(
+    world: &mut Tournaments,
+    id: &TournamentPlayerId,
+    player: Option<&TournamentPlayer>,
+) {
+    let said = world.player_update.clone();
+    let name = player.map_or_else(
+        || "Sam Someone".to_owned(),
+        |player| player.name().to_string(),
+    );
+    let flag = player.and_then(|player| player.flag().map(ToString::to_string));
+    let world_ranking_name =
+        player.and_then(|player| player.world_ranking_name().map(ToString::to_string));
+    world.ask(|tournament, by, at| {
+        let mut details = update_details(&said, player, flag.as_deref(), &name);
+        details.world_ranking_name = said
+            .world_ranking_name
+            .as_deref()
+            .or(world_ranking_name.as_deref());
+        tournament
+            .update_player(id, &details, by, at)
+            .map_err(code_of)
+    });
+}
+
+/// Asks the tournament to update the player `name` as the scenario's update says.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or as
+/// `update_the_player` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is updated")]
+fn the_player_is_updated(world: &mut Tournaments, name: String) {
+    let player = player_named(world.tournament(), &name);
+    update_the_player(world, player.id(), Some(&player));
+}
+
+/// Asks the tournament to update the player known by `id` as the scenario's update says.
+///
+/// # Panics
+///
+/// Where `id` is not a tournament player id, or as `update_the_player` does.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is updated by their id")]
+fn the_player_is_updated_by_their_id(world: &mut Tournaments, id: String) {
+    update_the_player(world, &player_id(&id), None);
+}
+
+/// Asks the tournament to archive the player `name`.
+///
+/// # Panics
+///
+/// Where the tournament has no player called `name`, or the scenario has no tournament, names no
+/// moment, or names nobody to ask, as `ask` says; or the domain panics on it, which
+/// `Tournament::archive_player` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is archived")]
+fn the_player_is_archived(world: &mut Tournaments, name: String) {
+    let id = player_named(world.tournament(), &name).id().clone();
+    let has_games = world.players_with_games.contains(&name);
+    world.ask(|tournament, by, at| {
+        tournament
+            .archive_player(&id, has_games, by, at)
+            .map_err(code_of)
+    });
+}
+
+/// Asks the tournament to archive the player known by `id`.
+///
+/// # Panics
+///
+/// Where `id` is not a tournament player id, or the scenario has no tournament, names no moment, or
+/// names nobody to ask, as `ask` says; or the domain panics on it, which
+/// `Tournament::archive_player` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is archived by their id")]
+fn the_player_is_archived_by_their_id(world: &mut Tournaments, id: String) {
+    let id = player_id(&id);
+    world.ask(|tournament, by, at| {
+        tournament
+            .archive_player(&id, false, by, at)
+            .map_err(code_of)
+    });
+}
+
+/// Asks the tournament to restore the player `name`.
+///
+/// # Panics
+///
+/// Where the tournament has no player called `name`, or the scenario has no tournament, names no
+/// moment, or names nobody to ask, as `ask` says; or the domain panics on it, which
+/// `Tournament::restore_player` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is restored")]
+fn the_player_is_restored(world: &mut Tournaments, name: String) {
+    let id = player_named(world.tournament(), &name).id().clone();
+    world.ask(|tournament, by, at| tournament.restore_player(&id, by, at).map_err(code_of));
+}
+
+/// Asks the tournament to restore the player known by `id`.
+///
+/// # Panics
+///
+/// Where `id` is not a tournament player id, or the scenario has no tournament, names no moment, or
+/// names nobody to ask, as `ask` says; or the domain panics on it, which
+/// `Tournament::restore_player` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is restored by their id")]
+fn the_player_is_restored_by_their_id(world: &mut Tournaments, id: String) {
+    let id = player_id(&id);
+    world.ask(|tournament, by, at| tournament.restore_player(&id, by, at).map_err(code_of));
+}
+
+/// Asks the tournament to move the player `name` up or down.
+///
+/// # Panics
+///
+/// Where the tournament has no player called `name`, or the scenario has no tournament, names no
+/// moment, or names nobody to ask, as `ask` says; or the domain panics on it, which
+/// `Tournament::move_player` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(regex = r#"^the player "([^"]*)" is moved (up|down)$"#)]
+fn the_player_is_moved(world: &mut Tournaments, name: String, direction: String) {
+    let id = player_named(world.tournament(), &name).id().clone();
+    let direction = direction_of(&direction);
+    world.ask(|tournament, by, at| {
+        tournament
+            .move_player(&id, direction, by, at)
+            .map_err(code_of)
+    });
+}
+
+/// Asks the tournament to move the player known by `id` up.
+///
+/// # Panics
+///
+/// Where `id` is not a tournament player id, or the scenario has no tournament, names no moment, or
+/// names nobody to ask, as `ask` says; or the domain panics on it, which `Tournament::move_player`
+/// says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is moved up by their id")]
+fn the_player_is_moved_up_by_their_id(world: &mut Tournaments, id: String) {
+    let id = player_id(&id);
+    world.ask(|tournament, by, at| {
+        tournament
+            .move_player(&id, Direction::Up, by, at)
+            .map_err(code_of)
+    });
+}
+
+/// Asks the tournament to change the world ranking name of the player `name` to `changed`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, names no moment, or names nobody to ask, as `ask` says; or
+/// the domain panics on it, which `Tournament::change_world_ranking_name` says never happens in
+/// practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the world ranking name of the player {string} is changed to {string}")]
+fn the_world_ranking_name_of_the_player_is_changed_to(
+    world: &mut Tournaments,
+    name: String,
+    changed: String,
+) {
+    // A player there is not is found by a name the tournament has no player of, and so by an
+    // id it has none of.
+    let id = world
+        .tournament()
+        .players()
+        .into_iter()
+        .find(|player| player.name().as_str() == name)
+        .map_or_else(TournamentPlayerId::mint, |player| player.id().clone());
+    world.ask(|tournament, by, at| {
+        tournament
+            .change_world_ranking_name(&id, &changed, by, at)
+            .map_err(code_of)
+    });
+}
+
+// What it recorded, and what the players are ------------------------------------------
+
+/// Checks that the first thing the tournament recorded is a player being added.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is a player being added")]
+fn the_first_thing_it_recorded_is_a_player_being_added(world: &mut Tournaments) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayerAdded(_))
+    });
+}
+
+/// Checks that the first thing the tournament recorded is a player being updated.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is a player being updated")]
+fn the_first_thing_it_recorded_is_a_player_being_updated(world: &mut Tournaments) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayerUpdated(_))
+    });
+}
+
+/// Checks that the first thing the tournament recorded is a player being archived.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is a player being archived")]
+fn the_first_thing_it_recorded_is_a_player_being_archived(world: &mut Tournaments) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayerArchived(_))
+    });
+}
+
+/// Checks that the first thing the tournament recorded is a player being restored.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is a player being restored")]
+fn the_first_thing_it_recorded_is_a_player_being_restored(world: &mut Tournaments) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayerRestored(_))
+    });
+}
+
+/// Checks that the first thing the tournament recorded is a player being moved.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is a player being moved")]
+fn the_first_thing_it_recorded_is_a_player_being_moved(world: &mut Tournaments) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayerMoved(_))
+    });
+}
+
+/// Checks that the first thing the tournament recorded is its players being spaced out.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is the players being spaced out")]
+fn the_first_thing_it_recorded_is_the_players_being_spaced_out(world: &mut Tournaments) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayersSpacedOut(_))
+    });
+}
+
+/// Checks that the second thing the tournament recorded is a player being moved.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or the second thing it recorded is not a player being
+/// moved.
+#[then("the second thing it recorded is a player being moved")]
+fn the_second_thing_it_recorded_is_a_player_being_moved(world: &mut Tournaments) {
+    let recorded = world.tournament().recorded();
+    assert!(
+        matches!(recorded.get(1), Some(Event::TournamentPlayerMoved(_))),
+        "{recorded:?}"
+    );
+}
+
+/// Checks that the tournament has no players.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has one.
+#[allow(
+    clippy::assert_is_empty,
+    reason = "assert_eq! would print another message when the step fails, which is behaviour"
+)]
+#[then("the tournament has no players")]
+fn the_tournament_has_no_players(world: &mut Tournaments) {
+    assert!(world.tournament().players().is_empty());
+}
+
+/// Checks that the tournament has the player `name`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament has the player {string}")]
+fn the_tournament_has_the_player(world: &mut Tournaments, name: String) {
+    player_named(world.tournament(), &name);
+}
+
+/// Checks that the tournament has no player called `name`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has one.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament has no player {string}")]
+fn the_tournament_has_no_player(world: &mut Tournaments, name: String) {
+    assert!(
+        world
+            .tournament()
+            .players()
+            .iter()
+            .all(|player| player.name().as_str() != name)
+    );
+}
+
+/// Checks that the tournament's player `name` is known by the id `id`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player is known
+/// by another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} is known by {string}")]
+fn the_tournaments_player_is_known_by(world: &mut Tournaments, name: String, id: String) {
+    assert_eq!(player_named(world.tournament(), &name).id().value(), id);
+}
+
+/// Checks that the tournament's player `name` represents `representing`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player
+/// represents another or nobody.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} represents {string}")]
+fn the_tournaments_player_represents(world: &mut Tournaments, name: String, representing: String) {
+    assert_eq!(
+        player_named(world.tournament(), &name).representing(),
+        Some(representing.as_str())
+    );
+}
+
+/// Checks that the tournament's player `name` flies the flag `flag`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player flies
+/// another flag or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} flies the flag {string}")]
+fn the_tournaments_player_flies_the_flag(world: &mut Tournaments, name: String, flag: String) {
+    assert_eq!(
+        player_named(world.tournament(), &name)
+            .flag()
+            .map(ToString::to_string),
+        Some(flag)
+    );
+}
+
+/// Checks that the tournament's player `name` has the world ranking name `known`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player has
+/// another world ranking name or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} has the world ranking name {string}")]
+fn the_tournaments_player_has_the_world_ranking_name(
+    world: &mut Tournaments,
+    name: String,
+    known: String,
+) {
+    assert_eq!(
+        player_named(world.tournament(), &name)
+            .world_ranking_name()
+            .map(ToString::to_string),
+        Some(known)
+    );
+}
+
+/// Checks that the tournament's player `name` has the handicap `handicap`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player has
+/// another handicap or none.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} has the handicap {string}")]
+fn the_tournaments_player_has_the_handicap(
+    world: &mut Tournaments,
+    name: String,
+    handicap: String,
+) {
+    assert_eq!(
+        player_named(world.tournament(), &name).handicap(),
+        Some(handicap.as_str())
+    );
+}
+
+/// Checks that the tournament's player `name` has the slug `slug`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player has
+/// another slug.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} has the slug {string}")]
+fn the_tournaments_player_has_the_slug(world: &mut Tournaments, name: String, slug: String) {
+    assert_eq!(
+        player_named(world.tournament(), &name).slug().as_str(),
+        slug
+    );
+}
+
+/// Checks that the tournament's player `name` has the order `order`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player has
+/// another order.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} has the order {int}")]
+fn the_tournaments_player_has_the_order(world: &mut Tournaments, name: String, order: i64) {
+    assert_eq!(player_named(world.tournament(), &name).order(), order);
+}
+
+/// Checks that the tournament's player `name` is, or is not, archived.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player is not
+/// what the step says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(regex = r#"^the tournament's player "([^"]*)" is (not )?archived$"#)]
+fn the_tournaments_player_is_archived(world: &mut Tournaments, name: String, not: String) {
+    assert_eq!(
+        player_named(world.tournament(), &name).archived(),
+        not.is_empty()
+    );
+}
+
+/// Checks that the tournament's player at `index`, the first being 0, is called `name`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player there, or the one there is called
+/// otherwise.
+fn nth_player_is(world: &Tournaments, index: usize, name: &str) {
+    let players = world.tournament().players();
+    assert_eq!(
+        players.get(index).map(|player| player.name().as_str()),
+        Some(name)
+    );
+}
+
+/// Checks that the tournament's first player is `name`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no first player, or the first is called
+/// otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's first player is {string}")]
+fn the_tournaments_first_player_is(world: &mut Tournaments, name: String) {
+    nth_player_is(world, 0, &name);
+}
+
+/// Checks that the tournament's second player is `name`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no second player, or the second is called
+/// otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's second player is {string}")]
+fn the_tournaments_second_player_is(world: &mut Tournaments, name: String) {
+    nth_player_is(world, 1, &name);
+}
+
+/// Checks that the tournament's third player is `name`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no third player, or the third is called
+/// otherwise.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's third player is {string}")]
+fn the_tournaments_third_player_is(world: &mut Tournaments, name: String) {
+    nth_player_is(world, 2, &name);
+}

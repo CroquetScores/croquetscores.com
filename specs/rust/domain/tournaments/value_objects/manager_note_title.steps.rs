@@ -2,15 +2,24 @@
 //! `rust/crates/domain/src/tournaments/value_objects/manager_note_title.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::manager_note_title::{
     ManagerNoteTitle, ManagerNoteTitleCode,
 };
-use croquetscores_domain::validation::{Code, ValidationError};
+use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, then, when};
 
 #[path = "../../support/unescape.rs"]
 mod unescape;
 use unescape::unescape;
+
+#[path = "../../support/value_objects_made.rs"]
+#[allow(
+    dead_code,
+    reason = "each value object's steps use only the checks its feature asks for"
+)]
+mod value_objects_made;
+use value_objects_made::{assert_refused_for, expect_made};
 
 type Made = Result<ManagerNoteTitle, ValidationError<ManagerNoteTitleCode>>;
 
@@ -37,6 +46,10 @@ impl Titles {
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says, or the domain
 /// panics on making it, which `ManagerNoteTitle::new` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the manager note title {string} is made")]
 fn the_manager_note_title_is_made(world: &mut Titles, written: String) {
     world.made = Some(ManagerNoteTitle::new(&unescape(&written)));
@@ -87,12 +100,13 @@ fn a_manager_note_title_with_spaces_around_it_is_made(world: &mut Titles, length
 ///
 /// Where no manager note title was made, or it was refused, or it is written otherwise, or
 /// `written` has a backslash the scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager note title is written {string}")]
 fn the_manager_note_title_is_written(world: &mut Titles, written: String) {
-    match world.made() {
-        Ok(title) => assert_eq!(title.as_str(), unescape(&written)),
-        Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
-    }
+    assert_eq!(expect_made(world.made()).as_str(), unescape(&written));
 }
 
 /// Checks that the manager note title was made.
@@ -102,9 +116,7 @@ fn the_manager_note_title_is_written(world: &mut Titles, written: String) {
 /// Where no manager note title was made, or it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Titles) {
-    if let Err(refusal) = world.made() {
-        panic!("it was refused for breaking {}", refusal.code().as_str());
-    }
+    expect_made(world.made());
 }
 
 /// Checks that making the manager note title was refused for breaking the rule `code`.
@@ -113,12 +125,13 @@ fn it_is_not_refused(world: &mut Titles) {
 ///
 /// Where no manager note title was made, or it was made, or it was refused for breaking another
 /// rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Titles, code: String) {
-    match world.made() {
-        Ok(title) => panic!("it was made, as {title}"),
-        Err(refusal) => assert_eq!(refusal.code().as_str(), code),
-    }
+    assert_refused_for(world.made(), &code);
 }
 
 fn main() {

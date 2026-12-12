@@ -1,17 +1,26 @@
 //! The steps of `orders.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/orders.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::orders::{
     Direction, ORDER_STEP, OrderError, check_order, order_after, order_past,
 };
 use cucumber::{World, given, then, when};
 
-/// The orders of what is listed, the order checked or given, and whether one has been asked for.
+#[path = "../support/lookup.rs"]
+#[allow(
+    dead_code,
+    reason = "each world that includes it uses only some of its methods"
+)]
+mod lookup;
+use lookup::Lookup;
+
+/// The orders of what is listed, and the order checked or given.
 #[derive(Debug, Default, World)]
 struct Orderings {
     listed: Vec<i64>,
-    given: Option<i64>,
-    asked: bool,
+    /// The order given where one was asked for, or that there was no room for one.
+    given: Lookup<i64>,
     checked: Option<Result<i64, OrderError>>,
 }
 
@@ -20,6 +29,10 @@ struct Orderings {
 /// # Panics
 ///
 /// Where `text` cannot be read as a number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the order {string} is checked")]
 fn the_order_is_checked(world: &mut Orderings, text: String) {
     let order: f64 = text
@@ -33,6 +46,10 @@ fn the_order_is_checked(world: &mut Orderings, text: String) {
 /// # Panics
 ///
 /// Where it was kept, or was refused for breaking another rule, or no order has been checked.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the order is refused for breaking {string}")]
 fn the_order_is_refused_for_breaking(world: &mut Orderings, code: String) {
     match world.checked.as_ref().expect("no order was checked") {
@@ -76,8 +93,7 @@ fn things_listed_at(world: &mut Orderings, first: i64, second: i64, third: i64) 
 
 #[when("something is put last")]
 fn something_is_put_last(world: &mut Orderings) {
-    world.asked = true;
-    world.given = Some(order_after(world.listed.iter().copied()));
+    world.given = Lookup::Found(order_after(world.listed.iter().copied()));
 }
 
 /// Moves the one at `place` up or down.
@@ -85,6 +101,10 @@ fn something_is_put_last(world: &mut Orderings) {
 /// # Panics
 ///
 /// Where `direction` is neither up nor down.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the one at place {int} is moved {word}")]
 fn the_one_at_place_is_moved(world: &mut Orderings, place: usize, direction: String) {
     let direction = match direction.as_str() {
@@ -92,8 +112,7 @@ fn the_one_at_place_is_moved(world: &mut Orderings, place: usize, direction: Str
         "down" => Direction::Down,
         other => panic!("{other} is not a direction"),
     };
-    world.asked = true;
-    world.given = order_past(&world.listed, place, direction);
+    world.given = order_past(&world.listed, place, direction).into();
 }
 
 /// Checks the order given is `order`.
@@ -103,7 +122,7 @@ fn the_one_at_place_is_moved(world: &mut Orderings, place: usize, direction: Str
 /// Where some other order was given, or none was.
 #[then(expr = "it is given {int}")]
 fn it_is_given(world: &mut Orderings, order: i64) {
-    assert_eq!(world.given, Some(order));
+    assert_eq!(world.given.as_found(), Some(&order));
 }
 
 /// Checks what was given is refused as an order for not being whole.
@@ -113,9 +132,12 @@ fn it_is_given(world: &mut Orderings, order: i64) {
 /// Where it is kept as an order, or refused for another reason, or nothing has been given.
 #[then("what it is given is not an order")]
 fn what_it_is_given_is_not_an_order(world: &mut Orderings) {
-    let given = world.given.expect("nothing was given");
+    let given = *world.given.as_found().expect("nothing was given");
     // Said as a number that may not be whole, as it is checked when it arrives.
-    #[allow(clippy::cast_precision_loss)] // as it is on the old site: a rounded float
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "as on the old site, an order a float cannot hold is rounded, and that is checked"
+    )]
     let checked = check_order(given as f64);
     assert_eq!(checked, Err(OrderError::NotWhole), "{given} is an order");
 }
@@ -127,8 +149,10 @@ fn what_it_is_given_is_not_an_order(world: &mut Orderings) {
 /// Where an order was given, or nothing has been asked for.
 #[then("there is no room for it")]
 fn there_is_no_room_for_it(world: &mut Orderings) {
-    assert!(world.asked, "nothing has been asked for");
-    assert_eq!(world.given, None);
+    assert_eq!(
+        world.given.expect_looked_for("nothing has been asked for"),
+        None
+    );
 }
 
 fn main() {

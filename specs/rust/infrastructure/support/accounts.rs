@@ -4,7 +4,7 @@
 //! written to accounts the keys seal, so each step is defined once, here. What stands behind them
 //! is the Postgres event store, sealing account events with each account's key, on the scenario's
 //! database (`infrastructure/support/kept_accounts.rs`). Included by the steps of those features.
-#[path = "../../application/support/lookup.rs"]
+#[path = "../../domain/support/lookup.rs"]
 #[allow(dead_code)]
 mod lookup;
 

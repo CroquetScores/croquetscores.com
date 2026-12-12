@@ -1,6 +1,9 @@
 //! The steps of `validation.feature`, carried out against
 //! `rust/crates/domain/src/validation.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
+use std::error::Error;
+
 use croquetscores_domain::validation::{
     Broken, Code, Field, FieldRule, SpanningRule, ValidationError, Validator,
 };
@@ -149,8 +152,10 @@ impl Validation {
     ///
     /// Where the example range has not been checked, or no rule broken has been named yet.
     fn last_named(&self) -> &Broken<RangeField, RangeCode> {
-        self.broken()
-            .get(self.named.wrapping_sub(1))
+        let broken = self.broken();
+        self.named
+            .checked_sub(1)
+            .and_then(|last| broken.get(last))
             .expect("no rule broken has been named yet")
     }
 
@@ -198,13 +203,13 @@ fn it_ends_at(world: &mut Validation, end: i64) {
     world.range().end = Some(end);
 }
 
-/// Has the example range step by `size`.
+/// Has the example range step by `size`, which is not called `step`: cucumber takes an argument of
+/// that name to mean the step of the scenario.
 ///
 /// # Panics
 ///
 /// Where no example range has been given.
 #[given(expr = "it steps by {int}")]
-// Not called step, which cucumber takes to mean the step of the scenario.
 fn it_steps_by(world: &mut Validation, size: i64) {
     world.range().step = Some(size);
 }
@@ -347,6 +352,10 @@ fn no_rule_is_broken(world: &mut Validation) {
 ///
 /// Where the example range has not been checked, or it broke no rule, or the first it broke is not
 /// `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first rule broken is {string}")]
 fn the_first_rule_broken_is(world: &mut Validation, code: String) {
     assert_eq!(
@@ -363,6 +372,10 @@ fn the_first_rule_broken_is(world: &mut Validation, code: String) {
 ///
 /// Where the example range has not been checked, or it broke no other rule, or the next it broke is
 /// not `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the next rule broken is {string}")]
 fn the_next_rule_broken_is(world: &mut Validation, code: String) {
     assert_eq!(
@@ -453,6 +466,10 @@ fn it_is_not_refused(world: &mut Validation) {
 ///
 /// Where the example range was not required to be valid, or it was not refused, or it was refused
 /// for breaking another rule than `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Validation, code: String) {
     assert_eq!(world.refusal().code().as_str(), code);
@@ -464,17 +481,20 @@ fn it_is_refused_for_breaking(world: &mut Validation, code: String) {
 ///
 /// Where the example range was not required to be valid, or it was not refused, or its message is
 /// not `code`.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the refusal's message is only {string}")]
 fn the_refusals_message_is_only(world: &mut Validation, code: String) {
     assert_eq!(world.refusal().to_string(), code);
 }
 
-// In Rust a refusal is a value of a type of its own, which is what tells it apart
-// from any other failure. Reported as any error, which is how it travels past
-// whatever does not know of validation, it is still found to be one, with its
-// code, and no other failure is behind it.
 /// Checks that the refusal is still found to be a validation refusal when it is reported as any
-/// error, and that another failure is not.
+/// error, and that another failure is not. In Rust a refusal is a value of a type of its own, which
+/// is what tells it apart from any other failure. Reported as any error, which is how it travels
+/// past whatever does not know of validation, it is still found to be one, with its code, and no
+/// other failure is behind it.
 ///
 /// # Panics
 ///
@@ -484,14 +504,14 @@ fn the_refusals_message_is_only(world: &mut Validation, code: String) {
 #[then("the refusal is a validation refusal, even when it is reported as any error")]
 fn the_refusal_is_a_validation_refusal(world: &mut Validation) {
     let expected = world.refusal().code();
-    let reported: Box<dyn std::error::Error> = Box::new(*world.refusal());
+    let reported: Box<dyn Error> = Box::new(*world.refusal());
     assert!(reported.source().is_none(), "it has a cause: {reported:?}");
     let found = reported
         .downcast_ref::<ValidationError<RangeCode>>()
         .expect("it is not a validation refusal");
     assert_eq!(found.code(), expected);
     // Another failure is not mistaken for one.
-    let other: Box<dyn std::error::Error> = "not a refusal".into();
+    let other: Box<dyn Error> = "not a refusal".into();
     assert!(other.downcast_ref::<ValidationError<RangeCode>>().is_none());
 }
 

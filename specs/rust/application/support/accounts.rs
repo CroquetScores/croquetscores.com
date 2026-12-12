@@ -43,7 +43,7 @@ use serde_json::Value;
 
 use crate::opaque::{Behind, Opaque};
 
-#[path = "lookup.rs"]
+#[path = "../../domain/support/lookup.rs"]
 #[allow(
     dead_code,
     reason = "each world that includes it uses only some of its methods"

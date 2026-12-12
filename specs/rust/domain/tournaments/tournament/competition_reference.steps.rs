@@ -2,14 +2,22 @@
 //! `rust/crates/domain/src/tournaments/tournament/competition_reference.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::competition::CompetitionId;
 use croquetscores_domain::tournaments::tournament::{
     CompetitionReference, CompetitionReferenceDetails, CompetitionReferenceError,
 };
 use cucumber::{World, given, then, when};
 
+#[path = "../../support/made_or_refused.rs"]
+#[allow(
+    dead_code,
+    reason = "a reference is made and never changed, so nothing here asks what it was before"
+)]
+mod made_or_refused;
 #[path = "../../support/unescape.rs"]
 mod unescape;
+use made_or_refused::{Called, MadeOrRefused};
 use unescape::unescape;
 
 // What a reference is when the scenario says nothing of one of the things it is made of: they are
@@ -22,14 +30,17 @@ const AN_ORDER: f64 = 10_000.0;
 /// are the same, and what the scenario says the next reference is to have.
 #[derive(Debug, Default, World)]
 struct References {
-    reference: Option<CompetitionReference>,
+    reference: MadeOrRefused<CompetitionReference, CompetitionReferenceError>,
     other: Option<CompetitionReference>,
     same: Option<bool>,
     /// The slug the scenario says the next reference is to have.
     slug: Option<String>,
     /// The order the scenario says it is to have.
     order: Option<f64>,
-    refusal: Option<CompetitionReferenceError>,
+}
+
+impl Called for CompetitionReference {
+    const CALLED: &'static str = "reference";
 }
 
 /// What a reference is made of, where the scenario says something of it.
@@ -72,26 +83,6 @@ fn named(name: &str) -> Said {
     }
 }
 
-impl References {
-    /// The reference the scenario made.
-    ///
-    /// # Panics
-    ///
-    /// Where no reference has been made, or it was refused.
-    fn reference(&self) -> &CompetitionReference {
-        self.reference
-            .as_ref()
-            .unwrap_or_else(|| panic!("no reference was made: {:?}", self.refusal))
-    }
-
-    fn try_to_make(&mut self, made: Result<CompetitionReference, CompetitionReferenceError>) {
-        match made {
-            Ok(reference) => self.reference = Some(reference),
-            Err(refusal) => self.refusal = Some(refusal),
-        }
-    }
-}
-
 /// Makes a reference to a competition named `name`, to be compared.
 ///
 /// # Panics
@@ -99,9 +90,15 @@ impl References {
 /// Where the reference is refused, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says, or the domain panics on making it, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "a reference to a competition named {string}")]
 fn a_reference_to_a_competition_named(world: &mut References, name: String) {
-    world.reference = Some(make(CompetitionId::mint(), &named(&name)).expect("a reference"));
+    world
+        .reference
+        .keep(make(CompetitionId::mint(), &named(&name)).expect("a reference"));
 }
 
 /// Makes another reference to the same competition, named `name`, to be compared with the first.
@@ -111,9 +108,13 @@ fn a_reference_to_a_competition_named(world: &mut References, name: String) {
 /// Where the first reference has not been made, or this one is refused, or what the feature wrote
 /// for the name has a backslash in it that a scenario cannot write, as `unescape` says, or the
 /// domain panics on making it, which `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "another reference with the same id to a competition named {string}")]
 fn another_reference_with_the_same_id(world: &mut References, name: String) {
-    let id = world.reference().id().clone();
+    let id = world.reference.made().id().clone();
     world.other = Some(make(id, &named(&name)).expect("a reference"));
 }
 
@@ -124,6 +125,10 @@ fn another_reference_with_the_same_id(world: &mut References, name: String) {
 /// Where the reference is refused, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says, or the domain panics on making it, which
 /// `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "another reference to a competition named {string}")]
 fn another_reference_to_a_competition_named(world: &mut References, name: String) {
     world.other = Some(make(CompetitionId::mint(), &named(&name)).expect("a reference"));
@@ -146,6 +151,10 @@ fn the_slug(world: &mut References, slug: String) {
 ///
 /// Where what the feature wrote for the name has a backslash in it that a scenario cannot write, as
 /// `unescape` says, or the domain panics on making it, which `make` says never happens in practice.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "a reference to a competition named {string} is made")]
 fn a_reference_to_a_competition_named_is_made(world: &mut References, name: String) {
     let said = Said {
@@ -154,7 +163,7 @@ fn a_reference_to_a_competition_named_is_made(world: &mut References, name: Stri
         ..named(&name)
     };
     let made = make(CompetitionId::mint(), &said);
-    world.try_to_make(made);
+    world.reference.try_to_make(made);
 }
 
 /// Makes a reference with the slug `slug`, keeping what it was refused for where it is refused.
@@ -171,7 +180,7 @@ fn a_reference_to_a_competition_with_the_slug_is_made(world: &mut References, sl
             ..Said::default()
         },
     );
-    world.try_to_make(made);
+    world.reference.try_to_make(made);
 }
 
 /// Makes a reference with the order `order`, keeping what it was refused for where it is refused.
@@ -188,7 +197,7 @@ fn a_reference_to_a_competition_with_the_order_is_made(world: &mut References, o
             ..Said::default()
         },
     );
-    world.try_to_make(made);
+    world.reference.try_to_make(made);
 }
 
 /// Makes a reference to an archived competition.
@@ -205,7 +214,7 @@ fn a_reference_to_an_archived_competition_is_made(world: &mut References) {
             ..Said::default()
         },
     );
-    world.try_to_make(made);
+    world.reference.try_to_make(made);
 }
 
 /// Makes a reference to a competition that is not archived.
@@ -222,7 +231,7 @@ fn a_reference_to_a_competition_that_is_not_archived_is_made(world: &mut Referen
             ..Said::default()
         },
     );
-    world.try_to_make(made);
+    world.reference.try_to_make(made);
 }
 
 /// Makes a reference without saying whether its competition is archived.
@@ -233,7 +242,7 @@ fn a_reference_to_a_competition_that_is_not_archived_is_made(world: &mut Referen
 #[when("a reference to a competition is made without saying whether it is archived")]
 fn a_reference_is_made_without_saying_whether_it_is_archived(world: &mut References) {
     let made = make(CompetitionId::mint(), &Said::default());
-    world.try_to_make(made);
+    world.reference.try_to_make(made);
 }
 
 /// Compares the two references.
@@ -244,7 +253,7 @@ fn a_reference_is_made_without_saying_whether_it_is_archived(world: &mut Referen
 #[when("the references are compared")]
 fn the_references_are_compared(world: &mut References) {
     let other = world.other.as_ref().expect("no other reference was made");
-    world.same = Some(world.reference() == other);
+    world.same = Some(world.reference.made() == other);
 }
 
 /// Checks the reference's name is `name`.
@@ -253,9 +262,13 @@ fn the_references_are_compared(world: &mut References) {
 ///
 /// Where it has some other name, or no reference has been made, or what the feature wrote for the
 /// name has a backslash in it that a scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the reference's name is {string}")]
 fn the_references_name_is(world: &mut References, name: String) {
-    assert_eq!(world.reference().name().as_str(), unescape(&name));
+    assert_eq!(world.reference.made().name().as_str(), unescape(&name));
 }
 
 /// Checks the reference's slug is `slug`.
@@ -263,9 +276,13 @@ fn the_references_name_is(world: &mut References, name: String) {
 /// # Panics
 ///
 /// Where it has some other slug, or no reference has been made.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the reference's slug is {string}")]
 fn the_references_slug_is(world: &mut References, slug: String) {
-    assert_eq!(world.reference().slug().as_str(), slug);
+    assert_eq!(world.reference.made().slug().as_str(), slug);
 }
 
 /// Checks the reference's order is `order`.
@@ -275,7 +292,7 @@ fn the_references_slug_is(world: &mut References, slug: String) {
 /// Where it has some other order, or no reference has been made.
 #[then(expr = "the reference's order is {int}")]
 fn the_references_order_is(world: &mut References, order: i64) {
-    assert_eq!(world.reference().order(), order);
+    assert_eq!(world.reference.made().order(), order);
 }
 
 /// Checks the reference's competition is archived.
@@ -285,7 +302,7 @@ fn the_references_order_is(world: &mut References, order: i64) {
 /// Where it is not, or no reference has been made.
 #[then("the reference's competition is archived")]
 fn the_references_competition_is_archived(world: &mut References) {
-    assert!(world.reference().archived());
+    assert!(world.reference.made().archived());
 }
 
 /// Checks the reference's competition is not archived.
@@ -295,7 +312,7 @@ fn the_references_competition_is_archived(world: &mut References) {
 /// Where it is, or no reference has been made.
 #[then("the reference's competition is not archived")]
 fn the_references_competition_is_not_archived(world: &mut References) {
-    assert!(!world.reference().archived());
+    assert!(!world.reference.made().archived());
 }
 
 /// Checks the two references compared are the same.
@@ -325,7 +342,7 @@ fn they_are_different_references(world: &mut References) {
 /// Where it was.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut References) {
-    assert_eq!(world.refusal, None);
+    assert_eq!(world.reference.refusal(), None);
 }
 
 /// Checks the reference was refused for breaking the rule `code`.
@@ -333,9 +350,13 @@ fn it_is_not_refused(world: &mut References) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut References, code: String) {
-    let refusal = world.refusal.as_ref().expect("it was not refused");
+    let refusal = world.reference.refusal().expect("it was not refused");
     assert_eq!(refusal.code(), code);
 }
 

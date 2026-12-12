@@ -1,6 +1,7 @@
 //! The steps of `email_address.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/email_address.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::email_address::{
     EmailAddress, EmailAddressCode,
 };
@@ -60,6 +61,19 @@ impl Addresses {
             Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
         }
     }
+
+    /// The email address the first was compared with.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing was compared with the first, or making the other address was refused.
+    fn other(&self) -> &EmailAddress {
+        self.other
+            .as_ref()
+            .expect("nothing was compared")
+            .as_ref()
+            .expect("the other address was refused")
+    }
 }
 
 /// Makes the email address `written` before what the scenario is about.
@@ -67,6 +81,10 @@ impl Addresses {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the email address {string}")]
 fn given_the_email_address(world: &mut Addresses, written: String) {
     world.made = Some(EmailAddress::new(&unescape(&written)));
@@ -80,6 +98,10 @@ fn given_the_email_address(world: &mut Addresses, written: String) {
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says, or it
 /// has no accent to type after its letter.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the email address {string} with its accent typed after the letter")]
 fn given_the_email_address_with_its_accent_typed_after_the_letter(
     world: &mut Addresses,
@@ -96,6 +118,10 @@ fn given_the_email_address_with_its_accent_typed_after_the_letter(
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the email address {string} is made")]
 fn the_email_address_is_made(world: &mut Addresses, written: String) {
     world.made = Some(EmailAddress::new(&unescape(&written)));
@@ -134,24 +160,13 @@ fn an_email_address_of_accented_letters_is_made(world: &mut Addresses, letters: 
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "it is compared with {string}")]
 fn it_is_compared_with(world: &mut Addresses, written: String) {
     world.other = Some(EmailAddress::new(&unescape(&written)));
-}
-
-impl Addresses {
-    /// The email address the first was compared with.
-    ///
-    /// # Panics
-    ///
-    /// Where nothing was compared with the first, or making the other address was refused.
-    fn other(&self) -> &EmailAddress {
-        self.other
-            .as_ref()
-            .expect("nothing was compared")
-            .as_ref()
-            .expect("the other address was refused")
-    }
 }
 
 fn hash_of(address: &EmailAddress) -> u64 {
@@ -190,6 +205,10 @@ fn they_are_not_the_same_address(world: &mut Addresses) {
 ///
 /// Where no email address was made, or making it was refused, or it is written otherwise, or
 /// `written` has a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is written {string}")]
 fn it_is_written(world: &mut Addresses, written: String) {
     assert_eq!(world.address().as_str(), unescape(&written));
@@ -210,6 +229,10 @@ fn it_is_not_refused(world: &mut Addresses) {
 /// # Panics
 ///
 /// Where no email address was made, or it was made, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Addresses, code: String) {
     match world.made() {

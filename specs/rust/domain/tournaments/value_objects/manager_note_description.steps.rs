@@ -2,15 +2,24 @@
 //! `rust/crates/domain/src/tournaments/value_objects/manager_note_description.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::manager_note_description::{
     ManagerNoteDescription, ManagerNoteDescriptionCode,
 };
-use croquetscores_domain::validation::{Code, ValidationError};
+use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, then, when};
 
 #[path = "../../support/unescape.rs"]
 mod unescape;
 use unescape::unescape;
+
+#[path = "../../support/value_objects_made.rs"]
+#[allow(
+    dead_code,
+    reason = "each value object's steps use only the checks its feature asks for"
+)]
+mod value_objects_made;
+use value_objects_made::{assert_refused_for_unshown, expect_made};
 
 type Made = Result<Option<ManagerNoteDescription>, ValidationError<ManagerNoteDescriptionCode>>;
 
@@ -39,6 +48,10 @@ impl Descriptions {
 /// # Panics
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the manager note description {string} is made")]
 fn the_manager_note_description_is_made(world: &mut Descriptions, written: String) {
     world.made = Some(ManagerNoteDescription::new(&unescape(&written)));
@@ -64,13 +77,16 @@ fn a_manager_note_description_of_accented_letters_is_made(world: &mut Descriptio
 ///
 /// Where no manager note description was made, or it was refused or left blank, or it is written
 /// otherwise, or `written` has a backslash the scenario cannot write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the manager note description is written {string}")]
 fn the_manager_note_description_is_written(world: &mut Descriptions, written: String) {
-    match world.made() {
-        Ok(Some(description)) => assert_eq!(description.as_str(), unescape(&written)),
-        Ok(None) => panic!("there is no description"),
-        Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
-    }
+    let description = expect_made(world.made())
+        .as_ref()
+        .expect("there is no description");
+    assert_eq!(description.as_str(), unescape(&written));
 }
 
 /// Checks that the manager note description was left blank.
@@ -80,10 +96,8 @@ fn the_manager_note_description_is_written(world: &mut Descriptions, written: St
 /// Where no manager note description was made, or it was refused, or there is one.
 #[then("there is no manager note description")]
 fn there_is_no_manager_note_description(world: &mut Descriptions) {
-    match world.made() {
-        Ok(None) => {}
-        Ok(Some(description)) => panic!("there is a description, {description:?}"),
-        Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
+    if let Some(description) = expect_made(world.made()) {
+        panic!("there is a description, {description:?}");
     }
 }
 
@@ -94,9 +108,7 @@ fn there_is_no_manager_note_description(world: &mut Descriptions) {
 /// Where no manager note description was made, or it was refused.
 #[then("it is not refused")]
 fn it_is_not_refused(world: &mut Descriptions) {
-    if let Err(refusal) = world.made() {
-        panic!("it was refused for breaking {}", refusal.code().as_str());
-    }
+    expect_made(world.made());
 }
 
 /// Checks that making the manager note description was refused for breaking the rule `code`.
@@ -105,12 +117,13 @@ fn it_is_not_refused(world: &mut Descriptions) {
 ///
 /// Where no manager note description was made, or it was made, or it was refused for breaking
 /// another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Descriptions, code: String) {
-    match world.made() {
-        Ok(_) => panic!("it was made"),
-        Err(refusal) => assert_eq!(refusal.code().as_str(), code),
-    }
+    assert_refused_for_unshown(world.made(), &code);
 }
 
 fn main() {

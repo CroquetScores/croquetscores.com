@@ -1,6 +1,7 @@
 //! The steps of `api_key_limits.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/api_key_limits.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::api_key_limits::{
     ApiKeyLimits, ApiKeyLimitsCode,
 };
@@ -20,13 +21,22 @@ struct Limits {
 }
 
 impl Limits {
+    /// The limits the scenario made, or why making them was refused.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario made no limits.
+    fn made(&self) -> &Made {
+        self.made.as_ref().expect("no limits were made")
+    }
+
     /// The limits the scenario made.
     ///
     /// # Panics
     ///
     /// Where the scenario made no limits, or making them was refused.
     fn limits(&self) -> ApiKeyLimits {
-        match self.made.as_ref().expect("no limits were made") {
+        match self.made() {
             Ok(limits) => *limits,
             Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
         }
@@ -52,6 +62,10 @@ fn number(written: &str) -> f64 {
 /// # Panics
 ///
 /// Where `written` is not a number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r"^the limit of (\S+) requests a minute$")]
 fn the_limit_of_requests_a_minute(world: &mut Limits, written: String) {
     world.per_minute = Some(number(&written));
@@ -62,6 +76,10 @@ fn the_limit_of_requests_a_minute(world: &mut Limits, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r"^the limit of (\S+) requests a day$")]
 fn the_limit_of_requests_a_day(world: &mut Limits, written: String) {
     world.per_day = Some(number(&written));
@@ -100,6 +118,10 @@ fn they_are_compared_with_the_usual_limits(world: &mut Limits) {
 ///
 /// Where no limits were made, or making them was refused, or `written` is not a number, or they
 /// allow another number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the limits are (\S+) requests a minute$")]
 fn the_limits_are_requests_a_minute(world: &mut Limits, written: String) {
     assert_eq!(world.limits().per_minute(), number(&written));
@@ -111,6 +133,10 @@ fn the_limits_are_requests_a_minute(world: &mut Limits, written: String) {
 ///
 /// Where no limits were made, or making them was refused, or `written` is not a number, or they
 /// allow another number.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(regex = r"^the limits are (\S+) requests a day$")]
 fn the_limits_are_requests_a_day(world: &mut Limits, written: String) {
     assert_eq!(world.limits().per_day(), number(&written));
@@ -151,9 +177,13 @@ fn it_is_not_refused(world: &mut Limits) {
 /// # Panics
 ///
 /// Where no limits were made, or they were made, or they were refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Limits, code: String) {
-    match world.made.as_ref().expect("no limits were made") {
+    match world.made() {
         Ok(limits) => panic!("it was made, as {limits:?}"),
         Err(refusal) => assert_eq!(refusal.code().as_str(), code),
     }

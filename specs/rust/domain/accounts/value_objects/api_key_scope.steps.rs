@@ -1,6 +1,7 @@
 //! The steps of `api_key_scope.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/api_key_scope.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::value_objects::api_key_scope::{ApiKeyScope, ApiKeyScopeCode};
@@ -20,13 +21,22 @@ struct Scopes {
 }
 
 impl Scopes {
+    /// The scope the scenario made, or why making it was refused.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario made no scope.
+    fn made(&self) -> &Made {
+        self.made.as_ref().expect("no api key scope was made")
+    }
+
     /// The scope the scenario made.
     ///
     /// # Panics
     ///
     /// Where the scenario made no scope, or making it was refused.
     fn scope(&self) -> ApiKeyScope {
-        match self.made.as_ref().expect("no api key scope was made") {
+        match self.made() {
             Ok(scope) => *scope,
             Err(refusal) => panic!("it was refused for breaking {}", refusal.code().as_str()),
         }
@@ -38,6 +48,10 @@ impl Scopes {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "the api key scope {string} is made")]
 fn the_api_key_scope_is_made(world: &mut Scopes, written: String) {
     world.made = Some(ApiKeyScope::from_str(&unescape(&written)));
@@ -78,6 +92,10 @@ fn the_key_may_write(world: &mut Scopes) {
 /// # Panics
 ///
 /// Where no scope was made, or making it was refused, or its code is another.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the api key scope's code is {string}")]
 fn the_api_key_scopes_code_is(world: &mut Scopes, code: String) {
     assert_eq!(world.scope().code(), code);
@@ -98,9 +116,13 @@ fn it_is_not_refused(world: &mut Scopes) {
 /// # Panics
 ///
 /// Where no scope was made, or it was made, or it was refused for breaking another rule.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "it is refused for breaking {string}")]
 fn it_is_refused_for_breaking(world: &mut Scopes, code: String) {
-    match world.made.as_ref().expect("no api key scope was made") {
+    match world.made() {
         Ok(scope) => panic!("it was made, as {scope:?}"),
         Err(refusal) => assert_eq!(refusal.code().as_str(), code),
     }

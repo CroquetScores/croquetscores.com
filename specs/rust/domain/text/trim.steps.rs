@@ -1,6 +1,7 @@
 //! The steps of `trim.feature`, carried out against `rust/crates/domain/src/text/trim.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+#![warn(clippy::pedantic)]
 use croquetscores_domain::text::trim;
 use cucumber::{World, then, when};
 
@@ -28,6 +29,10 @@ struct Trimming {
 /// # Panics
 ///
 /// Where `written` cannot be read, as `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[when(expr = "{string} is trimmed")]
 fn is_trimmed(world: &mut Trimming, written: String) {
     world.left = Some(trim(&unescape(&written)).to_owned());
@@ -39,6 +44,10 @@ fn is_trimmed(world: &mut Trimming, written: String) {
 ///
 /// Where nothing was trimmed, or what is left is not `written`, or `written` cannot be read, as
 /// `unescape` says.
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "what is left is {string}")]
 fn what_is_left_is(world: &mut Trimming, written: String) {
     assert_eq!(world.left.as_deref(), Some(unescape(&written).as_str()));
