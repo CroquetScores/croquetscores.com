@@ -19,7 +19,9 @@ use crate::operations::tournaments::tournament_of_page::{
     tournament_of_page,
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
-use crate::operations::tournaments::tournament_pages::{TeamOfTournamentPage, TournamentPages};
+use crate::operations::tournaments::tournament_pages::{
+    PeopleOfTournament, TeamOfTournamentPage, TournamentPages,
+};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -129,6 +131,14 @@ pub struct PublicTestOfTournamentHandler {
     games: Arc<dyn CompetitionGames>,
     notes: Arc<dyn TournamentManagerNotes>,
     commentaries: Arc<dyn TournamentCommentaries>,
+}
+
+impl std::fmt::Debug for PublicTestOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PublicTestOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl PublicTestOfTournamentHandler {
@@ -269,30 +279,8 @@ impl QueryHandler for PublicTestOfTournamentHandler {
             .into());
         };
 
-        // Players of every team by their own ids, which a test's games name them by, archived ones
-        // among them, since a game an archived player played still counts for their team. A team
-        // player is known by their team: its name stands for what they represent and its flag is
-        // theirs.
         let people = self.pages.people_of(&tournament.id).await?;
-        let mut who: HashMap<&str, (&TeamOfTournamentPage, PlayerInGame)> = HashMap::new();
-        for team in &people.teams {
-            for player in &team.players {
-                who.insert(
-                    &player.player_id,
-                    (
-                        team,
-                        PlayerInGame {
-                            player_id: player.player_id.clone(),
-                            name: player.name.clone(),
-                            representing: Some(team.name.clone()),
-                            handicap: None,
-                            flag: team.flag.clone(),
-                            address: player_page_of(&tournament.address, player.slug.as_deref()),
-                        },
-                    ),
-                );
-            }
-        }
+        let who = team_players_by_id(&people, &tournament.address);
         let nameless = PlayerInGame {
             address: tournament.address.clone(),
             ..PlayerInGame::default()
@@ -302,17 +290,7 @@ impl QueryHandler for PublicTestOfTournamentHandler {
                 .map_or_else(|| nameless.clone(), |(_, shown)| shown.clone())
         };
         let is_first = |player: &str| who.get(player).is_some_and(|(team, _)| team.id == first);
-        // A team by its names, as they are now.
-        let names_of = |id: &str| {
-            people.teams.iter().find(|team| team.id == id).map_or_else(
-                TeamOfTest::default,
-                |team| TeamOfTest {
-                    name: team.name.clone(),
-                    short_name: team.short_name.clone(),
-                    ..TeamOfTest::default()
-                },
-            )
-        };
+        let names_of = |id: &str| team_of_test(&people.teams, id);
 
         let matches = matches_of(
             &games,
@@ -361,4 +339,45 @@ impl QueryHandler for PublicTestOfTournamentHandler {
                 .collect(),
         })
     }
+}
+
+// Players of every team by their own ids, which a test's games name them by, archived ones among
+// them, since a game an archived player played still counts for their team. A team player is known
+// by their team: its name stands for what they represent and its flag is theirs.
+fn team_players_by_id<'a>(
+    people: &'a PeopleOfTournament,
+    address: &str,
+) -> HashMap<&'a str, (&'a TeamOfTournamentPage, PlayerInGame)> {
+    let mut who: HashMap<&str, (&TeamOfTournamentPage, PlayerInGame)> = HashMap::new();
+    for team in &people.teams {
+        for player in &team.players {
+            who.insert(
+                &player.player_id,
+                (
+                    team,
+                    PlayerInGame {
+                        player_id: player.player_id.clone(),
+                        name: player.name.clone(),
+                        representing: Some(team.name.clone()),
+                        handicap: None,
+                        flag: team.flag.clone(),
+                        address: player_page_of(address, player.slug.as_deref()),
+                    },
+                ),
+            );
+        }
+    }
+    who
+}
+
+// A team by its names, as they are now.
+fn team_of_test(teams: &[TeamOfTournamentPage], id: &str) -> TeamOfTest {
+    teams
+        .iter()
+        .find(|team| team.id == id)
+        .map_or_else(TeamOfTest::default, |team| TeamOfTest {
+            name: team.name.clone(),
+            short_name: team.short_name.clone(),
+            ..TeamOfTest::default()
+        })
 }

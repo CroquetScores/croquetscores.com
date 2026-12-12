@@ -53,6 +53,14 @@ pub struct TournamentsInUnlistedCountriesHandler<E: EventStore<Event = Event>> {
     lists: Arc<dyn WorldRankingCountries>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TournamentsInUnlistedCountriesHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsInUnlistedCountriesHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> TournamentsInUnlistedCountriesHandler<E> {
     /// Listing the tournaments `tournaments` holds that are in a country `lists` does not name,
     /// for the administrators among `accounts`.
@@ -77,6 +85,13 @@ impl<E: EventStore<Event = Event>> TournamentsInUnlistedCountriesHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for TournamentsInUnlistedCountriesHandler<E> {
     type Query = TournamentsInUnlistedCountries;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where `WorldRankingCountries::countries_of` does, as it says an implementation may. Where
+    /// the domain's tables of countries are not ones that make countries, which is a fault in them
+    /// (`Countries::there_are`).
     async fn handle(
         &self,
         query: &TournamentsInUnlistedCountries,
@@ -91,9 +106,12 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentsInUnlistedCountri
             .await?
             .into_iter()
             .filter(|tournament| {
-                WorldRankingSport::from_code(&tournament.sport).is_some_and(|sport| {
-                    !self.lists.countries_of(sport).contains(&tournament.country)
-                })
+                tournament
+                    .sport
+                    .parse::<WorldRankingSport>()
+                    .is_ok_and(|sport| {
+                        !self.lists.countries_of(sport).contains(&tournament.country)
+                    })
             })
             .map(|tournament| TournamentInUnlistedCountry {
                 country_name: Countries::there_are()

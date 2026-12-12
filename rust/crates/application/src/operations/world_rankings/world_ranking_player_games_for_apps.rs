@@ -27,7 +27,9 @@ const LARGEST_WHOLE: f64 = 9_007_199_254_740_991.0;
 /// not whole is refused rather than rounded.
 #[derive(Debug)]
 pub struct WorldRankingPlayerGamesForApps {
+    /// The sport whose world rankings the player is in.
     pub sport: WorldRankingSport,
+    /// The player, by the id the site gave them.
     pub player_id: String,
     /// Only the games changed after this, where it is given.
     pub changed_since: Option<ReadOnlyDate>,
@@ -44,6 +46,7 @@ pub struct WorldRankingPlayerGamesForAppsPage {
     pub games: Vec<KeptWorldRankingPlayerGame>,
     /// How many there are in all, on every page.
     pub total: usize,
+    /// Which page this is, counted from 1.
     pub page: usize,
     /// What the page was held to: no more than was asked for, and no more than
     /// `MOST_GAMES_IN_A_PAGE`.
@@ -62,6 +65,14 @@ impl Query for WorldRankingPlayerGamesForApps {
 /// What telling an app a world ranking player's games is done by.
 pub struct WorldRankingPlayerGamesForAppsHandler {
     kept: Arc<dyn WorldRankingPlayerGamesKept>,
+}
+
+impl std::fmt::Debug for WorldRankingPlayerGamesForAppsHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WorldRankingPlayerGamesForAppsHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl WorldRankingPlayerGamesForAppsHandler {
@@ -119,7 +130,11 @@ impl QueryHandler for WorldRankingPlayerGamesForAppsHandler {
     // The page and its size are whole, positive and no larger than `LARGEST_WHOLE` once they are
     // past the checks, so making them integers loses nothing where a `usize` is 64 bits, as it is
     // on every machine the site is built for.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "whole, positive and in bounds once past the checks"
+    )]
     async fn handle(
         &self,
         query: &WorldRankingPlayerGamesForApps,

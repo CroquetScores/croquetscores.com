@@ -31,6 +31,14 @@ pub struct AddressesOfWebsiteHandler {
     by_website: Arc<dyn TournamentsByWebsite>,
 }
 
+impl std::fmt::Debug for AddressesOfWebsiteHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AddressesOfWebsiteHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl AddressesOfWebsiteHandler {
     /// Asking `by_website` for the addresses.
     #[must_use]

@@ -60,6 +60,10 @@ pub trait Links: Send + Sync + 'static {
     /// # Errors
     ///
     /// A reference that is not letters, digits and hyphens, which is a mistake in whatever asked.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     fn make(
         &self,
         website: Website,
@@ -70,5 +74,9 @@ pub trait Links: Send + Sync + 'static {
     ) -> Result<String, Failure>;
 
     /// What `link` carries, or nothing where the site did not make it.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     fn read(&self, link: &str) -> Option<LinkCarried>;
 }

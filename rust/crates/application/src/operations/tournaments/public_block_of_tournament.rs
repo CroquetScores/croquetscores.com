@@ -21,7 +21,7 @@ use crate::operations::tournaments::tournament_of_page::{
     tournament_of_page,
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
-use crate::operations::tournaments::tournament_pages::TournamentPages;
+use crate::operations::tournaments::tournament_pages::{PlayerOfPage, TournamentPages};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -147,6 +147,14 @@ pub struct PublicBlockOfTournamentHandler {
     commentaries: Arc<dyn TournamentCommentaries>,
 }
 
+impl std::fmt::Debug for PublicBlockOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PublicBlockOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl PublicBlockOfTournamentHandler {
     /// Reading the tournaments found by `addresses`, as `pages` keeps them, with their
     /// competitions' games kept in `games`, and the notes and the commentaries their section bars
@@ -222,36 +230,11 @@ impl QueryHandler for PublicBlockOfTournamentHandler {
             .filter(|entry| entry.withdrawn)
             .map(|entry| entry.id.as_str())
             .collect();
-        let players: Vec<PlayerOfBlock> = self
-            .pages
-            .players_of(&block.id)
-            .await?
-            .into_iter()
-            .map(|player| {
-                // A player with no standing is one the games have not been kept for yet, which is
-                // as having played nothing.
-                let standing = standings
-                    .ranked
-                    .iter()
-                    .find(|standing| standing.entry_id == player.entry_id);
-                PlayerOfBlock {
-                    address: player_page_of(&tournament.address, Some(&player.slug)),
-                    matches_won: standing.map_or(0, |standing| standing.matches_won),
-                    matches_lost: standing.map_or(0, |standing| standing.matches_lost),
-                    games_won: standing.map_or(0, |standing| standing.games_won),
-                    net_games: standing.map_or(0, |standing| standing.net_games),
-                    net_hoops: standing.map_or(0, |standing| standing.net_hoops),
-                    placing: standing.and_then(|standing| standing.placing),
-                    id: player.entry_id,
-                    player_id: player.player_id,
-                    name: player.name,
-                    representing: player.representing,
-                    handicap: player.handicap,
-                    flag: player.flag,
-                    withdrawn: player.withdrawn,
-                }
-            })
-            .collect();
+        let players = players_of_block(
+            self.pages.players_of(&block.id).await?,
+            &standings,
+            &tournament.address,
+        );
         let shown: HashSet<&str> = players.iter().map(|player| player.id.as_str()).collect();
         let ranked = standings
             .ranked
@@ -300,4 +283,38 @@ impl QueryHandler for PublicBlockOfTournamentHandler {
             ranked,
         })
     }
+}
+
+fn players_of_block(
+    players: Vec<PlayerOfPage>,
+    standings: &StandingsOfBlock,
+    tournament_address: &str,
+) -> Vec<PlayerOfBlock> {
+    players
+        .into_iter()
+        .map(|player| {
+            // A player with no standing is one the games have not been kept for yet, which is as
+            // having played nothing.
+            let standing = standings
+                .ranked
+                .iter()
+                .find(|standing| standing.entry_id == player.entry_id);
+            PlayerOfBlock {
+                address: player_page_of(tournament_address, Some(&player.slug)),
+                matches_won: standing.map_or(0, |standing| standing.matches_won),
+                matches_lost: standing.map_or(0, |standing| standing.matches_lost),
+                games_won: standing.map_or(0, |standing| standing.games_won),
+                net_games: standing.map_or(0, |standing| standing.net_games),
+                net_hoops: standing.map_or(0, |standing| standing.net_hoops),
+                placing: standing.and_then(|standing| standing.placing),
+                id: player.entry_id,
+                player_id: player.player_id,
+                name: player.name,
+                representing: player.representing,
+                handicap: player.handicap,
+                flag: player.flag,
+                withdrawn: player.withdrawn,
+            }
+        })
+        .collect()
 }

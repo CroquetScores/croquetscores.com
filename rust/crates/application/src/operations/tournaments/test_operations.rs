@@ -3,7 +3,7 @@
 
 use std::str::FromStr;
 
-use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::read_only_date::{ReadOnlyDate, ReadOnlyDateError};
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::team::TeamId;
 use croquetscores_domain::tournaments::tournament::{CompetitionRulesSaid, TestDetails};
@@ -50,7 +50,7 @@ pub struct TeamsMissing {
 // February.
 fn day_from(written: &str) -> Result<ReadOnlyDate, &'static str> {
     ReadOnlyDate::from_iso_string(&format!("{written}T00:00:00.000Z"))
-        .map_err(|failure| failure.code())
+        .map_err(ReadOnlyDateError::code)
 }
 
 fn chosen(team: Option<&String>) -> Option<&str> {
@@ -103,6 +103,7 @@ pub fn broken_by_test(request: &TestRequest, missing: TeamsMissing) -> Vec<Broke
 }
 
 /// What `request` says, as the tournament is given it, its teams' ids alongside.
+#[derive(Debug)]
 pub struct TestValues {
     /// The team it is first between.
     pub first_team: TeamId,

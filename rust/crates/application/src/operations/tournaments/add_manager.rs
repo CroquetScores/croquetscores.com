@@ -80,6 +80,14 @@ pub struct AddManagerHandler<E: EventStore<Event = Event>> {
     by_address: Arc<dyn FindsConfirmedAccountByAddress>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AddManagerHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AddManagerHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AddManagerHandler<E> {
     /// Making managers of the tournaments kept in `tournaments`, as the accounts kept in `accounts`
     /// ask, of the accounts `by_address` finds.
@@ -104,6 +112,11 @@ impl<E: EventStore<Event = Event>> AddManagerHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for AddManagerHandler<E> {
     type Command = AddManager;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &AddManager) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

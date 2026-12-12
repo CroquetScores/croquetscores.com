@@ -34,7 +34,8 @@ const EMAIL_ADDRESS_CHANGED: &str = "Email.EmailAddressChanged";
 const THE_ADDRESS_IS_TAKEN: &str = "AccountsByEmailAddress.AddressTaken";
 
 /// Moving the account the reader is signed in to, with `link`.
-#[derive(Debug)]
+///
+/// Its `Debug` leaves the link out, since it is a way in.
 pub struct ChangeEmailAddress {
     stamp: Stamp,
     /// What the link carries.
@@ -46,6 +47,18 @@ pub struct ChangeEmailAddress {
     pub language: String,
     /// The host of the website it was asked from.
     pub website: String,
+}
+
+impl std::fmt::Debug for ChangeEmailAddress {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ChangeEmailAddress")
+            .field("stamp", &self.stamp)
+            .field("reader", &self.reader)
+            .field("language", &self.language)
+            .field("website", &self.website)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ChangeEmailAddress {
@@ -84,6 +97,14 @@ pub struct ChangeEmailAddressHandler<E: EventStore<Event = Event>> {
     links: Arc<dyn Links>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ChangeEmailAddressHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ChangeEmailAddressHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What moving is done with.
 pub struct MovingWith<E: EventStore<Event = Event>> {
     /// The accounts.
@@ -94,6 +115,12 @@ pub struct MovingWith<E: EventStore<Event = Event>> {
     pub queue: Arc<dyn EmailQueue>,
     /// What reads links.
     pub links: Arc<dyn Links>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for MovingWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("MovingWith").finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> ChangeEmailAddressHandler<E> {
@@ -124,6 +151,13 @@ impl<E: EventStore<Event = Event>> ChangeEmailAddressHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for ChangeEmailAddressHandler<E> {
     type Command = ChangeEmailAddress;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailAddressHasher::hash`, `EmailQueue::queue`, `EventStore::append_events` or
+    /// `Links::read` does, as each says an implementation may. Otherwise never in practice: only
+    /// where `Account::email_address` does, and it says why it does not.
     async fn handle(&self, command: &ChangeEmailAddress) -> Result<AccountId, Failure> {
         // Asked first, since the email telling the old address is written from the website.
         let website = Website::addressed_to(&command.website).map_err(|failure| {

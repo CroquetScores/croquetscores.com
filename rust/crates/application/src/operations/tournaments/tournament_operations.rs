@@ -10,7 +10,7 @@ use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
-use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::read_only_date::{ReadOnlyDate, ReadOnlyDateError};
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{
     Tournament, TournamentDetails, TournamentError, TournamentId, TournamentState,
@@ -76,6 +76,14 @@ pub struct TournamentsWith<E: EventStore<Event = Event>> {
     /// Who is told of a national or an international tournament, and of one whose name suggests
     /// it was only a test.
     pub administrator_email_address: String,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TournamentsWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsWith")
+            .finish_non_exhaustive()
+    }
 }
 
 // By hand, since deriving it would ask the event store to be cloned as well, and only the handles
@@ -502,6 +510,11 @@ impl DetailsGiven {
     ///
     /// The first rule a value breaks, which the validator refused it for before it got here, so
     /// that a request that reaches the handler breaks none.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`).
     pub fn new(request: &TournamentRequest) -> Result<Self, Failure> {
         Ok(Self {
             name: TournamentName::new(&request.name).map_err(as_refusal)?,
@@ -569,18 +582,23 @@ pub async fn taken_for(
 // The rule `made` broke, as the field `field`, or nothing where it broke none: a value is asked
 // about by being made, which tells the first rule it breaks.
 pub(crate) fn broken_as<T>(field: &'static str, made: Result<T, &'static str>) -> Vec<BrokenRule> {
-    match made {
-        Ok(_) => Vec::new(),
-        Err(code) => vec![BrokenRule {
+    made.err()
+        .into_iter()
+        .map(|code| BrokenRule {
             code,
             fields: vec![field.into()],
-        }],
-    }
+        })
+        .collect()
 }
 
 /// Every rule `request` breaks of its values' own, in the order a form asks them. The country is
 /// found among the countries there are, and one there is not breaks `no_such_country`, the
 /// operation's own code for it.
+///
+/// # Panics
+///
+/// Where the domain's tables of countries are not ones that make countries, which is a fault in
+/// them (`Countries::there_are`).
 #[must_use]
 pub fn broken_by_tournament(
     request: &TournamentRequest,
@@ -593,11 +611,11 @@ pub fn broken_by_tournament(
     ));
     broken.extend(broken_as(
         "starts",
-        moment_written(&request.starts).map_err(|broken| broken.code()),
+        moment_written(&request.starts).map_err(ReadOnlyDateError::code),
     ));
     broken.extend(broken_as(
         "finishes",
-        moment_written(&request.finishes).map_err(|broken| broken.code()),
+        moment_written(&request.finishes).map_err(ReadOnlyDateError::code),
     ));
     broken.extend(broken_as(
         "format",

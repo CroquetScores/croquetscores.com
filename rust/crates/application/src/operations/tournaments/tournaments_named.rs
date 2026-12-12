@@ -47,6 +47,14 @@ pub struct TournamentsNamedHandler<E: EventStore<Event = Event>> {
     tournaments: Arc<AggregateRepository<TournamentState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TournamentsNamedHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsNamedHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> TournamentsNamedHandler<E> {
     /// Reading the tournaments kept in `tournaments`.
     #[must_use]
@@ -59,6 +67,12 @@ impl<E: EventStore<Event = Event>> TournamentsNamedHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for TournamentsNamedHandler<E> {
     type Query = TournamentsNamed;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Tournament::name` or `Tournament::starts` does, and each says
+    /// why it does not.
     async fn handle(&self, query: &TournamentsNamed) -> Result<Vec<TournamentNamed>, Failure> {
         let mut named = Vec::new();
         // Each id once, however many keys name it, in the order they were first asked for.

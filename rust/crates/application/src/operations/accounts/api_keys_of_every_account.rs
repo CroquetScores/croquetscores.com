@@ -55,6 +55,14 @@ pub struct ApiKeysOfEveryAccountHandler<E: EventStore<Event = Event>> {
     keys: Arc<dyn FindsApiKeys>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ApiKeysOfEveryAccountHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ApiKeysOfEveryAccountHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ApiKeysOfEveryAccountHandler<E> {
     /// Listing the keys found in `keys`, of `accounts`.
     #[must_use]
@@ -108,8 +116,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for ApiKeysOfEveryAccountHandler
                 id: key.id.clone(),
                 owner: account
                     .name()
-                    .map(|name| name.as_str().to_owned())
-                    .unwrap_or_default(),
+                    .map_or_else(Default::default, |name| name.as_str().to_owned()),
                 label: key.label.clone(),
                 may_read: key.scope.may_read(),
                 may_write: key.scope.may_write(),

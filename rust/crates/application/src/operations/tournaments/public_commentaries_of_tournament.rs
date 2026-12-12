@@ -73,6 +73,14 @@ pub struct PublicCommentariesOfTournamentHandler {
     commentaries: Arc<dyn TournamentCommentaries>,
 }
 
+impl std::fmt::Debug for PublicCommentariesOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PublicCommentariesOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl PublicCommentariesOfTournamentHandler {
     /// Reading the tournaments found by `addresses`, as `pages` keeps them, their commentaries as
     /// `commentaries` keeps them, written by accounts called as `names` says, and the notes their

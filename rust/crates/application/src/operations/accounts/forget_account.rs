@@ -26,13 +26,24 @@ use crate::operations::accounts::forgetting_links::{
 use crate::operations::accounts::role_operations::AccountsByRole;
 
 /// Forgetting the account the reader is signed in to, with `link`.
-#[derive(Debug)]
+///
+/// Its `Debug` leaves the link out, since it is a way in.
 pub struct ForgetAccount {
     stamp: Stamp,
     /// What the link carries.
     pub link: String,
     /// The account the reader is signed in to, as its id is written.
     pub reader: String,
+}
+
+impl std::fmt::Debug for ForgetAccount {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ForgetAccount")
+            .field("stamp", &self.stamp)
+            .field("reader", &self.reader)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ForgetAccount {
@@ -66,6 +77,14 @@ pub struct ForgetAccountHandler<E: EventStore<Event = Event>> {
     by_role: Arc<dyn AccountsByRole>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ForgetAccountHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ForgetAccountHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ForgetAccountHandler<E> {
     /// Forgetting `accounts`, with links `links` reads, the administrators found in `by_role`.
     #[must_use]
@@ -92,6 +111,11 @@ impl<E: EventStore<Event = Event>> ForgetAccountHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for ForgetAccountHandler<E> {
     type Command = ForgetAccount;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` or `Links::read` does, as each says an implementation may.
     async fn handle(&self, command: &ForgetAccount) -> Result<AccountId, Failure> {
         let reader = AccountId::from_str(&command.reader).map_err(|failure| {
             Refused::new(

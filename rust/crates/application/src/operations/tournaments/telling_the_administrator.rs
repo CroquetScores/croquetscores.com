@@ -38,6 +38,11 @@ impl Change {
 
 /// Which level `tournament` is notable at, or nothing where it is neither. The one place that says
 /// it, since the tournament refuses to be both and a reader of either must agree on which wins.
+///
+/// # Panics
+///
+/// Never in practice: only where `Tournament::international` or `Tournament::national` does, and
+/// each says why it does not.
 #[must_use]
 pub fn notable_level_of(tournament: &Tournament) -> Option<&'static str> {
     if tournament.international() {
@@ -55,6 +60,12 @@ pub fn notable_level_of(tournament: &Tournament) -> Option<&'static str> {
 /// # Errors
 ///
 /// The queue's own failure.
+///
+/// # Panics
+///
+/// Where `EmailQueue::queue` does, as it says an implementation may. Otherwise never in practice:
+/// only where `Tournament::address`, `Tournament::international`, `Tournament::name`,
+/// `Tournament::national` or `Tournament::website` does, and each says why it does not.
 pub async fn tell_of_notable_tournament(
     queue: &dyn EmailQueue,
     administrator_email_address: &str,
@@ -90,6 +101,12 @@ pub async fn tell_of_notable_tournament(
 /// # Errors
 ///
 /// The queue's own failure.
+///
+/// # Panics
+///
+/// Where `EmailQueue::queue` does, as it says an implementation may. Otherwise never in practice:
+/// only where `Tournament::address`, `Tournament::name` or `Tournament::website` does, and each
+/// says why it does not.
 pub async fn tell_of_possible_test_tournament(
     queue: &dyn EmailQueue,
     administrator_email_address: &str,

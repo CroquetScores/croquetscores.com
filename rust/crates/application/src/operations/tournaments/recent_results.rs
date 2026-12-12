@@ -41,6 +41,14 @@ pub struct RecentResultsHandler {
     by_website: Arc<dyn TournamentsByWebsite>,
 }
 
+impl std::fmt::Debug for RecentResultsHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RecentResultsHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl RecentResultsHandler {
     /// Asking `by_website` for the tournaments.
     #[must_use]
@@ -53,6 +61,12 @@ impl RecentResultsHandler {
 impl QueryHandler for RecentResultsHandler {
     type Query = RecentResults;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`).
     async fn handle(&self, query: &RecentResults) -> Result<Vec<TournamentOfWebsite>, Failure> {
         let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let filter = filter_for(website, &query.chose, "RecentResults.NoSuchCountry")?;

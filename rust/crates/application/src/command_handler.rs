@@ -19,6 +19,10 @@ pub trait CommandHandler: Send + Sync + 'static {
     /// # Errors
     ///
     /// The handler's own failure, which the sender is handed unchanged.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn handle(
         &self,
         command: &Self::Command,

@@ -26,6 +26,7 @@ const LARGEST_WHOLE: f64 = 9_007_199_254_740_991.0;
 /// one that is not whole is refused rather than rounded.
 #[derive(Debug)]
 pub struct WorldRankingPlayersForApps {
+    /// The sport whose world rankings the players are in.
     pub sport: WorldRankingSport,
     /// The moment the players answered changed after, or nothing for all of them.
     pub changed_since: Option<ReadOnlyDate>,
@@ -38,9 +39,11 @@ pub struct WorldRankingPlayersForApps {
 /// One page of the players, and what an app needs to ask for the next.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorldRankingPlayersForAppsPage {
+    /// The players on this page, in the order of their names.
     pub players: Vec<KeptWorldRankingPlayer>,
     /// How many there are in all, on every page.
     pub total: usize,
+    /// Which page this is, counted from 1.
     pub page: usize,
     /// What the page was held to: no more than was asked for, and no more than
     /// `MOST_IN_A_PAGE`.
@@ -59,6 +62,14 @@ impl Query for WorldRankingPlayersForApps {
 /// What asking for a sport's world ranking players for an app is done by.
 pub struct WorldRankingPlayersForAppsHandler {
     kept: Arc<dyn WorldRankingPlayersKept>,
+}
+
+impl std::fmt::Debug for WorldRankingPlayersForAppsHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WorldRankingPlayersForAppsHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl WorldRankingPlayersForAppsHandler {
@@ -116,7 +127,11 @@ impl QueryHandler for WorldRankingPlayersForAppsHandler {
     // The page and its size are whole, positive and no larger than `LARGEST_WHOLE` once they are
     // past the checks, so making them integers loses nothing where a `usize` is 64 bits, as it is
     // on every machine the site is built for.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "whole, positive and in bounds once past the checks"
+    )]
     async fn handle(
         &self,
         query: &WorldRankingPlayersForApps,

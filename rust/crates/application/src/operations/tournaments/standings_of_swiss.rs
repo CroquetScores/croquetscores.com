@@ -30,6 +30,10 @@ pub struct StandingOfSwiss {
 /// # Errors
 ///
 /// A score kept that does not begin with its points.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "a count of a Swiss's games is far below where an `i64` wraps"
+)]
 pub fn stand_swiss(
     entries: &[EntryKept],
     games: &[GameKept],

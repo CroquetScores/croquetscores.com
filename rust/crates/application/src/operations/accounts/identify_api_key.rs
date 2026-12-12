@@ -12,10 +12,18 @@ use crate::operations::accounts::api_key_operations::FindsApiKeys;
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
-/// Who `key` belongs to. Not `Debug`, since it carries a key, which is a way in.
+/// Who `key` belongs to. Its `Debug` leaves the key out, since it is a way in.
 pub struct IdentifyApiKey {
     /// The key, as the app sent it.
     pub key: String,
+}
+
+impl std::fmt::Debug for IdentifyApiKey {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("IdentifyApiKey")
+            .finish_non_exhaustive()
+    }
 }
 
 /// Who a key belongs to and what it may do.
@@ -45,6 +53,14 @@ impl Query for IdentifyApiKey {
 pub struct IdentifyApiKeyHandler {
     found: Arc<dyn FindsApiKeys>,
     keys: Arc<dyn ApiKeys>,
+}
+
+impl std::fmt::Debug for IdentifyApiKeyHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("IdentifyApiKeyHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl IdentifyApiKeyHandler {

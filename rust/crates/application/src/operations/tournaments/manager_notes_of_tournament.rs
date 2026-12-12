@@ -38,6 +38,14 @@ pub struct ManagerNotesOfTournamentHandler<E: EventStore<Event = Event>> {
     headings: Arc<dyn TournamentManagerNotes>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ManagerNotesOfTournamentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ManagerNotesOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ManagerNotesOfTournamentHandler<E> {
     /// Listing the notes `headings` keeps of the tournaments kept in `tournaments`, to the
     /// accounts kept in `accounts`.

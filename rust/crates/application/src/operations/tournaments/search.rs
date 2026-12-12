@@ -32,6 +32,14 @@ pub struct SearchHandler {
     searched: Arc<dyn SearchByWebsite>,
 }
 
+impl std::fmt::Debug for SearchHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SearchHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl SearchHandler {
     /// Searching what `searched` keeps.
     #[must_use]

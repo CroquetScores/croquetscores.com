@@ -104,6 +104,14 @@ pub struct AskToSetPasswordHandler<E: EventStore<Event = Event>> {
     links: Arc<dyn Links>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AskToSetPasswordHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AskToSetPasswordHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What asking to set a password is done with.
 pub struct AskingToSetPasswordWith<E: EventStore<Event = Event>> {
     /// The accounts.
@@ -116,6 +124,14 @@ pub struct AskingToSetPasswordWith<E: EventStore<Event = Event>> {
     pub handled: Arc<dyn HandledRequests>,
     /// What makes links.
     pub links: Arc<dyn Links>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AskingToSetPasswordWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AskingToSetPasswordWith")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> AskToSetPasswordHandler<E> {
@@ -152,6 +168,14 @@ fn refused(code: &'static str, message: &str) -> Failure {
 impl<E: EventStore<Event = Event>> CommandHandler for AskToSetPasswordHandler<E> {
     type Command = AskToSetPassword;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue` or `Links::make` does, as each says an implementation may. Where a
+    /// moment it moves is moved further from the start of 1970 than a moment can be, as
+    /// `shifted_by` says, which no length the application moves by comes near. Otherwise never in
+    /// practice: only where `Account::email_address` does, and it says why it does not.
     async fn handle(&self, command: &AskToSetPassword) -> Result<(), Failure> {
         // Asked first, since the email is written from the website and its link points there.
         let website = Website::addressed_to(&command.website).map_err(|failure| {

@@ -43,5 +43,9 @@ pub struct About {
 pub trait Behaviour: Send + Sync + 'static {
     /// Handles `request`, of which the mediator says `about`, calling `next` for the rest of the way
     /// where it means to go on.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn invoke<'a>(&self, request: &'a Request, about: About, next: Next<'a>) -> Outcome;
 }

@@ -34,6 +34,18 @@ pub struct ImportWorldRankingPlayers {
     pub website: String,
 }
 
+// Written out without `report`, which is a function and has nothing to say of itself.
+impl std::fmt::Debug for ImportWorldRankingPlayers {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ImportWorldRankingPlayers")
+            .field("stamp", &self.stamp)
+            .field("account", &self.account)
+            .field("website", &self.website)
+            .finish_non_exhaustive()
+    }
+}
+
 impl ImportWorldRankingPlayers {
     /// Importing, asked for at `requested_at`.
     #[must_use]
@@ -70,6 +82,14 @@ pub struct ImportWorldRankingPlayersHandler<E: EventStore<Event = Event>> {
     parts: ImportParts,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ImportWorldRankingPlayersHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ImportWorldRankingPlayersHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ImportWorldRankingPlayersHandler<E> {
     /// Importing, done with `parts`, for the administrators among `accounts`.
     #[must_use]
@@ -85,6 +105,13 @@ impl<E: EventStore<Event = Event>> ImportWorldRankingPlayersHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for ImportWorldRankingPlayersHandler<E> {
     type Command = ImportWorldRankingPlayers;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailQueue::queue`, `WorldRankingLists::association_croquet_players`,
+    /// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet`
+    /// or `WorldRankingPlayers::keep_golf_croquet` does, as each says an implementation may.
     async fn handle(&self, command: &ImportWorldRankingPlayers) -> Result<(), Failure> {
         self.parts
             .transactions

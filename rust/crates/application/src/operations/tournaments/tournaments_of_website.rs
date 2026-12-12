@@ -202,6 +202,11 @@ pub struct FilterChosen {
 ///
 /// A country there is not is refused as `no_such_country`, the operation's own code, as creating
 /// a tournament refuses one, and anything else the filter cannot be is the filter's to refuse.
+///
+/// # Panics
+///
+/// Where the domain's tables of countries are not ones that make countries, which is a fault in
+/// them (`Countries::there_are`).
 pub fn filter_for(
     website: Website,
     chosen: &FilterChosen,

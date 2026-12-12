@@ -117,6 +117,14 @@ pub struct CompetitionPageHandler<E: EventStore<Event = Event>> {
     games: Arc<dyn Games>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for CompetitionPageHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("CompetitionPageHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> CompetitionPageHandler<E> {
     /// Showing the pages of the competitions of the tournaments kept in `tournaments`, found by
     /// `addresses`, to the accounts kept in `accounts`, with whether one has a game in use asked of
@@ -149,6 +157,12 @@ impl<E: EventStore<Event = Event>> CompetitionPageHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for CompetitionPageHandler<E> {
     type Query = CompetitionPage;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Tournament::address` or `Tournament::sport` does, and each
+    /// says why it does not.
     async fn handle(&self, query: &CompetitionPage) -> Result<CompetitionAsPaged, Failure> {
         let tournament =
             tournament_at_address(&self.tournaments, &*self.addresses, &query.address).await?;

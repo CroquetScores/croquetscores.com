@@ -60,6 +60,14 @@ pub struct PublicGroupOfTournamentHandler {
     commentaries: Arc<dyn TournamentCommentaries>,
 }
 
+impl std::fmt::Debug for PublicGroupOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PublicGroupOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl PublicGroupOfTournamentHandler {
     /// Reading the tournaments found by `addresses`, as `pages` keeps them, with their tests'
     /// games kept in `games`, and the notes and the commentaries their section bars mark kept in

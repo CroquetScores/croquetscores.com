@@ -67,6 +67,14 @@ pub struct PlayersOfTestHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for PlayersOfTestHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PlayersOfTestHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> PlayersOfTestHandler<E> {
     /// Listing the players of the tests of the tournaments kept in `tournaments`, as the accounts
     /// kept in `accounts` ask.

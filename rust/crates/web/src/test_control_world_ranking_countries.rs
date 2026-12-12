@@ -78,7 +78,7 @@ async fn list(listed: Arc<ListedCountries>, request: Request) -> Response {
     let sport = said
         .get("sport")
         .and_then(Value::as_str)
-        .and_then(WorldRankingSport::from_code);
+        .and_then(|code| code.parse::<WorldRankingSport>().ok());
     let named = said.get("country").and_then(Value::as_str);
     let country = named.and_then(|named| {
         Countries::there_are()

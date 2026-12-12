@@ -21,7 +21,7 @@ use crate::operations::tournaments::tournament_of_page::{
     tournament_of_page,
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
-use crate::operations::tournaments::tournament_pages::TournamentPages;
+use crate::operations::tournaments::tournament_pages::{PlayerOfPage, TournamentPages};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -155,6 +155,14 @@ pub struct PublicSwissOfTournamentHandler {
     commentaries: Arc<dyn TournamentCommentaries>,
 }
 
+impl std::fmt::Debug for PublicSwissOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PublicSwissOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl PublicSwissOfTournamentHandler {
     /// Reading the tournaments found by `addresses`, as `pages` keeps them, with their
     /// competitions' games kept in `games`, and the notes and the commentaries their section bars
@@ -239,22 +247,7 @@ impl QueryHandler for PublicSwissOfTournamentHandler {
                 || withdrawn.contains(game.loser.as_str())
         };
         let entered = self.pages.players_of(&swiss.id).await?;
-        let named: HashMap<&str, PlayerInGame> = entered
-            .iter()
-            .map(|player| {
-                (
-                    player.entry_id.as_str(),
-                    PlayerInGame {
-                        player_id: player.player_id.clone(),
-                        name: player.name.clone(),
-                        representing: player.representing.clone(),
-                        handicap: player.handicap.clone(),
-                        flag: player.flag.clone(),
-                        address: player_page_of(&tournament.address, Some(&player.slug)),
-                    },
-                )
-            })
-            .collect();
+        let named = players_named(&entered, &tournament.address);
         // Who a game names where no player of the Swiss is found for them: nobody, whose page is
         // the tournament's.
         let nameless = PlayerInGame {
@@ -264,37 +257,12 @@ impl QueryHandler for PublicSwissOfTournamentHandler {
         let named_or_nobody = |id: &str| named.get(id).cloned().unwrap_or_else(|| nameless.clone());
         let mut players = Vec::with_capacity(entered.len());
         for each in &entered {
-            let mut results = Vec::new();
-            for game in &in_use {
-                let won = game.winner == each.entry_id;
-                if !won && game.loser != each.entry_id {
-                    continue;
-                }
-                let (theirs, against, opponent) = if won {
-                    (&game.winner_score, &game.loser_score, &game.loser)
-                } else {
-                    (&game.loser_score, &game.winner_score, &game.winner)
-                };
-                let opponent = named_or_nobody(opponent);
-                results.push(ResultOfSwiss {
-                    opponent_name: opponent.name,
-                    opponent_address: opponent.address,
-                    outcome: if game.drawn {
-                        GameResult::Drawn
-                    } else if won {
-                        GameResult::Won
-                    } else {
-                        GameResult::Lost
-                    },
-                    margin: points_of(theirs)? - points_of(against)?,
-                    peeling: format!(
-                        "{}{}",
-                        peeling_of(&game.winner_score),
-                        peeling_of(&game.loser_score)
-                    ),
-                    withdrawn: counts_for_nothing(game),
-                });
-            }
+            let results = results_of_player(
+                &each.entry_id,
+                &in_use,
+                &named_or_nobody,
+                &counts_for_nothing,
+            )?;
             // A player with no standing is one the games have not been kept for yet, which is as
             // having played nothing.
             let standing = standings
@@ -340,4 +308,66 @@ impl QueryHandler for PublicSwissOfTournamentHandler {
             players,
         })
     }
+}
+
+fn players_named<'a>(
+    entered: &'a [PlayerOfPage],
+    tournament_address: &str,
+) -> HashMap<&'a str, PlayerInGame> {
+    entered
+        .iter()
+        .map(|player| {
+            (
+                player.entry_id.as_str(),
+                PlayerInGame {
+                    player_id: player.player_id.clone(),
+                    name: player.name.clone(),
+                    representing: player.representing.clone(),
+                    handicap: player.handicap.clone(),
+                    flag: player.flag.clone(),
+                    address: player_page_of(tournament_address, Some(&player.slug)),
+                },
+            )
+        })
+        .collect()
+}
+
+fn results_of_player(
+    entry_id: &str,
+    in_use: &[&GameKept],
+    named_or_nobody: &impl Fn(&str) -> PlayerInGame,
+    counts_for_nothing: &impl Fn(&GameKept) -> bool,
+) -> Result<Vec<ResultOfSwiss>, Failure> {
+    let mut results = Vec::new();
+    for game in in_use {
+        let won = game.winner == entry_id;
+        if !won && game.loser != entry_id {
+            continue;
+        }
+        let (theirs, against, opponent) = if won {
+            (&game.winner_score, &game.loser_score, &game.loser)
+        } else {
+            (&game.loser_score, &game.winner_score, &game.winner)
+        };
+        let opponent = named_or_nobody(opponent);
+        results.push(ResultOfSwiss {
+            opponent_name: opponent.name,
+            opponent_address: opponent.address,
+            outcome: if game.drawn {
+                GameResult::Drawn
+            } else if won {
+                GameResult::Won
+            } else {
+                GameResult::Lost
+            },
+            margin: points_of(theirs)? - points_of(against)?,
+            peeling: format!(
+                "{}{}",
+                peeling_of(&game.winner_score),
+                peeling_of(&game.loser_score)
+            ),
+            withdrawn: counts_for_nothing(game),
+        });
+    }
+    Ok(results)
 }

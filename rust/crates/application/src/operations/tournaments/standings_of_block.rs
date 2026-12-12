@@ -129,6 +129,10 @@ fn decided_matches_of(games: &[&GameKept], best_of: u32) -> Vec<DecidedMatch> {
 /// # Errors
 ///
 /// A score kept that does not begin with its points.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "a count of a block's games is far below where an `i64` wraps"
+)]
 pub fn stand_block(
     entries: &[EntryKept],
     games: &[GameKept],

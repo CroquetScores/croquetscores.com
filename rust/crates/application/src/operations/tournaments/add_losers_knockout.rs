@@ -7,6 +7,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
+use croquetscores_domain::id::IdError;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::competition::{CompetitionId, CompetitionState};
 use croquetscores_domain::tournaments::tournament::TournamentState;
@@ -70,7 +71,7 @@ impl Command for AddLosersKnockout {
 }
 
 fn from_of(written: &str) -> Result<CompetitionId, &'static str> {
-    CompetitionId::from_str(written).map_err(|failure| failure.code())
+    CompetitionId::from_str(written).map_err(IdError::code)
 }
 
 /// What a losers knockout to be added must carry, asked on the way in: a competition's name, and
@@ -96,6 +97,14 @@ pub struct AddLosersKnockoutHandler<E: EventStore<Event = Event>> {
     tournaments: Arc<AggregateRepository<TournamentState, E>>,
     accounts: Arc<AggregateRepository<AccountState, E>>,
     competitions: Arc<AggregateRepository<CompetitionState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AddLosersKnockoutHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AddLosersKnockoutHandler")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> AddLosersKnockoutHandler<E> {
@@ -126,6 +135,12 @@ impl<E: EventStore<Event = Event>> AddLosersKnockoutHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for AddLosersKnockoutHandler<E> {
     type Command = AddLosersKnockout;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Tournament::add_losers_knockout` does, and it says why it does not.
     async fn handle(&self, command: &AddLosersKnockout) -> Result<CompetitionId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

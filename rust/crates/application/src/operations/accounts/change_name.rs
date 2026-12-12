@@ -81,6 +81,14 @@ pub struct ChangeNameHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ChangeNameHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ChangeNameHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ChangeNameHandler<E> {
     /// Changing names in `accounts`.
     #[must_use]
@@ -98,6 +106,11 @@ impl<E: EventStore<Event = Event>> ChangeNameHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for ChangeNameHandler<E> {
     type Command = ChangeName;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &ChangeName) -> Result<AccountId, Failure> {
         let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(

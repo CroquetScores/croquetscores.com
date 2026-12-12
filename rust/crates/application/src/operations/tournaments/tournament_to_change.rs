@@ -34,6 +34,10 @@ pub struct TournamentToChange {
 /// A tournament as a form to change it begins: everything it is, written as a form writes it, and
 /// where it is found now.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a field to each box of the form"
+)]
 pub struct ChangingTournament {
     /// Its id, as it is written.
     pub id: String,
@@ -76,6 +80,14 @@ pub struct TournamentToChangeHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TournamentToChangeHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentToChangeHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> TournamentToChangeHandler<E> {
     /// Answering with the tournaments kept in `tournaments`, found by `addresses`, to the accounts
     /// kept in `accounts`.
@@ -114,6 +126,15 @@ fn day_of(moment: ReadOnlyDate) -> String {
 impl<E: EventStore<Event = Event>> QueryHandler for TournamentToChangeHandler<E> {
     type Query = TournamentToChange;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Tournament::address`, `Tournament::country`,
+    /// `Tournament::finishes`, `Tournament::format`, `Tournament::international`,
+    /// `Tournament::level_tests_drawn`, `Tournament::name`, `Tournament::national`,
+    /// `Tournament::region`, `Tournament::sport`, `Tournament::starts` or `Tournament::subtitle`
+    /// does, and each says why it does not.
     async fn handle(&self, query: &TournamentToChange) -> Result<ChangingTournament, Failure> {
         let tournament = match self.addresses.tournament_at(&query.address).await? {
             Some(id) => self.tournaments.load(&id).await?,

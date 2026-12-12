@@ -22,7 +22,8 @@ use crate::query_handler::QueryHandler;
 /// What `link` is worth to the reader signed in to `reader`, followed at `followed_at`, which it
 /// carries for the reason asking what a confirmation link is worth does: whether it still works is
 /// a comparison against the moment somebody is asking.
-#[derive(Debug)]
+///
+/// Its `Debug` leaves the link out, since it is a way in.
 pub struct WhatAMovingLinkIsWorth {
     /// What the link carries.
     pub link: String,
@@ -30,6 +31,16 @@ pub struct WhatAMovingLinkIsWorth {
     pub reader: String,
     /// When it was followed.
     pub followed_at: ReadOnlyDate,
+}
+
+impl std::fmt::Debug for WhatAMovingLinkIsWorth {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatAMovingLinkIsWorth")
+            .field("reader", &self.reader)
+            .field("followed_at", &self.followed_at)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What a link to confirm moving is worth, and where it moves the account.
@@ -52,6 +63,14 @@ pub struct WhatAMovingLinkIsWorthHandler<E: EventStore<Event = Event>> {
     links: Arc<dyn Links>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for WhatAMovingLinkIsWorthHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatAMovingLinkIsWorthHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> WhatAMovingLinkIsWorthHandler<E> {
     /// Asking, of `accounts`, about links read by `links`.
     #[must_use]
@@ -64,6 +83,11 @@ impl<E: EventStore<Event = Event>> WhatAMovingLinkIsWorthHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for WhatAMovingLinkIsWorthHandler<E> {
     type Query = WhatAMovingLinkIsWorth;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where `Links::read` does, as it says an implementation may.
     async fn handle(&self, query: &WhatAMovingLinkIsWorth) -> Result<MovingLinkWorth, Failure> {
         let reader = AccountId::from_str(&query.reader).map_err(|failure| {
             Refused::new(

@@ -80,6 +80,14 @@ pub struct TournamentsForAppsHandler {
     by_website: Arc<dyn TournamentsByWebsite>,
 }
 
+impl std::fmt::Debug for TournamentsForAppsHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsForAppsHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl TournamentsForAppsHandler {
     /// Asking `by_website` for a year's tournaments.
     #[must_use]
@@ -148,7 +156,17 @@ impl QueryHandler for TournamentsForAppsHandler {
     // The year, the page and its size are whole, positive and no larger than `LARGEST_WHOLE` once
     // they are past the checks, so making them integers loses nothing where a `usize` is 64 bits,
     // as it is on every machine the site is built for.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`).
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "whole, positive and in bounds once past the checks"
+    )]
     async fn handle(&self, query: &TournamentsForApps) -> Result<TournamentsForAppsPage, Failure> {
         checked(query)?;
         let website = Website::from_str(&query.website).map_err(as_refusal)?;

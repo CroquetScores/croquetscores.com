@@ -118,6 +118,10 @@ pub trait TournamentManagerNotes: Send + Sync + 'static {
 /// # Errors
 ///
 /// As above, and where notes are kept's own failure.
+///
+/// # Panics
+///
+/// Never in practice: only where `ManagerNote::tournament` does, and it says why it does not.
 pub async fn manager_note_of<E: EventStore<Event = Event>>(
     notes: &AggregateRepository<ManagerNoteState, E>,
     tournament: &TournamentId,

@@ -44,6 +44,14 @@ pub struct ScorersOfTournamentHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ScorersOfTournamentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ScorersOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ScorersOfTournamentHandler<E> {
     /// Listing the scorers of the tournaments kept in `tournaments`, named as the accounts kept in
     /// `accounts` are.

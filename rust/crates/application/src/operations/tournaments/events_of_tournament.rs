@@ -77,6 +77,14 @@ pub struct EventsOfTournamentHandler<E: EventStore<Event = Event>> {
     events: Arc<dyn TournamentEvents>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for EventsOfTournamentHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("EventsOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> EventsOfTournamentHandler<E> {
     /// Reading the events `events` keeps of the tournaments kept in `tournaments`, found by
     /// `addresses`, for the administrators among `accounts`.
@@ -100,6 +108,11 @@ impl<E: EventStore<Event = Event>> EventsOfTournamentHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for EventsOfTournamentHandler<E> {
     type Query = EventsOfTournament;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Tournament::name` does, and it says why it does not.
     async fn handle(
         &self,
         query: &EventsOfTournament,

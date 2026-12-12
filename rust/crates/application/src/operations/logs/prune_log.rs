@@ -52,6 +52,14 @@ pub struct PruneLogHandler<E: EventStore<Event = Event>> {
     log: Arc<dyn ServerLog>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for PruneLogHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PruneLogHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> PruneLogHandler<E> {
     /// Pruning `log`, for the administrators among `accounts`.
     #[must_use]
@@ -70,6 +78,12 @@ impl<E: EventStore<Event = Event>> PruneLogHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for PruneLogHandler<E> {
     type Command = PruneLog;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where a moment it moves is moved further from the start of 1970 than a moment can be, as
+    /// `shifted_by` says, which no length the application moves by comes near.
     async fn handle(&self, command: &PruneLog) -> Result<u64, Failure> {
         administrator_asking(&self.accounts, &command.account).await?;
         let asked = command.stamp().requested_at();

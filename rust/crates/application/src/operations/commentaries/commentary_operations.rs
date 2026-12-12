@@ -24,6 +24,10 @@ use crate::operations::tournaments::tournament_operations::{asked_by, tournament
 /// # Errors
 ///
 /// As above, and the id's own code where one is written as no id of its kind.
+///
+/// # Panics
+///
+/// Never in practice: only where `Commentary::tournament` does, and it says why it does not.
 pub async fn commentary_asked_by<E: EventStore<Event = Event>>(
     tournaments: &AggregateRepository<TournamentState, E>,
     accounts: &AggregateRepository<AccountState, E>,

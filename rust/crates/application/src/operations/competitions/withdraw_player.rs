@@ -70,6 +70,14 @@ pub struct WithdrawPlayerHandler<E: EventStore<Event = Event>> {
     competitions: Arc<AggregateRepository<CompetitionState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for WithdrawPlayerHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WithdrawPlayerHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> WithdrawPlayerHandler<E> {
     /// Withdrawing the players of the competitions, kept in `competitions`, of the tournaments kept
     /// in `tournaments`, as the accounts kept in `accounts` ask.
@@ -94,6 +102,11 @@ impl<E: EventStore<Event = Event>> WithdrawPlayerHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for WithdrawPlayerHandler<E> {
     type Command = WithdrawPlayer;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &WithdrawPlayer) -> Result<(), Failure> {
         let mut managed = competition_managed_by(
             &self.tournaments,

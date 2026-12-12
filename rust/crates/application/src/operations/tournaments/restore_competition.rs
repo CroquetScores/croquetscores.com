@@ -65,6 +65,14 @@ pub struct RestoreCompetitionHandler<E: EventStore<Event = Event>> {
     competitions: Arc<AggregateRepository<CompetitionState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for RestoreCompetitionHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RestoreCompetitionHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> RestoreCompetitionHandler<E> {
     /// Restoring the competitions of the tournaments kept in `tournaments`, as the accounts kept
     /// in `accounts` ask, putting the losers a losers knockout missed into the competitions kept
@@ -93,6 +101,11 @@ impl<E: EventStore<Event = Event>> RestoreCompetitionHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for RestoreCompetitionHandler<E> {
     type Command = RestoreCompetition;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &RestoreCompetition) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

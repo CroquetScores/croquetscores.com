@@ -147,6 +147,13 @@ impl ValidationBehaviour {
 
 #[async_trait]
 impl Behaviour for ValidationBehaviour {
+    /// Hands `request` on where it breaks no rule its validator knows, and answers with the rules it
+    /// breaks where it breaks any.
+    ///
+    /// # Panics
+    ///
+    /// Where the request's validator panics, as `CommandValidator::validate` says one may, and for
+    /// every request after that, since the lock it left poisoned is not taken again.
     async fn invoke<'a>(&self, request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         // A request nobody gave a validator is passed on as it is. Nothing invalid gets further by
         // that: whatever its handler makes from what it carries is required to be valid where it
@@ -157,8 +164,7 @@ impl Behaviour for ValidationBehaviour {
             .lock()
             .expect("the validators")
             .get(&request.type_id())
-            .map(|check| check(request))
-            .unwrap_or_default();
+            .map_or_else(Default::default, |check| check(request));
         if broken.is_empty() {
             next().await
         } else {

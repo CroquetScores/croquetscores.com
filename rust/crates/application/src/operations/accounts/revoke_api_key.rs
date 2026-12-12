@@ -78,6 +78,14 @@ pub struct RevokeApiKeyHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for RevokeApiKeyHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RevokeApiKeyHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> RevokeApiKeyHandler<E> {
     /// Revoking the keys of `accounts`.
     #[must_use]
@@ -96,6 +104,11 @@ impl<E: EventStore<Event = Event>> RevokeApiKeyHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for RevokeApiKeyHandler<E> {
     type Command = RevokeApiKey;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &RevokeApiKey) -> Result<AccountId, Failure> {
         let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(

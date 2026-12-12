@@ -96,6 +96,14 @@ pub struct ChangeTeamPlayerWorldRankingNameHandler<E: EventStore<Event = Event>>
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ChangeTeamPlayerWorldRankingNameHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ChangeTeamPlayerWorldRankingNameHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ChangeTeamPlayerWorldRankingNameHandler<E> {
     /// Changing team players' world ranking names in the tournaments kept in `tournaments`, as the
     /// accounts kept in `accounts` ask.
@@ -118,6 +126,11 @@ impl<E: EventStore<Event = Event>> ChangeTeamPlayerWorldRankingNameHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for ChangeTeamPlayerWorldRankingNameHandler<E> {
     type Command = ChangeTeamPlayerWorldRankingName;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventStore::append_events` does, as it says an implementation may.
     async fn handle(&self, command: &ChangeTeamPlayerWorldRankingName) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

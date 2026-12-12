@@ -49,6 +49,14 @@ pub struct WorldRankingPlayersMatchingHandler {
     names: Arc<dyn WorldRankingPlayerNames>,
 }
 
+impl std::fmt::Debug for WorldRankingPlayersMatchingHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WorldRankingPlayersMatchingHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl WorldRankingPlayersMatchingHandler {
     /// Finding players among those `names` finds.
     #[must_use]
@@ -65,7 +73,7 @@ impl QueryHandler for WorldRankingPlayersMatchingHandler {
         &self,
         query: &WorldRankingPlayersMatching,
     ) -> Result<PlayersMatching, Failure> {
-        let Some(sport) = WorldRankingSport::from_code(&query.sport) else {
+        let Ok(sport) = query.sport.parse::<WorldRankingSport>() else {
             return Err(Box::new(Refused::new(
                 "WorldRankingPlayersMatching.NoSuchSport",
                 "There are no world ranking players of that sport.",

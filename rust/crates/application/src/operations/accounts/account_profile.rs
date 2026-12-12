@@ -50,6 +50,14 @@ pub struct AccountProfileHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AccountProfileHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AccountProfileHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> AccountProfileHandler<E> {
     /// Finding profiles among `accounts`.
     #[must_use]
@@ -66,6 +74,11 @@ impl<E: EventStore<Event = Event>> AccountProfileHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for AccountProfileHandler<E> {
     type Query = AccountProfile;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Account::email_address` does, and it says why it does not.
     async fn handle(&self, query: &AccountProfile) -> Result<Option<Profile>, Failure> {
         let id = AccountId::from_str(&query.account).map_err(|failure| {
             Refused::new(

@@ -35,6 +35,14 @@ pub struct TournamentsAtAddressesHandler {
     by_website: Arc<dyn TournamentsByWebsite>,
 }
 
+impl std::fmt::Debug for TournamentsAtAddressesHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsAtAddressesHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl TournamentsAtAddressesHandler {
     /// Asking `by_website` for the tournaments.
     #[must_use]

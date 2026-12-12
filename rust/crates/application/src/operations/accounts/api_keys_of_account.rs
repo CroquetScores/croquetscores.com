@@ -54,6 +54,14 @@ pub struct ApiKeysOfAccountHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ApiKeysOfAccountHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ApiKeysOfAccountHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ApiKeysOfAccountHandler<E> {
     /// Listing the keys of `accounts`.
     #[must_use]

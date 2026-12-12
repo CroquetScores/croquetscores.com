@@ -150,6 +150,14 @@ pub struct ResetPasswordHandler<E: EventStore<Event = Event>> {
     links: Arc<dyn Links>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ResetPasswordHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ResetPasswordHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 /// What asking for a way back in is done with.
 pub struct ResettingWith<E: EventStore<Event = Event>> {
     /// The accounts.
@@ -166,6 +174,14 @@ pub struct ResettingWith<E: EventStore<Event = Event>> {
     pub handled: Arc<dyn HandledRequests>,
     /// What makes links.
     pub links: Arc<dyn Links>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ResettingWith<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ResettingWith")
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: EventStore<Event = Event>> ResetPasswordHandler<E> {
@@ -186,7 +202,10 @@ impl<E: EventStore<Event = Event>> ResetPasswordHandler<E> {
     // Queues `kind` to `to`, about `account` where there is one, and counts it against `whom`. A link
     // is made whatever the kind, for `looked_up`, and dropped where the kind carries none, so that
     // an asking about no account does the work one about an account does.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each asking writes to one person about one account, and each is a different thing"
+    )]
     async fn write(
         &self,
         command: &ResetPassword,
@@ -243,6 +262,15 @@ impl<E: EventStore<Event = Event>> ResetPasswordHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for ResetPasswordHandler<E> {
     type Command = ResetPassword;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `EmailAddressHasher::hash`, `EmailQueue::queue` or `Links::make` does, as each says an
+    /// implementation may. Where a moment it moves is moved further from the start of 1970 than a
+    /// moment can be, as `shifted_by` says, which no length the application moves by comes near.
+    /// Otherwise never in practice: only where `Account::email_address` does, and it says why it
+    /// does not.
     async fn handle(&self, command: &ResetPassword) -> Result<(), Failure> {
         // Asked of every asking before anything else, so that a website that is not the site's is
         // refused whatever the address: refused for some addresses and not others, it would say

@@ -13,5 +13,9 @@ pub trait CommandValidator: Send + Sync + 'static {
 
     /// Every rule `command` breaks, in the order the rules are declared, each with the fields it
     /// reads. Empty means it breaks none.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     fn validate(&self, command: &Self::Command) -> Vec<BrokenRule>;
 }

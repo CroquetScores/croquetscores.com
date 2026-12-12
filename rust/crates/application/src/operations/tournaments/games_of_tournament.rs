@@ -18,7 +18,7 @@ use crate::operations::tournaments::tournament_of_page::{
     TournamentHeading, format_of_page, heading_of, player_page_of, tournament_of_page,
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
-use crate::operations::tournaments::tournament_pages::TournamentPages;
+use crate::operations::tournaments::tournament_pages::{PeopleOfTournament, TournamentPages};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -87,6 +87,14 @@ pub struct GamesOfTournamentHandler {
     commentaries: Arc<dyn TournamentCommentaries>,
 }
 
+impl std::fmt::Debug for GamesOfTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("GamesOfTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl GamesOfTournamentHandler {
     /// Reading the tournaments found by `addresses`, as `pages` keeps them, with their
     /// competitions' games kept in `games`, and the notes and the commentaries their section bars
@@ -125,39 +133,8 @@ impl QueryHandler for GamesOfTournamentHandler {
         )
         .await?;
         let address = &tournament.address;
-        // Every player by their own id, archived ones among them, since a game an archived player
-        // played is still listed: the tournament's own, and every team's, whose players are known
-        // by their team, its name standing for what they represent and its flag theirs.
         let people = self.pages.people_of(&tournament.id).await?;
-        let mut who: HashMap<&str, PlayerInGame> = HashMap::new();
-        for player in &people.players {
-            who.insert(
-                &player.player_id,
-                PlayerInGame {
-                    player_id: player.player_id.clone(),
-                    name: player.name.clone(),
-                    representing: player.representing.clone(),
-                    handicap: player.handicap.clone(),
-                    flag: player.flag.clone(),
-                    address: player_page_of(address, player.slug.as_deref()),
-                },
-            );
-        }
-        for team in &people.teams {
-            for player in &team.players {
-                who.insert(
-                    &player.player_id,
-                    PlayerInGame {
-                        player_id: player.player_id.clone(),
-                        name: player.name.clone(),
-                        representing: Some(team.name.clone()),
-                        handicap: None,
-                        flag: team.flag.clone(),
-                        address: player_page_of(address, player.slug.as_deref()),
-                    },
-                );
-            }
-        }
+        let who = players_by_id(&people, address);
         let nameless = PlayerInGame {
             address: address.clone(),
             ..PlayerInGame::default()
@@ -239,4 +216,43 @@ impl QueryHandler for GamesOfTournamentHandler {
             finishes: tournament.finishes,
         })
     }
+}
+
+// Every player by their own id, archived ones among them, since a game an archived player played
+// is still listed: the tournament's own, and every team's, whose players are known by their team,
+// its name standing for what they represent and its flag theirs.
+fn players_by_id<'a>(
+    people: &'a PeopleOfTournament,
+    address: &str,
+) -> HashMap<&'a str, PlayerInGame> {
+    let mut who: HashMap<&str, PlayerInGame> = HashMap::new();
+    for player in &people.players {
+        who.insert(
+            &player.player_id,
+            PlayerInGame {
+                player_id: player.player_id.clone(),
+                name: player.name.clone(),
+                representing: player.representing.clone(),
+                handicap: player.handicap.clone(),
+                flag: player.flag.clone(),
+                address: player_page_of(address, player.slug.as_deref()),
+            },
+        );
+    }
+    for team in &people.teams {
+        for player in &team.players {
+            who.insert(
+                &player.player_id,
+                PlayerInGame {
+                    player_id: player.player_id.clone(),
+                    name: player.name.clone(),
+                    representing: Some(team.name.clone()),
+                    handicap: None,
+                    flag: team.flag.clone(),
+                    address: player_page_of(address, player.slug.as_deref()),
+                },
+            );
+        }
+    }
+    who
 }

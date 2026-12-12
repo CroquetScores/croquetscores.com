@@ -68,6 +68,14 @@ pub struct TeamPageHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TeamPageHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TeamPageHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> TeamPageHandler<E> {
     /// Showing the teams of the tournaments kept in `tournaments`, found by `addresses`, to the
     /// accounts kept in `accounts`.
@@ -95,6 +103,12 @@ impl<E: EventStore<Event = Event>> TeamPageHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for TeamPageHandler<E> {
     type Query = TeamPage;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Tournament::address` or `Tournament::sport` does, and each
+    /// says why it does not.
     async fn handle(&self, query: &TeamPage) -> Result<TeamAsPaged, Failure> {
         let tournament =
             tournament_at_address(&self.tournaments, self.addresses.as_ref(), &query.address)

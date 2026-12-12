@@ -31,12 +31,22 @@ use crate::query_handler::QueryHandler;
 /// The confirmation sent from the page is judged again, the same way, at the moment it arrives, so
 /// a link that worked when the page opened may have expired, or been used in another tab, by the
 /// time the form is sent; the page has to show whatever confirming answers then.
-#[derive(Debug)]
+///
+/// Its `Debug` leaves the link out, since it is a way in.
 pub struct WhatAConfirmationLinkIsWorth {
     /// What the link carries.
     pub link: String,
     /// When it was followed.
     pub followed_at: ReadOnlyDate,
+}
+
+impl std::fmt::Debug for WhatAConfirmationLinkIsWorth {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatAConfirmationLinkIsWorth")
+            .field("followed_at", &self.followed_at)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Query for WhatAConfirmationLinkIsWorth {
@@ -53,6 +63,14 @@ pub struct WhatAConfirmationLinkIsWorthHandler<E: EventStore<Event = Event>> {
     links: Arc<dyn Links>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for WhatAConfirmationLinkIsWorthHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatAConfirmationLinkIsWorthHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> WhatAConfirmationLinkIsWorthHandler<E> {
     /// Asking, of `accounts`, about links read by `links`.
     #[must_use]
@@ -65,6 +83,11 @@ impl<E: EventStore<Event = Event>> WhatAConfirmationLinkIsWorthHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for WhatAConfirmationLinkIsWorthHandler<E> {
     type Query = WhatAConfirmationLinkIsWorth;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where `Links::read` does, as it says an implementation may.
     async fn handle(
         &self,
         query: &WhatAConfirmationLinkIsWorth,

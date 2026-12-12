@@ -62,13 +62,22 @@ impl CreateApiKey {
     }
 }
 
-/// A key just made: its id, and the key itself, which is shown here and nowhere after. Not `Debug`,
-/// since the key is a way in, and must not be written anywhere an answer is.
+/// A key just made: its id, and the key itself, which is shown here and nowhere after. Its `Debug`
+/// leaves the key out, since it is a way in, and must not be written anywhere an answer is.
 pub struct CreatedApiKey {
     /// The key's id, which revoking it and changing its limits name it by.
     pub id: String,
     /// The key.
     pub key: String,
+}
+
+impl std::fmt::Debug for CreatedApiKey {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("CreatedApiKey")
+            .field("id", &self.id)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Command for CreateApiKey {
@@ -117,6 +126,14 @@ pub struct CreateApiKeyHandler<E: EventStore<Event = Event>> {
     keys: Arc<dyn ApiKeys>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for CreateApiKeyHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("CreateApiKeyHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> CreateApiKeyHandler<E> {
     /// Making keys, with `keys`, for `accounts`.
     #[must_use]
@@ -135,6 +152,12 @@ impl<E: EventStore<Event = Event>> CreateApiKeyHandler<E> {
 impl<E: EventStore<Event = Event>> CommandHandler for CreateApiKeyHandler<E> {
     type Command = CreateApiKey;
 
+    /// Carries out the command.
+    ///
+    /// # Panics
+    ///
+    /// Where `ApiKeys::make` or `EventStore::append_events` does, as each says an implementation
+    /// may.
     async fn handle(&self, command: &CreateApiKey) -> Result<CreatedApiKey, Failure> {
         let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(

@@ -20,7 +20,9 @@ use crate::failure::Failure;
 /// How many attempts an hour each limit allows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MostAnHour {
+    /// The attempts an hour allowed at signing in as one email address.
     pub by_email_address: u32,
+    /// The attempts an hour allowed from one IP address.
     pub by_ip_address: u32,
 }
 

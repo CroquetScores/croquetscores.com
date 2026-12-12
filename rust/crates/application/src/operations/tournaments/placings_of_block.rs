@@ -71,7 +71,10 @@ pub struct PlacedPlayers {
 // The share of the matches a player has decided that they have won, and nothing where they have
 // decided none. Equal shares are equal however they were made, since a division is rounded the same
 // way whatever the numbers it divides.
-#[allow(clippy::cast_precision_loss)]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "a count of matches is far below where an `f64` stops counting exactly"
+)]
 fn share_of(player: &PlayerToPlace) -> f64 {
     let decided = player.matches_won + player.matches_lost;
     if decided == 0 {
@@ -83,6 +86,10 @@ fn share_of(player: &PlayerToPlace) -> f64 {
 
 // `players` in runs of those with the same `key`, the greatest first. Each run keeps the order its
 // players came in, since a sort that keeps the order of equals leaves them in the block's.
+#[expect(
+    clippy::float_cmp,
+    reason = "the keys were sorted by `total_cmp`, and a run is of keys that are exactly the same"
+)]
 fn runs_by_most<'a>(
     players: &[&'a PlayerToPlace],
     key: impl Fn(&PlayerToPlace) -> f64,
@@ -108,7 +115,10 @@ fn runs_by_most<'a>(
 // together: players who beat one another in a ring, who never met, or whose matches were shared.
 // Only the games played in the block can say who beat whom, so what a player carries forward from
 // play elsewhere says nothing here though it counts towards the matches they have won.
-#[allow(clippy::cast_precision_loss)]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "a count of matches is far below where an `f64` stops counting exactly"
+)]
 fn by_who_beat_who<'a>(
     players: &[&'a PlayerToPlace],
     matches: &[DecidedMatch],
@@ -164,7 +174,10 @@ fn steps_for(tie_break: TieBreak, best_of: u32) -> Vec<TellsApartBy> {
 }
 
 // `level` told apart by `step`, in runs as `runs_by_most` makes them.
-#[allow(clippy::cast_precision_loss)]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "a count of games or hoops is far below where an `f64` stops counting exactly"
+)]
 fn told_apart<'a>(
     step: TellsApartBy,
     level: &[&'a PlayerToPlace],

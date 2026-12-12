@@ -47,6 +47,14 @@ pub struct TournamentsInYearHandler {
     by_website: Arc<dyn TournamentsByWebsite>,
 }
 
+impl std::fmt::Debug for TournamentsInYearHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsInYearHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl TournamentsInYearHandler {
     /// Asking `by_website` for a year's tournaments.
     #[must_use]
@@ -84,7 +92,16 @@ impl QueryHandler for TournamentsInYearHandler {
 
     // The year and the month are whole numbers within their bounds once they are past the checks,
     // so making them integers loses nothing.
-    #[allow(clippy::cast_possible_truncation)]
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`).
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the year and the month are whole and in bounds once past the checks"
+    )]
     async fn handle(&self, query: &TournamentsInYear) -> Result<Vec<TournamentOfWebsite>, Failure> {
         if !is_whole(query.year) {
             return Err(refused(

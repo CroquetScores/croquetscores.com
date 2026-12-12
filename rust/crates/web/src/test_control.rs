@@ -3455,7 +3455,7 @@ async fn add_a_log_entry(accounts: Arc<dyn AccountsToControl>, request: Request)
         .and_then(|at| at.parse::<Timestamp>().ok())
         .and_then(|at| ReadOnlyDate::from_millis(at.as_millisecond()).ok());
     let (Some(severity), Some(message), Some(written_at)) = (
-        text("severity").and_then(Severity::named),
+        text("severity").and_then(|named| named.parse::<Severity>().ok()),
         text("message"),
         written_at,
     ) else {

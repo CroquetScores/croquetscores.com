@@ -73,6 +73,14 @@ pub struct TournamentsChangedYearHandler {
     years: Arc<dyn TournamentYearChanges>,
 }
 
+impl std::fmt::Debug for TournamentsChangedYearHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentsChangedYearHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl TournamentsChangedYearHandler {
     /// Asking `years` for the tournaments that changed year.
     #[must_use]
@@ -121,7 +129,11 @@ impl QueryHandler for TournamentsChangedYearHandler {
     // The page and its size are whole, positive and no larger than the largest whole number a
     // request's number counts exactly once they are past the checks, so making them integers loses
     // nothing where a `usize` is 64 bits, as it is on every machine the site is built for.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "whole, positive and in bounds once past the checks"
+    )]
     async fn handle(
         &self,
         query: &TournamentsChangedYear,

@@ -23,5 +23,9 @@ pub trait Projection<E: Send + Sync + 'static>: Send + Sync + 'static {
     /// # Errors
     ///
     /// Its own failure, which fails the append.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn project(&self, stream: &str, first_event: u64, events: &[E]) -> Result<(), Failure>;
 }

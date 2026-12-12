@@ -17,13 +17,22 @@ use crate::operations::tournaments::tournaments_of_account::{
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
-/// What `key` may do in the tournament `tournament`. Not `Debug`, since it carries a key, which is
-/// a way in.
+/// What `key` may do in the tournament `tournament`. Its `Debug` leaves the key out,
+/// since it is a way in.
 pub struct WhatAKeyMayDoInTournament {
     /// The key, as the app sent it.
     pub key: String,
     /// The tournament, as its id is written.
     pub tournament: String,
+}
+
+impl std::fmt::Debug for WhatAKeyMayDoInTournament {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatAKeyMayDoInTournament")
+            .field("tournament", &self.tournament)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What a key may do in a tournament.
@@ -47,6 +56,14 @@ pub struct WhatAKeyMayDoInTournamentHandler {
     parts: Arc<dyn TournamentsByAccount>,
 }
 
+impl std::fmt::Debug for WhatAKeyMayDoInTournamentHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("WhatAKeyMayDoInTournamentHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl WhatAKeyMayDoInTournamentHandler {
     /// Knowing the key as `identifying` does, and the part its account has as `parts` keeps it.
     #[must_use]
@@ -65,6 +82,11 @@ impl WhatAKeyMayDoInTournamentHandler {
 impl QueryHandler for WhatAKeyMayDoInTournamentHandler {
     type Query = WhatAKeyMayDoInTournament;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where `QueryHandler::handle` does, as it says an implementation may.
     async fn handle(
         &self,
         query: &WhatAKeyMayDoInTournament,

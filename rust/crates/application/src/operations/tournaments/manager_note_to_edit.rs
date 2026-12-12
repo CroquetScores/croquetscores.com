@@ -50,6 +50,14 @@ pub struct ManagerNoteToEditHandler<E: EventStore<Event = Event>> {
     notes: Arc<AggregateRepository<ManagerNoteState, E>>,
 }
 
+impl<E: EventStore<Event = Event>> std::fmt::Debug for ManagerNoteToEditHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ManagerNoteToEditHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl<E: EventStore<Event = Event>> ManagerNoteToEditHandler<E> {
     /// Answering with notes kept in `notes` of the tournaments kept in `tournaments`, to the
     /// accounts kept in `accounts`.
@@ -73,6 +81,12 @@ impl<E: EventStore<Event = Event>> ManagerNoteToEditHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for ManagerNoteToEditHandler<E> {
     type Query = ManagerNoteToEdit;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `ManagerNote::title` or `ManagerNote::tournament` does, and
+    /// each says why it does not.
     async fn handle(&self, query: &ManagerNoteToEdit) -> Result<ManagerNoteAsItIs, Failure> {
         let tournament = managed_by(
             &self.tournaments,

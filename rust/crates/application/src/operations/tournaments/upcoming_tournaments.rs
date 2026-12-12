@@ -45,6 +45,14 @@ pub struct UpcomingTournamentsHandler {
     by_website: Arc<dyn TournamentsByWebsite>,
 }
 
+impl std::fmt::Debug for UpcomingTournamentsHandler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("UpcomingTournamentsHandler")
+            .finish_non_exhaustive()
+    }
+}
+
 impl UpcomingTournamentsHandler {
     /// Asking `by_website` for the tournaments.
     #[must_use]
@@ -67,6 +75,12 @@ fn day_after(at: ReadOnlyDate, days: i64) -> Result<String, Failure> {
 impl QueryHandler for UpcomingTournamentsHandler {
     type Query = UpcomingTournaments;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Where the domain's tables of countries are not ones that make countries, which is a fault in
+    /// them (`Countries::there_are`).
     async fn handle(
         &self,
         query: &UpcomingTournaments,
