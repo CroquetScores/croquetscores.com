@@ -27,8 +27,7 @@ use cucumber::{World, then, when};
 /// # Panics
 ///
 /// Where no account was registered at `address`, or it cannot be read back, as
-/// `Accounts::the_account_for` says; or where the account will not have the Google account
-/// linked.
+/// `Accounts::the_account_for` says; or where the account will not have the Google account linked.
 #[when(expr = "the account for {string} has the Google account {string} linked")]
 async fn has_the_google_account_linked(world: &mut Accounts, address: String, subject: String) {
     world.the_account_for(&address).await;
@@ -41,8 +40,8 @@ async fn has_the_google_account_linked(world: &mut Accounts, address: String, su
 ///
 /// # Panics
 ///
-/// Where `role` is not a role; where no account was registered at `address`, or it cannot be
-/// read back, as `Accounts::the_account_for` says; or where the account will not take the role.
+/// Where `role` is not a role; where no account was registered at `address`, or it cannot be read
+/// back, as `Accounts::the_account_for` says; or where the account will not take the role.
 #[when(expr = "the account for {string} is given the role {string}")]
 async fn is_given_the_role(world: &mut Accounts, address: String, role: String) {
     let role = Role::read(&role).unwrap_or_else(|| panic!("{role} is not a role."));
@@ -91,9 +90,9 @@ async fn makes_an_api_key(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`; where the table cannot be read; where it
-/// holds no row, or more than one, for the account; or where the row's moment is missing or
-/// is not `written`, or `written` is not a moment.
+/// Where no account was registered at `address`; where the table cannot be read; where it holds no
+/// row, or more than one, for the account; or where the row's moment is missing or is not
+/// `written`, or `written` is not a moment.
 #[then(
     regex = r#"^the (email address|Google account|role|API key) row of the account for "([^"]*)" was last changed at "([^"]*)"$"#
 )]

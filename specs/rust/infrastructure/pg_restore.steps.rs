@@ -272,8 +272,8 @@ fn was_run_as(world: &mut Restoring, program: String) {
 ///
 /// # Panics
 ///
-/// Where `pg_restore` was never asked to restore; where a lock on what was asked has been
-/// poisoned by a panic while it was held; or where a program was run.
+/// Where `pg_restore` was never asked to restore; where a lock on what was asked has been poisoned
+/// by a panic while it was held; or where a program was run.
 #[then(expr = "pg_restore was not run")]
 fn was_not_run(world: &mut Restoring) {
     // Made sure of first, that it was asked at all.
@@ -293,8 +293,8 @@ fn was_not_run(world: &mut Restoring) {
 ///
 /// # Panics
 ///
-/// Where `pg_restore` was never asked to restore, or nothing was refused, as
-/// `Restoring::refusal` says; or where it was refused with another code.
+/// Where `pg_restore` was never asked to restore, or nothing was refused, as `Restoring::refusal`
+/// says; or where it was refused with another code.
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Restoring, code: String) {
     assert_eq!(world.refusal().code(), code);
@@ -304,8 +304,8 @@ fn it_is_refused_with(world: &mut Restoring, code: String) {
 ///
 /// # Panics
 ///
-/// Where `pg_restore` was never asked to restore, or nothing was refused, as
-/// `Restoring::refusal` says; or where the refusal does not say `words`.
+/// Where `pg_restore` was never asked to restore, or nothing was refused, as `Restoring::refusal`
+/// says; or where the refusal does not say `words`.
 #[then(expr = "the refusal of pg_restore says {string}")]
 fn the_refusal_says(world: &mut Restoring, words: String) {
     let said = world.refusal().message();
@@ -316,8 +316,8 @@ fn the_refusal_says(world: &mut Restoring, words: String) {
 ///
 /// # Panics
 ///
-/// Where `pg_restore` was never asked to restore, or nothing was refused, as
-/// `Restoring::refusal` says; or where the refusal says `words`.
+/// Where `pg_restore` was never asked to restore, or nothing was refused, as `Restoring::refusal`
+/// says; or where the refusal says `words`.
 #[then(expr = "the refusal of pg_restore does not say {string}")]
 fn the_refusal_does_not_say(world: &mut Restoring, words: String) {
     let said = world.refusal().message();

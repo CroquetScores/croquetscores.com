@@ -283,8 +283,7 @@ async fn asked_and_the_computer_runs_it(world: &mut Dumping) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was not given `--format=custom`.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was not given `--format=custom`.
 #[then(expr = "pg_dump is asked for the custom format")]
 fn asked_for_the_custom_format(world: &mut Dumping) {
     assert!(world.asked().args.iter().any(|each| each == "--format=custom"));
@@ -295,8 +294,8 @@ fn asked_for_the_custom_format(world: &mut Dumping) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was given another after `--file`, or none.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was given another after `--file`, or
+/// none.
 #[then(regex = r#"^pg_dump is asked to write "(.*)"$"#)]
 fn asked_to_write(world: &mut Dumping, file: String) {
     assert_eq!(world.after("--file"), Some(file));
@@ -307,8 +306,7 @@ fn asked_to_write(world: &mut Dumping, file: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was not given `--no-password`.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was not given `--no-password`.
 #[then(expr = "pg_dump is asked never to prompt for a password")]
 fn asked_never_to_prompt(world: &mut Dumping) {
     assert!(world.asked().args.iter().any(|each| each == "--no-password"));
@@ -319,8 +317,7 @@ fn asked_never_to_prompt(world: &mut Dumping) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was not given `--table=` with it.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was not given `--table=` with it.
 #[then(expr = "pg_dump is asked for the table {string}")]
 fn asked_for_the_table(world: &mut Dumping, table: String) {
     assert!(world.asked().args.contains(&format!("--table={table}")));
@@ -331,8 +328,8 @@ fn asked_for_the_table(world: &mut Dumping, table: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was asked for another number of them.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was asked for another number of
+/// them.
 #[then(expr = "pg_dump is asked for {int} tables")]
 fn asked_for_so_many_tables(world: &mut Dumping, count: usize) {
     assert_eq!(
@@ -351,8 +348,7 @@ fn asked_for_so_many_tables(world: &mut Dumping, count: usize) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where another was run.
+/// it was held, as `ScenarioPrograms::asked` says; or where another was run.
 #[then(regex = r#"^the program run is "(.*)"$"#)]
 fn the_program_run_is(world: &mut Dumping, program: String) {
     assert_eq!(world.asked().command, program);
@@ -363,8 +359,8 @@ fn the_program_run_is(world: &mut Dumping, program: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was given another after `--host`, or none.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was given another after `--host`, or
+/// none.
 #[then(expr = "pg_dump is asked for the host {string}")]
 fn asked_for_the_host(world: &mut Dumping, host: String) {
     assert_eq!(world.after("--host"), Some(host));
@@ -375,8 +371,8 @@ fn asked_for_the_host(world: &mut Dumping, host: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was given another after `--port`, or none.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was given another after `--port`, or
+/// none.
 #[then(expr = "pg_dump is asked for the port {string}")]
 fn asked_for_the_port(world: &mut Dumping, port: String) {
     assert_eq!(world.after("--port"), Some(port));
@@ -387,8 +383,8 @@ fn asked_for_the_port(world: &mut Dumping, port: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was given another after `--username`, or none.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was given another after
+/// `--username`, or none.
 #[then(expr = "pg_dump is asked for the user {string}")]
 fn asked_for_the_user(world: &mut Dumping, user: String) {
     assert_eq!(world.after("--username"), Some(user));
@@ -399,8 +395,8 @@ fn asked_for_the_user(world: &mut Dumping, user: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where it was given another after `--dbname`, or none.
+/// it was held, as `ScenarioPrograms::asked` says; or where it was given another after `--dbname`,
+/// or none.
 #[then(expr = "pg_dump is asked for the database {string}")]
 fn asked_for_the_database(world: &mut Dumping, database: String) {
     assert_eq!(world.after("--dbname"), Some(database));
@@ -411,8 +407,8 @@ fn asked_for_the_database(world: &mut Dumping, database: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where its environment has another `PGPASSWORD`, or none.
+/// it was held, as `ScenarioPrograms::asked` says; or where its environment has another
+/// `PGPASSWORD`, or none.
 #[then(expr = "pg_dump's environment has the password {string}")]
 fn the_environment_has_the_password(world: &mut Dumping, password: String) {
     assert_eq!(world.environment("PGPASSWORD"), Some(password));
@@ -423,8 +419,7 @@ fn the_environment_has_the_password(world: &mut Dumping, password: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where its environment has a `PGPASSWORD`.
+/// it was held, as `ScenarioPrograms::asked` says; or where its environment has a `PGPASSWORD`.
 #[then(expr = "pg_dump's environment has no password")]
 fn the_environment_has_no_password(world: &mut Dumping) {
     assert_eq!(world.environment("PGPASSWORD"), None);
@@ -435,8 +430,7 @@ fn the_environment_has_no_password(world: &mut Dumping) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where one of them has it.
+/// it was held, as `ScenarioPrograms::asked` says; or where one of them has it.
 #[then(expr = "none of pg_dump's arguments has the password {string}")]
 #[then(expr = "none of pg_dump's arguments has {string}")]
 fn none_of_the_arguments_has(world: &mut Dumping, text: String) {
@@ -450,8 +444,8 @@ fn none_of_the_arguments_has(world: &mut Dumping, text: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where its environment has another `PGSSLMODE`, or none.
+/// it was held, as `ScenarioPrograms::asked` says; or where its environment has another
+/// `PGSSLMODE`, or none.
 #[then(expr = "pg_dump's environment has the ssl mode {string}")]
 fn the_environment_has_the_ssl_mode(world: &mut Dumping, mode: String) {
     assert_eq!(world.environment("PGSSLMODE"), Some(mode));
@@ -462,8 +456,7 @@ fn the_environment_has_the_ssl_mode(world: &mut Dumping, mode: String) {
 /// # Panics
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
-/// it was held, as `ScenarioPrograms::asked` says;
-/// or where its environment has a `PGSSLMODE`.
+/// it was held, as `ScenarioPrograms::asked` says; or where its environment has a `PGSSLMODE`.
 #[then(expr = "pg_dump's environment has no ssl mode")]
 fn the_environment_has_no_ssl_mode(world: &mut Dumping) {
     assert_eq!(world.environment("PGSSLMODE"), None);
@@ -473,8 +466,7 @@ fn the_environment_has_no_ssl_mode(world: &mut Dumping) {
 ///
 /// # Panics
 ///
-/// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal`
-/// says;
+/// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where it was refused with another code.
 #[then(expr = "it is refused with {string}")]
 fn it_is_refused_with(world: &mut Dumping, code: String) {
@@ -485,8 +477,7 @@ fn it_is_refused_with(world: &mut Dumping, code: String) {
 ///
 /// # Panics
 ///
-/// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal`
-/// says;
+/// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where the refusal does not say `words`.
 #[then(expr = "the refusal says {string}")]
 fn the_refusal_says(world: &mut Dumping, words: String) {
@@ -498,8 +489,7 @@ fn the_refusal_says(world: &mut Dumping, words: String) {
 ///
 /// # Panics
 ///
-/// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal`
-/// says;
+/// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where the refusal says `words`.
 #[then(expr = "the refusal does not say {string}")]
 fn the_refusal_does_not_say(world: &mut Dumping, words: String) {

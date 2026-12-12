@@ -249,9 +249,8 @@ async fn turned_off(world: &mut Script, minutes: u32) {
 #[given(expr = "the script is run with {string}")]
 #[when(expr = "the script is run with {string}")]
 async fn the_script_is_run_with(world: &mut Script, given: String) {
-    world
-        .run(&given.split_whitespace().map(str::to_owned).collect::<Vec<_>>())
-        .await;
+    let args: Vec<String> = given.split_whitespace().map(str::to_owned).collect();
+    world.run(&args).await;
 }
 
 // Words too many to write into the scenario.

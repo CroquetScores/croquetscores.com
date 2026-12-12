@@ -123,8 +123,8 @@ fn a_secret() -> String {
 ///
 /// # Panics
 ///
-/// Where no port on this machine can be listened on, as `FakeGoogle::start` says, or the
-/// client cannot be made with the scenarios' credentials and the fake's endpoints.
+/// Where no port on this machine can be listened on, as `FakeGoogle::start` says, or the client
+/// cannot be made with the scenarios' credentials and the fake's endpoints.
 #[given(expr = "a fake of Google")]
 async fn a_fake_of_google(world: &mut Believing) {
     let google = FakeGoogle::start().await;
@@ -223,9 +223,9 @@ fn google_cannot_be_reached(world: &mut Believing) {
 ///
 /// # Panics
 ///
-/// Where the scenario has not started a fake of Google; where the client will not say where
-/// to send the reader; where Google's page cannot be asked for; or where Google sends the
-/// reader nowhere, or back to a place with no code.
+/// Where the scenario has not started a fake of Google; where the client will not say where to send
+/// the reader; where Google's page cannot be asked for; or where Google sends the reader nowhere,
+/// or back to a place with no code.
 #[given(expr = "the reader has been sent to Google")]
 #[given(expr = "the reader has been sent to Google again")]
 async fn the_reader_has_been_sent(world: &mut Believing) {
@@ -481,9 +481,8 @@ async fn who_came_back_has_been_asked(world: &mut Believing) {
 ///
 /// # Panics
 ///
-/// Where the client has not been asked who came back, or refused them, as
-/// `Believing::came_back` says;
-/// or where they are known as another.
+/// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
+/// says; or where they are known as another.
 #[then(expr = "the reader is known to Google as {string}")]
 fn the_reader_is_known_as(world: &mut Believing, subject: String) {
     assert_eq!(world.came_back().subject, subject);
@@ -493,9 +492,8 @@ fn the_reader_is_known_as(world: &mut Believing, subject: String) {
 ///
 /// # Panics
 ///
-/// Where the client has not been asked who came back, or refused them, as
-/// `Believing::came_back` says;
-/// or where it is another.
+/// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
+/// says; or where it is another.
 #[then(expr = "the reader's email address is {string}")]
 fn the_readers_email_address_is(world: &mut Believing, email_address: String) {
     assert_eq!(world.came_back().email_address, email_address);
@@ -505,9 +503,8 @@ fn the_readers_email_address_is(world: &mut Believing, email_address: String) {
 ///
 /// # Panics
 ///
-/// Where the client has not been asked who came back, or refused them, as
-/// `Believing::came_back` says;
-/// or where it is not.
+/// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
+/// says; or where it is not.
 #[then(expr = "the reader's email address is said to be verified")]
 fn the_email_address_is_verified(world: &mut Believing) {
     assert!(world.came_back().email_address_verified);
@@ -517,9 +514,8 @@ fn the_email_address_is_verified(world: &mut Believing) {
 ///
 /// # Panics
 ///
-/// Where the client has not been asked who came back, or refused them, as
-/// `Believing::came_back` says;
-/// or where it is.
+/// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
+/// says; or where it is.
 #[then(expr = "the reader's email address is said not to be verified")]
 fn the_email_address_is_not_verified(world: &mut Believing) {
     assert!(!world.came_back().email_address_verified);
@@ -529,9 +525,8 @@ fn the_email_address_is_not_verified(world: &mut Believing) {
 ///
 /// # Panics
 ///
-/// Where the client has not been asked who came back, or refused them, as
-/// `Believing::came_back` says;
-/// or where they are called something else, or nothing.
+/// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
+/// says; or where they are called something else, or nothing.
 #[then(expr = "the reader is called {string}")]
 fn the_reader_is_called(world: &mut Believing, name: String) {
     assert_eq!(world.came_back().name.as_deref(), Some(name.as_str()));
@@ -541,9 +536,8 @@ fn the_reader_is_called(world: &mut Believing, name: String) {
 ///
 /// # Panics
 ///
-/// Where the client has not been asked who came back, or refused them, as
-/// `Believing::came_back` says;
-/// or where they have one.
+/// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
+/// says; or where they have one.
 #[then(expr = "the reader has no name")]
 fn the_reader_has_no_name(world: &mut Believing) {
     assert_eq!(world.came_back().name, None);

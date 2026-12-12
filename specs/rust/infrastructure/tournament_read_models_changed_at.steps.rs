@@ -24,8 +24,8 @@ use held_tournaments::{HeldTournaments, millis_of};
 ///
 /// # Panics
 ///
-/// Where the scenario's database cannot be reached, or the template it is copied from cannot
-/// be made, as `HeldTournaments::standing` says.
+/// Where the scenario's database cannot be reached, or the template it is copied from cannot be
+/// made, as `HeldTournaments::standing` says.
 #[given(expr = "every read model of tournaments")]
 async fn every_read_model(world: &mut HeldTournaments) {
     world.keeping_contents = true;
@@ -180,9 +180,9 @@ async fn moment_of(world: &mut HeldTournaments, which: &str, name: &str) -> (i64
 ///
 /// # Panics
 ///
-/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called
-/// `name`, the database cannot be reached, or there is not exactly one row with a moment; where
-/// `moment` is not a moment; or where the row last changed at another moment.
+/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called `name`,
+/// the database cannot be reached, or there is not exactly one row with a moment; where `moment` is
+/// not a moment; or where the row last changed at another moment.
 #[then(
     regex = r#"^the (address|part|search name|search competition|search player|tournament player|entry|standing) row of "([^"]*)" was last changed at "([^"]*)"$"#
 )]
@@ -198,9 +198,9 @@ async fn last_changed_at(world: &mut HeldTournaments, which: String, name: Strin
 ///
 /// # Panics
 ///
-/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called
-/// `name`, the database cannot be reached, or there is not exactly one row with a moment; where
-/// `moment` is not a moment; or where the row last changed at or before it.
+/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called `name`,
+/// the database cannot be reached, or there is not exactly one row with a moment; where `moment` is
+/// not a moment; or where the row last changed at or before it.
 #[then(
     regex = r#"^the (address|tournament|year) row of "([^"]*)" was last changed after "([^"]*)"$"#
 )]
@@ -223,9 +223,9 @@ async fn last_changed_after(
 ///
 /// # Panics
 ///
-/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called
-/// `name`, the database cannot be reached, or there is not exactly one row with a moment; or
-/// where the row last changed after now.
+/// Where the row cannot be read, as `moment_of` says: nothing of that kind was made called `name`,
+/// the database cannot be reached, or there is not exactly one row with a moment; or where the row
+/// last changed after now.
 #[then(
     regex = r#"^the (address|search name|search player|tournament player|entry|tournament|competition|year) row of "([^"]*)" was not last changed in the future$"#
 )]
@@ -259,9 +259,8 @@ async fn years_of(world: &mut HeldTournaments, name: &str) -> (i32, Option<i32>)
 ///
 /// # Panics
 ///
-/// Where the years cannot be read, as `years_of` says: no tournament called `name` was
-/// created, the database cannot be reached, or the table has no row for it; or where its
-/// years are others.
+/// Where the years cannot be read, as `years_of` says: no tournament called `name` was created, the
+/// database cannot be reached, or the table has no row for it; or where its years are others.
 #[then(expr = "the years of {string} are {int} and no year before")]
 async fn years_and_none_before(world: &mut HeldTournaments, name: String, year: i32) {
     assert_eq!(years_of(world, &name).await, (year, None));
@@ -271,9 +270,8 @@ async fn years_and_none_before(world: &mut HeldTournaments, name: String, year: 
 ///
 /// # Panics
 ///
-/// Where the years cannot be read, as `years_of` says: no tournament called `name` was
-/// created, the database cannot be reached, or the table has no row for it; or where its
-/// years are others.
+/// Where the years cannot be read, as `years_of` says: no tournament called `name` was created, the
+/// database cannot be reached, or the table has no row for it; or where its years are others.
 #[then(expr = "the years of {string} are {int} and before that {int}")]
 async fn years_and_one_before(world: &mut HeldTournaments, name: String, year: i32, before: i32) {
     assert_eq!(years_of(world, &name).await, (year, Some(before)));
