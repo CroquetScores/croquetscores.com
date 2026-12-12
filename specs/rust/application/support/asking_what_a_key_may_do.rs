@@ -47,10 +47,11 @@ impl Accounts {
     ///
     /// Where nothing has been asked yet, the asking was refused, or nothing was answered.
     fn what_it_may_do(&self) -> WhatAKeyMayDo {
-        *self.tournaments.key_may_do.expect_found(
-            &format!("It was not answered: {:?}", self.failure),
-            "Nothing was answered.",
-        )
+        match &self.tournaments.key_may_do {
+            Lookup::NotLookedFor => panic!("It was not answered: {:?}", self.failure),
+            Lookup::NothingFound => panic!("Nothing was answered."),
+            Lookup::Found(may_do) => *may_do,
+        }
     }
 }
 

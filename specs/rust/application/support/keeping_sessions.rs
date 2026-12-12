@@ -14,7 +14,10 @@ use cucumber::{World, given, then, when};
 use crate::opaque::{Behind, Opaque};
 
 #[path = "lookup.rs"]
-#[allow(dead_code)]
+#[allow(
+    dead_code,
+    reason = "each world that includes it uses only some of its methods"
+)]
 mod lookup;
 
 use lookup::Lookup;

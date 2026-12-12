@@ -5,7 +5,8 @@
 /// found. A later step checks it, and tells the three apart.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub enum Lookup<T> {
-    /// Nothing has been looked for yet.
+    /// Nothing has been looked for yet, or the looking was refused before anything could be
+    /// found.
     #[default]
     NotLookedFor,
     /// It was looked for, and nothing was found.

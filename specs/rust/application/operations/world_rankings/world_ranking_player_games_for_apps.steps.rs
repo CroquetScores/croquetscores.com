@@ -5,13 +5,6 @@
 //! were kept. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (`AI.md` section 1).
 #![warn(clippy::pedantic)]
-// The step for a player who is not kept ignores the sport it is given, and cucumber's attribute
-// hands every captured argument on by its name in code of its own beside the step, out of reach of
-// an allow on the step.
-#![allow(
-    clippy::used_underscore_binding,
-    reason = "cucumber hands on by name an argument a step ignores"
-)]
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -231,8 +224,9 @@ fn player_kept(world: &mut Telling, sport: String, name: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[given(regex = r#"^the (association croquet|golf croquet) player "([^"]*)" is not kept$"#)]
-fn player_not_kept(world: &mut Telling, _sport: String, name: String) {
+// The sport is matched and not captured, since a player who is not kept is of neither.
+#[given(regex = r#"^the (?:association croquet|golf croquet) player "([^"]*)" is not kept$"#)]
+fn player_not_kept(world: &mut Telling, name: String) {
     world.id_of(&name);
 }
 
