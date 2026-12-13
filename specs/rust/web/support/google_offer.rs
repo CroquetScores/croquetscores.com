@@ -7,7 +7,6 @@
 //! `Box` by another name: a box in Rust is something else.
 use std::sync::{Arc, Mutex};
 
-use playwright_rs::WaitUntil;
 use playwright_rs::protocol::BoundingBox;
 use regex::Regex;
 use serde_json::json;
@@ -16,6 +15,7 @@ use url::Url;
 use super::buttons::drawn_beside_a_button;
 use super::evaluate_with::evaluate_with;
 use super::languages::unmarked;
+use super::network::network_idle;
 use super::words::words_for;
 use super::world::WebWorld;
 
@@ -335,7 +335,5 @@ pub async fn press_the_offer(world: &mut WebWorld, offer: &str) {
     // And what the page it landed on asks for itself, which the admin does as it starts. Each of
     // those requests carries the session cookie and brings it back renewed, so one still on its
     // way when a scenario then signs the reader out would sign them back in again when it arrived.
-    page.wait_for_load_state(Some(WaitUntil::NetworkIdle))
-        .await
-        .unwrap_or_else(|failure| panic!("The page never fell quiet: {failure}"));
+    network_idle(world).await;
 }

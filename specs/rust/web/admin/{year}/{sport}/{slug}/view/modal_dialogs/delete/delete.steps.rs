@@ -4,11 +4,11 @@
 //! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/delete/delete.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
-use playwright_rs::WaitUntil;
 use playwright_rs::protocol::FilterOptions;
 
 use crate::support::control::all_emails;
 use crate::support::kept::kept_of;
+use crate::support::network::network_idle;
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
 
@@ -138,11 +138,7 @@ async fn the_email_to_the_managers_queued_for_says(
 async fn no_email_is_sent_to_the_managers(world: &mut WebWorld) {
     // After the dialog has had the time to have sent one, which it has once it has either closed
     // or said it was refused.
-    world
-        .page()
-        .wait_for_load_state(Some(WaitUntil::NetworkIdle))
-        .await
-        .unwrap_or_else(|failure| panic!("The page never fell quiet: {failure}"));
+    network_idle(world).await;
     let queued = queued_to_managers().await;
     assert!(queued.is_empty(), "Emails were queued: {queued:?}");
 }

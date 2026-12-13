@@ -1,10 +1,10 @@
 //! The page a reader without scripting is sent to from the register page, which says why. The
 //! TypeScript steps are `specs/web/public/java-script-required/javaScriptRequired.steps.ts`.
 use cucumber::{then, when};
-use playwright_rs::WaitUntil;
 use url::Url;
 
 use crate::support::languages::unmarked;
+use crate::support::network::network_idle;
 use crate::support::world::WebWorld;
 
 const JAVA_SCRIPT_REQUIRED: &str = "/account/java-script-required";
@@ -39,11 +39,7 @@ async fn the_java_script_required_page_is_shown(world: &mut WebWorld) {
 // by then.
 #[then("the register page is shown")]
 async fn the_register_page_is_shown(world: &mut WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(Some(WaitUntil::NetworkIdle))
-        .await
-        .unwrap_or_else(|failure| panic!("The page never settled: {failure}"));
+    network_idle(world).await;
     let at = Url::parse(&world.page().url()).expect("the page's address");
     assert_eq!(at.path(), "/account/register");
 }

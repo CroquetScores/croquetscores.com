@@ -18,6 +18,7 @@ use tokio::sync::OnceCell;
 
 use super::control::setting_up_at_the_usual_moment;
 use super::hooks;
+use super::network::open_page;
 use super::recaptcha::stand_in_for_recaptcha;
 use super::site::{end_another_site, forget, mark_the_log, site};
 use super::world::{ColourScheme, WebWorld};
@@ -148,7 +149,7 @@ pub async fn before(world: &mut WebWorld, with_browser: bool) {
             .await
             .expect("a context of the scenario's own");
         stand_in_for_recaptcha(&context, world.recaptcha_blocked.clone()).await;
-        world.page = Some(context.new_page().await.expect("a page"));
+        open_page(world, &context).await;
         world.context = Some(context);
     }
 }
@@ -229,7 +230,7 @@ pub async fn with_scripting(world: &mut WebWorld, locale: Option<&str>) {
         .await
         .expect("the cookies kept");
     stand_in_for_recaptcha(&scripted, world.recaptcha_blocked.clone()).await;
-    world.page = Some(scripted.new_page().await.expect("a page"));
+    open_page(world, &scripted).await;
     world.context = Some(scripted);
     let _ = first.close().await;
 }
@@ -257,7 +258,7 @@ pub async fn reopened_browser(world: &mut WebWorld) {
         .await
         .expect("a reopened context");
     stand_in_for_recaptcha(&reopened, world.recaptcha_blocked.clone()).await;
-    world.page = Some(reopened.new_page().await.expect("a page"));
+    open_page(world, &reopened).await;
     world.context = Some(reopened);
     let _ = first.close().await;
 }

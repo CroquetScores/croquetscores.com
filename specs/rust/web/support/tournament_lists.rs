@@ -1110,16 +1110,18 @@ async fn is_not_bold_in_the(world: &mut WebWorld, tournament: String, name: Stri
 }
 
 // The filter's fields by what each is chosen by, as tall as the browser draws them. A field is a
-// list or a day, whichever its name is for.
+// list or a day, whichever its name is for. Waited for first, as Playwright for JavaScript's
+// boundingBox waits for its element, where playwright-rs's answers at once that there is none.
 async fn filter_field_height(world: &WebWorld, field: &str) -> f64 {
+    let found = world.page().locator(format!(
+        r#".tournament-filter select[name="{field}"], .tournament-filter input[name="{field}"]"#
+    ));
+    found
+        .wait_for(None)
+        .await
+        .unwrap_or_else(|failure| panic!("The filter has no {field}: {failure}"));
     read(
-        world
-            .page()
-            .locator(format!(
-                r#".tournament-filter select[name="{field}"], .tournament-filter input[name="{field}"]"#
-            ))
-            .bounding_box()
-            .await,
+        found.bounding_box().await,
         &format!("The filter's {field} could not be measured"),
     )
     .unwrap_or_else(|| panic!("The filter has no {field}."))

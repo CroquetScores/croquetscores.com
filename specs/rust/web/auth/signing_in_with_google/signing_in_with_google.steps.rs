@@ -2,7 +2,6 @@
 //! How an offer is measured and pressed is shared with the register page's
 //! (`support/google_offer.rs`); what is here is which offer is meant.
 use cucumber::{given, then, when};
-use playwright_rs::WaitUntil;
 
 use crate::support::control::encoded;
 use crate::support::google_offer::{
@@ -11,6 +10,7 @@ use crate::support::google_offer::{
     offer_is_as_wide_as_the_email_address_field, offer_is_beneath_the_title_bar,
     offer_is_in_the_dialog, offer_looks_like_a_button, press_the_offer,
 };
+use crate::support::network::network_idle;
 use crate::support::world::WebWorld;
 
 // Known by where it goes and which page it says sent the reader, whatever it carries after that
@@ -103,7 +103,5 @@ async fn the_reader_follows_a_link_from_elsewhere(world: &mut WebWorld, go_back:
     .unwrap_or_else(|failure| panic!("The link could not be followed: {failure}"));
     // As when the offer is pressed: what the page landed on asks for itself renews the session
     // cookie, and must be done before the scenario goes on.
-    page.wait_for_load_state(Some(WaitUntil::NetworkIdle))
-        .await
-        .unwrap_or_else(|failure| panic!("The page never fell quiet: {failure}"));
+    network_idle(world).await;
 }

@@ -10,6 +10,7 @@ use playwright_rs::protocol::{Cookie, WaitForOptions, WaitForState};
 
 use crate::support::control::{account_of_session, details_of_account, sessions_hold, sessions_of};
 use crate::support::http::client;
+use crate::support::network::open_page;
 use crate::support::sessions::another_browser;
 use crate::support::time::passes;
 use crate::support::world::WebWorld;
@@ -198,7 +199,7 @@ async fn the_browser_is_closed_and_opened_again(world: &mut WebWorld) {
     if let Some(first) = world.context.take() {
         let _ = first.close().await;
     }
-    world.page = Some(opened.new_page().await.expect("a page"));
+    open_page(world, &opened).await;
     world.context = Some(opened);
 }
 

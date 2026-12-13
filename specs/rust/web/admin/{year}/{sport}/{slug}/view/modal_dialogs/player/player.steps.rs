@@ -2,11 +2,14 @@
 //! a button and reads a modal dialog is shared with the admin's other forms and dialogs; these are
 //! what the player dialog adds. The TypeScript is
 //! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/player/player.steps.ts`.
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{ClickOptions, Request, SelectOption, WaitForOptions, WaitForState};
+use playwright_rs::protocol::{
+    ClickOptions, Request, ResponseObject, SelectOption, WaitForOptions, WaitForState,
+};
 use playwright_rs::{BoundingBox, Locator};
 use regex::Regex;
 use tokio::sync::oneshot;
@@ -42,8 +45,9 @@ async fn opened(world: &WebWorld) {
 ///
 /// Playwright for Rust has a listener that cannot be taken away and no wait with a test of the
 /// answer, so each listener is left in place, and does nothing once it has told of its answer.
-/// It listens for the request being finished, which is once its answer has been read, since an
-/// answer there does not say what it was asked with.
+/// An answer there does not say what it was asked with, so the requests `wanted` takes are noted
+/// as they are sent, and the first answer to an address among them is the one told of. Not the
+/// request's being finished, which is told of for some answers and not for others.
 ///
 /// # Panics
 ///
@@ -54,10 +58,26 @@ pub async fn next_answer(
 ) -> oneshot::Receiver<()> {
     let (tell, told) = oneshot::channel();
     let tell = Arc::new(Mutex::new(Some(tell)));
+    let asked = Arc::new(Mutex::new(HashSet::<String>::new()));
+    let noting = asked.clone();
     world
         .page()
-        .on_request_finished(move |request: Request| {
-            let taken = Url::parse(&request.url()).is_ok_and(|url| wanted(&url, &request.method()));
+        .on_request(move |request: Request| {
+            let address = request.url();
+            if Url::parse(&address).is_ok_and(|url| wanted(&url, &request.method())) {
+                noting.lock().expect("what was asked").insert(address);
+            }
+            async { Ok(()) }
+        })
+        .await
+        .unwrap_or_else(|failure| panic!("The page could not be listened to: {failure}"));
+    world
+        .page()
+        .on_response(move |response: ResponseObject| {
+            let taken = asked
+                .lock()
+                .expect("what was asked")
+                .contains(response.url());
             let tell = tell.clone();
             async move {
                 if taken && let Some(tell) = tell.lock().expect("who to tell").take() {
@@ -992,7 +1012,7 @@ async fn the_dialogs_top_is_in_the_window(world: &mut WebWorld) {
 async fn the_page_is_scrolled_down_pixels(world: &mut WebWorld, distance: u32) {
     world
         .page()
-        .evaluate::<(), ()>(&format!("window.scrollTo(0, {distance})"), None)
+        .evaluate_expression(&format!("window.scrollTo(0, {distance})"))
         .await
         .unwrap_or_else(|failure| panic!("The page could not be scrolled: {failure}"));
 }

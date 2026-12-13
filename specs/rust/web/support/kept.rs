@@ -50,18 +50,15 @@ pub struct KeptRules {
     pub handicap: bool,
     pub draws_allowed: bool,
     pub world_rankings: bool,
-    #[serde(deserialize_with = "whole_or_none")]
+    #[serde(default, deserialize_with = "whole_or_none")]
     pub maximum_hoops: Option<i64>,
 }
 
 /// A number that is whole, however it is written: the site may write 13 as `13.0`, which is the
-/// same number in JSON, and a scenario counts hoops in whole numbers.
-fn whole_or_none<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<i64>, D::Error> {
-    let Some(number) = Option::<serde_json::Number>::deserialize(deserializer)? else {
-        return Ok(None);
-    };
+/// same number in JSON, and a scenario counts in whole numbers.
+fn whole_of<E: serde::de::Error>(number: &serde_json::Number) -> Result<i64, E> {
     if let Some(whole) = number.as_i64() {
-        return Ok(Some(whole));
+        return Ok(whole);
     }
     number
         .as_f64()
@@ -72,9 +69,37 @@ fn whole_or_none<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<i6
                 reason = "whole, and well within what an i64 holds, as the filter says"
             )]
             let whole = each as i64;
-            Some(whole)
+            whole
         })
-        .ok_or_else(|| serde::de::Error::custom(format!("{number} is not a whole number")))
+        .ok_or_else(|| E::custom(format!("{number} is not a whole number")))
+}
+
+fn whole<'de, D: Deserializer<'de>>(deserializer: D) -> Result<i64, D::Error> {
+    whole_of(&serde_json::Number::deserialize(deserializer)?)
+}
+
+fn whole_or_none<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<i64>, D::Error> {
+    Option::<serde_json::Number>::deserialize(deserializer)?
+        .as_ref()
+        .map(whole_of)
+        .transpose()
+}
+
+fn wholes_or_none<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Vec<i64>>, D::Error> {
+    Option::<Vec<serde_json::Number>>::deserialize(deserializer)?
+        .map(|numbers| numbers.iter().map(whole_of).collect())
+        .transpose()
+}
+
+fn wholes_by_name<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<HashMap<String, i64>, D::Error> {
+    HashMap::<String, serde_json::Number>::deserialize(deserializer)?
+        .into_iter()
+        .map(|(name, number)| Ok((name, whole_of(&number)?)))
+        .collect()
 }
 
 /// The kind of competition.
@@ -92,6 +117,7 @@ pub enum KeptKind {
 #[serde(rename_all = "camelCase")]
 pub struct KeptLosersOf {
     pub competition_id: String,
+    #[serde(deserialize_with = "whole")]
     pub round: i64,
 }
 
@@ -103,14 +129,20 @@ pub struct KeptCompetition {
     pub id: String,
     pub name: String,
     pub slug: String,
+    #[serde(deserialize_with = "whole")]
     pub order: i64,
     pub kind: KeptKind,
+    #[serde(default, deserialize_with = "whole_or_none")]
     pub places: Option<i64>,
+    #[serde(default, deserialize_with = "whole_or_none")]
     pub expected_matches: Option<i64>,
+    #[serde(default, deserialize_with = "whole_or_none")]
     pub best_of: Option<i64>,
     pub group: Option<String>,
+    #[serde(default, deserialize_with = "whole_or_none")]
     pub rounds: Option<i64>,
     pub tie_break: Option<String>,
+    #[serde(default, deserialize_with = "wholes_or_none")]
     pub draw_rounds: Option<Vec<i64>>,
     pub losers_of: Option<KeptLosersOf>,
     pub starts: Option<String>,
@@ -200,7 +232,9 @@ pub async fn kept_called(_world: &WebWorld, name: &str) -> Kept {
 pub struct KeptGame {
     pub winner: String,
     pub loser: String,
+    #[serde(deserialize_with = "whole")]
     pub winner_score: i64,
+    #[serde(deserialize_with = "whole")]
     pub loser_score: i64,
     pub winner_written: String,
     pub loser_written: String,
@@ -214,6 +248,7 @@ pub struct KeptCompetitionPlayer {
     pub tournament_player: String,
     pub withdrawn: bool,
     pub bye: bool,
+    #[serde(deserialize_with = "wholes_by_name")]
     pub carry_forward: HashMap<String, i64>,
 }
 

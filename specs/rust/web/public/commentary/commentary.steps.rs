@@ -13,7 +13,7 @@ use std::time::Duration;
 
 use cucumber::{given, then, when};
 use playwright_rs::protocol::{
-    FetchOptions, FulfillOptions, GetByRoleOptions, Request, Route, WaitForOptions, WaitUntil,
+    FetchOptions, FulfillOptions, GetByRoleOptions, Request, Route, WaitForOptions,
 };
 use playwright_rs::{AriaRole, Locator};
 use tokio::sync::oneshot;
@@ -22,6 +22,7 @@ use url::Url;
 use crate::support::browser::with_scripting;
 use crate::support::languages::unmarked;
 use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::network::network_idle;
 use crate::support::world::WebWorld;
 
 fn comments(world: &WebWorld) -> Locator {
@@ -170,7 +171,6 @@ where
     let answered = answer_to_the_post(world).await;
     sending().await;
     let answer = answered.await;
-    let page = world.page();
     // Answered in place, the page has what it needs once the answer is in: a step that reads what
     // it drew waits for it. A page loaded again is waited on until it has settled.
     let Answered::Post {
@@ -178,9 +178,7 @@ where
         navigation: false,
     } = answer
     else {
-        page.wait_for_load_state(Some(WaitUntil::NetworkIdle))
-            .await
-            .expect("the page settled");
+        network_idle(world).await;
         return;
     };
     // An answer that is an error leaves the page to decide what to do next, and it is given a
@@ -188,9 +186,7 @@ where
     // rather than missed.
     if status >= 400 && status != 422 {
         tokio::time::sleep(Duration::from_secs(1)).await;
-        page.wait_for_load_state(Some(WaitUntil::NetworkIdle))
-            .await
-            .expect("the page settled");
+        network_idle(world).await;
     }
 }
 

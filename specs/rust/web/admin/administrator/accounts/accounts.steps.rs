@@ -3,16 +3,15 @@
 //! alone could be either's. The TypeScript is
 //! `specs/web/admin/administrator/accounts/accounts.steps.ts`.
 use std::future::Future;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
 
 use cucumber::{given, then, when};
+use playwright_rs::Locator;
 use playwright_rs::protocol::{FilterOptions, WaitForOptions, WaitForState};
-use playwright_rs::{Locator, Page, Request};
 use regex::Regex;
 
 use crate::support::marks::unmarked_within;
 use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::network::network_idle;
 use crate::support::people::option_of;
 use crate::support::server_error::{A_SERVER_ERROR, answer_next_get};
 use crate::support::tournament_page::retried;
@@ -321,72 +320,9 @@ async fn is_typed_as_the_in(world: &mut WebWorld, words: String, label: String, 
         .unwrap_or_else(|failure| panic!("{label} could not be typed in: {failure}"));
 }
 
-/// What the page has asked and not yet been answered, and when it last sent or was answered.
-struct Traffic {
-    waiting: usize,
-    last: Instant,
-}
-
-/// Watches every request the page sends from now on, until it is answered or fails.
-///
-/// # Panics
-///
-/// Where the page cannot be watched.
-async fn watch_traffic(page: &Page) -> Arc<Mutex<Traffic>> {
-    let traffic = Arc::new(Mutex::new(Traffic {
-        waiting: 0,
-        last: Instant::now(),
-    }));
-    let watched = traffic.clone();
-    page.on_request(move |request: Request| {
-        let traffic = watched.clone();
-        async move {
-            {
-                let mut now = traffic.lock().expect("the traffic");
-                now.waiting += 1;
-                now.last = Instant::now();
-            }
-            // Asked after apart from the watching, which every request the page sends waits on.
-            tokio::spawn(async move {
-                while request.existing_response().is_none() && request.failure().is_none() {
-                    tokio::time::sleep(Duration::from_millis(20)).await;
-                }
-                let mut now = traffic.lock().expect("the traffic");
-                now.waiting -= 1;
-                now.last = Instant::now();
-            });
-            Ok(())
-        }
-    })
-    .await
-    .expect("the page watched");
-    traffic
-}
-
-/// Waits until the page has asked nothing for half a second, as Playwright's `networkidle` does,
-/// which Playwright for Rust only guesses at by the page having loaded.
-///
-/// # Panics
-///
-/// Where the page is still asking after half a minute.
-async fn quiet(traffic: &Mutex<Traffic>) {
-    let until = Instant::now() + Duration::from_secs(30);
-    loop {
-        {
-            let now = traffic.lock().expect("the traffic");
-            if now.waiting == 0 && now.last.elapsed() >= Duration::from_millis(500) {
-                return;
-            }
-        }
-        assert!(Instant::now() < until, "The page never stopped asking.");
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-}
-
 #[given(expr = "{string} is pressed in {string}")]
 #[when(expr = "{string} is pressed in {string}")]
 async fn is_pressed_in(world: &mut WebWorld, words: String, heading: String) {
-    let traffic = watch_traffic(world.page()).await;
     section_called(world, &heading)
         .locator(exactly("form button", &words))
         .click(None)
@@ -394,7 +330,7 @@ async fn is_pressed_in(world: &mut WebWorld, words: String, heading: String) {
         .unwrap_or_else(|failure| panic!("{words} could not be pressed: {failure}"));
     // Until what pressing it sent has been answered, which a page opened again straight after
     // would otherwise not have waited for.
-    quiet(&traffic).await;
+    network_idle(world).await;
 }
 
 async fn value_comes_to_be(world: &WebWorld, label: &str, heading: &str, expected: &str) {

@@ -5,9 +5,14 @@
 //! with, takes a keyword only with its colon, and five features open a sentence of their
 //! description with "Scenarios here read pages…". The features are copies of `specs/web`'s and are
 //! not changed to suit a parser, so such a line has a zero-width space put before it as it is read:
-//! it is still the same words to whoever reads the run's report, and no longer a keyword. Nothing
-//! else in a feature is touched, and no line is added or taken away, so every line is reported at
-//! the number it has in the file.
+//! it is still the same words to whoever reads the run's report, and no longer a keyword.
+//!
+//! The crate also ends a doc string at three double quotes anywhere on a line, where Cucumber ends
+//! it only at a line that begins with them, and `players.feature` has a line of a list that ends
+//! with a value's own quotes and the quote that closes it. So within a doc string three double
+//! quotes are escaped as Gherkin escapes them, and the step is handed them back as they are
+//! written, as Cucumber hands them over. Nothing else in a feature is touched, and no line is
+//! added or taken away, so every line is reported at the number it has in the file.
 use std::path::{Path, PathBuf};
 
 use cucumber::feature::Ext as _;
@@ -72,16 +77,46 @@ fn taken_for_a_keyword(line: &str) -> bool {
     })
 }
 
+const TRIPLE_QUOTE: &str = "\"\"\"";
+const ESCAPED_TRIPLE_QUOTE: &str = "\\\"\\\"\\\"";
+
+/// Gives back the three double quotes [`readable`] escaped in a doc string, and those the feature
+/// escaped itself, as Cucumber gives them back.
+fn unescape_doc_strings(feature: &mut gherkin::Feature) {
+    let unescape = |steps: &mut [gherkin::Step]| {
+        for text in steps.iter_mut().filter_map(|step| step.docstring.as_mut()) {
+            *text = text.replace(ESCAPED_TRIPLE_QUOTE, TRIPLE_QUOTE);
+        }
+    };
+    if let Some(background) = feature.background.as_mut() {
+        unescape(&mut background.steps);
+    }
+    for scenario in &mut feature.scenarios {
+        unescape(&mut scenario.steps);
+    }
+    for rule in &mut feature.rules {
+        if let Some(background) = rule.background.as_mut() {
+            unescape(&mut background.steps);
+        }
+        for scenario in &mut rule.scenarios {
+            unescape(&mut scenario.steps);
+        }
+    }
+}
+
 /// The text of a feature as the `gherkin` crate is to read it.
 fn readable(text: &str) -> String {
     let mut lines = Vec::new();
     let mut in_doc_string = false;
     for line in text.split_inclusive('\n') {
         let trimmed = line.trim_start();
-        if trimmed.starts_with("\"\"\"") || trimmed.starts_with("```") {
+        let delimits = trimmed.starts_with("\"\"\"") || trimmed.starts_with("```");
+        if delimits {
             in_doc_string = !in_doc_string;
         }
-        if !in_doc_string && taken_for_a_keyword(line) {
+        if in_doc_string && !delimits {
+            lines.push(line.replace(TRIPLE_QUOTE, ESCAPED_TRIPLE_QUOTE));
+        } else if !in_doc_string && taken_for_a_keyword(line) {
             let indent = line.len() - trimmed.len();
             lines.push(format!("{}\u{200B}{trimmed}", &line[..indent]));
         } else {
@@ -107,6 +142,7 @@ fn parse_file(path: &Path) -> Result<gherkin::Feature, cucumber::parser::Error> 
             })
         })?;
     feature.path = Some(path.to_path_buf());
+    unescape_doc_strings(&mut feature);
     feature
         .expand_examples()
         .map_err(cucumber::parser::Error::from)

@@ -301,13 +301,16 @@ async fn the_forms_country_list_has_lines_drawn_in_it(world: &mut WebWorld, coun
 }
 
 // Run in the page, where there is a document. The country list is the one that offers Australia.
-const DRAWN_SCRIPT: &str = r#"(() => {
+// A function, where the TypeScript's is an expression that calls one: Playwright for JavaScript
+// evaluates a string that is not a function as it is, and playwright-rs calls whatever it is given
+// with the element.
+const DRAWN_SCRIPT: &str = r#"() => {
   const select = [...document.querySelectorAll("select")].find((each) =>
     each.textContent.includes("Australia"),
   );
   const option = getComputedStyle(select.querySelector("option"));
   return { ink: option.color, ground: option.backgroundColor };
-})()"#;
+}"#;
 
 /// The colours an option of the country list is drawn in.
 #[derive(Deserialize)]
