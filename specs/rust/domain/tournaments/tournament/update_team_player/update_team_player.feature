@@ -255,6 +255,26 @@ Feature: Changing what a player in a tournament's team is
       When the player "team-player/123e4567-e89b-42d3-a456-426614174001" of the team "England" is updated by their id
       Then the team "England"'s player "Alex Another" has the world ranking name "Another, Alex"
 
+    Scenario: Of two players, the first renamed by their id keeps their world ranking name
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174001"
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Alex Another-Brown"
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
+      Then the team "England"'s player "Alex Another-Brown" has the world ranking name "Another, Alex"
+
+    Scenario: Of two players, updating the first by their id leaves the second's name as it was
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174001"
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Alex Another-Brown"
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
+      Then the team "England" has the player "Billie Bystander"
+
   Rule: An update that changes nothing records nothing
 
     Scenario: Updating a player to what they already are records nothing

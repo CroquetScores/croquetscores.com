@@ -385,6 +385,51 @@ Feature: Changing what a tournament's player is
       When the player "tournament-player/123e4567-e89b-42d3-a456-426614174001" is updated by their id
       Then the tournament's player "Alex Another" has the world ranking name "Another, Alex"
 
+    Scenario: Of two players, updating one by their id leaves the other's handicap as it was
+      Given a stream where a tournament was created as "Spring Open"
+      And the player is to represent "Canterbury Croquet Club"
+      And the player is to fly the flag "nz"
+      And the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000" with what they are to be
+      And the player is to represent "Nelson Croquet Club"
+      And the player is to fly the flag "au"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174001" with what they are to be
+      And the tournament is rebuilt from the stream
+      And the update gives the player the handicap "+4"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174001" is updated by their id
+      Then the tournament's player "Alex Another" has no handicap
+
+    Scenario: Of two players, the first updated by their id keeps their world ranking name
+      Given a stream where a tournament was created as "Spring Open"
+      And the player is to represent "Canterbury Croquet Club"
+      And the player is to fly the flag "nz"
+      And the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000" with what they are to be
+      And the player is to represent "Nelson Croquet Club"
+      And the player is to fly the flag "au"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174001" with what they are to be
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Alex Another-Brown"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
+      Then the tournament's player "Alex Another-Brown" has the world ranking name "Another, Alex"
+
+    Scenario: Of two players, updating the first by their id leaves the second's name as it was
+      Given a stream where a tournament was created as "Spring Open"
+      And the player is to represent "Canterbury Croquet Club"
+      And the player is to fly the flag "nz"
+      And the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000" with what they are to be
+      And the player is to represent "Nelson Croquet Club"
+      And the player is to fly the flag "au"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174001" with what they are to be
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Alex Another-Brown"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
+      Then the tournament has the player "Billie Bystander"
+
   Rule: An update that changes nothing records nothing
 
     Scenario: Updating a player to what they already are records nothing

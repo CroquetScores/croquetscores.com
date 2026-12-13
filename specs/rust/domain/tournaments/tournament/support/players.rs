@@ -1024,6 +1024,23 @@ fn the_tournaments_player_has_the_handicap(
     );
 }
 
+/// Checks that the tournament's player `name` has no handicap.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player has a
+/// handicap.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} has no handicap")]
+fn the_tournaments_player_has_no_handicap(world: &mut Tournaments, name: String) {
+    // Said of a player added with none, so that a handicap given to another player by an update
+    // and landing on this one is seen.
+    assert_eq!(player_named(world.tournament(), &name).handicap(), None);
+}
+
 /// Checks that the tournament's player `name` has the slug `slug`.
 ///
 /// # Panics
