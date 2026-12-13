@@ -17,6 +17,7 @@ pub async fn before(_world: &mut WebWorld) {
 pub async fn after(world: &mut WebWorld) {
     super::database_access::after().await;
     super::fake_world_rankings::after(world);
+    crate::common_database_unavailable_database_unavailable::after().await;
 }
 
 /// What modules do once every scenario of the run is over, whether they passed or not, before the
@@ -25,4 +26,7 @@ pub async fn after(world: &mut WebWorld) {
 pub async fn after_all() {
     super::help_folders::after_all();
     super::route_hits::after_all();
+    crate::common_database_unavailable_database_unavailable::after_all();
+    crate::public_help_landing_page_help_landing_page::after_all();
+    crate::api_site_help_search::after_all();
 }

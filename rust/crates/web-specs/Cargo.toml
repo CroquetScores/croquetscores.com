@@ -40,6 +40,9 @@ base64 = "0.23"
 # cucumber-rs's own is. Already in the workspace, by way of cucumber.
 clap = { version = "4", features = ["derive"] }
 cucumber = "0.23.0"
+# The rankings spreadsheet is a zip whose parts are deflated, and is read as its reader's software
+# reads it (public/rankings/the_file.rs). Already in the workspace, by way of playwright-rs.
+flate2 = "1"
 futures = "0.3.34"
 # The token the run makes up for the test control, and the keys the site is given, which nobody
 # may guess. Already in the workspace.
@@ -49,6 +52,11 @@ getrandom = "0.4"
 globwalk = "0.9"
 # The moments a scenario sets up at, written as the site reads them. Already in the workspace.
 jiff = { version = "1.1", default-features = false, features = ["std"] }
+# The order the API's countries are said to be in is English's, as `Intl.Collator("en")` puts
+# names, which comparing them character by character is not. Already in the workspace, by way of
+# the domain, which orders names by it.
+icu_collator = "2.4.0"
+icu_locale = "2.4.0"
 # The stand-in for Google signs what it says as Google does, with a key made for the run. Already
 # in the workspace, by way of the infrastructure, which checks what Google says with it.
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
