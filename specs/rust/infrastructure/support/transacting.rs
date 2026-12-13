@@ -307,7 +307,9 @@ impl CommandHandler for ExampleCommandHandler {
                 Action::LeaveTheConnectionHeld => {
                     // Held by a task the handler leaves running, as work started during a request
                     // and not waited for would hold it, and let go of a moment after the request
-                    // has finished, so that the transaction on it is rolled back.
+                    // has finished, so that the transaction on it is rolled back. Nothing waits for
+                    // the task: discarding the scenario's database closes its pool first, which
+                    // waits for every connection to come back.
                     let connection = self.unit_of_work.connection()?;
                     tokio::spawn(async move {
                         tokio::time::sleep(std::time::Duration::from_millis(200)).await;

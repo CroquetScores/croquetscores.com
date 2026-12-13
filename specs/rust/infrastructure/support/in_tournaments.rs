@@ -358,7 +358,6 @@ async fn team_added_with_its_order_written_as(
         id: TeamId::mint(),
         short_name: "AUS".to_owned(),
     };
-    world.in_it.teams.push(team.clone());
     let mut each = world.the_tournament(&tournament);
     let by = Asker::Account(world.creator_of(&tournament));
     let details = TeamDetails {
@@ -373,6 +372,10 @@ async fn team_added_with_its_order_written_as(
     data["order"] = json!(order);
     let written = Event::from_stored(added.name(), &data).expect("an event");
     let projected = world.try_append_event_to(&tournament, written).await;
+    // A team the read models refused is not one the scenario can go on to name.
+    if projected.is_ok() {
+        world.in_it.teams.push(team);
+    }
     world.projected = Some(projected.map_err(|failure| failure.to_string()));
 }
 

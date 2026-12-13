@@ -572,7 +572,9 @@ impl UnitOfWork {
             // as the TypeScript site's unit of work gives it: nothing was going to be committed,
             // and the connection still being held is a second mistake that would hide the first.
             // Only a request that answered is refused, since its answer would say the change was
-            // recorded when nothing can be.
+            // recorded when nothing can be. The failure is given as it is, and not said as the
+            // database being out of reach: that is said only where the connection cannot even roll
+            // back, and here it has not been asked to yet.
             return Err(outcome.err().unwrap_or_else(|| {
                 refused(
                     "UnitOfWork.ConnectionInUse",

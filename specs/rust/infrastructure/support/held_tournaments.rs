@@ -677,7 +677,7 @@ impl HeldTournaments {
     }
 
     /// Appends `event` to the tournament the scenario calls `called`, and projects it, saying
-    /// whether the read models took it.
+    /// whether the read models took it. An event they refuse is not kept in its stream.
     ///
     /// # Errors
     ///
@@ -699,7 +699,14 @@ impl HeldTournaments {
             id.value().to_owned(),
             u64::try_from(events.len()).expect("a count"),
         );
-        self.try_project(stream, first, vec![event]).await
+        let projected = self.try_project(stream, first, vec![event]).await;
+        // An event the read models refuse is not kept in the stream either, as the append and the
+        // projection are one transaction where the site makes them, so that nothing after it in
+        // the scenario replays it.
+        if projected.is_err() {
+            self.made[at].2.pop();
+        }
+        projected
     }
 
     /// The tournament `called` updated to be as `change` leaves what it is to be, at `at`, which is
