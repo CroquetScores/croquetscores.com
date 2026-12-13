@@ -1,6 +1,9 @@
 //! `npm run db:create-container -- --name my-postgres --username sam --password ... --port 5433`:
 //! makes a Postgres container, kept for the long run (`postgres_container_cli.feature`), as
 //! `scripts/create-postgres-container.mjs` does for the TypeScript site.
+//!
+//! The npm script still runs the TypeScript script; it is pointed here when the TypeScript site is
+//! taken away, and until then this is run by its own name.
 
 use std::collections::BTreeMap;
 use std::process::{Command, ExitCode, Stdio};

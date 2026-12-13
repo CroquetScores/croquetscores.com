@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::text::trim;
 use croquetscores_infrastructure::maintenance::Exit;
 
 /// The moment the machine's clock reads.
@@ -30,11 +31,16 @@ pub fn repository_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-/// A setting as the environment gives it, or nothing where it is not set or is not text. Read
-/// from the environment alone, as the site's own programs read theirs (`site.rs`, `migrate.rs`):
-/// the npm script that runs the program is what reads a `.env`.
+/// A setting as the environment gives it, trimmed as the site's settings are (config.rs), or
+/// nothing where it is not set, is not text, or is only space, as the TypeScript site takes it.
+/// Read from the environment alone, as the site's own programs read theirs (`site.rs`,
+/// `migrate.rs`): no `.env` is read here. The npm scripts still run the TypeScript scripts, which
+/// read it themselves; when they are pointed at these programs they will read it for them, with
+/// `node --env-file-if-exists=.env`, as `npm run dev:rust` does for the site.
 pub fn setting(name: &str) -> Option<String> {
-    std::env::var(name).ok()
+    let value = std::env::var(name).ok()?;
+    let value = trim(&value);
+    (!value.is_empty()).then(|| value.to_owned())
 }
 
 /// The arguments the program was given, after its own name.

@@ -1,5 +1,8 @@
 //! `npm run ssh`: signs the administrator in to the server from their own computer, at the address
 //! the deploy script uses (`ssh_cli.feature`), as `scripts/ssh.mjs` does for the TypeScript site.
+//!
+//! The npm script still runs the TypeScript script; it is pointed here when the TypeScript site is
+//! taken away, and until then this is run by its own name.
 
 use std::process::ExitCode;
 

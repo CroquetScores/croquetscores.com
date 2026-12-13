@@ -4,6 +4,9 @@
 //!
 //! It writes the switch the running site reads, and nothing else: it does not stop the site and
 //! does not touch the database, so it works whether the database is there or not.
+//!
+//! The npm script still runs the TypeScript script; it is pointed here when the TypeScript site is
+//! taken away, and until then this is run by its own name.
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -22,8 +25,6 @@ fn main() -> ExitCode {
     // The site's own folder's where it is not absolute, as the site reads it, whichever folder
     // this is run from.
     let file = support::setting("DATABASE_ACCESS_FILE")
-        .map(|file| file.trim().to_owned())
-        .filter(|file| !file.is_empty())
         .unwrap_or_else(|| DEFAULT_DATABASE_ACCESS_FILE.to_owned());
     let access = FileDatabaseAccess::new(FileDatabaseAccessOptions {
         path: support::repository_root().join(file),

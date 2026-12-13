@@ -3,6 +3,9 @@
 //! the site to read as it starts, as `scripts/build-version.mjs` does for the TypeScript site.
 //! Where the history is not whole, as in a build in CI, it writes none and takes away any the last
 //! build left, and says so without failing: a build that cannot know its version is still a build.
+//!
+//! The npm script still runs the TypeScript script; it is pointed here when the TypeScript site is
+//! taken away, and until then this is run by its own name.
 
 use std::process::ExitCode;
 

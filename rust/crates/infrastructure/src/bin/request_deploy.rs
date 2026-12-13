@@ -5,6 +5,9 @@
 //! (deploying.md section 8); this chooses which, and checks the server will be able to get it. Not
 //! to be confused with `scripts/deploy.sh`, which is that script, and is why this is not called
 //! `croquetscores-deploy`, the name it is installed under on the server.
+//!
+//! The npm script still runs the TypeScript script; it is pointed here when the TypeScript site is
+//! taken away, and until then this is run by its own name.
 
 use std::process::{Command, ExitCode};
 
@@ -52,16 +55,37 @@ impl DeployWorld for Computer {
         ])
     }
 
+    // A git that fails is not an answer that the commit is only here: the run stops and says why,
+    // as the TypeScript script stops where git throws, rather than telling the administrator to
+    // push a commit GitHub may already have. The script's world can answer only yes or no, so the
+    // program ends here.
     async fn on_github(&self, commit: &str) -> bool {
-        git(&[
-            "branch",
-            "--remotes",
-            "--contains",
-            commit,
-            "--list",
-            "origin/*",
-        ])
-        .is_some_and(|branches| !branches.is_empty())
+        let output = Command::new("git")
+            .args([
+                "branch",
+                "--remotes",
+                "--contains",
+                commit,
+                "--list",
+                "origin/*",
+            ])
+            .output();
+        match output {
+            Ok(output) if output.status.success() => {
+                !String::from_utf8_lossy(&output.stdout).trim().is_empty()
+            }
+            Ok(output) => {
+                eprintln!(
+                    "git could not say whether GitHub has the commit: {}",
+                    String::from_utf8_lossy(&output.stderr).trim()
+                );
+                std::process::exit(1)
+            }
+            Err(failure) => {
+                eprintln!("git could not be run: {failure}");
+                std::process::exit(1)
+            }
+        }
     }
 
     // The administrator's own key, as they sign in to the server by hand (server-setup.md), so the
