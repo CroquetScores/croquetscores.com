@@ -3,15 +3,15 @@
 //! playing and the withdrawn rather than those in use and the archived. The TypeScript is
 //! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/players/players-tab.steps.ts`.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{FilterOptions, GetByRoleOptions};
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
-use crate::admin_home_tournaments::exactly;
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    has_the_focus, read, there_soon,
-};
+use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::has_the_focus;
 use crate::support::icons::assert_drawn_as_trash_can;
 use crate::support::marks::{is_marked, unmarked_within};
+use crate::support::matching::{exact_role, exactly};
+use crate::support::modal_dialog::{dialog_of, opened};
+use crate::support::page_reads::{attached_within, nth, read, trimmed};
 use crate::support::tournament_page::{Tab, eventually, open_tab, tab_panel};
 use crate::support::world::WebWorld;
 
@@ -53,20 +53,14 @@ fn row_of(world: &WebWorld, name: &str) -> Locator {
 }
 
 async fn names_in(world: &WebWorld, list: Option<List>) -> Result<Vec<String>, String> {
-    Ok(read(
+    read(
         rows_in(world, list)
             .locator(".listed-name")
             .all_inner_texts()
             .await,
         "The names could not be read",
-    )?
-    .into_iter()
-    .map(|name| name.trim().to_owned())
-    .collect())
-}
-
-fn exact_role(name: &str) -> GetByRoleOptions {
-    GetByRoleOptions::default().name(name).exact(true)
+    )
+    .map(trimmed)
 }
 
 // By the name it is read out by, which for Up and Down is not what is shown: they are drawn as
@@ -160,7 +154,7 @@ async fn remove_for_the_player_is_a_trash_can(world: &mut WebWorld, name: String
     let remove = row_of(world, &name).locator(r#".listed-options button[data-action="remove"]"#);
     // Waited for as the TypeScript's retries wait for it; what it is drawn as is then asserted
     // once, since the shared assertion panics rather than saying what it found.
-    eventually(world, || there_soon(&remove)).await;
+    eventually(world, || attached_within(&remove, 500.0)).await;
     assert_drawn_as_trash_can(&remove).await;
 }
 
@@ -474,7 +468,7 @@ async fn struck_through(world: &WebWorld, name: &str) -> Result<bool, String> {
     let named = row_of(world, name).locator(".listed-name");
     // On the page first, as Playwright for TypeScript waits for it before it runs anything on
     // it, and Playwright for Rust does not.
-    there_soon(&named).await?;
+    attached_within(&named, 500.0).await?;
     let line: String = read(
         named
             .evaluate(
@@ -551,7 +545,7 @@ async fn on_the_player_has_the_focus(world: &mut WebWorld, option: String, name:
     let world = &*world;
     eventually(world, || async {
         let found = option_of(world, &name, &option);
-        there_soon(&found).await?;
+        attached_within(&found, 500.0).await?;
         if has_the_focus(&found).await? {
             Ok(())
         } else {
@@ -724,8 +718,8 @@ async fn is_above_the_list(world: &mut WebWorld, option: String) {
     eventually(world, || async {
         let offer = tab_offers(world, &option);
         let list = tab_panel(world).locator("ul[data-listed]").first();
-        there_soon(&offer).await?;
-        there_soon(&list).await?;
+        attached_within(&offer, 500.0).await?;
+        attached_within(&list, 500.0).await?;
         let offer = read(offer.bounding_box().await, "It could not be measured")?;
         let list = read(list.bounding_box().await, "It could not be measured")?;
         let (Some(offer), Some(list)) = (offer, list) else {
@@ -744,7 +738,7 @@ async fn is_above_the_list(world: &mut WebWorld, option: String) {
 async fn tall_enough(thing: &Locator, pixels: u32) -> Result<(), String> {
     // Measured once it is on the page, since Playwright for Rust does not wait for it before it
     // measures, as Playwright for TypeScript does.
-    there_soon(thing).await?;
+    attached_within(thing, 500.0).await?;
     let found = read(thing.bounding_box().await, "It could not be measured")?
         .ok_or_else(|| "It is not laid out.".to_owned())?;
     if found.height >= f64::from(pixels) {
@@ -812,12 +806,8 @@ async fn every_word_in_the_tab_but_the_players_own(world: &mut WebWorld) {
     regex = r#"^the (?:players|player|score|competition|team|team player|test|carry forward) dialog is titled "([^"]*)"$"#
 )]
 async fn the_dialog_is_titled(world: &mut WebWorld, title: String) {
-    let dialog = world.page().locator("dialog[open]");
-    dialog
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-    let titled = dialog
+    opened(world).await;
+    let titled = dialog_of(world)
         .locator(".dialog-title")
         .inner_text()
         .await
@@ -836,7 +826,7 @@ fn place_of(place: &str) -> usize {
 }
 
 fn row_at(world: &WebWorld, place: &str) -> Locator {
-    rows(world).nth(i32::try_from(place_of(place)).expect("a place of the four"))
+    nth(&rows(world), place_of(place))
 }
 
 fn option_at(world: &WebWorld, place: &str, option: &str) -> Locator {

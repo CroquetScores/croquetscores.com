@@ -8,7 +8,7 @@
 use cucumber::then;
 use playwright_rs::BoundingBox;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::attached;
+use crate::support::page_reads::attached;
 use crate::support::world::WebWorld;
 
 const BAR: &str = "nav.site-sections";

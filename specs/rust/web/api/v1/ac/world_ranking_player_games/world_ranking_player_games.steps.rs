@@ -9,27 +9,22 @@ use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
 use crate::api_v1_ac_world_ranking_players_world_ranking_players::id_of;
-use crate::api_v1_api_of_apps::{Headers, answered, asked, bearer, key_made, scene_of};
+use crate::api_v1_api_of_apps::{
+    Headers, answered, asked, bearer, scene_of, the_mark_it_gave, with_that_key,
+};
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
-
-fn bare(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
-}
 
 fn games_path(id: &str, more: &[(&str, &str)]) -> String {
     let asks = url::form_urlencoded::Serializer::new(String::new())
         .extend_pairs(more)
         .finish();
-    let path = format!("/api/v1/ac/world-ranking-players/{}/games", bare(id));
+    let path = format!("/api/v1/ac/world-ranking-players/{}/games", part_of(id));
     if asks.is_empty() {
         path
     } else {
         format!("{path}?{asks}")
     }
-}
-
-fn with_that_key(world: &WebWorld) -> Headers {
-    bearer(&key_made(world))
 }
 
 async fn asked_of(world: &mut WebWorld, player: &str, more: &[(&str, &str)], headers: &Headers) {
@@ -120,15 +115,7 @@ async fn asked_changed_since(world: &mut WebWorld, player: String, moment: Strin
     expr = "the games of the world ranking player {string} are asked again with that key and the mark it gave"
 )]
 async fn asked_again_with_the_mark(world: &mut WebWorld, player: String) {
-    let earlier = match scene_of(world).earlier.clone() {
-        Some(earlier) => earlier,
-        None => answered(world).clone(),
-    };
-    let mark = earlier
-        .header("etag")
-        .expect("The API gave no mark.")
-        .to_owned();
-    scene_of(world).earlier = Some(earlier);
+    let mark = the_mark_it_gave(world);
     let mut headers = with_that_key(world);
     headers.push(("if-none-match".to_owned(), mark));
     let path = games_path(&id_of(world, &player), &[]);

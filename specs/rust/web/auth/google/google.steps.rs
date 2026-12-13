@@ -477,9 +477,9 @@ async fn the_browser_no_longer_has_the_cookie(world: &mut WebWorld) {
 #[then("the browser keeps the cookie for the way back for longer than the site allows")]
 async fn the_browser_keeps_the_cookie_for_longer_than_the_site_allows(world: &mut WebWorld) {
     let kept = seconds_kept(world).await;
-    #[allow(
+    #[expect(
         clippy::cast_precision_loss,
-        reason = "ten minutes is exact in a float"
+        reason = "ten minutes in seconds is far inside the whole numbers an f64 holds exactly"
     )]
     let allowed = PENDING_SECONDS as f64;
     assert!(

@@ -9,6 +9,7 @@ use cucumber::{then, when};
 use playwright_rs::protocol::{EmulateMediaOptions, Media, Viewport};
 use playwright_rs::{BoundingBox, Locator};
 
+use crate::support::page_reads::trimmed;
 use crate::support::world::WebWorld;
 
 fn print_button(world: &WebWorld) -> Locator {
@@ -495,15 +496,14 @@ async fn each_piece_of_the_blocks_grid_names_the_player(world: &mut WebWorld, na
 }
 
 async fn trimmed_texts(world: &WebWorld, selector: &str) -> Vec<String> {
-    world
-        .page()
-        .locator(selector)
-        .all_text_contents()
-        .await
-        .expect("the texts read")
-        .iter()
-        .map(|text| text.trim().to_owned())
-        .collect()
+    trimmed(
+        world
+            .page()
+            .locator(selector)
+            .all_text_contents()
+            .await
+            .expect("the texts read"),
+    )
 }
 
 #[then("the pieces of the block's grid have every column once")]

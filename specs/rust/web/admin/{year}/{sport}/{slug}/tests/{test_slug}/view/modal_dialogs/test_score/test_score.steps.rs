@@ -4,13 +4,13 @@
 //! `specs/web/admin/{year}/{sport}/{slug}/tests/{test-slug}/view/modal-dialogs/test-score/
 //! test-score.steps.ts`.
 use cucumber::{given, then};
-use playwright_rs::Locator;
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
 use regex::Regex;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::read;
 use crate::support::kept::{games_of, kept_of, test_of};
 use crate::support::marks::unmarked_within;
+use crate::support::modal_dialog::{field_of, opened};
+use crate::support::page_reads::read;
 use crate::support::server_error::{A_SERVER_ERROR, answer_next_get};
 use crate::support::tournament_page::eventually;
 use crate::support::world::WebWorld;
@@ -24,10 +24,6 @@ const OPEN: &str = "dialog[open]";
 async fn the_tests_teams_are_answered_with_a_server_error(world: &mut WebWorld) {
     let teams = Regex::new(r"/competitions/[^/]+/teams$").expect("the pattern");
     answer_next_get(world, teams, A_SERVER_ERROR, None).await;
-}
-
-fn field_of(world: &WebWorld, label: &str) -> Locator {
-    world.page().locator(OPEN).get_by_label(label, true)
 }
 
 /// A player offered, and the team they are offered under.
@@ -110,12 +106,7 @@ async fn is_offered_after_as_the(world: &mut WebWorld, one: String, other: Strin
     "every word in the score dialog but the teams' and the players' names is in the test locale"
 )]
 async fn every_word_in_the_score_dialog_but_the_teams_and_the_players_names(world: &mut WebWorld) {
-    world
-        .page()
-        .locator(OPEN)
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
+    opened(world).await;
     let world = &*world;
     eventually(world, || async {
         let stray = unmarked_within(world, OPEN, &["select option"]).await;

@@ -13,13 +13,21 @@ use super::world::WebWorld;
 /// A tab of a tournament's page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tab {
+    /// Its players.
     Players,
+    /// Its competitions.
     Competitions,
+    /// Its teams.
     Teams,
+    /// Its tests between teams.
     Tests,
+    /// Its manager notes.
     Notes,
+    /// Its managers.
     Managers,
+    /// Its scorers.
     Scorers,
+    /// Its rankings.
     Rankings,
 }
 
@@ -134,22 +142,40 @@ where
     retried(check).await;
 }
 
-/// Asks `check` again and again, until it is satisfied or fifteen seconds have passed.
-///
-/// `check` says what it found wrong as its error, rather than by panicking as an assertion does,
-/// so that the attempts that fail before one passes are not each reported as a panic. The
-/// TypeScript harness's throws, and catches what it threw.
+/// Asks `check` again and again, until it is satisfied or fifteen seconds have passed
+/// ([`retried_for`]).
 ///
 /// # Panics
 ///
 /// With what `check` last found wrong, where it is never satisfied.
-pub async fn retried<F, Fut, E>(mut check: F)
+pub async fn retried<F, Fut, E>(check: F)
 where
     F: FnMut() -> Fut,
     Fut: Future<Output = Result<(), E>>,
     E: Display,
 {
-    let until = Instant::now() + PATIENCE;
+    retried_for(PATIENCE, check).await;
+}
+
+/// Asks `check` again and again, a twentieth of a second apart, until it is satisfied or
+/// `patience` has passed.
+///
+/// `check` says what it found wrong as its error, rather than by panicking as an assertion does,
+/// so that the attempts that fail before one passes are not each reported as a panic. The
+/// TypeScript harness's throws, and catches what it threw. How long to be patient is the caller's,
+/// since what it waits for takes as long as it takes there: a list asked of the site, a grid the
+/// browser scrolls.
+///
+/// # Panics
+///
+/// With what `check` last found wrong, where it is never satisfied.
+pub async fn retried_for<F, Fut, E>(patience: Duration, mut check: F)
+where
+    F: FnMut() -> Fut,
+    Fut: Future<Output = Result<(), E>>,
+    E: Display,
+{
+    let until = Instant::now() + patience;
     loop {
         match check().await {
             Ok(()) => return,

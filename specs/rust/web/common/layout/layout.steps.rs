@@ -9,6 +9,7 @@ use url::Url;
 
 use crate::common_remembered_sorting_remembered_sorting::decoded;
 use crate::support::languages::{CLOSES, OPENS};
+use crate::support::page_reads::{self, nth};
 use crate::support::site::site_told;
 use crate::support::tournaments::change_tournament;
 use crate::support::world::WebWorld;
@@ -63,12 +64,11 @@ const ANALYTICS_SCRIPT: &str =
     r#"script[src="https://static.cloudflareinsights.com/beacon.min.js"]"#;
 
 async fn count_of(world: &WebWorld, selector: &str) -> usize {
-    world
-        .page()
-        .locator(selector)
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("{selector} could not be counted: {failure}"))
+    page_reads::count_of(
+        &world.page().locator(selector),
+        &format!("{selector} could not be counted"),
+    )
+    .await
 }
 
 #[then("the page carries Cloudflare's web analytics")]
@@ -531,8 +531,7 @@ async fn the_footer_link_is(world: &mut WebWorld, place: String, words: String) 
         .iter()
         .position(|each| *each == place)
         .expect("a place the pattern allows");
-    let shown = footer_links(world)
-        .nth(i32::try_from(at).expect("a place among four"))
+    let shown = nth(&footer_links(world), at)
         .inner_text()
         .await
         .expect("the link read");
@@ -607,7 +606,7 @@ async fn the_panel_starts_at_the_left_edge_of_the_window(world: &mut WebWorld) {
 #[then("the panel ends at the right edge of the window")]
 async fn the_panel_ends_at_the_right_edge_of_the_window(world: &mut WebWorld) {
     let found = box_of(&panel(world), "The panel").await;
-    let width: f64 = world
+    let width = world
         .page()
         .evaluate::<(), f64>("window.innerWidth", None)
         .await

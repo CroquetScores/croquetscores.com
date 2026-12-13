@@ -93,6 +93,25 @@ pub async fn unmarked_within(world: &WebWorld, selector: &str, names: &[&str]) -
         .collect()
 }
 
+/// Nothing wrong where `stray`, what [`unmarked_within`] found in `what`, is empty, and otherwise
+/// what it holds as what a check found wrong.
+///
+/// # Errors
+///
+/// Where any words in `what` came from somewhere other than a catalogue.
+#[allow(
+    dead_code,
+    reason = "gathered here for the steps that each wrote their own, which are moved onto it after \
+              support is; to be taken away once they are"
+)]
+pub fn none_stray(stray: &[String], what: &str) -> Result<(), String> {
+    if stray.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("Words in {what} came from elsewhere: {stray:?}"))
+    }
+}
+
 // What a reader who cannot see something hears it announced as, which is an attribute rather
 // than anything on the page.
 /// The name `selector` is announced by, or nothing where it has none.

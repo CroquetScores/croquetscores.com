@@ -77,7 +77,9 @@ struct EveryLanguage(Vec<String>);
 /// A language's page as it was read.
 #[derive(Clone, Debug)]
 pub struct Read {
+    /// The language.
     pub tag: String,
+    /// What its page said.
     pub page: String,
 }
 

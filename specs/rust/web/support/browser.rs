@@ -129,13 +129,17 @@ pub fn tagged(
 /// What runs before every scenario: the site reached and told to forget what the last scenario
 /// left, the moment of setting up made the usual one, the log marked where the scenario begins,
 /// and, for a scenario tagged `@browser`, a browser of its own, with scripting switched off.
+///
+/// # Panics
+///
+/// Where the site cannot be reached or will not forget, or the browser will not open.
 pub async fn before(world: &mut WebWorld, with_browser: bool) {
     world.base_url = site().await.base_url;
     forget().await;
     setting_up_at_the_usual_moment();
     world.log_from = mark_the_log();
     world.with_browser = with_browser;
-    hooks::before(world).await;
+    hooks::before();
     if with_browser {
         // Scripting off by default, because what these scenarios are mostly here to say is that
         // the public side does not need it. A scenario about the admin asks for it back.

@@ -9,6 +9,8 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
 use crate::support::headings::{heading_of, lines_of};
+use crate::support::page_reads::nth;
+use crate::support::pages::loaded;
 use crate::support::placed::{assert_above, assert_below, assert_beside, assert_on_one_line};
 use crate::support::struck_through::{is_meta_data_struck_through, is_struck_through};
 use crate::support::world::WebWorld;
@@ -74,11 +76,7 @@ async fn the_name_of_in_the_summary_is_pressed(world: &mut WebWorld, name: Strin
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{name} could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 // Its rows ------------------------------------------------------------------------------------
@@ -268,11 +266,10 @@ async fn the_of_in_the_summary_are(
         .position(|each| *each == heading)
         .unwrap_or_else(|| panic!("The summary has no column headed {heading}."));
     assert_eq!(
-        said(
-            &row_of(world, &name)
-                .locator(".block-summary-total")
-                .nth(i32::try_from(at).expect("a small number"))
-        )
+        said(&nth(
+            &row_of(world, &name).locator(".block-summary-total"),
+            at
+        ))
         .await,
         value
     );

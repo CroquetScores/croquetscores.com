@@ -50,7 +50,10 @@ pub async fn sign_in_as(world: &WebWorld, address: &str, roles: &[&str], make_it
         .duration_since(UNIX_EPOCH)
         .expect("a clock after 1970")
         .as_secs();
-    #[allow(clippy::cast_precision_loss)]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "seconds since 1970 are far below where a double stops holding every whole number"
+    )]
     let expires = (now + SESSION_LASTS) as f64;
     // Given by the site's address, which says its domain and path, and so with neither of its own:
     // Playwright refuses a cookie that says both.

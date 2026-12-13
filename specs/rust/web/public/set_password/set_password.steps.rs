@@ -10,6 +10,7 @@ use url::Url;
 use crate::support::answers::{open_and_keep_the_answer, post_and_keep_the_answer};
 use crate::support::control::{QueuedEmail, emails_for};
 use crate::support::languages::unmarked;
+use crate::support::pages::loaded;
 use crate::support::site::logged_since;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -91,14 +92,13 @@ async fn ask(world: &mut WebWorld) {
         .unwrap_or_else(|failure| panic!("The form could not be read: {failure}"))
         .unwrap_or_default();
     world.keep(DrawnWith(action));
-    let page = world.page();
-    page.locator(format!(r#"{DIALOG} button[type="submit"]"#))
+    world
+        .page()
+        .locator(format!(r#"{DIALOG} button[type="submit"]"#))
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The dialog's button could not be pressed: {failure}"));
-    page.wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 #[when("the reader asks for a link to set a password")]
@@ -181,7 +181,7 @@ async fn the_link_sent_to_is_followed(world: &mut WebWorld, address: String) {
     let query = followed
         .query()
         .map_or_else(String::new, |query| format!("?{query}"));
-    world.link_in_hand = Some(link.clone());
+    world.link_in_hand = Some(link);
     world
         .page()
         .goto(

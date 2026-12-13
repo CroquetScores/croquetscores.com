@@ -120,7 +120,11 @@ async fn its_policy_allows_no_site_to_frame_it(world: &mut WebWorld) {
 
 #[then("its policy allows loading from the site")]
 async fn its_policy_allows_loading_from_the_site(world: &mut WebWorld) {
-    assert!(policy_for(world, "default-src").contains(&"'self'".to_owned()));
+    assert!(
+        policy_for(world, "default-src")
+            .iter()
+            .any(|place| place == "'self'")
+    );
 }
 
 #[then("its policy allows nothing else by default")]
@@ -175,7 +179,11 @@ async fn its_policy_allows_requests_to(world: &mut WebWorld, place: String) {
 
 #[then("its policy allows frames from the site")]
 async fn its_policy_allows_frames_from_the_site(world: &mut WebWorld) {
-    assert!(policy_for(world, "frame-src").contains(&"'self'".to_owned()));
+    assert!(
+        policy_for(world, "frame-src")
+            .iter()
+            .any(|place| place == "'self'")
+    );
 }
 
 /// A directive is held to the places named for it, so that a place added to one by mistake is

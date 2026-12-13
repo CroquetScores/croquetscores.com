@@ -8,6 +8,7 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
 use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::page_reads::{nth, words_of};
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 9] = [
@@ -26,24 +27,8 @@ fn place_of(which: &str) -> usize {
         .unwrap_or_else(|| panic!("There is no {which} place."))
 }
 
-fn nth(found: &Locator, at: usize) -> Locator {
-    found.nth(i32::try_from(at).expect("a small number"))
-}
-
 fn table_of(world: &WebWorld) -> Locator {
     world.page().locator("main .team-summary")
-}
-
-/// What is said, as a reader reads it, one space between each word.
-async fn said(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be read: {failure}"))
-        .unwrap_or_default()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 /// The row of `team`, by its name and nothing more, as the TypeScript steps find it with a
@@ -79,9 +64,10 @@ async fn span_of(group: &Locator) -> usize {
 #[then(regex = r#"^the (first|second|third) team of the summary is "(.*)"$"#)]
 async fn the_nth_team_of_the_summary_is(world: &mut WebWorld, which: String, team: String) {
     assert_eq!(
-        said(
+        words_of(
             &nth(&table_of(world).locator("tbody > tr"), place_of(&which))
-                .locator(".team-summary-team")
+                .locator(".team-summary-team"),
+            "It could not be read"
         )
         .await,
         team
@@ -122,7 +108,8 @@ async fn the_teams_summary_has_no_column_headed_under(
                 .get(at)
                 .unwrap_or_else(|| panic!("There is no column {at} beneath the groups."));
             assert!(
-                said(each).await != group || said(column).await != heading,
+                words_of(each, "It could not be read").await != group
+                    || words_of(column, "It could not be read").await != heading,
                 "There is a column headed {heading} under {group}."
             );
             at += 1;
@@ -154,7 +141,11 @@ async fn the_nth_column_of_the_teams_summary_is_headed_under(
 ) {
     let at = place_of(&which);
     assert_eq!(
-        said(&nth(&table_of(world).locator(".team-summary-heading"), at)).await,
+        words_of(
+            &nth(&table_of(world).locator(".team-summary-heading"), at),
+            "It could not be read"
+        )
+        .await,
         heading
     );
     let groups = all_of(&table_of(world).locator(".team-summary-group")).await;
@@ -163,7 +154,7 @@ async fn the_nth_column_of_the_teams_summary_is_headed_under(
     for each in &groups {
         reached += span_of(each).await;
         if at < reached {
-            under = Some(said(each).await);
+            under = Some(words_of(each, "It could not be read").await);
             break;
         }
     }
@@ -180,10 +171,13 @@ async fn the_nth_number_of_in_the_summary_is(
     number: String,
 ) {
     assert_eq!(
-        said(&nth(
-            &row_of(world, &team).locator(".team-summary-number"),
-            place_of(&which)
-        ))
+        words_of(
+            &nth(
+                &row_of(world, &team).locator(".team-summary-number"),
+                place_of(&which)
+            ),
+            "It could not be read"
+        )
         .await,
         number
     );
@@ -192,7 +186,11 @@ async fn the_nth_number_of_in_the_summary_is(
 #[then(expr = "the summary's first heading is {string}")]
 async fn the_summarys_first_heading_is(world: &mut WebWorld, name: String) {
     assert_eq!(
-        said(&table_of(world).locator("thead .team-summary-corner")).await,
+        words_of(
+            &table_of(world).locator("thead .team-summary-corner"),
+            "It could not be read"
+        )
+        .await,
         name
     );
 }

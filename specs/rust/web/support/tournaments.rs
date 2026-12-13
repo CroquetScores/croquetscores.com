@@ -11,7 +11,7 @@
 // The steps that say who changed a tournament ignore who it was, since the control is told as its
 // manager, and cucumber's attribute hands every captured argument on by its name in code of its
 // own beside the step, out of reach of an allow on the step.
-#![allow(
+#![expect(
     clippy::used_underscore_binding,
     reason = "cucumber hands on by name an argument a step ignores"
 )]

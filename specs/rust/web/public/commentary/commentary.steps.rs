@@ -12,17 +12,18 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{
-    FetchOptions, FulfillOptions, GetByRoleOptions, Request, Route, WaitForOptions,
-};
+use playwright_rs::protocol::{FetchOptions, FulfillOptions, Request, Route, WaitForOptions};
 use playwright_rs::{AriaRole, Locator};
 use tokio::sync::oneshot;
 use url::Url;
 
 use crate::support::browser::with_scripting;
 use crate::support::languages::unmarked;
+use crate::support::matching::{escaped, exact_role};
 use crate::support::modal_dialog::pattern_in_selector;
 use crate::support::network::network_idle;
+use crate::support::page_reads::nth;
+use crate::support::pages::{loaded, opened};
 use crate::support::world::WebWorld;
 
 fn comments(world: &WebWorld) -> Locator {
@@ -42,7 +43,7 @@ fn comment_at(world: &WebWorld, which: &str) -> Locator {
         .iter()
         .position(|each| *each == which)
         .unwrap_or_else(|| panic!("There is no {which} comment."));
-    comments(world).nth(i32::try_from(at).expect("a small number"))
+    nth(&comments(world), at)
 }
 
 fn comment_box(world: &WebWorld) -> Locator {
@@ -52,14 +53,7 @@ fn comment_box(world: &WebWorld) -> Locator {
 /// The words exactly, rather than anything whose words hold them, as a pattern Playwright reads
 /// in a selector.
 fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    pattern_in_selector(&format!(r"^\s*{escaped}\s*$"))
+    pattern_in_selector(&format!(r"^\s*{}\s*$", escaped(words)))
 }
 
 // Waited for a moment to be there, and not refused for being late: the step that follows says
@@ -251,10 +245,7 @@ async fn the_comment_draws_bold(world: &mut WebWorld, which: String, text: Strin
 fn link_in(world: &WebWorld, which: &str, name: &str) -> Locator {
     comment_at(world, which)
         .locator(".comment-text")
-        .get_by_role(
-            AriaRole::Link,
-            Some(GetByRoleOptions::default().name(name).exact(true)),
-        )
+        .get_by_role(AriaRole::Link, Some(exact_role(name)))
 }
 
 #[then(regex = r#"^the (first|second|third|last) comment's link "(.*)" leads to "(.*)"$"#)]
@@ -349,11 +340,7 @@ async fn the_way_to_the_comment_is_pressed(world: &mut WebWorld, way: String, wh
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The way to {way} could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 #[then(
@@ -401,10 +388,7 @@ async fn the_way_to_the_comment_is_a_shape_named(
     );
     assert_eq!(
         comment_at(world, &which)
-            .get_by_role(
-                AriaRole::Link,
-                Some(GetByRoleOptions::default().name(name.as_str()).exact(true)),
-            )
+            .get_by_role(AriaRole::Link, Some(exact_role(&name)))
             .get_attribute("class")
             .await
             .expect("the link read"),
@@ -441,11 +425,7 @@ async fn the_way_to_delete_the_comment_comes_after_the_way_to_edit_it(
 #[when(expr = "the page at {string} is open with scripting on")]
 async fn the_page_at_is_open_with_scripting_on(world: &mut WebWorld, path: String) {
     with_scripting(world, None).await;
-    world
-        .page()
-        .goto(&format!("{}{path}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{path} would not open: {failure}"));
+    opened(world, &path).await;
 }
 
 // The page is sent away by the keys, so the next step waits for the page it is sent to.
@@ -583,8 +563,7 @@ async fn the_comment_box_holds_what_was_typed(world: &mut WebWorld) {
     let TypedIn(typed) = world
         .kept::<TypedIn>()
         .expect("Nothing was typed into the comment box.");
-    let typed = typed.clone();
-    assert_eq!(box_holds(world).await, typed);
+    assert_eq!(&box_holds(world).await, typed);
 }
 
 // Beneath it, and read out with it.
@@ -729,7 +708,11 @@ async fn seconds_pass_on_the_browsers_clock(world: &mut WebWorld, seconds: u64) 
 // so the page's own post, which is from this site, says that it is.
 fn asked_as(extra_headers: &HashMap<String, String>, route: &Route) -> HashMap<String, String> {
     let mut headers = route.request().headers();
-    headers.extend(extra_headers.clone());
+    headers.extend(
+        extra_headers
+            .iter()
+            .map(|(name, value)| (name.clone(), value.clone())),
+    );
     headers.insert("sec-fetch-site".to_owned(), "same-origin".to_owned());
     headers
 }

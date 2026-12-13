@@ -15,28 +15,17 @@ use regex::Regex;
 use tokio::sync::oneshot;
 use url::Url;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attached, read, there_soon,
-};
 use crate::support::kept::{KeptPlayer, kept_of};
 use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::tournament_page::{eventually, tab_panel};
+use crate::support::modal_dialog::{dialog_of, opened, pattern_in_selector, status};
+use crate::support::page_reads::{attached, attached_within, read, trimmed};
+use crate::support::tournament_page::{eventually, retried, tab_panel};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
+// The open dialog as a selector rather than a locator, for the page to be asked about and for the
+// marks to be looked for within: the one `dialog_of` finds.
 const OPEN: &str = "dialog[open]";
-
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator(OPEN)
-}
-
-async fn opened(world: &WebWorld) {
-    dialog_of(world)
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-}
 
 /// What a scenario is waiting to be answered: the next answer the page is given that `wanted`
 /// takes, by its address and the method it was asked with. Listened for before what makes the
@@ -160,7 +149,7 @@ async fn the_dialog_asks_for(world: &mut WebWorld, label: String) {
     let world = &*world;
     // A field may arrive once the dialog has learned what it is for, as a test's group does once
     // the tournament has said what its format has.
-    crate::support::tournament_page::retried(|| async {
+    retried(|| async {
         let count = read(
             dialog_of(world).get_by_label(&label, true).count().await,
             "The dialog could not be read",
@@ -272,14 +261,13 @@ async fn flags_offered(world: &WebWorld) -> Vec<String> {
         )
         .await
         .unwrap_or_else(|failure| panic!("No flags arrived: {failure}"));
-    flag_list(world)
-        .locator("option")
-        .all_inner_texts()
-        .await
-        .unwrap_or_else(|failure| panic!("The flags could not be read: {failure}"))
-        .iter()
-        .map(|words| words.trim().to_owned())
-        .collect()
+    trimmed(
+        flag_list(world)
+            .locator("option")
+            .all_inner_texts()
+            .await
+            .unwrap_or_else(|failure| panic!("The flags could not be read: {failure}")),
+    )
 }
 
 #[given(expr = "the flag {string} is chosen")]
@@ -417,10 +405,6 @@ async fn a_line_is_drawn_in_the_list_of_flags_after(world: &mut WebWorld, flag: 
 }
 
 // What it says -----------------------------------------------------------------------
-
-fn status(world: &WebWorld) -> Locator {
-    dialog_of(world).locator(r#"[role="status"]"#)
-}
 
 async fn status_says(world: &WebWorld) -> Result<String, String> {
     read(
@@ -926,14 +910,13 @@ async fn the_dialog_about_byes_says_the_words_for(world: &mut WebWorld, key: Str
 #[then(expr = "the dialog about byes offers {string} alone")]
 async fn the_dialog_about_byes_offers_alone(world: &mut WebWorld, name: String) {
     byes_opened(world).await;
-    let buttons: Vec<String> = byes_dialog_of(world)
-        .locator("button")
-        .all_inner_texts()
-        .await
-        .unwrap_or_else(|failure| panic!("The dialog about byes could not be read: {failure}"))
-        .iter()
-        .map(|words| words.trim().to_owned())
-        .collect();
+    let buttons = trimmed(
+        byes_dialog_of(world)
+            .locator("button")
+            .all_inner_texts()
+            .await
+            .unwrap_or_else(|failure| panic!("The dialog about byes could not be read: {failure}")),
+    );
     assert_eq!(buttons, [name]);
 }
 
@@ -959,7 +942,7 @@ async fn is_completed_with(world: &mut WebWorld, label: String, words: String) {
     let world = &*world;
     eventually(world, || async {
         let found = rest(world, &label);
-        there_soon(&found).await?;
+        attached_within(&found, 500.0).await?;
         let shown = read(found.text_content().await, "The field could not be read")?;
         if shown.as_deref() == Some(words.as_str()) {
             Ok(())

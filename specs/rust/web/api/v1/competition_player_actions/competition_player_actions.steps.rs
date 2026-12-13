@@ -10,6 +10,7 @@ use crate::api_site_advantage_api_scene::within;
 use crate::api_v1_api_of_apps::{answered, told};
 use crate::api_v1_permissions_permissions::bare;
 use crate::support::control::encoded;
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
 
 fn action_of(what: &str) -> &'static str {
@@ -21,10 +22,6 @@ fn action_of(what: &str) -> &'static str {
         "removed" => "remove",
         _ => unreachable!("the step's pattern allows no other"),
     }
-}
-
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
 }
 
 // The tournament, the competition and the player, each by the part of its id after its kind.

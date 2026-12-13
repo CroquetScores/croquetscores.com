@@ -20,37 +20,49 @@ use serde_json::{Map, Value};
 /// The colour scheme a scenario's machine says it prefers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ColourScheme {
+    /// Light.
     Light,
+    /// Dark.
     Dark,
 }
 
 /// A tournament the scenario made, by the name it gave it.
 #[derive(Clone, Debug)]
 pub struct MadeTournament {
+    /// Its id.
     pub id: String,
+    /// The email address of the account that made it, or nothing where the API made it.
     pub manager: String,
+    /// What the site was told it is, as the form would tell it.
     pub request: Map<String, Value>,
+    /// Its address on the site, after the slash.
     pub address: String,
 }
 
 /// A team the scenario added, by the name it gave it.
 #[derive(Clone, Debug)]
 pub struct MadeTeam {
+    /// Its id.
     pub id: String,
+    /// Its short name.
     pub short_name: String,
 }
 
 /// A test the scenario added, by the name it gave it.
 #[derive(Clone, Debug)]
 pub struct MadeTest {
+    /// Its id.
     pub id: String,
+    /// What the site was told it is.
     pub request: Map<String, Value>,
 }
 
 /// What a page read without a browser said, and how it was answered.
 #[derive(Clone, Debug)]
 pub struct Looked {
+    /// What it said.
     pub body: String,
+    /// Its HTTP status.
     pub status: u16,
 }
 
@@ -61,8 +73,9 @@ pub struct WebWorld {
     /// Where the site is listening, such as `http://127.0.0.1:50123`, with no slash after.
     pub base_url: String,
 
-    /// The scenario's browser, where it is tagged `@browser`, and the page in it.
+    /// The scenario's browser, where it is tagged `@browser`.
     pub context: Option<BrowserContext>,
+    /// The page open in the scenario's browser.
     pub page: Option<Page>,
 
     /// The session a scenario that asks the API without a browser holds, as the cookie a browser
@@ -75,6 +88,9 @@ pub struct WebWorld {
     /// What the scenario's browser says on every request: the languages its reader reads, and the
     /// website a proxy says it was asked for.
     pub extra_headers: HashMap<String, String>,
+
+    /// Whether the focus stayed within the dialog all the while it was moved round it, once it
+    /// has been.
     pub focus_never_left: Option<bool>,
 
     /// The tournaments the scenario made, by the name it gave them.
@@ -92,8 +108,9 @@ pub struct WebWorld {
     /// Where in the site's log this scenario begins.
     pub log_from: usize,
 
-    /// The link a scenario is about to follow, and whose mail it came from.
+    /// The link a scenario is about to follow.
     pub link_in_hand: Option<String>,
+    /// The email address of the email the link in hand came from.
     pub address_in_hand: Option<String>,
 
     /// Other browsers the scenario opened, standing in for other devices.
@@ -102,20 +119,25 @@ pub struct WebWorld {
     /// What the accounts the scenario made are called, by address.
     pub account_names: HashMap<String, String>,
 
-    /// The ids of the commentaries and comments the scenario added.
+    /// The ids of the commentaries the scenario added.
     pub commentaries: HashMap<String, String>,
+    /// The ids of the comments the scenario added.
     pub comments: HashMap<String, String>,
 
     /// What the scenario has said of the next player it adds.
     pub of_the_next_player: Map<String, Value>,
 
-    /// What the scenario has said of the next team and the next test it adds.
+    /// What the scenario has said of the next team it adds.
     pub of_the_next_team: Map<String, Value>,
+    /// What the scenario has said of the next test it adds.
     pub of_the_next_test: Map<String, Value>,
 
-    /// The teams and tests the scenario added, by the names it gave them.
+    /// The ids of the team players the scenario added, by their tournament and the names it gave
+    /// them.
     pub team_players: HashMap<String, String>,
+    /// The teams the scenario added, by the names it gave them.
     pub teams: HashMap<String, MadeTeam>,
+    /// The tests the scenario added, by the names it gave them.
     pub tests: HashMap<String, MadeTest>,
 
     /// Whether the scenario's browser is one that never loads Google's script. Shared with the
@@ -125,14 +147,22 @@ pub struct WebWorld {
     /// The name of the tournament the scenario made last.
     pub last_tournament: Option<String>,
 
-    /// What the scenario has said of the next knockout and the next block it adds.
+    /// What the scenario has said of the next knockout it adds.
     pub of_the_next_knockout: Map<String, Value>,
+    /// What the scenario has said of the next block it adds.
     pub of_the_next_block: Map<String, Value>,
 
-    /// The ids the site gave what the scenario added, by the names it gave them.
+    /// The ids the site gave the competitions the scenario added, by tournament and the names it
+    /// gave them.
     pub competitions: HashMap<String, String>,
+    /// The ids the site gave the players the scenario added, by tournament and the names it gave
+    /// them.
     pub players: HashMap<String, String>,
+    /// The ids the site gave the players the scenario entered in competitions, by tournament,
+    /// competition and the player's name.
     pub entered: HashMap<String, String>,
+    /// The ids the site gave the games the scenario added, by tournament, competition, and who beat
+    /// whom.
     pub games: HashMap<String, String>,
 
     /// What the scenario has said of the next tournament it creates.

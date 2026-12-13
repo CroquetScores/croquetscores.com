@@ -11,6 +11,7 @@ use playwright_rs::protocol::FetchOptions;
 use serde_json::json;
 
 use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::page_reads::said;
 use crate::support::tournament_page::retried;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -26,11 +27,6 @@ fn button_called(world: &WebWorld, words: &str) -> Locator {
 
 fn status(world: &WebWorld) -> Locator {
     world.page().locator("main [data-access]")
-}
-
-/// What Playwright said went wrong, as what a check found wrong.
-fn said<T>(result: playwright_rs::Result<T>) -> Result<T, String> {
-    result.map_err(|failure| failure.to_string())
 }
 
 /// Checks again and again that the attribute `name` of `found` is `expected`.

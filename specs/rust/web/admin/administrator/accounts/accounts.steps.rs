@@ -12,6 +12,7 @@ use regex::Regex;
 use crate::support::marks::unmarked_within;
 use crate::support::modal_dialog::pattern_in_selector;
 use crate::support::network::network_idle;
+use crate::support::page_reads::{said, trimmed};
 use crate::support::people::option_of;
 use crate::support::server_error::{A_SERVER_ERROR, answer_next_get};
 use crate::support::tournament_page::retried;
@@ -24,11 +25,6 @@ fn exactly(selector: &str, words: &str) -> String {
         "{selector} >> internal:has-text={}",
         pattern_in_selector(&format!("^{}$", regex::escape(words)))
     )
-}
-
-/// What Playwright said went wrong, as what a check found wrong.
-fn said<T>(result: playwright_rs::Result<T>) -> Result<T, String> {
-    result.map_err(|failure| failure.to_string())
 }
 
 fn sections(world: &WebWorld) -> Locator {
@@ -101,15 +97,13 @@ async fn the_accounts_holding_the_role_are_answered_with_a_server_error(
 }
 
 async fn headings(world: &WebWorld) -> Result<Vec<String>, String> {
-    Ok(said(
+    said(
         sections(world)
             .locator(".people-heading")
             .all_inner_texts()
             .await,
-    )?
-    .iter()
-    .map(|heading| heading.trim().to_owned())
-    .collect())
+    )
+    .map(trimmed)
 }
 
 #[then(expr = "the section {string} is on the page")]
@@ -177,15 +171,13 @@ fn rows(world: &WebWorld, heading: &str) -> Locator {
 }
 
 async fn names_in(world: &WebWorld, heading: &str) -> Result<Vec<String>, String> {
-    Ok(said(
+    said(
         rows(world, heading)
             .locator(".listed-name")
             .all_inner_texts()
             .await,
-    )?
-    .iter()
-    .map(|name| name.trim().to_owned())
-    .collect())
+    )
+    .map(trimmed)
 }
 
 fn row_of(world: &WebWorld, heading: &str, name: &str) -> Locator {

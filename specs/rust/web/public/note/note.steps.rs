@@ -3,9 +3,9 @@
 //!
 //! A note's page is drawn by the server, so what is read is there once the page has loaded.
 use cucumber::{given, then};
-use playwright_rs::protocol::GetByRoleOptions;
 use playwright_rs::{AriaRole, Locator};
 
+use crate::support::matching::exact_role;
 use crate::support::world::WebWorld;
 
 fn note_text(world: &WebWorld) -> Locator {
@@ -13,14 +13,7 @@ fn note_text(world: &WebWorld) -> Locator {
 }
 
 fn link_in_note(world: &WebWorld, words: &str) -> Locator {
-    note_text(world).get_by_role(
-        AriaRole::Link,
-        Some(
-            GetByRoleOptions::default()
-                .name(words.to_owned())
-                .exact(true),
-        ),
-    )
+    note_text(world).get_by_role(AriaRole::Link, Some(exact_role(words)))
 }
 
 async fn inner_text_of(found: &Locator) -> String {

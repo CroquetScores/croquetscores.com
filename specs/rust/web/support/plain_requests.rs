@@ -13,8 +13,11 @@ use super::world::WebWorld;
 /// What the site answered.
 #[derive(Clone, Debug)]
 pub struct Answered {
+    /// Its HTTP status.
     pub status: u16,
+    /// Its headers.
     pub headers: HeaderMap,
+    /// Its body, as text.
     pub body: String,
 }
 
@@ -64,15 +67,19 @@ pub fn json_of(world: &WebWorld) -> Value {
 /// How a plain request is sent.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PlainMethod {
+    /// A GET.
     #[default]
     Get,
+    /// A POST.
     Post,
 }
 
 /// What a plain request carries besides its address.
 #[derive(Clone, Debug, Default)]
 pub struct Plainly {
+    /// How it asks.
     pub method: PlainMethod,
+    /// What it sends, where it sends anything.
     pub body: Option<String>,
     /// Whether the body is a form, as a browser sends one, rather than JSON.
     pub form: bool,

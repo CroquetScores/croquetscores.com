@@ -30,7 +30,9 @@ window.grecaptcha = {
 /// A service the site asks.
 #[derive(Clone, Copy, Debug)]
 pub enum Service {
+    /// Google's reCAPTCHA, which judges whether a reader is a person.
     Recaptcha,
+    /// Have I Been Pwned, which says whether a password has been seen in a breach.
     HaveIBeenPwned,
 }
 

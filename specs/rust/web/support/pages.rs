@@ -13,6 +13,7 @@ use super::browser::with_scripting;
 use super::control::{set_the_clock, setting_up_at};
 use super::languages::unmarked;
 use super::marks::is_marked;
+use super::page_reads::said;
 use super::tournament_page::retried;
 use super::world::WebWorld;
 
@@ -40,12 +41,35 @@ pub async fn wait_for_address(page: &Page, arrived: impl Fn(&Url) -> bool) {
     }
 }
 
-async fn opened(world: &WebWorld, path: &str) {
+/// Opens the page at `path` on the site.
+///
+/// # Panics
+///
+/// Where the page will not open.
+pub async fn opened(world: &WebWorld, path: &str) {
     world
         .page()
         .goto(&format!("{}{path}", world.base_url), None)
         .await
         .unwrap_or_else(|failure| panic!("{path} would not open: {failure}"));
+}
+
+/// Returns once the page has loaded.
+///
+/// # Panics
+///
+/// Where it never loads.
+#[allow(
+    dead_code,
+    reason = "gathered here for the steps that each wrote their own, which are moved onto it after \
+              support is; to be taken away once they are"
+)]
+pub async fn loaded(world: &WebWorld) {
+    world
+        .page()
+        .wait_for_load_state(None)
+        .await
+        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
 }
 
 async fn main_text(world: &WebWorld) -> String {
@@ -306,11 +330,10 @@ async fn the_pages_heading_is(world: &mut WebWorld, heading: String) {
 #[then("the page's heading is in the test locale")]
 async fn the_pages_heading_is_in_the_test_locale(world: &mut WebWorld) {
     let heading = world.page().locator("main h1");
-    retried(|| {
-        let heading = heading.clone();
-        async move {
-            // Waited for a tenth of a second at a time, as the TypeScript harness reads it, so
-            // that a heading not yet drawn is asked about again rather than waited out.
+    retried(|| async {
+        // Waited for a tenth of a second at a time, as the TypeScript harness reads it, so that a
+        // heading not yet drawn is asked about again rather than waited out.
+        said(
             heading
                 .wait_for(
                     WaitForOptions::builder()
@@ -318,17 +341,13 @@ async fn the_pages_heading_is_in_the_test_locale(world: &mut WebWorld) {
                         .timeout(100.0)
                         .build(),
                 )
-                .await
-                .map_err(|failure| failure.to_string())?;
-            let shown = heading
-                .inner_text()
-                .await
-                .map_err(|failure| failure.to_string())?;
-            if is_marked(&shown) {
-                Ok(())
-            } else {
-                Err(format!("The heading is {shown:?}."))
-            }
+                .await,
+        )?;
+        let shown = said(heading.inner_text().await)?;
+        if is_marked(&shown) {
+            Ok(())
+        } else {
+            Err(format!("The heading is {shown:?}."))
         }
     })
     .await;

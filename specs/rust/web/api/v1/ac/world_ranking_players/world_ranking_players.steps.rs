@@ -10,7 +10,7 @@ use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
 use crate::api_v1_api_of_apps::{
-    Headers, answered, asked, bearer, key_made, said_as_text, scene_of,
+    answered, asked, bearer, said_as_text, scene_of, the_mark_it_gave, with_that_key,
 };
 use crate::support::control::{Method, call};
 use crate::support::http::client;
@@ -25,10 +25,6 @@ fn list_path(more: &[(&str, &str)]) -> String {
     } else {
         format!("/api/v1/ac/world-ranking-players?{asks}")
     }
-}
-
-fn with_that_key(world: &WebWorld) -> Headers {
-    bearer(&key_made(world))
 }
 
 #[given("the world ranking players are asked with that key")]
@@ -129,15 +125,7 @@ async fn asked_for_a_page_changed_since(world: &mut WebWorld, page: i64, moment:
     expr = "the world ranking players are asked again for page {int} with that key and the mark it gave"
 )]
 async fn asked_again_with_the_mark(world: &mut WebWorld, page: i64) {
-    let earlier = match scene_of(world).earlier.clone() {
-        Some(earlier) => earlier,
-        None => answered(world).clone(),
-    };
-    let mark = earlier
-        .header("etag")
-        .expect("The API gave no mark.")
-        .to_owned();
-    scene_of(world).earlier = Some(earlier);
+    let mark = the_mark_it_gave(world);
     let mut headers = with_that_key(world);
     headers.push(("if-none-match".to_owned(), mark));
     let page = page.to_string();

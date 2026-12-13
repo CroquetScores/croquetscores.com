@@ -8,6 +8,7 @@ use playwright_rs::BrowserContext;
 use playwright_rs::protocol::BrowserContextOptions;
 
 use super::browser::the_browser;
+use super::page_reads::count_of;
 use super::world::WebWorld;
 
 // By what the menu offers: the way out is there for a reader who is signed in, and the ways in
@@ -15,22 +16,17 @@ use super::world::WebWorld;
 // who is reading.
 const SIGN_OUT_FORM: &str = r#"details.account-menu form[action="/account/sign-out"]"#;
 
+const COUNTING: &str = "The page could not be counted";
+
 // Asked of the page the reader is on, where it carries the account menu. The admin carries none,
 // so a reader who has landed there is asked about on the home page instead, in another tab of the
 // same browser, which leaves the page the scenario is on where it was.
 async fn the_site_says_signed_in(world: &WebWorld) -> bool {
     let page = world.page();
-    if count(&page.locator("details.account-menu")).await > 0 {
-        return count(&page.locator(SIGN_OUT_FORM)).await > 0;
+    if count_of(&page.locator("details.account-menu"), COUNTING).await > 0 {
+        return count_of(&page.locator(SIGN_OUT_FORM), COUNTING).await > 0;
     }
     signed_in_on(world, world.context()).await
-}
-
-async fn count(found: &playwright_rs::Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be counted: {failure}"))
 }
 
 /// Whether the home page, opened in another tab of `context`, draws the way out for a reader who
@@ -87,5 +83,5 @@ pub async fn another_browser(world: &mut WebWorld) -> BrowserContext {
 
 #[then("the page is on the panel")]
 async fn the_page_is_on_the_panel(world: &mut WebWorld) {
-    assert_eq!(count(&world.page().locator(".panel")).await, 1);
+    assert_eq!(count_of(&world.page().locator(".panel"), COUNTING).await, 1);
 }

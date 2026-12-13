@@ -4,23 +4,24 @@
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{FilterOptions, GetByRoleOptions, Viewport};
+use playwright_rs::protocol::{FilterOptions, Viewport};
 use playwright_rs::{AriaRole, BoundingBox, Locator, Page, Request};
 use regex::Regex;
 use serde_json::{Map, Value, json};
 use tokio::sync::oneshot;
 use url::Url;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::attached;
 use crate::support::control::{Method, call};
 use crate::support::evaluate_with::evaluate_with;
-use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::marks::{none_stray, unmarked_within};
+use crate::support::matching::{exact_role, exactly};
 use crate::support::ordinals::ordinal;
-use crate::support::pages::wait_for_address;
+use crate::support::page_reads::{attached, read, trimmed};
+use crate::support::pages::{opened, wait_for_address};
+use crate::support::tournament_page::retried_for;
 use crate::support::tournaments::change_tournament;
 use crate::support::world::WebWorld;
 use crate::support::years::years_offered;
@@ -68,31 +69,13 @@ pub async fn settled(world: &WebWorld) {
 /// # Panics
 ///
 /// With what `check` last found wrong, where it is never satisfied.
-pub async fn eventually<F, Fut>(world: &WebWorld, mut check: F)
+pub async fn eventually<F, Fut>(world: &WebWorld, check: F)
 where
     F: FnMut() -> Fut,
     Fut: Future<Output = Result<(), String>>,
 {
     settled(world).await;
-    let until = Instant::now() + Duration::from_secs(3);
-    loop {
-        match check().await {
-            Ok(()) => return,
-            Err(failure) => {
-                assert!(Instant::now() <= until, "{failure}");
-                tokio::time::sleep(Duration::from_millis(50)).await;
-            }
-        }
-    }
-}
-
-/// A reading of the page, as what was found wrong where it cannot be read.
-///
-/// # Errors
-///
-/// Where it could not be read, with `what` could not be.
-pub fn read<T>(result: playwright_rs::Result<T>, what: &str) -> Result<T, String> {
-    result.map_err(|failure| format!("{what}: {failure}"))
+    retried_for(Duration::from_secs(3), check).await;
 }
 
 /// That `found` is `expected`, or what was found instead as the error.
@@ -100,36 +83,17 @@ pub fn read<T>(result: playwright_rs::Result<T>, what: &str) -> Result<T, String
 /// # Errors
 ///
 /// Where they differ, with both.
-// Taken as they are, since every caller hands over what it has just read and has no more use for.
-#[allow(clippy::needless_pass_by_value)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "every caller hands over what it has just read and has no more use for, so taking \
+              it by reference would only add a borrow at each of them"
+)]
 pub fn equal<T: PartialEq + std::fmt::Debug>(found: T, expected: T) -> Result<(), String> {
     if found == expected {
         Ok(())
     } else {
         Err(format!("Found {found:?}, and {expected:?} was expected."))
     }
-}
-
-/// `words` escaped, so that a pattern made of them matches them and nothing else.
-pub fn escaped(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    escaped
-}
-
-/// The words exactly, rather than anything whose words hold them: "Open" is in every tournament's
-/// name in some of these scenarios. Written as a selector to narrow a locator by, since
-/// playwright-rs's `filter` takes text and not a pattern.
-pub fn exactly(words: &str) -> String {
-    format!(
-        "internal:has-text={}",
-        pattern_in_selector(&format!("^{}$", escaped(words)))
-    )
 }
 
 fn rows(world: &WebWorld) -> Locator {
@@ -178,10 +142,6 @@ async fn in_name_of<T: serde::de::DeserializeOwned>(
         &json!({ "selector": NAMES, "at": at }),
     )
     .await)
-}
-
-fn exact_role(name: &str) -> GetByRoleOptions {
-    GetByRoleOptions::default().name(name).exact(true)
 }
 
 // By the name it is given, which is its words or, where it is drawn as a picture, its label.
@@ -243,7 +203,12 @@ async fn the_readers_clock_says(world: &mut WebWorld, day: String) {
     let moment: f64 =
         evaluate_with(page, "(day) => new Date(`${day}T12:00:00`).getTime()", &day).await;
     assert!(moment.is_finite(), "{day} is not a day.");
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "the browser's moment for a day at noon is a whole number of milliseconds since \
+                  1970, which is positive and far within what a u64 holds"
+    )]
     let moment = moment as u64;
     page.clock()
         .expect("the browser's clock")
@@ -362,15 +327,11 @@ async fn is_pressed_for_the_tournament(world: &mut WebWorld, option: String, nam
 
 // The list -------------------------------------------------------------------------------------
 
-async fn count_of(found: &Locator) -> Result<usize, String> {
-    read(found.count().await, "It could not be counted")
-}
-
 #[then(expr = "the tournament {string} is listed")]
 async fn the_tournament_is_listed(world: &mut WebWorld, name: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(count_of(&row_of(world, &name)).await?, 1)
+        equal(read(row_of(world, &name).count().await, "It could not be counted")?, 1)
     })
     .await;
 }
@@ -380,7 +341,7 @@ async fn the_tournament_is_listed(world: &mut WebWorld, name: String) {
 async fn tournaments_are_listed(world: &mut WebWorld, count: usize) {
     let world = &*world;
     eventually(world, || async {
-        equal(count_of(&rows(world)).await?, count)
+        equal(read(rows(world).count().await, "It could not be counted")?, count)
     })
     .await;
 }
@@ -461,7 +422,7 @@ async fn the_buttons_of_the_tournament_are_not_bold(world: &mut WebWorld, name: 
 async fn the_tournament_is_not_listed(world: &mut WebWorld, name: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(count_of(&row_of(world, &name)).await?, 0)
+        equal(read(row_of(world, &name).count().await, "It could not be counted")?, 0)
     })
     .await;
 }
@@ -471,7 +432,7 @@ async fn the_list_says_there_are_no_tournaments(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
         equal(
-            count_of(&world.page().locator(".tournaments-none")).await?,
+            read(world.page().locator(".tournaments-none").count().await, "It could not be counted")?,
             1,
         )
     })
@@ -516,7 +477,7 @@ async fn the_tournament_is_dated(world: &mut WebWorld, name: String, dated: Stri
 async fn the_tournament_offers(world: &mut WebWorld, name: String, option: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(count_of(&option_of(world, &name, &option)).await?, 1)
+        equal(read(option_of(world, &name, &option).count().await, "It could not be counted")?, 1)
     })
     .await;
 }
@@ -525,8 +486,8 @@ async fn the_tournament_offers(world: &mut WebWorld, name: String, option: Strin
 async fn the_tournament_does_not_offer(world: &mut WebWorld, name: String, option: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(count_of(&row_of(world, &name)).await?, 1)?;
-        equal(count_of(&option_of(world, &name, &option)).await?, 0)
+        equal(read(row_of(world, &name).count().await, "It could not be counted")?, 1)?;
+        equal(read(option_of(world, &name, &option).count().await, "It could not be counted")?, 0)
     })
     .await;
 }
@@ -672,7 +633,7 @@ pub fn list_offers(world: &WebWorld, option: &str) -> Locator {
 async fn the_list_offers(world: &mut WebWorld, option: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(count_of(&list_offers(world, &option)).await?, 1)
+        equal(read(list_offers(world, &option).count().await, "It could not be counted")?, 1)
     })
     .await;
 }
@@ -740,15 +701,6 @@ async fn the_dates_of_are_to_the_left_of_its_name(world: &mut WebWorld, name: St
 
 // The list in the reader's language ------------------------------------------------------------
 
-/// That nothing was found unmarked, or what was as the error.
-fn none_stray(stray: &[String], what: &str) -> Result<(), String> {
-    if stray.is_empty() {
-        Ok(())
-    } else {
-        Err(format!("Words in {what} came from elsewhere: {stray:?}"))
-    }
-}
-
 // A tournament's name is what its manager called it, and its dates are numbers and the months the
 // browser names, so neither is in a catalogue to be marked.
 #[then("every word in the list but the tournaments' own is in the test locale")]
@@ -774,7 +726,7 @@ async fn every_word_in_the_years_but_the_years_themselves_is_in_the_test_locale(
 ) {
     let world = &*world;
     eventually(world, || async {
-        if count_of(&drop_down(world)).await? != 1 {
+        if read(drop_down(world).count().await, "It could not be counted")? != 1 {
             return Err("No drop-down list of years is offered.".to_owned());
         }
         let stray = unmarked_within(world, "nav.years", &["a", r#"option:not([value=""])"#]).await;
@@ -788,11 +740,7 @@ async fn every_word_in_the_years_but_the_years_themselves_is_in_the_test_locale(
 #[given(expr = "the admin is opened at {string}")]
 #[when(expr = "the admin is opened at {string}")]
 async fn the_admin_is_opened_at(world: &mut WebWorld, path: String) {
-    world
-        .page()
-        .goto(&format!("{}{path}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{path} would not open: {failure}"));
+    opened(world, &path).await;
 }
 
 // By what each narrows by, whatever language its label is in, as the home page's filter is found.
@@ -804,16 +752,14 @@ fn filter_field(world: &WebWorld, field: &str) -> Locator {
 
 // The words of what a list offers to choose, without the choice that is no choice at all.
 async fn offered_in(world: &WebWorld, field: &str) -> Result<Vec<String>, String> {
-    Ok(read(
+    read(
         filter_field(world, field)
             .locator("option:not([value=''])")
             .all_text_contents()
             .await,
         "The filter could not be read",
-    )?
-    .iter()
-    .map(|words| words.trim().to_owned())
-    .collect())
+    )
+    .map(trimmed)
 }
 
 #[then(regex = r#"^the filter (offers|does not offer) "(.*)" as a (country|region|sport)$"#)]
@@ -848,7 +794,7 @@ async fn the_filters_country_list_has_lines_drawn_in_it(world: &mut WebWorld, co
     let world = &*world;
     eventually(world, || async {
         equal(
-            count_of(&filter_field(world, "country").locator("hr")).await?,
+            read(filter_field(world, "country").locator("hr").count().await, "It could not be counted")?,
             count,
         )
     })
@@ -859,7 +805,7 @@ async fn the_filters_country_list_has_lines_drawn_in_it(world: &mut WebWorld, co
 async fn the_filter_offers_no_region(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
-        equal(count_of(&filter_field(world, "region")).await?, 0)
+        equal(read(filter_field(world, "region").count().await, "It could not be counted")?, 0)
     })
     .await;
 }
@@ -869,7 +815,7 @@ async fn no_filter_is_offered(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
         equal(
-            count_of(&world.page().locator("form.tournament-filter")).await?,
+            read(world.page().locator("form.tournament-filter").count().await, "It could not be counted")?,
             0,
         )
     })
@@ -881,7 +827,7 @@ async fn the_list_says_no_tournament_matches(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
         equal(
-            count_of(&world.page().locator(".tournaments-none[data-unmatched]")).await?,
+            read(world.page().locator(".tournaments-none[data-unmatched]").count().await, "It could not be counted")?,
             1,
         )
     })
@@ -1080,7 +1026,7 @@ async fn the_toggle_is_offered(world: &mut WebWorld, name: String, offered: Stri
     let world = &*world;
     eventually(world, || async {
         equal(
-            count_of(&toggle_named(world, &name)).await?,
+            read(toggle_named(world, &name).count().await, "It could not be counted")?,
             usize::from(offered == "offered"),
         )
     })
@@ -1362,7 +1308,7 @@ async fn is_at_least_pixels_tall(world: &mut WebWorld, option: String, least: i3
             .page()
             .locator("dialog[open] label.field-box")
             .filter(FilterOptions::default().has(world.page().get_by_label(&option, true)));
-        let found = if count_of(&field).await? > 0 {
+        let found = if read(field.count().await, "It could not be counted")? > 0 {
             field
         } else {
             list_offers(world, &option)
@@ -1385,7 +1331,7 @@ async fn no_tab_is_marked_as_the_year_chosen(world: &mut WebWorld) {
             return Err("No year is a tab.".to_owned());
         }
         equal(
-            count_of(&tabs(world).and_(&world.page().locator("[aria-current]"))).await?,
+            read(tabs(world).and_(&world.page().locator("[aria-current]")).count().await, "It could not be counted")?,
             0,
         )
     })

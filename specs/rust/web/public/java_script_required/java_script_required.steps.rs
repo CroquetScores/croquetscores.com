@@ -5,17 +5,14 @@ use url::Url;
 
 use crate::support::languages::unmarked;
 use crate::support::network::network_idle;
+use crate::support::pages::opened;
 use crate::support::world::WebWorld;
 
 const JAVA_SCRIPT_REQUIRED: &str = "/account/java-script-required";
 
 #[when("the java script required page is opened")]
 async fn the_java_script_required_page_is_opened(world: &mut WebWorld) {
-    world
-        .page()
-        .goto(&format!("{}{JAVA_SCRIPT_REQUIRED}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{JAVA_SCRIPT_REQUIRED} would not open: {failure}"));
+    opened(world, JAVA_SCRIPT_REQUIRED).await;
 }
 
 // Arrived at, by whatever way: the refresh that sends a reader without scripting there happens

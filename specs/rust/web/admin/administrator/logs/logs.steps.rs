@@ -3,11 +3,12 @@
 //! TypeScript is `specs/web/admin/administrator/logs/logs.steps.ts`.
 use cucumber::{given, then, when};
 use jiff::{SignedDuration, Timestamp};
-use playwright_rs::protocol::{FilterOptions, WaitForOptions, WaitForState};
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{BoundingBox, Locator, WaitUntil};
 use serde_json::{Map, Value};
 
 use crate::support::control::{Method, call, site_now};
+use crate::support::page_reads::{attached_within, said};
 use crate::support::pages::wait_for_address;
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
@@ -27,32 +28,13 @@ fn iso(moment: Timestamp) -> String {
     moment.strftime("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()
 }
 
-/// What Playwright said went wrong, as what a check found wrong.
-fn said<T>(result: playwright_rs::Result<T>) -> Result<T, String> {
-    result.map_err(|failure| failure.to_string())
-}
-
-// Waited for a tenth of a second, as the TypeScript reads with `{ timeout: 100 }`, so that what is
-// not drawn yet is asked about again rather than waited out.
-async fn soon(found: &Locator) -> Result<(), String> {
-    found
-        .wait_for(
-            WaitForOptions::builder()
-                .state(WaitForState::Attached)
-                .timeout(100.0)
-                .build(),
-        )
-        .await
-        .map_err(|failure| format!("It is not on the page: {failure}"))
-}
-
 async fn text_soon(found: &Locator) -> Result<String, String> {
-    soon(found).await?;
+    attached_within(found, 100.0).await?;
     said(found.inner_text().await)
 }
 
 async fn box_soon(found: &Locator) -> Result<Option<BoundingBox>, String> {
-    soon(found).await?;
+    attached_within(found, 100.0).await?;
     said(found.bounding_box().await)
 }
 
@@ -188,7 +170,7 @@ async fn the_entry_was_written_at(world: &mut WebWorld, words: String, moment: S
         .locator("time.log-entry-written");
     let (found, expected) = (&found, &expected);
     retried(|| async move {
-        soon(found).await?;
+        attached_within(found, 100.0).await?;
         let read = said(found.get_attribute("datetime").await)?;
         if read.as_deref() == Some(expected.as_str()) {
             Ok(())
@@ -343,7 +325,7 @@ fn text(world: &WebWorld) -> Locator {
 /// Where it never does.
 async fn holds(found: &Locator, expected: &str) {
     retried(|| async move {
-        soon(found).await?;
+        attached_within(found, 100.0).await?;
         let read = said(found.input_value(None).await)?;
         if read == expected {
             Ok(())
@@ -520,7 +502,7 @@ async fn the_page_says_entries_were_removed(world: &mut WebWorld, count: u64) {
     let removed = world.page().locator("main [data-removed]");
     let removed = &removed;
     retried(|| async move {
-        soon(removed).await?;
+        attached_within(removed, 100.0).await?;
         let read = said(removed.get_attribute("data-removed").await)?;
         if read.as_deref().and_then(|read| read.parse::<u64>().ok()) == Some(count) {
             Ok(())

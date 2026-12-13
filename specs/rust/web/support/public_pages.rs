@@ -24,8 +24,11 @@ const ORGANISER: &str = "organiser@example.com";
 /// What a page was answered with, and how it was asked for.
 #[derive(Clone, Debug)]
 pub struct PageAsked {
+    /// Its HTTP status.
     pub status: u16,
+    /// Its headers.
     pub headers: HeaderMap,
+    /// Its body, as text.
     pub body: String,
 }
 
@@ -88,7 +91,9 @@ pub async fn ask_for(
 /// What a `<meta>` is found by: its name, or its Open Graph property.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MetaBy {
+    /// Its `name`.
     Name,
+    /// Its `property`.
     Property,
 }
 

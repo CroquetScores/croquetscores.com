@@ -7,18 +7,15 @@ use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::{tournament_id_of, within};
 use crate::api_v1_api_of_apps::{
-    Headers, answered, asked, bearer, key_made, said_as_text, scene_of,
+    answered, asked, bearer, said_as_text, scene_of, the_mark_it_gave, with_that_key,
 };
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
 
 /// Which competition the last step read, so that the steps after it can say what ids it has.
 struct Reading {
     tournament: String,
     competition: String,
-}
-
-fn bare(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
 }
 
 fn id_of_competition(world: &WebWorld, tournament: &str, competition: &str) -> String {
@@ -48,30 +45,18 @@ fn path_of(
     });
     format!(
         "/api/v1/tournaments/{}/competitions/{}/{what}",
-        bare(&tournament_id_of(
+        part_of(&tournament_id_of(
             world,
             as_competition_of.unwrap_or(tournament)
         )),
-        bare(&id_of_competition(world, tournament, competition))
+        part_of(&id_of_competition(world, tournament, competition))
     )
-}
-
-fn with_that_key(world: &WebWorld) -> Headers {
-    bearer(&key_made(world))
 }
 
 /// What a scenario asked last, asked again with the mark the first full answer gave, since a 304
 /// repeats none.
 async fn asked_again_with_the_mark(world: &mut WebWorld, path: &str) {
-    let earlier = match scene_of(world).earlier.clone() {
-        Some(earlier) => earlier,
-        None => answered(world).clone(),
-    };
-    let mark = earlier
-        .header("etag")
-        .expect("The API gave no mark.")
-        .to_owned();
-    scene_of(world).earlier = Some(earlier);
+    let mark = the_mark_it_gave(world);
     let mut headers = with_that_key(world);
     headers.push(("if-none-match".to_owned(), mark));
     asked(world, path, &headers).await;
@@ -153,7 +138,7 @@ async fn read_of_a_competition_there_is_not(
     let headers = with_that_key(world);
     let path = format!(
         "/api/v1/tournaments/{}/competitions/not-a-competition/{what}",
-        bare(&tournament_id_of(world, &tournament))
+        part_of(&tournament_id_of(world, &tournament))
     );
     asked(world, &path, &headers).await;
 }
@@ -267,7 +252,7 @@ async fn a_competition_there_is_not_is_read(world: &mut WebWorld, tournament: St
     let headers = with_that_key(world);
     let path = format!(
         "/api/v1/tournaments/{}/competitions/not-a-competition",
-        bare(&tournament_id_of(world, &tournament))
+        part_of(&tournament_id_of(world, &tournament))
     );
     asked(world, &path, &headers).await;
 }
@@ -368,8 +353,8 @@ async fn say_where_the_api_tells_of_the_competition(
     let (tournament, _) = both_of(world);
     let href = format!(
         "/api/v1/tournaments/{}/competitions/{}",
-        bare(&tournament_id_of(world, &tournament)),
-        bare(&id_of_competition(world, &tournament, &name))
+        part_of(&tournament_id_of(world, &tournament)),
+        part_of(&id_of_competition(world, &tournament, &name))
     );
     assert_eq!(head_says(world, &what, "href"), Some(&Value::String(href)));
 }
@@ -492,7 +477,8 @@ fn every_game(world: &WebWorld) -> Vec<&Value> {
         .flat_map(|game| {
             game.get("games")
                 .and_then(Value::as_array)
-                .map_or_else(Vec::new, |games| games.iter().collect::<Vec<_>>())
+                .into_iter()
+                .flatten()
         })
         .collect()
 }

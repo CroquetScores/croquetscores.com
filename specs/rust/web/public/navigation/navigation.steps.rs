@@ -7,8 +7,9 @@ use cucumber::{then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::Viewport;
 
-use crate::public_notes_notes::exactly;
+use crate::support::matching::exactly;
 use crate::support::menu_link::menu_link;
+use crate::support::page_reads::count_of;
 use crate::support::press_outside::press_outside;
 use crate::support::world::WebWorld;
 
@@ -47,13 +48,6 @@ async fn attribute_of(world: &WebWorld, selector: &str, name: &str) -> Option<St
         .get_attribute(name)
         .await
         .unwrap_or_else(|failure| panic!("The {name} of {selector} could not be read: {failure}"))
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
 }
 
 async fn evaluated<T: serde::de::DeserializeOwned>(world: &WebWorld, expression: &str) -> T {
@@ -300,7 +294,11 @@ async fn the_section_is_not_marked_as_current(world: &mut WebWorld, label: Strin
 #[then(regex = r"^(\d+) sections? (?:is|are) marked as current$")]
 async fn sections_are_marked_as_current(world: &mut WebWorld, count: usize) {
     assert_eq!(
-        count_of(&found(world, r#".site-sections a[aria-current="page"]"#)).await,
+        count_of(
+            &found(world, r#".site-sections a[aria-current="page"]"#),
+            "The page could not be read"
+        )
+        .await,
         count
     );
 }
@@ -335,7 +333,11 @@ async fn the_navigation_holds_links(world: &mut WebWorld, count: usize) {
 #[then(expr = "the link {string} is drawn as a picture")]
 async fn the_link_is_drawn_as_a_picture(world: &mut WebWorld, label: String) {
     assert_eq!(
-        count_of(&found(world, &format!("{} svg", link(&label)))).await,
+        count_of(
+            &found(world, &format!("{} svg", link(&label))),
+            "The page could not be read"
+        )
+        .await,
         1
     );
 }
@@ -482,7 +484,7 @@ fn account_item(world: &WebWorld, item: &str) -> Locator {
 async fn the_account_group_offers_at(world: &mut WebWorld, item: String, path: String) {
     let offering = account_item(world, &item);
     assert_eq!(
-        count_of(&offering).await,
+        count_of(&offering, "The page could not be read").await,
         1,
         "The group does not offer {item}."
     );
@@ -495,13 +497,20 @@ async fn the_account_group_offers_at(world: &mut WebWorld, item: String, path: S
 
 #[then(expr = "the account group does not offer {string}")]
 async fn the_account_group_does_not_offer(world: &mut WebWorld, item: String) {
-    assert_eq!(count_of(&account_item(world, &item)).await, 0);
+    assert_eq!(
+        count_of(&account_item(world, &item), "The page could not be read").await,
+        0
+    );
 }
 
 #[then("the account group offers a button to sign out")]
 async fn the_account_group_offers_a_button_to_sign_out(world: &mut WebWorld) {
     assert_eq!(
-        count_of(&found(world, &format!("{GROUP} form button"))).await,
+        count_of(
+            &found(world, &format!("{GROUP} form button")),
+            "The page could not be read"
+        )
+        .await,
         1
     );
 }

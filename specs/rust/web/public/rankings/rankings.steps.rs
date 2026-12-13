@@ -3,9 +3,10 @@
 //! line are the same for both. The TypeScript is `specs/web/public/rankings/rankings.steps.ts`.
 use cucumber::{then, when};
 use playwright_rs::AriaRole;
-use playwright_rs::protocol::GetByRoleOptions;
 
 use crate::public_rankings_the_file::{file_name_of, given_to, is_a_file, lines_read, request};
+use crate::support::matching::exact_role;
+use crate::support::pages::loaded;
 use crate::support::world::WebWorld;
 
 // What is asked for --------------------------------------------------------------------------
@@ -93,18 +94,14 @@ async fn the_page_names_the_tournament(world: &mut WebWorld, name: String) {
 // The tournament's own name in the bar above, which leads to its page.
 #[when(expr = "the link {string} is pressed")]
 async fn the_link_is_pressed(world: &mut WebWorld, name: String) {
-    let page = world.page();
-    page.get_by_role(
-        AriaRole::Link,
-        Some(GetByRoleOptions::default().name(name.clone()).exact(true)),
-    )
-    .first()
-    .click(None)
-    .await
-    .unwrap_or_else(|failure| panic!("The link {name} could not be pressed: {failure}"));
-    page.wait_for_load_state(None)
+    world
+        .page()
+        .get_by_role(AriaRole::Link, Some(exact_role(&name)))
+        .first()
+        .click(None)
         .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+        .unwrap_or_else(|failure| panic!("The link {name} could not be pressed: {failure}"));
+    loaded(world).await;
 }
 
 // A tournament put back ----------------------------------------------------------------------

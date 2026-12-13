@@ -13,8 +13,29 @@ use super::world::WebWorld;
 const OPEN: &str = "dialog[open]";
 const BUTTONS: &str = ".dialog-buttons button";
 
-fn dialog_of(world: &WebWorld) -> Locator {
+/// The modal dialog that is open, if one is.
+pub fn dialog_of(world: &WebWorld) -> Locator {
     world.page().locator(OPEN)
+}
+
+/// A field of the open dialog, by the words it is labelled with, as the reader finds it.
+#[allow(
+    dead_code,
+    reason = "gathered here for the steps that each wrote their own, which are moved onto it after \
+              support is; to be taken away once they are"
+)]
+pub fn field_of(world: &WebWorld, label: &str) -> Locator {
+    dialog_of(world).get_by_label(label, true)
+}
+
+/// Where the open dialog says what became of what was asked of it.
+#[allow(
+    dead_code,
+    reason = "gathered here for the steps that each wrote their own, which are moved onto it after \
+              support is; to be taken away once they are"
+)]
+pub fn status(world: &WebWorld) -> Locator {
+    dialog_of(world).locator(r#"[role="status"]"#)
 }
 
 fn buttons_of(world: &WebWorld) -> Locator {
@@ -45,7 +66,7 @@ pub fn pattern_in_selector(source: &str) -> String {
 /// # Panics
 ///
 /// Where none opens before Playwright stops waiting.
-async fn opened(world: &WebWorld) {
+pub async fn opened(world: &WebWorld) {
     dialog_of(world)
         .wait_for(None)
         .await

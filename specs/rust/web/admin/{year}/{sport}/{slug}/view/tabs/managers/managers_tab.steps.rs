@@ -2,16 +2,16 @@
 //! (`support/people.rs`), the reader's own name, and what taking themselves off says and does.
 //! The TypeScript is `specs/web/admin/{year}/{sport}/{slug}/view/tabs/managers/managers-tab.steps.ts`.
 use cucumber::then;
-use playwright_rs::protocol::{FilterOptions, GetByRoleOptions};
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 use url::form_urlencoded;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attribute_soon, read,
-};
 use crate::support::control::details_of_account;
 use crate::support::kept::kept_of;
 use crate::support::languages::unmarked;
+use crate::support::matching::exact_role;
+use crate::support::modal_dialog::{dialog_of, opened};
+use crate::support::page_reads::{attribute_within, read};
 use crate::support::pages::wait_for_address;
 use crate::support::tournament_page::{eventually, tab_panel};
 use crate::support::words::words_for;
@@ -74,13 +74,9 @@ async fn the_manager_is_not_said_to_be_the_reader(world: &mut WebWorld, name: St
 ///
 /// Where no modal dialog opens, or it cannot be read.
 async fn dialog_says(world: &WebWorld) -> String {
-    let dialog = world.page().locator("dialog[open]");
-    dialog
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
+    opened(world).await;
     unmarked(
-        &dialog
+        &dialog_of(world)
             .locator(".dialog-content")
             .inner_text()
             .await
@@ -118,14 +114,14 @@ async fn the_account_for_does_not_manage(world: &mut WebWorld, address: String, 
 fn email_link(world: &WebWorld, words: &str) -> Locator {
     tab_panel(world).get_by_role(
         AriaRole::Link,
-        Some(GetByRoleOptions::default().name(words).exact(true)),
+        Some(exact_role(words)),
     )
 }
 
 /// The email addresses the link `words` writes to, or what was found wrong where it is not a
 /// `mailto:` link.
 async fn written_to(world: &WebWorld, words: &str) -> Result<Vec<String>, String> {
-    let href = attribute_soon(&email_link(world, words), "href").await?;
+    let href = attribute_within(&email_link(world, words), "href", 500.0).await?;
     let Some(addresses) = href
         .as_deref()
         .and_then(|href| href.strip_prefix("mailto:"))
@@ -141,7 +137,7 @@ async fn written_to(world: &WebWorld, words: &str) -> Result<Vec<String>, String
 /// and not in a query.
 fn decoded(written: &str) -> String {
     let bytes = written.as_bytes();
-    let mut read = Vec::with_capacity(bytes.len());
+    let mut unescaped = Vec::with_capacity(bytes.len());
     let mut at = 0;
     while at < bytes.len() {
         let byte = bytes.get(at + 1..at + 3).and_then(|digits| {
@@ -151,16 +147,16 @@ fn decoded(written: &str) -> String {
         });
         match (bytes[at], byte) {
             (b'%', Some(byte)) => {
-                read.push(byte);
+                unescaped.push(byte);
                 at += 3;
             }
             (each, _) => {
-                read.push(each);
+                unescaped.push(each);
                 at += 1;
             }
         }
     }
-    String::from_utf8_lossy(&read).into_owned()
+    String::from_utf8_lossy(&unescaped).into_owned()
 }
 
 #[then(expr = "the tab offers the link {string}")]

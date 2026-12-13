@@ -8,6 +8,7 @@ use url::Url;
 use crate::support::answers::{open_and_keep_the_answer, post_and_keep_the_answer};
 use crate::support::control::{QueuedEmail, emails_for};
 use crate::support::languages::unmarked;
+use crate::support::pages::loaded;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
@@ -163,11 +164,7 @@ async fn press(world: &WebWorld) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The dialog's button could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 // Asked for the way a reader asks, on the page, signed in as the scenario has signed them in.

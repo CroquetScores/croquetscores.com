@@ -6,6 +6,7 @@
 use cucumber::then;
 
 use crate::support::kept::{KeptTeam, kept_of};
+use crate::support::modal_dialog::field_of;
 use crate::support::tournament_page::eventually;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -15,10 +16,7 @@ use crate::support::world::WebWorld;
 #[then(expr = "{string} is described by the words for {string}")]
 async fn is_described_by_the_words_for(world: &mut WebWorld, label: String, key: String) {
     let words = words_for(&key);
-    let field = world
-        .page()
-        .locator("dialog[open]")
-        .get_by_label(&label, true);
+    let field = field_of(world, &label);
     field
         .wait_for(None)
         .await

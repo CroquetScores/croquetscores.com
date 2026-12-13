@@ -5,7 +5,10 @@
 //! is shown as that page shows it. What is here is what a game of a block's does not show.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
+use playwright_rs::protocol::FilterOptions;
 
+use crate::support::page_reads::count_of;
+use crate::support::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn place_of(which: &str, places: &[&str]) -> i32 {
@@ -16,21 +19,6 @@ fn place_of(which: &str, places: &[&str]) -> i32 {
         .unwrap_or_else(|| panic!("There is no {which} place."))
 }
 
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
-}
-
-async fn loaded(world: &WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
-}
-
 #[then(regex = r"^the (first|second|third) game names no competition$")]
 async fn the_game_names_no_competition(world: &mut WebWorld, which: String) {
     let at = place_of(&which, &["first", "second", "third"]);
@@ -39,7 +27,7 @@ async fn the_game_names_no_competition(world: &mut WebWorld, which: String) {
         .locator("main :is(.games, .games-table) .game")
         .nth(at)
         .locator(".game-competition");
-    assert_eq!(count_of(&named).await, 0);
+    assert_eq!(count_of(&named, "The page could not be read").await, 0);
 }
 
 // The headings above the games, and the way back beneath them. A heading is found by its words,
@@ -52,7 +40,7 @@ fn headings(world: &WebWorld) -> Locator {
 // Any heading holding the words, as Playwright's `hasText` with text finds it: case and spaces
 // aside, and anywhere within.
 fn heading_named(world: &WebWorld, words: &str) -> Locator {
-    headings(world).filter(playwright_rs::protocol::FilterOptions::default().has_text(words))
+    headings(world).filter(FilterOptions::default().has_text(words))
 }
 
 fn way_back(world: &WebWorld) -> Locator {
@@ -75,7 +63,10 @@ async fn the_heading_of_the_games_is(world: &mut WebWorld, which: String, words:
 
 #[then("the games have no headings")]
 async fn the_games_have_no_headings(world: &mut WebWorld) {
-    assert_eq!(count_of(&headings(world)).await, 0);
+    assert_eq!(
+        count_of(&headings(world), "The page could not be read").await,
+        0
+    );
 }
 
 #[given(expr = "the heading {string} of the games is pressed")]
@@ -113,12 +104,18 @@ async fn the_heading_of_the_games_is_not_marked_as_sorted(world: &mut WebWorld, 
 
 #[then("the games offer the way back to their usual order")]
 async fn the_games_offer_the_way_back_to_their_usual_order(world: &mut WebWorld) {
-    assert_eq!(count_of(&way_back(world)).await, 1);
+    assert_eq!(
+        count_of(&way_back(world), "The page could not be read").await,
+        1
+    );
 }
 
 #[then("the games offer no way back to their usual order")]
 async fn the_games_offer_no_way_back_to_their_usual_order(world: &mut WebWorld) {
-    assert_eq!(count_of(&way_back(world)).await, 0);
+    assert_eq!(
+        count_of(&way_back(world), "The page could not be read").await,
+        0
+    );
 }
 
 #[given("the way back to the usual order of the games is pressed")]

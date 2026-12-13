@@ -43,7 +43,7 @@ async fn create(world: &mut WebWorld, tournament: Map<String, Value>, at: &str) 
             MadeTournament {
                 id: said_as_text(answer.field("id")),
                 manager: String::new(),
-                request: tournament.clone(),
+                request: tournament,
                 address: said_as_text(answer.field("address")),
             },
         );

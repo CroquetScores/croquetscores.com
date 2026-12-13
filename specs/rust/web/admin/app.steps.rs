@@ -10,6 +10,7 @@ use cucumber::{given, then, when};
 use playwright_rs::protocol::{ClickOptions, KeyboardModifier, WaitForOptions, WaitForState};
 
 use crate::support::menu_link::menu_link;
+use crate::support::pages::loaded;
 use crate::support::world::WebWorld;
 
 /// Whether what the scenario left on the window is still there.
@@ -43,11 +44,7 @@ async fn what_was_left_on_the_page_is_still_there(world: &mut WebWorld) {
 // of one on its way out.
 #[then("what was left on the page is gone")]
 async fn what_was_left_on_the_page_is_gone(world: &mut WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
     assert!(!left(world).await, "The page was not loaded again.");
 }
 

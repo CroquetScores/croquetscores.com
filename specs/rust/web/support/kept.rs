@@ -14,11 +14,17 @@ use super::world::WebWorld;
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptPlayer {
+    /// Its id.
     pub id: String,
+    /// Its name.
     pub name: String,
+    /// What it represents, where it represents anything.
     pub representing: Option<String>,
+    /// Its handicap, where it has one.
     pub handicap: Option<String>,
+    /// The flag it plays under, where it has one.
     pub flag: Option<String>,
+    /// The name it is known by in the world rankings, where it is.
     pub world_ranking_name: Option<String>,
 }
 
@@ -26,8 +32,11 @@ pub struct KeptPlayer {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptTeamPlayer {
+    /// Its id.
     pub id: String,
+    /// Its name.
     pub name: String,
+    /// The name it is known by in the world rankings, where it is.
     pub world_ranking_name: Option<String>,
 }
 
@@ -35,11 +44,17 @@ pub struct KeptTeamPlayer {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptTeam {
+    /// Its id.
     pub id: String,
+    /// Its name.
     pub name: String,
+    /// Its short name.
     pub short_name: String,
+    /// The flag it plays under, where it has one.
     pub flag: Option<String>,
+    /// What its address calls it.
     pub slug: String,
+    /// Its players.
     pub players: Vec<KeptTeamPlayer>,
 }
 
@@ -47,9 +62,13 @@ pub struct KeptTeam {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptRules {
+    /// Whether games are played to handicap.
     pub handicap: bool,
+    /// Whether a game may be drawn.
     pub draws_allowed: bool,
+    /// Whether its games count towards the world rankings.
     pub world_rankings: bool,
+    /// The most hoops a game is played to, where there is a most.
     #[serde(default, deserialize_with = "whole_or_none")]
     pub maximum_hoops: Option<i64>,
 }
@@ -106,9 +125,13 @@ fn wholes_by_name<'de, D: Deserializer<'de>>(
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum KeptKind {
+    /// A block, whose players each play the others.
     Block,
+    /// A knockout.
     Knockout,
+    /// A Swiss.
     Swiss,
+    /// A test between teams.
     Test,
 }
 
@@ -116,7 +139,9 @@ pub enum KeptKind {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptLosersOf {
+    /// The knockout's id.
     pub competition_id: String,
+    /// The round whose losers it takes.
     #[serde(deserialize_with = "whole")]
     pub round: i64,
 }
@@ -125,27 +150,43 @@ pub struct KeptLosersOf {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptCompetition {
+    /// What it is played to.
     pub rules: KeptRules,
+    /// Its id.
     pub id: String,
+    /// Its name.
     pub name: String,
+    /// What its address calls it.
     pub slug: String,
+    /// Where it comes among the tournament's competitions.
     #[serde(deserialize_with = "whole")]
     pub order: i64,
+    /// What kind of competition it is.
     pub kind: KeptKind,
+    /// How many places it plays for, where it says.
     #[serde(default, deserialize_with = "whole_or_none")]
     pub places: Option<i64>,
+    /// How many matches each player is expected to play, where it says.
     #[serde(default, deserialize_with = "whole_or_none")]
     pub expected_matches: Option<i64>,
+    /// How many games a match is the best of, where it says.
     #[serde(default, deserialize_with = "whole_or_none")]
     pub best_of: Option<i64>,
+    /// The group it is in, where it is in one.
     pub group: Option<String>,
+    /// How many rounds it has, where it says.
     #[serde(default, deserialize_with = "whole_or_none")]
     pub rounds: Option<i64>,
+    /// How a tie is broken, where it says.
     pub tie_break: Option<String>,
+    /// The rounds that are drawn, where it says.
     #[serde(default, deserialize_with = "wholes_or_none")]
     pub draw_rounds: Option<Vec<i64>>,
+    /// The knockout whose losers it takes, where it takes any.
     pub losers_of: Option<KeptLosersOf>,
+    /// When it starts, where it says.
     pub starts: Option<String>,
+    /// When it finishes, where it says.
     pub finishes: Option<String>,
 }
 
@@ -157,18 +198,31 @@ pub struct KeptCompetition {
 )]
 #[serde(rename_all = "camelCase")]
 pub struct Kept {
+    /// Its id.
     pub id: String,
+    /// Its format.
     pub format: String,
+    /// The region it is in, where it is in one.
     pub region: Option<String>,
+    /// Its subtitle, where it has one.
     pub subtitle: Option<String>,
+    /// Whether it is national.
     pub national: bool,
+    /// Whether it is international.
     pub international: bool,
+    /// Whether its level tests are drawn.
     pub level_tests_drawn: bool,
+    /// Its address on the site.
     pub address: String,
+    /// Whether it is archived.
     pub archived: bool,
+    /// The ids of its managers' accounts.
     pub managers: Vec<String>,
+    /// Its players.
     pub players: Vec<KeptPlayer>,
+    /// Its teams.
     pub teams: Vec<KeptTeam>,
+    /// Its competitions.
     pub competitions: Vec<KeptCompetition>,
 }
 
@@ -230,13 +284,19 @@ pub async fn kept_called(_world: &WebWorld, name: &str) -> Kept {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptGame {
+    /// The id of the player who won.
     pub winner: String,
+    /// The id of the player who lost.
     pub loser: String,
+    /// What the winner scored.
     #[serde(deserialize_with = "whole")]
     pub winner_score: i64,
+    /// What the loser scored.
     #[serde(deserialize_with = "whole")]
     pub loser_score: i64,
+    /// The winner's score, as it is written.
     pub winner_written: String,
+    /// The loser's score, as it is written.
     pub loser_written: String,
 }
 
@@ -244,10 +304,15 @@ pub struct KeptGame {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptCompetitionPlayer {
+    /// Its id.
     pub id: String,
+    /// The id of the tournament's player it is.
     pub tournament_player: String,
+    /// Whether it has withdrawn.
     pub withdrawn: bool,
+    /// Whether it is a bye.
     pub bye: bool,
+    /// What it carries forward, by what it is carried forward for.
     #[serde(deserialize_with = "wholes_by_name")]
     pub carry_forward: HashMap<String, i64>,
 }
@@ -255,7 +320,9 @@ pub struct KeptCompetitionPlayer {
 /// What a competition holds: its players, and its games.
 #[derive(Clone, Debug, Deserialize)]
 pub struct CompetitionHeld {
+    /// Its players.
     pub players: Vec<KeptCompetitionPlayer>,
+    /// Its games.
     pub games: Vec<KeptGame>,
 }
 
@@ -291,8 +358,11 @@ pub fn day_of(moment: Option<&str>) -> String {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KeptNote {
+    /// Its title.
     pub title: String,
+    /// What it says, where it says anything.
     pub description: Option<String>,
+    /// Whether it is deleted.
     pub deleted: bool,
 }
 

@@ -2,9 +2,9 @@
 //! are, and what its tab is called. The TypeScript is `specs/web/admin/(home)/admin.steps.ts`.
 use cucumber::then;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::attached;
 use crate::support::languages::{CLOSES, OPENS};
 use crate::support::marks::unmarked_within;
+use crate::support::page_reads::attached;
 use crate::support::world::WebWorld;
 
 // Once the admin has drawn a heading, which every screen of it has, whether it is the screen

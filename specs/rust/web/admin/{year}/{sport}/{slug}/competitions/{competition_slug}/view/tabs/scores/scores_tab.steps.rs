@@ -3,13 +3,14 @@
 //! The TypeScript is `specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/
 //! tabs/scores/scores-tab.steps.ts`.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::GetByRoleOptions;
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, BoundingBox, Locator};
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    CompetitionTab, attribute_soon, has_the_focus, open_competition_tab, read,
-};
-use crate::support::marks::unmarked_within;
+use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{CompetitionTab, has_the_focus, open_competition_tab};
+use crate::support::marks::{none_stray, unmarked_within};
+use crate::support::matching::exact_role;
+use crate::support::modal_dialog::opened;
+use crate::support::page_reads::{attribute_within, nth, read};
 use crate::support::tournament_page::{eventually, settled, tab_panel};
 use crate::support::world::WebWorld;
 
@@ -54,7 +55,7 @@ async fn part_of(row: &Locator, part: &str) -> Result<String, String> {
 }
 
 // What a row says, as "Sam Someone 26 Alex Another 17".
-async fn said(row: &Locator) -> Result<String, String> {
+async fn row_says(row: &Locator) -> Result<String, String> {
     Ok([
         part_of(row, "winner").await?,
         part_of(row, "winner-score").await?,
@@ -69,8 +70,7 @@ async fn said_in(world: &WebWorld, list: Option<List>) -> Result<Vec<String>, St
     let count = read(all.count().await, "The scores could not be counted")?;
     let mut found = Vec::with_capacity(count);
     for each in 0..count {
-        let at = i32::try_from(each).expect("a row's place");
-        found.push(said(&all.nth(at)).await?);
+        found.push(row_says(&nth(&all, each)).await?);
     }
     Ok(found)
 }
@@ -81,9 +81,7 @@ fn is_score(row: &str, winner: &str, loser: &str, scores: Option<&str>) -> bool 
     match scores {
         None => row.starts_with(&format!("{winner} ")) && row.contains(&format!(" {loser} ")),
         Some(scores) => {
-            let mut each = scores.split(" to ");
-            let winner_score = each.next().unwrap_or_default();
-            let loser_score = each.next().unwrap_or_default();
+            let (winner_score, loser_score) = scores.split_once(" to ").unwrap_or((scores, ""));
             row == format!("{winner} {winner_score} {loser} {loser_score}")
         }
     }
@@ -100,7 +98,7 @@ async fn row_of(
         .iter()
         .position(|row| is_score(row, winner, loser, scores))
         .ok_or_else(|| format!("The scores are {all:?}."))?;
-    Ok(rows(world, None).nth(i32::try_from(place).expect("a row's place")))
+    Ok(nth(&rows(world, None), place))
 }
 
 async fn place_in(
@@ -291,7 +289,7 @@ async fn option_of(
         .locator(".listed-options")
         .get_by_role(
             AriaRole::Button,
-            Some(GetByRoleOptions::default().name(option).exact(true)),
+            Some(exact_role(option)),
         ))
 }
 
@@ -505,7 +503,7 @@ async fn is_above_the_scores(world: &mut WebWorld, option: String) {
         let offer = box_of(
             &tab_panel(world)
                 .locator("section > p button")
-                .filter(playwright_rs::protocol::FilterOptions::default().has_text(&option)),
+                .filter(FilterOptions::default().has_text(&option)),
             "One",
         )
         .await?;
@@ -543,14 +541,6 @@ async fn on_the_score_of_beating_is_at_least_pixels_tall(
     .await;
 }
 
-fn none_stray(stray: &[String], what: &str) -> Result<(), String> {
-    if stray.is_empty() {
-        Ok(())
-    } else {
-        Err(format!("Words in {what} came from elsewhere: {stray:?}"))
-    }
-}
-
 // A player's name is what the manager typed, and nobody's language, and a score is a number and
 // whatever the scorer wrote after it.
 #[then("every word in the tab but the players' names is in the test locale")]
@@ -577,12 +567,7 @@ async fn every_word_in_the_tab_but_the_players_names(world: &mut WebWorld) {
 // Every word in whatever modal dialog is open, which says nothing typed.
 #[then("every word in the modal dialog is in the test locale")]
 async fn every_word_in_the_modal_dialog_is_in_the_test_locale(world: &mut WebWorld) {
-    world
-        .page()
-        .locator("dialog[open]")
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
+    opened(world).await;
     let world = &*world;
     eventually(world, || async {
         let stray = unmarked_within(world, "dialog[open]", &[]).await;
@@ -698,7 +683,8 @@ async fn the_score_of_beating_says_it_was_refused_with(
     let world = &*world;
     eventually(world, || async {
         let row = row_of(world, &winner, &loser, None).await?;
-        let refused = attribute_soon(&row.locator(".listed-score-refused"), "data-refused").await?;
+        let refused =
+            attribute_within(&row.locator(".listed-score-refused"), "data-refused", 500.0).await?;
         if refused.as_deref() == Some(code.as_str()) {
             Ok(())
         } else {
@@ -804,9 +790,8 @@ async fn the_losers_of_the_scores_listed_start_at_the_same_place(world: &mut Web
         }
         let mut starts = Vec::with_capacity(count);
         for each in 0..count {
-            let at = i32::try_from(each).expect("a row's place");
             starts.push(
-                box_of(&all.nth(at).locator(".score-loser"), "A loser")
+                box_of(&nth(&all, each).locator(".score-loser"), "A loser")
                     .await?
                     .x,
             );

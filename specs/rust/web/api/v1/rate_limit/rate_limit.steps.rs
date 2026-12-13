@@ -7,7 +7,9 @@ use reqwest::Method;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::api_v1_api_of_apps::{Headers, answered, as_if_from, asked, bearer, key_made, scene_of};
+use crate::api_v1_api_of_apps::{
+    Headers, answered, as_if_from, asked, bearer, scene_of, with_that_key,
+};
 use crate::api_v1_permissions_permissions::{bare, permissions_of};
 use crate::support::control::session_for;
 use crate::support::http::client;
@@ -112,7 +114,12 @@ async fn the_key_is_limited_a_day(world: &mut WebWorld, owner: String, per_day: 
     limit_of(world, &owner, changes).await;
 }
 
-async fn asked_times(world: &mut WebWorld, tournament: &str, times: u32, headers: &Headers) {
+async fn asked_times(
+    world: &mut WebWorld,
+    tournament: &str,
+    times: u32,
+    headers: &[(String, String)],
+) {
     for _ in 0..times {
         let path = permissions_of(&bare(world, tournament));
         asked(world, &path, headers).await;
@@ -121,7 +128,7 @@ async fn asked_times(world: &mut WebWorld, tournament: &str, times: u32, headers
 
 #[given(expr = "the permissions in {string} have been asked {int} times with that key")]
 async fn asked_times_with_that_key(world: &mut WebWorld, tournament: String, times: u32) {
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     asked_times(world, &tournament, times, &headers).await;
 }
 
@@ -137,13 +144,13 @@ async fn asked_times_with_the_key(
 
 #[given(expr = "the permissions in {string} have been asked {int} times with no key")]
 async fn asked_times_with_no_key(world: &mut WebWorld, tournament: String, times: u32) {
-    asked_times(world, &tournament, times, &Vec::new()).await;
+    asked_times(world, &tournament, times, &[]).await;
 }
 
 #[given(expr = "the API has been asked for an address there is nothing at {int} times")]
 async fn asked_for_nothing_times(world: &mut WebWorld, times: u32) {
     for _ in 0..times {
-        let headers = bearer(&key_made(world));
+        let headers = with_that_key(world);
         asked(world, "/api/v1/nothing-here", &headers).await;
     }
 }
@@ -163,13 +170,11 @@ fn number_in(world: &WebWorld, header: &str) -> f64 {
 }
 
 #[then(expr = "the API says the allowance was {int}")]
-#[allow(clippy::float_cmp)]
 async fn the_allowance_was(world: &mut WebWorld, allowance: u32) {
     assert_eq!(number_in(world, "ratelimit-limit"), f64::from(allowance));
 }
 
 #[then(expr = "the API says {int} are left")]
-#[allow(clippy::float_cmp)]
 async fn are_left(world: &mut WebWorld, left: u32) {
     assert_eq!(number_in(world, "ratelimit-remaining"), f64::from(left));
 }

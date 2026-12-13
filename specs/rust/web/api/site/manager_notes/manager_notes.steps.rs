@@ -8,11 +8,8 @@ use serde_json::{Value, json};
 use crate::api_site_advantage_api_scene::within;
 use crate::api_site_as_caller::{asked_as_caller, list_of};
 use crate::api_v1_api_of_apps::{answered, bare, told};
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
-
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
-}
 
 // An id of the right kind that nothing was ever made with.
 const NOBODY: &str = "00000000-0000-4000-8000-000000000001";

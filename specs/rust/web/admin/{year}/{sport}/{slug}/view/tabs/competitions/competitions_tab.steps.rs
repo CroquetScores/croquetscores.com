@@ -2,14 +2,13 @@
 //! tests as this lists competitions. The TypeScript is
 //! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/competitions/competitions-tab.steps.ts`.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{FilterOptions, GetByRoleOptions};
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
-use crate::admin_home_tournaments::exactly;
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attribute_soon, has_the_focus, read, there_soon,
-};
+use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::has_the_focus;
 use crate::support::marks::unmarked_within;
+use crate::support::matching::{exact_role, exactly};
+use crate::support::page_reads::{attached_within, attribute_within, read, trimmed};
 use crate::support::tournament_page::{Tab, eventually, open_tab, settled, tab_panel};
 use crate::support::world::WebWorld;
 
@@ -54,26 +53,20 @@ fn row_of(world: &WebWorld, name: &str) -> Locator {
 }
 
 async fn names_in(world: &WebWorld, list: List) -> Result<Vec<String>, String> {
-    Ok(read(
+    read(
         in_list(world, list)
             .locator(".listed-name")
             .all_inner_texts()
             .await,
         "The names could not be read",
-    )?
-    .into_iter()
-    .map(|name| name.trim().to_owned())
-    .collect())
+    )
+    .map(trimmed)
 }
 
 async fn all_names(world: &WebWorld) -> Result<Vec<String>, String> {
     let mut names = names_in(world, List::InUse).await?;
     names.extend(names_in(world, List::Archived).await?);
     Ok(names)
-}
-
-fn exact_role(name: &str) -> GetByRoleOptions {
-    GetByRoleOptions::default().name(name).exact(true)
 }
 
 // A button or a link, whichever it is, by the name it is read out by exactly, which for Up and
@@ -265,7 +258,7 @@ async fn the_competition_is_struck_through(world: &mut WebWorld, name: String) {
     let world = &*world;
     eventually(world, || async {
         let named = row_of(world, &name).locator(".listed-name");
-        there_soon(&named).await?;
+        attached_within(&named, 500.0).await?;
         let line: String = read(
             named
                 .evaluate(
@@ -409,7 +402,7 @@ async fn on_the_competition_has_the_focus(world: &mut WebWorld, option: String, 
     let world = &*world;
     eventually(world, || async {
         let found = option_of(world, &name, &option);
-        there_soon(&found).await?;
+        attached_within(&found, 500.0).await?;
         if has_the_focus(&found).await? {
             Ok(())
         } else {
@@ -457,7 +450,7 @@ async fn on_the_competition_leads_to(
 async fn tall_enough(thing: &Locator, pixels: u32) -> Result<(), String> {
     // Measured once it is on the page, since Playwright for Rust does not wait for it before it
     // measures, as Playwright for TypeScript does.
-    there_soon(thing).await?;
+    attached_within(thing, 500.0).await?;
     let found = read(thing.bounding_box().await, "It could not be measured")?
         .ok_or_else(|| "It is not laid out.".to_owned())?;
     if found.height >= f64::from(pixels) {
@@ -515,9 +508,10 @@ async fn every_word_in_the_tab_but_the_competitions_names(world: &mut WebWorld) 
 async fn the_competitions_tab_says_it_was_refused_with(world: &mut WebWorld, code: String) {
     let world = &*world;
     eventually(world, || async {
-        let refused = attribute_soon(
+        let refused = attribute_within(
             &tab_panel(world).locator(".dialog-problems"),
             "data-refused",
+            500.0,
         )
         .await?;
         if refused.as_deref() == Some(code.as_str()) {

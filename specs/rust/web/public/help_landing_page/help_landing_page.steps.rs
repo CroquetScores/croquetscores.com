@@ -5,13 +5,14 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{ColorScheme, EmulateMediaOptions, FilterOptions, GetByRoleOptions};
+use playwright_rs::protocol::{ColorScheme, EmulateMediaOptions, FilterOptions};
 use playwright_rs::{AriaRole, BoundingBox, Locator, Viewport};
 use serde_json::{Value, json};
 
 use crate::support::evaluate_with::evaluate_with;
 use crate::support::languages::unmarked;
-use crate::support::pages::wait_for_address;
+use crate::support::matching::exact_role;
+use crate::support::pages::{loaded, wait_for_address};
 use crate::support::site::{random_hex, site_told};
 use crate::support::world::WebWorld;
 
@@ -62,14 +63,6 @@ async fn count_of(world: &WebWorld, selector: &str) -> usize {
         .count()
         .await
         .unwrap_or_else(|failure| panic!("{selector} could not be counted: {failure}"))
-}
-
-async fn wait_for_load(world: &WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
 }
 
 #[given(expr = "a screen {int} pixels wide")]
@@ -130,7 +123,7 @@ async fn the_popular_question_is_followed(world: &mut WebWorld, question: String
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{question} could not be followed: {failure}"));
-    wait_for_load(world).await;
+    loaded(world).await;
 }
 
 #[then(expr = "the article is called {string}")]
@@ -158,10 +151,9 @@ async fn there_are_subject_cards(world: &mut WebWorld, count: usize) {
 }
 
 fn link_called(world: &WebWorld, subject: &str) -> Locator {
-    world.page().get_by_role(
-        AriaRole::Link,
-        Some(GetByRoleOptions::default().name(subject).exact(true)),
-    )
+    world
+        .page()
+        .get_by_role(AriaRole::Link, Some(exact_role(subject)))
 }
 
 fn card_called(world: &WebWorld, subject: &str) -> Locator {
@@ -177,7 +169,7 @@ async fn the_card_is_followed(world: &mut WebWorld, subject: String) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{subject} could not be followed: {failure}"));
-    wait_for_load(world).await;
+    loaded(world).await;
 }
 
 // By the mouse at the middle of the words and not by a click on them, which refuses to press what

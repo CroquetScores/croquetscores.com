@@ -459,8 +459,10 @@ async fn the_words_to_say_are_characters_long(world: &mut WebWorld, count: usize
 /// all, as `JSON.stringify` writes `NaN`.
 fn number(value: f64) -> Value {
     if value.fract() == 0.0 && value.abs() < 9e15 {
-        // Whole, and well within what an i64 holds, so nothing is lost.
-        #[allow(clippy::cast_possible_truncation)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "it is whole, and well within what an i64 holds, so nothing is lost"
+        )]
         let whole = value as i64;
         json!(whole)
     } else {

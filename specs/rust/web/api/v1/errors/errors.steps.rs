@@ -5,19 +5,19 @@ use cucumber::when;
 use reqwest::Method;
 use serde_json::{Map, Value};
 
-use crate::api_v1_api_of_apps::{Answer, asked, bearer, key_made, scene_of};
+use crate::api_v1_api_of_apps::{Answer, asked, scene_of, with_that_key};
 use crate::support::http::client;
 use crate::support::world::WebWorld;
 
 #[when("the API is asked for its own address")]
 async fn the_api_is_asked_for_its_own_address(world: &mut WebWorld) {
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     asked(world, "/api/v1", &headers).await;
 }
 
 #[when("the API is asked for an address there is nothing at")]
 async fn the_api_is_asked_for_an_address_there_is_nothing_at(world: &mut WebWorld) {
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     asked(world, "/api/v1/nothing-here", &headers).await;
 }
 
@@ -29,7 +29,7 @@ async fn the_api_is_asked_by_a_method(world: &mut WebWorld, method: String) {
     let verb = Method::from_bytes(method.as_bytes())
         .unwrap_or_else(|failure| panic!("{method} is not a method: {failure}"));
     let mut request = client().request(verb, format!("{}/api/v1/nothing-here", world.base_url));
-    for (name, value) in bearer(&key_made(world)) {
+    for (name, value) in with_that_key(world) {
         request = request.header(name, value);
     }
     if method == "QUERY" {
@@ -60,7 +60,7 @@ async fn the_api_is_asked_by_a_method(world: &mut WebWorld, method: String) {
 
 #[when("the API is asked for a tournament whose id has a slash in it")]
 async fn the_api_is_asked_for_a_tournament_whose_id_has_a_slash_in_it(world: &mut WebWorld) {
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     // %2F is a slash that is part of the segment and not between two.
     asked(
         world,

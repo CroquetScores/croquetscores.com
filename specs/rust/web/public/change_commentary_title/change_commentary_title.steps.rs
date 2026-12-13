@@ -4,8 +4,8 @@
 use cucumber::then;
 use playwright_rs::AriaRole;
 use playwright_rs::Locator;
-use playwright_rs::protocol::GetByRoleOptions;
 
+use crate::support::matching::exact_role;
 use crate::support::world::WebWorld;
 
 fn pencil_of(world: &WebWorld) -> Locator {
@@ -32,10 +32,7 @@ async fn the_way_to_change_the_commentarys_title_is_a_pencil_named(
         world
             .page()
             .locator("main .commentary-heading")
-            .get_by_role(
-                AriaRole::Link,
-                Some(GetByRoleOptions::default().name(name.as_str()).exact(true)),
-            )
+            .get_by_role(AriaRole::Link, Some(exact_role(&name)),)
             .count()
             .await
             .expect("the links counted"),

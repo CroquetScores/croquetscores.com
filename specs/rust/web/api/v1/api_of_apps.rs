@@ -22,8 +22,11 @@ use crate::support::world::WebWorld;
 /// object where it said nothing.
 #[derive(Clone, Debug)]
 pub struct Answer {
+    /// The status it answered with.
     pub status: u16,
+    /// The headers it answered with.
     pub headers: HeaderMap,
+    /// Its body read as JSON, or an empty object where it said nothing.
     pub body: Value,
 }
 
@@ -46,13 +49,16 @@ pub struct Scene {
     pub key: Option<String>,
     /// The address the next requests are said to come from, if one is said.
     pub address: Option<String>,
+    /// What the API last answered.
     pub answer: Option<Answer>,
     /// The answer a request was last made with the mark and date of, to ask again.
     pub earlier: Option<Answer>,
     /// A moment a scenario kept, to ask what changed since.
-    // The TypeScript's scene has it and no step there reads it yet. It is kept so that the scene
-    // is the same one, and allowed rather than expected, since a step that reads it is no fault.
-    #[allow(dead_code)]
+    #[expect(
+        dead_code,
+        reason = "the TypeScript's scene has it and no step there reads it yet; it is kept so \
+                  that the scene is the same one"
+    )]
     pub kept: Option<String>,
     /// The session of the reader a scenario signed in, as their browser holds it.
     pub session: Option<String>,
@@ -235,6 +241,34 @@ pub async fn told(world: &mut WebWorld, method: Method, path: &str, body: Option
 /// The header that sends `key` as an app sends it.
 pub fn bearer(key: &str) -> Headers {
     vec![("authorization".to_owned(), format!("Bearer {key}"))]
+}
+
+/// The header that sends the key last made, as an app sends it.
+///
+/// # Panics
+///
+/// Where none was made.
+pub fn with_that_key(world: &WebWorld) -> Headers {
+    bearer(&key_made(world))
+}
+
+/// The mark the first full answer gave, which is kept as the answer asked about again, since a
+/// 304 repeats none: a scenario that asks again more than once asks about the same thing.
+///
+/// # Panics
+///
+/// Where nothing has been asked of the API, or the answer gave no mark.
+pub fn the_mark_it_gave(world: &mut WebWorld) -> String {
+    if scene_of(world).earlier.is_none() {
+        let first = answered(world).clone();
+        scene_of(world).earlier = Some(first);
+    }
+    scene_of(world)
+        .earlier
+        .as_ref()
+        .and_then(|earlier| earlier.header("etag"))
+        .expect("The API gave no mark.")
+        .to_owned()
 }
 
 /// What the API last answered.

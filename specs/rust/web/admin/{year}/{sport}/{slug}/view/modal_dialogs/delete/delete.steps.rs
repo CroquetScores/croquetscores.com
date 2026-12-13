@@ -8,13 +8,10 @@ use playwright_rs::protocol::FilterOptions;
 
 use crate::support::control::all_emails;
 use crate::support::kept::kept_of;
+use crate::support::modal_dialog::dialog_of;
 use crate::support::network::network_idle;
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
-
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator("dialog[open]")
-}
 
 fn message_of(world: &WebWorld) -> Locator {
     dialog_of(world).locator("#field-message")

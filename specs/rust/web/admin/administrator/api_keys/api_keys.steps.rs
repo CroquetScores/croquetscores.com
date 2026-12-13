@@ -77,9 +77,7 @@ async fn has_made_a_key_labelled_that_may_write(
 /// A key as a feature names it, "Sam Someone: `CroquetUniverse`": its account's name, then its
 /// label. It is the row of the account's table with that label.
 fn key_called(world: &WebWorld, heading: &str) -> Locator {
-    let mut parts = heading.split(": ");
-    let owner = parts.next().unwrap_or_default();
-    let label = parts.collect::<Vec<_>>().join(": ");
+    let (owner, label) = heading.split_once(": ").unwrap_or((heading, ""));
     let page = world.page();
     page.locator("section[data-owner]")
         .filter(

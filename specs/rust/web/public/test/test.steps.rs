@@ -10,6 +10,7 @@ use playwright_rs::protocol::FilterOptions;
 use regex::Regex;
 
 use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::page_reads::{count_of, words_of};
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 3] = ["first", "second", "third"];
@@ -43,29 +44,14 @@ fn game_at(world: &WebWorld, game: &str, which_match: &str) -> Locator {
         .nth(place_of(game))
 }
 
-/// What is said, as a reader reads it, one space between each word.
-async fn said(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be read: {failure}"))
-        .unwrap_or_default()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be counted: {failure}"))
-}
-
 #[then(expr = "the test says each match is the best of {int}")]
 async fn the_test_says_each_match_is_the_best_of(world: &mut WebWorld, games: u32) {
     assert_eq!(
-        said(&world.page().locator("main .test-best-of")).await,
+        words_of(
+            &world.page().locator("main .test-best-of"),
+            "It could not be read"
+        )
+        .await,
         format!("Each match is the best of {games}.")
     );
 }
@@ -73,10 +59,11 @@ async fn the_test_says_each_match_is_the_best_of(world: &mut WebWorld, games: u3
 #[then(regex = r#"^the test's table is headed "(.*)" on the (left|right)$"#)]
 async fn the_tests_table_is_headed_on_the(world: &mut WebWorld, team: String, side: String) {
     assert_eq!(
-        said(
+        words_of(
             &table_of(world)
                 .locator("thead .test-team")
-                .nth(i32::from(side != "left"))
+                .nth(i32::from(side != "left")),
+            "It could not be read"
         )
         .await,
         team
@@ -92,7 +79,10 @@ async fn the_nth_match_of_the_test_is_against(
 ) {
     let sides = match_at(world, &which).locator(".test-side");
     assert_eq!(
-        [said(&sides.nth(0)).await, said(&sides.nth(1)).await],
+        [
+            words_of(&sides.nth(0), "It could not be read").await,
+            words_of(&sides.nth(1), "It could not be read").await
+        ],
         [left, right]
     );
 }
@@ -111,8 +101,8 @@ async fn the_nth_game_of_the_nth_match_of_the_test_is(
     assert_eq!(
         format!(
             "{} - {}",
-            said(&scores.nth(0)).await,
-            said(&scores.nth(1)).await
+            words_of(&scores.nth(0), "It could not be read").await,
+            words_of(&scores.nth(1), "It could not be read").await
         ),
         words
     );
@@ -161,7 +151,10 @@ async fn the_tests_are_on_the_left_and_on_the_right(
     );
     let numbers = row.locator(".test-total-number");
     assert_eq!(
-        [said(&numbers.nth(0)).await, said(&numbers.nth(1)).await],
+        [
+            words_of(&numbers.nth(0), "It could not be read").await,
+            words_of(&numbers.nth(1), "It could not be read").await
+        ],
         [left, right]
     );
 }
@@ -176,7 +169,7 @@ async fn the_test_has_no_beneath_its_matches(world: &mut WebWorld, heading: Stri
         "internal:has-text={}",
         pattern_in_selector(&format!("^{heading}$"))
     ));
-    assert_eq!(count_of(&named).await, 0);
+    assert_eq!(count_of(&named, "It could not be counted").await, 0);
 }
 
 #[then(regex = r#"^the (first|second|third) total beneath the test's matches is headed "(.*)"$"#)]
@@ -186,7 +179,11 @@ async fn the_nth_total_beneath_the_tests_matches_is_headed(
     heading: String,
 ) {
     assert_eq!(
-        said(&total_names(world).nth(place_of(&which))).await,
+        words_of(
+            &total_names(world).nth(place_of(&which)),
+            "It could not be read"
+        )
+        .await,
         heading
     );
 }
@@ -197,5 +194,5 @@ async fn the_view_is_not_offered(world: &mut WebWorld, name: String) {
         "main .competition-views .competition-view >> internal:has-text={}",
         pattern_in_selector(&format!("^{name}$"))
     ));
-    assert_eq!(count_of(&offered).await, 0);
+    assert_eq!(count_of(&offered, "It could not be counted").await, 0);
 }

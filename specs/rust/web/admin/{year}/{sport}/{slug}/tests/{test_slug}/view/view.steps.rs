@@ -9,12 +9,10 @@
 use cucumber::{given, then, when};
 use playwright_rs::{BoundingBox, Locator};
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attribute_soon, read, there_soon,
-};
 use crate::admin_year_sport_slug_competitions_competition_slug_view_view::headed;
 use crate::support::kept::{kept_of, test_of};
 use crate::support::marks::unmarked_within;
+use crate::support::page_reads::{attached_within, attribute_within, read, trimmed};
 use crate::support::tournament_page::eventually;
 use crate::support::world::WebWorld;
 
@@ -46,10 +44,10 @@ fn about(world: &WebWorld) -> Locator {
     world.page().locator("main .page-about")
 }
 
-async fn says(world: &WebWorld, selector: &str, attribute: &str, wanted: String) {
+async fn says(world: &WebWorld, selector: &str, attribute: &str, wanted: &str) {
     eventually(world, || async {
-        let said = attribute_soon(&about(world).locator(selector), attribute).await?;
-        if said.as_deref() == Some(wanted.as_str()) {
+        let said = attribute_within(&about(world).locator(selector), attribute, 500.0).await?;
+        if said.as_deref() == Some(wanted) {
             Ok(())
         } else {
             Err(format!("The page says {said:?}, and not {wanted}."))
@@ -60,25 +58,18 @@ async fn says(world: &WebWorld, selector: &str, attribute: &str, wanted: String)
 
 #[then(regex = r"^the page says the test is expected to have (\d+) match(?:es)?$")]
 async fn the_page_says_the_test_is_expected_to_have(world: &mut WebWorld, matches: u32) {
-    says(world, ".test-matches", "data-matches", matches.to_string()).await;
+    says(world, ".test-matches", "data-matches", &matches.to_string()).await;
 }
 
 #[then(expr = "the page says each match is the best of {int}")]
 async fn the_page_says_each_match_is_the_best_of(world: &mut WebWorld, games: u32) {
-    says(world, ".test-best-of", "data-best-of", games.to_string()).await;
+    says(world, ".test-best-of", "data-best-of", &games.to_string()).await;
 }
 
 // The scores, set out by team ---------------------------------------------------
 
 fn score_table(world: &WebWorld) -> Locator {
     world.page().locator("#page-list table")
-}
-
-fn trimmed(texts: Vec<String>) -> Vec<String> {
-    texts
-        .into_iter()
-        .map(|each| each.trim().to_owned())
-        .collect()
 }
 
 #[then(expr = "the scores are headed {string}, {string} and {string}")]
@@ -218,7 +209,7 @@ async fn the_players_and_the_scores_are_no_wider(world: &mut WebWorld) {
 // Measured once it is on the page, since Playwright for Rust does not wait for it before it
 // measures, as Playwright for TypeScript does.
 async fn box_soon(found: &Locator) -> Result<BoundingBox, String> {
-    there_soon(found).await?;
+    attached_within(found, 500.0).await?;
     read(found.bounding_box().await, "It could not be measured")?
         .ok_or_else(|| "It is not laid out.".to_owned())
 }

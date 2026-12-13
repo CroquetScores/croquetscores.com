@@ -28,7 +28,7 @@ fn minutes_of(written: &str) -> Value {
     let minutes: f64 = written
         .parse()
         .unwrap_or_else(|_| panic!("{written} is not a number of minutes."));
-    #[allow(
+    #[expect(
         clippy::cast_possible_truncation,
         reason = "only a whole number well within range is written without its fraction"
     )]

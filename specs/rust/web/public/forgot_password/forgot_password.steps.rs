@@ -14,6 +14,7 @@ use crate::support::control::{
 };
 use crate::support::headers::telling;
 use crate::support::languages::unmarked;
+use crate::support::pages::{loaded, opened};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
@@ -24,11 +25,7 @@ const DIALOG: &str = "section.dialog";
 // Opening it ---------------------------------------------------------------------------------
 
 async fn open(world: &WebWorld) {
-    world
-        .page()
-        .goto(&format!("{}{FORGOT_PASSWORD}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{FORGOT_PASSWORD} would not open: {failure}"));
+    opened(world, FORGOT_PASSWORD).await;
 }
 
 #[given("the forgot password page is open")]
@@ -97,9 +94,7 @@ async fn ask(world: &mut WebWorld, address: &str) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The dialog's button could not be pressed: {failure}"));
-    page.wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 #[given(expr = "the reader asks for a way back in for {string}")]
@@ -273,11 +268,7 @@ async fn send(world: &WebWorld) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The dialog's button could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 /// The password set, so that what it was kept as can be asked about.

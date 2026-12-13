@@ -5,6 +5,7 @@ use playwright_rs::protocol::{
     BoundingBox, ColorScheme, Cookie, EmulateMediaOptions, FulfillOptions,
 };
 
+use crate::support::pages::loaded;
 use crate::support::world::{ColourScheme, WebWorld};
 
 /// What each theme actually looks like, so that "the page is dark" is a claim about what was
@@ -39,14 +40,13 @@ async fn a_machine_that_prefers(world: &mut WebWorld, scheme: String) {
 #[given(expr = "the theme {string} is chosen")]
 #[when(expr = "the theme {string} is chosen")]
 async fn the_theme_is_chosen(world: &mut WebWorld, label: String) {
-    let page = world.page();
-    page.locator(theme_button(&label))
+    world
+        .page()
+        .locator(theme_button(&label))
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The theme {label} could not be chosen: {failure}"));
-    page.wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 #[when("a page that is not there is opened")]
@@ -189,17 +189,15 @@ async fn a_page_on_another_site_with_a_button_that_posts_here(world: &mut WebWor
 async fn the_reader_presses_the_button_on_that_page(world: &mut WebWorld) {
     let elsewhere = world
         .elsewhere
-        .clone()
+        .as_deref()
         .expect("There is no page on another site.");
     let page = world.page();
-    page.goto(&elsewhere, None)
+    page.goto(elsewhere, None)
         .await
         .unwrap_or_else(|failure| panic!("The page elsewhere would not open: {failure}"));
     page.locator("button")
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The button could not be pressed: {failure}"));
-    page.wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }

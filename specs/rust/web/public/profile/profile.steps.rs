@@ -5,6 +5,7 @@ use playwright_rs::Locator;
 use url::Url;
 
 use crate::support::languages::unmarked;
+use crate::support::pages::opened;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
@@ -13,11 +14,7 @@ const PROFILE: &str = "/account/profile";
 // Scripting is off unless a step asks for it back, so opening the page with it off is the same
 // opening, said all the same because it is what the scenario is about.
 async fn open(world: &WebWorld) {
-    world
-        .page()
-        .goto(&format!("{}{PROFILE}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{PROFILE} would not open: {failure}"));
+    opened(world, PROFILE).await;
 }
 
 async fn text_of(found: &Locator) -> Option<String> {

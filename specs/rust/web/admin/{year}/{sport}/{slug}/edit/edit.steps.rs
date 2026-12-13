@@ -36,11 +36,11 @@ async fn the_page_to_edit_is_opened(world: &mut WebWorld, name: String) {
 }
 
 // What a step changes, written as the object it is.
-fn changed(changes: &Value) -> Map<String, Value> {
+fn changed(changes: Value) -> Map<String, Value> {
+    let Value::Object(changes) = changes else {
+        panic!("what is changed written as an object");
+    };
     changes
-        .as_object()
-        .cloned()
-        .expect("what is changed written as an object")
 }
 
 // What the tournament is before the page is opened. One that is national is not international,
@@ -50,19 +50,19 @@ fn changed(changes: &Value) -> Map<String, Value> {
 // told (tournaments.rs).
 #[given(expr = "the tournament {string} is in no region")]
 async fn the_tournament_is_in_no_region(world: &mut WebWorld, name: String) {
-    change_tournament(world, &name, &changed(&json!({ "region": null }))).await;
+    change_tournament(world, &name, &changed(json!({ "region": null }))).await;
 }
 
 // Only a tournament played by teams draws a level test, so the scenario says first that it is
 // played by teams.
 #[given(expr = "the tournament {string} draws a level test")]
 async fn the_tournament_draws_a_level_test(world: &mut WebWorld, name: String) {
-    change_tournament(world, &name, &changed(&json!({ "levelTestsDrawn": true }))).await;
+    change_tournament(world, &name, &changed(json!({ "levelTestsDrawn": true }))).await;
 }
 
 #[given(expr = "the tournament {string} has the subtitle {string}")]
 async fn the_tournament_has_the_subtitle(world: &mut WebWorld, name: String, subtitle: String) {
-    change_tournament(world, &name, &changed(&json!({ "subtitle": subtitle }))).await;
+    change_tournament(world, &name, &changed(json!({ "subtitle": subtitle }))).await;
 }
 
 #[then(expr = "the tournament {string} is kept with the subtitle {string}")]

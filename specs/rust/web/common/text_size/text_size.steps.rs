@@ -1,7 +1,8 @@
 //! The steps of `text_size.feature`: the size of a page's text, measured in the browser, and the
 //! gestures of a reader's fingers that change it.
 use cucumber::{given, then, when};
-use serde_json::json;
+use playwright_rs::protocol::CDPSession;
+use serde_json::{Value, json};
 
 use crate::support::browser::reopened_browser;
 use crate::support::world::WebWorld;
@@ -50,7 +51,7 @@ const MIDDLE_Y: f64 = 300.0;
 
 /// A conversation with the browser's own protocol about the scenario's page, with touch switched
 /// on.
-async fn touch_session(world: &WebWorld) -> playwright_rs::protocol::CDPSession {
+async fn touch_session(world: &WebWorld) -> CDPSession {
     let session = world
         .context()
         .new_cdp_session(world.page())
@@ -65,18 +66,14 @@ async fn touch_session(world: &WebWorld) -> playwright_rs::protocol::CDPSession 
     session
 }
 
-async fn sent(
-    session: &playwright_rs::protocol::CDPSession,
-    method: &str,
-    params: serde_json::Value,
-) {
+async fn sent(session: &CDPSession, method: &str, params: Value) {
     session
         .send(method, Some(params))
         .await
         .unwrap_or_else(|failure| panic!("{method} was refused: {failure}"));
 }
 
-fn fingers(half_gap: f64) -> serde_json::Value {
+fn fingers(half_gap: f64) -> Value {
     json!([
         { "x": MIDDLE_X - half_gap, "y": MIDDLE_Y, "id": 1 },
         { "x": MIDDLE_X + half_gap, "y": MIDDLE_Y, "id": 2 },
@@ -220,13 +217,11 @@ async fn the_text_is_smaller_than_it_was(world: &mut WebWorld) {
 
 // The sizes are compared exactly, as the TypeScript steps compare them: a size the page sets is a
 // whole number of pixels, or a half, and is read back as it was set.
-#[allow(clippy::float_cmp)]
 #[then("the text is its usual size")]
 async fn the_text_is_its_usual_size(world: &mut WebWorld) {
     assert_eq!(text_pixels(world).await, USUAL_PIXELS);
 }
 
-#[allow(clippy::float_cmp)]
 #[then(expr = "the text is {int} percent of its usual size")]
 async fn the_text_is_percent_of_its_usual_size(world: &mut WebWorld, percent: u32) {
     assert_eq!(
@@ -235,7 +230,6 @@ async fn the_text_is_percent_of_its_usual_size(world: &mut WebWorld, percent: u3
     );
 }
 
-#[allow(clippy::float_cmp)]
 #[then("the text is as large as it was on the home page")]
 async fn the_text_is_as_large_as_it_was_on_the_home_page(world: &mut WebWorld) {
     let pixels = world
@@ -245,7 +239,6 @@ async fn the_text_is_as_large_as_it_was_on_the_home_page(world: &mut WebWorld) {
     assert_eq!(text_pixels(world).await, pixels);
 }
 
-#[allow(clippy::float_cmp)]
 #[then("the text is as large as it was before the browser was closed")]
 async fn the_text_is_as_large_as_it_was_before_the_browser_was_closed(world: &mut WebWorld) {
     assert_eq!(text_pixels(world).await, remembering(world));
@@ -253,7 +246,6 @@ async fn the_text_is_as_large_as_it_was_before_the_browser_was_closed(world: &mu
 
 // What the browser itself has done to the page, which is not the same as the text being larger:
 // its own zoom would have shown here as a scale.
-#[allow(clippy::float_cmp)]
 #[then("the page is not zoomed")]
 async fn the_page_is_not_zoomed(world: &mut WebWorld) {
     let scale = world

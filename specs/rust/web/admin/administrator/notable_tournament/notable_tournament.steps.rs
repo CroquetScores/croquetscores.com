@@ -5,61 +5,17 @@
 //! `specs/web/admin/administrator/notable-tournament/notableTournament.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
-use playwright_rs::protocol::{WaitForOptions, WaitForState};
+use playwright_rs::protocol::WaitForOptions;
 
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::matching::exactly;
+use crate::support::page_reads::{attached_within, attribute_within, read};
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
-
-/// The words exactly, rather than anything whose words hold them, written as a selector to narrow
-/// a locator by, since playwright-rs's `filter` takes text and not a pattern.
-fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    format!(
-        "internal:has-text={}",
-        pattern_in_selector(&format!("^{escaped}$"))
-    )
-}
-
-// Waited for a tenth of a second, as the TypeScript reads with `{ timeout: 100 }`, so that what is
-// not drawn yet is asked about again rather than waited out.
-async fn soon(found: &Locator) -> Result<(), String> {
-    found
-        .wait_for(
-            WaitForOptions::builder()
-                .state(WaitForState::Attached)
-                .timeout(100.0)
-                .build(),
-        )
-        .await
-        .map_err(|failure| format!("It is not on the page: {failure}"))
-}
-
-async fn attribute_soon(found: &Locator, name: &str) -> Result<Option<String>, String> {
-    soon(found).await?;
-    found
-        .get_attribute(name)
-        .await
-        .map_err(|failure| format!("It could not be read: {failure}"))
-}
 
 fn button_called(world: &WebWorld, words: &str) -> Locator {
     world
         .page()
         .locator(format!("main button >> {}", exactly(words)))
-}
-
-async fn count_of(found: &Locator) -> Result<usize, String> {
-    found
-        .count()
-        .await
-        .map_err(|failure| format!("It could not be counted: {failure}"))
 }
 
 /// Waits for the page to say what it says where there is nothing to offer, which it says once it
@@ -81,11 +37,8 @@ async fn says_none(world: &WebWorld) {
 async fn the_notable_tournament_page_names_the_tournament(world: &mut WebWorld, name: String) {
     let found = world.page().locator("main .notable-tournament-name");
     retried(|| async {
-        soon(&found).await?;
-        let said = found
-            .inner_text()
-            .await
-            .map_err(|failure| format!("The name could not be read: {failure}"))?;
+        attached_within(&found, 100.0).await?;
+        let said = read(found.inner_text().await, "The name could not be read")?;
         if said.trim() == name {
             Ok(())
         } else {
@@ -106,7 +59,7 @@ async fn the_pages_link_to_leads_to(world: &mut WebWorld, which: String, address
         .page()
         .locator(format!(r#"main a[data-link="{link}"]"#));
     retried(|| async {
-        let said = attribute_soon(&found, "href").await?;
+        let said = attribute_within(&found, "href", 100.0).await?;
         if said.as_deref() == Some(address.as_str()) {
             Ok(())
         } else {
@@ -120,7 +73,7 @@ async fn the_pages_link_to_leads_to(world: &mut WebWorld, which: String, address
 async fn the_page_has_the_button(world: &mut WebWorld, words: String) {
     let found = button_called(world, &words);
     retried(|| async {
-        let count = count_of(&found).await?;
+        let count = read(found.count().await, "It could not be counted")?;
         if count == 1 {
             Ok(())
         } else {
@@ -160,7 +113,7 @@ async fn the_page_says_the_tournament_is_neither_national_nor_international(worl
 async fn the_page_says_it_is_refused_with(world: &mut WebWorld, code: String) {
     let found = world.page().locator("main [data-refused]");
     retried(|| async {
-        let said = attribute_soon(&found, "data-refused").await?;
+        let said = attribute_within(&found, "data-refused", 100.0).await?;
         if said.as_deref() == Some(code.as_str()) {
             Ok(())
         } else {

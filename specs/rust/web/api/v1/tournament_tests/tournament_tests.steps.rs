@@ -8,11 +8,8 @@ use serde_json::{Value, json};
 use crate::api_site_advantage_api_scene::within;
 use crate::api_v1_api_of_apps::{answered, said_as_text, told};
 use crate::api_v1_permissions_permissions::{bare, listed_to_the_caller};
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
-
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
-}
 
 fn team_of(world: &WebWorld, team: &str, tournament: &str) -> String {
     let found = world

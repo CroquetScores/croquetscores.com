@@ -7,27 +7,12 @@ use reqwest::Method;
 use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::within;
-use crate::api_v1_api_of_apps::{Answer, answered, said_as_text, scene_of, told};
-use crate::api_v1_permissions_permissions::bare;
-use crate::support::http::client;
+use crate::api_v1_api_of_apps::{answered, said_as_text, told};
+use crate::api_v1_competition_games_competition_games::{
+    competition_at, competition_listed_to_the_caller,
+};
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
-
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
-}
-
-// The tournament and the competition, each by the part of its id after its kind.
-fn competition_at(world: &WebWorld, competition: &str, tournament: &str, api: &str) -> String {
-    let id = world
-        .competitions
-        .get(&within(tournament, competition))
-        .unwrap_or_else(|| panic!("No competition called {competition}."));
-    format!(
-        "{api}/tournaments/{}/competitions/{}",
-        bare(world, tournament),
-        part_of(id)
-    )
-}
 
 fn player_of(world: &WebWorld, player: &str, tournament: &str) -> String {
     let id = world
@@ -97,31 +82,7 @@ async fn the_players_are_listed_to_the_caller(
     competition: String,
     tournament: String,
 ) {
-    let session = scene_of(world)
-        .session
-        .clone()
-        .expect("The caller is not signed in.");
-    let path = format!(
-        "{}/players",
-        competition_at(world, &competition, &tournament, "/api/site")
-    );
-    let answer = client()
-        .get(format!("{}{path}", world.base_url))
-        .header("cookie", format!("session={session}"))
-        .send()
-        .await
-        .unwrap_or_else(|failure| panic!("{path} was not answered: {failure}"));
-    let status = answer.status().as_u16();
-    assert_eq!(status, 200, "The site would not list the players.");
-    let headers = answer.headers().clone();
-    let text = answer.text().await.unwrap_or_default();
-    let body: Value = serde_json::from_str(&text)
-        .unwrap_or_else(|failure| panic!("{text} is not the players listed, as JSON ({failure})"));
-    scene_of(world).answer = Some(Answer {
-        status,
-        headers,
-        body,
-    });
+    competition_listed_to_the_caller(world, &competition, &tournament, "players").await;
 }
 
 #[then("the API says the id of the player in the competition")]

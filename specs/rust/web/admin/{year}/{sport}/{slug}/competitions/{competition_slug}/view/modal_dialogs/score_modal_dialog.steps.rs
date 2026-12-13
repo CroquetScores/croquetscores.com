@@ -5,36 +5,24 @@
 //! parts of a result sit. The TypeScript is `specs/web/admin/{year}/{sport}/{slug}/competitions/
 //! {competition-slug}/view/modal-dialogs/score-modal-dialog.steps.ts`.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{GetByRoleOptions, SelectOption, WaitForOptions, WaitForState};
+use playwright_rs::protocol::{SelectOption, WaitForOptions, WaitForState};
 use playwright_rs::{AriaRole, BoundingBox, Locator};
 use regex::Regex;
 use tokio::sync::oneshot;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attached, attribute_soon, read,
-};
-use crate::support::marks::unmarked_within;
+use crate::support::marks::{none_stray, unmarked_within};
+use crate::support::matching::exact_role;
+use crate::support::modal_dialog::{self, dialog_of, field_of, status};
+use crate::support::page_reads::{attached, attribute_within, read, trimmed};
 use crate::support::server_error::{A_SERVER_ERROR, AN_EMPTY_REPLY, answer_next_get};
 use crate::support::tournament_page::eventually;
 use crate::support::world::WebWorld;
 
 const OPEN: &str = "dialog[open]";
 
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator(OPEN)
-}
-
 async fn opened(world: &WebWorld) -> Locator {
-    let dialog = dialog_of(world);
-    dialog
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-    dialog
-}
-
-fn field_of(world: &WebWorld, label: &str) -> Locator {
-    dialog_of(world).get_by_label(label, true)
+    modal_dialog::opened(world).await;
+    dialog_of(world)
 }
 
 // The players offered, without the choice of nobody each begins on, once they have arrived, which
@@ -53,17 +41,15 @@ async fn offered(world: &WebWorld, label: &str) -> Result<Vec<String>, String> {
             .await,
         "Nobody has arrived to be offered",
     )?;
-    Ok(read(
+    let mut all = trimmed(read(
         field_of(world, label)
             .locator("option")
             .all_inner_texts()
             .await,
         "The choices could not be read",
-    )?
-    .iter()
-    .map(|name| name.trim().to_owned())
-    .filter(|name| !name.is_empty())
-    .collect())
+    )?);
+    all.retain(|name| !name.is_empty());
+    Ok(all)
 }
 
 async fn offering(world: &WebWorld, label: &str, name: &str) {
@@ -239,8 +225,12 @@ async fn the_sides_is_refused_with(
         .ok_or_else(|| format!("Nothing is said beside the {side}'s {which}."))?;
         let mut codes = Vec::new();
         for id in described.split(' ') {
-            if let Some(refused) =
-                attribute_soon(&world.page().locator(format!("#{id}")), "data-refused").await?
+            if let Some(refused) = attribute_within(
+                &world.page().locator(format!("#{id}")),
+                "data-refused",
+                500.0,
+            )
+            .await?
             {
                 codes.push(refused);
             }
@@ -528,15 +518,11 @@ async fn is_beside(world: &mut WebWorld, one: String, other: String) {
 async fn does_not_bring_up_a_keypad_of_numbers(world: &mut WebWorld, label: String) {
     opened(world).await;
     let field = field_of(world, &label);
-    let attribute = |name: &'static str| {
-        let field = field.clone();
-        let label = label.clone();
-        async move {
-            field
-                .get_attribute(name)
-                .await
-                .unwrap_or_else(|failure| panic!("{label} could not be read: {failure}"))
-        }
+    let attribute = async |name: &str| {
+        field
+            .get_attribute(name)
+            .await
+            .unwrap_or_else(|failure| panic!("{label} could not be read: {failure}"))
     };
     let mode = attribute("inputmode").await.unwrap_or_default();
     assert!(
@@ -548,10 +534,6 @@ async fn does_not_bring_up_a_keypad_of_numbers(world: &mut WebWorld, label: Stri
         Some("number"),
         "It is a number field."
     );
-}
-
-fn status(world: &WebWorld) -> Locator {
-    dialog_of(world).locator(r#"[role="status"]"#)
 }
 
 async fn status_says(world: &WebWorld) -> Result<String, String> {
@@ -618,16 +600,13 @@ async fn the_fields_of_the_score_dialog_are_in_order(world: &mut WebWorld, said:
     opened(world).await;
     let world = &*world;
     eventually(world, || async {
-        let labels: Vec<String> = read(
+        let labels = trimmed(read(
             dialog_of(world)
                 .locator(".field-label")
                 .all_text_contents()
                 .await,
             "The labels could not be read",
-        )?
-        .iter()
-        .map(|text| text.trim().to_owned())
-        .collect();
+        )?);
         if labels == expected {
             Ok(())
         } else {
@@ -635,14 +614,6 @@ async fn the_fields_of_the_score_dialog_are_in_order(world: &mut WebWorld, said:
         }
     })
     .await;
-}
-
-fn none_stray(stray: &[String], what: &str) -> Result<(), String> {
-    if stray.is_empty() {
-        Ok(())
-    } else {
-        Err(format!("Words in {what} came from elsewhere: {stray:?}"))
-    }
 }
 
 // The players' names are what the manager typed, and nobody's language; they are offered in the
@@ -735,7 +706,7 @@ async fn is_pressed_in_the_walkover_question(world: &mut WebWorld, words: String
         .await
         .get_by_role(
             AriaRole::Button,
-            Some(GetByRoleOptions::default().name(&words).exact(true)),
+            Some(exact_role(&words)),
         )
         .click(None)
         .await

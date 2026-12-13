@@ -13,6 +13,8 @@ use playwright_rs::protocol::FetchOptions;
 
 use crate::support::browser::with_scripting;
 use crate::support::control::{accounts_for, ask, emails_for, encoded, tokens_judged};
+use crate::support::page_reads::count_of;
+use crate::support::pages::{loaded, opened};
 use crate::support::world::WebWorld;
 
 const REGISTER_PATH: &str = "/account/register";
@@ -27,13 +29,6 @@ const A_TOKEN: &str = "a token reCAPTCHA's script filled in";
 
 fn in_dialog(world: &WebWorld, selector: &str) -> Locator {
     world.page().locator(format!("{DIALOG} {selector}"))
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
 }
 
 // Filling the form in ------------------------------------------------------------------------
@@ -145,21 +140,13 @@ async fn a_registration_arrives_without_recaptchas_judgement(
 ) {
     world.recaptcha_blocked.store(true, Ordering::SeqCst);
     with_scripting(world, None).await;
-    world
-        .page()
-        .goto(&format!("{}{REGISTER_PATH}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{REGISTER_PATH} would not open: {failure}"));
+    opened(world, REGISTER_PATH).await;
     type_address(world, &address).await;
     in_dialog(world, r#"button[type="submit"]"#)
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The dialog's button could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 // What the page asks for ---------------------------------------------------------------------
@@ -167,14 +154,18 @@ async fn a_registration_arrives_without_recaptchas_judgement(
 #[then("the dialog does not ask for a name")]
 async fn the_dialog_does_not_ask_for_a_name(world: &mut WebWorld) {
     let asking = world.page().locator(DIALOG).get_by_label("Name", true);
-    assert_eq!(count_of(&asking).await, 0, "The dialog asks for a name.");
+    assert_eq!(
+        count_of(&asking, "The page could not be read").await,
+        0,
+        "The dialog asks for a name."
+    );
 }
 
 #[then("the dialog does not ask for a password")]
 async fn the_dialog_does_not_ask_for_a_password(world: &mut WebWorld) {
     let asking = world.page().locator(DIALOG).get_by_label("Password", true);
     assert_eq!(
-        count_of(&asking).await,
+        count_of(&asking, "The page could not be read").await,
         0,
         "The dialog asks for a password."
     );
@@ -188,7 +179,11 @@ async fn the_form_carries_recaptchas_token(world: &mut WebWorld) {
         world,
         &format!(r#"form input[type="hidden"][name="{TOKEN_FIELD}"]"#),
     );
-    assert_eq!(count_of(&field).await, 1, "The form carries no token.");
+    assert_eq!(
+        count_of(&field, "The page could not be read").await,
+        1,
+        "The form carries no token."
+    );
 }
 
 #[then("reCAPTCHA judged a token asked for once the form was filled in")]

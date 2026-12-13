@@ -220,7 +220,9 @@ async fn the_menu_offers_no_link_to_sign_out(world: &mut WebWorld) {
         links.push(each.get_attribute("href").await.expect("the link read"));
     }
     assert!(
-        !links.contains(&Some(SIGN_OUT_PATH.to_owned())),
+        !links
+            .iter()
+            .any(|link| link.as_deref() == Some(SIGN_OUT_PATH)),
         "The menu links to {SIGN_OUT_PATH}: {links:?}"
     );
 }

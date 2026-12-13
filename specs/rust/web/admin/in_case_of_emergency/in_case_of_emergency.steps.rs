@@ -11,6 +11,8 @@ use serde_json::json;
 
 use crate::support::control::{all_emails, site_now};
 use crate::support::languages::unmarked;
+use crate::support::modal_dialog::dialog_of;
+use crate::support::page_reads::count_of;
 use crate::support::site::site_told;
 use crate::support::world::WebWorld;
 
@@ -24,10 +26,6 @@ fn address_of(page: &str) -> &'static str {
         "in case of emergency" => "/admin/in-case-of-emergency",
         _ => panic!("There is no page called \"{page}\"."),
     }
-}
-
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator("dialog[open]")
 }
 
 fn answer_of(world: &WebWorld) -> Locator {
@@ -63,13 +61,6 @@ async fn words_of(found: &Locator) -> String {
             .unwrap_or_else(|failure| panic!("It could not be read: {failure}"))
             .trim(),
     )
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be counted: {failure}"))
 }
 
 /// Who the scenario says holds the site's passwords, kept so that what was queued can be asked of
@@ -174,7 +165,7 @@ async fn the_warning_is_above_everything_else_on_the_page(world: &mut WebWorld) 
     let shown_warning = warning_of(world);
     shown(&shown_warning, "The warning").await;
     // The page is a stack of what it holds, top to bottom, and the warning is the first of them.
-    let before = count_of(&shown_warning.locator("xpath=preceding-sibling::*")).await;
+    let before = count_of(&shown_warning.locator("xpath=preceding-sibling::*"), "It could not be counted").await;
     assert_eq!(before, 0, "{before} things come before the warning.");
 }
 
@@ -238,7 +229,10 @@ async fn the_moment_they_must_wait_until_is_48_hours_from_now(world: &mut WebWor
         .parse()
         .unwrap_or_else(|failure| panic!("\"{written}\" is not a moment: {failure}"));
     let now = site_now().await;
-    #[allow(clippy::cast_precision_loss)]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "two days in milliseconds is far within the whole numbers an f64 holds exactly"
+    )]
     let hours = (until.as_millisecond() - now.as_millisecond()) as f64 / (60.0 * 60.0 * 1000.0);
     assert!(hours > 47.0 && hours <= 48.0, "{hours} hours from now.");
 }
@@ -251,12 +245,12 @@ async fn the_page_has_no_question_and_no_button_to_send(world: &mut WebWorld) {
     )
     .await;
     assert_eq!(
-        count_of(&world.page().locator(".field label")).await,
+        count_of(&world.page().locator(".field label"), "It could not be counted").await,
         0,
         "The page has a question."
     );
     assert_eq!(
-        count_of(&send_button_of(world)).await,
+        count_of(&send_button_of(world), "It could not be counted").await,
         0,
         "The page has a button to send."
     );
@@ -267,7 +261,7 @@ async fn the_page_does_not_tell_them_to_wait(world: &mut WebWorld) {
     // Waited for the form, which is drawn once the site has said they may ask.
     shown(&send_button_of(world), "The button to send").await;
     assert_eq!(
-        count_of(&world.page().locator("[data-wait]")).await,
+        count_of(&world.page().locator("[data-wait]"), "It could not be counted").await,
         0,
         "The page tells them to wait."
     );
@@ -281,7 +275,7 @@ async fn the_question_is_no_longer_on_the_page(world: &mut WebWorld) {
     )
     .await;
     assert_eq!(
-        count_of(&world.page().locator(".field label")).await,
+        count_of(&world.page().locator(".field label"), "It could not be counted").await,
         0,
         "The page has a question."
     );
@@ -295,7 +289,7 @@ async fn the_button_to_send_is_no_longer_on_the_page(world: &mut WebWorld) {
     )
     .await;
     assert_eq!(
-        count_of(&send_button_of(world)).await,
+        count_of(&send_button_of(world), "It could not be counted").await,
         0,
         "The page has a button to send."
     );
@@ -342,7 +336,7 @@ async fn the_button_is_pressed_with_the_box_not_ticked(world: &mut WebWorld, nam
 async fn a_dialog_asks_whether_to_send(world: &mut WebWorld) {
     shown(&dialog_of(world), "The dialog").await;
     assert_eq!(
-        count_of(&dialog_of(world).locator(".dialog-buttons .button-submit")).await,
+        count_of(&dialog_of(world).locator(".dialog-buttons .button-submit"), "It could not be counted").await,
         1,
         "The dialog has no button to send with."
     );

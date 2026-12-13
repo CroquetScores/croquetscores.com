@@ -8,24 +8,15 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
 use crate::admin_home_tournaments::answer_to;
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    read, refused_with,
-};
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::refused_with;
+use crate::support::modal_dialog::{self, dialog_of, pattern_in_selector};
+use crate::support::page_reads::{read, trimmed};
 use crate::support::tournament_page::{eventually, settled, tab_panel};
 use crate::support::world::WebWorld;
 
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator("dialog[open]")
-}
-
 async fn opened(world: &WebWorld) -> Locator {
-    let dialog = dialog_of(world);
-    dialog
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-    dialog
+    modal_dialog::opened(world).await;
+    dialog_of(world)
 }
 
 fn add_several(world: &WebWorld) -> Locator {
@@ -120,15 +111,14 @@ async fn the_add_players_dialogs_first_button_is(world: &mut WebWorld, words: St
 }
 
 async fn offered(world: &WebWorld) -> Vec<String> {
-    opened(world)
-        .await
-        .locator(".add-players-offered label")
-        .all_inner_texts()
-        .await
-        .unwrap_or_else(|failure| panic!("The players offered could not be read: {failure}"))
-        .iter()
-        .map(|name| name.trim().to_owned())
-        .collect()
+    trimmed(
+        opened(world)
+            .await
+            .locator(".add-players-offered label")
+            .all_inner_texts()
+            .await
+            .unwrap_or_else(|failure| panic!("The players offered could not be read: {failure}")),
+    )
 }
 
 #[then(expr = "the add players dialog offers {string}")]

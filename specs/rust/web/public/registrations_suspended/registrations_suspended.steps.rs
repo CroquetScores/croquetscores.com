@@ -6,6 +6,7 @@ use url::Url;
 
 use crate::support::control::emails_for;
 use crate::support::languages::unmarked;
+use crate::support::pages::{loaded, opened};
 use crate::support::recaptcha::{Service, take_down};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -41,14 +42,7 @@ async fn have_i_been_pwned_can_be_reached_again(_world: &mut WebWorld) {
 
 #[when("the registrations suspended page is opened")]
 async fn the_registrations_suspended_page_is_opened(world: &mut WebWorld) {
-    world
-        .page()
-        .goto(
-            &format!("{}{REGISTRATIONS_SUSPENDED}", world.base_url),
-            None,
-        )
-        .await
-        .unwrap_or_else(|failure| panic!("{REGISTRATIONS_SUSPENDED} would not open: {failure}"));
+    opened(world, REGISTRATIONS_SUSPENDED).await;
 }
 
 #[then("the registrations suspended page is shown")]
@@ -109,9 +103,7 @@ async fn the_reader_can_sign_in_as_with_the_password(
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The dialog's button could not be pressed: {failure}"));
-    page.wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
     // Signing in with nowhere to go back to ends at the admin, which has a menu of its own; the
     // public pages' menu is what says who is signed in.
     page.goto(&format!("{}/", world.base_url), None)

@@ -11,12 +11,15 @@ use crate::support::control::{self, call};
 use crate::support::http::client;
 use crate::support::world::WebWorld;
 
+/// The manager every scenario of these signs in as.
 pub const MANAGER: &str = "manager@example.com";
 
 /// What the API answered: its status, and its body where it said anything.
 #[derive(Clone, Debug)]
 pub struct Answered {
+    /// The status it answered with.
     pub status: u16,
+    /// Its body read as JSON, where it said anything.
     pub body: Option<Value>,
 }
 
@@ -47,6 +50,7 @@ pub struct Scene {
     pub teams: HashMap<String, String>,
     /// The tournament a step means when it says "the tournament".
     pub usual: String,
+    /// What the last request was answered with.
     pub answered: Option<Answered>,
 }
 

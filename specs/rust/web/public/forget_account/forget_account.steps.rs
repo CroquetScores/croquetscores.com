@@ -8,6 +8,7 @@ use crate::support::control::{
     QueuedEmail, ask_to_forget, details_of_account, emails_for, sessions_of_id,
 };
 use crate::support::languages::unmarked;
+use crate::support::pages::{loaded, opened};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
@@ -45,11 +46,7 @@ async fn to_confirm_forgetting(address: &str) -> Vec<QueuedEmail> {
 // Opening it ---------------------------------------------------------------------------------
 
 async fn open(world: &WebWorld) {
-    world
-        .page()
-        .goto(&format!("{}{FORGET_ACCOUNT}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{FORGET_ACCOUNT} would not open: {failure}"));
+    opened(world, FORGET_ACCOUNT).await;
 }
 
 #[given("the forget account page is open")]
@@ -85,11 +82,7 @@ async fn press(world: &WebWorld) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The dialog's button could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 #[when("forgetting the account is asked for")]

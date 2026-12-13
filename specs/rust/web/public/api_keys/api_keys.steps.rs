@@ -1,7 +1,7 @@
 //! The API keys page, in a real browser. A label is typed as a reader types it, the box for
 //! writing is ticked, and the dialog submitted by its button. The TypeScript steps are
 //! `specs/web/public/api-keys/apiKeys.steps.ts`.
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
@@ -11,6 +11,8 @@ use url::Url;
 
 use crate::support::browser::with_scripting;
 use crate::support::languages::unmarked;
+use crate::support::pages::{loaded, opened};
+use crate::support::tournament_page::retried_for;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
@@ -21,20 +23,12 @@ const ADD_KEY: &str = "/account/api-keys/new";
 const DIALOG: &str = ":is(section.dialog, #api-key-dialog)";
 const OVER: &str = "dialog.modal-dialog";
 
-async fn go_to(world: &WebWorld, path: &str) {
-    world
-        .page()
-        .goto(&format!("{}{path}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{path} would not open: {failure}"));
-}
-
 async fn open(world: &WebWorld) {
-    go_to(world, API_KEYS).await;
+    opened(world, API_KEYS).await;
 }
 
 async fn open_add_key(world: &WebWorld) {
-    go_to(world, ADD_KEY).await;
+    opened(world, ADD_KEY).await;
 }
 
 /// The text of `found`, or nothing where it has none.
@@ -55,14 +49,6 @@ async fn pressed_and_loaded(world: &WebWorld, selector: &str) {
         .await
         .unwrap_or_else(|failure| panic!("{selector} could not be pressed: {failure}"));
     loaded(world).await;
-}
-
-async fn loaded(world: &WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
 }
 
 async fn asked_of_the_page<T: serde::de::DeserializeOwned>(
@@ -439,7 +425,7 @@ async fn the_revoke_is_confirmed_in_the_dialog_over_the_list(world: &mut WebWorl
 
 #[when("the page that asks to revoke a key that is not theirs is opened")]
 async fn the_page_that_asks_to_revoke_a_key_that_is_not_theirs_is_opened(world: &mut WebWorld) {
-    go_to(world, &format!("{API_KEYS}/revoke?keyId=not-a-key")).await;
+    opened(world, &format!("{API_KEYS}/revoke?keyId=not-a-key")).await;
 }
 
 // The trash can is the first thing in the key's row, before its label, and has no words beside
@@ -872,15 +858,15 @@ async fn suggested(world: &WebWorld) -> Vec<String> {
 ///
 /// Where it never is, with the names suggested last.
 async fn until_suggested(world: &WebWorld, wanted: impl Fn(&[String]) -> bool) {
-    let until = Instant::now() + Duration::from_secs(3);
-    loop {
+    retried_for(Duration::from_secs(3), || async {
         let now = suggested(world).await;
         if wanted(&now) {
-            return;
+            Ok(())
+        } else {
+            Err(format!("The names suggested are {now:?}."))
         }
-        assert!(Instant::now() < until, "The names suggested are {now:?}.");
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
+    })
+    .await;
 }
 
 #[then(expr = "the tournament name {string} is suggested")]

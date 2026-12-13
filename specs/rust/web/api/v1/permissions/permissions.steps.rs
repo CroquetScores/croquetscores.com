@@ -6,7 +6,9 @@ use cucumber::{then, when};
 use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::tournament_id_of;
-use crate::api_v1_api_of_apps::{Answer, answered, asked, bearer, key_made, scene_of};
+use crate::api_v1_api_of_apps::{
+    Answer, answered, asked, bearer, key_made, scene_of, with_that_key,
+};
 use crate::support::http::client;
 use crate::support::world::WebWorld;
 
@@ -64,7 +66,7 @@ async fn asked_with_no_key(world: &mut WebWorld, tournament: String) {
 #[when(expr = "the permissions in {string} are asked with that key")]
 async fn asked_with_that_key(world: &mut WebWorld, tournament: String) {
     let path = permissions_of(&bare(world, &tournament));
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     asked(world, &path, &headers).await;
 }
 
@@ -86,7 +88,7 @@ async fn asked_with_the_key(world: &mut WebWorld, tournament: String, key: Strin
 
 #[when("the permissions in a tournament there is not are asked with that key")]
 async fn asked_of_no_tournament_with_that_key(world: &mut WebWorld) {
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     asked(world, &permissions_of("not-a-tournament"), &headers).await;
 }
 

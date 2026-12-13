@@ -8,6 +8,7 @@ use crate::support::help_folders::{PageToWrite, help_folder_of, write_page};
 use crate::support::http::client;
 use crate::support::languages::unmarked;
 use crate::support::marks::unmarked_within;
+use crate::support::page_reads::count_of;
 use crate::support::world::WebWorld;
 
 // The two pages of what's new, by what they are for, and the name each has in the help: one for
@@ -87,10 +88,7 @@ fn offered(world: &WebWorld, kind: &str, offer: &str) -> Locator {
 }
 
 async fn count(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be counted: {failure}"))
+    count_of(found, "The page could not be counted").await
 }
 
 #[then("the page has the alert about what's new")]

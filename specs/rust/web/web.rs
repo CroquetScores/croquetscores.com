@@ -14,11 +14,11 @@
 //! Scenarios are run one at a time, since they share one site, which each tells to forget what the
 //! last one left.
 
-// A step's argument is handed to it whether it is used or not, so an unused one is not a
-// mistake here, and every step is async whether it waits on anything or not, since cucumber asks
-// one shape of them all.
-#![warn(clippy::pedantic)]
-#![allow(clippy::unused_async)]
+#![expect(
+    clippy::unused_async,
+    reason = "every step is async whether it waits on anything or not, since cucumber asks one \
+              shape of them all"
+)]
 
 mod support;
 
@@ -401,7 +401,7 @@ async fn main() {
         })
         .run("specs/rust/web")
         .await;
-    support::hooks::after_all().await;
+    support::hooks::after_all();
     support::browser::stop().await;
     support::site::stop().await;
     if cucumber::writer::Stats::execution_has_failed(&writer) {

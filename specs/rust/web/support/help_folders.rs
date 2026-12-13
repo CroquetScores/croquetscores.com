@@ -14,8 +14,11 @@ use super::world::WebWorld;
 /// A page of the help, in the language with `tag`.
 #[derive(Clone, Debug, Default)]
 pub struct PageToWrite {
+    /// The language it is in.
     pub tag: String,
+    /// Its name, which its address ends with.
     pub name: String,
+    /// Its title.
     pub title: String,
     /// What the page says, as markup. A picture is `<img src="/help/images/name.png">`.
     pub html: String,
@@ -26,8 +29,11 @@ pub struct PageToWrite {
 /// A picture, as the language with `tag` has made it.
 #[derive(Clone, Debug, Default)]
 pub struct PictureToWrite {
+    /// The language that made it.
     pub tag: String,
+    /// Its name, which its address ends with.
     pub name: String,
+    /// The picture itself.
     pub bytes: Vec<u8>,
 }
 

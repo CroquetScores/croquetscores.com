@@ -6,7 +6,8 @@ use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::{tournament_id_of, within};
 use crate::api_v1_api_of_apps::{
-    Headers, answered, asked, bearer, key_made, remember_key_shown_by, said_as_text, scene_of,
+    answered, asked, bearer, remember_key_shown_by, said_as_text, scene_of, the_mark_it_gave,
+    with_that_key,
 };
 use crate::support::control::session_for;
 use crate::support::http::client;
@@ -35,7 +36,7 @@ fn href_of_tournament(world: &WebWorld, name: &str) -> String {
     )
 }
 
-async fn read(world: &mut WebWorld, path: &str, headers: &Headers) {
+async fn read(world: &mut WebWorld, path: &str, headers: &[(String, String)]) {
     asked(world, path, headers).await;
 }
 
@@ -44,14 +45,14 @@ async fn read(world: &mut WebWorld, path: &str, headers: &Headers) {
 async fn read_with_that_key(world: &mut WebWorld, name: String) {
     scene_of(world).earlier = None;
     let path = href_of_tournament(world, &name);
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     read(world, &path, &headers).await;
 }
 
 #[when(expr = "the tournament {string} is read with no key")]
 async fn read_with_no_key(world: &mut WebWorld, name: String) {
     let path = href_of_tournament(world, &name);
-    read(world, &path, &Vec::new()).await;
+    read(world, &path, &[]).await;
 }
 
 #[when(expr = "the tournament {string} is read with the key {string}")]
@@ -62,23 +63,15 @@ async fn read_with_the_key(world: &mut WebWorld, name: String, key: String) {
 
 #[when("a tournament there is not is read with that key")]
 async fn a_tournament_there_is_not_is_read(world: &mut WebWorld) {
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     read(world, "/api/v1/tournaments/not-a-tournament", &headers).await;
 }
 
 #[when(expr = "the tournament {string} is read again with that key and the mark it gave")]
 async fn read_again_with_the_mark(world: &mut WebWorld, name: String) {
-    let earlier = match scene_of(world).earlier.clone() {
-        Some(earlier) => earlier,
-        None => answered(world).clone(),
-    };
-    let mark = earlier
-        .header("etag")
-        .expect("The API gave no mark.")
-        .to_owned();
-    scene_of(world).earlier = Some(earlier);
+    let mark = the_mark_it_gave(world);
     let path = href_of_tournament(world, &name);
-    let mut headers = bearer(&key_made(world));
+    let mut headers = with_that_key(world);
     headers.push(("if-none-match".to_owned(), mark));
     read(world, &path, &headers).await;
 }
@@ -90,7 +83,7 @@ async fn read_again_with_the_date(world: &mut WebWorld, name: String) {
         .expect("The API gave no date.")
         .to_owned();
     let path = href_of_tournament(world, &name);
-    let mut headers = bearer(&key_made(world));
+    let mut headers = with_that_key(world);
     headers.push(("if-modified-since".to_owned(), date));
     read(world, &path, &headers).await;
 }
@@ -193,12 +186,11 @@ async fn the_tournament_read_says_of_itself(world: &mut WebWorld, said: String, 
 
 #[then("the tournament read says where it is found")]
 async fn the_tournament_read_says_where_it_is_found(world: &mut WebWorld) {
-    let address = world
+    let address = &world
         .tournaments
         .get(&last_tournament(world))
         .expect("No tournament was made.")
-        .address
-        .clone();
+        .address;
     assert_eq!(
         tournament_read(world).get("uri"),
         Some(&json!(format!("/{address}")))
@@ -350,7 +342,11 @@ async fn the_player_says_their_handicap_is(world: &mut WebWorld, name: String, s
     // Strictly: "5" as a string is not the number 5. And exactly, as JavaScript's strict equality
     // compares two numbers.
     let handicap = named_in(world, "players", &name).get("handicap");
-    #[allow(clippy::float_cmp)]
+    #[expect(
+        clippy::float_cmp,
+        reason = "the handicap is to be the number said exactly, as JavaScript's strict equality \
+                  compares two numbers"
+    )]
     let is_it = handicap
         .and_then(Value::as_f64)
         .is_some_and(|number| number == said);

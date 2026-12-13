@@ -4,13 +4,13 @@
 //! Read from the tab's own panel, in the words English gives each key with the test locale's
 //! marks taken off, so that a step says the same thing whatever language the page is in.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::GetByRoleOptions;
 use playwright_rs::{AriaRole, Locator};
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::attached;
 use crate::public_rankings_the_file::request;
 use crate::support::languages::unmarked;
 use crate::support::marks::unmarked_within;
+use crate::support::matching::exact_role;
+use crate::support::page_reads::attached;
 use crate::support::tournament_page::{Tab, open_tab, tab_panel};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -33,10 +33,7 @@ async fn the_tab_does_not_say_the_words_for(world: &mut WebWorld, key: String) {
 }
 
 fn link_called(world: &WebWorld, name: &str) -> Locator {
-    tab_panel(world).get_by_role(
-        AriaRole::Link,
-        Some(GetByRoleOptions::default().name(name).exact(true)),
-    )
+    tab_panel(world).get_by_role(AriaRole::Link, Some(exact_role(name)))
 }
 
 async fn links_called(world: &WebWorld, name: &str) -> usize {

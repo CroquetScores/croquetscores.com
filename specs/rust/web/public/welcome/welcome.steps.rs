@@ -4,17 +4,14 @@ use cucumber::{then, when};
 use url::Url;
 
 use crate::support::languages::unmarked;
+use crate::support::pages::opened;
 use crate::support::world::WebWorld;
 
 const WELCOME: &str = "/account/welcome";
 
 #[when("the welcome page is opened")]
 async fn the_welcome_page_is_opened(world: &mut WebWorld) {
-    world
-        .page()
-        .goto(&format!("{}{WELCOME}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{WELCOME} would not open: {failure}"));
+    opened(world, WELCOME).await;
 }
 
 async fn main_text(world: &WebWorld, selector: &str) -> String {

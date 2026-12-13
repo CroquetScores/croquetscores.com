@@ -5,7 +5,9 @@ use playwright_rs::Locator;
 use url::Url;
 
 use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::matching::exactly;
+use crate::support::page_reads::count_of;
+use crate::support::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn search_box(world: &WebWorld) -> Locator {
@@ -27,32 +29,7 @@ fn found(world: &WebWorld) -> Locator {
 /// `found` narrowed to what says `words` and nothing more, as the TypeScript steps narrow it with
 /// a pattern of the words escaped.
 fn saying_exactly(found: &Locator, words: &str) -> Locator {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    found.locator(format!(
-        "internal:has-text={}",
-        pattern_in_selector(&format!("^{escaped}$"))
-    ))
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be counted: {failure}"))
-}
-
-async fn loaded(world: &WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    found.locator(exactly(words))
 }
 
 #[then(expr = "the players' search box is called {string}")]
@@ -121,18 +98,25 @@ async fn the_address_searches_players_for(world: &mut WebWorld, text: String) {
 
 #[then(regex = r"^the page found (\d+) players?$")]
 async fn the_page_found_players(world: &mut WebWorld, count: usize) {
-    assert_eq!(count_of(&found(world)).await, count);
+    assert_eq!(
+        count_of(&found(world), "It could not be counted").await,
+        count
+    );
 }
 
 #[then("the page lists no players")]
 async fn the_page_lists_no_players(world: &mut WebWorld) {
-    assert_eq!(count_of(&found(world)).await, 0);
+    assert_eq!(count_of(&found(world), "It could not be counted").await, 0);
 }
 
 #[then(regex = r"^the players' search (does not say|says) nobody was found$")]
 async fn the_players_search_says_nobody_was_found(world: &mut WebWorld, which: String) {
     assert_eq!(
-        count_of(&world.page().locator("main .players-search-none")).await,
+        count_of(
+            &world.page().locator("main .players-search-none"),
+            "It could not be counted"
+        )
+        .await,
         usize::from(which == "says")
     );
 }
@@ -140,7 +124,11 @@ async fn the_players_search_says_nobody_was_found(world: &mut WebWorld, which: S
 #[then("the players' search says what it is for")]
 async fn the_players_search_says_what_it_is_for(world: &mut WebWorld) {
     assert_eq!(
-        count_of(&world.page().locator("main .players-search-prompt")).await,
+        count_of(
+            &world.page().locator("main .players-search-prompt"),
+            "It could not be counted"
+        )
+        .await,
         1
     );
 }
@@ -148,7 +136,11 @@ async fn the_players_search_says_what_it_is_for(world: &mut WebWorld) {
 #[then(regex = r#"^"(.*)" is (not )?among the players the page found$"#)]
 async fn is_among_the_players_the_page_found(world: &mut WebWorld, name: String, not: String) {
     assert_eq!(
-        count_of(&saying_exactly(&found(world), &name)).await,
+        count_of(
+            &saying_exactly(&found(world), &name),
+            "It could not be counted"
+        )
+        .await,
         usize::from(not.is_empty())
     );
 }
@@ -167,10 +159,10 @@ async fn the_player_the_page_found_is(world: &mut WebWorld, which: String, name:
 #[then(expr = "the navigation has {string}")]
 async fn the_navigation_has(world: &mut WebWorld, name: String) {
     assert_eq!(
-        count_of(&saying_exactly(
-            &world.page().locator(".menu-links a"),
-            &name
-        ))
+        count_of(
+            &saying_exactly(&world.page().locator(".menu-links a"), &name),
+            "It could not be counted"
+        )
         .await,
         1
     );
@@ -199,7 +191,11 @@ async fn every_word_in_the_pages_content_but_the_players_names_is_in_the_test_lo
 #[then(regex = r"^the page (says|does not say) there are more players than it shows$")]
 async fn the_page_says_there_are_more_players_than_it_shows(world: &mut WebWorld, which: String) {
     assert_eq!(
-        count_of(&world.page().locator("main .search-more")).await,
+        count_of(
+            &world.page().locator("main .search-more"),
+            "It could not be counted"
+        )
+        .await,
         usize::from(which == "says")
     );
 }
@@ -210,7 +206,8 @@ async fn the_blurb_to_refine_the_search_is_after_the_last_player_shown(world: &m
         count_of(
             &world
                 .page()
-                .locator("main .players-search-found + .search-more")
+                .locator("main .players-search-found + .search-more"),
+            "It could not be counted"
         )
         .await,
         1

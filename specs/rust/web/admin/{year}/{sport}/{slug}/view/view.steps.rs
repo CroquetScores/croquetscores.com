@@ -8,24 +8,19 @@
 use std::collections::HashSet;
 
 use cucumber::{given, then, when};
-use playwright_rs::protocol::GetByRoleOptions;
+use playwright_rs::protocol::BoundingBox;
 use playwright_rs::{AriaRole, Locator};
 use serde::Deserialize;
-use url::Url;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attached, read,
-};
+use crate::admin_year_sport_slug_competitions_competition_slug_view_view::in_the_admin;
 use crate::support::kept::kept_of;
 use crate::support::marks::{announced_as, is_marked, unmarked_within};
+use crate::support::matching::exact_role;
+use crate::support::page_reads::{attached, bounding_box_of, drawn, read, trimmed};
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 const TAB_BAR: &str = ".tab-control";
-
-fn exact_role(name: &str) -> GetByRoleOptions {
-    GetByRoleOptions::default().name(name).exact(true)
-}
 
 /// The page's heading, which every screen of the admin draws, whether it is the screen asked for
 /// or what is said in its place.
@@ -45,30 +40,15 @@ async fn headed(world: &WebWorld) {
         .unwrap_or_else(|failure| panic!("The page drew no heading: {failure}"));
 }
 
-/// Waits for `found` to be drawn.
-///
-/// # Panics
-///
-/// Where it is not drawn before Playwright stops waiting.
-async fn drawn(found: &Locator, what: &str) {
-    found
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("{what} is not drawn: {failure}"));
-}
-
 /// Where `found` is laid out, once it is on the page, since Playwright for Rust does not wait for
 /// it before it measures, as Playwright for TypeScript does.
 ///
 /// # Panics
 ///
 /// Where it is not on the page before Playwright stops waiting, or cannot be measured.
-async fn box_of(found: &Locator) -> Option<playwright_rs::protocol::BoundingBox> {
+async fn box_of(found: &Locator) -> Option<BoundingBox> {
     attached(found).await;
-    found
-        .bounding_box()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be measured: {failure}"))
+    bounding_box_of(found).await
 }
 
 /// Opens the page of the tournament the scenario calls `name`.
@@ -88,8 +68,7 @@ pub async fn open_page_of(world: &WebWorld, name: &str) {
         .unwrap_or_else(|failure| panic!("The page of {name} would not open: {failure}"));
     // Where the reader is sent to sign in first there is no heading of the admin's to wait for,
     // and the sign in page is what the scenario looks at.
-    let at = world.page().url();
-    if !Url::parse(&at).is_ok_and(|url| url.path().starts_with("/admin/")) {
+    if !in_the_admin(world) {
         return;
     }
     headed(world).await;
@@ -165,13 +144,12 @@ const PLACES: [&str; 6] = ["first", "second", "third", "fourth", "fifth", "sixth
 #[then(regex = r#"^the tab "([^"]*)" is the (first|second|third|fourth|fifth|sixth) tab$"#)]
 async fn the_tab_is_the_nth_tab(world: &mut WebWorld, tab: String, place: String) {
     drawn(&tab_called(world, &tab), &format!("The tab {tab}")).await;
-    let all: Vec<String> = tabs_of(world)
-        .all_inner_texts()
-        .await
-        .unwrap_or_else(|failure| panic!("The tabs could not be read: {failure}"))
-        .into_iter()
-        .map(|words| words.trim().to_owned())
-        .collect();
+    let all = trimmed(
+        tabs_of(world)
+            .all_inner_texts()
+            .await
+            .unwrap_or_else(|failure| panic!("The tabs could not be read: {failure}")),
+    );
     let at = PLACES
         .iter()
         .position(|each| *each == place)

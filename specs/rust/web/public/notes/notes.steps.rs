@@ -4,41 +4,17 @@
 //! The Notes page is drawn by the server, with no scripting, so what is read is there once the
 //! page has loaded.
 use cucumber::{given, then};
-use playwright_rs::protocol::{FilterOptions, GetByRoleOptions};
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
 use crate::public_search_search::navigated_by;
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::matching::{exact_role, exactly};
 use crate::support::new_marks::{colour_of, danger_on};
+use crate::support::page_reads::count_of;
 use crate::support::world::WebWorld;
 
 fn notes(world: &WebWorld) -> Locator {
     world.page().locator("main .note-listed")
-}
-
-/// What Playwright reads as the whole of an element's words being `words` and nothing more, put
-/// in a selector, since playwright-rs's `hasText` takes text and not a pattern. A title is the
-/// user's own words, so any character in it that a pattern would read as more than itself is
-/// escaped.
-pub fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    format!(
-        "internal:has-text={}",
-        pattern_in_selector(&format!("^{escaped}$"))
-    )
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
 }
 
 fn note_listed(world: &WebWorld, title: &str) -> Locator {
@@ -74,11 +50,8 @@ async fn the_reader_has_read_the_note(world: &mut WebWorld, title: String) {
         page.goto(&format!("{}/{address}/notes", world.base_url), None)
             .await
             .unwrap_or_else(|failure| panic!("The notes of {address} would not open: {failure}"));
-        let link = page.get_by_role(
-            AriaRole::Link,
-            Some(GetByRoleOptions::default().name(title.clone()).exact(true)),
-        );
-        if count_of(&link).await == 0 {
+        let link = page.get_by_role(AriaRole::Link, Some(exact_role(&title)));
+        if count_of(&link, "The page could not be read").await == 0 {
             continue;
         }
         navigated_by(world, || async {
@@ -105,7 +78,10 @@ async fn the_reader_opens_another_browser(world: &mut WebWorld) {
 
 #[then(expr = "{string} is among the notes")]
 async fn is_among_the_notes(world: &mut WebWorld, title: String) {
-    assert_eq!(count_of(&note_listed(world, &title)).await, 1);
+    assert_eq!(
+        count_of(&note_listed(world, &title), "The page could not be read").await,
+        1
+    );
 }
 
 #[then(regex = r#"^the (first|second) note is "(.*)"$"#)]
@@ -126,7 +102,11 @@ async fn the_note_was_written_ago(world: &mut WebWorld, title: String, ago: Stri
 
 #[then(regex = r#"^the note "(.*)" is (not )?marked as new$"#)]
 async fn the_note_is_marked_as_new(world: &mut WebWorld, title: String, not: String) {
-    let marks = count_of(&note_listed(world, &title).locator(".new-mark")).await;
+    let marks = count_of(
+        &note_listed(world, &title).locator(".new-mark"),
+        "The page could not be read",
+    )
+    .await;
     assert_eq!(marks, usize::from(not.is_empty()));
 }
 
@@ -156,7 +136,11 @@ fn section_item(world: &WebWorld, label: &str) -> Locator {
 
 #[then(regex = r#"^the section "(.*)" is (not )?marked as new$"#)]
 async fn the_section_is_marked_as_new(world: &mut WebWorld, label: String, not: String) {
-    let marks = count_of(&section_item(world, &label).locator(".new-mark")).await;
+    let marks = count_of(
+        &section_item(world, &label).locator(".new-mark"),
+        "The page could not be read",
+    )
+    .await;
     assert_eq!(marks, usize::from(not.is_empty()));
 }
 

@@ -4,14 +4,12 @@
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use crate::api_v1_api_of_apps::{Headers, answered, asked, bearer, key_made, scene_of};
+use crate::api_v1_api_of_apps::{
+    answered, asked, bearer, scene_of, the_mark_it_gave, with_that_key,
+};
 use crate::support::world::WebWorld;
 
 const PATH: &str = "/api/v1/tournaments/formats";
-
-fn with_that_key(world: &WebWorld) -> Headers {
-    bearer(&key_made(world))
-}
 
 fn in_language(language: &str) -> String {
     let asks = url::form_urlencoded::Serializer::new(String::new())
@@ -104,15 +102,7 @@ async fn asked_on_the_site(world: &mut WebWorld, host: String) {
 // With the mark of the first full answer, since a 304 repeats none.
 #[when("the formats are asked again with that key and the mark it gave")]
 async fn asked_again_with_the_mark(world: &mut WebWorld) {
-    let earlier = match scene_of(world).earlier.clone() {
-        Some(earlier) => earlier,
-        None => answered(world).clone(),
-    };
-    let mark = earlier
-        .header("etag")
-        .expect("The API gave no mark.")
-        .to_owned();
-    scene_of(world).earlier = Some(earlier);
+    let mark = the_mark_it_gave(world);
     let mut headers = with_that_key(world);
     headers.push(("if-none-match".to_owned(), mark));
     asked(world, PATH, &headers).await;

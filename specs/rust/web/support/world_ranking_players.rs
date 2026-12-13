@@ -3,7 +3,7 @@
 //! ranking name. Here rather than beside either dialog's steps, since both are held to the same
 //! words. The TypeScript harness's is `specs/web/support/worldRankingPlayers.ts`.
 use std::future::Future;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cucumber::{given, then};
 use playwright_rs::Locator;
@@ -12,32 +12,24 @@ use serde_json::json;
 
 use super::control::{Method, call};
 use super::marks::is_marked;
+use super::page_reads::said;
+use super::tournament_page::retried_for;
 use super::world::WebWorld;
 
 // Retried for three seconds, since what is offered and what is marked are asked of the site as
-// the name is typed, and arrive after it. What a check found wrong is its error, so that the
-// attempts before one passes are not each reported as a panic.
-async fn eventually<F, Fut>(mut check: F)
+// the name is typed, and arrive after it.
+async fn eventually<F, Fut>(check: F)
 where
     F: FnMut() -> Fut,
     Fut: Future<Output = Result<(), String>>,
 {
-    let until = Instant::now() + Duration::from_secs(3);
-    loop {
-        match check().await {
-            Ok(()) => return,
-            Err(failure) => {
-                assert!(Instant::now() <= until, "{failure}");
-                tokio::time::sleep(Duration::from_millis(50)).await;
-            }
-        }
-    }
+    retried_for(Duration::from_secs(3), check).await;
 }
 
 // What a field offers is the list it names, read from the page, since the browser draws the list
 // itself and nothing in it can be pressed by a script.
 async fn offered_by(world: &WebWorld, label: &str) -> Result<Vec<String>, String> {
-    world
+    let offered = world
         .page()
         .locator("dialog[open]")
         .get_by_label(label, true)
@@ -48,8 +40,8 @@ async fn offered_by(world: &WebWorld, label: &str) -> Result<Vec<String>, String
             }",
             None,
         )
-        .await
-        .map_err(|failure| failure.to_string())
+        .await;
+    said(offered)
 }
 
 #[then(expr = "{string} offers {string}")]
@@ -109,18 +101,16 @@ async fn marked_as(world: &WebWorld, marked: &str) {
     eventually(|| async {
         // Waited for half a second at a time, as the TypeScript harness reads it, so that a mark
         // not yet drawn is asked about again rather than waited out.
-        mark.wait_for(
-            WaitForOptions::builder()
-                .state(WaitForState::Attached)
-                .timeout(500.0)
-                .build(),
-        )
-        .await
-        .map_err(|failure| failure.to_string())?;
-        let found = mark
-            .get_attribute("data-mark")
-            .await
-            .map_err(|failure| failure.to_string())?;
+        said(
+            mark.wait_for(
+                WaitForOptions::builder()
+                    .state(WaitForState::Attached)
+                    .timeout(500.0)
+                    .build(),
+            )
+            .await,
+        )?;
+        let found = said(mark.get_attribute("data-mark").await)?;
         if found.as_deref() == Some(marked) {
             Ok(())
         } else {

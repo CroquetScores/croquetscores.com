@@ -9,23 +9,12 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{FetchOptions, FulfillOptions, SelectOption};
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attribute_soon, has_the_focus, read,
-};
+use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::has_the_focus;
 use crate::admin_year_sport_slug_view_modal_dialogs_player_player::{answered, next_answer};
+use crate::support::modal_dialog::{dialog_of, opened, status};
+use crate::support::page_reads::{attribute_within, read, trimmed};
 use crate::support::tournament_page::{eventually, settled, tab_panel};
 use crate::support::world::WebWorld;
-
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator("dialog[open]")
-}
-
-async fn opened(world: &WebWorld) {
-    dialog_of(world)
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-}
 
 // Whatever the button is called in the reader's language, by what it does.
 fn add_pair(world: &WebWorld) -> Locator {
@@ -123,13 +112,6 @@ async fn the_pair_dialogs_first_button_is(world: &mut WebWorld, words: String) {
         .await,
         words
     );
-}
-
-fn trimmed(texts: Vec<String>) -> Vec<String> {
-    texts
-        .into_iter()
-        .map(|each| each.trim().to_owned())
-        .collect()
 }
 
 #[then(expr = "the pair dialog asks for {string}")]
@@ -310,9 +292,10 @@ async fn the_pair_dialog_says_above_its_fields_that_it_was_refused_with(
 ) {
     let world = &*world;
     eventually(world, || async {
-        let refused = attribute_soon(
+        let refused = attribute_within(
             &dialog_of(world).locator(".dialog-problems"),
             "data-refused",
+            500.0,
         )
         .await?
         .unwrap_or_default();
@@ -333,10 +316,6 @@ async fn the_pair_dialog_says_above_its_fields_that_it_was_refused_with(
 }
 
 // What it says -----------------------------------------------------------------
-
-fn status(world: &WebWorld) -> Locator {
-    dialog_of(world).locator(r#"[role="status"]"#)
-}
 
 async fn status_says(world: &WebWorld) -> Result<String, String> {
     read(

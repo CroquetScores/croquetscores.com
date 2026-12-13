@@ -2,7 +2,6 @@
 //! What is typed into its box, and sent, is the commentary page's (`commentary.steps.rs`). The
 //! TypeScript steps are `specs/web/public/edit-comment/editComment.steps.ts`.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::GetByRoleOptions;
 use playwright_rs::{AriaRole, Locator};
 use regex::Regex;
 use url::Url;
@@ -10,6 +9,8 @@ use url::Url;
 use crate::support::browser::with_scripting;
 use crate::support::http::client;
 use crate::support::languages::unmarked;
+use crate::support::matching::exact_role;
+use crate::support::pages::{loaded, opened};
 use crate::support::world::WebWorld;
 
 // Where the page that edits the comment that said `text` is: the commentary's address followed by
@@ -59,17 +60,9 @@ async fn edit_path_of(world: &WebWorld, text: &str) -> String {
     format!("{href}/comments/{own}/edit")
 }
 
-async fn goto(world: &WebWorld, path: &str) {
-    world
-        .page()
-        .goto(&format!("{}{path}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{path} would not open: {failure}"));
-}
-
 async fn open(world: &WebWorld, text: &str) {
     let path = edit_path_of(world, text).await;
-    goto(world, &path).await;
+    opened(world, &path).await;
 }
 
 // The page that asks before deleting it, beside the page that edits it.
@@ -78,7 +71,7 @@ async fn open_to_delete(world: &WebWorld, text: &str) {
     let path = edit
         .strip_suffix("/edit")
         .map_or_else(|| edit.clone(), |before| format!("{before}/delete"));
-    goto(world, &path).await;
+    opened(world, &path).await;
 }
 
 #[given(expr = "the page to delete the comment {string} is open")]
@@ -134,10 +127,10 @@ async fn the_page_to_edit_the_comment_is_shown(world: &mut WebWorld, text: Strin
 }
 
 fn button_called(world: &WebWorld, name: &str) -> Locator {
-    world.page().locator("main").get_by_role(
-        AriaRole::Button,
-        Some(GetByRoleOptions::default().name(name).exact(true)),
-    )
+    world
+        .page()
+        .locator("main")
+        .get_by_role(AriaRole::Button, Some(exact_role(name)))
 }
 
 #[then(regex = r#"^the page (offers|does not offer) the button "(.*)"$"#)]
@@ -179,11 +172,7 @@ async fn press_and_wait(world: &WebWorld, selector: &str) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{selector} could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 #[when("the delete is confirmed")]

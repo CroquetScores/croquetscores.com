@@ -8,6 +8,8 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::BoundingBox;
 
 use crate::support::marks::unmarked_within;
+use crate::support::page_reads::{attribute_of, bounding_box_of, count_of, trimmed_text_of};
+use crate::support::pages::{loaded, opened};
 use crate::support::placed::{assert_below, assert_beside, assert_on_one_line};
 use crate::support::struck_through::{is_meta_data_struck_through, is_struck_through};
 use crate::support::world::WebWorld;
@@ -43,45 +45,9 @@ fn line_of(world: &WebWorld, line: &str, which: &str) -> Locator {
     })
 }
 
-async fn text_of(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be read: {failure}"))
-        .unwrap_or_default()
-        .trim()
-        .to_owned()
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be counted: {failure}"))
-}
-
-async fn attribute_of(found: &Locator, name: &str) -> Option<String> {
-    found
-        .get_attribute(name)
-        .await
-        .unwrap_or_else(|failure| panic!("Its {name} could not be read: {failure}"))
-}
-
-async fn loaded(world: &WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
-}
-
 #[given(expr = "the page at {string} is open")]
 async fn the_page_at_is_open(world: &mut WebWorld, path: String) {
-    world
-        .page()
-        .goto(&format!("{}{path}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{path} would not open: {failure}"));
+    opened(world, &path).await;
 }
 
 #[when(regex = r"^the competition of the (first|second|third) game is pressed$")]
@@ -98,7 +64,14 @@ async fn the_competition_of_the_nth_game_is_pressed(world: &mut WebWorld, which:
 
 #[then("the page says there are no games")]
 async fn the_page_says_there_are_no_games(world: &mut WebWorld) {
-    assert_eq!(count_of(&world.page().locator("main .games-none")).await, 1);
+    assert_eq!(
+        count_of(
+            &world.page().locator("main .games-none"),
+            "It could not be counted"
+        )
+        .await,
+        1
+    );
 }
 
 #[then("the page's content has no main heading")]
@@ -109,12 +82,22 @@ async fn the_pages_content_has_no_main_heading(world: &mut WebWorld) {
         .wait_for(None)
         .await
         .unwrap_or_else(|failure| panic!("The page has no content: {failure}"));
-    assert_eq!(count_of(&world.page().locator("main h1")).await, 0);
+    assert_eq!(
+        count_of(&world.page().locator("main h1"), "It could not be counted").await,
+        0
+    );
 }
 
 #[then("the page does not say there are no games")]
 async fn the_page_does_not_say_there_are_no_games(world: &mut WebWorld) {
-    assert_eq!(count_of(&world.page().locator("main .games-none")).await, 0);
+    assert_eq!(
+        count_of(
+            &world.page().locator("main .games-none"),
+            "It could not be counted"
+        )
+        .await,
+        0
+    );
 }
 
 #[then(regex = r#"^the (first|second|third) game is of "(.*)" beating "(.*)"$"#)]
@@ -126,8 +109,16 @@ async fn the_nth_game_is_of_beating(
 ) {
     assert_eq!(
         [
-            text_of(&line_of(world, "first", &which).locator(".game-name")).await,
-            text_of(&line_of(world, "second", &which).locator(".game-name")).await,
+            trimmed_text_of(
+                &line_of(world, "first", &which).locator(".game-name"),
+                "It could not be read"
+            )
+            .await,
+            trimmed_text_of(
+                &line_of(world, "second", &which).locator(".game-name"),
+                "It could not be read"
+            )
+            .await,
         ],
         [winner, loser]
     );
@@ -170,7 +161,11 @@ async fn the_line_of_the_game_names(
     name: String,
 ) {
     assert_eq!(
-        text_of(&line_of(world, &line, &which).locator(".game-name")).await,
+        trimmed_text_of(
+            &line_of(world, &line, &which).locator(".game-name"),
+            "It could not be read"
+        )
+        .await,
         name
     );
 }
@@ -183,7 +178,11 @@ async fn the_line_of_the_game_scores(
     score: String,
 ) {
     assert_eq!(
-        text_of(&line_of(world, &line, &which).locator(".game-score")).await,
+        trimmed_text_of(
+            &line_of(world, &line, &which).locator(".game-score"),
+            "It could not be read"
+        )
+        .await,
         score
     );
 }
@@ -195,7 +194,7 @@ async fn the_line_of_the_game_ends_with(
     which: String,
     words: String,
 ) {
-    let said = text_of(&line_of(world, &line, &which)).await;
+    let said = trimmed_text_of(&line_of(world, &line, &which), "It could not be read").await;
     assert!(said.ends_with(&words), "It says {said}.");
 }
 
@@ -207,7 +206,11 @@ async fn the_line_of_the_game_represents(
     representing: String,
 ) {
     assert_eq!(
-        text_of(&line_of(world, &line, &which).locator(".game-representing")).await,
+        trimmed_text_of(
+            &line_of(world, &line, &which).locator(".game-representing"),
+            "It could not be read"
+        )
+        .await,
         representing
     );
 }
@@ -219,7 +222,11 @@ async fn the_line_of_the_game_represents_nothing(
     which: String,
 ) {
     assert_eq!(
-        count_of(&line_of(world, &line, &which).locator(".game-representing")).await,
+        count_of(
+            &line_of(world, &line, &which).locator(".game-representing"),
+            "It could not be counted"
+        )
+        .await,
         0
     );
 }
@@ -249,7 +256,10 @@ async fn the_line_of_the_game_shows_the_flag_of(
 
 #[then(regex = r"^the (first|second) line of the (first|second|third) game shows no flag$")]
 async fn the_line_of_the_game_shows_no_flag(world: &mut WebWorld, line: String, which: String) {
-    assert_eq!(count_of(&flag_on(world, &line, &which)).await, 0);
+    assert_eq!(
+        count_of(&flag_on(world, &line, &which), "It could not be counted").await,
+        0
+    );
 }
 
 #[then(
@@ -293,13 +303,6 @@ async fn what_the_line_of_the_game_represents_is_lighter_than_its_name(
 
 // Beside a game ------------------------------------------------------------------------------
 
-async fn maybe_box_of(found: &Locator) -> Option<BoundingBox> {
-    found
-        .bounding_box()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be measured: {failure}"))
-}
-
 #[then(regex = r#"^the (first|second) line of the (first|second|third) game is beside "(.*)"$"#)]
 async fn the_line_of_the_game_is_beside(
     world: &mut WebWorld,
@@ -310,7 +313,7 @@ async fn the_line_of_the_game_is_beside(
     // Found by where it is laid out rather than by what it is, since what is beside a line
     // differs from one list of games to another: the competition beside the winner on a
     // tournament's page, how long ago on a block's order of play.
-    let top = maybe_box_of(&line_of(world, &line, &which))
+    let top = bounding_box_of(&line_of(world, &line, &which))
         .await
         .unwrap_or_else(|| panic!("The {line} line is not shown."))
         .y;
@@ -321,7 +324,7 @@ async fn the_line_of_the_game_is_beside(
         .unwrap_or_else(|failure| panic!("What is beside it could not be found: {failure}"));
     let mut found = None;
     for each in &besides {
-        if maybe_box_of(each)
+        if bounding_box_of(each)
             .await
             .is_some_and(|drawn| (drawn.y - top).abs() < 4.0)
         {
@@ -330,19 +333,25 @@ async fn the_line_of_the_game_is_beside(
         }
     }
     let beside = found.unwrap_or_else(|| panic!("Nothing is beside the {line} line."));
-    assert_eq!(text_of(beside).await, words);
+    assert_eq!(trimmed_text_of(beside, "It could not be read").await, words);
 }
 
 #[then(regex = r#"^the (first|second|third) game was added "(.*)" ago$"#)]
 async fn the_nth_game_was_added_ago(world: &mut WebWorld, which: String, ago: String) {
     assert_eq!(
-        text_of(&game_at(world, &which).locator(".game-ago")).await,
+        trimmed_text_of(
+            &game_at(world, &which).locator(".game-ago"),
+            "It could not be read"
+        )
+        .await,
         ago
     );
 }
 
 async fn box_of(found: &Locator) -> BoundingBox {
-    maybe_box_of(found).await.expect("It is not on the page.")
+    bounding_box_of(found)
+        .await
+        .expect("It is not on the page.")
 }
 
 #[then(regex = r"^the competition of the (first|second|third) game is to the right of its winner$")]

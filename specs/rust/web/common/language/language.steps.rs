@@ -7,6 +7,7 @@ use playwright_rs::protocol::SelectOption;
 use crate::support::headers::telling;
 use crate::support::languages::unmarked;
 use crate::support::marks::{announced_as, is_marked, unmarked_within};
+use crate::support::pages::opened;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
@@ -78,14 +79,6 @@ async fn the_language_is_the_one_in_force(world: &mut WebWorld, tag: String) {
         .await
         .expect("the list read");
     assert_eq!(chosen, tag);
-}
-
-async fn opened(world: &WebWorld, path: &str) {
-    world
-        .page()
-        .goto(&format!("{}{path}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{path} would not open: {failure}"));
 }
 
 // The pages a reader is brought to without having asked for them, by the address the site gives

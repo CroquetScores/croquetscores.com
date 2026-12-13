@@ -6,33 +6,13 @@
 use std::sync::Mutex;
 
 use cucumber::{given, then, when};
-use playwright_rs::Locator;
 use playwright_rs::protocol::{SelectOption, WaitForOptions, WaitForState};
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attached, attribute_soon, read, there_soon,
-};
 use crate::support::kept::{Kept, KeptCompetition, KeptKind, day_of, kept_of};
+use crate::support::modal_dialog::{dialog_of, field_of, opened};
+use crate::support::page_reads::{attached, attached_within, attribute_within, read, trimmed};
 use crate::support::tournament_page::{eventually, retried};
 use crate::support::world::WebWorld;
-
-const OPEN: &str = "dialog[open]";
-
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator(OPEN)
-}
-
-async fn opened(world: &WebWorld) {
-    dialog_of(world)
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-}
-
-// A field by the words it is labelled with, as the reader finds it.
-fn field_of(world: &WebWorld, label: &str) -> Locator {
-    dialog_of(world).get_by_label(label, true)
-}
 
 // The teams offered, without the choice of nobody each begins on, once they have arrived, which
 // takes a moment after the dialog opens.
@@ -50,17 +30,15 @@ async fn teams_offered(world: &WebWorld, label: &str) -> Result<Vec<String>, Str
             .await,
         &format!("No team is offered as {label}"),
     )?;
-    Ok(read(
+    let mut offered = trimmed(read(
         field_of(world, label)
             .locator("option")
             .all_inner_texts()
             .await,
         "The teams could not be read",
-    )?
-    .into_iter()
-    .map(|name| name.trim().to_owned())
-    .filter(|name| !name.is_empty())
-    .collect())
+    )?);
+    offered.retain(|name| !name.is_empty());
+    Ok(offered)
 }
 
 // Its teams -------------------------------------------------------------------
@@ -155,7 +133,7 @@ async fn the_test_dialog_shows_as(world: &mut WebWorld, team: String, label: Str
     let world = &*world;
     eventually(world, || async {
         let chosen = field_of(world, &label).locator("option:checked");
-        there_soon(&chosen).await?;
+        attached_within(&chosen, 500.0).await?;
         let shown = read(chosen.inner_text().await, "The field could not be read")?;
         if shown.trim() == team {
             Ok(())
@@ -189,7 +167,7 @@ async fn offers_no_day_before_or_after(
     let attribute = if said == "before" { "min" } else { "max" };
     let world = &*world;
     eventually(world, || async {
-        let bound = attribute_soon(&field_of(world, &label), attribute).await?;
+        let bound = attribute_within(&field_of(world, &label), attribute, 500.0).await?;
         if bound.as_deref() == Some(day.as_str()) {
             Ok(())
         } else {
@@ -256,9 +234,10 @@ async fn comes_after(world: &mut WebWorld, later: String, earlier: String) {
 async fn the_test_dialog_is_refused_above_its_fields_with(world: &mut WebWorld, code: String) {
     let world = &*world;
     eventually(world, || async {
-        let refused = attribute_soon(
+        let refused = attribute_within(
             &dialog_of(world).locator(".dialog-problems"),
             "data-refused",
+            500.0,
         )
         .await?
         .unwrap_or_default();

@@ -8,6 +8,7 @@ use playwright_rs::protocol::{Cookie, FilterOptions};
 use crate::common_remembered_sorting_remembered_sorting::decoded;
 use crate::support::modal_dialog::pattern_in_selector;
 use crate::support::ordinals::ordinal;
+use crate::support::page_reads::{count_of, nth};
 use crate::support::tournament_lists::{box_of, list, rows};
 use crate::support::world::WebWorld;
 
@@ -25,10 +26,7 @@ fn named_exactly(name: &str) -> String {
 }
 
 async fn count(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be counted: {failure}"))
+    count_of(found, "The page could not be counted").await
 }
 
 #[then(expr = "the content has the text {string}")]
@@ -49,8 +47,7 @@ async fn visited_tournaments_are_listed(world: &mut WebWorld, expected: usize) {
 
 #[then(regex = r#"^the (first|second|third|fourth|fifth) of the visited tournaments is "(.*)"$"#)]
 async fn the_nth_of_the_visited_tournaments_is(world: &mut WebWorld, which: String, name: String) {
-    let row = rows(world, "visited tournaments")
-        .nth(i32::try_from(ordinal(&which)).expect("a place on the page"));
+    let row = nth(&rows(world, "visited tournaments"), ordinal(&which));
     let said = row
         .locator(".tournament-name")
         .text_content()

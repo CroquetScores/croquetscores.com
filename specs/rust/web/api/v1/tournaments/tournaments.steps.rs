@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::tournament_id_of;
 use crate::api_v1_api_of_apps::{
-    Answer, Headers, answered, asked, bearer, key_made, said_as_text, scene_of,
+    Answer, answered, asked, bearer, said_as_text, scene_of, with_that_key,
 };
 use crate::support::world::WebWorld;
 
@@ -20,10 +20,6 @@ fn list_path(year: Option<&str>, more: &[(&str, &str)]) -> String {
     }
     asks.extend_pairs(more);
     format!("/api/v1/tournaments?{}", asks.finish())
-}
-
-fn with_that_key(world: &WebWorld) -> Headers {
-    bearer(&key_made(world))
 }
 
 #[given(expr = "the tournaments of {int} are asked with that key")]
@@ -121,12 +117,12 @@ fn header_of<'a>(answer: &'a Answer, name: &str) -> &'a str {
 #[given(expr = "the tournaments of {int} are asked again with that key and the mark it gave")]
 #[when(expr = "the tournaments of {int} are asked again with that key and the mark it gave")]
 async fn asked_again_with_the_mark(world: &mut WebWorld, year: i64) {
-    let earlier = match scene_of(world).earlier.clone() {
-        Some(earlier) => earlier,
-        None => answered(world).clone(),
-    };
-    let mark = header_of(&earlier, "etag").to_owned();
-    scene_of(world).earlier = Some(earlier);
+    if scene_of(world).earlier.is_none() {
+        let first = answered(world).clone();
+        scene_of(world).earlier = Some(first);
+    }
+    let earlier = scene_of(world).earlier.as_ref().expect("the answer kept");
+    let mark = header_of(earlier, "etag").to_owned();
     let mut headers = with_that_key(world);
     headers.push(("if-none-match".to_owned(), mark));
     asked(world, &list_path(Some(&year.to_string()), &[]), &headers).await;
@@ -279,12 +275,11 @@ async fn the_tournament_says_where_the_api_tells_of_it(world: &mut WebWorld, nam
 
 #[then(expr = "the tournament {string} says where it is found")]
 async fn the_tournament_says_where_it_is_found(world: &mut WebWorld, name: String) {
-    let address = world
+    let address = &world
         .tournaments
         .get(&name)
         .unwrap_or_else(|| panic!("No tournament called {name} was made."))
-        .address
-        .clone();
+        .address;
     assert_eq!(
         field_of(world, &name, "uri"),
         Some(&json!(format!("/{address}")))

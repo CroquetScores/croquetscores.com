@@ -8,11 +8,9 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::admin_home_tournaments::exactly;
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attribute_soon, read, there_soon,
-};
 use crate::support::marks::unmarked_within;
+use crate::support::matching::exactly;
+use crate::support::page_reads::{attached_within, attribute_within, read};
 use crate::support::tournament_page::{Tab, eventually, open_tab, tab_panel};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -138,7 +136,7 @@ async fn the_days_of_the_test_are_written_as_spanish_writes_a_day(
 /// That the attribute `attribute` of `found` says `expected`, waited for half a second, for a
 /// check that is asked again until it is satisfied.
 async fn says(found: &Locator, attribute: &str, expected: &str) -> Result<(), String> {
-    let said = attribute_soon(found, attribute).await?;
+    let said = attribute_within(found, attribute, 500.0).await?;
     if said.as_deref() == Some(expected) {
         Ok(())
     } else {
@@ -187,7 +185,7 @@ async fn the_test_is_shown_in_the_group(world: &mut WebWorld, name: String, grou
     let world = &*world;
     eventually(world, || async {
         let found = row_of(world, &name).locator(".test-group");
-        there_soon(&found).await?;
+        attached_within(&found, 500.0).await?;
         let shown = read(found.inner_text().await, "The group could not be read")?;
         if shown.trim() == group {
             Ok(())

@@ -11,6 +11,8 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use regex::Regex;
 
+use crate::support::page_reads::{count_of, nth, trimmed, words_of};
+use crate::support::pages::loaded;
 use crate::support::placed::{assert_above, assert_below, assert_beside, assert_on_one_line};
 use crate::support::struck_through::{is_meta_data_struck_through, is_struck_through};
 use crate::support::world::WebWorld;
@@ -42,18 +44,6 @@ fn headings(world: &WebWorld) -> Locator {
     table_of(world).locator("thead .swiss-heading")
 }
 
-/// What is said, as a reader reads it, one space between each word.
-async fn said(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be read: {failure}"))
-        .unwrap_or_default()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
 fn row_of(world: &WebWorld, name: &str) -> Locator {
     rows(world).filter(
         FilterOptions::default().has(
@@ -71,13 +61,6 @@ fn result_of(world: &WebWorld, which: &str, name: &str) -> Locator {
         .nth(place_of(which))
 }
 
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be counted: {failure}"))
-}
-
 #[when(expr = "the name of {string} in the Swiss is pressed")]
 async fn the_name_of_in_the_swiss_is_pressed(world: &mut WebWorld, name: String) {
     row_of(world, &name)
@@ -85,11 +68,7 @@ async fn the_name_of_in_the_swiss_is_pressed(world: &mut WebWorld, name: String)
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{name} could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 // Its rows -----------------------------------------------------------------------------------
@@ -97,7 +76,11 @@ async fn the_name_of_in_the_swiss_is_pressed(world: &mut WebWorld, name: String)
 #[then(regex = r#"^the (first|second|third) row of the Swiss is "(.*)"$"#)]
 async fn the_nth_row_of_the_swiss_is(world: &mut WebWorld, which: String, name: String) {
     assert_eq!(
-        said(&rows(world).nth(place_of(&which)).locator(".player-name")).await,
+        words_of(
+            &rows(world).nth(place_of(&which)).locator(".player-name"),
+            "It could not be read"
+        )
+        .await,
         name
     );
 }
@@ -109,7 +92,11 @@ async fn the_row_of_in_the_swiss_says_they_represent(
     representing: String,
 ) {
     assert_eq!(
-        said(&row_of(world, &name).locator(".player-representing")).await,
+        words_of(
+            &row_of(world, &name).locator(".player-representing"),
+            "It could not be read"
+        )
+        .await,
         format!("({representing})")
     );
 }
@@ -117,7 +104,11 @@ async fn the_row_of_in_the_swiss_says_they_represent(
 #[then(expr = "the row of {string} in the Swiss says they have withdrawn")]
 async fn the_row_of_in_the_swiss_says_they_have_withdrawn(world: &mut WebWorld, name: String) {
     assert_eq!(
-        count_of(&row_of(world, &name).locator(".swiss-withdrawn")).await,
+        count_of(
+            &row_of(world, &name).locator(".swiss-withdrawn"),
+            "It could not be counted"
+        )
+        .await,
         1
     );
 }
@@ -142,12 +133,22 @@ async fn the_nth_column_of_the_swiss_is_headed(
     which: String,
     heading: String,
 ) {
-    assert_eq!(said(&headings(world).nth(place_of(&which))).await, heading);
+    assert_eq!(
+        words_of(
+            &headings(world).nth(place_of(&which)),
+            "It could not be read"
+        )
+        .await,
+        heading
+    );
 }
 
 #[then(expr = "the Swiss has {int} columns beside its players")]
 async fn the_swiss_has_columns_beside_its_players(world: &mut WebWorld, count: usize) {
-    assert_eq!(count_of(&headings(world)).await, count);
+    assert_eq!(
+        count_of(&headings(world), "It could not be counted").await,
+        count
+    );
 }
 
 #[then(expr = "the {string} of {string} in the Swiss are {string}")]
@@ -157,22 +158,20 @@ async fn the_of_in_the_swiss_are(
     name: String,
     value: String,
 ) {
-    let all: Vec<String> = headings(world)
-        .all_text_contents()
-        .await
-        .unwrap_or_else(|failure| panic!("The headings could not be read: {failure}"))
-        .iter()
-        .map(|each| each.trim().to_owned())
-        .collect();
+    let all = trimmed(
+        headings(world)
+            .all_text_contents()
+            .await
+            .unwrap_or_else(|failure| panic!("The headings could not be read: {failure}")),
+    );
     let at = all
         .iter()
         .position(|each| *each == heading)
         .unwrap_or_else(|| panic!("The Swiss has no column headed {heading}."));
     assert_eq!(
-        said(
-            &row_of(world, &name)
-                .locator(".swiss-total")
-                .nth(i32::try_from(at).expect("a small number"))
+        words_of(
+            &nth(&row_of(world, &name).locator(".swiss-total"), at),
+            "It could not be read"
         )
         .await,
         value
@@ -190,8 +189,12 @@ async fn the_nth_result_of_in_the_swiss_is(
     words: String,
 ) {
     let result = result_of(world, &which, &name);
-    let opponent = said(&result.locator("[aria-hidden='true']")).await;
-    let margin = said(&result.locator(".swiss-margin")).await;
+    let opponent = words_of(
+        &result.locator("[aria-hidden='true']"),
+        "It could not be read",
+    )
+    .await;
+    let margin = words_of(&result.locator(".swiss-margin"), "It could not be read").await;
     assert_eq!(format!("{opponent} {margin}"), words);
 }
 
@@ -203,8 +206,11 @@ async fn the_nth_result_of_in_the_swiss_names_in_full(
     opponent: String,
 ) {
     assert_eq!(
-        said(&result_of(world, &which, &name).locator(".swiss-result-opponent .visually-hidden"))
-            .await,
+        words_of(
+            &result_of(world, &which, &name).locator(".swiss-result-opponent .visually-hidden"),
+            "It could not be read"
+        )
+        .await,
         opponent
     );
 }

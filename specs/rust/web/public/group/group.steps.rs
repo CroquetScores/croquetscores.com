@@ -4,6 +4,7 @@
 use cucumber::then;
 use playwright_rs::Locator;
 
+use crate::support::page_reads::words_of;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 3] = ["first", "second", "third"];
@@ -16,18 +17,6 @@ fn link_to(world: &WebWorld, label: &str) -> Locator {
     world
         .page()
         .locator(format!(r#"main .group-links a:text-is("{label}")"#))
-}
-
-// What is said, as a reader reads it, one space between each word.
-async fn said(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("The link could not be read: {failure}"))
-        .unwrap_or_default()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 async fn attribute(found: &Locator, name: &str) -> Option<String> {
@@ -44,7 +33,10 @@ async fn the_nth_of_the_groups_links_is(world: &mut WebWorld, which: String, lab
         .position(|&named| named == which)
         .expect("a place named");
     let index = i32::try_from(place).expect("a small place");
-    assert_eq!(said(&links(world).nth(index)).await, label);
+    assert_eq!(
+        words_of(&links(world).nth(index), "The link could not be read").await,
+        label
+    );
 }
 
 #[then(expr = "the group offers {int} links")]

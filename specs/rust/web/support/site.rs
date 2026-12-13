@@ -72,6 +72,10 @@ static ANOTHER: tokio::sync::Mutex<Option<Another>> = tokio::sync::Mutex::const_
 static LOGGED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// The root of the repository, where the site is run from, as the TypeScript one is.
+///
+/// # Panics
+///
+/// Where the folder this crate was built from is no longer there.
 pub fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../..")
@@ -186,6 +190,10 @@ fn url_of(environment: &HashMap<String, String>, name: &str) -> String {
 }
 
 /// Random bytes, written as hexadecimal.
+///
+/// # Panics
+///
+/// Where the machine will not give random bytes.
 pub fn random_hex(bytes: usize) -> String {
     let mut made = vec![0_u8; bytes];
     getrandom::fill(&mut made).expect("random bytes");
@@ -482,6 +490,10 @@ pub fn mark_the_log() -> usize {
 }
 
 /// What the site has logged since `mark`.
+///
+/// # Panics
+///
+/// Where `mark` is beyond what has been logged, which [`mark_the_log`] never gives.
 pub fn logged_since(mark: usize) -> Vec<String> {
     LOGGED.lock().expect("the log")[mark..].to_vec()
 }
@@ -490,6 +502,10 @@ pub fn logged_since(mark: usize) -> Vec<String> {
 /// lost: it stops accepting them and the ones it has are ended. Done to the real database, so that
 /// the site is held to what Postgres says when it is down. The run has a database of its own, so
 /// it is nobody else's loss.
+///
+/// # Panics
+///
+/// Where the site will not start, or the database will not be closed to it.
 pub async fn take_the_database_away() {
     site().await;
     let started = STARTED.get().expect("the run's site");
@@ -515,6 +531,10 @@ pub async fn take_the_database_away() {
 }
 
 /// Has the run's database take connections again.
+///
+/// # Panics
+///
+/// Where the database will not be opened to connections.
 pub async fn give_the_database_back() {
     let Some(started) = STARTED.get() else {
         return;
@@ -555,6 +575,10 @@ async fn posted_until_answered(
 }
 
 /// Tells the site to forget what the last scenario left, and its clock too.
+///
+/// # Panics
+///
+/// Where the site will not turn access to its database on, or will not forget.
 pub async fn forget() {
     let RunningSite { base_url, token } = site().await;
     // Access off is outside the database, so resetting its tables does not turn it on. A scenario

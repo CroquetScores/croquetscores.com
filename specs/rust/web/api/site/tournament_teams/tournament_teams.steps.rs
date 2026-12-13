@@ -9,11 +9,8 @@ use crate::api_site_advantage_api_scene::within;
 use crate::api_site_as_caller::{asked_as_caller, list_of};
 use crate::api_v1_api_of_apps::{said_as_text, told};
 use crate::api_v1_permissions_permissions::bare;
+use crate::support::ids::part_of;
 use crate::support::world::{MadeTeam, WebWorld};
-
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
-}
 
 // An id of the right kind that nothing was ever made with.
 const NOBODY: &str = "00000000-0000-4000-8000-000000000001";
@@ -435,9 +432,9 @@ async fn the_test_is_corrected(world: &mut WebWorld, test: String, tournament: S
         .get(&within(&tournament, &test))
         .cloned()
         .unwrap_or_else(|| panic!("No test called {test}."));
-    let mut request = kept.request.clone();
+    let mut request = kept.request;
     for side in ["firstTeam", "secondTeam"] {
-        let id = said_as_text(kept.request.get(side));
+        let id = said_as_text(request.get(side));
         request.insert(side.to_owned(), Value::String(part_of(&id).to_owned()));
     }
     correct_test(world, &tournament, part_of(&kept.id), request).await;

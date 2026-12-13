@@ -8,15 +8,15 @@
 use std::future::Future;
 
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{
-    FilterOptions, GetByRoleOptions, SelectOption, WaitForOptions, WaitForState,
-};
+use playwright_rs::protocol::{FilterOptions, SelectOption, WaitForOptions, WaitForState};
 use playwright_rs::{AriaRole, BoundingBox, Locator};
 use serde::Deserialize;
 
 use crate::support::kept::kept_called;
 use crate::support::marks::unmarked_within;
+use crate::support::matching::exact_role;
 use crate::support::ordinals::ordinal;
+use crate::support::page_reads::said;
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
 
@@ -26,11 +26,6 @@ const NEW_TOURNAMENT: &str = "/admin/tournaments/new";
 // only one that can be used while it is open. The public lists' filter among them, which says what
 // was chosen in the same words a dialog's form does.
 const FORMS: &str = "dialog[open] form, body:not(:has(dialog[open])) :is(form.dialog-form, form.tab-form, form.tournament-filter)";
-
-/// What Playwright said went wrong, as what a check found wrong.
-fn said<T>(result: playwright_rs::Result<T>) -> Result<T, String> {
-    result.map_err(|failure| failure.to_string())
-}
 
 /// Waits for the form, or what the page says in its place where the reader cannot use it
 /// (`edit.feature`), or a tournament's tab once it has what it lists, which is when its form is
@@ -443,7 +438,7 @@ async fn is_not_ticked(world: &mut WebWorld, label: String) {
 fn group(world: &WebWorld, legend: &str) -> Locator {
     world.page().locator(FORMS).get_by_role(
         AriaRole::Group,
-        Some(GetByRoleOptions::default().name(legend).exact(true)),
+        Some(exact_role(legend)),
     )
 }
 
@@ -598,7 +593,7 @@ async fn has_the_focus(world: &mut WebWorld, label: String) {
         } else {
             world.page().get_by_role(
                 AriaRole::Button,
-                Some(GetByRoleOptions::default().name(label.as_str()).exact(true)),
+                Some(exact_role(&label)),
             )
         };
         soon(&found).await?;

@@ -4,7 +4,9 @@
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use crate::api_v1_api_of_apps::{Headers, answered, asked, bearer, key_made, scene_of};
+use crate::api_v1_api_of_apps::{
+    Headers, answered, asked, bearer, scene_of, the_mark_it_gave, with_that_key,
+};
 use crate::support::world::WebWorld;
 
 const PATH: &str = "/api/v1/tournaments/sports";
@@ -31,7 +33,7 @@ fn in_languages(languages: &[&str]) -> String {
 #[when("the sports are asked with that key")]
 async fn asked_with_that_key(world: &mut WebWorld) {
     scene_of(world).earlier = None;
-    let headers = bearer(&key_made(world));
+    let headers = with_that_key(world);
     asked_of_the_site(world, headers, PATH).await;
 }
 
@@ -66,15 +68,7 @@ async fn asked_with_the_browser_preferring(world: &mut WebWorld, language: Strin
 // With the mark of the first full answer, since a 304 repeats none.
 #[when("the sports are asked again with no key and the mark it gave")]
 async fn asked_again_with_the_mark(world: &mut WebWorld) {
-    let earlier = match scene_of(world).earlier.clone() {
-        Some(earlier) => earlier,
-        None => answered(world).clone(),
-    };
-    let mark = earlier
-        .header("etag")
-        .expect("The API gave no mark.")
-        .to_owned();
-    scene_of(world).earlier = Some(earlier);
+    let mark = the_mark_it_gave(world);
     asked_of_the_site(world, vec![("if-none-match".to_owned(), mark)], PATH).await;
 }
 

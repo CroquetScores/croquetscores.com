@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{BoundingBox, FilterOptions};
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 use regex::Regex;
 use serde_json::Value;
@@ -14,27 +14,16 @@ use tokio::sync::oneshot;
 use url::Url;
 
 use crate::support::browser::with_scripting;
+use crate::support::matching::exactly;
 use crate::support::modal_dialog::pattern_in_selector;
 use crate::support::ordinals::ordinal;
+use crate::support::page_reads::{bounding_box_of, count_of, nth, trimmed_text_of};
 use crate::support::server_error::{A_SERVER_ERROR, answer_next_get};
 use crate::support::tournament_lists::settled;
 use crate::support::world::WebWorld;
 
 fn months(world: &WebWorld) -> Locator {
     world.page().locator("main .year-month")
-}
-
-/// `words` as a pattern that matches them whole and as they are, escaping what JavaScript's
-/// patterns read as more than itself, as the TypeScript steps escape it.
-fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    format!("^{escaped}$")
 }
 
 /// What within `found` says `pattern`, as Playwright's `hasText` reads a pattern.
@@ -46,14 +35,14 @@ fn having_text(found: &Locator, pattern: &str) -> Locator {
 }
 
 fn month_named(world: &WebWorld, name: &str) -> Locator {
-    months(world).filter(FilterOptions::default().has(having_text(
-        &world.page().locator(".year-month-name"),
-        &exactly(name),
-    )))
-}
-
-fn nth(found: &Locator, at: usize) -> Locator {
-    found.nth(i32::try_from(at).expect("a small number"))
+    months(world).filter(
+        FilterOptions::default().has(
+            world
+                .page()
+                .locator(".year-month-name")
+                .locator(exactly(name)),
+        ),
+    )
 }
 
 /// What the server was asked for, by the page the scenario is reading: only a request for a
@@ -74,30 +63,6 @@ async fn press(world: &WebWorld, name: &str) {
         .await
         .unwrap_or_else(|failure| panic!("The month {name} could not be pressed: {failure}"));
     settled(world).await;
-}
-
-async fn text_of(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be read: {failure}"))
-        .unwrap_or_default()
-        .trim()
-        .to_owned()
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be counted: {failure}"))
-}
-
-async fn maybe_box_of(found: &Locator) -> Option<BoundingBox> {
-    found
-        .bounding_box()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be measured: {failure}"))
 }
 
 #[given("scripting is on")]
@@ -138,7 +103,7 @@ async fn the_month_is_pressed(world: &mut WebWorld, name: String) {
 #[given("every month of the year is pressed")]
 #[when("every month of the year is pressed")]
 async fn every_month_of_the_year_is_pressed(world: &mut WebWorld) {
-    let count = count_of(&months(world)).await;
+    let count = count_of(&months(world), "It could not be counted").await;
     for at in 0..count {
         nth(&months(world), at)
             .locator(".year-month-toggle")
@@ -176,13 +141,20 @@ async fn the_page_is_the_years(world: &mut WebWorld, year: String) {
 
 #[then(regex = r"^the year has (\d+) months$")]
 async fn the_year_has_months(world: &mut WebWorld, count: usize) {
-    assert_eq!(count_of(&months(world)).await, count);
+    assert_eq!(
+        count_of(&months(world), "It could not be counted").await,
+        count
+    );
 }
 
 #[then(regex = r#"^the (first|twelfth) month of the year is "(.*)"$"#)]
 async fn the_nth_month_of_the_year_is(world: &mut WebWorld, which: String, name: String) {
     assert_eq!(
-        text_of(&nth(&months(world), ordinal(&which)).locator(".year-month-name")).await,
+        trimmed_text_of(
+            &nth(&months(world), ordinal(&which)).locator(".year-month-name"),
+            "It could not be read"
+        )
+        .await,
         name
     );
 }
@@ -199,7 +171,11 @@ async fn the_month_is_open_or_closed(world: &mut WebWorld, name: String, state: 
 #[then(regex = r"^(\d+) months are open$")]
 async fn months_are_open(world: &mut WebWorld, count: usize) {
     assert_eq!(
-        count_of(&months(world).and_(&world.page().locator("[data-state=open]"))).await,
+        count_of(
+            &months(world).and_(&world.page().locator("[data-state=open]")),
+            "It could not be counted"
+        )
+        .await,
         count
     );
 }
@@ -207,7 +183,11 @@ async fn months_are_open(world: &mut WebWorld, count: usize) {
 #[then(regex = r#"^the month "(.*)" says there are none$"#)]
 async fn the_month_says_there_are_none(world: &mut WebWorld, name: String) {
     assert_eq!(
-        count_of(&month_named(world, &name).locator(".tournament-list-none")).await,
+        count_of(
+            &month_named(world, &name).locator(".tournament-list-none"),
+            "It could not be counted"
+        )
+        .await,
         1
     );
 }
@@ -233,7 +213,11 @@ async fn months_tournaments_have_been_asked_for(world: &mut WebWorld, count: usi
 #[then(regex = r#"^the month "(.*)" is marked "(\+|-)"$"#)]
 async fn the_month_is_marked(world: &mut WebWorld, name: String, mark: String) {
     assert_eq!(
-        text_of(&month_named(world, &name).locator(".year-month-mark")).await,
+        trimmed_text_of(
+            &month_named(world, &name).locator(".year-month-mark"),
+            "It could not be read"
+        )
+        .await,
         mark
     );
 }
@@ -259,10 +243,13 @@ async fn the_nth_tournament_of_the_month_is(
     expected: String,
 ) {
     assert_eq!(
-        text_of(&nth(
-            &month_named(world, &name).locator("tbody tr .tournament-name"),
-            ordinal(&which)
-        ))
+        trimmed_text_of(
+            &nth(
+                &month_named(world, &name).locator("tbody tr .tournament-name"),
+                ordinal(&which)
+            ),
+            "It could not be read"
+        )
         .await,
         expected
     );
@@ -271,7 +258,11 @@ async fn the_nth_tournament_of_the_month_is(
 #[then(regex = r#"^the month "(.*)" has no other heading$"#)]
 async fn the_month_has_no_other_heading(world: &mut WebWorld, name: String) {
     assert_eq!(
-        count_of(&month_named(world, &name).get_by_role(AriaRole::Heading, None)).await,
+        count_of(
+            &month_named(world, &name).get_by_role(AriaRole::Heading, None),
+            "It could not be counted"
+        )
+        .await,
         0
     );
 }
@@ -280,8 +271,8 @@ async fn the_month_has_no_other_heading(world: &mut WebWorld, name: String) {
 /// pixels.
 async fn edges(world: &WebWorld, name: &str) -> (f64, f64) {
     let month = month_named(world, name);
-    let button = maybe_box_of(&month.locator(".year-month-toggle")).await;
-    let headings = maybe_box_of(&month.locator("thead")).await;
+    let button = bounding_box_of(&month.locator(".year-month-toggle")).await;
+    let headings = bounding_box_of(&month.locator("thead")).await;
     let (Some(button), Some(headings)) = (button, headings) else {
         panic!("The month is not open.");
     };
@@ -372,7 +363,11 @@ async fn the_way_to_show_or_hide_all_the_months_is_pressed(world: &mut WebWorld)
 #[then(regex = r#"^the way to show or hide all the months says "(Show all|Hide all)"$"#)]
 async fn the_way_to_show_or_hide_all_the_months_says(world: &mut WebWorld, words: String) {
     assert_eq!(
-        text_of(&all_of(world).locator(".year-months-all-words")).await,
+        trimmed_text_of(
+            &all_of(world).locator(".year-months-all-words"),
+            "It could not be read"
+        )
+        .await,
         words
     );
 }
@@ -380,15 +375,19 @@ async fn the_way_to_show_or_hide_all_the_months_says(world: &mut WebWorld, words
 #[then(regex = r#"^the way to show or hide all the months is marked "(\+|-)"$"#)]
 async fn the_way_to_show_or_hide_all_the_months_is_marked(world: &mut WebWorld, mark: String) {
     assert_eq!(
-        text_of(&all_of(world).locator(".year-month-mark")).await,
+        trimmed_text_of(
+            &all_of(world).locator(".year-month-mark"),
+            "It could not be read"
+        )
+        .await,
         mark
     );
 }
 
 #[then("the way to show all the months is beneath the heading")]
 async fn the_way_to_show_all_the_months_is_beneath_the_heading(world: &mut WebWorld) {
-    let heading = maybe_box_of(&world.page().locator("main h1")).await;
-    let control = maybe_box_of(&all_of(world)).await;
+    let heading = bounding_box_of(&world.page().locator("main h1")).await;
+    let control = bounding_box_of(&all_of(world)).await;
     let (Some(heading), Some(control)) = (heading, control) else {
         panic!("It is not laid out.");
     };
@@ -401,8 +400,8 @@ async fn the_way_to_show_all_the_months_is_beneath_the_heading(world: &mut WebWo
 
 #[then("the way to show all the months is above the first month")]
 async fn the_way_to_show_all_the_months_is_above_the_first_month(world: &mut WebWorld) {
-    let control = maybe_box_of(&all_of(world)).await;
-    let first = maybe_box_of(&months(world).first()).await;
+    let control = bounding_box_of(&all_of(world)).await;
+    let first = bounding_box_of(&months(world).first()).await;
     let (Some(control), Some(first)) = (control, first) else {
         panic!("It is not laid out.");
     };
@@ -415,7 +414,7 @@ async fn the_way_to_show_all_the_months_is_above_the_first_month(world: &mut Web
 
 #[then("there is no way to show or hide all the months")]
 async fn there_is_no_way_to_show_or_hide_all_the_months(world: &mut WebWorld) {
-    assert_eq!(count_of(&all_of(world)).await, 0);
+    assert_eq!(count_of(&all_of(world), "It could not be counted").await, 0);
 }
 
 // Once only, and a moment late, so that it is the last of the months asked for when a sorting
@@ -444,7 +443,9 @@ async fn the_month_is_at_the_top_of_the_page(world: &mut WebWorld, name: String)
     let month = month_named(world, &name);
     let mut top = f64::NAN;
     for _ in 0..40 {
-        top = maybe_box_of(&month).await.map_or(f64::NAN, |drawn| drawn.y);
+        top = bounding_box_of(&month)
+            .await
+            .map_or(f64::NAN, |drawn| drawn.y);
         if top.abs() <= 1.0 {
             return;
         }
@@ -454,7 +455,10 @@ async fn the_month_is_at_the_top_of_the_page(world: &mut WebWorld, name: String)
 }
 
 async fn width_of(found: &Locator) -> f64 {
-    maybe_box_of(found).await.expect("It is not drawn.").width
+    bounding_box_of(found)
+        .await
+        .expect("It is not drawn.")
+        .width
 }
 
 #[then(regex = r#"^the column "(.*)" of the month "(.*)" is as wide as that of the month "(.*)"$"#)]

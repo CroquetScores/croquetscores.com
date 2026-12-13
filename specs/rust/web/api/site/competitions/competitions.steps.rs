@@ -7,13 +7,10 @@ use reqwest::Method;
 use serde_json::{Map, Value, json};
 
 use crate::api_site_advantage_api_scene::within;
-use crate::api_site_as_caller::{asked_as_caller, list_of};
+use crate::api_site_as_caller::{asked_as_caller, list_of, listed_before, names_in};
 use crate::api_v1_api_of_apps::{bare, told};
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
-
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
-}
 
 // An id of the right kind that nothing was ever made with.
 const NOBODY: &str = "00000000-0000-4000-8000-000000000001";
@@ -35,24 +32,6 @@ fn competitions_at(world: &WebWorld, tournament: &str) -> String {
 
 fn not_there() -> String {
     format!("/api/site/tournaments/{NOBODY}")
-}
-
-/// The names of what is listed, in the order they are listed.
-fn names_in(listed: &[Value]) -> Vec<String> {
-    listed
-        .iter()
-        .map(|each| each["name"].as_str().unwrap_or_default().to_owned())
-        .collect()
-}
-
-/// Whether `first` and `second` are both among `names`, and `first` comes before.
-fn listed_before(names: &[String], first: &str, second: &str) {
-    let one = names.iter().position(|each| each == first);
-    let other = names.iter().position(|each| each == second);
-    let (Some(one), Some(other)) = (one, other) else {
-        panic!("Both are not listed: {}", names.join(", "));
-    };
-    assert!(one < other, "\"{first}\" is not before \"{second}\".");
 }
 
 // ---- The list
@@ -372,13 +351,12 @@ async fn the_carry_forward_of_is_changed(
     let entered = world
         .entered
         .get(&within(&within(&tournament, &competition), &player))
-        .unwrap_or_else(|| panic!("{player} is not in {competition}."))
-        .clone();
+        .unwrap_or_else(|| panic!("{player} is not in {competition}."));
     let path = format!(
         "{}/{}/players/{}/carry-forward",
         competitions_at(world, &tournament),
         competition_part(world, &tournament, &competition),
-        part_of(&entered)
+        part_of(entered)
     );
     let body = world.kept_mut::<ToSet>().0.clone();
     told(world, Method::PUT, &path, Some(Value::Object(body))).await;

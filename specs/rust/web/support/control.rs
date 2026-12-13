@@ -54,7 +54,9 @@ pub fn setting_up_at_the_usual_moment() {
 /// What the control answered: its status and its body.
 #[derive(Debug)]
 pub struct Answer {
+    /// Its HTTP status.
     pub status: u16,
+    /// Its body, as text.
     pub body: String,
 }
 
@@ -73,6 +75,7 @@ impl Answer {
 /// The methods the control is called with.
 #[derive(Clone, Copy, Debug)]
 pub enum Method {
+    /// A POST, which every call of the control is.
     Post,
 }
 
@@ -143,8 +146,11 @@ pub fn encoded(value: &str) -> String {
 /// What an account a scenario says is there is like. Anything left out is usual.
 #[derive(Clone, Debug, Default)]
 pub struct AccountToMake {
+    /// Its email address.
     pub email_address: String,
+    /// What it is called, where not the usual name.
     pub name: Option<String>,
+    /// Its password, where not the usual one.
     pub password: Option<String>,
     /// Whether its email address was confirmed. Confirmed, unless said not.
     pub confirmed: Option<bool>,
@@ -152,6 +158,7 @@ pub struct AccountToMake {
     pub no_password: Option<bool>,
     /// Whether it is one the old site had, its password kept the way the old site kept it.
     pub from_the_old_site: Option<bool>,
+    /// The roles it is given, where it is given any.
     pub roles: Option<Vec<String>>,
 }
 
@@ -231,9 +238,13 @@ pub async fn set_the_clock(moment: &str) {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueuedEmail {
+    /// The email address it is sent to.
     pub to: String,
+    /// What kind of email it is, as the site names it.
     pub kind: String,
+    /// The link it carries, where it carries one.
     pub link: Option<String>,
+    /// Whether the site has given up sending it.
     pub given_up: bool,
     /// What fills the email in, by the name its words give it.
     pub fill: Option<std::collections::HashMap<String, String>>,
@@ -271,7 +282,9 @@ pub async fn accounts_for(address: &str) -> usize {
 /// What the site's reCAPTCHA is told.
 #[derive(Clone, Debug, Default)]
 pub struct RecaptchaSaid {
+    /// How it is to judge whoever it is asked about.
     pub judgement: Option<String>,
+    /// Whether it is to be down.
     pub down: Option<bool>,
 }
 
@@ -308,8 +321,11 @@ pub async fn tokens_judged() -> Vec<String> {
 /// What the site keeps of an account: its id, its name, and whether its address is confirmed.
 #[derive(Clone, Debug, Deserialize)]
 pub struct AccountDetails {
+    /// Its id.
     pub id: String,
+    /// What it is called, where it is called anything.
     pub name: Option<String>,
+    /// Whether its email address is confirmed.
     pub confirmed: bool,
 }
 
@@ -340,6 +356,10 @@ pub async fn latest_link_to(address: &str, kind: Option<&str>) -> String {
 }
 
 /// What time the site believes it is, as it writes it.
+///
+/// # Panics
+///
+/// Where the site will not say, or says what is not a moment.
 pub async fn site_now() -> jiff::Timestamp {
     #[derive(Deserialize)]
     struct Now {
@@ -418,7 +438,9 @@ pub async fn ask_for_a_way_back(address: &str) {
 /// Whether a password is the account's, and whether it was kept an old way.
 #[derive(Clone, Copy, Debug, Deserialize)]
 pub struct PasswordCheck {
+    /// Whether the password is the account's.
     pub matches: bool,
+    /// Whether it was kept an old way, and is to be kept again the new way.
     pub remake: bool,
 }
 
@@ -477,7 +499,9 @@ pub async fn sessions_of_id(account_id: &str) -> usize {
 /// Who failed to sign in: an account by its address, or a machine by its own.
 #[derive(Clone, Copy, Debug)]
 pub enum Who<'a> {
+    /// An account, by its email address.
     EmailAddress(&'a str),
+    /// A machine, by its IP address.
     IpAddress(&'a str),
 }
 

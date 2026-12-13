@@ -7,13 +7,11 @@ use super::world::WebWorld;
 
 /// What modules do before each scenario, once the site has been told to forget and before its
 /// browser is opened.
-#[allow(clippy::unused_async)]
-pub async fn before(_world: &mut WebWorld) {
+pub fn before() {
     super::google_stand_in::before();
 }
 
 /// What modules do after each scenario, before its browser is closed.
-#[allow(clippy::unused_async)]
 pub async fn after(world: &mut WebWorld) {
     super::database_access::after().await;
     super::fake_world_rankings::after(world);
@@ -22,8 +20,7 @@ pub async fn after(world: &mut WebWorld) {
 
 /// What modules do once every scenario of the run is over, whether they passed or not, before the
 /// browser and the site are stopped.
-#[allow(clippy::unused_async)]
-pub async fn after_all() {
+pub fn after_all() {
     super::help_folders::after_all();
     super::route_hits::after_all();
     crate::common_database_unavailable_database_unavailable::after_all();

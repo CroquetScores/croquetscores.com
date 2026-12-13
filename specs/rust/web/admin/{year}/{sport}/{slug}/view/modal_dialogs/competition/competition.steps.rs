@@ -6,50 +6,21 @@
 use std::fmt::Debug;
 
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{
-    FilterOptions, GetByRoleOptions, SelectOption, WaitForOptions, WaitForState,
-};
+use playwright_rs::protocol::{FilterOptions, SelectOption, WaitForOptions, WaitForState};
 use playwright_rs::{AriaRole, Locator};
+use regex::Regex;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attached, attribute_soon, read,
-};
 use crate::admin_year_sport_slug_view_modal_dialogs_player_player::{
     all_marked, says_nothing_was_added, says_something, says_was_added,
 };
 use crate::support::kept::{KeptCompetition, KeptKind, KeptRules, kept_of};
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::matching::exact_role;
+use crate::support::modal_dialog::{dialog_of, field_of, opened, pattern_in_selector};
+use crate::support::page_reads::{attached, attribute_within, read, trimmed};
 use crate::support::tournament_page::{eventually, tab_panel};
 use crate::support::world::WebWorld;
 
 const OPEN: &str = "dialog[open]";
-
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator(OPEN)
-}
-
-async fn opened(world: &WebWorld) {
-    dialog_of(world)
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-}
-
-// A field by the words it is labelled with, as the reader finds it.
-fn field_of(world: &WebWorld, label: &str) -> Locator {
-    dialog_of(world).get_by_label(label, true)
-}
-
-fn exact_role(name: &str) -> GetByRoleOptions {
-    GetByRoleOptions::default().name(name).exact(true)
-}
-
-fn trimmed(texts: Vec<String>) -> Vec<String> {
-    texts
-        .into_iter()
-        .map(|each| each.trim().to_owned())
-        .collect()
-}
 
 async fn count_of(found: &Locator) -> Result<usize, String> {
     read(found.count().await, "The dialog could not be read")
@@ -425,9 +396,10 @@ async fn every_word_in_the_competition_dialog_but_the_competitions_name(world: &
 async fn the_dialog_says_above_the_fields(world: &mut WebWorld, code: String) {
     let world = &*world;
     eventually(world, || async {
-        let refused = attribute_soon(
+        let refused = attribute_within(
             &dialog_of(world).locator(".dialog-problems"),
             "data-refused",
+            500.0,
         )
         .await?
         .unwrap_or_default();
@@ -614,7 +586,7 @@ async fn the_competition_is_a(
     let wanted = kind.to_lowercase();
     eventually(world, || async {
         let shape = shape_of(world, &tournament, &name).await?;
-        compared(&kind_name(shape.kind).to_owned(), &wanted, "Its kind")
+        compared(&kind_name(shape.kind), &wanted.as_str(), "Its kind")
     })
     .await;
 }
@@ -676,7 +648,11 @@ async fn the_competition_goes_by_the_tie_break(
     let world = &*world;
     eventually(world, || async {
         let shape = block_of(world, &tournament, &name).await?;
-        compared(&shape.tie_break, &Some(code.clone()), "Its tie break")
+        compared(
+            &shape.tie_break.as_deref(),
+            &Some(code.as_str()),
+            "Its tie break",
+        )
     })
     .await;
 }
@@ -878,8 +854,8 @@ async fn the_competition_dialog_is_the_only_dialog_open(world: &mut WebWorld) {
             return Err(format!("{open} dialogs are open."));
         }
         compared(
-            &title_of(&dialog_of(world)).await?,
-            &"Edit Competition".to_owned(),
+            &title_of(&dialog_of(world)).await?.as_str(),
+            &"Edit Competition",
             "Its title",
         )
     })
@@ -938,7 +914,7 @@ async fn the_competition_dialog_lists_the_losers_knockout(
     opened(world).await;
     let world = &*world;
     let listed = lists == "lists";
-    let spaces = regex::Regex::new(r"\s+").expect("the pattern");
+    let spaces = Regex::new(r"\s+").expect("the pattern");
     eventually(world, || async {
         let rows: Vec<String> = read(
             asked_of(world).all_inner_texts().await,
@@ -987,13 +963,14 @@ async fn the_tournament_has_only_the_competition(
     name: String,
 ) {
     let world = &*world;
+    let wanted = vec![name];
     eventually(world, || async {
         let names: Vec<String> = competitions_of(world, &tournament)
             .await
             .into_iter()
             .map(|each| each.name)
             .collect();
-        compared(&names, &vec![name.clone()], "Its competitions")
+        compared(&names, &wanted, "Its competitions")
     })
     .await;
 }

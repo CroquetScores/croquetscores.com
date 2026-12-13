@@ -6,12 +6,14 @@
 //! players/competition-players-tab.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
-use playwright_rs::protocol::{FilterOptions, SelectOption, WaitForOptions, WaitForState};
+use playwright_rs::protocol::{FilterOptions, SelectOption};
 
-use crate::admin_home_tournaments::exactly;
 use crate::support::kept::kept_of;
 use crate::support::languages::unmarked;
 use crate::support::marks::{is_marked, unmarked_within};
+use crate::support::matching::exactly;
+use crate::support::modal_dialog::{dialog_of, opened};
+use crate::support::page_reads::{attached_within, attribute_within, read, trimmed};
 use crate::support::tournament_page::{eventually, settled, tab_panel};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -19,7 +21,9 @@ use crate::support::world::WebWorld;
 /// A tab of a competition's page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CompetitionTab {
+    /// The players playing in it, and those withdrawn.
     Players,
+    /// Its games' scores.
     Scores,
 }
 
@@ -64,64 +68,6 @@ pub async fn open_competition_tab(
     settled(world).await;
 }
 
-/// A reading of the page, as what was found wrong where it cannot be read.
-///
-/// # Errors
-///
-/// Where it could not be read, with `what` could not be.
-pub fn read<T>(result: playwright_rs::Result<T>, what: &str) -> Result<T, String> {
-    result.map_err(|failure| format!("{what}: {failure}"))
-}
-
-/// Waits half a second for `found` to be on the page, as the TypeScript steps wait when they read
-/// with `{ timeout: 500 }`, so that what is not drawn yet is asked about again rather than waited
-/// out.
-///
-/// # Errors
-///
-/// Where it is not on the page in that time.
-pub async fn there_soon(found: &Locator) -> Result<(), String> {
-    read(
-        found
-            .wait_for(
-                WaitForOptions::builder()
-                    .state(WaitForState::Attached)
-                    .timeout(500.0)
-                    .build(),
-            )
-            .await,
-        "It is not on the page",
-    )
-}
-
-/// Waits for `found` to be on the page, as Playwright for TypeScript waits before it measures an
-/// element or runs something on it: Playwright for Rust does neither, and finds nothing where the
-/// page has not drawn it yet.
-///
-/// # Panics
-///
-/// Where it is not on the page before Playwright stops waiting.
-pub async fn attached(found: &Locator) {
-    found
-        .wait_for(
-            WaitForOptions::builder()
-                .state(WaitForState::Attached)
-                .build(),
-        )
-        .await
-        .unwrap_or_else(|failure| panic!("It is not on the page: {failure}"));
-}
-
-/// The attribute `name` of `found`, waited for half a second ([`there_soon`]).
-///
-/// # Errors
-///
-/// Where `found` is not on the page in that time, or cannot be read.
-pub async fn attribute_soon(found: &Locator, name: &str) -> Result<Option<String>, String> {
-    there_soon(found).await?;
-    read(found.get_attribute(name).await, "It could not be read")
-}
-
 /// That what is said above `found` was refused with `code` among its codes, by the codes it
 /// carries rather than the words, which are the reader's language's to choose.
 ///
@@ -129,7 +75,7 @@ pub async fn attribute_soon(found: &Locator, name: &str) -> Result<Option<String
 ///
 /// Where it does not say so, with what it says.
 pub async fn refused_with(found: &Locator, code: &str, what: &str) -> Result<(), String> {
-    let refused = attribute_soon(found, "data-refused")
+    let refused = attribute_within(found, "data-refused", 500.0)
         .await?
         .unwrap_or_default();
     if refused.split(' ').any(|each| each == code) {
@@ -170,7 +116,7 @@ async fn the_players_of_in_are_open(world: &mut WebWorld, competition: String, n
 }
 
 async fn names_in(world: &WebWorld, list: &str) -> Result<Vec<String>, String> {
-    Ok(read(
+    read(
         tab_panel(world)
             .locator(format!(
                 r#"ul[data-listed="{list}"] > .listed-item .listed-name"#
@@ -178,10 +124,8 @@ async fn names_in(world: &WebWorld, list: &str) -> Result<Vec<String>, String> {
             .all_inner_texts()
             .await,
         "The names could not be read",
-    )?
-    .iter()
-    .map(|name| name.trim().to_owned())
-    .collect())
+    )
+    .map(trimmed)
 }
 
 // The list a step names, by the words it names it with.
@@ -326,16 +270,14 @@ fn drop_down(world: &WebWorld) -> Locator {
 
 // The players it offers, without the choice of nobody it begins on.
 async fn offered(world: &WebWorld) -> Result<Vec<String>, String> {
-    Ok(read(
+    read(
         drop_down(world)
             .locator(r#"option:not([value=""])"#)
             .all_inner_texts()
             .await,
         "The drop-down could not be read",
-    )?
-    .iter()
-    .map(|name| name.trim().to_owned())
-    .collect())
+    )
+    .map(trimmed)
 }
 
 #[given(expr = "{string} is chosen to add")]
@@ -379,7 +321,7 @@ async fn the_drop_down_of_players_to_add_says_the_words_for(world: &mut WebWorld
     let words = words_for(&code);
     eventually(world, || async {
         let beneath = said_beneath(world);
-        there_soon(&beneath).await?;
+        attached_within(&beneath, 500.0).await?;
         let said = read(beneath.inner_text().await, "It could not be read")?;
         if unmarked(&said).trim() == words {
             Ok(())
@@ -394,7 +336,7 @@ async fn the_drop_down_of_players_to_add_says_the_words_for(world: &mut WebWorld
 async fn what_is_refused_is_read_out_with_the_drop_down(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
-        let described = attribute_soon(&drop_down(world), "aria-describedby").await?;
+        let described = attribute_within(&drop_down(world), "aria-describedby", 500.0).await?;
         if described.as_deref() != Some("competition-players-refused") {
             return Err(format!("The drop-down is described by {described:?}."));
         }
@@ -550,17 +492,9 @@ async fn the_way_to_remove_the_player_is_pressed(
         });
 }
 
-fn question(world: &WebWorld) -> Locator {
-    world.page().locator("dialog[open]")
-}
-
 async fn asked(world: &WebWorld) -> Locator {
-    let question = question(world);
-    question
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-    question
+    opened(world).await;
+    dialog_of(world)
 }
 
 #[then("a modal dialog asks to confirm")]

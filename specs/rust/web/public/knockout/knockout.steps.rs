@@ -12,8 +12,7 @@
 //! A side is named the same way in every step that names one: "the (first|second) side of the
 //! (first|second) match of the (first|second|third|fourth) round in the (grid|summary)", written
 //! out in each pattern, since a pattern is a literal here and cannot be put together from parts.
-use std::future::Future;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
@@ -21,8 +20,10 @@ use playwright_rs::protocol::BoundingBox;
 use regex::Regex;
 use serde_json::Value;
 
+use crate::support::page_reads::{bounding_box_of, count_of, words_of};
 use crate::support::placed::{assert_above, assert_below, assert_beside, assert_on_one_line};
 use crate::support::struck_through::{is_meta_data_struck_through, is_struck_through};
+use crate::support::tournament_page::retried_for;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 4] = ["first", "second", "third", "fourth"];
@@ -73,31 +74,8 @@ fn score_at(
         .nth(place_of(score))
 }
 
-// What is said, as a reader reads it, one space between each word.
-async fn said(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be read: {failure}"))
-        .unwrap_or_default()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
 async fn box_of(found: &Locator) -> BoundingBox {
-    found
-        .bounding_box()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be measured: {failure}"))
-        .expect("It is not shown.")
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be counted: {failure}"))
+    bounding_box_of(found).await.expect("It is not shown.")
 }
 
 // Its rounds ---------------------------------------------------------------------------------
@@ -105,14 +83,21 @@ async fn count_of(found: &Locator) -> usize {
 #[then(regex = r#"^the (first|second|third|fourth) round in the (grid|summary) is headed "(.*)"$"#)]
 async fn the_round_is_headed(world: &mut WebWorld, round: String, view: String, name: String) {
     assert_eq!(
-        said(&round_at(world, &round, &view).locator(".knockout-round-name")).await,
+        words_of(
+            &round_at(world, &round, &view).locator(".knockout-round-name"),
+            "It could not be read"
+        )
+        .await,
         name
     );
 }
 
 #[then(regex = r"^(\d+) rounds? (?:is|are) listed in the summary$")]
 async fn rounds_are_listed_in_the_summary(world: &mut WebWorld, count: usize) {
-    assert_eq!(count_of(&rounds_in(world, "summary")).await, count);
+    assert_eq!(
+        count_of(&rounds_in(world, "summary"), "It could not be counted").await,
+        count
+    );
 }
 
 #[then("the second round in the summary is beneath the first")]
@@ -161,7 +146,10 @@ async fn the_best_of_the_round_is(
     view: String,
     words: String,
 ) {
-    assert_eq!(said(&best_of_at(world, &round, &view)).await, words);
+    assert_eq!(
+        words_of(&best_of_at(world, &round, &view), "It could not be read").await,
+        words
+    );
 }
 
 #[then(
@@ -244,7 +232,11 @@ async fn the_side_is(
     name: String,
 ) {
     assert_eq!(
-        said(&side_at(world, &side, &game, &round, &view).locator(".player-name")).await,
+        words_of(
+            &side_at(world, &side, &game, &round, &view).locator(".player-name"),
+            "It could not be read"
+        )
+        .await,
         name
     );
 }
@@ -260,7 +252,7 @@ async fn the_side_is_a_bye(
     view: String,
 ) {
     let found = side_at(world, &side, &game, &round, &view).locator(".knockout-bye");
-    assert_eq!(count_of(&found).await, 1);
+    assert_eq!(count_of(&found, "It could not be counted").await, 1);
 }
 
 #[then(
@@ -285,7 +277,10 @@ async fn the_side_is_not_yet_known(
             .is_match(&class),
         "The side is {class}."
     );
-    assert_eq!(said(&found.locator(".knockout-name")).await, "");
+    assert_eq!(
+        words_of(&found.locator(".knockout-name"), "It could not be read").await,
+        ""
+    );
 }
 
 #[then(
@@ -300,7 +295,11 @@ async fn the_side_says_they_represent(
     representing: String,
 ) {
     assert_eq!(
-        said(&side_at(world, &side, &game, &round, &view).locator(".player-representing")).await,
+        words_of(
+            &side_at(world, &side, &game, &round, &view).locator(".player-representing"),
+            "It could not be read"
+        )
+        .await,
         format!("({representing})")
     );
 }
@@ -316,7 +315,7 @@ async fn the_side_says_they_have_withdrawn(
     view: String,
 ) {
     let found = side_at(world, &side, &game, &round, &view).locator(".knockout-withdrawn");
-    assert_eq!(count_of(&found).await, 1);
+    assert_eq!(count_of(&found, "It could not be counted").await, 1);
 }
 
 #[then(
@@ -365,7 +364,7 @@ async fn the_side_has_room_for_scores(
     count: usize,
 ) {
     let found = side_at(world, &side, &game, &round, &view).locator("td.knockout-score");
-    assert_eq!(count_of(&found).await, count);
+    assert_eq!(count_of(&found, "It could not be counted").await, count);
 }
 
 // Its scores ---------------------------------------------------------------------------------
@@ -383,7 +382,7 @@ async fn the_score_is(
     points: String,
 ) {
     let found = score_at(world, &score, &side, &game, &round, &view).locator(".knockout-points");
-    assert_eq!(said(&found).await, points);
+    assert_eq!(words_of(&found, "It could not be read").await, points);
 }
 
 #[then(
@@ -414,9 +413,11 @@ async fn the_score_is_said_to_be_withdrawn(
     view: String,
     not: String,
 ) {
-    let aloud =
-        said(&score_at(world, &score, &side, &game, &round, &view).locator(".visually-hidden"))
-            .await;
+    let aloud = words_of(
+        &score_at(world, &score, &side, &game, &round, &view).locator(".visually-hidden"),
+        "It could not be read",
+    )
+    .await;
     let withdrawn = Regex::new(r"\bwithdrawn\b")
         .expect("the pattern")
         .is_match(&aloud);
@@ -435,7 +436,11 @@ async fn the_score_is_empty(
     view: String,
 ) {
     assert_eq!(
-        said(&score_at(world, &score, &side, &game, &round, &view)).await,
+        words_of(
+            &score_at(world, &score, &side, &game, &round, &view),
+            "It could not be read"
+        )
+        .await,
         ""
     );
 }
@@ -456,11 +461,15 @@ async fn the_score_is_marked_as(
 ) {
     let found = score_at(world, &score, &side, &game, &round, &view);
     assert_eq!(
-        count_of(&found.locator(format!(".knockout-{result}"))).await,
+        count_of(
+            &found.locator(format!(".knockout-{result}")),
+            "It could not be counted"
+        )
+        .await,
         1
     );
     assert_ne!(
-        said(&found.locator(".visually-hidden")).await,
+        words_of(&found.locator(".visually-hidden"), "It could not be read").await,
         "",
         "Nothing is said aloud of the result."
     );
@@ -510,22 +519,7 @@ fn arrow(world: &WebWorld, back: &str, place: &str) -> Locator {
 
 // Asked again until it holds or a second has gone, since the browser scrolls and redraws in its
 // own time after a press, and whether the arrow shows follows how far the grid is scrolled.
-async fn eventually<F, Fut>(mut check: F)
-where
-    F: FnMut() -> Fut,
-    Fut: Future<Output = Result<(), String>>,
-{
-    let until = Instant::now() + Duration::from_secs(1);
-    loop {
-        match check().await {
-            Ok(()) => return,
-            Err(failure) => {
-                assert!(Instant::now() <= until, "{failure}");
-                tokio::time::sleep(Duration::from_millis(50)).await;
-            }
-        }
-    }
-}
+const PATIENCE: Duration = Duration::from_secs(1);
 
 async fn is_visible(found: &Locator) -> bool {
     found
@@ -535,7 +529,7 @@ async fn is_visible(found: &Locator) -> bool {
 }
 
 async fn arrow_shown(world: &WebWorld, back: &str, place: &str, shown: bool, failure: &str) {
-    eventually(|| async {
+    retried_for(PATIENCE, || async {
         if is_visible(&arrow(world, back, place)).await == shown {
             Ok(())
         } else {
@@ -569,7 +563,7 @@ async fn the_arrow_is_pressed(world: &mut WebWorld, back: String, place: String)
 
 // Wholly within the grid's scrolled view, give or take a pixel.
 async fn in_view(world: &WebWorld, selector: &str) {
-    eventually(|| async {
+    retried_for(PATIENCE, || async {
         let grid = box_of(&world.page().locator("main .knockout-scroll")).await;
         let round = box_of(&world.page().locator(selector)).await;
         if round.x >= grid.x - 1.0 && round.x + round.width <= grid.x + grid.width + 1.0 {
@@ -644,9 +638,14 @@ async fn the_arrow_leads_to(world: &mut WebWorld, back: String, place: String, r
         rounds.first()
     };
     let target = world.page().locator(&href);
-    assert_eq!(count_of(&target).await, 1, "Nothing is {href}.");
     assert_eq!(
-        count_of(&named.and_(&target)).await + count_of(&named.locator(&href)).await,
+        count_of(&target, "It could not be counted").await,
+        1,
+        "Nothing is {href}."
+    );
+    assert_eq!(
+        count_of(&named.and_(&target), "It could not be counted").await
+            + count_of(&named.locator(&href), "It could not be counted").await,
         1,
         "{href} is not the {round}."
     );

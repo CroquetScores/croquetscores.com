@@ -13,30 +13,10 @@ use playwright_rs::protocol::{FulfillOptions, WaitForOptions, WaitForState};
 use url::Url;
 
 use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::matching::exactly;
+use crate::support::page_reads::said;
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
-
-/// The words exactly, rather than anything whose words hold them, written as a selector to narrow
-/// a locator by, since playwright-rs's `filter` takes text and not a pattern.
-fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    format!(
-        "internal:has-text={}",
-        pattern_in_selector(&format!("^{escaped}$"))
-    )
-}
-
-/// What Playwright said went wrong, as what a check found wrong.
-fn said<T>(result: playwright_rs::Result<T>) -> Result<T, String> {
-    result.map_err(|failure| failure.to_string())
-}
 
 fn lines(world: &WebWorld) -> Locator {
     world.page().locator("ol.import-log > .import-log-line")

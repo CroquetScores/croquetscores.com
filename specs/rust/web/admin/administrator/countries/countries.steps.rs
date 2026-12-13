@@ -4,10 +4,11 @@
 //! `specs/web/admin/administrator/countries/countries.steps.ts`.
 use cucumber::{given, then};
 use playwright_rs::Locator;
-use playwright_rs::protocol::{WaitForOptions, WaitForState};
+use playwright_rs::protocol::WaitForOptions;
 use serde_json::json;
 
 use crate::support::control::{Method, call};
+use crate::support::page_reads::{attribute_within, inner_text_within};
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
 
@@ -19,41 +20,11 @@ fn row_at(world: &WebWorld, place: &str) -> Locator {
         .nth(index)
 }
 
-// Waited for a tenth of a second, as the TypeScript reads with `{ timeout: 100 }`, so that what is
-// not drawn yet is asked about again rather than waited out.
-async fn soon(found: &Locator) -> Result<(), String> {
-    found
-        .wait_for(
-            WaitForOptions::builder()
-                .state(WaitForState::Attached)
-                .timeout(100.0)
-                .build(),
-        )
-        .await
-        .map_err(|failure| format!("It is not on the page: {failure}"))
-}
-
-async fn text_soon(found: &Locator) -> Result<String, String> {
-    soon(found).await?;
-    found
-        .inner_text()
-        .await
-        .map_err(|failure| format!("It could not be read: {failure}"))
-}
-
-async fn attribute_soon(found: &Locator, name: &str) -> Result<Option<String>, String> {
-    soon(found).await?;
-    found
-        .get_attribute(name)
-        .await
-        .map_err(|failure| format!("It could not be read: {failure}"))
-}
-
 #[then(regex = r#"^the (first|second) row's tournament is "([^"]*)"$"#)]
 async fn the_rows_tournament_is(world: &mut WebWorld, place: String, name: String) {
     let found = row_at(world, &place).locator(".country-tournament");
     retried(|| async {
-        let said = text_soon(&found).await?;
+        let said = inner_text_within(&found, 100.0).await?;
         if said == name {
             Ok(())
         } else {
@@ -67,7 +38,7 @@ async fn the_rows_tournament_is(world: &mut WebWorld, place: String, name: Strin
 async fn the_rows_country_is(world: &mut WebWorld, place: String, name: String) {
     let found = row_at(world, &place).locator(".country-name");
     retried(|| async {
-        let said = text_soon(&found).await?;
+        let said = inner_text_within(&found, 100.0).await?;
         if said == name {
             Ok(())
         } else {
@@ -85,7 +56,7 @@ async fn the_rows_link_to_the_old_site_leads_to(
 ) {
     let found = row_at(world, &place).locator("a.country-old-site");
     retried(|| async {
-        let said = attribute_soon(&found, "href").await?;
+        let said = attribute_within(&found, "href", 100.0).await?;
         if said.as_deref() == Some(address.as_str()) {
             Ok(())
         } else {

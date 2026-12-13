@@ -8,10 +8,11 @@
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 
-use crate::admin_home_tournaments::exactly;
 use crate::admin_year_sport_slug_competitions_competition_slug_view_view::headed;
 use crate::support::kept::kept_of;
-use crate::support::marks::unmarked_within;
+use crate::support::marks::{none_stray, unmarked_within};
+use crate::support::matching::exactly;
+use crate::support::page_reads::read;
 use crate::support::tournament_page::{eventually, settled};
 use crate::support::world::WebWorld;
 
@@ -96,10 +97,10 @@ async fn page_heading_drawn(world: &WebWorld) {
 }
 
 async fn offered(world: &WebWorld, option: &str) -> Result<usize, String> {
-    page_offers(world, option)
-        .count()
-        .await
-        .map_err(|failure| format!("The page could not be read: {failure}"))
+    read(
+        page_offers(world, option).count().await,
+        "The page could not be read",
+    )
 }
 
 #[then(expr = "the page offers {string}")]
@@ -124,14 +125,6 @@ async fn the_page_does_not_offer(world: &mut WebWorld, option: String) {
         .await
         .unwrap_or_else(|failure| panic!("{failure}"));
     assert_eq!(count, 0, "The page offers {option}.");
-}
-
-fn none_stray(stray: &[String], what: &str) -> Result<(), String> {
-    if stray.is_empty() {
-        Ok(())
-    } else {
-        Err(format!("Words in {what} came from elsewhere: {stray:?}"))
-    }
 }
 
 // The team's name and short name, which head the page, are what the manager typed, and so are its

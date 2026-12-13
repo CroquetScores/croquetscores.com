@@ -4,7 +4,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use cucumber::{then, when};
 use playwright_rs::protocol::{
-    CDPSession, ClickOptions, GetByRoleOptions, Position, ScreenshotClip, ScreenshotOptions,
+    CDPSession, ClickOptions, Position, ScreenshotClip, ScreenshotOptions,
 };
 use playwright_rs::{AriaRole, BoundingBox, Locator};
 use regex::Regex;
@@ -12,6 +12,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::support::languages::{CLOSES, OPENS, unmarked};
+use crate::support::matching::exact_role;
 use crate::support::world::WebWorld;
 
 const DIALOG: &str = "section.dialog";
@@ -150,10 +151,9 @@ async fn the_dialogs_buttons_are_below_its_content(world: &mut WebWorld) {
 
 #[then(expr = "the dialog is named {string}")]
 async fn the_dialog_is_named(world: &mut WebWorld, name: String) {
-    let named = world.page().get_by_role(
-        AriaRole::Region,
-        Some(GetByRoleOptions::default().name(name.as_str()).exact(true)),
-    );
+    let named = world
+        .page()
+        .get_by_role(AriaRole::Region, Some(exact_role(&name)));
     assert_eq!(
         named.count().await.expect("the page read"),
         1,
@@ -337,15 +337,14 @@ async fn the_submit_buttons_label_reads_against_it_at_no_less_than(
     );
 }
 
-/// Where something is drawn, as the page measures it.
+/// Where something is drawn, as the page measures it. The page gives its width too, which no step
+/// here asks, so it is left unread.
 #[derive(Clone, Copy, Debug, Deserialize)]
 struct Rect {
     left: f64,
     right: f64,
     top: f64,
     bottom: f64,
-    #[allow(dead_code, reason = "measured with the rest, as the page gives it")]
-    width: f64,
     height: f64,
 }
 
@@ -665,7 +664,14 @@ async fn the_field_is_focused(world: &mut WebWorld, field: String) {
 }
 
 /// The session with Chromium's developer tools that a state forced on a field lasts as long as.
-struct Autofilling(#[allow(dead_code, reason = "kept, not read")] CDPSession);
+struct Autofilling(
+    #[expect(
+        dead_code,
+        reason = "held and never read: the state the session forced on the field lasts only as \
+                  long as the session does, so it is kept for the rest of the scenario"
+    )]
+    CDPSession,
+);
 
 // The browser filling a field in, as it does with an email address and a password it has saved.
 // A scenario's browser has nothing saved, so Chromium is told through its DevTools protocol to

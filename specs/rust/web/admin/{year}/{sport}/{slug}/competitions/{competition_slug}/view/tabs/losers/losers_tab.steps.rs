@@ -4,11 +4,13 @@
 //! TypeScript is `specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/tabs/
 //! losers/losers-tab.steps.ts`.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{GetByRoleOptions, SelectOption};
+use playwright_rs::protocol::SelectOption;
 use playwright_rs::{AriaRole, Locator};
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::read;
 use crate::support::kept::{KeptKind, kept_of};
+use crate::support::matching::exact_role;
+use crate::support::modal_dialog::dialog_of;
+use crate::support::page_reads::{count_of, read, trimmed};
 use crate::support::tournament_page::eventually;
 use crate::support::world::WebWorld;
 
@@ -16,14 +18,10 @@ fn tab(world: &WebWorld) -> Locator {
     world.page().locator(".losers-tab")
 }
 
-fn dialog(world: &WebWorld) -> Locator {
-    world.page().locator("dialog[open]")
-}
-
 fn button_of(world: &WebWorld, button: &str) -> Locator {
     tab(world).get_by_role(
         AriaRole::Button,
-        Some(GetByRoleOptions::default().name(button).exact(true)),
+        Some(exact_role(button)),
     )
 }
 
@@ -66,7 +64,7 @@ async fn is_pressed_in_the_losers_tab(world: &mut WebWorld, button: String) {
 #[given(expr = "{string} is chosen as the losers dialog's round")]
 #[when(expr = "{string} is chosen as the losers dialog's round")]
 async fn is_chosen_as_the_losers_dialogs_round(world: &mut WebWorld, round: String) {
-    dialog(world)
+    dialog_of(world)
         .locator("select")
         .select_option(SelectOption::Label(round.clone()), None)
         .await
@@ -74,16 +72,14 @@ async fn is_chosen_as_the_losers_dialogs_round(world: &mut WebWorld, round: Stri
 }
 
 async fn rounds_offered(world: &WebWorld) -> Result<Vec<String>, String> {
-    Ok(read(
-        dialog(world)
+    read(
+        dialog_of(world)
             .locator("select option")
             .all_text_contents()
             .await,
         "The rounds could not be read",
-    )?
-    .iter()
-    .map(|words| words.trim().to_owned())
-    .collect())
+    )
+    .map(trimmed)
 }
 
 #[then(expr = "the losers dialog offers the round {string}")]
@@ -102,7 +98,7 @@ async fn the_losers_dialog_offers_the_round(world: &mut WebWorld, round: String)
 
 #[then(expr = "the losers dialog does not offer the round {string}")]
 async fn the_losers_dialog_does_not_offer_the_round(world: &mut WebWorld, round: String) {
-    dialog(world)
+    dialog_of(world)
         .locator("select")
         .wait_for(None)
         .await
@@ -224,14 +220,12 @@ async fn the_players_tab_offers_no_way_to_change_the_players(world: &mut WebWorl
         .wait_for(None)
         .await
         .unwrap_or_else(|failure| panic!("The players tab says nothing: {failure}"));
-    let count = |selector: &'static str| {
-        let found = players_tab(world).locator(selector);
-        async move {
-            found
-                .count()
-                .await
-                .unwrap_or_else(|failure| panic!("The players tab could not be read: {failure}"))
-        }
+    let count = async |selector: &str| {
+        count_of(
+            &players_tab(world).locator(selector),
+            "The players tab could not be read",
+        )
+        .await
     };
     assert_eq!(
         count("select").await,
@@ -273,7 +267,7 @@ async fn the_losers_dialog_says(world: &mut WebWorld, words: String) {
     let world = &*world;
     eventually(world, || async {
         let said = read(
-            dialog(world).locator(".dialog-content").inner_text().await,
+            dialog_of(world).locator(".dialog-content").inner_text().await,
             "The dialog could not be read",
         )?;
         if said.contains(&words) {

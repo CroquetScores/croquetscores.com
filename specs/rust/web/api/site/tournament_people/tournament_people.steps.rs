@@ -4,30 +4,12 @@
 use cucumber::{then, when};
 use serde_json::Value;
 
-use crate::api_site_as_caller::{asked_as_caller, list_of};
+use crate::api_site_as_caller::{asked_as_caller, list_of, listed_before, names_in};
 use crate::api_v1_api_of_apps::{answered, bare};
 use crate::support::world::WebWorld;
 
 // An id of the right kind that nothing was ever made with.
 const NOBODY: &str = "00000000-0000-4000-8000-000000000001";
-
-/// The names of the people listed, in the order they are listed.
-fn names_in(listed: &[Value]) -> Vec<String> {
-    listed
-        .iter()
-        .map(|each| each["name"].as_str().unwrap_or_default().to_owned())
-        .collect()
-}
-
-/// Whether `first` and `second` are both among `names`, and `first` comes before.
-fn listed_before(names: &[String], first: &str, second: &str) {
-    let one = names.iter().position(|each| each == first);
-    let other = names.iter().position(|each| each == second);
-    let (Some(one), Some(other)) = (one, other) else {
-        panic!("Both are not listed: {}", names.join(", "));
-    };
-    assert!(one < other, "\"{first}\" is not before \"{second}\".");
-}
 
 // ---- The scorers
 

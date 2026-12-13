@@ -7,7 +7,7 @@
 //! one no year equals, as it is there, and nothing is dropped from the order the years are in.
 use std::collections::HashSet;
 use std::future::Future;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cucumber::{then, when};
 use playwright_rs::{FilterOptions, Locator};
@@ -15,34 +15,22 @@ use serde_json::json;
 
 use super::evaluate_with::evaluate_with;
 use super::marks::{announced_as, is_marked};
+use super::matching::escaped;
+use super::page_reads::read;
 use super::tournament_lists::settled;
+use super::tournament_page::retried_for;
 use super::world::WebWorld;
 
 // Read again for a while before being taken as failing, since a page redrawn once something is
-// pressed is redrawn a moment after the press. `check` says what it found wrong as its error.
-async fn eventually<F, Fut>(world: &WebWorld, mut check: F)
+// pressed is redrawn a moment after the press. Three seconds, which leaves the step time to fail
+// with what it found rather than with the runner's word that it took too long.
+async fn eventually<F, Fut>(world: &WebWorld, check: F)
 where
     F: FnMut() -> Fut,
     Fut: Future<Output = Result<(), String>>,
 {
     settled(world).await;
-    // Three seconds, which leaves the step time to fail with what it found rather than with the
-    // runner's word that it took too long.
-    let until = Instant::now() + Duration::from_secs(3);
-    loop {
-        match check().await {
-            Ok(()) => return,
-            Err(failure) => {
-                assert!(Instant::now() <= until, "{failure}");
-                tokio::time::sleep(Duration::from_millis(50)).await;
-            }
-        }
-    }
-}
-
-// A reading of the page, as what was found wrong where it cannot be read.
-fn read<T>(result: playwright_rs::Result<T>, what: &str) -> Result<T, String> {
-    result.map_err(|failure| format!("{what}: {failure}"))
+    retried_for(Duration::from_secs(3), check).await;
 }
 
 // What `Number` makes of the text: nothing, or only spaces, is 0, and what is not a number is
@@ -183,7 +171,7 @@ async fn the_year_chosen_is(world: &mut WebWorld, year: i32) {
         } else {
             number(chosen_in_drop_down(world).await?.as_deref())
         };
-        #[allow(clippy::float_cmp, reason = "a year is a whole number, read exactly")]
+        #[expect(clippy::float_cmp, reason = "a year is a whole number, read exactly")]
         if chosen == f64::from(year) {
             Ok(())
         } else {
@@ -231,7 +219,7 @@ async fn the_years_take_one_row_of_the_bar(world: &mut WebWorld) {
         )? {
             let place = read(item.bounding_box().await, "A year could not be measured")?
                 .ok_or("A year in the bar is not on the page.")?;
-            #[allow(
+            #[expect(
                 clippy::cast_possible_truncation,
                 reason = "a place on the page, rounded to the pixel, is well within an i64"
             )]
@@ -258,14 +246,7 @@ async fn the_years_take_one_row_of_the_bar(world: &mut WebWorld) {
 // The words exactly, rather than any tab whose text holds them, as Playwright reads a pattern in
 // a selector.
 fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for character in words.chars() {
-        if ".*+?^${}()|[]\\".contains(character) {
-            escaped.push('\\');
-        }
-        escaped.push(character);
-    }
-    format!("/^{escaped}$/")
+    format!("/^{}$/", escaped(words))
 }
 
 // Marked as the bar marks the section being read, which the stylesheet draws on black. Narrowed

@@ -208,7 +208,7 @@ async fn has_entered_the_player_in_of(
 #[given(
     regex = r#"^"([^"]*)" has beaten "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)" of "([^"]*)"$"#
 )]
-#[allow(clippy::too_many_arguments, reason = "a step takes each thing it says")]
+#[expect(clippy::too_many_arguments, reason = "a step takes each thing it says")]
 async fn has_beaten_of_to_of_in_of(
     world: &mut WebWorld,
     winner: String,

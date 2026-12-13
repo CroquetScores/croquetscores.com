@@ -4,27 +4,15 @@
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded: nothing here waits for it to be drawn again.
 use cucumber::{given, then};
-use playwright_rs::protocol::{FilterOptions, GetByRoleOptions};
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
 use crate::support::commentary_pages::commentary_link;
 use crate::support::languages::unmarked;
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::matching::{exact_role, whole_words};
 use crate::support::new_marks::{colour_of, danger_on};
+use crate::support::page_reads::nth;
 use crate::support::world::WebWorld;
-
-/// The words exactly, rather than anything whose words hold them, as a pattern Playwright reads
-/// in a selector.
-fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    pattern_in_selector(&format!("^{escaped}$"))
-}
 
 fn commentaries(world: &WebWorld) -> Locator {
     world
@@ -35,7 +23,7 @@ fn commentaries(world: &WebWorld) -> Locator {
 fn commentary_titled(world: &WebWorld, title: &str) -> Locator {
     commentaries(world).filter(FilterOptions::default().has(world.page().locator(format!(
         ".commentary-listed-title >> internal:has-text={}",
-        exactly(title)
+        whole_words(title)
     ))))
 }
 
@@ -69,14 +57,8 @@ async fn the_nth_commentary_is(world: &mut WebWorld, which: String, title: Strin
         .iter()
         .position(|each| *each == which)
         .expect("one of the three");
-    let at = i32::try_from(at).expect("a small number");
     assert_eq!(
-        text_of(
-            &commentaries(world)
-                .nth(at)
-                .locator(".commentary-listed-title")
-        )
-        .await,
+        text_of(&nth(&commentaries(world), at).locator(".commentary-listed-title")).await,
         title
     );
 }
@@ -132,7 +114,7 @@ async fn the_page_says_in_bold(world: &mut WebWorld, words: String) {
             .page()
             .locator(format!(
                 "main strong >> internal:has-text={}",
-                exactly(&words)
+                whole_words(&words)
             ))
             .count()
             .await
@@ -143,10 +125,10 @@ async fn the_page_says_in_bold(world: &mut WebWorld, words: String) {
 }
 
 fn link_called(world: &WebWorld, words: &str) -> Locator {
-    world.page().locator("main").get_by_role(
-        AriaRole::Link,
-        Some(GetByRoleOptions::default().name(words).exact(true)),
-    )
+    world
+        .page()
+        .locator("main")
+        .get_by_role(AriaRole::Link, Some(exact_role(words)))
 }
 
 #[then(expr = "{string} is drawn as a button")]
@@ -193,14 +175,10 @@ async fn comes_before_the_heading(world: &mut WebWorld, words: String, heading: 
     assert!(
         below(
             &link_called(world, &words),
-            &world.page().locator("main").get_by_role(
-                AriaRole::Heading,
-                Some(
-                    GetByRoleOptions::default()
-                        .name(heading.as_str())
-                        .exact(true)
-                ),
-            )
+            &world
+                .page()
+                .locator("main")
+                .get_by_role(AriaRole::Heading, Some(exact_role(&heading)))
         )
         .await,
         "{words} is not above {heading}."

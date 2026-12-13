@@ -39,10 +39,8 @@ fn other_of(world: &WebWorld) -> &BrowserContext {
 
 /// The account the browser's session cookie belongs to, as the site says.
 async fn signed_in_account(context: &BrowserContext) -> Option<String> {
-    match cookie_of(context).await {
-        Some(cookie) => account_of_session(&cookie.value).await,
-        None => None,
-    }
+    let cookie = cookie_of(context).await?;
+    account_of_session(&cookie.value).await
 }
 
 async fn account_id_for(address: &str) -> String {

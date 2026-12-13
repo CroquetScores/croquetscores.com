@@ -7,6 +7,8 @@ use cucumber::{then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{BoundingBox, FilterOptions};
 
+use crate::support::page_reads::{bounding_box_of, count_of, words_of};
+use crate::support::pages::loaded;
 use crate::support::struck_through::is_struck_through;
 use crate::support::world::WebWorld;
 
@@ -30,33 +32,6 @@ fn competitions(world: &WebWorld) -> Locator {
     world
         .page()
         .locator("main .player-competitions-list .player-competition")
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
-}
-
-async fn loaded(world: &WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
-}
-
-// What is said, as a reader reads it, one space between each word.
-async fn said(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
-        .unwrap_or_default()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 #[when(regex = r"^the opponent in the (first|second|third) of the player's games is pressed$")]
@@ -84,7 +59,14 @@ async fn the_competition_of_the_player_is_pressed(world: &mut WebWorld, name: St
 
 #[then(regex = r#"^the (first|second|third) of the player's games says "(.*)"$"#)]
 async fn the_players_game_says(world: &mut WebWorld, which: String, words: String) {
-    assert_eq!(said(&games(world).nth(place_of(&which))).await, words);
+    assert_eq!(
+        words_of(
+            &games(world).nth(place_of(&which)),
+            "The page could not be read"
+        )
+        .await,
+        words
+    );
 }
 
 fn no_games(world: &WebWorld) -> Locator {
@@ -112,19 +94,32 @@ async fn the_players_game_is_struck_through(world: &mut WebWorld, which: String)
 
 #[then("the page says the player has no games")]
 async fn the_page_says_the_player_has_no_games(world: &mut WebWorld) {
-    assert_eq!(count_of(&no_games(world)).await, 1);
+    assert_eq!(
+        count_of(&no_games(world), "The page could not be read").await,
+        1
+    );
 }
 
 #[then("the page does not say the player has no games")]
 async fn the_page_does_not_say_the_player_has_no_games(world: &mut WebWorld) {
-    assert_eq!(count_of(&no_games(world)).await, 0);
+    assert_eq!(
+        count_of(&no_games(world), "The page could not be read").await,
+        0
+    );
 }
 
 // Its competitions ---------------------------------------------------------------------------
 
 #[then(regex = r#"^the (first|second|third) of the player's competitions is "(.*)"$"#)]
 async fn the_players_competition_is(world: &mut WebWorld, which: String, name: String) {
-    assert_eq!(said(&competitions(world).nth(place_of(&which))).await, name);
+    assert_eq!(
+        words_of(
+            &competitions(world).nth(place_of(&which)),
+            "The page could not be read"
+        )
+        .await,
+        name
+    );
 }
 
 #[then(expr = "{string} is not among the player's competitions")]
@@ -142,7 +137,11 @@ async fn is_not_among_the_players_competitions(world: &mut WebWorld, name: Strin
 #[then("the page says the player is in no competition")]
 async fn the_page_says_the_player_is_in_no_competition(world: &mut WebWorld) {
     assert_eq!(
-        count_of(&world.page().locator("main .player-competitions-none")).await,
+        count_of(
+            &world.page().locator("main .player-competitions-none"),
+            "The page could not be read"
+        )
+        .await,
         1
     );
 }
@@ -150,10 +149,8 @@ async fn the_page_says_the_player_is_in_no_competition(world: &mut WebWorld) {
 // How it is laid out -------------------------------------------------------------------------
 
 async fn box_of(found: &Locator) -> BoundingBox {
-    found
-        .bounding_box()
+    bounding_box_of(found)
         .await
-        .unwrap_or_else(|failure| panic!("It could not be measured: {failure}"))
         .expect("It is not on the page.")
 }
 

@@ -10,12 +10,8 @@ use crate::api_site_advantage_api_scene::within;
 use crate::api_v1_api_of_apps::{Answer, answered, said_as_text, scene_of, told};
 use crate::api_v1_permissions_permissions::bare;
 use crate::support::http::client;
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
-
-/// The part of an id after its kind.
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
-}
 
 /// The competition `competition` of `tournament` in the API at `api`, each by the part of its id
 /// after its kind.
@@ -228,20 +224,27 @@ async fn the_game_is_corrected_at_the_address_it_was_at(
     told(world, Method::POST, &path, Some(body)).await;
 }
 
-// What the website's own page lists of a competition's games, which is how a manager sees them.
-#[when(expr = "the games of {string} in {string} are listed to the caller")]
-async fn the_games_are_listed_to_the_caller(
+/// Asks for `what` of the competition `competition` of `tournament` as the website's own page
+/// asks, with the session of the reader the scenario signed in, and keeps what it lists as the
+/// answer the steps read: which is how a manager sees what the API was asked to change.
+///
+/// # Panics
+///
+/// Where the caller is not signed in, or the site will not list it, or lists it as what is not
+/// JSON.
+pub async fn competition_listed_to_the_caller(
     world: &mut WebWorld,
-    competition: String,
-    tournament: String,
+    competition: &str,
+    tournament: &str,
+    what: &str,
 ) {
     let session = scene_of(world)
         .session
         .clone()
         .expect("The caller is not signed in.");
     let path = format!(
-        "{}/games",
-        competition_at(world, &competition, &tournament, "/api/site")
+        "{}/{what}",
+        competition_at(world, competition, tournament, "/api/site")
     );
     let answer = client()
         .get(format!("{}{path}", world.base_url))
@@ -250,16 +253,26 @@ async fn the_games_are_listed_to_the_caller(
         .await
         .unwrap_or_else(|failure| panic!("{path} was not answered: {failure}"));
     let status = answer.status().as_u16();
-    assert_eq!(status, 200, "The site would not list the games.");
+    assert_eq!(status, 200, "The site would not list the {what}.");
     let headers = answer.headers().clone();
     let text = answer.text().await.unwrap_or_default();
     let body: Value = serde_json::from_str(&text)
-        .unwrap_or_else(|failure| panic!("{text} is not the games listed, as JSON ({failure})"));
+        .unwrap_or_else(|failure| panic!("{text} is not the {what} listed, as JSON ({failure})"));
     scene_of(world).answer = Some(Answer {
         status,
         headers,
         body,
     });
+}
+
+// What the website's own page lists of a competition's games, which is how a manager sees them.
+#[when(expr = "the games of {string} in {string} are listed to the caller")]
+async fn the_games_are_listed_to_the_caller(
+    world: &mut WebWorld,
+    competition: String,
+    tournament: String,
+) {
+    competition_listed_to_the_caller(world, &competition, &tournament, "games").await;
 }
 
 /// The games the website's own page listed last.

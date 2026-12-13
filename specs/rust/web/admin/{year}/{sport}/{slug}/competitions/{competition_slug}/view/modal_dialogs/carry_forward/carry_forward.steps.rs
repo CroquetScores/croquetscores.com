@@ -6,26 +6,17 @@
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    listed_item, refused_with,
-};
+use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{listed_item, refused_with};
 use crate::support::marks::unmarked_within;
+use crate::support::modal_dialog::{self, dialog_of};
 use crate::support::tournament_page::{eventually, settled};
 use crate::support::world::WebWorld;
 
 const OPEN: &str = "dialog[open]";
 
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator(OPEN)
-}
-
 async fn opened(world: &WebWorld) -> Locator {
-    let dialog = dialog_of(world);
-    dialog
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("No modal dialog is open: {failure}"));
-    dialog
+    modal_dialog::opened(world).await;
+    dialog_of(world)
 }
 
 // Whatever the button is called in the reader's language.

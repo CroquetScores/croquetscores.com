@@ -15,8 +15,11 @@ use crate::support::world::WebWorld;
 /// What the site answered a request for the file with.
 #[derive(Clone, Debug)]
 pub struct Given {
+    /// The status the site answered with.
     pub status: u16,
+    /// The headers it answered with.
     pub headers: HeaderMap,
+    /// What it sent, as it sent it.
     pub bytes: Vec<u8>,
     /// Where it was found after any redirect, as a path.
     pub path: String,
@@ -35,7 +38,9 @@ impl Given {
 /// One line of the file: a spreadsheet's first cell of the row, or a text file's line.
 #[derive(Clone, Debug)]
 pub struct Line {
+    /// What the line says.
     pub text: String,
+    /// Whether it is drawn in bold, which only a spreadsheet's line can be.
     pub bold: bool,
 }
 
@@ -44,6 +49,7 @@ pub struct Line {
 pub struct Cell {
     /// For a date, the day it is, as "2026-10-04", whatever it is drawn as.
     pub text: String,
+    /// Whether it is drawn in bold, which the file asks for as style 1.
     pub bold: bool,
     /// Whether it is drawn as a date, which the file asks for as style 2.
     pub date: bool,
@@ -71,12 +77,13 @@ static FOLLOWING: LazyLock<reqwest::Client> = LazyLock::new(|| {
         .expect("a client to ask for files with")
 });
 
-/// Asks for `path` on the scenario's site, following any redirect, and keeps what was given.
+/// Asks for `path` on the scenario's site, following any redirect, and keeps what was given for
+/// [`given_to`].
 ///
 /// # Panics
 ///
 /// Where the site does not answer.
-pub async fn request(world: &mut WebWorld, path: &str) -> Given {
+pub async fn request(world: &mut WebWorld, path: &str) {
     let mut asking = FOLLOWING.get(format!("{}{path}", world.base_url));
     for (name, value) in &world.extra_headers {
         asking = asking.header(name, value);
@@ -93,14 +100,12 @@ pub async fn request(world: &mut WebWorld, path: &str) -> Given {
         .await
         .unwrap_or_else(|failure| panic!("{path} could not be read: {failure}"))
         .to_vec();
-    let given = Given {
+    world.kept_mut::<Kept>().given = Some(Given {
         status,
         headers,
         bytes,
         path: found_at,
-    };
-    world.kept_mut::<Kept>().given = Some(given.clone());
-    given
+    });
 }
 
 /// What was last asked for.
@@ -124,6 +129,10 @@ pub fn is_a_file(given: &Given) -> bool {
 }
 
 /// The name the file was given to be saved as.
+///
+/// # Panics
+///
+/// Where the name, once its escapes are decoded, is not UTF-8.
 pub fn file_name_of(given: &Given) -> String {
     let disposition = given.header("content-disposition");
     let encoded = regex::Regex::new(r"filename\*=UTF-8''([^;]+)")
@@ -185,6 +194,10 @@ pub fn keep_text_file(world: &mut WebWorld, text: &str) {
 
 /// The text of the file given, which is what was asked for last: each byte a character, as
 /// Latin-1 reads them.
+///
+/// # Panics
+///
+/// Where nothing was asked for.
 pub fn text_given(world: &WebWorld) -> String {
     given_to(world)
         .bytes
@@ -259,9 +272,11 @@ fn unescaped(text: &str) -> String {
 // 1 January 1970.
 fn day_of(serial: f64) -> String {
     let milliseconds = (serial - 25_569.0) * 86_400_000.0;
-    // A day's serial is a whole number of days at most a few thousand years from 1970, well
-    // within what a millisecond count holds exactly.
-    #[allow(clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "a day's serial is a whole number of days at most a few thousand years from 1970, \
+                  so its milliseconds are far inside what an i64 holds"
+    )]
     let milliseconds = milliseconds.round() as i64;
     let moment = jiff::Timestamp::from_millisecond(milliseconds)
         .unwrap_or_else(|failure| panic!("{serial} is not a day: {failure}"));

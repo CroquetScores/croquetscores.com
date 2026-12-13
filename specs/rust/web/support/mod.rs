@@ -1,7 +1,9 @@
 //! What the specs of the website alone share: the site started as a process, its test control,
 //! the browser, the world every scenario holds, and the steps and helpers more than one feature
 //! uses. Each module is the Rust of the file of `specs/web/support` named as it is, in Rust's
-//! casing, except `http`, `hooks` and `features`, which the TypeScript harness has no need of.
+//! casing, except `http`, `hooks`, `features` and `network`, which the TypeScript harness has no
+//! need of, and `ids`, `matching` and `page_reads`, which hold what the Rust steps each wrote for
+//! themselves where Playwright for TypeScript or the TypeScript steps needed nothing written.
 pub mod admin_steps;
 pub mod answers;
 pub mod browser;
@@ -23,6 +25,12 @@ pub mod help_of_every_language;
 pub mod hooks;
 pub mod http;
 pub mod icons;
+#[allow(
+    dead_code,
+    reason = "gathered here for the steps that each wrote their own, which are moved onto it after \
+              support is; to be taken away once they are"
+)]
+pub mod ids;
 pub mod kept;
 pub mod language;
 pub mod languages;
@@ -31,11 +39,23 @@ pub mod links;
 pub mod locale_bars;
 pub mod looking;
 pub mod marks;
+#[allow(
+    dead_code,
+    reason = "gathered here for the steps that each wrote their own, which are moved onto it after \
+              support is; to be taken away once they are"
+)]
+pub mod matching;
 pub mod menu_link;
 pub mod modal_dialog;
 pub mod network;
 pub mod new_marks;
 pub mod ordinals;
+#[allow(
+    dead_code,
+    reason = "gathered here for the steps that each wrote their own, which are moved onto it after \
+              support is; to be taken away once they are"
+)]
+pub mod page_reads;
 pub mod pages;
 pub mod people;
 pub mod placed;

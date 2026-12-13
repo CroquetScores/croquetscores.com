@@ -7,7 +7,10 @@ use playwright_rs::protocol::FilterOptions;
 use regex::Regex;
 
 use crate::support::marks::unmarked_within;
+use crate::support::matching::{escaped, exactly};
 use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::page_reads::{attribute_of, count_of, nth};
+use crate::support::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn rows(world: &WebWorld) -> Locator {
@@ -16,23 +19,6 @@ fn rows(world: &WebWorld) -> Locator {
 
 fn headings(world: &WebWorld) -> Locator {
     world.page().locator("main .player-tournaments th")
-}
-
-/// `words` written so that a pattern matches them as they are, escaping what JavaScript's
-/// patterns read as more than itself, as the TypeScript steps escape it.
-fn escaped(words: &str) -> String {
-    let mut written = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            written.push('\\');
-        }
-        written.push(each);
-    }
-    written
-}
-
-fn exactly(words: &str) -> String {
-    format!("^{}$", escaped(words))
 }
 
 /// A heading by its words, which an arrow may stand before when the table is sorted by it.
@@ -57,10 +43,13 @@ fn tournament_of(one: &Locator) -> Locator {
 }
 
 fn row(world: &WebWorld, name: &str) -> Locator {
-    rows(world).filter(FilterOptions::default().has(world.page().locator(format!(
-        "td:nth-child(2) >> internal:has-text={}",
-        pattern_in_selector(&exactly(name))
-    ))))
+    rows(world).filter(
+        FilterOptions::default().has(
+            world
+                .page()
+                .locator(format!("td:nth-child(2) >> {}", exactly(name))),
+        ),
+    )
 }
 
 const PLACE: [&str; 4] = ["first", "second", "third", "fourth"];
@@ -82,20 +71,6 @@ async fn inner_text_of(found: &Locator) -> String {
         .to_owned()
 }
 
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be counted: {failure}"))
-}
-
-async fn attribute_of(found: &Locator, name: &str) -> Option<String> {
-    found
-        .get_attribute(name)
-        .await
-        .unwrap_or_else(|failure| panic!("Its {name} could not be read: {failure}"))
-}
-
 fn assert_matches(said: &str, pattern: &str) {
     assert!(
         Regex::new(pattern).expect("the pattern").is_match(said),
@@ -106,7 +81,7 @@ fn assert_matches(said: &str, pattern: &str) {
 #[then(regex = r#"^the table's headings are "(.*)" and "(.*)"$"#)]
 async fn the_tables_headings_are(world: &mut WebWorld, first: String, second: String) {
     let all = headings(world);
-    assert_eq!(count_of(&all).await, 2);
+    assert_eq!(count_of(&all, "It could not be counted").await, 2);
     assert_matches(&inner_text_of(&all.nth(0)).await, &with_arrow(&first));
     assert_matches(&inner_text_of(&all.nth(1)).await, &with_arrow(&second));
 }
@@ -118,10 +93,7 @@ async fn the_nth_row_is(world: &mut WebWorld, which: String, name: String) {
         .position(|place| *place == which)
         .unwrap_or_else(|| panic!("There is no {which} place."));
     assert_eq!(
-        inner_text_of(&tournament_of(
-            &rows(world).nth(i32::try_from(at).expect("a small number"))
-        ))
-        .await,
+        inner_text_of(&tournament_of(&nth(&rows(world), at))).await,
         name
     );
 }
@@ -162,20 +134,26 @@ async fn the_dates_of_the_first_row_are_on_one_line(world: &mut WebWorld) {
 #[then(regex = r#"^there (is|is not) a row of "(.*)"$"#)]
 async fn there_is_a_row_of(world: &mut WebWorld, which: String, name: String) {
     assert_eq!(
-        count_of(&row(world, &name)).await,
+        count_of(&row(world, &name), "It could not be counted").await,
         usize::from(which == "is")
     );
 }
 
 #[then(regex = r"^the table has (\d+) rows?$")]
 async fn the_table_has_rows(world: &mut WebWorld, count: usize) {
-    assert_eq!(count_of(&rows(world)).await, count);
+    assert_eq!(
+        count_of(&rows(world), "It could not be counted").await,
+        count
+    );
 }
 
 #[then(expr = "the first row says nothing but its dates and {string}")]
 async fn the_first_row_says_nothing_but_its_dates_and(world: &mut WebWorld, name: String) {
     let first = rows(world).first();
-    assert_eq!(count_of(&first.locator("td")).await, 2);
+    assert_eq!(
+        count_of(&first.locator("td"), "It could not be counted").await,
+        2
+    );
     assert_eq!(inner_text_of(&tournament_of(&first)).await, name);
     assert_ne!(inner_text_of(&dates_of(&first)).await, "");
 }
@@ -191,8 +169,8 @@ async fn the_first_rows_tournament_leads_to(world: &mut WebWorld, path: String) 
 /// Presses `link`, and waits for the page it leads to to load. Waited for as the press is made,
 /// so that the page that loads is the one it leads to.
 async fn pressed_and_arrived(world: &WebWorld, link: &Locator) {
-    let page = world.page();
-    let arrived = page
+    let arrived = world
+        .page()
         .expect_event("load", None)
         .await
         .unwrap_or_else(|failure| panic!("The page could not be watched: {failure}"));
@@ -203,9 +181,7 @@ async fn pressed_and_arrived(world: &WebWorld, link: &Locator) {
         .wait()
         .await
         .unwrap_or_else(|failure| panic!("No page loaded: {failure}"));
-    page.wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 #[when("the tournament of the first row is pressed")]
@@ -232,7 +208,11 @@ async fn the_heading_leads_to(world: &mut WebWorld, name: String, path: String) 
 )]
 async fn the_table_is_sorted_by(world: &mut WebWorld, name: String, way: String) {
     let sorted = heading(world, &name);
-    assert_eq!(count_of(&sorted).await, 1, "{name} is not a heading.");
+    assert_eq!(
+        count_of(&sorted, "It could not be counted").await,
+        1,
+        "{name} is not a heading."
+    );
     assert_eq!(
         attribute_of(&sorted, "aria-sort").await.as_deref(),
         Some(way_of(&way))
@@ -242,7 +222,8 @@ async fn the_table_is_sorted_by(world: &mut WebWorld, name: String, way: String)
         count_of(
             &world
                 .page()
-                .locator("main .player-tournaments th[aria-sort]")
+                .locator("main .player-tournaments th[aria-sort]"),
+            "It could not be counted"
         )
         .await,
         1

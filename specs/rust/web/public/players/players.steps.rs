@@ -7,8 +7,10 @@ use cucumber::{then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::public_notes_notes::exactly;
+use crate::support::matching::exactly;
 use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::page_reads::{attribute_of, count_of, trimmed_text_of};
+use crate::support::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn place_of(which: &str) -> i32 {
@@ -34,23 +36,6 @@ fn player_named(world: &WebWorld, name: &str) -> Locator {
     )
 }
 
-async fn text_of(found: &Locator) -> String {
-    found
-        .text_content()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
-        .unwrap_or_default()
-        .trim()
-        .to_owned()
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
-}
-
 #[when(expr = "the player {string} is pressed")]
 async fn the_player_is_pressed(world: &mut WebWorld, name: String) {
     player_named(world, &name)
@@ -58,17 +43,17 @@ async fn the_player_is_pressed(world: &mut WebWorld, name: String) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{name} could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 #[then("the players' page says there are no players")]
 async fn the_players_page_says_there_are_no_players(world: &mut WebWorld) {
     assert_eq!(
-        count_of(&world.page().locator("main .players-none")).await,
+        count_of(
+            &world.page().locator("main .players-none"),
+            "The page could not be read"
+        )
+        .await,
         1
     );
 }
@@ -76,7 +61,11 @@ async fn the_players_page_says_there_are_no_players(world: &mut WebWorld) {
 #[then("the players' page does not say there are no players")]
 async fn the_players_page_does_not_say_there_are_no_players(world: &mut WebWorld) {
     assert_eq!(
-        count_of(&world.page().locator("main .players-none")).await,
+        count_of(
+            &world.page().locator("main .players-none"),
+            "The page could not be read"
+        )
+        .await,
         0
     );
 }
@@ -84,7 +73,7 @@ async fn the_players_page_does_not_say_there_are_no_players(world: &mut WebWorld
 #[then(regex = r#"^"(.*)" is (not )?among the players$"#)]
 async fn is_among_the_players(world: &mut WebWorld, name: String, not: String) {
     assert_eq!(
-        count_of(&player_named(world, &name)).await,
+        count_of(&player_named(world, &name), "The page could not be read").await,
         usize::from(not.is_empty())
     );
 }
@@ -92,20 +81,33 @@ async fn is_among_the_players(world: &mut WebWorld, name: String, not: String) {
 #[then(regex = r#"^the (first|second|third) player is "(.*)"$"#)]
 async fn the_player_is(world: &mut WebWorld, which: String, name: String) {
     let found = players(world).nth(place_of(&which)).locator(".player-name");
-    assert_eq!(text_of(&found).await, name);
+    assert_eq!(
+        trimmed_text_of(&found, "The page could not be read").await,
+        name
+    );
 }
 
 #[then(expr = "the player {string} represents {string}")]
 async fn the_player_represents(world: &mut WebWorld, name: String, representing: String) {
     let found = player_named(world, &name).locator(".player-representing");
-    assert_eq!(text_of(&found).await, representing);
+    assert_eq!(
+        trimmed_text_of(&found, "The page could not be read").await,
+        representing
+    );
 }
 
 #[then(expr = "the player {string} represents nothing")]
 async fn the_player_represents_nothing(world: &mut WebWorld, name: String) {
-    assert_eq!(count_of(&player_named(world, &name)).await, 1);
     assert_eq!(
-        count_of(&player_named(world, &name).locator(".player-representing")).await,
+        count_of(&player_named(world, &name), "The page could not be read").await,
+        1
+    );
+    assert_eq!(
+        count_of(
+            &player_named(world, &name).locator(".player-representing"),
+            "The page could not be read"
+        )
+        .await,
         0
     );
 }
@@ -130,13 +132,6 @@ async fn what_the_player_represents_is_lighter_than_their_name(world: &mut WebWo
 
 fn flag_of(world: &WebWorld, name: &str) -> Locator {
     player_named(world, name).locator(".player-flag")
-}
-
-async fn attribute_of(found: &Locator, name: &str) -> Option<String> {
-    found
-        .get_attribute(name)
-        .await
-        .unwrap_or_else(|failure| panic!("Its {name} could not be read: {failure}"))
 }
 
 // The picture the flag is, as the site serves it, under whatever name it is given to be kept by.

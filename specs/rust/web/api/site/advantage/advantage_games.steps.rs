@@ -111,7 +111,10 @@ fn hoops_and_targets(
 #[given(
     regex = r#"^the game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) has been added to "([^"]*)"$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a step takes each thing its words say, as cucumber passes them"
+)]
 async fn the_game_has_been_added_to(
     world: &mut WebWorld,
     winner: String,
@@ -184,7 +187,10 @@ fn players_of(world: &WebWorld, block: &str, winner: &str, loser: &str) -> Map<S
 #[when(
     regex = r#"^a request as "([^"]*)" adds the game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"( without the winner's hoops)?$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a step takes each thing its words say, as cucumber passes them"
+)]
 async fn a_request_adds_the_game_of(
     world: &mut WebWorld,
     host: String,
@@ -231,7 +237,10 @@ async fn a_request_adds_the_game_typing(
 #[when(
     regex = r#"^a request as "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to (\S+) of (\S+) to (\S+) of (\S+)$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a step takes each thing its words say, as cucumber passes them"
+)]
 async fn a_request_corrects_the_game_of(
     world: &mut WebWorld,
     host: String,

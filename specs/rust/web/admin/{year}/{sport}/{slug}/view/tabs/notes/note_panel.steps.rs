@@ -1,14 +1,13 @@
 //! The note panel (`note_panel.feature`), shown in a tournament's Notes tab in place of its list.
 //! The TypeScript is `specs/web/admin/{year}/{sport}/{slug}/view/tabs/notes/notePanel.steps.ts`.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{BoundingBox, GetByRoleOptions, WaitForOptions, WaitForState};
+use playwright_rs::protocol::{BoundingBox, WaitForOptions, WaitForState};
 use playwright_rs::{AriaRole, Locator};
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attached, read,
-};
 use crate::support::kept::notes_of;
 use crate::support::marks::{is_marked, unmarked_within};
+use crate::support::matching::exact_role;
+use crate::support::page_reads::{attached, bounding_box_of, count_of, drawn, nth, read};
 use crate::support::tournament_page::eventually;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -23,10 +22,6 @@ fn description(world: &WebWorld) -> Locator {
 
 fn toolbar(world: &WebWorld) -> Locator {
     panel_of(world).get_by_role(AriaRole::Toolbar, None)
-}
-
-fn exact_role(name: &str) -> GetByRoleOptions {
-    GetByRoleOptions::default().name(name).exact(true)
 }
 
 fn tool(world: &WebWorld, name: &str) -> Locator {
@@ -82,17 +77,8 @@ async fn attribute_of(found: &Locator, name: &str, what: &str) -> Option<String>
         .unwrap_or_else(|failure| panic!("{what} could not be read: {failure}"))
 }
 
-/// How many of `found` there are now.
-///
-/// # Panics
-///
-/// Where the page cannot be read.
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The note panel could not be read: {failure}"))
-}
+// What a count of the panel's says where it fails.
+const UNREAD: &str = "The note panel could not be read";
 
 /// Where `found` is laid out, once it is on the page, since Playwright for Rust does not wait for
 /// it before it measures, as Playwright for TypeScript does.
@@ -102,22 +88,7 @@ async fn count_of(found: &Locator) -> usize {
 /// Where it is not on the page before Playwright stops waiting, or cannot be measured.
 async fn box_of(found: &Locator) -> Option<BoundingBox> {
     attached(found).await;
-    found
-        .bounding_box()
-        .await
-        .unwrap_or_else(|failure| panic!("It could not be measured: {failure}"))
-}
-
-/// Waits for `found` to be drawn.
-///
-/// # Panics
-///
-/// Where it is not drawn before Playwright stops waiting.
-async fn drawn(found: &Locator, what: &str) {
-    found
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("{what} is not drawn: {failure}"));
+    bounding_box_of(found).await
 }
 
 /// Waits for `found` to be on the page, drawn or not.
@@ -270,7 +241,7 @@ async fn the_description_is_refused_with(world: &mut WebWorld, code: String) {
 
 #[then(expr = "the description's tab {string} is offered")]
 async fn the_descriptions_tab_is_offered(world: &mut WebWorld, name: String) {
-    let offered = count_of(&description_tab(world, &name)).await;
+    let offered = count_of(&description_tab(world, &name), UNREAD).await;
     assert_eq!(
         offered, 1,
         "The description offers {offered} tabs called {name}."
@@ -322,9 +293,7 @@ async fn the_toolbars_nth_tool_is_named(world: &mut WebWorld, place: String, nam
         .iter()
         .position(|each| *each == place)
         .expect("a place of the nine");
-    let found = toolbar(world)
-        .get_by_role(AriaRole::Button, None)
-        .nth(i32::try_from(at).expect("a place of the nine"));
+    let found = nth(&toolbar(world).get_by_role(AriaRole::Button, None), at);
     let named = attribute_of(&found, "aria-label", "The tool").await;
     assert_eq!(
         named.as_deref(),
@@ -461,14 +430,14 @@ async fn the_previews_link_is_marked_as_not_vouched_for(world: &mut WebWorld, wo
 #[then("the preview has no heading")]
 async fn the_preview_has_no_heading(world: &mut WebWorld) {
     on_the_page(&preview(world), "The preview").await;
-    let headings = count_of(&preview(world).locator("h2")).await;
+    let headings = count_of(&preview(world).locator("h2"), UNREAD).await;
     assert_eq!(headings, 0, "The preview has {headings} headings.");
 }
 
 #[then("the preview shows no description")]
 async fn the_preview_shows_no_description(world: &mut WebWorld) {
     on_the_page(&preview(world), "The preview").await;
-    let shown = count_of(&preview(world).locator(".note-text")).await;
+    let shown = count_of(&preview(world).locator(".note-text"), UNREAD).await;
     assert_eq!(shown, 0, "The preview shows a description.");
 }
 
@@ -591,14 +560,14 @@ async fn told(world: &WebWorld) {
 async fn the_note_panel_does_not_offer(world: &mut WebWorld, words: String) {
     told(world).await;
     let offered =
-        count_of(&panel_of(world).get_by_role(AriaRole::Button, Some(exact_role(&words)))).await;
+        count_of(&panel_of(world).get_by_role(AriaRole::Button, Some(exact_role(&words))), UNREAD).await;
     assert_eq!(offered, 0, "The note panel offers {words}.");
 }
 
 #[then(expr = "the note panel does not offer the field {string}")]
 async fn the_note_panel_does_not_offer_the_field(world: &mut WebWorld, label: String) {
     told(world).await;
-    let offered = count_of(&panel_of(world).get_by_label(&label, true)).await;
+    let offered = count_of(&panel_of(world).get_by_label(&label, true), UNREAD).await;
     assert_eq!(offered, 0, "The note panel offers the field {label}.");
 }
 

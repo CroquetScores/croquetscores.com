@@ -8,12 +8,15 @@
 //! A row's heading and the corner above the rows' headings are each the first cell of their line,
 //! so the column a player is in is the same place along their row.
 use cucumber::{given, then, when};
-use playwright_rs::protocol::{FilterOptions, GetByRoleOptions};
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 use serde::Deserialize;
 
 use crate::support::headings::{heading_of, lines_of};
+use crate::support::matching::{exact_role, exactly};
 use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::page_reads::nth;
+use crate::support::pages::loaded;
 use crate::support::placed::{assert_above, assert_below, assert_beside, assert_on_one_line};
 use crate::support::struck_through::{
     is_meta_data_struck_through, is_struck_through, is_underlined,
@@ -33,18 +36,6 @@ fn place_of(which: &str) -> i32 {
         .position(|place| *place == which)
         .unwrap_or_else(|| panic!("There is no {which} place."));
     i32::try_from(at).expect("a small number")
-}
-
-/// `words` written so that a pattern matches them as they are, and nothing else.
-fn escaped(words: &str) -> String {
-    let mut written = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            written.push('\\');
-        }
-        written.push(each);
-    }
-    written
 }
 
 fn grid_of(world: &WebWorld) -> Locator {
@@ -76,10 +67,13 @@ async fn said(found: &Locator) -> String {
 }
 
 fn row_of(world: &WebWorld, name: &str) -> Locator {
-    rows(world).filter(FilterOptions::default().has(world.page().locator(format!(
-        ".player-name >> internal:has-text={}",
-        pattern_in_selector(&format!("^{}$", escaped(name)))
-    ))))
+    rows(world).filter(
+        FilterOptions::default().has(
+            world
+                .page()
+                .locator(format!(".player-name >> {}", exactly(name))),
+        ),
+    )
 }
 
 /// Where `name` is along every line of the grid: their column's place among the players', and
@@ -147,11 +141,7 @@ async fn the_name_of_in_the_grid_is_pressed(world: &mut WebWorld, name: String) 
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{name} could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 // Its rows ------------------------------------------------------------------------------------
@@ -217,10 +207,11 @@ async fn the_nth_column_of_the_grid_is_named(world: &mut WebWorld, which: String
     assert_eq!(
         column_headings(world)
             .nth(place_of(&which))
-            .and_(&world.page().get_by_role(
-                AriaRole::Columnheader,
-                Some(GetByRoleOptions::default().name(name.as_str()).exact(true)),
-            ))
+            .and_(
+                &world
+                    .page()
+                    .get_by_role(AriaRole::Columnheader, Some(exact_role(&name)),)
+            )
             .count()
             .await
             .expect("the columns counted"),
@@ -445,12 +436,7 @@ async fn the_of_in_the_grid_are(
         .position(|each| *each == heading)
         .unwrap_or_else(|| panic!("The grid has no total headed {heading}."));
     assert_eq!(
-        said(
-            &row_of(world, &name)
-                .locator(".block-grid-total")
-                .nth(i32::try_from(at).expect("a small number"))
-        )
-        .await,
+        said(&nth(&row_of(world, &name).locator(".block-grid-total"), at)).await,
         value
     );
 }
@@ -541,11 +527,7 @@ async fn the_view_is_pressed(world: &mut WebWorld, name: String) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The view {name} could not be pressed: {failure}"));
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
 }
 
 // The view chosen -----------------------------------------------------------------------------

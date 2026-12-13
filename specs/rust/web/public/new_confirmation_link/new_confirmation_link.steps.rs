@@ -11,6 +11,7 @@ use crate::support::control::{
 };
 use crate::support::languages::unmarked;
 use crate::support::links::alter_link_to_name;
+use crate::support::pages::{loaded, opened};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
@@ -19,27 +20,11 @@ const NEW_CONFIRMATION_LINK: &str = "/account/new-confirmation-link";
 /// Where the scenario's button sent the form.
 struct DrawnWith(String);
 
-fn link_in_hand(world: &WebWorld) -> String {
+fn link_in_hand(world: &WebWorld) -> &str {
     world
         .link_in_hand
-        .clone()
+        .as_deref()
         .expect("The scenario has no link.")
-}
-
-async fn loaded(world: &WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
-}
-
-async fn opened(world: &WebWorld, path: &str) {
-    world
-        .page()
-        .goto(&format!("{}{path}", world.base_url), None)
-        .await
-        .unwrap_or_else(|failure| panic!("{path} would not open: {failure}"));
 }
 
 // The page as the reader reaches it: the link they hold, on this scenario's application rather
@@ -57,7 +42,7 @@ async fn open_for(world: &WebWorld, link: &str) {
 #[given("the new confirmation link page is opened for the link")]
 #[when("the new confirmation link page is opened for the link")]
 async fn the_new_confirmation_link_page_is_opened_for_the_link(world: &mut WebWorld) {
-    open_for(world, &link_in_hand(world)).await;
+    open_for(world, link_in_hand(world)).await;
 }
 
 // The scenarios' browser has scripting switched off unless a step asks for it back; the scenario
@@ -66,7 +51,7 @@ async fn the_new_confirmation_link_page_is_opened_for_the_link(world: &mut WebWo
 async fn the_new_confirmation_link_page_is_opened_for_the_link_with_scripting_off(
     world: &mut WebWorld,
 ) {
-    open_for(world, &link_in_hand(world)).await;
+    open_for(world, link_in_hand(world)).await;
 }
 
 #[when("the new confirmation link page is opened")]
@@ -165,13 +150,13 @@ async fn a_new_link_is_asked_for(world: &mut WebWorld) {
 #[given("the new link is followed")]
 #[when("the new link is followed")]
 async fn the_new_link_is_followed(world: &mut WebWorld) {
-    let address = world.address_in_hand.clone().unwrap_or_default();
-    let link = latest_link_to(&address, None).await;
+    let address = world.address_in_hand.as_deref().unwrap_or_default();
+    let link = latest_link_to(address, None).await;
     let followed = Url::parse(&link).unwrap_or_else(|failure| panic!("{link}: {failure}"));
     let search = followed
         .query()
         .map_or_else(String::new, |query| format!("?{query}"));
-    world.link_in_hand = Some(link.clone());
+    world.link_in_hand = Some(link);
     opened(world, &format!("{}{search}", followed.path())).await;
 }
 
@@ -180,7 +165,7 @@ async fn the_new_link_is_followed(world: &mut WebWorld) {
 #[given(expr = "the link has been altered to name the account for {string}")]
 async fn the_link_has_been_altered_to_name_the_account_for(world: &mut WebWorld, address: String) {
     let account = details_of_account(&address).await.id;
-    world.link_in_hand = Some(alter_link_to_name(&link_in_hand(world), &account));
+    world.link_in_hand = Some(alter_link_to_name(link_in_hand(world), &account));
 }
 
 // What has been sent -------------------------------------------------------------------------

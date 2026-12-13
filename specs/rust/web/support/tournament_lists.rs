@@ -19,7 +19,9 @@ use serde_json::{Value, json};
 
 use super::evaluate_with::evaluate_with;
 use super::marks::unmarked_within;
+use super::matching::escaped;
 use super::ordinals::ordinal;
+use super::page_reads::nth;
 use super::world::WebWorld;
 
 // The pages are drawn by the server, with no scripting, so what is read is there once the page
@@ -68,23 +70,11 @@ fn read<T>(result: playwright_rs::Result<T>, what: &str) -> T {
     result.unwrap_or_else(|failure| panic!("{what}: {failure}"))
 }
 
-// The place a step counts from, as Playwright counts.
-fn nth(found: &Locator, at: usize) -> Locator {
-    found.nth(i32::try_from(at).expect("a place on the page"))
-}
-
 // The words exactly, rather than any row whose name holds them: "Open" is in every tournament's
 // name in these scenarios. Written as Playwright reads a pattern in a selector, with the
 // characters a pattern gives a meaning to escaped as the TypeScript harness escapes them.
 fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for character in words.chars() {
-        if ".*+?^${}()|[]\\".contains(character) {
-            escaped.push('\\');
-        }
-        escaped.push(character);
-    }
-    format!("/^{escaped}$/")
+    format!("/^{}$/", escaped(words))
 }
 
 fn row_of(world: &WebWorld, name: &str, tournament: &str) -> Locator {
@@ -540,7 +530,7 @@ fn hue_of(rgb: &str) -> f64 {
     let b = channels.next().unwrap_or(0.0);
     let high = r.max(g).max(b);
     let low = r.min(g).min(b);
-    #[allow(
+    #[expect(
         clippy::float_cmp,
         reason = "the same channel read twice is the same number"
     )]
@@ -548,7 +538,7 @@ fn hue_of(rgb: &str) -> f64 {
         return 0.0;
     }
     let spread = high - low;
-    #[allow(
+    #[expect(
         clippy::float_cmp,
         reason = "which channel is highest, read as it was found"
     )]

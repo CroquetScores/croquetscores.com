@@ -8,11 +8,8 @@ use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::within;
 use crate::api_v1_api_of_apps::{answered, bare, told};
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
-
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
-}
 
 /// The players the scenario has chosen so far, kept beside the world rather than on it, which
 /// every scenario in `specs/rust/web` shares.
@@ -34,12 +31,10 @@ async fn the_chosen_players_are_put_into(
     let competition_id = world
         .competitions
         .get(&within(&tournament, &competition))
-        .unwrap_or_else(|| panic!("No competition called {competition}."))
-        .clone();
-    let chosen = world
+        .unwrap_or_else(|| panic!("No competition called {competition}."));
+    let players: Vec<String> = world
         .kept::<Chosen>()
-        .map_or_else(Vec::new, |Chosen(names)| names.clone());
-    let players: Vec<String> = chosen
+        .map_or(&[][..], |Chosen(names)| names.as_slice())
         .iter()
         .map(|name| {
             let id = world
@@ -52,7 +47,7 @@ async fn the_chosen_players_are_put_into(
     let path = format!(
         "/api/site/tournaments/{}/competitions/{}/players/many",
         bare(world, &tournament),
-        part_of(&competition_id)
+        part_of(competition_id)
     );
     told(
         world,

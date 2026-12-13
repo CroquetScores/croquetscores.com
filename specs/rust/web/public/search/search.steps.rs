@@ -5,9 +5,11 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use url::Url;
 
-use crate::public_notes_notes::exactly;
 use crate::support::marks::{is_marked, unmarked_within};
+use crate::support::matching::exactly;
 use crate::support::menu_link::menu_link;
+use crate::support::page_reads::{attribute_of, count_of};
+use crate::support::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn search_box(world: &WebWorld) -> Locator {
@@ -22,14 +24,6 @@ fn button(world: &WebWorld) -> Locator {
 
 fn results(world: &WebWorld, kind: &str) -> Locator {
     world.page().locator(format!("main .search-{kind}"))
-}
-
-async fn settled(world: &WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
 }
 
 /// Does what `act` does, and returns once the page has gone to another address because of it and
@@ -55,20 +49,13 @@ where
         .wait()
         .await
         .unwrap_or_else(|failure| panic!("The page went nowhere: {failure}"));
-    settled(world).await;
+    loaded(world).await;
 }
 
 // A name is what a manager typed, so any character in it that a pattern would read as more than
 // itself is escaped (`exactly`).
 fn named(world: &WebWorld, kind: &str, name: &str) -> Locator {
     results(world, kind).locator(format!("a.search-name >> {}", exactly(name)))
-}
-
-async fn count_of(found: &Locator) -> usize {
-    found
-        .count()
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
 }
 
 async fn is_visible(found: &Locator) -> bool {
@@ -85,13 +72,6 @@ async fn value_of(found: &Locator) -> String {
         .unwrap_or_else(|failure| panic!("The search box could not be read: {failure}"))
 }
 
-async fn attribute_of(found: &Locator, name: &str) -> Option<String> {
-    found
-        .get_attribute(name)
-        .await
-        .unwrap_or_else(|failure| panic!("Its {name} could not be read: {failure}"))
-}
-
 async fn inner_text_of(found: &Locator) -> String {
     found
         .inner_text()
@@ -103,8 +83,14 @@ async fn inner_text_of(found: &Locator) -> String {
 
 #[then("the header has a search box")]
 async fn the_header_has_a_search_box(world: &mut WebWorld) {
-    assert_eq!(count_of(&search_box(world)).await, 1);
-    assert_eq!(count_of(&button(world)).await, 1);
+    assert_eq!(
+        count_of(&search_box(world), "The page could not be read").await,
+        1
+    );
+    assert_eq!(
+        count_of(&button(world), "The page could not be read").await,
+        1
+    );
 }
 
 #[then(expr = "the header names the page {string}")]
@@ -129,7 +115,10 @@ async fn the_headers_magnifying_glass_is_called(world: &mut WebWorld, name: Stri
 // A picture and no words, so what makes it a magnifying glass is a drawing inside the button.
 #[then("the header shows a magnifying glass")]
 async fn the_header_shows_a_magnifying_glass(world: &mut WebWorld) {
-    assert_eq!(count_of(&button(world).locator("svg")).await, 1);
+    assert_eq!(
+        count_of(&button(world).locator("svg"), "The page could not be read").await,
+        1
+    );
     assert!(is_visible(&button(world)).await, "The glass is not shown.");
 }
 
@@ -287,7 +276,11 @@ fn kind_of(kinds: &str) -> &'static str {
 #[then(regex = r#"^"(.*)" is (not )?among the (tournaments|players|competitions) in the results$"#)]
 async fn is_among_the_results(world: &mut WebWorld, name: String, not: String, kind: String) {
     assert_eq!(
-        count_of(&named(world, kind_of(&kind), &name)).await,
+        count_of(
+            &named(world, kind_of(&kind), &name),
+            "The page could not be read"
+        )
+        .await,
         usize::from(not.is_empty())
     );
 }
@@ -333,17 +326,28 @@ async fn the_flag_of_in_the_found_says(
 
 #[then(regex = r"^(\d+) players? (?:is|are) in the results$")]
 async fn players_are_in_the_results(world: &mut WebWorld, count: usize) {
-    assert_eq!(count_of(&results(world, "player")).await, count);
+    assert_eq!(
+        count_of(&results(world, "player"), "The page could not be read").await,
+        count
+    );
 }
 
 #[then("the search page lists nothing")]
 async fn the_search_page_lists_nothing(world: &mut WebWorld) {
     assert_eq!(
-        count_of(&world.page().locator("main .search-list")).await,
+        count_of(
+            &world.page().locator("main .search-list"),
+            "The page could not be read"
+        )
+        .await,
         0
     );
     assert_eq!(
-        count_of(&world.page().locator("main .search-none")).await,
+        count_of(
+            &world.page().locator("main .search-none"),
+            "The page could not be read"
+        )
+        .await,
         0
     );
 }
@@ -351,7 +355,11 @@ async fn the_search_page_lists_nothing(world: &mut WebWorld) {
 #[then(regex = r"^the search page (does not say|says) nothing was found$")]
 async fn the_search_page_says_nothing_was_found(world: &mut WebWorld, which: String) {
     assert_eq!(
-        count_of(&world.page().locator("main .search-none")).await,
+        count_of(
+            &world.page().locator("main .search-none"),
+            "The page could not be read"
+        )
+        .await,
         usize::from(which == "says")
     );
 }
@@ -455,7 +463,7 @@ fn blurb_of(world: &WebWorld, kind: &str) -> Locator {
 #[then(regex = r"^the (tournaments|players|competitions) found (say|do not say) there are more$")]
 async fn the_found_say_there_are_more(world: &mut WebWorld, kind: String, which: String) {
     assert_eq!(
-        count_of(&blurb_of(world, &kind)).await,
+        count_of(&blurb_of(world, &kind), "The page could not be read").await,
         usize::from(which == "say")
     );
 }
@@ -470,7 +478,7 @@ async fn the_blurb_to_refine_the_search_is_after_the_last_found(
     let after = world.page().locator(format!(
         "main .search-list:has(.search-{kind}) > :is(ul, table) + .search-more"
     ));
-    assert_eq!(count_of(&after).await, 1);
+    assert_eq!(count_of(&after, "The page could not be read").await, 1);
 }
 
 #[then("the competitions found are before the players found")]

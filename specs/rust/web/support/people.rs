@@ -14,35 +14,18 @@ use url::Url;
 
 use super::icons::assert_drawn_as_trash_can;
 use super::marks::unmarked_within;
-use super::modal_dialog::pattern_in_selector;
+use super::matching::whole_words;
+use super::page_reads::said;
 use super::tournament_page::{Tab, eventually, open_tab, tab_panel};
 use super::world::WebWorld;
 
 // "scorer" and "scorers" alike name the part.
-fn part_of(said: &str) -> Tab {
-    if said.starts_with("manager") {
+fn part_of(named: &str) -> Tab {
+    if named.starts_with("manager") {
         Tab::Managers
     } else {
         Tab::Scorers
     }
-}
-
-/// A pattern matching `words` as they are, the whole of them and nothing more, written as
-/// Playwright reads a pattern in a selector.
-fn exactly(words: &str) -> String {
-    let mut escaped = String::with_capacity(words.len());
-    for each in words.chars() {
-        if ".*+?^${}()|[]\\".contains(each) {
-            escaped.push('\\');
-        }
-        escaped.push(each);
-    }
-    pattern_in_selector(&format!("^{escaped}$"))
-}
-
-/// What Playwright said went wrong, as what a check found wrong.
-fn said<T>(result: playwright_rs::Result<T>) -> Result<T, String> {
-    result.map_err(|failure| failure.to_string())
 }
 
 /// Nothing wrong where `holds`, and otherwise what is wrong.
@@ -60,7 +43,7 @@ fn rows(world: &WebWorld, part: Tab) -> Locator {
 fn row_of(world: &WebWorld, part: Tab, name: &str) -> Locator {
     rows(world, part).filter(FilterOptions::default().has(world.page().locator(format!(
         ".listed-name >> internal:has-text={}",
-        exactly(name)
+        whole_words(name)
     ))))
 }
 
@@ -318,8 +301,10 @@ async fn tall_enough(thing: &Locator, pixels: f64) -> Result<(), String> {
 #[then(expr = "the button {string} is at least {int} pixels tall")]
 async fn the_button_is_at_least_pixels_tall(world: &mut WebWorld, words: String, pixels: u32) {
     let world = &*world;
-    let button =
-        tab_panel(world).locator(format!("button >> internal:has-text={}", exactly(&words)));
+    let button = tab_panel(world).locator(format!(
+        "button >> internal:has-text={}",
+        whole_words(&words)
+    ));
     eventually(world, || tall_enough(&button, f64::from(pixels))).await;
 }
 

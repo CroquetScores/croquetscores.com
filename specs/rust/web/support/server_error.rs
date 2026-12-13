@@ -15,8 +15,11 @@ use super::world::WebWorld;
 /// What a request is answered with in place of the site's own answer.
 #[derive(Clone, Copy, Debug)]
 pub struct Answer {
+    /// Its HTTP status.
     pub status: u16,
+    /// What its body is.
     pub content_type: &'static str,
+    /// Its body.
     pub body: &'static str,
 }
 

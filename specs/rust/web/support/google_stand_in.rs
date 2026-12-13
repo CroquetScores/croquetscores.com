@@ -35,7 +35,9 @@ use super::world::WebWorld;
 /// The credentials the scenarios' sites are given for Google.
 #[derive(Clone, Copy, Debug)]
 pub struct GoogleCredentials {
+    /// The id the site is known to Google by.
     pub client_id: &'static str,
+    /// The secret the site proves it is that site with.
     pub client_secret: &'static str,
 }
 
@@ -108,10 +110,6 @@ pub enum Keys {
 
 /// The one way the stand-in is to misbehave, if any. What is left as `None` is said nothing of.
 #[derive(Clone, Copy, Debug, Default)]
-#[allow(
-    clippy::struct_excessive_bools,
-    reason = "each is one way of misbehaving, which a scenario says on its own"
-)]
 pub struct Misbehaving {
     /// Signed with a key it does not publish, or not signed at all.
     pub signing: Option<Signing>,

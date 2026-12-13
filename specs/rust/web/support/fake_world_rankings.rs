@@ -22,7 +22,9 @@ use super::world::WebWorld;
 /// The two sports the rankings keep lists of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WorldRankingSport {
+    /// Association croquet.
     Ac,
+    /// Golf croquet.
     Gc,
 }
 

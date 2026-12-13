@@ -4,22 +4,14 @@
 //! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/players/players.steps.ts`.
 use cucumber::gherkin::Step;
 use cucumber::{given, then, when};
-use playwright_rs::protocol::GetByRoleOptions;
 use playwright_rs::{AriaRole, BoundingBox, Locator};
 
-use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{
-    attached, attribute_soon, read, there_soon,
-};
 use crate::support::kept::kept_of;
-use crate::support::modal_dialog::pattern_in_selector;
+use crate::support::matching::exact_role;
+use crate::support::modal_dialog::{dialog_of, pattern_in_selector};
+use crate::support::page_reads::{attached, attached_within, attribute_within, read, trimmed};
 use crate::support::tournament_page::{eventually, retried, tab_panel};
 use crate::support::world::WebWorld;
-
-const OPEN: &str = "dialog[open]";
-
-fn dialog_of(world: &WebWorld) -> Locator {
-    world.page().locator(OPEN)
-}
 
 // The one box, found by the label the dialog gives it.
 fn the_box(world: &WebWorld) -> Locator {
@@ -114,10 +106,7 @@ async fn attribute_of(found: &Locator, name: &str) -> Option<String> {
 #[then(expr = "the players dialog has a help icon called {string}")]
 async fn the_players_dialog_has_a_help_icon_called(world: &mut WebWorld, name: String) {
     let icons = dialog_of(world)
-        .get_by_role(
-            AriaRole::Link,
-            Some(GetByRoleOptions::default().name(name.as_str()).exact(true)),
-        )
+        .get_by_role(AriaRole::Link, Some(exact_role(&name)))
         .count()
         .await
         .unwrap_or_else(|failure| panic!("The dialog could not be read: {failure}"));
@@ -139,7 +128,7 @@ fn refusal_link(world: &WebWorld) -> Locator {
 
 async fn refusal_link_says(world: &WebWorld, name: &str, wanted: &str) {
     eventually(world, || async {
-        let said = attribute_soon(&refusal_link(world), name).await?;
+        let said = attribute_within(&refusal_link(world), name, 500.0).await?;
         if said.as_deref() == Some(wanted) {
             Ok(())
         } else {
@@ -201,7 +190,7 @@ async fn the_page_has_the_section_with_the_bookmark(
 }
 
 async fn box_soon(found: &Locator) -> Result<BoundingBox, String> {
-    there_soon(found).await?;
+    attached_within(found, 500.0).await?;
     read(found.bounding_box().await, "It could not be measured")?
         .ok_or_else(|| "One is not drawn.".to_owned())
 }
@@ -213,14 +202,9 @@ async fn the_section_is_below_the_pinned_bar(world: &mut WebWorld, heading: Stri
     let world = &*world;
     retried(|| async {
         let section = box_soon(
-            &world.page().get_by_role(
-                AriaRole::Heading,
-                Some(
-                    GetByRoleOptions::default()
-                        .name(heading.as_str())
-                        .exact(true),
-                ),
-            ),
+            &world
+                .page()
+                .get_by_role(AriaRole::Heading, Some(exact_role(&heading))),
         )
         .await?;
         let bar = box_soon(&world.page().locator(".site-bar")).await?;
@@ -247,13 +231,10 @@ fn buttons_of_the_tab(world: &WebWorld) -> Locator {
 async fn the_button_after_is(world: &mut WebWorld, before: String, after: String) {
     let world = &*world;
     eventually(world, || async {
-        let names: Vec<String> = read(
+        let names = trimmed(read(
             buttons_of_the_tab(world).all_inner_texts().await,
             "The buttons could not be read",
-        )?
-        .iter()
-        .map(|words| words.trim().to_owned())
-        .collect();
+        )?);
         // As JavaScript finds the one after a button that is not there: the first.
         let next = names
             .iter()

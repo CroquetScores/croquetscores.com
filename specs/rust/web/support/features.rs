@@ -110,7 +110,7 @@ fn readable(text: &str) -> String {
     let mut in_doc_string = false;
     for line in text.split_inclusive('\n') {
         let trimmed = line.trim_start();
-        let delimits = trimmed.starts_with("\"\"\"") || trimmed.starts_with("```");
+        let delimits = trimmed.starts_with(TRIPLE_QUOTE) || trimmed.starts_with("```");
         if delimits {
             in_doc_string = !in_doc_string;
         }

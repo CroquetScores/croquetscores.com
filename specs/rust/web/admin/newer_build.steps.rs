@@ -7,6 +7,7 @@ use serde_json::json;
 
 use crate::support::control::{Method, call};
 use crate::support::languages::unmarked;
+use crate::support::pages::loaded;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
@@ -42,11 +43,7 @@ async fn the_page_offers_to_reload(world: &mut WebWorld) {
 
 #[then("the page does not offer to reload")]
 async fn the_page_does_not_offer_to_reload(world: &mut WebWorld) {
-    world
-        .page()
-        .wait_for_load_state(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The page did not load: {failure}"));
+    loaded(world).await;
     let count = offer(world)
         .count()
         .await

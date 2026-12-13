@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use crate::api_site_advantage_api_scene::within;
 use crate::api_v1_api_of_apps::{answered, told};
 use crate::api_v1_permissions_permissions::{bare, listed_to_the_caller};
+use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
 
 fn action_of(what: &str) -> &'static str {
@@ -19,10 +20,6 @@ fn action_of(what: &str) -> &'static str {
         "restored" => "restore",
         other => panic!("{other} is not something done to a player."),
     }
-}
-
-fn part_of(id: &str) -> &str {
-    id.split_once('/').map_or(id, |(_, part)| part)
 }
 
 // Each part of the address by the part of its id after its kind.
