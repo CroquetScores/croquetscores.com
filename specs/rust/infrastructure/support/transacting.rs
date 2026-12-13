@@ -3,8 +3,8 @@
 //! handlers do whatever the scenario says, in the order it says it, and record which connection
 //! they ran on, so that a scenario can say two things ran in one transaction or did not. Included
 //! by the steps of both features.
-// The application's own, so that what a world holds is shown one way across the layers. It is
-// held to its own layer's lints, and only `Opaque` of it is used here.
+// The application's own, so that what a world holds is shown one way across the layers. Only
+// `Opaque` of it is used here.
 #[path = "../../application/support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;

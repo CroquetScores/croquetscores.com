@@ -5,10 +5,8 @@
 #[path = "support/hashers.rs"]
 mod hashers;
 #[path = "../application/support/hashing.rs"]
-// The application's support is held to its own layer's lints, not these.
 mod hashing;
 #[path = "../application/support/opaque.rs"]
-// The application's support is held to its own layer's lints, not these.
 #[allow(dead_code)]
 mod opaque;
 

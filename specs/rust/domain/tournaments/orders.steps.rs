@@ -106,11 +106,9 @@ fn something_is_put_last(world: &mut Orderings) {
 )]
 #[when(expr = "the one at place {int} is moved {word}")]
 fn the_one_at_place_is_moved(world: &mut Orderings, place: usize, direction: String) {
-    let direction = match direction.as_str() {
-        "up" => Direction::Up,
-        "down" => Direction::Down,
-        other => panic!("{other} is not a direction"),
-    };
+    let direction = direction
+        .parse::<Direction>()
+        .unwrap_or_else(|_| panic!("{direction} is not a direction"));
     world.given = order_past(&world.listed, place, direction).into();
 }
 

@@ -6,10 +6,8 @@
 #[allow(dead_code)]
 mod database;
 #[path = "../application/support/event_stores.rs"]
-// The application's support is held to its own layer's lints, not these.
 mod event_stores;
 #[path = "../application/support/opaque.rs"]
-// The application's support is held to its own layer's lints, not these.
 #[allow(dead_code)]
 mod opaque;
 #[path = "support/postgres_event_stores.rs"]

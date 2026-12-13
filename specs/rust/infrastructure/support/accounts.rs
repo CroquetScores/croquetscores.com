@@ -8,8 +8,8 @@
 #[allow(dead_code)]
 mod lookup;
 
-// The application's own, so that what a world holds is shown one way across the layers. It is
-// held to its own layer's lints, and only `Opaque` of it is used here.
+// The application's own, so that what a world holds is shown one way across the layers. Only
+// `Opaque` of it is used here.
 #[path = "../../application/support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;
