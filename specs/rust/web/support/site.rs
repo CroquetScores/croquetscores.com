@@ -11,14 +11,14 @@
 //! these are, and answers only to the token this makes up for the run.
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+pub use croquetscores_web_specs::site::random_hex;
+use croquetscores_web_specs::site::{migrate, settings_for_a_site};
 use sqlx::AssertSqlSafe;
 use sqlx::postgres::{PgPool, PgPoolOptions};
-use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
-use tokio::process::{Child, Command};
+use tokio::process::Child;
 use tokio::sync::OnceCell;
 
 use super::google_stand_in;
@@ -139,102 +139,25 @@ fn build_the_programs() {
     assert!(status.success(), "The site's programs did not build.");
 }
 
-/// The settings `.env` gives, beneath whatever the environment already says, as Node's
-/// `loadEnvFile` reads them for the TypeScript harness.
-fn settings_file() -> HashMap<String, String> {
-    let mut settings = HashMap::new();
-    let Ok(text) = std::fs::read_to_string(root().join(".env")) else {
-        return settings;
-    };
-    for line in text.lines() {
-        let line = line.trim();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        if let Some((name, value)) = line.split_once('=') {
-            let value = value.trim();
-            let value = value
-                .strip_prefix('"')
-                .and_then(|value| value.strip_suffix('"'))
-                .unwrap_or(value);
-            settings.insert(name.trim().to_owned(), value.to_owned());
-        }
-    }
-    settings
-}
-
 /// The environment the run was started in, over what `.env` says.
 fn environment() -> HashMap<String, String> {
-    let mut environment = settings_file();
-    environment.extend(std::env::vars());
-    environment
+    croquetscores_web_specs::site::environment(&root())
 }
 
 /// Where the databases are made: the one the settings name, which the specs borrow for the length
 /// of a run and never write to.
 fn server_url(environment: &HashMap<String, String>) -> url::Url {
-    let given = environment
-        .get("DATABASE_URL")
-        .filter(|given| !given.trim().is_empty())
-        .expect(
-            "DATABASE_URL is not set, so there is no Postgres to make the site's database in. Run \
-             npm run db:up.",
-        );
-    url::Url::parse(given).expect("DATABASE_URL is an address")
+    croquetscores_web_specs::site::server_url(environment)
+        .unwrap_or_else(|failure| panic!("{failure}"))
 }
 
 fn url_of(environment: &HashMap<String, String>, name: &str) -> String {
-    let mut url = server_url(environment);
-    url.set_path(&format!("/{name}"));
-    url.to_string()
+    croquetscores_web_specs::site::url_of(&server_url(environment), name)
 }
 
-/// Random bytes, written as hexadecimal.
-///
-/// # Panics
-///
-/// Where the machine will not give random bytes.
-pub fn random_hex(bytes: usize) -> String {
-    let mut made = vec![0_u8; bytes];
-    getrandom::fill(&mut made).expect("random bytes");
-    made.iter()
-        .fold(String::with_capacity(bytes * 2), |mut written, byte| {
-            use std::fmt::Write as _;
-            write!(written, "{byte:02x}").expect("writing to a string");
-            written
-        })
-}
-
-fn secret() -> String {
-    use base64::Engine as _;
-    let mut made = [0_u8; 32];
-    getrandom::fill(&mut made).expect("random bytes");
-    base64::engine::general_purpose::STANDARD.encode(made)
-}
-
-/// A port no program on this machine is listening on at the moment it is asked.
-fn free_port() -> u16 {
-    std::net::TcpListener::bind("127.0.0.1:0")
-        .and_then(|probe| probe.local_addr())
-        .expect("a free port")
-        .port()
-}
-
-/// Keeps every line `stream` says, in the run's log and in `said`.
-fn keep_lines(
-    stream: impl AsyncRead + Unpin + Send + 'static,
-    said: std::sync::Arc<Mutex<Vec<String>>>,
-) {
-    tokio::spawn(async move {
-        let mut lines = BufReader::new(stream).lines();
-        while let Ok(Some(line)) = lines.next_line().await {
-            if line.trim().is_empty() {
-                continue;
-            }
-            LOGGED.lock().expect("the log").push(line.clone());
-            said.lock().expect("what the site said").push(line);
-        }
-    });
+/// Keeps a line the site said in the run's log.
+fn heard(line: String) {
+    LOGGED.lock().expect("the log").push(line);
 }
 
 async fn start() -> Started {
@@ -256,21 +179,16 @@ async fn start() -> Started {
         .execute(&maintenance)
         .await
         .expect("the template database made");
-    let migrate = program("croquetscores-migrate");
-    let migrated = tokio::process::Command::new(&migrate)
-        .current_dir(root())
-        .envs(&environment)
-        .env("DATABASE_URL", url_of(&environment, &template))
-        .output()
-        .await
-        .unwrap_or_else(|failure| panic!("The migration could not be run: {failure}"));
-    assert!(
-        migrated.status.success(),
-        "The migration failed ({}):\n{}\n{}",
-        migrated.status,
-        String::from_utf8_lossy(&migrated.stdout),
-        String::from_utf8_lossy(&migrated.stderr)
-    );
+    if let Err(failure) = migrate(
+        &program("croquetscores-migrate"),
+        &root(),
+        &environment,
+        &url_of(&environment, &template),
+    )
+    .await
+    {
+        panic!("{failure}");
+    }
 
     let database = format!("{PREFIX}{suffix}");
     sqlx::query(AssertSqlSafe(format!(
@@ -283,54 +201,10 @@ async fn start() -> Started {
     let folder = std::env::temp_dir().join(format!("web-spec-site-{suffix}"));
     std::fs::create_dir_all(&folder).expect("a folder for the site's files");
     let token = random_hex(16);
-    let told = [
-        ("DATABASE_URL", url_of(&environment, &database)),
-        (
-            "DATABASE_ACCESS_FILE",
-            folder.join(".database-access").display().to_string(),
-        ),
-        ("TEST_CONTROL_TOKEN", token.clone()),
-        // Written out here and not read from the site: what an account brought over from the old
-        // site was hashed with, in the site's hands.
-        (
-            "OLD_SITE_PASSWORD_SALT",
-            "the old site's site-wide salt".to_owned(),
-        ),
-        // The browser reaches the site on 127.0.0.1, which is trusted to say which website it
-        // addressed, as something in front of the site would.
-        ("TRUSTED_PROXY", "127.0.0.1".to_owned()),
-        // Said at information, which a site is not by default, because scenarios read what the
-        // log says of each request and of a refusal.
-        ("LOG_LEVEL", "info".to_owned()),
-        // Every scenario asks its one site for pages from 127.0.0.1, so the allowance a reader is
-        // given would run out within a minute of scenarios, and the rest would be refused.
-        ("PAGE_REQUESTS_A_MINUTE", "1000000000".to_owned()),
-        (
-            "ADMINISTRATOR_EMAIL_ADDRESS",
-            "administrator@example.com".to_owned(),
-        ),
-        (
-            "ADMINISTRATOR_EMAIL_FROM_NAME",
-            "The administrator".to_owned(),
-        ),
-        ("SESSION_COOKIE_SECRET", secret()),
-        ("TOKEN_SIGNING_KEY", secret()),
-        ("ACCOUNT_ENCRYPTION_KEY", secret()),
-        ("ACCOUNT_EMAIL_ADDRESS_HASH_KEY", secret()),
-        // Nothing here is sent anywhere: a site with no mail server writes what it would send to
-        // a file.
-        ("SMTP_HOST", String::new()),
-        ("SMTP_PORT", String::new()),
-        ("SMTP_USER_NAME", String::new()),
-        ("SMTP_PASSWORD", String::new()),
-        ("GOOGLE_CLIENT_ID", String::new()),
-        ("GOOGLE_CLIENT_SECRET", String::new()),
-        // Where Google answers, which a scenario about Google makes use of by giving the site
-        // credentials (google_stand_in.rs).
-        ("TEST_GOOGLE_ADDRESS", google_stand_in::start().await),
-        ("FACEBOOK_APP_ID", String::new()),
-        ("FACEBOOK_APP_SECRET", String::new()),
-    ];
+    let mut told = settings_for_a_site(url_of(&environment, &database), token.clone(), &folder);
+    // Where Google answers, which a scenario about Google makes use of by giving the site
+    // credentials (google_stand_in.rs).
+    told.push(("TEST_GOOGLE_ADDRESS", google_stand_in::start().await));
     for (name, value) in told {
         environment.insert(name.to_owned(), value);
     }
@@ -346,96 +220,20 @@ async fn start() -> Started {
     }
 }
 
-/// Starts a site over the run's database, told `settings` besides what it is always told. The
-/// port is found free and then let go of before the site listens on it, so that another run's
-/// site, finding ports at the same moment, can be given the same one; the site that loses says
-/// so and stops, and is started again on another.
+/// Starts a site over the run's database, told `settings` besides what it is always told.
 async fn spawn_site(
     environment: &HashMap<String, String>,
     settings: &HashMap<String, String>,
 ) -> (Child, String) {
-    let mut attempt = 1;
-    loop {
-        match spawn_site_on_a_free_port(environment, settings).await {
-            Ok(started) => return started,
-            Err(failure) => {
-                assert!(failure.contains("in use") && attempt < 5, "{failure}");
-                attempt += 1;
-            }
-        }
-    }
-}
-
-async fn spawn_site_on_a_free_port(
-    environment: &HashMap<String, String>,
-    settings: &HashMap<String, String>,
-) -> Result<(Child, String), String> {
-    let token = environment
-        .get("TEST_CONTROL_TOKEN")
-        .expect("the run's token, made before any site is started")
-        .clone();
-    let port = free_port();
-    let mut child = Command::new(program("croquetscores-site"))
-        .current_dir(root())
-        .env_clear()
-        .envs(environment)
-        .envs(settings)
-        .env("PORT", port.to_string())
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true)
-        .spawn()
-        .map_err(|failure| format!("The site could not be started: {failure}"))?;
-    // What this site has said, kept apart from the run's log so that a site that does not start
-    // can be asked what it was doing.
-    let said = std::sync::Arc::new(Mutex::new(Vec::new()));
-    keep_lines(child.stdout.take().expect("its output"), said.clone());
-    keep_lines(child.stderr.take().expect("its errors"), said.clone());
-    let base_url = format!("http://127.0.0.1:{port}");
-    let lately = || {
-        let said = said.lock().expect("what the site said");
-        if said.is_empty() {
-            "It has said nothing.".to_owned()
-        } else {
-            format!(
-                "It last said:\n{}",
-                said[said.len().saturating_sub(15)..].join("\n")
-            )
-        }
-    };
-    let until = Instant::now() + Duration::from_secs(120);
-    loop {
-        if let Ok(Some(status)) = child.try_wait() {
-            // What it printed last is read before it is said, since the exit can be seen before
-            // the pipes are drained.
-            tokio::time::sleep(Duration::from_millis(200)).await;
-            return Err(format!("The site stopped with {status}. {}", lately()));
-        }
-        // Answering is not enough: another run's site may have taken the port between its being
-        // found free and this site listening on it, and that site answers too. Only ours knows
-        // the token, so only ours says yes to the clock. The other is waited out until this site
-        // stops, saying its address is in use, and is started again on another port.
-        let answered = match client()
-            .get(format!("{base_url}/__test/clock"))
-            .header("x-test-control", &token)
-            .timeout(Duration::from_secs(5))
-            .send()
-            .await
-        {
-            Ok(answer) if answer.status() == 200 => return Ok((child, base_url)),
-            Ok(answer) => format!("status {}", answer.status()),
-            Err(_) => "nothing, as it was not listening or did not answer".to_owned(),
-        };
-        if Instant::now() > until {
-            let _ = child.kill().await;
-            return Err(format!(
-                "The site did not start. Its test control answered {answered}. {}",
-                lately()
-            ));
-        }
-        tokio::time::sleep(Duration::from_millis(250)).await;
-    }
+    croquetscores_web_specs::site::spawn_site(
+        &program("croquetscores-site"),
+        &root(),
+        environment,
+        settings,
+        heard,
+    )
+    .await
+    .unwrap_or_else(|failure| panic!("{failure}"))
 }
 
 /// The site, started by the first scenario that asks and the same for the rest, or the one the

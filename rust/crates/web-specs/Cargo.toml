@@ -14,6 +14,15 @@ publish.workspace = true
 doctest = false
 test = false
 
+# What photographs the screens the help shows, in each language asked for, as
+# scripts/help-screenshots.mjs does for the TypeScript site (help_screenshots.feature). Here and
+# not in the web crate, since it knows the site only by its address, as the specs here do, and
+# starts it as a program of its own.
+[[bin]]
+name = "croquetscores-help-screenshots"
+path = "src/bin/help_screenshots.rs"
+test = false
+
 # Every feature of specs/rust/web is run by this one runner, with every step definition loaded
 # together, as Cucumber for JavaScript loads every step of specs/web together: a feature here uses
 # steps defined beside other features, as it does there, so a runner to a feature would have to
@@ -26,6 +35,27 @@ harness = false
 [lints]
 workspace = true
 
+# What croquetscores-help-screenshots and the runner both stand on (src/site.rs), and what the
+# program drives the browser with, which are why these are the crate's own dependencies and not
+# only its runner's.
+[dependencies]
+base64 = "0.23"
+# The token the run makes up for the test control, and the keys the site is given, which nobody
+# may guess. Already in the workspace.
+getrandom = "0.4"
+playwright-rs = { version = "0.21.1", default-features = false, features = ["ring"] }
+# What a scenario asks the site without a browser is asked with: plain requests, with no redirect
+# followed, so that what is read is what the site sent. Already in the workspace, by way of the
+# infrastructure, with the same features, so that it is built once.
+reqwest = { version = "0.13", default-features = false, features = ["form", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The run's own databases are made and dropped by a connection to the database the settings name,
+# as specs/web/support/site.ts does with pg. Already in the workspace.
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "sync", "signal", "time"] }
+url = "2"
+
 [dev-dependencies]
 async-trait = "0.1"
 # The stand-in for Google makes the keys it signs with for the run, and publishes the public half
@@ -35,7 +65,6 @@ aws-lc-rs = { version = "1", features = ["ring-io"] }
 # The stand-in for Google answers on a socket of the run's own, as a server of its own does in
 # the TypeScript harness. Already in the workspace, by way of the web crate.
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query", "form", "json"] }
-base64 = "0.23"
 # What the runner's own reader of features (support/features.rs) is told on its command line, as
 # cucumber-rs's own is. Already in the workspace, by way of cucumber.
 clap = { version = "4", features = ["derive"] }
@@ -44,9 +73,6 @@ cucumber = "0.23.0"
 # reads it (public/rankings/the_file.rs). Already in the workspace, by way of playwright-rs.
 flate2 = "1"
 futures = "0.3.34"
-# The token the run makes up for the test control, and the keys the site is given, which nobody
-# may guess. Already in the workspace.
-getrandom = "0.4"
 # How the runner's reader of features finds the files a glob names, as cucumber-rs's own does.
 # Already in the workspace, by way of cucumber.
 globwalk = "0.9"
@@ -60,17 +86,5 @@ icu_locale = "2.4.0"
 # The stand-in for Google signs what it says as Google does, with a key made for the run. Already
 # in the workspace, by way of the infrastructure, which checks what Google says with it.
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
-playwright-rs = { version = "0.21.1", default-features = false, features = ["ring"] }
 regex = "1"
-# What a scenario asks the site without a browser is asked with: plain requests, with no redirect
-# followed, so that what is read is what the site sent. Already in the workspace, by way of the
-# infrastructure, with the same features, so that it is built once.
-reqwest = { version = "0.13", default-features = false, features = ["form", "rustls"] }
 scraper = "0.29"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-# The run's own databases are made and dropped by a connection to the database the settings name,
-# as specs/web/support/site.ts does with pg. Already in the workspace.
-sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
-tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "sync", "time"] }
-url = "2"
