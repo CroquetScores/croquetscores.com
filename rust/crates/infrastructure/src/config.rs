@@ -32,6 +32,7 @@ use url::Url;
 
 use crate::google_open_id_connect::{GoogleCredentials, GoogleEndpoints};
 use crate::pool::DEFAULT_CONNECTION_LIMIT;
+use crate::smtp_email_sender::SmtpSettings;
 use crate::world_ranking_website::{DEFAULT_WAIT, world_ranking_address};
 
 /// What the TypeScript site's specs name every database they make, so that a site can tell one
@@ -70,7 +71,8 @@ impl std::fmt::Debug for RecaptchaKeys {
 }
 
 /// The settings a site was started with. Written out for debugging without its secrets: the
-/// database's address, which holds its password, the keys, the salt and the test control's token.
+/// database's address, which holds its password, and so the address of the website's database
+/// for the backup, the keys, the salt, the test control's token and the mail server's password.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Config {
     /// The site's database.
@@ -164,6 +166,18 @@ pub struct Config {
     /// checking a password against a hash brought over from the old site needs it, and without it
     /// those match nothing and none can be brought over.
     pub old_site_password_salt: Option<String>,
+    /// The mail server the site's email leaves by, where all four of its settings are set. A site
+    /// without one writes its email to files, which is what development has
+    /// (`smtp_email_sender.feature`).
+    pub smtp: Option<SmtpSettings>,
+    /// The website's database as the backup reads it, which may be as a user that can only read
+    /// (`backup_cli.feature`). The site does not use it.
+    pub website_database_url: Option<String>,
+    /// The folder the backups are kept in (`backup_cli.feature`).
+    pub database_backup_folder: Option<String>,
+    /// Where `pg_dump` is, and so `pg_restore` beside it, where it is not the computer's own
+    /// (`pg_dump.feature`).
+    pub pg_dump_path: Option<String>,
 }
 
 impl std::fmt::Debug for Config {
@@ -209,6 +223,9 @@ impl std::fmt::Debug for Config {
             .field("world_ranking_wait", &self.world_ranking_wait)
             .field("google_endpoints", &self.google_endpoints)
             .field("google", &self.google)
+            .field("smtp", &self.smtp)
+            .field("database_backup_folder", &self.database_backup_folder)
+            .field("pg_dump_path", &self.pg_dump_path)
             .field("recaptcha", &self.recaptcha)
             .finish_non_exhaustive()
     }
@@ -408,6 +425,50 @@ fn read_google_credentials<S: BuildHasher>(
     Some(GoogleCredentials {
         client_id: said(settings, "GOOGLE_CLIENT_ID")?.to_owned(),
         client_secret: said(settings, "GOOGLE_CLIENT_SECRET")?.to_owned(),
+    })
+}
+
+// All four or none. Set in part, the site would quietly write its email to files on a machine
+// meant to send it, and nobody would be told, so a mail server set in part stops the site
+// starting instead. The password is read as it is written, since a password may end in a space;
+// a blank one is still none, as every blank setting is.
+fn read_smtp<S: BuildHasher>(
+    settings: &HashMap<String, String, S>,
+    problems: &mut Vec<String>,
+) -> Option<SmtpSettings> {
+    const KEYS: [&str; 4] = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER_NAME", "SMTP_PASSWORD"];
+    let (given, missing): (Vec<&str>, Vec<&str>) = KEYS
+        .into_iter()
+        .partition(|key| said(settings, key).is_some());
+    if given.is_empty() {
+        return None;
+    }
+    if !missing.is_empty() {
+        problems.push(format!(
+            "{} must be set when {} {}, or none of them.",
+            missing.join(", "),
+            given.join(", "),
+            if given.len() == 1 { "is" } else { "are" }
+        ));
+        return None;
+    }
+    let written = said(settings, "SMTP_PORT")?;
+    let Some(port) = whole_number(written)
+        .and_then(|port| u16::try_from(port).ok())
+        .filter(|port| *port >= 1)
+    else {
+        problems.push(format!(
+            "SMTP_PORT must be a whole number between 1 and 65535, not {}.",
+            quoted(written)
+        ));
+        return None;
+    };
+    Some(SmtpSettings {
+        host: said(settings, "SMTP_HOST")?.to_owned(),
+        port,
+        user_name: said(settings, "SMTP_USER_NAME")?.to_owned(),
+        password: settings.get("SMTP_PASSWORD")?.clone(),
+        certificate_authority: None,
     })
 }
 
@@ -912,6 +973,7 @@ pub fn load_config<S: BuildHasher>(
         ));
     }
     let for_tests = read_for_tests(settings, test_control_token.is_some(), &mut problems);
+    let smtp = read_smtp(settings, &mut problems);
 
     if !problems.is_empty() {
         return Err(ConfigError { problems });
@@ -947,5 +1009,9 @@ pub fn load_config<S: BuildHasher>(
         google: read_google_credentials(settings),
         recaptcha: read_recaptcha_keys(settings),
         old_site_password_salt: said(settings, "OLD_SITE_PASSWORD_SALT").map(str::to_owned),
+        smtp,
+        website_database_url: said(settings, "WEBSITE_DATABASE_URL").map(str::to_owned),
+        database_backup_folder: said(settings, "DATABASE_BACKUP_FOLDER").map(str::to_owned),
+        pg_dump_path: said(settings, "PG_DUMP_PATH").map(str::to_owned),
     })
 }

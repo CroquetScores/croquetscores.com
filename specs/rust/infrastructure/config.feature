@@ -605,3 +605,193 @@ Feature: The settings the site is started with
       And the site's secret with Google is "the site's client secret"
       When the settings are loaded
       Then the site's name to Google is read as "the-sites-client"
+
+  Rule: The mail server is read where all four of its settings are set, and there is none where none is
+
+    The mail server's name, its port, and the user name and password the site
+    signs in with are used together (smtp_email_sender.feature). A site with
+    none of them writes its emails to files, which is what development has. A
+    site with some of them and not the rest does not start: it would quietly
+    write its emails to files on a machine meant to send them, and nobody would
+    be told. The password is read as it is written, spaces and all, since a
+    password may end in a space; the rest are read without the spaces round
+    them.
+
+    Scenario: A site told all four has a mail server
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "smtp-relay.example.com"
+      And the mail server's port is "587"
+      And the site signs in to the mail server as "site-user"
+      And the site signs in to the mail server with the password "the password"
+      When the settings are loaded
+      Then the mail server is read as "smtp-relay.example.com"
+
+    Scenario: The port is read with the mail server
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "smtp-relay.example.com"
+      And the mail server's port is "587"
+      And the site signs in to the mail server as "site-user"
+      And the site signs in to the mail server with the password "the password"
+      When the settings are loaded
+      Then the mail server's port is read as 587
+
+    Scenario: The user name is read with the mail server
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "smtp-relay.example.com"
+      And the mail server's port is "587"
+      And the site signs in to the mail server as "site-user"
+      And the site signs in to the mail server with the password "the password"
+      When the settings are loaded
+      Then the site signs in to the mail server as "site-user"
+
+    Scenario: The password is read as it is written
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "smtp-relay.example.com"
+      And the mail server's port is "587"
+      And the site signs in to the mail server as "site-user"
+      And the site signs in to the mail server with the password " the password "
+      When the settings are loaded
+      Then the site signs in to the mail server with the password " the password "
+
+    Scenario: The mail server told with spaces round it is read without them
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "  smtp-relay.example.com  "
+      And the mail server's port is "587"
+      And the site signs in to the mail server as "site-user"
+      And the site signs in to the mail server with the password "the password"
+      When the settings are loaded
+      Then the mail server is read as "smtp-relay.example.com"
+
+    Scenario: The user name told with spaces round it is read without them
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "smtp-relay.example.com"
+      And the mail server's port is "587"
+      And the site signs in to the mail server as "  site-user  "
+      And the site signs in to the mail server with the password "the password"
+      When the settings are loaded
+      Then the site signs in to the mail server as "site-user"
+
+    Scenario: A site told nothing of a mail server has none
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then the site has no mail server
+
+    Scenario: A site told of a mail server in nothing but spaces has none
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "   "
+      And the mail server's port is "   "
+      And the site signs in to the mail server as "   "
+      And the site signs in to the mail server with the password "   "
+      When the settings are loaded
+      Then the site has no mail server
+
+    Scenario: A site told only some of the mail server's settings does not start
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "smtp-relay.example.com"
+      And the mail server's port is "587"
+      When the settings are loaded
+      Then the refusal names the setting "SMTP_USER_NAME"
+
+    Scenario: The refusal names every one of the mail server's settings that is missing
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "smtp-relay.example.com"
+      And the mail server's port is "587"
+      When the settings are loaded
+      Then the refusal names the setting "SMTP_PASSWORD"
+
+    Scenario Outline: A port that is not a whole number from 1 to 65535 does not start the site
+      Given the administrator's email address is "administrator@example.com"
+      And the mail server is "smtp-relay.example.com"
+      And the mail server's port is "<port>"
+      And the site signs in to the mail server as "site-user"
+      And the site signs in to the mail server with the password "the password"
+      When the settings are loaded
+      Then the refusal names the setting "SMTP_PORT"
+
+      Examples:
+        | port  |
+        | 0     |
+        | 65536 |
+        | 2.5   |
+        | -587  |
+        | many  |
+
+  Rule: The website's database for the backup is read where it is set, and there is none where it is not
+
+    The backup reads the website's database by an address of its own, which may
+    be a user that can only read (backup_cli.feature). The site itself does not
+    use it, so it is not needed to start, and the backup says so when it is
+    missing.
+
+    Scenario: A site told the website's database for the backup has it
+      Given the administrator's email address is "administrator@example.com"
+      And the website's database for the backup is "postgres://reader@localhost/croquet_scores"
+      When the settings are loaded
+      Then the website's database for the backup is read as "postgres://reader@localhost/croquet_scores"
+
+    Scenario: A site told nothing of the website's database for the backup has none
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then there is no website's database for the backup
+
+    Scenario: An address of nothing but spaces is none
+      Given the administrator's email address is "administrator@example.com"
+      And the website's database for the backup is "   "
+      When the settings are loaded
+      Then there is no website's database for the backup
+
+    Scenario: An address told with spaces round it is read without them
+      Given the administrator's email address is "administrator@example.com"
+      And the website's database for the backup is "  postgres://reader@localhost/croquet_scores  "
+      When the settings are loaded
+      Then the website's database for the backup is read as "postgres://reader@localhost/croquet_scores"
+
+  Rule: The folder the backups are kept in is read where it is set, and there is none where it is not
+
+    Scenario: A site told the folder for the backups has it
+      Given the administrator's email address is "administrator@example.com"
+      And the folder the backups are kept in is "/backups/croquet-scores"
+      When the settings are loaded
+      Then the folder the backups are kept in is read as "/backups/croquet-scores"
+
+    Scenario: A site told nothing of a folder for the backups has none
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then there is no folder for the backups
+
+    Scenario: A folder of nothing but spaces is none
+      Given the administrator's email address is "administrator@example.com"
+      And the folder the backups are kept in is "   "
+      When the settings are loaded
+      Then there is no folder for the backups
+
+    Scenario: A folder told with spaces round it is read without them
+      Given the administrator's email address is "administrator@example.com"
+      And the folder the backups are kept in is "  /backups/croquet-scores  "
+      When the settings are loaded
+      Then the folder the backups are kept in is read as "/backups/croquet-scores"
+
+  Rule: Where pg_dump is is read where it is set, and it is the computer's own where it is not
+
+    Scenario: A site told where pg_dump is has it there
+      Given the administrator's email address is "administrator@example.com"
+      And pg_dump is at "/usr/lib/postgresql/18/bin/pg_dump"
+      When the settings are loaded
+      Then pg_dump is read as at "/usr/lib/postgresql/18/bin/pg_dump"
+
+    Scenario: A site told nothing of pg_dump uses the computer's own
+      Given the administrator's email address is "administrator@example.com"
+      When the settings are loaded
+      Then pg_dump is the computer's own
+
+    Scenario: A place of nothing but spaces is the computer's own
+      Given the administrator's email address is "administrator@example.com"
+      And pg_dump is at "   "
+      When the settings are loaded
+      Then pg_dump is the computer's own
+
+    Scenario: A place told with spaces round it is read without them
+      Given the administrator's email address is "administrator@example.com"
+      And pg_dump is at "  /usr/lib/postgresql/18/bin/pg_dump  "
+      When the settings are loaded
+      Then pg_dump is read as at "/usr/lib/postgresql/18/bin/pg_dump"
