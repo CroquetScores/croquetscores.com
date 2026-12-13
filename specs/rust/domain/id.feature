@@ -132,3 +132,9 @@ Feature: Telling one thing from another
         | example/123e4567-e89b-42d3-a456-42661417400g      | it is not hex                        |
         | example/123e4567-e89b-42d3-a456-426614174000/x    | it goes on after the uuid            |
         | example//123e4567-e89b-42d3-a456-426614174000    | there are two slashes                |
+
+    Scenario: An id can be read after a reading that was refused
+      Given the example kind of id
+      When an id is read from "example/not-a-uuid"
+      And an id is read from "example/123e4567-e89b-42d3-a456-426614174000"
+      Then it is not refused

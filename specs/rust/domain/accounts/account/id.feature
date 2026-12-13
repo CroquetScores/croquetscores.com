@@ -38,3 +38,8 @@ Feature: What an account is known by
         | account/123E4567-E89B-42D3-A456-426614174000  | the uuid is in capitals   |
         | account/not-a-uuid                            | it is no uuid             |
         | account/                                      | nothing follows the kind  |
+
+    Scenario: An account id can be read after a reading that was refused
+      When an account id is read from "account/not-a-uuid"
+      And an account id is read from "account/123e4567-e89b-42d3-a456-426614174000"
+      Then it is not refused

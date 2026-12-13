@@ -35,3 +35,9 @@ Feature: Knowing which tournament is which
       Given the tournament kind of id
       When an id is read from "tournament-player/123e4567-e89b-42d3-a456-426614174000"
       Then it is refused for breaking "Id.WrongKind"
+
+    Scenario: A tournament id can be read after a reading that was refused
+      Given the tournament kind of id
+      When an id is read from "account/123e4567-e89b-42d3-a456-426614174000"
+      And an id is read from "tournament/123e4567-e89b-42d3-a456-426614174000"
+      Then it is not refused

@@ -39,9 +39,15 @@ impl Ids {
     // Takes what was read rather than what was written, so that what was written may be borrowed
     // from the world while it is read.
     /// The id `read` holds, keeping the refusal where reading it was refused.
+    ///
+    /// What refused an earlier reading is forgotten when this one succeeds, so that a step that
+    /// asks whether the last reading was refused is not answered by one before it.
     fn kept(&mut self, read: Result<ExampleId, IdError>) -> Option<ExampleId> {
         match read {
-            Ok(id) => Some(id),
+            Ok(id) => {
+                self.refusal = None;
+                Some(id)
+            }
             Err(refusal) => {
                 self.refusal = Some(refusal);
                 None
@@ -218,6 +224,16 @@ fn what_was_written_is(world: &mut Ids, written: String) {
 fn it_is_refused_for_breaking(world: &mut Ids, code: String) {
     let refusal = world.refusal.expect("it was not refused");
     assert_eq!(refusal.code(), code);
+}
+
+/// Checks that the last reading of an id was not refused.
+///
+/// # Panics
+///
+/// Where it was.
+#[then("it is not refused")]
+fn it_is_not_refused(world: &mut Ids) {
+    assert_eq!(world.refusal, None);
 }
 
 fn main() {

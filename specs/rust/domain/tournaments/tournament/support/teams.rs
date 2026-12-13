@@ -1168,10 +1168,11 @@ impl TeamPlayerChange<'_> {
 impl Tournaments {
     /// The tournament a change left, with what it recorded, as a request's is kept; a refusal is
     /// kept as the refusal, and the tournament it was asked of is what it was.
+    ///
+    /// What refused an earlier change is forgotten when this one succeeds, so that a step that
+    /// asks whether the last change was refused is not answered by one before it.
     fn keep_outcome(&mut self, tournament: Tournament, outcome: Result<(), String>) {
-        if let Err(code) = outcome {
-            self.refusal = Some(code);
-        }
+        self.refusal = outcome.err();
         self.tournament = Some(tournament);
     }
 }

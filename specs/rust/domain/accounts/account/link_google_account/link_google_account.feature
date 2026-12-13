@@ -102,6 +102,24 @@ Feature: Linking a Google account to an account
       When the Google account "google-subject-2" is linked to the account
       Then the account is linked to the Google account "google-subject-1"
 
+    Scenario: Linking the Google account linked already is not refused after linking another was
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed as "Sam Someone"
+      And the Google account "google-subject-1" was linked to it
+      And the account is rebuilt from the stream
+      When the Google account "google-subject-2" is linked to the account
+      And the Google account "google-subject-1" is linked to the account
+      Then it is not refused
+
+    Scenario: An account can be rebuilt after linking another Google account was refused
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed as "Sam Someone"
+      And the Google account "google-subject-1" was linked to it
+      And the account is rebuilt from the stream
+      When the Google account "google-subject-2" is linked to the account
+      And the account is rebuilt from the stream
+      Then it is not refused
+
   Rule: Only a confirmed account that is not forgotten is linked
 
     Scenario: An account not yet confirmed is refused

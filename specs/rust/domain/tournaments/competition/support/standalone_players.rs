@@ -206,6 +206,8 @@ fn a_player_in_a_competition_is_made_for_them(world: &mut Competitions) {
     world.player = Some(standalone_player(tournament_player, 10_000));
 }
 
+// What refused an earlier attempt is forgotten when this one succeeds, so that a step that asks
+// whether the last attempt was refused is not answered by one before it.
 #[when(regex = r"^a player in a competition with the order (-?\d+(?:\.\d+)?) is made$")]
 fn a_player_in_a_competition_with_the_order_is_made(world: &mut Competitions, order: f64) {
     match CompetitionPlayer::new(
@@ -213,7 +215,10 @@ fn a_player_in_a_competition_with_the_order_is_made(world: &mut Competitions, or
         TournamentPlayerId::mint(),
         order,
     ) {
-        Ok(player) => world.player = Some(player),
+        Ok(player) => {
+            world.player = Some(player);
+            world.refusal = None;
+        }
         Err(refusal) => world.refusal = Some(refusal.code().to_owned()),
     }
 }
@@ -245,6 +250,9 @@ fn the_standalone_player_withdraws(world: &mut Competitions) {
 /// Gives the player made on their own the carry forward the scenario gave, keeping them as they
 /// were before and what it was refused.
 ///
+/// What refused an earlier attempt is forgotten when this one succeeds, so that a step that asks
+/// whether the last attempt was refused is not answered by one before it.
+///
 /// # Panics
 ///
 /// Where the scenario has made no player in a competition, or the carry forward it gave has a count
@@ -255,7 +263,10 @@ fn the_standalone_player_is_given_the_carry_forward(world: &mut Competitions) {
     world.player_before = Some(player.clone());
     let carry_forward = CarryForward::new(world.counts).expect("a carry forward");
     match player.with_carry_forward(carry_forward) {
-        Ok(changed) => world.player = Some(changed),
+        Ok(changed) => {
+            world.player = Some(changed);
+            world.refusal = None;
+        }
         Err(refusal) => world.refusal = Some(refusal.code().to_owned()),
     }
 }

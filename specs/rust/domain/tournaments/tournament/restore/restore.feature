@@ -49,6 +49,22 @@ Feature: Restoring an archived tournament
       When the tournament is updated
       Then the tournament is called "Spring Open Championship"
 
+    Scenario: An archived tournament can be restored after something asked of it was refused
+      Given a stream where a tournament was created as "Spring Open"
+      And it was archived
+      And the tournament is rebuilt from the stream
+      When the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" is made a manager
+      And the tournament is restored
+      Then it is not refused
+
+    Scenario: An archived tournament can be rebuilt after something asked of it was refused
+      Given a stream where a tournament was created as "Spring Open"
+      And it was archived
+      And the tournament is rebuilt from the stream
+      When the account "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b" is made a manager
+      And the tournament is rebuilt from the stream
+      Then it is not refused
+
   Rule: Restoring a tournament that is not archived records nothing
 
     Scenario: Restoring a tournament that is not archived records nothing
