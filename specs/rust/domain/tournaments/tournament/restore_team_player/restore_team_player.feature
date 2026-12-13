@@ -59,6 +59,13 @@ Feature: Restoring an archived player in a tournament's team
       When the player "Sam Someone" of the team "Australia" is restored
       Then the team "Australia"'s first player is "Alex Another"
 
+    Scenario: A player in a team archived and then restored has both recorded
+      Given the tournament is rebuilt from the stream
+      And the player "Sam Someone" of the team "Australia" has played no games
+      When the player "Sam Someone" of the team "Australia" is archived
+      And the player "Sam Someone" of the team "Australia" is restored
+      Then it has recorded 2 events
+
   Rule: Only a player there is, in a team there is, can be restored
 
     Scenario: Restoring a player in a team the tournament does not have is refused
