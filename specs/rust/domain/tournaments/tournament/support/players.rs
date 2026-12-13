@@ -545,28 +545,35 @@ fn update_details<'a>(
     }
 }
 
-/// Asks the tournament to update the player known by `id`, who is `player` where the tournament has
-/// them, as the scenario's update says.
+/// Asks the tournament to update the player known by `id` as the scenario's update says, keeping
+/// what it does not say as that player has it.
 ///
 /// # Panics
 ///
 /// Where the scenario has no tournament, names no moment, or names nobody to ask, as `ask` says; or
 /// the domain panics on it, which `Tournament::update_player` says never happens in practice.
-fn update_the_player(
-    world: &mut Tournaments,
-    id: &TournamentPlayerId,
-    player: Option<&TournamentPlayer>,
-) {
+fn update_the_player(world: &mut Tournaments, id: &TournamentPlayerId) {
     let said = world.player_update.clone();
-    let name = player.map_or_else(
-        || "Sam Someone".to_owned(),
-        |player| player.name().to_string(),
-    );
-    let flag = player.and_then(|player| player.flag().map(ToString::to_string));
-    let world_ranking_name =
-        player.and_then(|player| player.world_ranking_name().map(ToString::to_string));
     world.ask(|tournament, by, at| {
-        let mut details = update_details(&said, player, flag.as_deref(), &name);
+        // The player is read from the tournament in hand, whichever player the id is, so that an
+        // update by id keeps what that player has rather than what another does. Where the
+        // tournament has no such player there is nothing of theirs to keep, and the domain refuses
+        // the id before it reads the name, so no name is given.
+        let player = tournament
+            .players()
+            .into_iter()
+            .find(|player| player.id() == id)
+            .cloned();
+        let name = player
+            .as_ref()
+            .map_or_else(String::new, |player| player.name().to_string());
+        let flag = player
+            .as_ref()
+            .and_then(|player| player.flag().map(ToString::to_string));
+        let world_ranking_name = player
+            .as_ref()
+            .and_then(|player| player.world_ranking_name().map(ToString::to_string));
+        let mut details = update_details(&said, player.as_ref(), flag.as_deref(), &name);
         details.world_ranking_name = said
             .world_ranking_name
             .as_deref()
@@ -589,8 +596,8 @@ fn update_the_player(
 )]
 #[when(expr = "the player {string} is updated")]
 fn the_player_is_updated(world: &mut Tournaments, name: String) {
-    let player = player_named(world.tournament(), &name);
-    update_the_player(world, player.id(), Some(&player));
+    let id = player_named(world.tournament(), &name).id().clone();
+    update_the_player(world, &id);
 }
 
 /// Asks the tournament to update the player known by `id` as the scenario's update says.
@@ -604,7 +611,7 @@ fn the_player_is_updated(world: &mut Tournaments, name: String) {
 )]
 #[when(expr = "the player {string} is updated by their id")]
 fn the_player_is_updated_by_their_id(world: &mut Tournaments, id: String) {
-    update_the_player(world, &player_id(&id), None);
+    update_the_player(world, &player_id(&id));
 }
 
 /// Asks the tournament to archive the player `name`.

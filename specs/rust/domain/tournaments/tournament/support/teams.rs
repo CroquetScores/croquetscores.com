@@ -982,15 +982,28 @@ fn the_team_player_is_changed_by_their_id(
     let said = world.player_update.clone();
     world.ask(|tournament, by, at| {
         let team_id = team_ref_of(tournament, &team);
-        let existing = tournament
+        // What the update does not say is the player's own, read from whichever player the id
+        // is. Where the team has no such player there is nothing of theirs to keep, and the domain
+        // refuses the id before it reads the name, so no name is given.
+        let (name, existing) = tournament
             .teams()
             .into_iter()
             .find(|team| team.id() == &team_id)
-            .and_then(|team| team_player_world_ranking_name(Some(team), "Sam Someone"));
+            .and_then(|team| {
+                team.players()
+                    .into_iter()
+                    .find(|player| player.id() == &player_id)
+            })
+            .map_or((String::new(), None), |player| {
+                (
+                    player.name().to_string(),
+                    player.world_ranking_name().map(ToString::to_string),
+                )
+            });
         TeamPlayerChange {
             team_id: &team_id,
             player_id: &player_id,
-            name: "Sam Someone",
+            name: &name,
             said: &said,
             existing: existing.as_deref(),
             what: &what,
