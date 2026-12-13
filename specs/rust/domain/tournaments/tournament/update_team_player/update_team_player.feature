@@ -95,6 +95,15 @@ Feature: Changing what a player in a tournament's team is
       When the tournament is rebuilt from the stream
       Then the team "Australia" has the player "Samantha Someone"
 
+    Scenario: An updated player is still updated after another player in the team is changed
+      Given the player "Alex Another" was added to the team "Australia"
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Samantha Someone"
+      And the player "Alex Another" of the team "Australia" has played no games
+      When the player "Sam Someone" of the team "Australia" is updated
+      And the player "Alex Another" of the team "Australia" is archived
+      Then the team "Australia" has the player "Samantha Someone"
+
   Rule: A player in a team keeps their slug when their name is corrected
 
     Scenario: A player renamed keeps their slug

@@ -917,13 +917,14 @@ fn the_player_is_added_to_the_team(world: &mut Tournaments, name: String, team: 
     });
 }
 
-/// Asks the tournament the stream makes to update, archive, restore or move the player `name` of
-/// the team `team`, as `what` says.
+/// Asks the tournament to update, archive, restore or move the player `name` of the team `team`,
+/// as `what` says.
 ///
 /// # Panics
 ///
-/// Where the stream makes no tournament, or the scenario named no moment or nobody to ask; or where
-/// the domain panics on the change, as `TeamPlayerChange::ask` says.
+/// Where the scenario has no tournament, or named no moment or nobody to ask, as
+/// `Tournaments::ask` says; or where the domain panics on the change, as `TeamPlayerChange::ask`
+/// says.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -932,36 +933,35 @@ fn the_player_is_added_to_the_team(world: &mut Tournaments, name: String, team: 
     regex = r#"^the player "([^"]*)" of the team "([^"]*)" is (updated|archived|restored|moved up|moved down)$"#
 )]
 fn the_team_player_is_changed(world: &mut Tournaments, name: String, team: String, what: String) {
-    let tournament = world.rebuilt().expect("a stream that makes a tournament");
-    let (team_id, found) = team_or_new(&tournament, &team);
-    let player_id = team_player_or_new(found.as_ref(), &name);
     let has_games = world
         .team_players_with_games
         .contains(&format!("{team}/{name}"));
     let said = world.player_update.clone();
-    let existing = team_player_world_ranking_name(found.as_ref(), &name);
-    let (by, at) = (world.by(), world.at());
-    let mut tournament = tournament;
-    let outcome = TeamPlayerChange {
-        team_id: &team_id,
-        player_id: &player_id,
-        name: &name,
-        said: &said,
-        existing: existing.as_deref(),
-        what: &what,
-        has_games,
-    }
-    .ask(&mut tournament, &by, at);
-    world.keep_outcome(tournament, outcome);
+    world.ask(|tournament, by, at| {
+        let (team_id, found) = team_or_new(tournament, &team);
+        let player_id = team_player_or_new(found.as_ref(), &name);
+        let existing = team_player_world_ranking_name(found.as_ref(), &name);
+        TeamPlayerChange {
+            team_id: &team_id,
+            player_id: &player_id,
+            name: &name,
+            said: &said,
+            existing: existing.as_deref(),
+            what: &what,
+            has_games,
+        }
+        .ask(tournament, by, at)
+    });
 }
 
-/// Asks the tournament the stream makes to update, archive, restore or move the team player known
-/// by `id`, of the team known by `team`, as `what` says.
+/// Asks the tournament to update, archive, restore or move the team player known by `id`, of the
+/// team known by `team`, as `what` says.
 ///
 /// # Panics
 ///
-/// Where the stream makes no tournament, `id` is not a team player id, or the scenario named no
-/// moment or nobody to ask; or where the domain panics on the change, as `TeamPlayerChange::ask` says.
+/// Where `id` is not a team player id; where the scenario has no tournament, or named no moment or
+/// nobody to ask, as `Tournaments::ask` says; or where the domain panics on the change, as
+/// `TeamPlayerChange::ask` says.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -975,41 +975,39 @@ fn the_team_player_is_changed_by_their_id(
     team: String,
     what: String,
 ) {
-    let tournament = world.rebuilt().expect("a stream that makes a tournament");
-    let team_id = team_ref_of(&tournament, &team);
     let player_id = team_player_id_of(&id);
     let has_games = world
         .team_players_with_games
         .contains(&format!("{team}/{id}"));
     let said = world.player_update.clone();
-    let existing = tournament
-        .teams()
-        .into_iter()
-        .find(|team| team.id() == &team_id)
-        .and_then(|team| team_player_world_ranking_name(Some(team), "Sam Someone"));
-    let (by, at) = (world.by(), world.at());
-    let mut tournament = tournament;
-    let outcome = TeamPlayerChange {
-        team_id: &team_id,
-        player_id: &player_id,
-        name: "Sam Someone",
-        said: &said,
-        existing: existing.as_deref(),
-        what: &what,
-        has_games,
-    }
-    .ask(&mut tournament, &by, at);
-    world.keep_outcome(tournament, outcome);
+    world.ask(|tournament, by, at| {
+        let team_id = team_ref_of(tournament, &team);
+        let existing = tournament
+            .teams()
+            .into_iter()
+            .find(|team| team.id() == &team_id)
+            .and_then(|team| team_player_world_ranking_name(Some(team), "Sam Someone"));
+        TeamPlayerChange {
+            team_id: &team_id,
+            player_id: &player_id,
+            name: "Sam Someone",
+            said: &said,
+            existing: existing.as_deref(),
+            what: &what,
+            has_games,
+        }
+        .ask(tournament, by, at)
+    });
 }
 
-/// Asks the tournament the stream makes to update the player `name` of the team `team` as a player
-/// of the team `other`.
+/// Asks the tournament to update the player `name` of the team `team` as a player of the team
+/// `other`.
 ///
 /// # Panics
 ///
-/// Where the stream makes no tournament, or the scenario named no moment or nobody to ask; or where
-/// the domain panics on the update, which `Tournament::update_team_player` says never happens in
-/// practice.
+/// Where the scenario has no tournament, or named no moment or nobody to ask, as `Tournaments::ask`
+/// says; or where the domain panics on the update, which `Tournament::update_team_player` says
+/// never happens in practice.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -1023,25 +1021,23 @@ fn the_team_player_is_updated_as_a_player_of_the_team(
     team: String,
     other: String,
 ) {
-    let tournament = world.rebuilt().expect("a stream that makes a tournament");
-    let (_, found) = team_or_new(&tournament, &team);
-    let player_id = team_player_or_new(found.as_ref(), &name);
-    let (other_id, _) = team_or_new(&tournament, &other);
-    let (by, at) = (world.by(), world.at());
-    let mut tournament = tournament;
-    let outcome = tournament
-        .update_team_player(
-            &other_id,
-            &player_id,
-            &TeamPlayerDetails {
-                name: &name,
-                world_ranking_name: None,
-            },
-            &by,
-            at,
-        )
-        .map_err(code_of);
-    world.keep_outcome(tournament, outcome);
+    world.ask(|tournament, by, at| {
+        let (_, found) = team_or_new(tournament, &team);
+        let player_id = team_player_or_new(found.as_ref(), &name);
+        let (other_id, _) = team_or_new(tournament, &other);
+        tournament
+            .update_team_player(
+                &other_id,
+                &player_id,
+                &TeamPlayerDetails {
+                    name: &name,
+                    world_ranking_name: None,
+                },
+                by,
+                at,
+            )
+            .map_err(code_of)
+    });
 }
 
 /// Asks the tournament to add the player `name` to the team known by `team`.
@@ -1080,14 +1076,14 @@ fn the_update_has_the_team_fly_the_flag(world: &mut Tournaments, flag: String) {
     world.team_update.flag = Some(flag);
 }
 
-/// Asks the tournament the stream makes to change the world ranking name of the player `name` of
-/// the team `team` to `changed`.
+/// Asks the tournament to change the world ranking name of the player `name` of the team `team` to
+/// `changed`.
 ///
 /// # Panics
 ///
-/// Where the stream makes no tournament, or the scenario named no moment or nobody to ask; or where
-/// the domain panics on changing it, which `Tournament::change_team_player_world_ranking_name` says
-/// never happens in practice.
+/// Where the scenario has no tournament, or named no moment or nobody to ask, as `Tournaments::ask`
+/// says; or where the domain panics on changing it, which
+/// `Tournament::change_team_player_world_ranking_name` says never happens in practice.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -1101,15 +1097,13 @@ fn the_world_ranking_name_of_the_team_player_is_changed(
     team: String,
     changed: String,
 ) {
-    let tournament = world.rebuilt().expect("a stream that makes a tournament");
-    let (team_id, found) = team_or_new(&tournament, &team);
-    let player_id = team_player_or_new(found.as_ref(), &name);
-    let (by, at) = (world.by(), world.at());
-    let mut tournament = tournament;
-    let outcome = tournament
-        .change_team_player_world_ranking_name(&team_id, &player_id, &changed, &by, at)
-        .map_err(code_of);
-    world.keep_outcome(tournament, outcome);
+    world.ask(|tournament, by, at| {
+        let (team_id, found) = team_or_new(tournament, &team);
+        let player_id = team_player_or_new(found.as_ref(), &name);
+        tournament
+            .change_team_player_world_ranking_name(&team_id, &player_id, &changed, by, at)
+            .map_err(code_of)
+    });
 }
 
 /// One change to a team player, as a step asks it: the player of the team, the name they are known
@@ -1162,18 +1156,6 @@ impl TeamPlayerChange<'_> {
             _ => tournament.move_team_player(team_id, player_id, Direction::Down, by, at),
         };
         outcome.map_err(code_of)
-    }
-}
-
-impl Tournaments {
-    /// The tournament a change left, with what it recorded, as a request's is kept; a refusal is
-    /// kept as the refusal, and the tournament it was asked of is what it was.
-    ///
-    /// What refused an earlier change is forgotten when this one succeeds, so that a step that
-    /// asks whether the last change was refused is not answered by one before it.
-    fn keep_outcome(&mut self, tournament: Tournament, outcome: Result<(), String>) {
-        self.refusal = outcome.err();
-        self.tournament = Some(tournament);
     }
 }
 
