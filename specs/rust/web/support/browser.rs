@@ -17,10 +17,10 @@ use playwright_rs::{Browser, Playwright};
 use tokio::sync::OnceCell;
 
 use super::control::setting_up_at_the_usual_moment;
+use super::hooks;
 use super::recaptcha::stand_in_for_recaptcha;
 use super::site::{end_another_site, forget, mark_the_log, site};
 use super::world::{ColourScheme, WebWorld};
-use super::hooks;
 
 /// The browser every scenario opens a context of its own in, with the driver that runs it, which
 /// has to be kept for as long as the browser is.
@@ -175,7 +175,11 @@ pub async fn after(world: Option<&mut WebWorld>) {
 /// scheme and its languages.
 fn like_the_first(world: &WebWorld) -> playwright_rs::protocol::BrowserContextOptionsBuilder {
     let mut options = BrowserContextOptions::builder().javascript_enabled(true);
-    if let Some(viewport) = world.page.as_ref().and_then(|page| page.viewport_size()) {
+    if let Some(viewport) = world
+        .page
+        .as_ref()
+        .and_then(playwright_rs::protocol::Page::viewport_size)
+    {
         options = options.viewport(viewport);
     }
     if let Some(scheme) = world.colour_scheme {
@@ -216,7 +220,10 @@ pub async fn with_scripting(world: &mut WebWorld, locale: Option<&str>) {
         .expect("a context with scripting");
     // The cookies the scenario has the first browser keep are as much a part of what it asked
     // for as its width is: the theme it chose, and the reader it is signed in as.
-    let cookies = first.cookies(None).await.expect("the first browser's cookies");
+    let cookies = first
+        .cookies(None)
+        .await
+        .expect("the first browser's cookies");
     scripted
         .add_cookies(&cookies)
         .await

@@ -87,7 +87,7 @@ pub async fn open_tab(world: &WebWorld, name: &str, tab: Tab) {
         .unwrap_or_else(|failure| panic!("The page of {name} would not open: {failure}"));
     world
         .page()
-        .locator(&format!("#tab-{}", tab.name()))
+        .locator(format!("#tab-{}", tab.name()))
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("The tab {} would not open: {failure}", tab.name()));

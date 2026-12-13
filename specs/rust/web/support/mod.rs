@@ -4,7 +4,6 @@
 //! casing, except `http`, `hooks` and `features`, which the TypeScript harness has no need of.
 pub mod admin_steps;
 pub mod answers;
-pub mod autofocus;
 pub mod browser;
 pub mod buttons;
 pub mod commentary_pages;

@@ -558,9 +558,8 @@ const WORDS: &[(&str, &str)] = &[
 ///
 /// Where the specs have no words for it.
 pub fn words_for(key: &str) -> &'static str {
-    WORDS
-        .iter()
-        .find(|(name, _)| *name == key)
-        .map(|(_, said)| *said)
-        .unwrap_or_else(|| panic!("The specs have no words for {key}."))
+    WORDS.iter().find(|(name, _)| *name == key).map_or_else(
+        || panic!("The specs have no words for {key}."),
+        |(_, said)| *said,
+    )
 }

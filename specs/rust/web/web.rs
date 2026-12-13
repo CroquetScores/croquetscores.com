@@ -21,12 +21,6 @@
 
 mod support;
 
-#[path = "admin/(home)/admin.steps.rs"]
-mod admin_home_admin;
-#[path = "admin/(home)/tournaments.steps.rs"]
-mod admin_home_tournaments;
-#[path = "admin/app.steps.rs"]
-mod admin_app;
 #[path = "admin/administrator/accounts/accounts.steps.rs"]
 mod admin_administrator_accounts_accounts;
 #[path = "admin/administrator/api_keys/api_keys.steps.rs"]
@@ -41,14 +35,18 @@ mod admin_administrator_import_world_ranking_players_import_world_ranking_player
 mod admin_administrator_logs_logs;
 #[path = "admin/administrator/notable_tournament/notable_tournament.steps.rs"]
 mod admin_administrator_notable_tournament_notable_tournament;
+#[path = "admin/app.steps.rs"]
+mod admin_app;
+#[path = "admin/(home)/admin.steps.rs"]
+mod admin_home_admin;
+#[path = "admin/(home)/tournaments.steps.rs"]
+mod admin_home_tournaments;
 #[path = "admin/in_case_of_emergency/in_case_of_emergency.steps.rs"]
 mod admin_in_case_of_emergency_in_case_of_emergency;
 #[path = "admin/newer_build.steps.rs"]
 mod admin_newer_build;
 #[path = "admin/tournaments/new/new.steps.rs"]
 mod admin_tournaments_new_new;
-#[path = "admin/{year}/{sport}/{slug}/tournament_sections.steps.rs"]
-mod admin_year_sport_slug_tournament_sections;
 #[path = "admin/{year}/{sport}/{slug}/competitions/{competition_slug}/view/modal_dialogs/add_players/add_players.steps.rs"]
 mod admin_year_sport_slug_competitions_competition_slug_view_modal_dialogs_add_players_add_players;
 #[path = "admin/{year}/{sport}/{slug}/competitions/{competition_slug}/view/modal_dialogs/carry_forward/carry_forward.steps.rs"]
@@ -73,6 +71,8 @@ mod admin_year_sport_slug_teams_team_slug_view_view;
 mod admin_year_sport_slug_tests_test_slug_view_modal_dialogs_test_score_test_score;
 #[path = "admin/{year}/{sport}/{slug}/tests/{test_slug}/view/view.steps.rs"]
 mod admin_year_sport_slug_tests_test_slug_view_view;
+#[path = "admin/{year}/{sport}/{slug}/tournament_sections.steps.rs"]
+mod admin_year_sport_slug_tournament_sections;
 #[path = "admin/{year}/{sport}/{slug}/view/modal_dialogs/competition/competition.steps.rs"]
 mod admin_year_sport_slug_view_modal_dialogs_competition_competition;
 #[path = "admin/{year}/{sport}/{slug}/view/modal_dialogs/delete/delete.steps.rs"]
@@ -149,6 +149,8 @@ mod api_v1_archived_archived;
 mod api_v1_changed_year_changed_year;
 #[path = "api/v1/competition_actions/competition_actions.steps.rs"]
 mod api_v1_competition_actions_competition_actions;
+#[path = "api/v1/competition/competition.steps.rs"]
+mod api_v1_competition_competition;
 #[path = "api/v1/competition_game_actions/competition_game_actions.steps.rs"]
 mod api_v1_competition_game_actions_competition_game_actions;
 #[path = "api/v1/competition_games/competition_games.steps.rs"]
@@ -157,8 +159,6 @@ mod api_v1_competition_games_competition_games;
 mod api_v1_competition_player_actions_competition_player_actions;
 #[path = "api/v1/competition_players/competition_players.steps.rs"]
 mod api_v1_competition_players_competition_players;
-#[path = "api/v1/competition/competition.steps.rs"]
-mod api_v1_competition_competition;
 #[path = "api/v1/countries/countries.steps.rs"]
 mod api_v1_countries_countries;
 #[path = "api/v1/create_tournament/create_tournament.steps.rs"]
@@ -263,10 +263,10 @@ mod common_web_app_manifest_web_app_manifest;
 mod common_whats_new_whats_new;
 #[path = "public/api_keys/api_keys.steps.rs"]
 mod public_api_keys_api_keys;
-#[path = "public/block_summary/block_summary.steps.rs"]
-mod public_block_summary_block_summary;
 #[path = "public/block/block.steps.rs"]
 mod public_block_block;
+#[path = "public/block_summary/block_summary.steps.rs"]
+mod public_block_summary_block_summary;
 #[path = "public/change_commentary_title/change_commentary_title.steps.rs"]
 mod public_change_commentary_title_change_commentary_title;
 #[path = "public/change_email_address/change_email_address.steps.rs"]
@@ -293,12 +293,12 @@ mod public_forget_account_forget_account;
 mod public_forgot_password_forgot_password;
 #[path = "public/group/group.steps.rs"]
 mod public_group_group;
+#[path = "public/help/help.steps.rs"]
+mod public_help_help;
 #[path = "public/help_in_english/help_in_english.steps.rs"]
 mod public_help_in_english_help_in_english;
 #[path = "public/help_landing_page/help_landing_page.steps.rs"]
 mod public_help_landing_page_help_landing_page;
-#[path = "public/help/help.steps.rs"]
-mod public_help_help;
 #[path = "public/home/home.steps.rs"]
 mod public_home_home;
 #[path = "public/java_script_required/java_script_required.steps.rs"]
@@ -323,14 +323,14 @@ mod public_players_players;
 mod public_privacy_privacy;
 #[path = "public/profile/profile.steps.rs"]
 mod public_profile_profile;
-#[path = "public/rankings_text_file/rankings_text_file.steps.rs"]
-mod public_rankings_text_file_rankings_text_file;
-#[path = "public/rankings_workbook/rankings_workbook.steps.rs"]
-mod public_rankings_workbook_rankings_workbook;
 #[path = "public/rankings/rankings.steps.rs"]
 mod public_rankings_rankings;
+#[path = "public/rankings_text_file/rankings_text_file.steps.rs"]
+mod public_rankings_text_file_rankings_text_file;
 #[path = "public/rankings/the_file.rs"]
 mod public_rankings_the_file;
+#[path = "public/rankings_workbook/rankings_workbook.steps.rs"]
+mod public_rankings_workbook_rankings_workbook;
 #[path = "public/register/register.steps.rs"]
 mod public_register_register;
 #[path = "public/registrations_suspended/registrations_suspended.steps.rs"]

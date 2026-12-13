@@ -21,9 +21,7 @@ pub struct Answered {
 impl Answered {
     /// The value of the header `name`, where the answer has one.
     pub fn header(&self, name: &str) -> Option<&str> {
-        self.headers
-            .get(name)
-            .and_then(|value| value.to_str().ok())
+        self.headers.get(name).and_then(|value| value.to_str().ok())
     }
 
     /// Every `Set-Cookie` the answer carries.

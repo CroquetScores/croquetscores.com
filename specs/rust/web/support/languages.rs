@@ -3,9 +3,6 @@
 //! again rather than read from the site, since a site that changed them should fail these
 //! scenarios and not follow them. The TypeScript harness's is `specs/web/support/languages.ts`.
 
-/// The test locale's tag.
-pub const TEST_LOCALE_TAG: &str = "en-XA";
-
 /// How the test locale marks the beginning of every phrase.
 pub const OPENS: &str = "⟦";
 

@@ -189,7 +189,12 @@ fn url_of(environment: &HashMap<String, String>, name: &str) -> String {
 pub fn random_hex(bytes: usize) -> String {
     let mut made = vec![0_u8; bytes];
     getrandom::fill(&mut made).expect("random bytes");
-    made.iter().map(|byte| format!("{byte:02x}")).collect()
+    made.iter()
+        .fold(String::with_capacity(bytes * 2), |mut written, byte| {
+            use std::fmt::Write as _;
+            write!(written, "{byte:02x}").expect("writing to a string");
+            written
+        })
 }
 
 fn secret() -> String {
@@ -208,7 +213,10 @@ fn free_port() -> u16 {
 }
 
 /// Keeps every line `stream` says, in the run's log and in `said`.
-fn keep_lines(stream: impl AsyncRead + Unpin + Send + 'static, said: std::sync::Arc<Mutex<Vec<String>>>) {
+fn keep_lines(
+    stream: impl AsyncRead + Unpin + Send + 'static,
+    said: std::sync::Arc<Mutex<Vec<String>>>,
+) {
     tokio::spawn(async move {
         let mut lines = BufReader::new(stream).lines();
         while let Ok(Some(line)) = lines.next_line().await {
@@ -257,10 +265,12 @@ async fn start() -> Started {
     );
 
     let database = format!("{PREFIX}{suffix}");
-    sqlx::query(AssertSqlSafe(format!(r#"create database "{database}" template "{template}""#)))
-        .execute(&maintenance)
-        .await
-        .expect("the run's database made");
+    sqlx::query(AssertSqlSafe(format!(
+        r#"create database "{database}" template "{template}""#
+    )))
+    .execute(&maintenance)
+    .await
+    .expect("the run's database made");
 
     let folder = std::env::temp_dir().join(format!("web-spec-site-{suffix}"));
     std::fs::create_dir_all(&folder).expect("a folder for the site's files");
@@ -274,7 +284,10 @@ async fn start() -> Started {
         ("TEST_CONTROL_TOKEN", token.clone()),
         // Written out here and not read from the site: what an account brought over from the old
         // site was hashed with, in the site's hands.
-        ("OLD_SITE_PASSWORD_SALT", "the old site's site-wide salt".to_owned()),
+        (
+            "OLD_SITE_PASSWORD_SALT",
+            "the old site's site-wide salt".to_owned(),
+        ),
         // The browser reaches the site on 127.0.0.1, which is trusted to say which website it
         // addressed, as something in front of the site would.
         ("TRUSTED_PROXY", "127.0.0.1".to_owned()),
@@ -284,8 +297,14 @@ async fn start() -> Started {
         // Every scenario asks its one site for pages from 127.0.0.1, so the allowance a reader is
         // given would run out within a minute of scenarios, and the rest would be refused.
         ("PAGE_REQUESTS_A_MINUTE", "1000000000".to_owned()),
-        ("ADMINISTRATOR_EMAIL_ADDRESS", "administrator@example.com".to_owned()),
-        ("ADMINISTRATOR_EMAIL_FROM_NAME", "The administrator".to_owned()),
+        (
+            "ADMINISTRATOR_EMAIL_ADDRESS",
+            "administrator@example.com".to_owned(),
+        ),
+        (
+            "ADMINISTRATOR_EMAIL_FROM_NAME",
+            "The administrator".to_owned(),
+        ),
         ("SESSION_COOKIE_SECRET", secret()),
         ("TOKEN_SIGNING_KEY", secret()),
         ("ACCOUNT_ENCRYPTION_KEY", secret()),
@@ -332,10 +351,7 @@ async fn spawn_site(
         match spawn_site_on_a_free_port(environment, settings).await {
             Ok(started) => return started,
             Err(failure) => {
-                assert!(
-                    failure.contains("in use") && attempt < 5,
-                    "{failure}"
-                );
+                assert!(failure.contains("in use") && attempt < 5, "{failure}");
                 attempt += 1;
             }
         }
@@ -434,8 +450,7 @@ pub async fn site_told(settings: &[(&str, &str)]) -> RunningSite {
         .lock()
         .await
         .as_ref()
-        .map(|another| another.settings.clone())
-        .unwrap_or_default();
+        .map_or_else(HashMap::new, |another| another.settings.clone());
     for (name, value) in settings {
         told.insert((*name).to_owned(), (*value).to_owned());
     }
@@ -561,8 +576,7 @@ pub async fn forget() {
     // table the reset needs, and is over in a moment.
     let mut attempt = 1;
     loop {
-        let answer =
-            posted_until_answered(&format!("{base_url}/__test/reset"), &token, None).await;
+        let answer = posted_until_answered(&format!("{base_url}/__test/reset"), &token, None).await;
         if answer.status() == 204 {
             return;
         }
@@ -588,9 +602,11 @@ pub async fn stop() {
     if let Some(started) = STARTED.get() {
         for name in [&started.database, &started.template] {
             // Left behind where it will not drop, and named so that it is known for what it is.
-            let _ = sqlx::query(AssertSqlSafe(format!(r#"drop database if exists "{name}" with (force)"#)))
-                .execute(&started.maintenance)
-                .await;
+            let _ = sqlx::query(AssertSqlSafe(format!(
+                r#"drop database if exists "{name}" with (force)"#
+            )))
+            .execute(&started.maintenance)
+            .await;
         }
         started.maintenance.close().await;
         let _ = std::fs::remove_dir_all(&started.folder);

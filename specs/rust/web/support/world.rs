@@ -11,7 +11,7 @@
 use std::any::{Any, TypeId};
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 
 use cucumber::World;
 use playwright_rs::{BrowserContext, Page};
@@ -164,7 +164,10 @@ impl std::fmt::Debug for WebWorld {
 impl WebWorld {
     // Infallible, and async only because cucumber's `init` may be: the site and the browser are
     // reached in the hook that runs before each scenario (browser.rs), which knows its tags.
-    #[allow(clippy::unused_async)]
+    #[expect(
+        clippy::unused_async_trait_impl,
+        reason = "cucumber's init is awaited, and the world needs nothing awaited to be made"
+    )]
     async fn new() -> Self {
         Self {
             base_url: String::new(),
@@ -227,11 +230,6 @@ impl WebWorld {
         self.context
             .as_ref()
             .expect("This scenario has no browser. Tag it @browser.")
-    }
-
-    /// Whether the scenario's browser never loads Google's script.
-    pub fn is_recaptcha_blocked(&self) -> bool {
-        self.recaptcha_blocked.load(Ordering::SeqCst)
     }
 
     /// What a module keeps for this scenario as a `T`, where it has kept one.

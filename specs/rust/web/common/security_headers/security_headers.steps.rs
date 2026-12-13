@@ -24,7 +24,9 @@ async fn asked(world: &mut WebWorld, url: &str) {
 }
 
 fn header<'a>(world: &'a WebWorld, name: &str) -> &'a str {
-    let Headers(headers) = world.kept::<Headers>().expect("Nothing has been asked for.");
+    let Headers(headers) = world
+        .kept::<Headers>()
+        .expect("Nothing has been asked for.");
     headers
         .get(name)
         .and_then(|value| value.to_str().ok())
@@ -93,10 +95,7 @@ async fn it_asks_for_that_for_a_year(world: &mut WebWorld) {
 #[then("it does not ask for that of the sites beneath this one")]
 async fn it_does_not_ask_for_that_of_the_sites_beneath_this_one(world: &mut WebWorld) {
     let said = header(world, "strict-transport-security");
-    assert!(
-        !said.to_lowercase().contains("includesubdomains"),
-        "{said}"
-    );
+    assert!(!said.to_lowercase().contains("includesubdomains"), "{said}");
 }
 
 #[then("it asks that its kind is not guessed")]
@@ -157,7 +156,10 @@ async fn its_policy_allows_forms_to_be_sent_to_nowhere_else(world: &mut WebWorld
         "https://accounts.google.com",
     ];
     for place in policy_for(world, "form-action") {
-        assert!(named.contains(&place.as_str()), "Forms may be sent to {place}.");
+        assert!(
+            named.contains(&place.as_str()),
+            "Forms may be sent to {place}."
+        );
     }
 }
 

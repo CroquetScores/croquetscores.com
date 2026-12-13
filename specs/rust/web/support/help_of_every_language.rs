@@ -57,10 +57,7 @@ fn written_in(page: &str) -> Option<&str> {
 // which is not a language anybody writes the help in.
 async fn languages_of(world: &WebWorld) -> Vec<String> {
     let page = ask(world, "/help", "en").await;
-    let form = LANGUAGE_FORM
-        .find(&page)
-        .map(|found| found.as_str())
-        .unwrap_or_default();
+    let form = LANGUAGE_FORM.find(&page).map_or("", |found| found.as_str());
     let list = SELECT
         .captures(form)
         .and_then(|found| found.get(1))
@@ -103,8 +100,7 @@ async fn the_help_of_every_language(world: &mut WebWorld) {
 pub async fn read_each(world: &mut WebWorld, name: &str) {
     let tags = world
         .kept::<EveryLanguage>()
-        .map(|EveryLanguage(tags)| tags.clone())
-        .unwrap_or_default();
+        .map_or_else(Vec::new, |EveryLanguage(tags)| tags.clone());
     let mut read = Vec::new();
     for tag in tags {
         let address = if name.is_empty() {
@@ -134,8 +130,7 @@ async fn the_page_of_each_is_read(world: &mut WebWorld, name: String) {
 fn every_read(world: &WebWorld) -> &[Read] {
     world
         .kept::<EveryRead>()
-        .map(|EveryRead(read)| read.as_slice())
-        .unwrap_or_default()
+        .map_or(&[], |EveryRead(read)| read.as_slice())
 }
 
 #[then("each has a title")]

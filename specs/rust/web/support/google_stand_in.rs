@@ -69,6 +69,10 @@ enum NameSaid {
 
 /// How a token is signed, where it is not signed as it should be.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[expect(
+    dead_code,
+    reason = "a way the stand-in can misbehave, as the TypeScript one can, that no scenario asks for yet"
+)]
 pub enum Signing {
     /// With a key the stand-in does not publish.
     Unpublished,
@@ -78,6 +82,10 @@ pub enum Signing {
 
 /// The nonce a token carries, where it is not the one the reader was sent with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[expect(
+    dead_code,
+    reason = "a way the stand-in can misbehave, as the TypeScript one can, that no scenario asks for yet"
+)]
 pub enum Nonce {
     /// Another one.
     Another,
@@ -87,6 +95,10 @@ pub enum Nonce {
 
 /// How the stand-in answers for its keys, where it does not answer with them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[expect(
+    dead_code,
+    reason = "a way the stand-in can misbehave, as the TypeScript one can, that no scenario asks for yet"
+)]
 pub enum Keys {
     /// Not at all: it hangs up.
     NoAnswer,

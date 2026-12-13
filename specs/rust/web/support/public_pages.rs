@@ -155,6 +155,13 @@ struct LastName(String);
 /// Whether the organiser of the scenario's tournaments has been made.
 struct OrganiserMade;
 
+/// What the control says of a tournament it made.
+#[derive(Deserialize)]
+struct Made {
+    id: String,
+    address: String,
+}
+
 async fn make_tournament(
     world: &mut WebWorld,
     name: &str,
@@ -199,11 +206,6 @@ async fn make_tournament(
         "The site would not make it: {} {}",
         answer.status, answer.body
     );
-    #[derive(Deserialize)]
-    struct Made {
-        id: String,
-        address: String,
-    }
     let Made { id, address } = answer.json();
     let Value::Object(request) = request else {
         unreachable!("a tournament's request is an object")

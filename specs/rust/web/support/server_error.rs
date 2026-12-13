@@ -63,8 +63,7 @@ pub async fn answer_next_get(
             async move {
                 let request = route.request();
                 let path = Url::parse(&request.url())
-                    .map(|url| url.path().to_owned())
-                    .unwrap_or_default();
+                    .map_or_else(|_| String::new(), |url| url.path().to_owned());
                 if request.method() != "GET"
                     || !asks.is_match(&path)
                     || answered.swap(true, Ordering::SeqCst)

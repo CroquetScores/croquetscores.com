@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 
 use super::control::{ask, encoded};
 use super::world::WebWorld;
@@ -20,9 +20,6 @@ pub struct KeptPlayer {
     pub handicap: Option<String>,
     pub flag: Option<String>,
     pub world_ranking_name: Option<String>,
-    pub slug: String,
-    pub order: i64,
-    pub archived: bool,
 }
 
 /// A player of a team, as it is kept.
@@ -43,8 +40,6 @@ pub struct KeptTeam {
     pub short_name: String,
     pub flag: Option<String>,
     pub slug: String,
-    pub order: i64,
-    pub archived: bool,
     pub players: Vec<KeptTeamPlayer>,
 }
 
@@ -55,8 +50,31 @@ pub struct KeptRules {
     pub handicap: bool,
     pub draws_allowed: bool,
     pub world_rankings: bool,
+    #[serde(deserialize_with = "whole_or_none")]
     pub maximum_hoops: Option<i64>,
-    pub advantage: bool,
+}
+
+/// A number that is whole, however it is written: the site may write 13 as `13.0`, which is the
+/// same number in JSON, and a scenario counts hoops in whole numbers.
+fn whole_or_none<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<i64>, D::Error> {
+    let Some(number) = Option::<serde_json::Number>::deserialize(deserializer)? else {
+        return Ok(None);
+    };
+    if let Some(whole) = number.as_i64() {
+        return Ok(Some(whole));
+    }
+    number
+        .as_f64()
+        .filter(|each| each.fract() == 0.0 && each.abs() < 9e15)
+        .map(|each| {
+            #[expect(
+                clippy::cast_possible_truncation,
+                reason = "whole, and well within what an i64 holds, as the filter says"
+            )]
+            let whole = each as i64;
+            Some(whole)
+        })
+        .ok_or_else(|| serde::de::Error::custom(format!("{number} is not a whole number")))
 }
 
 /// The kind of competition.
@@ -86,11 +104,8 @@ pub struct KeptCompetition {
     pub name: String,
     pub slug: String,
     pub order: i64,
-    pub archived: bool,
     pub kind: KeptKind,
     pub places: Option<i64>,
-    pub first_team: Option<String>,
-    pub second_team: Option<String>,
     pub expected_matches: Option<i64>,
     pub best_of: Option<i64>,
     pub group: Option<String>,
@@ -102,26 +117,24 @@ pub struct KeptCompetition {
     pub finishes: Option<String>,
 }
 
-/// What a tournament holds.
+/// What a tournament holds. Only what a step reads: the rest of the site's answer is let go.
 #[derive(Clone, Debug, Deserialize)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the site's answer, as it is written, where each is a fact of its own"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct Kept {
     pub id: String,
     pub format: String,
-    pub sport: String,
-    pub country: String,
     pub region: Option<String>,
     pub subtitle: Option<String>,
-    pub starts: String,
-    pub finishes: String,
     pub national: bool,
     pub international: bool,
     pub level_tests_drawn: bool,
     pub address: String,
-    pub name: String,
     pub archived: bool,
     pub managers: Vec<String>,
-    pub scorers: Vec<String>,
     pub players: Vec<KeptPlayer>,
     pub teams: Vec<KeptTeam>,
     pub competitions: Vec<KeptCompetition>,
@@ -191,9 +204,6 @@ pub struct KeptGame {
     pub loser_score: i64,
     pub winner_written: String,
     pub loser_written: String,
-    pub marked: bool,
-    pub archived: bool,
-    pub withdrawn: bool,
 }
 
 /// A player of a competition, as it is kept.
@@ -202,7 +212,6 @@ pub struct KeptGame {
 pub struct KeptCompetitionPlayer {
     pub id: String,
     pub tournament_player: String,
-    pub order: i64,
     pub withdrawn: bool,
     pub bye: bool,
     pub carry_forward: HashMap<String, i64>,

@@ -28,7 +28,7 @@ fn set_up_at() -> String {
 
 /// What is set up from here on is said to have been done at `moment`.
 pub fn setting_up_at(moment: &str) {
-    *SET_UP_AT.lock().expect("the moment of setting up") = moment.to_owned();
+    moment.clone_into(&mut SET_UP_AT.lock().expect("the moment of setting up"));
 }
 
 /// A second after what is set up is said to have been done. A comment edited at the very moment
@@ -74,7 +74,6 @@ impl Answer {
 #[derive(Clone, Copy, Debug)]
 pub enum Method {
     Post,
-    Delete,
 }
 
 /// Calls the control at `path`, with `given` as its body where there is one. What is set up for a
@@ -85,9 +84,10 @@ pub enum Method {
 ///
 /// Where the site cannot be reached.
 pub async fn call(method: Method, path: &str, given: Option<Value>) -> Answer {
-    let dated = regex::Regex::new(r"^/(tournaments|competitions|commentaries|world-ranking-players)")
-        .expect("the pattern")
-        .is_match(path);
+    let dated =
+        regex::Regex::new(r"^/(tournaments|competitions|commentaries|world-ranking-players)")
+            .expect("the pattern")
+            .is_match(path);
     let body = match given {
         Some(Value::Object(given)) if dated => {
             let mut body = Map::new();
@@ -101,7 +101,6 @@ pub async fn call(method: Method, path: &str, given: Option<Value>) -> Answer {
     let url = format!("{}/__test{path}", running.base_url);
     let mut request = match method {
         Method::Post => client().post(&url),
-        Method::Delete => client().delete(&url),
     }
     .header("x-test-control", &running.token);
     if let Some(body) = body {
@@ -260,10 +259,13 @@ pub async fn emails_for(address: &str) -> Vec<QueuedEmail> {
 
 /// How many accounts the site has for `address`: none or one.
 pub async fn accounts_for(address: &str) -> usize {
-    ask(&format!("/accounts/count?emailAddress={}", encoded(address)))
-        .await
-        .json::<Count>()
-        .count
+    ask(&format!(
+        "/accounts/count?emailAddress={}",
+        encoded(address)
+    ))
+    .await
+    .json::<Count>()
+    .count
 }
 
 /// What the site's reCAPTCHA is told.
@@ -322,11 +324,6 @@ pub async fn details_of_account(address: &str) -> AccountDetails {
     answer.json()
 }
 
-/// What the site calls the account for `address`.
-pub async fn name_of_account(address: &str) -> Option<String> {
-    details_of_account(address).await.name
-}
-
 /// The link in the newest email still to be sent to `address` (of `kind`, where given), which is
 /// the one a reader would follow.
 ///
@@ -337,8 +334,7 @@ pub async fn latest_link_to(address: &str, kind: Option<&str>) -> String {
     emails_for(address)
         .await
         .into_iter()
-        .filter(|email| !email.given_up && kind.is_none_or(|kind| email.kind == kind))
-        .next_back()
+        .rfind(|email| !email.given_up && kind.is_none_or(|kind| email.kind == kind))
         .and_then(|email| email.link)
         .unwrap_or_else(|| panic!("No email carrying a link is queued for {address}."))
 }
@@ -439,10 +435,13 @@ pub async fn check_password_of(address: &str, password: &str) -> PasswordCheck {
 
 /// How many sessions the site holds for the account for `address`.
 pub async fn sessions_of(address: &str) -> usize {
-    ask(&format!("/accounts/sessions?emailAddress={}", encoded(address)))
-        .await
-        .json::<Count>()
-        .count
+    ask(&format!(
+        "/accounts/sessions?emailAddress={}",
+        encoded(address)
+    ))
+    .await
+    .json::<Count>()
+    .count
 }
 
 /// Asks the account for `address` to forget itself, as its page does: the link is emailed.
@@ -466,10 +465,13 @@ pub async fn ask_to_forget(address: &str) {
 
 /// How many sessions the site holds for the account with this id.
 pub async fn sessions_of_id(account_id: &str) -> usize {
-    ask(&format!("/accounts/sessions?accountId={}", encoded(account_id)))
-        .await
-        .json::<Count>()
-        .count
+    ask(&format!(
+        "/accounts/sessions?accountId={}",
+        encoded(account_id)
+    ))
+    .await
+    .json::<Count>()
+    .count
 }
 
 /// Who failed to sign in: an account by its address, or a machine by its own.
@@ -500,10 +502,13 @@ pub async fn say_failed_sign_ins_happened(who: Who<'_>, times: u32, minutes_ago:
 
 /// How many sign ins as `address` the site has counted as failed.
 pub async fn failed_sign_ins_as(address: &str) -> usize {
-    ask(&format!("/signins/failed?emailAddress={}", encoded(address)))
-        .await
-        .json::<Count>()
-        .count
+    ask(&format!(
+        "/signins/failed?emailAddress={}",
+        encoded(address)
+    ))
+    .await
+    .json::<Count>()
+    .count
 }
 
 /// The id of the account the session cookie `cookie` belongs to, if any.

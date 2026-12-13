@@ -21,7 +21,13 @@ use futures::stream;
 pub struct Cli {
     /// A glob of the feature files to run, from the root of the repository. Told none, every
     /// feature under the path the runner is given is run.
-    #[arg(id = "input", long = "input", short = 'i', value_name = "glob", global = true)]
+    #[arg(
+        id = "input",
+        long = "input",
+        short = 'i',
+        value_name = "glob",
+        global = true
+    )]
     pub features: Option<String>,
 }
 
@@ -66,17 +72,18 @@ fn parse_file(path: &Path) -> Result<gherkin::Feature, cucumber::parser::Error> 
             source,
         })
     })?;
-    let mut feature = gherkin::Feature::parse(readable(&text), GherkinEnv::default()).map_err(
-        |source| {
+    let mut feature =
+        gherkin::Feature::parse(readable(&text), GherkinEnv::default()).map_err(|source| {
             cucumber::parser::Error::from(gherkin::ParseFileError::Parsing {
                 path: path.to_path_buf(),
                 error: None,
                 source,
             })
-        },
-    )?;
+        })?;
     feature.path = Some(path.to_path_buf());
-    feature.expand_examples().map_err(cucumber::parser::Error::from)
+    feature
+        .expand_examples()
+        .map_err(cucumber::parser::Error::from)
 }
 
 /// Every feature file `walker` finds, in the order of their paths, as cucumber-rs reads them.
