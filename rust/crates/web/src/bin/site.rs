@@ -91,16 +91,10 @@ use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::server::{
     Application, Serving, build_application, give_the_accounts_their_operations,
-    give_the_admin_its_accounts, give_the_admin_its_administration,
-    give_the_admin_its_competitions, give_the_admin_its_lists, give_the_admin_its_notes,
-    give_the_admin_its_players, give_the_admin_its_teams, give_the_admin_its_tournaments,
-    give_the_api_its_operations, give_the_api_its_world_rankings,
-    give_the_api_keys_their_operations, give_the_control_accounts, give_the_control_the_build,
-    give_the_control_tournaments, give_the_help_its_search, give_the_home_page_its_operations,
-    give_the_notes_and_commentaries_their_operations, give_the_search_its_operations,
-    give_the_sitemap_its_operations, give_the_tournament_pages_their_operations, google_routes,
-    make_the_help_searchable, report_failures, repository_root, router, signed_links, signing_in,
-    tell_of_outages,
+    give_the_admin_its_accounts, give_the_admin_its_tournaments, give_the_api_its_world_rankings,
+    give_the_control_accounts, give_the_control_the_build, give_the_control_tournaments,
+    give_the_site_its_operations, google_routes, make_the_help_searchable, report_failures,
+    repository_root, router, signed_links, signing_in, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
@@ -108,25 +102,6 @@ use croquetscores_web::test_locale::offered_with;
 use sqlx::PgPool;
 use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;
-
-// Every operation of the site's that is handed nothing of the site's own, registered with its
-// mediator.
-fn give_the_site_its_operations(application: &mut Application) -> Result<(), Refused> {
-    give_the_api_its_operations(application)
-        .and_then(|()| give_the_sitemap_its_operations(application))
-        .and_then(|()| give_the_home_page_its_operations(application))
-        .and_then(|()| give_the_search_its_operations(application))
-        .and_then(|()| give_the_tournament_pages_their_operations(application))
-        .and_then(|()| give_the_notes_and_commentaries_their_operations(application))
-        .and_then(|()| give_the_help_its_search(application))
-        .and_then(|()| give_the_api_keys_their_operations(application))
-        .and_then(|()| give_the_admin_its_lists(application))
-        .and_then(|()| give_the_admin_its_players(application))
-        .and_then(|()| give_the_admin_its_teams(application))
-        .and_then(|()| give_the_admin_its_competitions(application))
-        .and_then(|()| give_the_admin_its_notes(application))
-        .and_then(|()| give_the_admin_its_administration(application))
-}
 
 // Every language the site is written in, English first as the one it falls back to, in the
 // order `server.ts` offers them, and after them the test locale, which is offered only to a

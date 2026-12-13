@@ -605,6 +605,7 @@ dependencies = [
  "pulldown-cmark",
  "pulldown-cmark-escape",
  "regex",
+ "reqwest",
  "scraper",
  "serde",
  "serde_json",
