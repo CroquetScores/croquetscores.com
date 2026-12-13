@@ -223,6 +223,83 @@ fn the_page_shows_the_picture(world: &mut Help, picture: String) {
     );
 }
 
+// What the build checks ------------------------------------------------------------------------
+
+/// Checks that the page lists a link to the page the help names `name`.
+///
+/// # Panics
+///
+/// Where the page lists no link to it, or no help page has been converted.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the page lists a link to {string}")]
+fn the_page_lists_a_link_to(world: &mut Help, name: String) {
+    let listed = &world.converted().pages_linked_to;
+    assert!(listed.contains(&name), "{listed:?}");
+}
+
+/// Checks that the page lists a link to the first page of the help, which the help names "".
+///
+/// # Panics
+///
+/// Where the page lists no link to it, or no help page has been converted.
+#[then(expr = "the page lists a link to the first page")]
+fn the_page_lists_a_link_to_the_first_page(world: &mut Help) {
+    let listed = &world.converted().pages_linked_to;
+    assert!(listed.iter().any(String::is_empty), "{listed:?}");
+}
+
+/// Checks that the page lists no links.
+///
+/// # Panics
+///
+/// Where the page lists one, or no help page has been converted.
+#[then(expr = "the page lists no links")]
+fn the_page_lists_no_links(world: &mut Help) {
+    assert_eq!(world.converted().pages_linked_to, Vec::<String>::new());
+}
+
+/// Checks that the page lists the picture the help names `name`.
+///
+/// # Panics
+///
+/// Where the page does not list it, or no help page has been converted.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the page lists the picture {string}")]
+fn the_page_lists_the_picture(world: &mut Help, name: String) {
+    let listed = &world.converted().images_shown;
+    assert!(listed.contains(&name), "{listed:?}");
+}
+
+/// Checks the date the page says it was released.
+///
+/// # Panics
+///
+/// Where the page does not say it was released on `date`, or no help page has been converted.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the page says it was released on {string}")]
+fn the_page_says_it_was_released_on(world: &mut Help, date: String) {
+    assert_eq!(world.converted().released.as_deref(), Some(date.as_str()));
+}
+
+/// Checks that the page does not say when it was released.
+///
+/// # Panics
+///
+/// Where it does, or no help page has been converted.
+#[then(expr = "the page does not say when it was released")]
+fn the_page_does_not_say_when_it_was_released(world: &mut Help) {
+    assert_eq!(world.converted().released, None);
+}
+
 // Headings and words ---------------------------------------------------------------------------
 
 /// The heading listed at `at` among the page's headings, counted from nought.

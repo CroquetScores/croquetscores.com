@@ -6,13 +6,10 @@
 //! or on GitHub. On the site neither means anything, so each is turned into where the page or
 //! the picture is found.
 //!
-//! Only what the feature holds is here: the page, what it is called, and its headings and words
-//! for the help to be searched. The pages a page links to, the pictures it shows and the date a
-//! page of what's new says it was released, which `helpPages.ts` also gives, are for the build
-//! of the help, which is still the TypeScript one's, and wait for it. What's new reads the date
-//! the build wrote (`help_library.rs`).
+//! A page also says which pages it links to, which pictures it shows, and when a page of what's
+//! new was released, for the build of the help (`help_build.rs`) to check and to write beside it.
 
-use pulldown_cmark::{CowStr, Event, LinkType, Tag, TagEnd};
+use pulldown_cmark::{CowStr, Event, HeadingLevel, LinkType, Tag, TagEnd};
 
 use crate::markdown::{as_markdown_it_reads, read_as_markdown_it};
 
@@ -36,6 +33,13 @@ pub struct ConvertedHelpPage {
     pub headings: Vec<String>,
     /// What is written under the headings, as the words it says and no markup.
     pub text: String,
+    /// Where the pages it links to are, as the help names them: "" is the first.
+    pub pages_linked_to: Vec<String>,
+    /// Where the pictures it shows are, as the help names them beneath its folder of pictures.
+    pub images_shown: Vec<String>,
+    /// The date, as 2026-10-13, a page of what's new says it was released, by a second level
+    /// heading "Released 2026-10-13"; nothing where it says none.
+    pub released: Option<String>,
 }
 
 /// Pictures are kept once, among the English pages, and the other languages reach them from
@@ -83,7 +87,8 @@ fn resolved(folder: &str, target: &str) -> String {
 /// What a picture is called wherever the help is read from: where it is among the English
 /// pages, less the folder of pictures it sits in, since the site has no use for a folder that
 /// holds only pictures.
-fn help_image_name(resolved: &str) -> String {
+#[must_use]
+pub fn help_image_name(resolved: &str) -> String {
     let name = without_english(resolved);
     let folder = folder_of(name);
     let parent = if file_of(folder) == "images" {
@@ -99,7 +104,8 @@ fn help_image_name(resolved: &str) -> String {
 }
 
 /// What a page is called wherever the help is read from: "" is the first.
-fn help_page_name(resolved: &str) -> &str {
+#[must_use]
+pub fn help_page_name(resolved: &str) -> &str {
     let name = without_english(resolved);
     let name = name.strip_suffix(".md").unwrap_or(name);
     if name == "index" {
@@ -124,8 +130,9 @@ fn is_elsewhere(address: &str) -> bool {
     address.starts_with('/') || address.starts_with('#') || scheme_of(address).is_some()
 }
 
-/// Where a link written in a page in `folder` leads on the site.
-fn page_address(folder: &str, written: &str) -> String {
+/// Where a link written in a page in `folder` leads on the site, and the page it leads to as the
+/// help names it.
+fn page_address(folder: &str, written: &str) -> (String, String) {
     let mut pieces = written.split('#');
     let target = pieces.next().unwrap_or_default();
     let name = resolved(folder, target);
@@ -139,7 +146,7 @@ fn page_address(folder: &str, written: &str) -> String {
         address.push('#');
         address.push_str(fragment);
     }
-    address
+    (address, name.to_owned())
 }
 
 /// The heading without the bookmark written at its end, and the bookmark, where `words` ends
@@ -156,9 +163,16 @@ fn bookmarked(words: &str) -> Option<(&str, &str)> {
     is_bookmark.then(|| (heading.trim_end(), bookmark))
 }
 
+/// The pages a page links to and the pictures it shows, as the help names them.
+#[derive(Default)]
+struct Reached {
+    pages: Vec<String>,
+    images: Vec<String>,
+}
+
 /// The page as the run of things written in it, with each tag shown as written, each link and
 /// picture turned into where it is found, and each bookmark taken out of its heading's words.
-fn read<'page>(source: &'page str, folder: &str) -> Vec<Event<'page>> {
+fn read<'page>(source: &'page str, folder: &str, reached: &mut Reached) -> Vec<Event<'page>> {
     let mut events: Vec<Event<'page>> = Vec::new();
     let mut heading: Option<usize> = None;
     // The last run of words, as it was written.
@@ -184,7 +198,9 @@ fn read<'page>(source: &'page str, folder: &str) -> Vec<Event<'page>> {
                     dest_url: if stays {
                         dest_url
                     } else {
-                        page_address(folder, &dest_url).into()
+                        let (address, name) = page_address(folder, &dest_url);
+                        reached.pages.push(name);
+                        address.into()
                     },
                     title,
                     id,
@@ -202,7 +218,9 @@ fn read<'page>(source: &'page str, folder: &str) -> Vec<Event<'page>> {
                         dest_url
                     } else {
                         let name = help_image_name(&resolved(folder, &dest_url));
-                        format!("{HELP_IMAGES_PATH}/{name}").into()
+                        let address = format!("{HELP_IMAGES_PATH}/{name}");
+                        reached.images.push(name);
+                        address.into()
                     },
                     title,
                     id,
@@ -250,6 +268,23 @@ fn read<'page>(source: &'page str, folder: &str) -> Vec<Event<'page>> {
     events
 }
 
+/// The date a heading says a page was released, where it is "Released " and a date written as
+/// 2026-10-13 and nothing else. Read from a heading rather than from a line of its own, so that
+/// the date is on the page for a reader as well as for the alert: the page says what it is, and
+/// the alert goes by what the page says.
+fn released_by(heading: &str) -> Option<&str> {
+    let date = heading.strip_prefix("Released ")?;
+    let is_date = date.len() == "2026-10-13".len()
+        && date.char_indices().all(|(at, character)| {
+            if at == 4 || at == 7 {
+                character == '-'
+            } else {
+                character.is_ascii_digit()
+            }
+        });
+    is_date.then_some(date)
+}
+
 /// What a page is called, and its headings and words, gathered as the page is gone through.
 #[derive(Default)]
 struct Words {
@@ -260,6 +295,10 @@ struct Words {
     run: String,
     headings_begun: usize,
     in_heading: bool,
+    /// Whether the heading being gone through is of the second level, which is where a page of
+    /// what's new says when it was released.
+    in_second_heading: bool,
+    released: Option<String>,
     in_code: bool,
     pictures: usize,
 }
@@ -289,6 +328,9 @@ impl Words {
         // Headings and the text under them are kept apart because a search weighs a word in
         // a heading above the same word in a paragraph.
         if self.in_heading {
+            if self.in_second_heading && self.released.is_none() {
+                self.released = released_by(&words).map(str::to_owned);
+            }
             self.headings.push(words);
         } else {
             self.paragraphs.push(words);
@@ -309,14 +351,16 @@ impl Words {
                 TagEnd::Emphasis | TagEnd::Strong | TagEnd::Strikethrough | TagEnd::Link,
             ) => {}
             // Everything else begins or ends a block, and a run of words is within one.
-            Event::Start(Tag::Heading { .. }) => {
+            Event::Start(Tag::Heading { level, .. }) => {
                 self.end_run();
                 self.headings_begun += 1;
                 self.in_heading = true;
+                self.in_second_heading = *level == HeadingLevel::H2;
             }
             Event::End(TagEnd::Heading(_)) => {
                 self.end_run();
                 self.in_heading = false;
+                self.in_second_heading = false;
             }
             Event::Start(Tag::CodeBlock(_)) => {
                 self.end_run();
@@ -341,7 +385,8 @@ impl Words {
 #[must_use]
 pub fn convert_help_page(source: &str, page_path: &str) -> ConvertedHelpPage {
     let source = as_markdown_it_reads(source);
-    let events = read(&source, folder_of(page_path));
+    let mut reached = Reached::default();
+    let events = read(&source, folder_of(page_path), &mut reached);
 
     // What is searched is taken from the page as it was written and not from the HTML made
     // of it, in which a picture's address and a link's would be words too.
@@ -361,5 +406,8 @@ pub fn convert_help_page(source: &str, page_path: &str) -> ConvertedHelpPage {
         html,
         headings: words.headings,
         text: words.paragraphs.join(" "),
+        pages_linked_to: reached.pages,
+        images_shown: reached.images,
+        released: words.released,
     }
 }
