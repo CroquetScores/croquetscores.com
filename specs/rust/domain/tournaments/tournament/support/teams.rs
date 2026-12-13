@@ -1006,8 +1006,8 @@ fn the_team_player_is_changed_by_their_id(
 /// # Panics
 ///
 /// Where the scenario has no tournament, or named no moment or nobody to ask, as `Tournaments::ask`
-/// says; or where the domain panics on the update, which `Tournament::update_team_player` says never happens in
-/// practice.
+/// says; or where the domain panics on the update, which `Tournament::update_team_player` says
+/// never happens in practice.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -1082,8 +1082,8 @@ fn the_update_has_the_team_fly_the_flag(world: &mut Tournaments, flag: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or named no moment or nobody to ask, as `Tournaments::ask`
-/// says; or where the domain panics on changing it, which `Tournament::change_team_player_world_ranking_name` says
-/// never happens in practice.
+/// says; or where the domain panics on changing it, which
+/// `Tournament::change_team_player_world_ranking_name` says never happens in practice.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
