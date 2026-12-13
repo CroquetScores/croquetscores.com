@@ -4,7 +4,7 @@
 # layers beneath it as something of it first needs them.
 [workspace]
 resolver = "3"
-members = ["crates/domain", "crates/application", "crates/infrastructure", "crates/web"]
+members = ["crates/domain", "crates/application", "crates/infrastructure", "crates/web", "crates/web-specs"]
 
 [workspace.package]
 edition = "2024"
