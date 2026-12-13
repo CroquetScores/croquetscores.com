@@ -96,6 +96,71 @@ Feature: Help written in markdown becomes pages of the site
       When the help page is converted
       Then the page shows the picture "/help/images/tournament-managers/standard-tournament/scores.png"
 
+  Rule: A page lists the pages it links to, so that the build can find any that are not there
+
+    Scenario: A link to a page beside it is listed by the page's name
+      Given help page "[Players](players.md)" at "tournament-managers/standard-tournament/index.md"
+      When the help page is converted
+      Then the page lists a link to "tournament-managers/standard-tournament/players"
+
+    Scenario: A link to the first page of the help is listed as the first page
+      Given help page "[Help](../../index.md)" at "tournament-managers/standard-tournament/index.md"
+      When the help page is converted
+      Then the page lists a link to the first page
+
+    Scenario: A link to a bookmark on another page is listed by the page's name
+      Given help page "[Many](players.md#adding-many)" at "tournament-managers/standard-tournament/index.md"
+      When the help page is converted
+      Then the page lists a link to "tournament-managers/standard-tournament/players"
+
+    Scenario: A link to another part of the site is not listed
+      Given help page "[here](/account/register)" at "tournament-managers/standard-tournament/index.md"
+      When the help page is converted
+      Then the page lists no links
+
+    Scenario: A link to another site is not listed
+      Given help page "[Croquet](https://croquet.org.uk)"
+      When the help page is converted
+      Then the page lists no links
+
+  Rule: A page lists the pictures it shows, so that the build can find any that are not there
+
+    Scenario: A picture beside an English page is listed by its name
+      Given help page "![Scores](images/scores.png)" at "tournament-managers/standard-tournament/scores.md"
+      When the help page is converted
+      Then the page lists the picture "tournament-managers/standard-tournament/scores.png"
+
+    Scenario: A picture reached from a page in another language is listed by the same name
+      Given help page "![Scores](../../../english/tournament-managers/standard-tournament/images/scores.png)" at "tournament-managers/standard-tournament/scores.md"
+      When the help page is converted
+      Then the page lists the picture "tournament-managers/standard-tournament/scores.png"
+
+  Rule: A page of what's new says when it was released, by a second level heading
+
+    The date is read from a heading rather than from a line of its own, so
+    that it is on the page for a reader as well as for the alert: the page
+    says what it is, and the alert goes by what the page says.
+
+    Scenario: A page with a heading "Released" and a date says it was released then
+      Given help page "# What's new" followed by "## Released 2026-10-13"
+      When the help page is converted
+      Then the page says it was released on "2026-10-13"
+
+    Scenario: A page with no such heading does not say
+      Given help page "# What's new" followed by "## Players"
+      When the help page is converted
+      Then the page does not say when it was released
+
+    Scenario: A first level heading does not say
+      Given help page "# Released 2026-10-13"
+      When the help page is converted
+      Then the page does not say when it was released
+
+    Scenario: A heading with words after the date does not say
+      Given help page "## Released 2026-10-13 at last"
+      When the help page is converted
+      Then the page does not say when it was released
+
   Rule: A page gives up its headings and its words as plain text, for the help to be searched
 
     A search reads words, not markup, so what is searched is taken from the

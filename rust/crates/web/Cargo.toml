@@ -24,6 +24,13 @@ path = "src/bin/site.rs"
 name = "croquetscores-check-routes"
 path = "src/bin/check_routes.rs"
 
+# The build of the help, in place of `scripts/build-help.mjs`. Here and not in the infrastructure,
+# since what it builds is the site's: its pages are written as the site shows them, beneath the
+# tags of the site's languages (help_build.rs).
+[[bin]]
+name = "croquetscores-build-help"
+path = "src/bin/build_help.rs"
+
 # The programs the administrator runs that need the site's settings or its application, each in
 # place of one of `scripts/` for the TypeScript site. Each only hands one of the infrastructure's
 # scripts (backup_cli.rs and the rest) the computer it runs on and the application it asks, so what
@@ -161,6 +168,11 @@ harness = false
 [[test]]
 name = "handicap_shown"
 path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
+harness = false
+
+[[test]]
+name = "help_build"
+path = "../../../specs/rust/web-units/help_build.steps.rs"
 harness = false
 
 [[test]]
