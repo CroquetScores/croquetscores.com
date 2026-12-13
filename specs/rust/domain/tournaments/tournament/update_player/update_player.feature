@@ -232,6 +232,39 @@ Feature: Changing what a tournament's player is
       When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
       Then the tournament's player "Alex Another" has the handicap "+4"
 
+    Scenario: A player updated by their id keeps what they represent
+      Given a stream where a tournament was created as "Spring Open"
+      And the player is to represent "Canterbury Croquet Club"
+      And the player is to fly the flag "nz"
+      And the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000" with what they are to be
+      And the tournament is rebuilt from the stream
+      And the update gives the player the handicap "+4"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
+      Then the tournament's player "Alex Another" represents "Canterbury Croquet Club"
+
+    Scenario: A player updated by their id keeps the flag they fly
+      Given a stream where a tournament was created as "Spring Open"
+      And the player is to represent "Canterbury Croquet Club"
+      And the player is to fly the flag "nz"
+      And the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000" with what they are to be
+      And the tournament is rebuilt from the stream
+      And the update gives the player the handicap "+4"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
+      Then the tournament's player "Alex Another" flies the flag "nz"
+
+    Scenario: A player updated by their id keeps the world ranking name they were added with
+      Given a stream where a tournament was created as "Spring Open"
+      And the player is to represent "Canterbury Croquet Club"
+      And the player is to fly the flag "nz"
+      And the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000" with what they are to be
+      And the tournament is rebuilt from the stream
+      And the update gives the player the handicap "+4"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
+      Then the tournament's player "Alex Another" has the world ranking name "Another, Alex"
+
   Rule: An update that changes nothing records nothing
 
     Scenario: Updating a player to what they already are records nothing

@@ -136,6 +136,28 @@ fn the_player_was_added_to_it_as(world: &mut Tournaments, name: String, id: Stri
     world.player = said;
 }
 
+/// Says the player `name` was added to the stream's tournament as `id`, representing, flying the
+/// flag and known in the world rankings as the scenario says the player is to be.
+///
+/// # Panics
+///
+/// Where `id` is not a tournament player id, or as `add_player_as` does.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was added to it as {string} with what they are to be")]
+fn the_player_was_added_to_it_as_with_what_they_are_to_be(
+    world: &mut Tournaments,
+    name: String,
+    id: String,
+) {
+    // A step of its own rather than a change to the one above, which scenarios rely on adding the
+    // player by their name only: this is what lets an update by id be shown to keep what the player
+    // represents, the flag they fly and their world ranking name.
+    add_player_as(world, &name, player_id(&id));
+}
+
 /// Says the player `name` was archived.
 ///
 /// # Panics
