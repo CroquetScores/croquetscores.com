@@ -704,10 +704,7 @@ async fn the_walkover_questions_button_is(world: &mut WebWorld, place: String, w
 async fn is_pressed_in_the_walkover_question(world: &mut WebWorld, words: String) {
     asked(world)
         .await
-        .get_by_role(
-            AriaRole::Button,
-            Some(exact_role(&words)),
-        )
+        .get_by_role(AriaRole::Button, Some(exact_role(&words)))
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{words} could not be pressed: {failure}"));

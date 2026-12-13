@@ -19,10 +19,7 @@ fn tab(world: &WebWorld) -> Locator {
 }
 
 fn button_of(world: &WebWorld, button: &str) -> Locator {
-    tab(world).get_by_role(
-        AriaRole::Button,
-        Some(exact_role(button)),
-    )
+    tab(world).get_by_role(AriaRole::Button, Some(exact_role(button)))
 }
 
 #[then(expr = "the losers tab offers {string}")]
@@ -267,7 +264,10 @@ async fn the_losers_dialog_says(world: &mut WebWorld, words: String) {
     let world = &*world;
     eventually(world, || async {
         let said = read(
-            dialog_of(world).locator(".dialog-content").inner_text().await,
+            dialog_of(world)
+                .locator(".dialog-content")
+                .inner_text()
+                .await,
             "The dialog could not be read",
         )?;
         if said.contains(&words) {

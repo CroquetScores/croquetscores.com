@@ -287,10 +287,7 @@ async fn option_of(
     Ok(row_of(world, winner, loser, scores)
         .await?
         .locator(".listed-options")
-        .get_by_role(
-            AriaRole::Button,
-            Some(exact_role(option)),
-        ))
+        .get_by_role(AriaRole::Button, Some(exact_role(option))))
 }
 
 #[then(

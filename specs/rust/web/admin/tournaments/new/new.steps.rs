@@ -15,6 +15,7 @@ use serde::Deserialize;
 use crate::support::kept::kept_called;
 use crate::support::marks::unmarked_within;
 use crate::support::matching::exact_role;
+use crate::support::modal_dialog::dialog_of;
 use crate::support::ordinals::ordinal;
 use crate::support::page_reads::said;
 use crate::support::tournament_page::retried;
@@ -436,10 +437,10 @@ async fn is_not_ticked(world: &mut WebWorld, label: String) {
 
 // A group of fields by the words on its legend, which is how a screen reader names it.
 fn group(world: &WebWorld, legend: &str) -> Locator {
-    world.page().locator(FORMS).get_by_role(
-        AriaRole::Group,
-        Some(exact_role(legend)),
-    )
+    world
+        .page()
+        .locator(FORMS)
+        .get_by_role(AriaRole::Group, Some(exact_role(legend)))
 }
 
 #[then(expr = "{string} is in the group {string}")]
@@ -591,10 +592,9 @@ async fn has_the_focus(world: &mut WebWorld, label: String) {
         let found = if said(field(world, &label).count().await)? > 0 {
             field(world, &label)
         } else {
-            world.page().get_by_role(
-                AriaRole::Button,
-                Some(exact_role(&label)),
-            )
+            world
+                .page()
+                .get_by_role(AriaRole::Button, Some(exact_role(&label)))
         };
         soon(&found).await?;
         let focused = said(
@@ -969,9 +969,7 @@ async fn the_modal_dialog_links_to(world: &mut WebWorld, address: String) {
 // Not the shared step of the same kind, which waits for a tab to settle and this page has none.
 #[then("every word in the question about a test is in the test locale")]
 async fn every_word_in_the_question_about_a_test_is_in_the_test_locale(world: &mut WebWorld) {
-    world
-        .page()
-        .locator("dialog[open]")
+    dialog_of(world)
         .wait_for(None)
         .await
         .unwrap_or_else(|failure| panic!("No dialog is open: {failure}"));

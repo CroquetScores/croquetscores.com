@@ -112,10 +112,7 @@ async fn the_account_for_does_not_manage(world: &mut WebWorld, address: String, 
 // The link that writes to the managers, by its words, and where it goes: a `mailto:` address of
 // the managers' email addresses, a comma between each, with a subject (managers_tab.feature).
 fn email_link(world: &WebWorld, words: &str) -> Locator {
-    tab_panel(world).get_by_role(
-        AriaRole::Link,
-        Some(exact_role(words)),
-    )
+    tab_panel(world).get_by_role(AriaRole::Link, Some(exact_role(words)))
 }
 
 /// The email addresses the link `words` writes to, or what was found wrong where it is not a

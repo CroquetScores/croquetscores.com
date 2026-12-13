@@ -331,7 +331,13 @@ async fn is_pressed_for_the_tournament(world: &mut WebWorld, option: String, nam
 async fn the_tournament_is_listed(world: &mut WebWorld, name: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(read(row_of(world, &name).count().await, "It could not be counted")?, 1)
+        equal(
+            read(
+                row_of(world, &name).count().await,
+                "It could not be counted",
+            )?,
+            1,
+        )
     })
     .await;
 }
@@ -341,7 +347,10 @@ async fn the_tournament_is_listed(world: &mut WebWorld, name: String) {
 async fn tournaments_are_listed(world: &mut WebWorld, count: usize) {
     let world = &*world;
     eventually(world, || async {
-        equal(read(rows(world).count().await, "It could not be counted")?, count)
+        equal(
+            read(rows(world).count().await, "It could not be counted")?,
+            count,
+        )
     })
     .await;
 }
@@ -422,7 +431,13 @@ async fn the_buttons_of_the_tournament_are_not_bold(world: &mut WebWorld, name: 
 async fn the_tournament_is_not_listed(world: &mut WebWorld, name: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(read(row_of(world, &name).count().await, "It could not be counted")?, 0)
+        equal(
+            read(
+                row_of(world, &name).count().await,
+                "It could not be counted",
+            )?,
+            0,
+        )
     })
     .await;
 }
@@ -432,7 +447,10 @@ async fn the_list_says_there_are_no_tournaments(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
         equal(
-            read(world.page().locator(".tournaments-none").count().await, "It could not be counted")?,
+            read(
+                world.page().locator(".tournaments-none").count().await,
+                "It could not be counted",
+            )?,
             1,
         )
     })
@@ -477,7 +495,13 @@ async fn the_tournament_is_dated(world: &mut WebWorld, name: String, dated: Stri
 async fn the_tournament_offers(world: &mut WebWorld, name: String, option: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(read(option_of(world, &name, &option).count().await, "It could not be counted")?, 1)
+        equal(
+            read(
+                option_of(world, &name, &option).count().await,
+                "It could not be counted",
+            )?,
+            1,
+        )
     })
     .await;
 }
@@ -486,8 +510,20 @@ async fn the_tournament_offers(world: &mut WebWorld, name: String, option: Strin
 async fn the_tournament_does_not_offer(world: &mut WebWorld, name: String, option: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(read(row_of(world, &name).count().await, "It could not be counted")?, 1)?;
-        equal(read(option_of(world, &name, &option).count().await, "It could not be counted")?, 0)
+        equal(
+            read(
+                row_of(world, &name).count().await,
+                "It could not be counted",
+            )?,
+            1,
+        )?;
+        equal(
+            read(
+                option_of(world, &name, &option).count().await,
+                "It could not be counted",
+            )?,
+            0,
+        )
     })
     .await;
 }
@@ -633,7 +669,13 @@ pub fn list_offers(world: &WebWorld, option: &str) -> Locator {
 async fn the_list_offers(world: &mut WebWorld, option: String) {
     let world = &*world;
     eventually(world, || async {
-        equal(read(list_offers(world, &option).count().await, "It could not be counted")?, 1)
+        equal(
+            read(
+                list_offers(world, &option).count().await,
+                "It could not be counted",
+            )?,
+            1,
+        )
     })
     .await;
 }
@@ -794,7 +836,10 @@ async fn the_filters_country_list_has_lines_drawn_in_it(world: &mut WebWorld, co
     let world = &*world;
     eventually(world, || async {
         equal(
-            read(filter_field(world, "country").locator("hr").count().await, "It could not be counted")?,
+            read(
+                filter_field(world, "country").locator("hr").count().await,
+                "It could not be counted",
+            )?,
             count,
         )
     })
@@ -805,7 +850,13 @@ async fn the_filters_country_list_has_lines_drawn_in_it(world: &mut WebWorld, co
 async fn the_filter_offers_no_region(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
-        equal(read(filter_field(world, "region").count().await, "It could not be counted")?, 0)
+        equal(
+            read(
+                filter_field(world, "region").count().await,
+                "It could not be counted",
+            )?,
+            0,
+        )
     })
     .await;
 }
@@ -815,7 +866,10 @@ async fn no_filter_is_offered(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
         equal(
-            read(world.page().locator("form.tournament-filter").count().await, "It could not be counted")?,
+            read(
+                world.page().locator("form.tournament-filter").count().await,
+                "It could not be counted",
+            )?,
             0,
         )
     })
@@ -827,7 +881,14 @@ async fn the_list_says_no_tournament_matches(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
         equal(
-            read(world.page().locator(".tournaments-none[data-unmatched]").count().await, "It could not be counted")?,
+            read(
+                world
+                    .page()
+                    .locator(".tournaments-none[data-unmatched]")
+                    .count()
+                    .await,
+                "It could not be counted",
+            )?,
             1,
         )
     })
@@ -1026,7 +1087,10 @@ async fn the_toggle_is_offered(world: &mut WebWorld, name: String, offered: Stri
     let world = &*world;
     eventually(world, || async {
         equal(
-            read(toggle_named(world, &name).count().await, "It could not be counted")?,
+            read(
+                toggle_named(world, &name).count().await,
+                "It could not be counted",
+            )?,
             usize::from(offered == "offered"),
         )
     })
@@ -1331,7 +1395,13 @@ async fn no_tab_is_marked_as_the_year_chosen(world: &mut WebWorld) {
             return Err("No year is a tab.".to_owned());
         }
         equal(
-            read(tabs(world).and_(&world.page().locator("[aria-current]")).count().await, "It could not be counted")?,
+            read(
+                tabs(world)
+                    .and_(&world.page().locator("[aria-current]"))
+                    .count()
+                    .await,
+                "It could not be counted",
+            )?,
             0,
         )
     })

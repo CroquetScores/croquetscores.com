@@ -83,10 +83,7 @@ async fn an_event_says(world: &mut WebWorld, kind: String) {
     let world = &*world;
     retried_for(PATIENCE, || async {
         let kinds = read(
-            events(world)
-                .locator(".event-kind")
-                .all_inner_texts()
-                .await,
+            events(world).locator(".event-kind").all_inner_texts().await,
             "The events could not be read",
         )?;
         if kinds.contains(&kind) {
@@ -113,7 +110,8 @@ async fn the_first_event_happened_at(world: &mut WebWorld, moment: String) {
     retried_for(PATIENCE, || async {
         let happened = attribute_within(
             &events(world).first().locator("time.event-happened"),
-            "datetime", 100.0
+            "datetime",
+            100.0,
         )
         .await?;
         if happened.as_deref() == Some(wanted.as_str()) {
@@ -130,7 +128,8 @@ async fn the_first_event_was_kept_in_the_stream_of(world: &mut WebWorld, name: S
     let tournament = kept_of(world, &name).await;
     let world = &*world;
     retried_for(PATIENCE, || async {
-        let stream = inner_text_within(&events(world).first().locator(".event-stream"), 100.0).await?;
+        let stream =
+            inner_text_within(&events(world).first().locator(".event-stream"), 100.0).await?;
         if stream == tournament.id {
             Ok(())
         } else {
@@ -186,7 +185,8 @@ async fn the_first_event_shows_the_name(world: &mut WebWorld, name: String) {
     }
     let world = &*world;
     retried_for(PATIENCE, || async {
-        let shown = inner_text_within(&events(world).first().locator(".event-carried"), 100.0).await?;
+        let shown =
+            inner_text_within(&events(world).first().locator(".event-carried"), 100.0).await?;
         let carried: Carried = serde_json::from_str(&shown)
             .map_err(|failure| format!("What it carried is not JSON: {failure}"))?;
         if carried.name.as_deref() == Some(name.as_str()) {
@@ -205,7 +205,8 @@ async fn the_first_event_shows_the_name(world: &mut WebWorld, name: String) {
 async fn the_page_links_back_to_the_tournaments(world: &mut WebWorld) {
     let world = &*world;
     retried_for(PATIENCE, || async {
-        let href = attribute_within(&world.page().locator("main a.events-back"), "href", 100.0).await?;
+        let href =
+            attribute_within(&world.page().locator("main a.events-back"), "href", 100.0).await?;
         if href.as_deref() == Some("/admin/") {
             Ok(())
         } else {

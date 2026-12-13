@@ -165,7 +165,11 @@ async fn the_warning_is_above_everything_else_on_the_page(world: &mut WebWorld) 
     let shown_warning = warning_of(world);
     shown(&shown_warning, "The warning").await;
     // The page is a stack of what it holds, top to bottom, and the warning is the first of them.
-    let before = count_of(&shown_warning.locator("xpath=preceding-sibling::*"), "It could not be counted").await;
+    let before = count_of(
+        &shown_warning.locator("xpath=preceding-sibling::*"),
+        "It could not be counted",
+    )
+    .await;
     assert_eq!(before, 0, "{before} things come before the warning.");
 }
 
@@ -245,7 +249,11 @@ async fn the_page_has_no_question_and_no_button_to_send(world: &mut WebWorld) {
     )
     .await;
     assert_eq!(
-        count_of(&world.page().locator(".field label"), "It could not be counted").await,
+        count_of(
+            &world.page().locator(".field label"),
+            "It could not be counted"
+        )
+        .await,
         0,
         "The page has a question."
     );
@@ -261,7 +269,11 @@ async fn the_page_does_not_tell_them_to_wait(world: &mut WebWorld) {
     // Waited for the form, which is drawn once the site has said they may ask.
     shown(&send_button_of(world), "The button to send").await;
     assert_eq!(
-        count_of(&world.page().locator("[data-wait]"), "It could not be counted").await,
+        count_of(
+            &world.page().locator("[data-wait]"),
+            "It could not be counted"
+        )
+        .await,
         0,
         "The page tells them to wait."
     );
@@ -275,7 +287,11 @@ async fn the_question_is_no_longer_on_the_page(world: &mut WebWorld) {
     )
     .await;
     assert_eq!(
-        count_of(&world.page().locator(".field label"), "It could not be counted").await,
+        count_of(
+            &world.page().locator(".field label"),
+            "It could not be counted"
+        )
+        .await,
         0,
         "The page has a question."
     );
@@ -336,7 +352,11 @@ async fn the_button_is_pressed_with_the_box_not_ticked(world: &mut WebWorld, nam
 async fn a_dialog_asks_whether_to_send(world: &mut WebWorld) {
     shown(&dialog_of(world), "The dialog").await;
     assert_eq!(
-        count_of(&dialog_of(world).locator(".dialog-buttons .button-submit"), "It could not be counted").await,
+        count_of(
+            &dialog_of(world).locator(".dialog-buttons .button-submit"),
+            "It could not be counted"
+        )
+        .await,
         1,
         "The dialog has no button to send with."
     );

@@ -559,8 +559,11 @@ async fn told(world: &WebWorld) {
 #[then(expr = "the note panel does not offer {string}")]
 async fn the_note_panel_does_not_offer(world: &mut WebWorld, words: String) {
     told(world).await;
-    let offered =
-        count_of(&panel_of(world).get_by_role(AriaRole::Button, Some(exact_role(&words))), UNREAD).await;
+    let offered = count_of(
+        &panel_of(world).get_by_role(AriaRole::Button, Some(exact_role(&words))),
+        UNREAD,
+    )
+    .await;
     assert_eq!(offered, 0, "The note panel offers {words}.");
 }
 
