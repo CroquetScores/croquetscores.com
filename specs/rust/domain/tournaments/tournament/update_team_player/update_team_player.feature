@@ -215,6 +215,46 @@ Feature: Changing what a player in a tournament's team is
       When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
       Then the team "England"'s player "Alexander Another" has the world ranking name "Another, Alex"
 
+    Scenario: Of two players, the one updated by their id is updated under their own name
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174001"
+      And the tournament is rebuilt from the stream
+      And the update gives the player the world ranking name "Bystander, B."
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174001" of the team "England" is updated by their id
+      Then the team "England"'s player "Billie Bystander" has the world ranking name "Bystander, B."
+
+    Scenario: Of two players, the one renamed by their id keeps their world ranking name
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174001"
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Billie Bystander-Brown"
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174001" of the team "England" is updated by their id
+      Then the team "England"'s player "Billie Bystander-Brown" has the world ranking name "Bystander, Billie"
+
+    Scenario: Of two players, updating one by their id leaves the other's name as it was
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174001"
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Billie Bystander-Brown"
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174001" of the team "England" is updated by their id
+      Then the team "England" has the player "Alex Another"
+
+    Scenario: Of two players, updating one by their id leaves the other's world ranking name as it was
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the player is to have the world ranking name "Bystander, Billie"
+      And the player "Billie Bystander" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174001"
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Billie Bystander-Brown"
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174001" of the team "England" is updated by their id
+      Then the team "England"'s player "Alex Another" has the world ranking name "Another, Alex"
+
   Rule: An update that changes nothing records nothing
 
     Scenario: Updating a player to what they already are records nothing
