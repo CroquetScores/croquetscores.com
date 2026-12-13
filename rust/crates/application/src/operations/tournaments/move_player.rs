@@ -10,6 +10,7 @@ use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 
@@ -20,7 +21,6 @@ use crate::command_handler::CommandHandler;
 use crate::command_validator::CommandValidator;
 use crate::event_store::EventStore;
 use crate::failure::{Failure, as_refusal};
-use crate::operations::tournaments::move_team::direction_of;
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
 /// Moving one of a tournament's players up or down a place.
@@ -73,7 +73,7 @@ impl CommandValidator for MovePlayerValidator {
     type Command = MovePlayer;
 
     fn validate(&self, command: &MovePlayer) -> Vec<BrokenRule> {
-        if direction_of(&command.direction).is_some() {
+        if command.direction.parse::<Direction>().is_ok() {
             Vec::new()
         } else {
             vec![BrokenRule {
@@ -142,7 +142,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for MovePlayerHandler<E> {
         })?;
         // Up or down, and nothing else, once the validator has let it in; refused as it would have
         // been where nothing asked first.
-        let direction = direction_of(&command.direction).ok_or_else(|| {
+        let direction = command.direction.parse::<Direction>().map_err(|_| {
             Refused::new("MovePlayer.NoSuchDirection", "A player moves up or down.")
         })?;
         tournament

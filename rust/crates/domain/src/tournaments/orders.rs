@@ -13,6 +13,7 @@
 //! list that has reached the end of the numbers gives one that is refused.
 
 use std::fmt;
+use std::str::FromStr;
 
 /// How far apart things are put in a list ordered by number, so that one can
 /// later be put between two others without either of them moving.
@@ -95,6 +96,37 @@ pub enum Direction {
     Up,
     /// Towards the back.
     Down,
+}
+
+/// What a word that is not a way to move something is refused with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotADirection;
+
+impl fmt::Display for NotADirection {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("The word is not up or down.")
+    }
+}
+
+impl std::error::Error for NotADirection {}
+
+impl FromStr for Direction {
+    type Err = NotADirection;
+
+    /// The way `written` says: up or down, as written, and nothing else. Moving a team, a team's
+    /// player, a tournament's player, a competition, a competition's player and a test's game read
+    /// it the same.
+    ///
+    /// # Errors
+    ///
+    /// `NotADirection` where it is anything else, in another case included.
+    fn from_str(written: &str) -> Result<Self, Self::Err> {
+        match written {
+            "up" => Ok(Self::Up),
+            "down" => Ok(Self::Down),
+            _ => Err(NotADirection),
+        }
+    }
 }
 
 /// The order something moved past the one at `at` in `ordered`, lowest first, is
