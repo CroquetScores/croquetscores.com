@@ -18,6 +18,7 @@ use croquetscores_application::operations::tournaments::competition_games::Games
 use croquetscores_application::operations::tournaments::competition_standings::StandingsKept;
 use croquetscores_application::operations::tournaments::games_to_tell::WhoPlayed;
 
+use croquetscores_application::failure::Failure;
 use croquetscores_application::operations::tournaments::tournament_contents::{
     CompetitionOfApps, TournamentForAppsRead,
 };
@@ -390,6 +391,10 @@ pub struct HeldTournaments {
     pub now: Option<String>,
     /// Whether a rebuild is to be given every competition's stream before any tournament's.
     competitions_first: bool,
+    /// How the last event a scenario let be refused was projected, kept and not thrown so that a
+    /// scenario can say it was refused.
+    #[allow(dead_code)]
+    pub projected: Option<Result<(), String>>,
 }
 
 impl std::fmt::Debug for HeldTournaments {
@@ -454,6 +459,27 @@ impl HeldTournaments {
     /// Where the database cannot be reached, as `standing` says, or a read model the scenario keeps
     /// fails to project the events.
     pub async fn project(&mut self, stream: String, first: u64, events: Vec<Event>) {
+        self.try_project(stream, first, events)
+            .await
+            .expect("projected");
+    }
+
+    /// Projects `events`, the stream's from `first`, with every read model the scenario keeps, and
+    /// says whether they took them.
+    ///
+    /// # Errors
+    ///
+    /// Whatever a read model the scenario keeps fails to project the events with.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached, as `standing` says.
+    pub async fn try_project(
+        &mut self,
+        stream: String,
+        first: u64,
+        events: Vec<Event>,
+    ) -> Result<(), Failure> {
         let keeping_contents = self.keeping_contents;
         let keeping_search = self.keeping_search;
         let keeping_games = self.games.keeping;
@@ -488,7 +514,6 @@ impl HeldTournaments {
                 Ok(())
             })
             .await
-            .expect("projected");
     }
 
     /// The tournament the scenario calls `called`, as its events so far say it is.
@@ -646,6 +671,23 @@ impl HeldTournaments {
     /// Where no tournament called `called` was created, or the event cannot be projected, as
     /// `project` says.
     async fn append_event_to(&mut self, called: &str, event: Event) {
+        self.try_append_event_to(called, event)
+            .await
+            .expect("projected");
+    }
+
+    /// Appends `event` to the tournament the scenario calls `called`, and projects it, saying
+    /// whether the read models took it.
+    ///
+    /// # Errors
+    ///
+    /// Whatever a read model the scenario keeps fails to project the event with.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created, or the database cannot be reached, as
+    /// `try_project` says.
+    pub async fn try_append_event_to(&mut self, called: &str, event: Event) -> Result<(), Failure> {
         let at = self
             .made
             .iter()
@@ -657,7 +699,7 @@ impl HeldTournaments {
             id.value().to_owned(),
             u64::try_from(events.len()).expect("a count"),
         );
-        self.project(stream, first, vec![event]).await;
+        self.try_project(stream, first, vec![event]).await
     }
 
     /// The tournament `called` updated to be as `change` leaves what it is to be, at `at`, which is

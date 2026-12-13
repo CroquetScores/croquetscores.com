@@ -109,16 +109,23 @@ fn competition_name(name: &str) -> Result<String, Failure> {
     Ok(CompetitionName::new(name).map_err(as_refusal)?.to_string())
 }
 
-// An order as the table keeps it, which is a whole number however the event wrote it.
+// An order as the table keeps it: a whole number, which an event may write as 15000.0. A fraction is
+// refused, as the table refuses it when the TypeScript site hands it over as it is, and as the
+// competitions' games refuse one, rather than cut to the order of another.
 #[expect(
     clippy::cast_possible_truncation,
-    reason = "the table keeps a whole number, and a fraction is cut towards nought as before"
+    reason = "the order is whole, checked first; one past what the table holds stops at its end"
 )]
 fn position(order: &Number) -> Result<i64, Failure> {
     order
         .as_i64()
-        .or_else(|| order.as_f64().map(|order| order as i64))
-        .ok_or_else(|| format!("{order} is not an order.").into())
+        .or_else(|| {
+            order
+                .as_f64()
+                .filter(|order| order.fract() == 0.0)
+                .map(|order| order as i64)
+        })
+        .ok_or_else(|| format!("{order} is not a whole order.").into())
 }
 
 // A count as the table keeps it: whole, and small, since a count of games or hoops is. One that is

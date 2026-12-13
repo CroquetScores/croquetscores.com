@@ -79,6 +79,12 @@ Feature: Changing a commentary's title
       When the commentary's title is changed to ""
       Then it is refused for breaking "CommentaryTitle.Missing"
 
+    Scenario: A commentary's title can be changed after a change that was refused
+      Given the commentary is rebuilt from its stream
+      When the commentary's title is changed to ""
+      And the commentary's title is changed to "Day one, morning"
+      Then it is not refused
+
     Scenario: A title changed is kept as it was typed, HTML and all
       Given the commentary is rebuilt from its stream
       When the commentary's title is changed to "Day <b>two</b>"

@@ -1044,6 +1044,16 @@ fn it_is_refused_for_breaking(world: &mut Commentaries, code: String) {
     assert_eq!(world.scenario.refusal.as_deref(), Some(code.as_str()));
 }
 
+/// Checks the last thing asked was not refused.
+///
+/// # Panics
+///
+/// Where it was refused.
+#[then("it is not refused")]
+fn it_is_not_refused(world: &mut Commentaries) {
+    assert_eq!(world.scenario.refusal, None);
+}
+
 fn main() {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed. The features run are the

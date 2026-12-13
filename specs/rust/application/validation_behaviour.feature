@@ -115,6 +115,26 @@ Feature: Refusing a request that breaks its rules before anything acts on it
       When the example command is sent for the example range
       Then nothing called "behind validation" happens
 
+  Rule: A validator that panics fails only the request it was asked about
+
+    A validator that panics is a mistake in the code, and the request it was
+    asked about fails with it. The requests after it are still validated, each
+    by its own validator, and are carried out as they would have been: one
+    mistake in one validator does not stop the site answering everything else.
+
+    Scenario: A query is still validated after a command's validator panicked
+      Given a validator registered for the example command that panics
+      And a handler registered for the example command
+      And a validator registered for the example query
+      And a handler registered for the example query that answers "found"
+      And an example range
+      And it starts at 1
+      And it ends at 5
+      When the example command is sent for the example range in a request of its own
+      And the example query is asked for the example range
+      Then that request panicked
+      And the answer is "found"
+
   Rule: A request with no validator goes on unchecked
 
     Not every request carries anything to check, and one that does not should

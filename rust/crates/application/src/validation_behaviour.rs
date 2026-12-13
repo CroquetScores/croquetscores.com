@@ -64,7 +64,10 @@ pub fn broken_by(failure: &Failure) -> Option<&[BrokenRule]> {
 }
 
 /// A validator, erased: asked about a request as its type, it answers with the rules it breaks.
-type Check = Box<dyn Fn(&Request) -> Vec<BrokenRule> + Send + Sync>;
+/// Shared rather than owned, so that it can be taken out of the lock and asked after the lock is
+/// let go of: a validator that panicked while the validators were locked would leave the lock
+/// poisoned, and every request after it would fail.
+type Check = Arc<dyn Fn(&Request) -> Vec<BrokenRule> + Send + Sync>;
 
 /// The validators of the requests, each under the request it is for.
 ///
@@ -94,8 +97,8 @@ impl ValidationBehaviour {
     ///
     /// # Panics
     ///
-    /// Where a validator has panicked while it was asked, since it is asked with the validators
-    /// locked, and the lock it left poisoned is not taken again.
+    /// Never in practice: only where the validators' lock is poisoned, and nothing that holds it
+    /// can panic, since no validator is asked while it is held.
     pub fn register_command<V: CommandValidator>(&self, validator: V) -> Result<(), Refused> {
         self.insert::<V::Command>(move |request| {
             validator.validate(
@@ -114,7 +117,7 @@ impl ValidationBehaviour {
     ///
     /// # Panics
     ///
-    /// Where a validator has panicked while it was asked, as `register_command` does.
+    /// Never in practice, as `register_command` says.
     pub fn register_query<V: QueryValidator>(&self, validator: V) -> Result<(), Refused> {
         self.insert::<V::Query>(move |request| {
             validator.validate(
@@ -140,7 +143,7 @@ impl ValidationBehaviour {
                 ),
             ));
         }
-        validators.insert(request, Box::new(check));
+        validators.insert(request, Arc::new(check));
         Ok(())
     }
 }
@@ -152,19 +155,21 @@ impl Behaviour for ValidationBehaviour {
     ///
     /// # Panics
     ///
-    /// Where the request's validator panics, as `CommandValidator::validate` says one may, and for
-    /// every request after that, since the lock it left poisoned is not taken again.
+    /// Where the request's validator panics, as `CommandValidator::validate` says one may. The
+    /// requests after it are validated as before, since no validator is asked while the
+    /// validators are locked.
     async fn invoke<'a>(&self, request: &'a Request, _about: About, next: Next<'a>) -> Outcome {
         // A request nobody gave a validator is passed on as it is. Nothing invalid gets further by
         // that: whatever its handler makes from what it carries is required to be valid where it
         // is made, and fails there, as a mistake in the code that let it through.
-        // Asked, and the lock let go of, before anything is waited on.
-        let broken = self
+        // The lock is let go of before the validator is asked, and before anything is waited on.
+        let check = self
             .validators
             .lock()
             .expect("the validators")
             .get(&request.type_id())
-            .map_or_else(Default::default, |check| check(request));
+            .map(Arc::clone);
+        let broken = check.map_or_else(Default::default, |check| check(request));
         if broken.is_empty() {
             next().await
         } else {

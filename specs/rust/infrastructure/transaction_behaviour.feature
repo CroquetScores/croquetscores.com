@@ -147,6 +147,28 @@ Feature: Running a command inside one transaction
       When the example command is sent
       Then no connection is left in a transaction
 
+  Rule: A command that leaves its connection held is told so, unless it failed for itself
+
+    A connection can be held past the end of the command that borrowed it, by
+    something the handler started and left running. The command's transaction
+    is on that connection, so it cannot be committed, and the sender is told the
+    connection was still in use rather than given an answer that says the change
+    was recorded. Where the handler failed, nothing was going to be committed
+    anyway, and the sender is told the handler's own failure, since that is what
+    went wrong: the connection still being held is a second mistake, and
+    reporting it instead would hide the first.
+
+    Scenario: A command that answers while its connection is still held is refused
+      Given a handler registered for the example command that leaves its connection held
+      When the example command is sent
+      Then sending it is refused with "UnitOfWork.ConnectionInUse"
+
+    Scenario: A command that fails while its connection is still held fails with its own failure
+      Given a handler registered for the example command that leaves its connection held
+      And the handler fails after leaving its connection held
+      When the example command is sent
+      Then sending it fails with the handler's own failure
+
   Rule: A connection belongs to the request being served, and there is none outside one
 
     Asking for a connection where no request is being served is a mistake in

@@ -13,6 +13,8 @@ use croquetscores_application::operations::tournaments::tournament_contents::{
 use croquetscores_application::operations::tournaments::tournament_pages::{
     PeopleOfTournament, PlayerOfTournamentPage, TeamPlayerOfTournamentPage, TournamentPages as _,
 };
+use croquetscores_domain::accounts::asker::Asker;
+use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::team::{TeamDetails, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayerDetails, TeamPlayerId};
@@ -327,6 +329,51 @@ async fn add_the_team(
             each.add_team(&team.id, &details, by, at)
         })
         .await;
+}
+
+/// Adds the team `name` to `tournament` by an event that writes its order as `order`, as an event
+/// kept by an older version of the site, or by a fault, could write it: the tournament itself only
+/// ever writes a whole number. Whether the read models took it is kept, and not thrown, so that a
+/// scenario can say it was refused.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, it refuses the change, or the database
+/// cannot be reached, as `HeldTournaments::try_append_event_to` says; or where the event cannot be
+/// read back from what it says once its order is rewritten, which is a fault in the step.
+/// Otherwise never in practice: only where `Tournament::add_team` does, and it says why it does
+/// not.
+#[given(expr = "the team {string} is added to {string} with its order written as {float}")]
+#[when(expr = "the team {string} is added to {string} with its order written as {float}")]
+async fn team_added_with_its_order_written_as(
+    world: &mut HeldTournaments,
+    name: String,
+    tournament: String,
+    order: f64,
+) {
+    let team = TeamMade {
+        called: name.clone(),
+        name,
+        tournament: tournament.clone(),
+        id: TeamId::mint(),
+        short_name: "AUS".to_owned(),
+    };
+    world.in_it.teams.push(team.clone());
+    let mut each = world.the_tournament(&tournament);
+    let by = Asker::Account(world.creator_of(&tournament));
+    let details = TeamDetails {
+        name: &team.name,
+        short_name: &team.short_name,
+        flag: None,
+    };
+    each.add_team(&team.id, &details, &by, HeldTournaments::moment())
+        .unwrap_or_else(|failure| panic!("{tournament} refused it: {}", failure.code()));
+    let added = each.hand_over().pop().expect("the team added");
+    let mut data = added.data();
+    data["order"] = json!(order);
+    let written = Event::from_stored(added.name(), &data).expect("an event");
+    let projected = world.try_append_event_to(&tournament, written).await;
+    world.projected = Some(projected.map_err(|failure| failure.to_string()));
 }
 
 // Called by the name it was added with from here on, as a scenario goes on calling it.
@@ -691,6 +738,20 @@ async fn competition_moved_up(world: &mut HeldTournaments, name: String, tournam
             each.move_competition(&id, Direction::Up, by, at)
         })
         .await;
+}
+
+/// Checks the read models refused the last event a scenario let be refused.
+///
+/// # Panics
+///
+/// Where no such event has been projected, or the read models took it.
+#[then(expr = "projecting it is refused")]
+fn projecting_it_is_refused(world: &mut HeldTournaments) {
+    let projected = world
+        .projected
+        .as_ref()
+        .expect("Nothing has been projected that could be refused.");
+    assert!(projected.is_err(), "The read models took it.");
 }
 
 // What an app is told -----------------------------------------------------------------------------

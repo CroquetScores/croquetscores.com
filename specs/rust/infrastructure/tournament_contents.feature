@@ -308,6 +308,15 @@ Feature: What is in a tournament, kept for the API and the pages
       When "Spring Open" is read for an app
       Then the teams read are "England" and "Australia"
 
+    Scenario: A team added with an order that is not whole is refused
+      When the team "Australia" is added to "Spring Open" with its order written as 15000.5
+      Then projecting it is refused
+
+    Scenario: A team added with an order written with nothing after the point is kept
+      Given the team "Australia" is added to "Spring Open" with its order written as 15000.0
+      When "Spring Open" is read for an app
+      Then the teams read are "Australia"
+
     Scenario: A player of a team is kept
       Given the team "Australia" is added to "Spring Open" with the short name "AUS"
       And the player "Pat Player" is added to the team "Australia" of "Spring Open"

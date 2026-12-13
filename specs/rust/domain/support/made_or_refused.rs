@@ -35,15 +35,19 @@ impl<T, E> Default for MadeOrRefused<T, E> {
 
 impl<T, E> MadeOrRefused<T, E> {
     /// Keeps `part` as the part made, where making it cannot be refused or the step expects it not
-    /// to be.
+    /// to be, and forgets what refused an attempt before it.
     pub fn keep(&mut self, part: T) {
         self.made = Some(part);
+        self.refusal = None;
     }
 
     /// Keeps the part `made`, or what refused it, leaving the part made before as it was.
+    ///
+    /// What refused an earlier attempt is forgotten when this one succeeds, so that a step that
+    /// asks whether the last attempt was refused is not answered by one before it.
     pub fn try_to_make(&mut self, made: Result<T, E>) {
         match made {
-            Ok(part) => self.made = Some(part),
+            Ok(part) => self.keep(part),
             Err(refusal) => self.refusal = Some(refusal),
         }
     }
@@ -53,7 +57,7 @@ impl<T, E> MadeOrRefused<T, E> {
         self.before.as_ref()
     }
 
-    /// What refused the last making or change, where something did.
+    /// What refused the last making or change, where it was refused.
     pub fn refusal(&self) -> Option<&E> {
         self.refusal.as_ref()
     }
