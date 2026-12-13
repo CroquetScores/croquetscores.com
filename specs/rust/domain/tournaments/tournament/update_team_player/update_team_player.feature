@@ -207,6 +207,14 @@ Feature: Changing what a player in a tournament's team is
       When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
       Then it has recorded 0 events
 
+    Scenario: A player renamed by their id keeps their world ranking name
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Alexander Another"
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
+      Then the team "England"'s player "Alexander Another" has the world ranking name "Another, Alex"
+
   Rule: An update that changes nothing records nothing
 
     Scenario: Updating a player to what they already are records nothing
