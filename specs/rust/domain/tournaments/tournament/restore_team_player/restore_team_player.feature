@@ -71,6 +71,13 @@ Feature: Restoring an archived player in a tournament's team
       When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "Australia" is restored by their id
       Then it is refused for breaking "Team.NoSuchPlayer"
 
+    Scenario: A player in a team can be restored after a restoring that was refused
+      Given the player "Sam Someone" of the team "Australia" was archived
+      And the tournament is rebuilt from the stream
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "Australia" is restored by their id
+      And the player "Sam Someone" of the team "Australia" is restored
+      Then it is not refused
+
   Rule: Restoring a player who is not archived records nothing
 
     Scenario: Restoring a player in a team who is not archived records nothing

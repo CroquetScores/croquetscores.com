@@ -97,6 +97,11 @@ Feature: A player in a competition
       When a player in a competition with the order 1.5 is made
       Then it is refused for breaking "CompetitionPlayer.OrderNotWhole"
 
+    Scenario: A player can be made after a player whose order was refused
+      When a player in a competition with the order 0 is made
+      And a player in a competition with the order 1 is made
+      Then it is not refused
+
   Rule: The order after every player is 10,000 more than the highest order there is
 
     Scenario: The order after every player in a competition with none is 10,000
@@ -171,6 +176,14 @@ Feature: A player in a competition
       And the carry forward is to have match wins of 3
       When the player is given the carry forward
       Then it is refused for breaking "CompetitionPlayer.Withdrawn"
+
+    Scenario: A player whose withdrawal is reversed can be given the carry forward refused them
+      Given a player in a competition who has withdrawn
+      And the carry forward is to have match wins of 3
+      When the player is given the carry forward
+      And the player's withdrawal is reversed
+      And the player is given the carry forward
+      Then it is not refused
 
     Scenario: A player keeps their carry forward when they withdraw
       Given a player in a competition who carries forward match wins of 3

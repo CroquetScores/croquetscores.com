@@ -30,6 +30,8 @@ fn a_new_account_id_is_minted(world: &mut Accounts) {
     world.id = Some(AccountId::mint());
 }
 
+// What refused an earlier reading is forgotten when this one succeeds, so that a step that asks
+// whether the last reading was refused is not answered by one before it.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -37,7 +39,10 @@ fn a_new_account_id_is_minted(world: &mut Accounts) {
 #[when(expr = "an account id is read from {string}")]
 fn an_account_id_is_read_from(world: &mut Accounts, written: String) {
     match AccountId::from_str(&written) {
-        Ok(id) => world.id = Some(id),
+        Ok(id) => {
+            world.id = Some(id);
+            world.refusal = None;
+        }
         Err(refusal) => world.refusal = Some(refusal),
     }
 }
@@ -84,6 +89,16 @@ fn it_is_written(world: &mut Accounts, written: String) {
 fn it_is_refused_for_breaking(world: &mut Accounts, code: String) {
     let refusal = world.refusal.expect("it was not refused");
     assert_eq!(refusal.code(), code);
+}
+
+/// Checks that the last reading of an id was not refused.
+///
+/// # Panics
+///
+/// Where it was.
+#[then("it is not refused")]
+fn it_is_not_refused(world: &mut Accounts) {
+    assert_eq!(world.refusal, None);
 }
 
 fn main() {

@@ -177,7 +177,7 @@ impl Accounts {
     }
 
     // Asking an account something may be refused, and the scenario says whether it expects that,
-    // so a refusal is kept rather than raised.
+    // so a refusal is kept rather than raised, and forgotten when a later asking succeeds.
     /// Asks the account what `asking` asks it, and keeps the refusal where it is refused.
     ///
     /// # Panics
@@ -187,9 +187,7 @@ impl Accounts {
         let mut account = self.account.take().expect("there is no account");
         let result = asking(&mut account, self);
         self.account = Some(account);
-        if let Err(refusal) = result {
-            self.refusal = Some(refusal.code().to_owned());
-        }
+        self.refusal = result.err().map(|refusal| refusal.code().to_owned());
     }
 
     /// The first thing the account recorded.
@@ -743,6 +741,9 @@ fn the_last_thing_kept_has_requests_a_minute(world: &mut Accounts, count: i64) {
 
 /// Rebuilds the account from the stream, and keeps the refusal where it is refused.
 ///
+/// What refused an earlier attempt is forgotten when this one succeeds, so that a step that asks
+/// whether the last attempt was refused is not answered by one before it.
+///
 /// # Panics
 ///
 /// Where the scenario named no account.
@@ -750,7 +751,10 @@ fn the_last_thing_kept_has_requests_a_minute(world: &mut Accounts, count: i64) {
 #[when("the account is rebuilt from the stream")]
 fn the_account_is_rebuilt_from_the_stream(world: &mut Accounts) {
     match Account::from_stream(world.id().clone(), &world.stream) {
-        Ok(account) => world.account = Some(account),
+        Ok(account) => {
+            world.account = Some(account);
+            world.refusal = None;
+        }
         Err(refusal) => world.refusal = Some(refusal.code().to_owned()),
     }
 }

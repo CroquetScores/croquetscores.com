@@ -436,9 +436,16 @@ impl Tournaments {
         Tournament::from_stream(id, &stream).map_err(code_of)
     }
 
+    /// Keeps the tournament `made`, or the code of what refused it.
+    ///
+    /// What refused an earlier attempt is forgotten when this one succeeds, so that a step that
+    /// asks whether the last attempt was refused is not answered by one before it.
     fn keep(&mut self, made: Result<Tournament, String>) {
         match made {
-            Ok(tournament) => self.tournament = Some(tournament),
+            Ok(tournament) => {
+                self.tournament = Some(tournament);
+                self.refusal = None;
+            }
             Err(code) => self.refusal = Some(code),
         }
     }
@@ -497,7 +504,8 @@ impl Tournaments {
     }
 
     // Asking the tournament something may be refused, and the scenario says whether it
-    // expects that, so a refusal is kept rather than raised.
+    // expects that, so a refusal is kept rather than raised, and forgotten when a later asking
+    // succeeds.
     /// Asks the tournament the scenario made what `asking` asks, keeping any refusal.
     ///
     /// # Panics
@@ -510,9 +518,7 @@ impl Tournaments {
     ) {
         let (by, at) = (self.by(), self.at());
         let tournament = self.tournament.as_mut().expect("there is no tournament");
-        if let Err(code) = asking(tournament, &by, at) {
-            self.refusal = Some(code);
-        }
+        self.refusal = asking(tournament, &by, at).err();
     }
 
     /// What the scenario says the tournament is, as one created is said. One whose start is unsaid

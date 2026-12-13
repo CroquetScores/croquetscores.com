@@ -38,10 +38,15 @@ macro_rules! id_steps {
             world.id = Some($id::mint());
         }
 
+        // What refused an earlier reading is forgotten when this one succeeds, so that a step
+        // that asks whether the last reading was refused is not answered by one before it.
         #[::cucumber::when(expr = "an id is read from {string}")]
         fn an_id_is_read_from(world: &mut Ids, written: String) {
             match written.parse::<$id>() {
-                Ok(id) => world.id = Some(id),
+                Ok(id) => {
+                    world.id = Some(id);
+                    world.refusal = None;
+                }
                 Err(refusal) => world.refusal = Some(refusal),
             }
         }
@@ -87,6 +92,16 @@ macro_rules! id_steps {
         fn it_is_refused_for_breaking(world: &mut Ids, code: String) {
             let refusal = world.refusal.expect("it was not refused");
             assert_eq!(refusal.code(), code);
+        }
+
+        /// Checks that the last reading of the id was not refused.
+        ///
+        /// # Panics
+        ///
+        /// Where it was.
+        #[::cucumber::then("it is not refused")]
+        fn it_is_not_refused(world: &mut Ids) {
+            assert_eq!(world.refusal, None);
         }
     };
 }
