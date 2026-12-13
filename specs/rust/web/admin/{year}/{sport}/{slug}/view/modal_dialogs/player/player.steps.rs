@@ -758,6 +758,8 @@ async fn has_no_players(world: &mut WebWorld, tournament: String) {
     .await;
 }
 
+// What is represented is read as Cucumber reads a string, with a quote escaped inside it taken for
+// the quote: cucumber-rs hands the step the words as they are written, backslashes and all.
 #[then(expr = "the player {string} of {string} represents {string}")]
 async fn the_player_represents(
     world: &mut WebWorld,
@@ -765,6 +767,7 @@ async fn the_player_represents(
     tournament: String,
     representing: String,
 ) {
+    let representing = representing.replace("\\\"", "\"").replace("\\'", "'");
     kept_as(
         world,
         &tournament,
