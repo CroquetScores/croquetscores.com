@@ -6,7 +6,7 @@
 // The application's own, so that what a world holds is shown one way across the layers. It is
 // held to its own layer's lints, and only `Opaque` of it is used here.
 #[path = "../../application/support/opaque.rs"]
-#[allow(dead_code, clippy::pedantic)]
+#[allow(dead_code)]
 mod opaque;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
@@ -130,7 +130,7 @@ enum Action {
 
 /// What a query's handler does.
 #[derive(Debug, Clone, Default)]
-#[allow(
+#[expect(
     clippy::struct_excessive_bools,
     reason = "each is a switch a scenario sets on its own, not a state of one thing"
 )]
@@ -446,7 +446,7 @@ async fn meet(meeting: &Barrier) -> Result<(), Failure> {
 use opaque::Opaque;
 
 #[derive(Debug, Default, World)]
-#[allow(
+#[expect(
     clippy::struct_excessive_bools,
     reason = "each is a switch a scenario sets on its own, not a state of one thing"
 )]
@@ -996,7 +996,7 @@ async fn the_connection_is_asked_for(world: &mut Transacting) {
 /// # Panics
 ///
 /// Where it failed, or was answered something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1044,7 +1044,7 @@ fn fails_with_the_commits_failure(world: &mut Transacting) {
 /// # Panics
 ///
 /// Where it did not fail, or was not refused with `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1079,7 +1079,7 @@ fn read_only(world: &mut Transacting) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused with something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1246,7 +1246,7 @@ fn the_query_found(world: &mut Transacting) {
 ///
 /// Where the query did not read the notes a second time, it found the note, or a lock on what was
 /// seen has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

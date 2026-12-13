@@ -22,13 +22,20 @@ const MIGRATION_LOCK: i64 = 8_246_113;
 pub enum MigrateError {
     /// The folder of migrations, or one of the files in it, could not be read.
     NotRead {
+        /// What could not be read.
         path: PathBuf,
+        /// Why.
         cause: std::io::Error,
     },
     /// The database failed before any migration was begun, or between two of them.
     Database(sqlx::Error),
     /// A migration failed, and was rolled back with the row that would have recorded it.
-    MigrationFailed { name: String, cause: sqlx::Error },
+    MigrationFailed {
+        /// The migration's file name.
+        name: String,
+        /// What the database said.
+        cause: sqlx::Error,
+    },
 }
 
 impl MigrateError {

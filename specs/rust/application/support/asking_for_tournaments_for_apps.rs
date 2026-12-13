@@ -86,7 +86,7 @@ async fn asks_for_written(world: &mut Accounts, written: String) {
 ///
 /// Where it is called something else, or where nothing was answered, the tournament not having been
 /// asked for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -101,7 +101,7 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// Where it is at another, or where nothing was answered, the tournament not having been asked for
 /// or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -116,7 +116,7 @@ fn is_at(world: &mut Accounts, address: String) {
 ///
 /// Where it does not, or where nothing was answered, the tournament not having been asked for or
 /// the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -157,7 +157,7 @@ fn has_no_competitions(world: &mut Accounts) {
 ///
 /// Where it does not, or where nothing was answered, the tournament not having been asked for or
 /// the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -181,7 +181,7 @@ fn has_the_player(world: &mut Accounts, name: String) {
 ///
 /// Where it does not, or where nothing was answered, the tournament not having been asked for or
 /// the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

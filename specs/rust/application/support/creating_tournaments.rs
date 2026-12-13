@@ -102,7 +102,7 @@ async fn the_account_written_as_creates(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where it was answered with another, nothing has been created yet, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

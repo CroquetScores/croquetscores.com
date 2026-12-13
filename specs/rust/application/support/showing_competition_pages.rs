@@ -164,7 +164,7 @@ async fn of_the_competition(world: &mut Accounts, name: String) {
 ///
 /// Where it is of another tournament's, no tournament called `name` was created, or the page was
 /// refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -179,7 +179,7 @@ fn of_the_tournament(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it is called something else, or the page was refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -193,7 +193,7 @@ fn called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it is found at another, or the page was refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -207,7 +207,7 @@ fn at_the_slug(world: &mut Accounts, slug: String) {
 /// # Panics
 ///
 /// Where it is found at another address, or the page was refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -222,7 +222,7 @@ fn of_the_tournament_found_at(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where it is of another kind, or the page was refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -242,7 +242,7 @@ fn of_a_kind(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where it does not as the step says, or the page was refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -258,7 +258,7 @@ fn offers_to_set_players(world: &mut Accounts, offers: String) {
 /// # Panics
 ///
 /// Where it is shown to another, or the page was refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -277,7 +277,7 @@ fn shown_to(world: &mut Accounts, part: String) {
 /// # Panics
 ///
 /// Where it is not as the step says, or the page was refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -321,7 +321,7 @@ fn usually_played_to(world: &mut Accounts, hoops: u32) {
 /// # Panics
 ///
 /// Where it is not as the step says, or the page was refused, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

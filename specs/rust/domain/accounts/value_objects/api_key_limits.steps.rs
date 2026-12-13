@@ -1,7 +1,6 @@
 //! The steps of `api_key_limits.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/api_key_limits.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::api_key_limits::{
     ApiKeyLimits, ApiKeyLimitsCode,
 };
@@ -62,7 +61,7 @@ fn number(written: &str) -> f64 {
 /// # Panics
 ///
 /// Where `written` is not a number.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -76,7 +75,7 @@ fn the_limit_of_requests_a_minute(world: &mut Limits, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a number.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -118,7 +117,7 @@ fn they_are_compared_with_the_usual_limits(world: &mut Limits) {
 ///
 /// Where no limits were made, or making them was refused, or `written` is not a number, or they
 /// allow another number.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -133,7 +132,7 @@ fn the_limits_are_requests_a_minute(world: &mut Limits, written: String) {
 ///
 /// Where no limits were made, or making them was refused, or `written` is not a number, or they
 /// allow another number.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -177,7 +176,7 @@ fn it_is_not_refused(world: &mut Limits) {
 /// # Panics
 ///
 /// Where no limits were made, or they were made, or they were refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -1,7 +1,6 @@
 //! The steps of `pair_name.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/pair_name.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::pair_name::{pair_members, pair_name};
 use cucumber::{World, given, then, when};
 
@@ -46,7 +45,7 @@ impl PairNames {
 /// # Panics
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -60,7 +59,7 @@ fn the_first_name(world: &mut PairNames, written: String) {
 /// # Panics
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -87,7 +86,7 @@ fn the_pair_is_named(world: &mut PairNames) {
 ///
 /// Where the pair was not named, or is called otherwise, or `written` has a backslash the scenario
 /// cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -101,7 +100,7 @@ fn the_pair_is_called(world: &mut PairNames, written: String) {
 /// # Panics
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -128,7 +127,7 @@ fn the_pair_is_read_back(world: &mut PairNames) {
 ///
 /// Where the first player is another, or `written` has a backslash the scenario cannot write, as
 /// `unescape` says, or, as `members` says, the pair was not read back or its name is not a pair's.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -143,7 +142,7 @@ fn the_first_player_of_the_pair_is(world: &mut PairNames, written: String) {
 ///
 /// Where the second player is another, or `written` has a backslash the scenario cannot write, as
 /// `unescape` says, or, as `members` says, the pair was not read back or its name is not a pair's.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

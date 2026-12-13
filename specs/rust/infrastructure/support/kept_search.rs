@@ -252,7 +252,7 @@ async fn read_back(world: &mut HeldTournaments) {
 ///
 /// Where no player called `name` is among those read back, or it is held as found by something
 /// else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -266,7 +266,7 @@ fn held_as_found_by(world: &mut HeldTournaments, name: String, folded: String) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or it is held as another person.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -313,7 +313,7 @@ impl HeldTournaments {
 /// # Panics
 ///
 /// Where no such name was read back.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -331,7 +331,7 @@ fn a_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
 /// # Panics
 ///
 /// Where such a name was read back.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -349,7 +349,7 @@ fn no_name_is_held(world: &mut HeldTournaments, kind: String, folded: String) {
 /// # Panics
 ///
 /// Where another number of them was read back.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -368,7 +368,7 @@ fn so_many_names_held(world: &mut HeldTournaments, count: usize, kind: String) {
 /// # Panics
 ///
 /// Where `at` is not a moment, no such name was read back, or it last changed at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -4,7 +4,6 @@
 //!
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features.
-#![warn(clippy::pedantic)]
 // Not everything the harness offers is asked for here: no projection, and no database read back.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
@@ -277,7 +276,7 @@ async fn the_application_is_built(world: &mut Errors) {
 /// # Panics
 ///
 /// Where the scenario has not built the application.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -494,7 +493,7 @@ fn the_refusal_is(world: &mut Errors, code: String) {
 ///
 /// Where `which` is not first, second or third, the example route was not requested, its answer is
 /// not JSON or names no rules, or the rule in that place is missing or has another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -638,7 +637,7 @@ fn the_answer_gives_a_reference(world: &mut Errors) {
 /// # Panics
 ///
 /// Where the example route was not requested, or its answer names `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -718,7 +717,7 @@ fn recorded_for_the_administrator(world: &mut Errors) {
 ///
 /// Where the example route was not requested, or the page offers no message or one to someone other
 /// than `email_address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

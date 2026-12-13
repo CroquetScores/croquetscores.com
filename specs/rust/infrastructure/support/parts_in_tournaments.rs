@@ -584,7 +584,7 @@ async fn part_looked_for_in_written(world: &mut HeldTournaments, address: String
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -598,7 +598,7 @@ fn held_as_managed(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -612,7 +612,7 @@ fn held_as_scored(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it as one with another part.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -626,7 +626,7 @@ fn held_as_ranked(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it not archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -640,7 +640,7 @@ fn held_as_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -654,7 +654,7 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it not counting.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -668,7 +668,7 @@ fn held_as_counting(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where the list found no tournament called `name`, or found it counting.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -682,7 +682,7 @@ fn held_as_not_counting(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where nothing has been looked for, or no part was found, or another part was.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

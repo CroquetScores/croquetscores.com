@@ -252,7 +252,7 @@ async fn the_account_written_as_pairs(
 /// # Panics
 ///
 /// Where it is called otherwise, or no pair was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

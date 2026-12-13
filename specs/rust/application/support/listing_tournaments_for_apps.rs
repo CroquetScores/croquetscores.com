@@ -105,7 +105,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `written` cannot be read as a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -165,7 +165,7 @@ async fn page_asked_for(world: &mut Accounts, page: f64, year: f64) {
 ///
 /// Where it is answered as another moment, `name` is not answered, nothing was answered, or
 /// `written` cannot be read as a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -238,7 +238,7 @@ fn no_next_page(world: &mut Accounts) {
 ///
 /// Where it says another moment or none, `written` cannot be read as a moment, or nothing was
 /// answered: nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

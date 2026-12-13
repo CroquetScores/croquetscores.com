@@ -29,7 +29,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where no tournament called `name` was created.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -74,7 +74,7 @@ async fn asked_for(world: &mut Accounts) {
 ///
 /// Where it is called otherwise, none is named there, or nothing has been asked yet, or the last
 /// asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

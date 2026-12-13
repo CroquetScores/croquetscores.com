@@ -7,7 +7,6 @@
 //! competitions before they are listed is in the support of each operation that does it, and the
 //! games played in `asking_games.rs`. Not a harness of cargo's: cucumber reads the feature and
 //! calls them, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

@@ -45,7 +45,7 @@ impl Accounts {
 
 // The list ---------------------------------------------------------------------------------------
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -54,7 +54,7 @@ fn fields_written_as(world: &mut Accounts, row: String) {
     world.tournaments.list_fields = written(&row);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

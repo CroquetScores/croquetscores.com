@@ -1,7 +1,6 @@
 //! The steps of `test_group.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/test_group.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::value_objects::test_group::{TestGroup, TestGroupCode};
 use croquetscores_domain::validation::ValidationError;
@@ -61,7 +60,7 @@ impl TestGroups {
 /// # Panics
 ///
 /// Where `written` has something escaped in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -82,7 +81,7 @@ fn a_test_group_of_characters_is_made(world: &mut TestGroups, length: usize) {
 /// Where the test group is not written `written`, or there is no test group, as `there_is_a_group`
 /// says; or where `written` has something escaped in it that a scenario cannot write, as `unescape`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -107,7 +106,7 @@ fn there_is_no_test_group(world: &mut TestGroups) {
 ///
 /// Where the test group's slug is not `slug`, or it has none, or there is no test group, as
 /// `there_is_a_group` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -142,7 +141,7 @@ fn it_is_not_refused(world: &mut TestGroups) {
 /// # Panics
 ///
 /// Where nothing was made, it was not refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

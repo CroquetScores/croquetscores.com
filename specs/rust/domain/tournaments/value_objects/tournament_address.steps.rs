@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/value_objects/tournament_address.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -68,7 +67,7 @@ fn the_slug(world: &mut TournamentAddresses, slug: String) {
     world.slug = Some(slug);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -109,7 +108,7 @@ fn a_tournament_address_is_made_from_them(world: &mut TournamentAddresses) {
 /// # Panics
 ///
 /// Where no tournament address was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -125,7 +124,7 @@ fn it_is_compared_with(world: &mut TournamentAddresses, written: String) {
 ///
 /// Where the tournament address is not written `written`, or no tournament address was made, or it
 /// was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -151,7 +150,7 @@ fn the_tournament_addresss_year_is(world: &mut TournamentAddresses, year: u16) {
 ///
 /// Where the tournament address's sport is not `code`, or no tournament address was made, or it was
 /// refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -166,7 +165,7 @@ fn the_tournament_addresss_sport_is(world: &mut TournamentAddresses, code: Strin
 ///
 /// Where the tournament address's slug is not `slug`, or no tournament address was made, or it was
 /// refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -245,7 +244,7 @@ fn it_is_not_refused(world: &mut TournamentAddresses) {
 ///
 /// Where no tournament address was made, it was not refused, or it was refused for breaking another
 /// rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

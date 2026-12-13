@@ -709,7 +709,7 @@ fn emails_told(world: &TestControlSite) -> Vec<Value> {
 ///
 /// As `emails_told` does: where the control told no list of emails; or where it told of more or
 /// fewer than one, or of one of another kind or with no link.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -743,7 +743,7 @@ fn no_email_is_told(world: &mut TestControlSite) {
 ///
 /// As `emails_told` does: where the control told no list of emails; or where none of them is of the
 /// kind `kind`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -788,7 +788,7 @@ fn an_id_is_told(world: &mut TestControlSite) {
 /// # Panics
 ///
 /// As `told` does: where the control did not tell of an account; or where it told another name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

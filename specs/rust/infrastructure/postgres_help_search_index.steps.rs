@@ -2,7 +2,6 @@
 //! scenario's own database, made by the application's making of it from pages the scenario writes.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -182,7 +181,7 @@ async fn an_index_of_the_help(world: &mut Help) {
 /// # Panics
 ///
 /// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -196,7 +195,7 @@ fn a_page(world: &mut Help, folder: String, name: String, title: String, text: S
 /// # Panics
 ///
 /// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -219,7 +218,7 @@ fn a_page_with_a_heading(
 /// # Panics
 ///
 /// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -241,7 +240,7 @@ fn so_many_pages(world: &mut Help, count: usize, folder: String, text: String) {
 /// # Panics
 ///
 /// Where `folder` is not one of the languages the scenarios write in, as `language_of` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -349,7 +348,7 @@ async fn the_index_is_made(world: &mut Help) {
 /// # Panics
 ///
 /// Where the last making did not fail, or failed with something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -454,7 +453,7 @@ fn so_many_results(world: &mut Help, count: usize) {
 ///
 /// Where nothing has been searched for, there is no first result, or it is of
 /// another page.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -469,7 +468,7 @@ fn the_first_is(world: &mut Help, name: String) {
 ///
 /// Where nothing has been searched for, there is no second result, or it is of
 /// another page.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -484,7 +483,7 @@ fn the_second_is(world: &mut Help, name: String) {
 ///
 /// Where nothing has been searched for, there is no first result, or it has
 /// another title.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -499,7 +498,7 @@ fn the_title_of_the_first(world: &mut Help, title: String) {
 ///
 /// Where nothing has been searched for, there is no first result, or it is of
 /// another page.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -514,7 +513,7 @@ fn the_page_of_the_first(world: &mut Help, name: String) {
 ///
 /// Where nothing has been searched for, there is no first result, or its
 /// snippet does not say `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -530,7 +529,7 @@ fn the_snippet_says(world: &mut Help, words: String) {
 ///
 /// Where nothing has been searched for, there is no first result, or its
 /// snippet does not mark `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

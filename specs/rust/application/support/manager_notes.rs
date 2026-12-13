@@ -116,7 +116,7 @@ impl Accounts {
 
 // What the next adding or editing of a note is to say, which a scenario cannot write across more
 // than one line, so a line break is written "\n" and sent as the line break it stands for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

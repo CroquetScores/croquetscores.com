@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/value_objects/tournament_subtitle.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::tournament_subtitle::{
     TournamentSubtitle, TournamentSubtitleCode,
 };
@@ -64,7 +63,7 @@ impl Subtitles {
 ///
 /// Where `written` has something escaped in it that a scenario cannot write, as `unescape` says, or
 /// the domain panics on making it, which `TournamentSubtitle::new` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -113,7 +112,7 @@ fn it_has_spaces_around_it(world: &mut Subtitles) {
 /// # Panics
 ///
 /// Where `then` has something escaped in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -140,7 +139,7 @@ fn the_subtitle_is_made_as_said(world: &mut Subtitles) {
 /// Where the subtitle is not `written`, or there is no subtitle, or no subtitle was made, or it was
 /// refused; or where `written` has something escaped in it that a scenario cannot write, as
 /// `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -187,7 +186,7 @@ fn it_is_not_refused(world: &mut Subtitles) {
 /// # Panics
 ///
 /// Where nothing was made, it was not refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

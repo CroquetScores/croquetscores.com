@@ -132,11 +132,11 @@ fn takes_losers_of_looked_at(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where `ordinal` is not a round a scenario says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[allow(
+#[expect(
     clippy::cast_precision_loss,
     reason = "a round's index is at most 4, which a float holds exactly"
 )]

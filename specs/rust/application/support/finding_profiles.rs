@@ -112,7 +112,7 @@ async fn named_in_its_events(world: &mut Accounts, address: String, name: String
 ///
 /// Where it says another, or no profile has been asked for, the asking was refused, or there is no
 /// profile.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -127,7 +127,7 @@ fn says_the_name(world: &mut Accounts, name: String) {
 ///
 /// Where it says another, or no profile has been asked for, the asking was refused, or there is no
 /// profile.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

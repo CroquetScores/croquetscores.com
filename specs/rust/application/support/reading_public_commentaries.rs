@@ -90,7 +90,7 @@ async fn asked_for_on(world: &mut Accounts, website: String, address: String) {
 ///
 /// Where another commentary is answered there, or none; `which` is no place from first to fifth; or
 /// no commentaries page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -139,7 +139,7 @@ async fn with_its_id(world: &mut Accounts, title: String) {
 ///
 /// Where it is answered as written by somebody else, no commentary called `title` is answered, or
 /// no commentaries page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -154,7 +154,7 @@ fn written_by(world: &mut Accounts, title: String, writer: String) {
 ///
 /// Where it is answered as found at another address, no commentary called `title` is answered, or
 /// no commentaries page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -169,7 +169,7 @@ fn found_at(world: &mut Accounts, title: String, address: String) {
 ///
 /// Where it is answered as last changed at another moment, `at` cannot be read as a moment, no
 /// commentary called `title` is answered, or no commentaries page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

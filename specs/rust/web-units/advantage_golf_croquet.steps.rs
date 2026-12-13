@@ -2,7 +2,6 @@
 //! settings are read by, which is where the setting is refused, and the one answer made of it. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 
 use croquetscores_domain::tournaments::value_objects::website::Website;
@@ -77,7 +76,7 @@ fn the_site_is_told_advantage_golf_croquet_is(world: &mut Offering, setting: Str
 ///
 /// Where the scenario has told the site nothing of Advantage Golf Croquet, the settings are
 /// refused, or `host` is not a website.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -101,7 +100,7 @@ fn advantage_golf_croquet_is_asked_of(world: &mut Offering, host: String) {
 ///
 /// Where it was offered and the scenario expects not, or the other way about, or no website has
 /// been asked.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -117,7 +116,7 @@ fn it_is(world: &mut Offering, which: String) {
 ///
 /// Where the settings are accepted, or the refusal does not name `key`, or the scenario has told
 /// the site nothing of Advantage Golf Croquet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

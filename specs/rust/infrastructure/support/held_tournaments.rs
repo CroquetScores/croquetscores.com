@@ -318,7 +318,7 @@ pub struct OfPages {
 }
 
 #[derive(Default, World)]
-#[allow(
+#[expect(
     clippy::struct_excessive_bools,
     reason = "each is a switch a scenario sets on its own, not a state of one thing"
 )]
@@ -934,7 +934,7 @@ async fn competition_renamed_at(
 /// # Panics
 ///
 /// Where the scenario has already said what a tournament called `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -971,7 +971,7 @@ fn a_tournament_to_start_on(world: &mut HeldTournaments, name: String, day: Stri
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -986,7 +986,7 @@ fn to_finish_on(world: &mut HeldTournaments, name: String, day: String) {
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1007,7 +1007,7 @@ fn to_be_on_the_website(world: &mut HeldTournaments, name: String, website: Stri
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1021,7 +1021,7 @@ fn to_be_for_the_sport(world: &mut HeldTournaments, name: String, sport: String)
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1035,7 +1035,7 @@ fn to_be_played_in_the_country(world: &mut HeldTournaments, name: String, countr
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1049,7 +1049,7 @@ fn to_be_played_in_the_region(world: &mut HeldTournaments, name: String, region:
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1063,7 +1063,7 @@ fn to_be_played_in_no_region(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1078,7 +1078,7 @@ fn to_be_national(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where nothing says what `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1122,10 +1122,6 @@ async fn is_created(world: &mut HeldTournaments, name: String, address: String) 
 ///
 /// Where nothing says what `name` is to be, where no tournament called `name` was created, or where
 /// the update cannot be appended, as `renamed_at` says.
-#[allow(
-    clippy::needless_pass_by_value,
-    reason = "cucumber hands a step what it captured by value"
-)]
 #[given(expr = "{string} is renamed {string}")]
 #[when(expr = "{string} is renamed {string}")]
 async fn is_renamed(world: &mut HeldTournaments, name: String, renamed: String) {
@@ -1138,10 +1134,6 @@ async fn is_renamed(world: &mut HeldTournaments, name: String, renamed: String) 
 ///
 /// Where `at` is not a moment, where nothing says what `name` is to be, where no tournament called
 /// `name` was created, or where the update cannot be appended, as `renamed_at` says.
-#[allow(
-    clippy::needless_pass_by_value,
-    reason = "cucumber hands a step what it captured by value"
-)]
 #[given(expr = "{string} is renamed {string} at {string}")]
 async fn is_renamed_at(world: &mut HeldTournaments, name: String, renamed: String, at: String) {
     renamed_at(world, &name, &renamed, &at).await;
@@ -1728,7 +1720,7 @@ async fn competition_held_last_changed_at(
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as in another tournament.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1743,7 +1735,7 @@ fn competition_held_as_in(world: &mut HeldTournaments, name: String, tournament:
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as not archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1758,7 +1750,7 @@ fn competition_held_as_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1773,7 +1765,7 @@ fn competition_held_as_not_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as not counting.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1788,7 +1780,7 @@ fn competition_held_as_counting(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no competition called `name` was added, or it is not among those read back, or where it is
 /// held as counting.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1895,7 +1887,7 @@ fn so_many_are_found(world: &mut HeldTournaments, count: usize) {
 /// # Panics
 ///
 /// Where it was not found.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1913,7 +1905,7 @@ fn is_found(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where it is among them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1935,7 +1927,7 @@ fn is_not_found(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as starting on
 /// another day.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1950,7 +1942,7 @@ fn held_starting_on(world: &mut HeldTournaments, name: String, day: String) {
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as finishing on
 /// another day.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1965,7 +1957,7 @@ fn held_finishing_on(world: &mut HeldTournaments, name: String, day: String) {
 ///
 /// Where no tournament called `name` is among those read back, or where it is held at another
 /// address.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1980,7 +1972,7 @@ fn held_at_the_address(world: &mut HeldTournaments, name: String, address: Strin
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as played in
 /// another country.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1995,7 +1987,7 @@ fn held_in_the_country(world: &mut HeldTournaments, name: String, country: Strin
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as played in
 /// another region or in none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2010,7 +2002,7 @@ fn held_in_the_region(world: &mut HeldTournaments, name: String, region: String)
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as played in a
 /// region.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2025,7 +2017,7 @@ fn held_in_no_region(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as for another
 /// sport.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2040,7 +2032,7 @@ fn held_for_the_sport(world: &mut HeldTournaments, name: String, sport: String) 
 ///
 /// Where no tournament called `name` is among those read back, where it was held by a list, which
 /// says no website, or where it is held as on another website.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2078,7 +2070,7 @@ fn held_or_listed<T>(
 ///
 /// Where `name` is not among the tournaments last read back or last found, or where it is held as
 /// not national.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2098,7 +2090,7 @@ fn held_as_national(world: &mut HeldTournaments, name: String) {
 ///
 /// Where `name` is not among the tournaments last read back or last found, or where it is held as
 /// national.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2118,7 +2110,7 @@ fn not_held_as_national(world: &mut HeldTournaments, name: String) {
 ///
 /// Where `name` is not among the tournaments last read back or last found, or where it is held as
 /// not international.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2138,7 +2130,7 @@ fn held_as_international(world: &mut HeldTournaments, name: String) {
 ///
 /// Where `name` is not among the tournaments last read back or last found, or where it is held as
 /// international.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2157,7 +2149,7 @@ fn not_held_as_international(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as not archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2171,7 +2163,7 @@ fn held_as_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no tournament called `name` is among those read back, or where it is held as archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2187,7 +2179,7 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 /// Where `moment` is not a moment, where no tournament called `name` is among those read back,
 /// where it was held by a list, which says no moments, or where it is held as archived at another
 /// moment or at none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2206,7 +2198,7 @@ fn held_archived_at(world: &mut HeldTournaments, name: String, moment: String) {
 ///
 /// Where no tournament called `name` is among those read back, where it was held by a list, which
 /// says no moments, or where it is held as archived at a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2330,7 +2322,7 @@ fn listed<'a>(world: &'a HeldTournaments, name: &str) -> &'a TournamentOfWebsite
 /// # Panics
 ///
 /// Where `name` is not among the tournaments last found, or where it was found for another sport.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2355,7 +2347,7 @@ fn nothing_is_found(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where there is no tournament found in that place, or where it is another tournament.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2561,7 +2553,7 @@ async fn held_as_last_played_at(world: &mut HeldTournaments, name: String, momen
 ///
 /// Where `name` is not among the tournaments last found, or where it was found as starting on
 /// another day.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2576,7 +2568,7 @@ fn found_as_starting_on(world: &mut HeldTournaments, name: String, day: String) 
 ///
 /// Where `name` is not among the tournaments last found, or where it was found as finishing on
 /// another day.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2591,7 +2583,7 @@ fn found_as_finishing_on(world: &mut HeldTournaments, name: String, day: String)
 ///
 /// Where `name` is not among the tournaments last found, or where it was found as played in another
 /// country.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2605,7 +2597,7 @@ fn found_as_played_in(world: &mut HeldTournaments, name: String, country: String
 /// # Panics
 ///
 /// Where `name` is not among the tournaments last found, or where it was found at another address.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2666,7 +2658,7 @@ async fn years_of_the_sport_looked_for(
 /// # Panics
 ///
 /// Where there is no year found in that place, or where it is another year.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -67,7 +67,7 @@ impl Accounts {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -87,7 +87,7 @@ fn the_list_names(world: &mut Accounts, sport: String, full_name: String) {
 ///
 /// Where there is no stand-in for the world rankings, or the stand-in's lock on what it was told is
 /// poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -118,7 +118,7 @@ fn the_list_names_again(world: &mut Accounts, sport: String, full_name: String) 
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -135,7 +135,7 @@ fn the_list_renames(world: &mut Accounts, sport: String, was: String, now: Strin
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -152,7 +152,7 @@ fn the_list_no_longer_names(world: &mut Accounts, sport: String, full_name: Stri
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -167,7 +167,7 @@ fn the_list_has_the_line(world: &mut Accounts, sport: String, line: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -182,7 +182,7 @@ fn the_list_has_an_empty_line(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -200,7 +200,7 @@ fn the_list_has_a_line_that_cannot_be_read(world: &mut Accounts, sport: String) 
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -219,7 +219,7 @@ fn the_list_has_a_line_that_is_not_utf8(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -234,7 +234,7 @@ fn the_list_is_empty(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -253,7 +253,7 @@ fn the_rankings_answer_with_a_failure(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -272,7 +272,7 @@ fn the_rankings_answer_with_the_list(world: &mut Accounts, sport: String) {
 ///
 /// Where there is no stand-in for the world rankings, `sport` is not a sport with a world ranking
 /// list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -317,7 +317,7 @@ fn nothing_was_asked(world: &mut Accounts) {
 ///
 /// Where it was, there is no stand-in for the world rankings, `sport` is not a sport with a world
 /// ranking list, or the stand-in's lock on what it was told is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -339,7 +339,7 @@ fn the_list_was_not_asked_for(world: &mut Accounts, sport: String) {
 /// Where it was asked for another number of times, there is no stand-in for the world rankings,
 /// `sport` is not a sport with a world ranking list, or the stand-in's lock on what it was told is
 /// poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -8,7 +8,6 @@
 //! The TypeScript feature's rule that the version an append expects is a count is not here: the
 //! version is a `u64`, which cannot be below zero, a fraction or not a number, so the compiler
 //! holds it and there is nothing to make a scenario of.
-#![warn(clippy::pedantic)]
 #[path = "../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;

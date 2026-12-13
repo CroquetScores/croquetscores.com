@@ -35,7 +35,7 @@ fn the_tournament_player_has_the_order(world: &mut Competitions, name: String, o
 ///
 /// Where the competition refuses to enter them or cannot be rebuilt, as `Competitions::happened`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -55,7 +55,7 @@ fn the_tournament_player_was_entered_in_it(world: &mut Competitions, name: Strin
 /// # Panics
 ///
 /// Where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -76,7 +76,7 @@ fn the_tournament_player_is_entered(world: &mut Competitions, name: String) {
 ///
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where it refuses to withdraw them or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -94,7 +94,7 @@ fn the_player_withdrew_from_it(world: &mut Competitions, name: String) {
 ///
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -111,7 +111,7 @@ fn the_player_is_withdrawn(world: &mut Competitions, name: String) {
 ///
 /// Where `written` is not a competition player's id, or the competition cannot be rebuilt, as
 /// `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -129,7 +129,7 @@ fn the_player_is_withdrawn_by_their_id(world: &mut Competitions, written: String
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where it refuses to reverse their withdrawal or cannot be rebuilt, as `Competitions::happened`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -146,7 +146,7 @@ fn the_withdrawal_was_reversed(world: &mut Competitions, name: String) {
 ///
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -163,7 +163,7 @@ fn the_withdrawal_is_reversed(world: &mut Competitions, name: String) {
 ///
 /// Where `written` is not a competition player's id, or the competition cannot be rebuilt, as
 /// `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -182,7 +182,7 @@ fn the_withdrawal_is_reversed_by_their_id(world: &mut Competitions, written: Str
 /// Where the competition is not a test and either cannot be rebuilt, as `Competitions::rebuilt`
 /// says, or has no player of the tournament player called `name`; or where the scenario's moment
 /// cannot be a date, as `Competitions::at` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -205,7 +205,7 @@ fn the_player_was_moved_to_the_order(world: &mut Competitions, name: String, ord
 ///
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -223,7 +223,7 @@ fn the_player_is_moved(world: &mut Competitions, name: String, direction: String
 ///
 /// Where `written` is not a competition player's id, or the competition cannot be rebuilt, as
 /// `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -252,7 +252,7 @@ fn the_players_were_spaced_out(world: &mut Competitions) {
 ///
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where it refuses to remove them or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -269,7 +269,7 @@ fn the_player_was_removed_from_it(world: &mut Competitions, name: String) {
 ///
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -286,7 +286,7 @@ fn the_player_is_removed(world: &mut Competitions, name: String) {
 ///
 /// Where `written` is not a competition player's id, or the competition cannot be rebuilt, as
 /// `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -303,7 +303,7 @@ fn the_player_is_removed_by_their_id(world: &mut Competitions, written: String) 
 ///
 /// Where the competition refuses to remove them or cannot be rebuilt, as `Competitions::happened`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -319,7 +319,7 @@ fn the_archived_tournament_player_was_removed_from_it(world: &mut Competitions, 
 /// # Panics
 ///
 /// Where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -330,7 +330,7 @@ fn the_archived_tournament_player_is_removed(world: &mut Competitions, name: Str
     world.ask(|competition, by, at| competition.remove_archived_player(&id, &told, by, at));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -353,7 +353,7 @@ fn the_carry_forward_is_to_have_no_counts(world: &mut Competitions) {
 ///
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where it refuses to give it to them or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -380,7 +380,7 @@ fn the_player_was_given_a_carry_forward(
 ///
 /// Where the competition is not a test and has no player of the tournament player called `name`, or
 /// where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -399,7 +399,7 @@ fn the_player_is_given_the_carry_forward(world: &mut Competitions, name: String)
 ///
 /// Where `written` is not a competition player's id, or the competition cannot be rebuilt, as
 /// `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -417,7 +417,7 @@ fn the_player_is_given_the_carry_forward_by_their_id(world: &mut Competitions, w
 ///
 /// Where `name` is neither an id nor a tournament player the scenario has named, the scenario has
 /// not rebuilt or asked the competition, or the competition has no player of them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -436,7 +436,7 @@ fn the_competition_has_the_tournament_player(world: &mut Competitions, name: Str
 ///
 /// Where `name` is neither an id nor a tournament player the scenario has named, the scenario has
 /// not rebuilt or asked the competition, or the competition has a player of them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -455,7 +455,7 @@ fn the_competition_does_not_have_the_tournament_player(world: &mut Competitions,
 ///
 /// Where the scenario has not rebuilt or asked the competition, or the competition has no player
 /// called `name`, as `player_named` says; or where the player has another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -475,7 +475,7 @@ fn the_competitions_player_has_the_order(world: &mut Competitions, name: String,
 /// place named `place`; or where the one there is not as `what` says, or `what` names neither an id
 /// nor a tournament player the scenario has named; or where the domain panics on listing the
 /// players and byes, which `Competition::all_players` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -515,7 +515,7 @@ fn the_competition_has_players(world: &mut Competitions, count: usize) {
 /// Where the scenario has not rebuilt or asked the competition, or the competition has no player
 /// called `name`, as `player_named` says; or where whether they have withdrawn is not as `state`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -531,7 +531,7 @@ fn the_competitions_player_withdrawn(world: &mut Competitions, name: String, sta
 ///
 /// Where the scenario has not rebuilt or asked the competition, or the competition has no player
 /// called `name`, as `player_named` says; or where the player carries something forward.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -549,7 +549,7 @@ fn the_competitions_player_carries_nothing_forward(world: &mut Competitions, nam
 /// Where the scenario has not rebuilt or asked the competition, or the competition has no player
 /// called `name`, as `player_named` says; or where the player carries something forward in that
 /// count.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -573,7 +573,7 @@ fn the_competitions_player_carries_nothing_in(
 /// Where the scenario has not rebuilt or asked the competition, or the competition has no player
 /// called `name`, as `player_named` says; or where the player carries forward another number in
 /// that count, or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

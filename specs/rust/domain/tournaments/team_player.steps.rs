@@ -1,7 +1,6 @@
 //! The steps of `team_player.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/team_player.rs`. Not a harness of cargo's: cucumber reads
 //! the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::Slug;
@@ -88,7 +87,7 @@ fn details_changed<'a>(
 ///
 /// Where the team player is refused, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -105,7 +104,7 @@ fn a_team_player_named(world: &mut Players, name: String) {
 ///
 /// Where the team player is refused, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -122,7 +121,7 @@ fn a_team_player_named_in_the_order(world: &mut Players, name: String, order: i3
 ///
 /// Where the team player is refused, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -143,7 +142,7 @@ fn a_team_player_named_with_the_world_ranking_name(
 ///
 /// Where the team player is refused, or archiving them is, or what the feature wrote for the name
 /// has a backslash in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -161,7 +160,7 @@ fn a_team_player_named_who_is_archived(world: &mut Players, name: String) {
 ///
 /// Where the first team player has not been made, or this one is refused, or what the feature wrote
 /// for the name has a backslash in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -178,7 +177,7 @@ fn another_team_player_with_the_same_id(world: &mut Players, name: String) {
 ///
 /// Where the team player is refused, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -203,7 +202,7 @@ fn the_tournament_says_the_team_player_has_games(world: &mut Players) {
 ///
 /// Where what the feature wrote for the name has a backslash in it that a scenario cannot write, as
 /// `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -246,7 +245,7 @@ fn the_team_player_is_made(world: &mut Players) {
 ///
 /// Where what the feature wrote for the name has a backslash in it that a scenario cannot write, as
 /// `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -256,7 +255,7 @@ fn a_team_player_named_is_made(world: &mut Players, name: String) {
     world.player.try_to_make(made);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -300,7 +299,7 @@ fn the_team_player_is_given_the_order(world: &mut Players, order: i32) {
 ///
 /// Where no team player has been made, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -318,7 +317,7 @@ fn the_team_player_is_updated_to_be_called(world: &mut Players, name: String) {
 /// # Panics
 ///
 /// Where no team player has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -380,7 +379,7 @@ fn the_team_players_are_compared(world: &mut Players) {
 /// # Panics
 ///
 /// Where it is some other slug, or no team player has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -395,7 +394,7 @@ fn the_team_players_slug_is(world: &mut Players, slug: String) {
 ///
 /// Where it is some other name, or no team player has been made, or what the feature wrote for the
 /// name has a backslash in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -409,7 +408,7 @@ fn the_team_players_name_is(world: &mut Players, name: String) {
 /// # Panics
 ///
 /// Where it is some other name, or they have none, or no team player has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -534,7 +533,7 @@ fn it_is_not_refused(world: &mut Players) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

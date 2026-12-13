@@ -5,7 +5,6 @@
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features. The handlers are this
 //! feature's, since what they do, write a note, needs the application's unit of work.
-#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 mod application;
 // The files of the steps beneath are included under names those steps never use themselves,
@@ -655,7 +654,7 @@ async fn no_notes_are_there(world: &mut Server) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -690,7 +689,7 @@ fn no_connection_was_taken(world: &mut Server) {
 /// # Panics
 ///
 /// Where what was sent or asked failed, or answered something other than `answer`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -722,7 +721,7 @@ fn asking_fails_read_only(world: &mut Server) {
 ///
 /// Where the scenario has not requested the example route, or the route answered with a status
 /// other than success, or with something other than `answer`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -746,7 +745,7 @@ fn the_route_answers(world: &mut Server, answer: String) {
 ///
 /// Where something the scenario sent, asked or appended failed, the stream was not read back, or
 /// its first event is not the one called `called`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -763,7 +762,7 @@ fn the_first_event_is(world: &mut Server, called: String) {
 ///
 /// Where something the scenario sent, asked or appended failed, or the first event the projection
 /// was given is not the one called `called`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

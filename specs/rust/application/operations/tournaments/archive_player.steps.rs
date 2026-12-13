@@ -7,7 +7,6 @@
 //! competitions are in their own steps, the games played are made in `asking_games.rs`, and what
 //! was recorded of a competition is said in `archiving_team_players.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

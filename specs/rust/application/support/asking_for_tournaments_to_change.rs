@@ -71,7 +71,7 @@ async fn that_account_asks(world: &mut Accounts, at: String) {
 ///
 /// Where another is answered, no tournament called `name` was created, or where nothing was
 /// answered, the tournament not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -89,7 +89,7 @@ fn is(world: &mut Accounts, name: String) {
 ///
 /// Where it is found at another, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -104,7 +104,7 @@ fn is_found_at(world: &mut Accounts, address: String) {
 ///
 /// Where it is called something else, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -119,7 +119,7 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// Where it starts on another day, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -134,7 +134,7 @@ fn starts_on(world: &mut Accounts, day: String) {
 ///
 /// Where it finishes on another day, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -149,7 +149,7 @@ fn finishes_on(world: &mut Accounts, day: String) {
 ///
 /// Where it is played in another, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -164,7 +164,7 @@ fn is_played_in_the_format(world: &mut Accounts, format: String) {
 ///
 /// Where it is not as the step says, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -179,7 +179,7 @@ fn may_be_put_in_a_group(world: &mut Accounts, not: String) {
 ///
 /// Where it is played in another, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -194,7 +194,7 @@ fn is_played_in_the_sport(world: &mut Accounts, sport: String) {
 ///
 /// Where it is played in another, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -209,7 +209,7 @@ fn is_played_in_the_country(world: &mut Accounts, country: String) {
 ///
 /// Where it is played in another or in none, or where nothing was answered, the tournament not
 /// having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -238,7 +238,7 @@ fn is_played_in_no_region(world: &mut Accounts) {
 ///
 /// Where it has another or none, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -289,7 +289,7 @@ fn draws_no_level_test(world: &mut Accounts) {
 ///
 /// Where it is not as the step says, or where nothing was answered, the tournament not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

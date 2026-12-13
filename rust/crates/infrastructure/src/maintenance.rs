@@ -4,6 +4,8 @@
 /// else the script said.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Exit {
+    /// It did what it was run for.
     Success,
+    /// It did not.
     Failure,
 }

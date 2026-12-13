@@ -167,7 +167,7 @@ async fn has_a_session(world: &mut KeepingSessions, account: String, name: Strin
 /// # Panics
 ///
 /// Where either session was not started, or the two are held under the same id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -208,7 +208,7 @@ async fn id_is_read(world: &mut KeepingSessions, id: String, at: String) {
 /// # Panics
 ///
 /// Where no session has been read yet, or the last reading signed in nobody or another account.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

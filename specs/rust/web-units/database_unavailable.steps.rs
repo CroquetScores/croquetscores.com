@@ -10,7 +10,6 @@
 //! `errors.feature`, each reaching the database through the application's own unit of work, and
 //! the example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features.
-#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -475,7 +474,7 @@ async fn the_database_cannot_be_reached(world: &mut DatabaseUnavailable) {
 /// # Panics
 ///
 /// Where the scenario has not built the application.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -853,7 +852,7 @@ fn the_configuration_is_refused(world: &mut DatabaseUnavailable) {
 ///
 /// Where the configuration has not been loaded or was taken, or where nothing it was refused with
 /// names `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

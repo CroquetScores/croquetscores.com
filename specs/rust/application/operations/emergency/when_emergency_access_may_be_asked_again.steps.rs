@@ -7,7 +7,6 @@
 //! `application/support/asking_for_emergency_access.rs`, which the other feature about emergency
 //! access shares. Not a harness of cargo's: cucumber reads the feature and calls them, and there
 //! are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

@@ -10,7 +10,6 @@
 //! which ask `starting_commentaries.rs` and `adding_manager_notes.rs` to make their requests. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

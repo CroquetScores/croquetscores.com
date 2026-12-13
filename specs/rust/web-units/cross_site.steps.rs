@@ -1,7 +1,6 @@
 //! The steps of `cross_site.feature`, carried out against `rust/crates/web/src/cross_site.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_web::cross_site::{Provenance, is_refused};
 use cucumber::{World, given, then};
 

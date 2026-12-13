@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/competition/value_objects/scoring_fraction.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::competition::value_objects::scoring_fraction::{
@@ -73,7 +72,7 @@ fn the_scoring_fraction_declared_the_winner_is_worked_out(
     world.made = Some(ScoringFraction::new(hoops, target, true));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -100,7 +99,7 @@ fn the_percentage_is(world: &mut Worlds, percentage: f64) {
 ///
 /// Where it is written some other way, or no scoring fraction has been worked out, or it was
 /// refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -167,7 +166,7 @@ fn nothing_is_read(world: &mut Worlds) {
 ///
 /// Where it was worked out, or was refused for breaking another rule, or no scoring fraction has
 /// been worked out.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

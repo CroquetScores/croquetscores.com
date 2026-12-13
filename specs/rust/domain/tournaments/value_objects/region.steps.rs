@@ -1,7 +1,6 @@
 //! The steps of `region.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/region.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::region::{Region, RegionCode};
 use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, then, when};
@@ -43,7 +42,7 @@ impl Regions {
 /// # Panics
 ///
 /// Where `code` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -58,7 +57,7 @@ fn the_region_is_made(world: &mut Regions, code: String) {
 ///
 /// Where `code` has no accent to type after its letter, or has a backslash the scenario cannot
 /// write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -75,7 +74,7 @@ fn the_region_is_made_with_its_accent_typed_after_the_letter(world: &mut Regions
 /// # Panics
 ///
 /// Where `name` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -90,7 +89,7 @@ fn a_region_named_is_made(world: &mut Regions, name: String) {
 ///
 /// Where no region was made, or it was refused, or its code is another, or `code` has a backslash
 /// the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -105,7 +104,7 @@ fn the_regions_code_is(world: &mut Regions, code: String) {
 ///
 /// Where no region was made, or it was refused, or its name is another, or `name` has a backslash
 /// the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -131,7 +130,7 @@ fn it_is_not_refused(world: &mut Regions) {
 /// # Panics
 ///
 /// Where no region was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

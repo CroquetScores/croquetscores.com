@@ -103,7 +103,7 @@ impl Checking {
 ///
 /// Where nothing has stood up a service for the check to ask, or the service cannot keep what it
 /// is told, as `Service::knows_breached` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -118,7 +118,7 @@ fn known_to_have_been_breached(world: &mut Checking, password: String) {
 ///
 /// Where nothing has stood up a service for the check to ask, or the service cannot keep what it
 /// is told, as `Service::knows_breached` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -186,7 +186,7 @@ fn it_is_not_found(world: &mut Checking) {
 /// # Panics
 ///
 /// Where it was answered, or failed with another code or with something other than a refusal.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -1,7 +1,6 @@
 //! The steps of `orders.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/orders.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::orders::{
     Direction, ORDER_STEP, OrderError, check_order, order_after, order_past,
 };
@@ -29,7 +28,7 @@ struct Orderings {
 /// # Panics
 ///
 /// Where `text` cannot be read as a number.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -46,7 +45,7 @@ fn the_order_is_checked(world: &mut Orderings, text: String) {
 /// # Panics
 ///
 /// Where it was kept, or was refused for breaking another rule, or no order has been checked.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -101,7 +100,7 @@ fn something_is_put_last(world: &mut Orderings) {
 /// # Panics
 ///
 /// Where `direction` is neither up nor down.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -134,7 +133,7 @@ fn it_is_given(world: &mut Orderings, order: i64) {
 fn what_it_is_given_is_not_an_order(world: &mut Orderings) {
     let given = *world.given.as_found().expect("nothing was given");
     // Said as a number that may not be whole, as it is checked when it arrives.
-    #[allow(
+    #[expect(
         clippy::cast_precision_loss,
         reason = "as on the old site, an order a float cannot hold is rounded, and that is checked"
     )]

@@ -37,7 +37,7 @@ fn assert_side(world: &Competitions, side: &Side, what: &str) {
 ///
 /// Where the competition refuses to enter them or cannot be rebuilt, as `Competitions::happened`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -47,7 +47,7 @@ fn is_drawn_in_the_next_place(world: &mut Competitions, name: String) {
     let competition_player = CompetitionPlayerId::mint();
     let told = world.told();
     world.happened(|competition, by, at| {
-        #[allow(
+        #[expect(
             clippy::cast_precision_loss,
             reason = "the order after a scenario's few players is far below 2^53, which a float holds exactly"
         )]
@@ -62,7 +62,7 @@ fn is_drawn_in_the_next_place(world: &mut Competitions, name: String) {
 ///
 /// Where the competition refuses to enter it or cannot be rebuilt, as `Competitions::happened`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -81,7 +81,7 @@ fn a_bye_was_entered_as_the_loser(world: &mut Competitions, place: String) {
 /// # Panics
 ///
 /// Where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -102,7 +102,7 @@ fn a_bye_is_entered_as_the_loser(world: &mut Competitions, place: String) {
 ///
 /// Where the competition refuses to enter them or cannot be rebuilt, as `Competitions::happened`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -125,7 +125,7 @@ fn the_loser_was_entered_in_the_place(world: &mut Competitions, name: String, pl
 /// # Panics
 ///
 /// Where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -147,7 +147,7 @@ fn the_loser_is_entered_in_the_place(world: &mut Competitions, name: String, pla
 /// # Panics
 ///
 /// Where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -166,7 +166,7 @@ fn the_place_is_cleared(world: &mut Competitions, place: String) {
 /// Where the competition is not a test and either cannot be rebuilt, as `Competitions::rebuilt`
 /// says, or has no player of the tournament player called `winner` or `loser`; or where the
 /// scenario's moment cannot be a date, as `Competitions::at` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -198,7 +198,7 @@ fn beat_in_the_knockout(world: &mut Competitions, winner: String, loser: String)
 /// Where the scenario has not rebuilt or asked the competition, or the knockout has no match; or
 /// where the side is not as `what` says, as `assert_side` says, or the domain panics working out
 /// the matches, which `Competition::knockout_matches` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -218,7 +218,7 @@ fn the_side_of_the_first_match_is(world: &mut Competitions, which: String, what:
 /// no match named `which`; or where its loser is not as `what` says, as `assert_side` says, or the
 /// domain panics working out the losers, which `Competition::losers_of_round` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -237,7 +237,7 @@ fn the_loser_of_the_first_round_is(world: &mut Competitions, which: String, what
 /// Where the scenario has not rebuilt or asked the competition, or the knockout has no match; or
 /// where its last match is not won by `name`, as `assert_side` says, or the domain panics working
 /// out the matches, which `Competition::knockout_matches` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -286,7 +286,7 @@ fn the_knockouts_winner_is_not_yet_known(world: &mut Competitions) {
 /// called `name` or `other`, as `player_named` says; or where `name` is drawn against somebody else
 /// or nobody, or the domain panics working out the draw, which `Competition::drawn_against` says
 /// never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -310,7 +310,7 @@ fn is_drawn_against(world: &mut Competitions, name: String, other: String) {
 /// Where the scenario has not rebuilt or asked the competition, or the competition has no player
 /// called `name`, as `player_named` says; or where `name` is drawn against somebody, or the domain
 /// panics working out the draw, which `Competition::drawn_against` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -329,7 +329,7 @@ fn is_drawn_against_nobody(world: &mut Competitions, name: String) {
 /// called `name` or `other`, as `player_named` says; or where the two are not drawn to meet in the
 /// knockout, or `name` does not go through, or the domain panics working out the matches, which
 /// `Competition::knockout_matches` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

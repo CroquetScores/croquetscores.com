@@ -164,7 +164,7 @@ fn the_first_thing_is_the_players_being_spaced_out(world: &mut Competitions) {
 ///
 /// Where the scenario has not rebuilt or asked the competition, or the first thing it recorded is
 /// something else or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

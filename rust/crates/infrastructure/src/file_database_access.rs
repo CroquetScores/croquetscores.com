@@ -78,8 +78,10 @@ fn ensure_minutes(minutes: f64) -> Result<i64, DatabaseAccessRefused> {
             format!("The minutes must be from 1 to {MOST_MINUTES_OFF}."),
         ));
     }
-    // Whole and from 1 to 1440, so it is that number exactly.
-    #[allow(clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "whole and from 1 to 1440, so it is that number exactly"
+    )]
     Ok(minutes as i64)
 }
 

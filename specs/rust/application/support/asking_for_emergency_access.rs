@@ -347,7 +347,7 @@ fn they_may_ask_now(world: &mut Accounts) {
 ///
 /// Where the asking was refused, nothing was asked yet, the account may ask at another moment or
 /// now, or `at` is not a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

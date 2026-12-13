@@ -4,7 +4,6 @@
 //! help yet, so nothing else registers it. What was answered, or what asking failed with, is kept
 //! for the scenario. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::fmt;
 use std::sync::{Arc, Mutex};
 
@@ -212,7 +211,7 @@ fn finds_the_page(world: &mut SearchingHelp, name: String) {
 ///
 /// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
 /// lock on what the stand-in holds has been poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -227,7 +226,7 @@ fn titled(world: &mut SearchingHelp, name: String, title: String) {
 ///
 /// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
 /// lock on what the stand-in holds has been poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -242,7 +241,7 @@ fn scored(world: &mut SearchingHelp, name: String, score: f64) {
 ///
 /// Where the index was not told it finds a page called `name`, there is no stand-in for it, or the
 /// lock on what the stand-in holds has been poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -288,7 +287,7 @@ async fn searched(world: &mut SearchingHelp, tag: String, rules: String, query: 
 ///
 /// Where it was searched in another, or other than once, there is no stand-in for it, or the lock
 /// on what the stand-in holds has been poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -303,7 +302,7 @@ fn searched_in(world: &mut SearchingHelp, tag: String) {
 ///
 /// Where it was searched by others, or other than once, there is no stand-in for it, or the lock on
 /// what the stand-in holds has been poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -318,7 +317,7 @@ fn searched_by(world: &mut SearchingHelp, rules: String) {
 ///
 /// Where it was searched for something else, or other than once, there is no stand-in for it, or
 /// the lock on what the stand-in holds has been poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -366,7 +365,7 @@ fn count_answered(world: &mut SearchingHelp, count: usize) {
 ///
 /// Where it is another, or none was answered there, or the help has not been searched yet, or
 /// searching it failed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -381,7 +380,7 @@ fn the_page_answered_is(world: &mut SearchingHelp, ordinal: String, name: String
 ///
 /// Where it is another, or no page was answered, or the help has not been searched yet, or
 /// searching it failed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -397,7 +396,6 @@ fn title_answered(world: &mut SearchingHelp, title: String) {
 /// Where it is another, or no page was answered, or the help has not been searched yet, or
 /// searching it failed.
 #[then(expr = "the score of the first page answered is {float}")]
-#[allow(clippy::float_cmp)] // The score is handed on, not worked out, so it is the same number.
 fn score_answered(world: &mut SearchingHelp, score: f64) {
     assert_eq!(world.page_answered("first").score, score);
 }
@@ -408,7 +406,7 @@ fn score_answered(world: &mut SearchingHelp, score: f64) {
 ///
 /// Where it is another, or no page was answered, or the help has not been searched yet, or
 /// searching it failed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

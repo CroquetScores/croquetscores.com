@@ -182,7 +182,7 @@ fn the_hash_says(world: &Hashing, cost: &str) -> u32 {
 ///
 /// Where it says another algorithm, where the password has not been hashed, or where the hash
 /// cannot be read as a PHC string.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -359,7 +359,7 @@ fn should_be_made_again(world: &mut Hashing) {
 /// # Panics
 ///
 /// Where no hashers were stood up behind the world.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -374,7 +374,7 @@ fn the_old_hash_of(world: &mut Hashing, password: String) {
 /// # Panics
 ///
 /// Where no hashers were stood up behind the world.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -491,7 +491,7 @@ fn does_not_contain_the_old_hash(world: &mut Hashing) {
 ///
 /// Where it was not refused, or was refused with another code, or where no hashers were stood up
 /// behind the world.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -209,7 +209,7 @@ async fn searched_for(world: &mut Accounts, text: String) {
 /// # Panics
 ///
 /// Where no tournament called `name` was found, or the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -223,7 +223,7 @@ fn tournament_is_found(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it did, or the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -242,7 +242,7 @@ fn tournament_is_not_found(world: &mut Accounts, name: String) {
 ///
 /// Where it starts on another day; or where no tournament called `name` was found, or the search
 /// was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -257,7 +257,7 @@ fn tournament_found_starting_on(world: &mut Accounts, name: String, day: String)
 ///
 /// Where it finishes on another day; or where no tournament called `name` was found, or the search
 /// was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -272,7 +272,7 @@ fn tournament_found_finishing_on(world: &mut Accounts, name: String, day: String
 ///
 /// Where it is in another; or where no tournament called `name` was found, or the search was
 /// refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -287,7 +287,7 @@ fn tournament_found_in_the_country(world: &mut Accounts, name: String, country: 
 ///
 /// Where it is for another; or where no tournament called `name` was found, or the search was
 /// refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -302,7 +302,7 @@ fn tournament_found_for_the_sport(world: &mut Accounts, name: String, sport: Str
 ///
 /// Where it is not as the step says; or where no tournament called `name` was found, or the search
 /// was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -322,7 +322,7 @@ fn tournament_found_as(world: &mut Accounts, name: String, not: String, which: S
 /// # Panics
 ///
 /// Where no player called `name` was found, or the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -336,7 +336,7 @@ fn player_is_found(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it did, or the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -355,7 +355,7 @@ fn player_is_not_found(world: &mut Accounts, name: String) {
 ///
 /// Where it is found at another; or where no player called `name` was found, or the search was
 /// refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -369,7 +369,7 @@ fn player_found_at(world: &mut Accounts, name: String, address: String) {
 /// # Panics
 ///
 /// Where no competition called `name` was found, or the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -383,7 +383,7 @@ fn competition_is_found(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it did, or the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -402,7 +402,7 @@ fn competition_is_not_found(world: &mut Accounts, name: String) {
 ///
 /// Where it is in another; or where no competition called `name` was found, or the search was
 /// refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -417,7 +417,7 @@ fn competition_found_in(world: &mut Accounts, name: String, tournament: String) 
 ///
 /// Where it is found at another; or where no competition called `name` was found, or the search was
 /// refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -432,7 +432,7 @@ fn competition_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// Where it starts on another day; or where no competition called `name` was found, or the search
 /// was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -447,7 +447,7 @@ fn competition_found_starting_on(world: &mut Accounts, name: String, day: String
 ///
 /// Where it finishes on another day; or where no competition called `name` was found, or the search
 /// was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -462,7 +462,7 @@ fn competition_found_finishing_on(world: &mut Accounts, name: String, day: Strin
 ///
 /// Where it is in another; or where no competition called `name` was found, or the search was
 /// refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -477,7 +477,7 @@ fn competition_found_in_the_country(world: &mut Accounts, name: String, country:
 ///
 /// Where it is for another; or where no competition called `name` was found, or the search was
 /// refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -491,7 +491,7 @@ fn competition_found_for_the_sport(world: &mut Accounts, name: String, sport: St
 /// # Panics
 ///
 /// Where another number were found, or the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -506,7 +506,7 @@ fn found_so_many(world: &mut Accounts, count: usize, kind: String) {
 /// # Panics
 ///
 /// Where another, or nothing, was found there; or where the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -529,7 +529,7 @@ fn the_place_found_is(world: &mut Accounts, place: String, kind: String, name: S
 /// # Panics
 ///
 /// Where it did not say as the step says, or the search was refused or none was sent.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

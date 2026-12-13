@@ -71,7 +71,7 @@ pub enum Keys {
 
 /// The ways the fake is to misbehave. None, until a scenario says.
 #[derive(Debug, Clone, Copy, Default)]
-#[allow(
+#[expect(
     clippy::struct_excessive_bools,
     reason = "each is a way to misbehave a scenario sets on its own, and any may be set together"
 )]

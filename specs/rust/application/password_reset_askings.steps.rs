@@ -3,7 +3,6 @@
 //! behind them is the infrastructure's, in `infrastructure/support/postgres_askings.rs`; and this
 //! puts the two together. Not a harness of cargo's: cucumber reads the feature and calls them, and
 //! there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../application/support/counting_askings.rs"]
 mod counting_askings;
 #[path = "../infrastructure/support/database.rs"]

@@ -595,7 +595,7 @@ async fn entered_at(
                 .find(|one| *one.id() == of)
                 .unwrap_or_else(|| panic!("{player} is not in {tournament}."))
                 .order();
-            #[allow(
+            #[expect(
                 clippy::cast_precision_loss,
                 reason = "a player's order is a small count, which a float holds exactly"
             )]
@@ -768,7 +768,10 @@ async fn bye_changed(
 #[given(
     regex = r#"^"([^"]*)" beat "([^"]*)" (\S+) to (\S+) in "([^"]*)" of "([^"]*)" as "([^"]*)"$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "cucumber hands a step each thing it captured as an argument of its own"
+)]
 async fn beat(
     world: &mut HeldTournaments,
     winner: String,
@@ -1108,7 +1111,7 @@ async fn a_game_added_at(
                             .find(|one| one.id() == player)
                             .expect("just added")
                             .order();
-                        #[allow(
+                        #[expect(
                             clippy::cast_precision_loss,
                             reason = "a player's order is a small count, which a float holds exactly"
                         )]
@@ -1538,7 +1541,7 @@ async fn projected_again(world: &mut HeldTournaments, competition: String, tourn
 /// # Panics
 ///
 /// Where nothing has been read back yet, or other games are kept, or in another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1569,7 +1572,7 @@ fn no_games_are_kept(world: &mut HeldTournaments) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as won
 /// by somebody else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1584,7 +1587,7 @@ fn kept_as_won_by(world: &mut HeldTournaments, label: String, player: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as lost
 /// by somebody else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1599,7 +1602,7 @@ fn kept_as_lost_by(world: &mut HeldTournaments, label: String, player: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept with
 /// other scores.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1618,7 +1621,7 @@ fn kept_with_the_scores(world: &mut HeldTournaments, label: String, winner: Stri
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
 /// drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1633,7 +1636,7 @@ fn kept_as_drawn(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
 /// drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1648,7 +1651,7 @@ fn kept_as_not_drawn(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
 /// archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1663,7 +1666,7 @@ fn kept_as_archived(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
 /// archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1678,7 +1681,7 @@ fn kept_as_not_archived(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as not
 /// withdrawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1693,7 +1696,7 @@ fn kept_as_withdrawn(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, or no game known as `label` is kept, or it is kept as
 /// withdrawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1720,7 +1723,7 @@ fn telling_is_refused(world: &mut HeldTournaments) {
 ///
 /// Where nothing has been read back yet, the games cannot be told, or the game known as `label` is
 /// not told, or is told as not withdrawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1735,7 +1738,7 @@ fn told_as_withdrawn(world: &mut HeldTournaments, label: String) {
 ///
 /// Where nothing has been read back yet, the games cannot be told, or the game known as `label` is
 /// not told, or is told as withdrawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1749,7 +1752,7 @@ fn told_as_not_withdrawn(world: &mut HeldTournaments, label: String) {
 /// # Panics
 ///
 /// Where nothing has been read back yet, or other players are kept, or in another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1770,7 +1773,7 @@ fn the_players_kept_are(world: &mut HeldTournaments, said: String) {
 ///
 /// Where nothing has been read back yet, or the entry of `player` is not kept, or is kept as not
 /// withdrawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1785,7 +1788,7 @@ fn player_kept_as_withdrawn(world: &mut HeldTournaments, player: String) {
 ///
 /// Where nothing has been read back yet, or the entry of `player` is not kept, or is kept as
 /// withdrawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1800,7 +1803,7 @@ fn player_kept_as_not_withdrawn(world: &mut HeldTournaments, player: String) {
 ///
 /// Where nothing has been read back yet, or other players are kept as withdrawn, or in another
 /// order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1842,7 +1845,7 @@ fn no_byes_are_kept(world: &mut HeldTournaments) {
 /// Where `player` was not entered in `competition` of `tournament`; where nothing has been read
 /// back yet, or their entry is not kept; or where some other number of byes than one is kept, or
 /// the bye is kept after them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

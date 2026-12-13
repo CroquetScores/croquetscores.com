@@ -84,7 +84,7 @@ async fn asks_for_the_page_at(world: &mut Accounts, address: String, at: String)
 ///
 /// Where another is answered, no tournament called `name` was created, or where nothing was
 /// answered, the page not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -100,7 +100,7 @@ fn the_tournament_answered_is(world: &mut Accounts, name: String) {
 ///
 /// Where it is found at another, or where nothing was answered, the page not having been asked for
 /// or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -115,7 +115,7 @@ fn found_at(world: &mut Accounts, address: String) {
 ///
 /// Where it is called something else, or where nothing was answered, the page not having been asked
 /// for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -130,7 +130,7 @@ fn called(world: &mut Accounts, name: String) {
 ///
 /// Where it is for another, or where nothing was answered, the page not having been asked for or
 /// the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -146,7 +146,7 @@ fn for_the_sport(world: &mut Accounts, sport: String) {
 ///
 /// Where they are answered as another, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -168,7 +168,7 @@ fn answered_as_a(world: &mut Accounts, part: String) {
 ///
 /// Where it asks them in another sport or does not ask them, or where nothing was answered, the
 /// page not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -199,7 +199,7 @@ fn does_not_ask_world_ranking_names(world: &mut Accounts) {
 ///
 /// Where it does not as the step says, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -228,7 +228,7 @@ fn usually_played_to(world: &mut Accounts, hoops: u32) {
 ///
 /// Where it is not as the step says, or where nothing was answered, the page not having been asked
 /// for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -243,7 +243,7 @@ fn played_by_teams(world: &mut Accounts, not: String) {
 ///
 /// Where they are not as the step says, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -263,7 +263,7 @@ fn able_to_change_world_ranking_names(world: &mut Accounts, able: String) {
 ///
 /// Where they are not as the step says, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -281,7 +281,7 @@ fn able_to_write_to_managers(world: &mut Accounts, able: String) {
 ///
 /// Where they are not as the step says, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

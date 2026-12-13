@@ -1,7 +1,6 @@
 //! The steps of the manager note's three features, add, edit and delete, carried out against
 //! `rust/crates/domain/src/tournaments/manager_note.rs`. Not a harness of cargo's: cucumber reads
 //! the features and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 #[path = "../../support/aggregate_steps.rs"]
@@ -124,7 +123,7 @@ aggregate_steps::asking_steps!(Notes);
 /// # Panics
 ///
 /// Where `written` is not a manager note's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -138,7 +137,7 @@ fn the_manager_note_id(world: &mut Notes, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a tournament's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -158,7 +157,7 @@ fn the_tournaments_other_notes_are_found_at(world: &mut Notes, slug: String) {
 ///
 /// Where `title`, or what the scenario said the note is to say, cannot be a note's; or as `added`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -180,7 +179,7 @@ fn the_manager_note_is_to_say(world: &mut Notes, description: String) {
 ///
 /// Where `title`, or what the note is to say, cannot be a note's, or editing it is refused; or as
 /// `title_and_description` and `Scenario::happened` say.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -297,7 +296,7 @@ fn the_manager_note_is_rebuilt_from_its_stream(world: &mut Notes) {
 /// # Panics
 ///
 /// As `added` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -314,7 +313,7 @@ fn the_manager_note_is_added(world: &mut Notes, title: String) {
 /// Where there is no note, or the scenario named no account or no moment, as `Scenario::ask` says;
 /// or where the domain panics on making the title or editing the note, which
 /// `ManagerNoteTitle::new` and `ManagerNote::edit` say never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -396,7 +395,7 @@ fn the_first_thing_it_recorded_is_being_deleted(world: &mut Notes) {
 /// # Panics
 ///
 /// Where there is no note, or it is not known by `id`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -410,7 +409,7 @@ fn the_manager_note_is_known_by(world: &mut Notes, id: String) {
 /// # Panics
 ///
 /// Where there is no note, or it is of another tournament.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -424,7 +423,7 @@ fn the_manager_note_is_of_the_tournament(world: &mut Notes, id: String) {
 /// # Panics
 ///
 /// Where there is no note, or it is not found at `slug`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -438,7 +437,7 @@ fn the_manager_note_is_found_at(world: &mut Notes, slug: String) {
 /// # Panics
 ///
 /// Where there is no note, or it is not called `title`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -452,7 +451,7 @@ fn the_manager_note_is_called(world: &mut Notes, title: String) {
 /// # Panics
 ///
 /// Where there is no note, or it does not say `description`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -482,7 +481,7 @@ fn the_manager_note_says_nothing_more(world: &mut Notes) {
 /// # Panics
 ///
 /// Where there is no note, or it was not written at `moment`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -523,7 +522,7 @@ fn the_manager_note_was_last_edited_at(world: &mut Notes, moment: String) {
 ///
 /// Where there is no note, or it has been deleted where the step says it has not, or the other way
 /// about.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -540,7 +539,7 @@ fn the_manager_note_has_been_deleted(world: &mut Notes, not: String) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused for breaking a rule other than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

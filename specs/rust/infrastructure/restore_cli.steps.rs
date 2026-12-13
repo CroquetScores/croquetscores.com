@@ -4,7 +4,6 @@
 //! scenario has them fail. `pg_restore` is the scenario's, so that what it was asked is read and it
 //! can be made to fail. Not a harness of cargo's: cucumber reads the feature and calls
 //! them, and there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -537,7 +536,7 @@ fn the_tables_cannot_be_made(world: &mut Restore) {
 /// As `tables_cannot_be_made` does: where no dump file was made, `why` holds a quotation mark, the
 /// folder or the migration cannot be written, or a lock on the migrations has been poisoned by a
 /// panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -680,7 +679,7 @@ async fn the_database_has_the_table(world: &mut Restore, table: String) {
 ///
 /// Where `pg_restore` was never asked, the database did not have `table` then, or where a lock on
 /// the tables has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -704,7 +703,7 @@ fn the_database_had_the_table_when_restored(world: &mut Restore, table: String) 
 /// Where `pg_restore` was not asked exactly once, no dump file was made, no name was given, or it
 /// was asked of another file or database; or where a lock on the calls has been poisoned by a panic
 /// while it was held.
-#[allow(
+#[expect(
     clippy::manual_assert_eq,
     reason = "assert_eq! would print the addresses, which hold the database's password"
 )]
@@ -723,7 +722,7 @@ fn the_file_was_restored_into_the_database(world: &mut Restore) {
 ///
 /// Where `pg_restore` was not asked exactly once, or it was asked of another program; or where a
 /// lock on the calls has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -809,7 +808,7 @@ fn the_restore_says_the_database_is_already_there(world: &mut Restore) {
 ///
 /// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
 /// while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -824,7 +823,7 @@ fn the_restore_says(world: &mut Restore, words: String) {
 ///
 /// Where the restore was not run, or the script said `words`; or where a lock on what was said has
 /// been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -969,7 +968,7 @@ fn the_restore_does_not_say_the_database_was_created(world: &mut Restore) {
 ///
 /// Where the script did not say so, or where a lock on what was said has been poisoned by a panic
 /// while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -62,7 +62,7 @@ const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 ///
 /// Where `written` is not a moment, with the milliseconds or without them.
 pub fn moment(written: &str) -> ReadOnlyDate {
-    #[allow(
+    #[expect(
         clippy::case_sensitive_file_extension_comparisons,
         reason = "the ending of a moment, not of a file name"
     )]
@@ -1627,7 +1627,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where the moment written cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1722,7 +1722,7 @@ async fn has_had_the_role_taken_away(world: &mut Accounts, address: String, role
 /// # Panics
 ///
 /// Where it was not refused, or was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1802,7 +1802,7 @@ async fn nothing_is_queued(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where none was, more than one was, or it was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

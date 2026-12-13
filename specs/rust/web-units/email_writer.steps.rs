@@ -1,4 +1,6 @@
-#![warn(clippy::pedantic)]
+//! The steps of `email_writer.feature`, carried out against `rust/crates/web/src/email_writer.rs`.
+//! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
+//! besides (`AI.md` section 1).
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
@@ -264,7 +266,7 @@ fn an_email_writer(world: &mut Writing) {
 ///
 /// Where the English or the German catalogue has two entries for the same thing, as
 /// `scenario_languages` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -279,7 +281,7 @@ fn an_email_writer_sending_as(world: &mut Writing, name: String) {
 ///
 /// Where the English or the German catalogue has two entries for the same thing, as
 /// `scenario_languages` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -300,7 +302,7 @@ fn an_email_writer_without(world: &mut Writing, key: String) {
 /// # Panics
 ///
 /// Where the scenario has no email writer.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -314,7 +316,7 @@ fn written_in(world: &mut Writing, kind: String, language: String) {
 /// # Panics
 ///
 /// Where the scenario has no email writer.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -328,7 +330,7 @@ fn written_with_nothing(world: &mut Writing, kind: String, language: String) {
 /// # Panics
 ///
 /// Where the scenario has no email writer.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -342,7 +344,7 @@ fn written_for_the_website(world: &mut Writing, kind: String, language: String, 
 /// # Panics
 ///
 /// Where the scenario has no email writer.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -357,7 +359,7 @@ fn written_with_the_link(world: &mut Writing, kind: String, language: String, li
 /// # Panics
 ///
 /// Where the scenario has no email writer.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -371,7 +373,7 @@ fn written_with_the_site_name(world: &mut Writing, kind: String, language: Strin
 /// # Panics
 ///
 /// Where the scenario has no email writer.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -434,7 +436,7 @@ fn every_word_of_its_body(world: &mut Writing) {
 ///
 /// Where no email has been written, English has no words for `key`, or the subject is not those
 /// words.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -448,7 +450,7 @@ fn its_subject_is_the_words_for(world: &mut Writing, key: String) {
 /// # Panics
 ///
 /// Where no email has been written, its body has no paragraph, or no paragraph holds `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -470,7 +472,7 @@ fn its_words_contain(world: &mut Writing, words: String) {
 /// # Panics
 ///
 /// Where no email has been written, or its subject does not hold `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -501,7 +503,7 @@ fn its_body_has_a_button_to(world: &mut Writing, link: String) {
 /// # Panics
 ///
 /// Where no email has been written, or `link` is not in its body's text.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -523,7 +525,7 @@ fn its_body_shows_the_address(world: &mut Writing, link: String) {
 ///
 /// Where no email has been written, English has no words for `key`, or the body does not hold its
 /// markup.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -584,7 +586,7 @@ fn its_body_has_a_paragraph(world: &mut Writing) {
 ///
 /// Where no email has been written, its body has no paragraph, or its last paragraph does not say
 /// `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -603,7 +605,7 @@ fn its_sign_off_says(world: &mut Writing, words: String) {
 /// # Panics
 ///
 /// Where no email has been written, its body has no paragraph, or its last paragraph holds `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -631,7 +633,7 @@ fn the_button_says(world: &mut Writing, words: String) {
 /// # Panics
 ///
 /// Where no email has been written, or its body has an element called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -652,7 +654,7 @@ fn its_body_contains_no_element_named(world: &mut Writing, name: String) {
 /// # Panics
 ///
 /// Where the email was not refused, failed in some other way, or was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

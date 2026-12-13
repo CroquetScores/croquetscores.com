@@ -6,7 +6,6 @@
 //! The site is asked in process, as a reader would ask it, so that no socket is opened. It is built
 //! as the site runs, with the site's own events and read models, since what the control makes of an
 //! account is kept as the site keeps one.
-#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -407,7 +406,7 @@ fn a_token(world: &mut TestControlSite, token: String) {
 /// # Panics
 ///
 /// Where `name` has anything in it but letters, digits and underscores.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1342,7 +1341,7 @@ async fn the_clock_is_put_back(world: &mut TestControlSite) {
 ///
 /// Where a moment in the feature cannot be read, or, as `the_clock_reads_within` does, where the
 /// control did not tell the clock's time or told one further from `moment`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1458,7 +1457,7 @@ fn the_site_answers_that_the_request_was_wrong(world: &mut TestControlSite) {
 /// # Panics
 ///
 /// Where nothing was asked of the site, or its answer does not say the code `code` in JSON.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

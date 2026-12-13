@@ -202,7 +202,7 @@ impl Things {
 /// # Panics
 ///
 /// Where `written` is not an account's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -216,7 +216,7 @@ fn the_account(world: &mut Things, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -264,7 +264,7 @@ fn it_is_renamed(world: &mut Things, name: String) {
 /// # Panics
 ///
 /// Where no account, or no moment, has been named, or there is no copy `which`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -386,7 +386,7 @@ async fn a_thing_nobody_saved(world: &mut Things) {
 ///
 /// Where it is called something else, or there is no example thing: none was opened, or the last
 /// load found nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -468,7 +468,7 @@ async fn the_stream_holds(world: &mut Things, count: usize) {
 /// # Panics
 ///
 /// Where none was refused, or it was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -488,7 +488,7 @@ fn saving_is_refused_with(world: &mut Things, code: String) {
 /// # Panics
 ///
 /// Where it has recorded another number, or there is no copy `which`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

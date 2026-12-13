@@ -2,7 +2,6 @@
 //! `rust/crates/web/src/help_search_configurations.rs`, and the help as it is on disk in
 //! `docs/help`. Not a harness of cargo's: cucumber reads the feature and calls these, and there
 //! are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 // Under a name the steps beneath never use themselves, since the check that nothing beneath names
 // the web tier (layers.feature) counts every module a runner of the web tier's has as the web
 // tier's.
@@ -67,7 +66,7 @@ fn the_way_to_search_it_is_chosen(world: &mut Searching) {
 /// # Panics
 ///
 /// Where the help is not searched by the rules of `rules`, or no way to search has been chosen.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

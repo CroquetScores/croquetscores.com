@@ -3,7 +3,6 @@
 //! loader as a scenario wrote them, and what it made of them is read back. Not a harness of
 //! cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
 //! section 1).
-#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -177,7 +176,7 @@ fn there_is_only_one_emergency_contact(world: &mut Starting) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is another, or there is none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -195,7 +194,7 @@ fn the_first_emergency_contact_is(world: &mut Starting, address: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is another, or there is none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -242,7 +241,7 @@ fn they_are_refused(world: &mut Starting) {
 ///
 /// Where the settings have not been loaded yet; where the loader accepted them; or where nothing
 /// the refusal says is wrong names `setting`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -288,7 +287,7 @@ fn the_world_rankings_are_said_to_be_waited_for(world: &mut Starting, millisecon
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is read from another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -306,7 +305,7 @@ fn the_association_croquet_list_is_read_from(world: &mut Starting, address: Stri
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is read from another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -362,7 +361,7 @@ fn the_site_is_told_to_log_at_the_level(world: &mut Starting, level: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it logs at another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -460,7 +459,7 @@ fn google_is_said_to_answer_at(world: &mut Starting, address: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where they are read from another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -753,7 +752,7 @@ fn the_sites_secret_with_google_is(world: &mut Starting, secret: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is read as another, or not at all.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -774,7 +773,7 @@ fn the_sites_name_to_google_read_is(world: &mut Starting, name: String) {
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where the site's secret with Google is another, or it has none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/value_objects/tournament_formats.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
 use croquetscores_domain::tournaments::value_objects::tournament_formats::formats_offered;
 use croquetscores_domain::tournaments::value_objects::website::Site;
@@ -26,7 +25,7 @@ struct FormatsOffered {
 /// # Panics
 ///
 /// Where there is no site called `name`, as `site_called` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -50,7 +49,7 @@ fn the_formats_it_offers_are_found(world: &mut FormatsOffered) {
 /// # Panics
 ///
 /// Where the format `name` is not among the formats found.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -67,7 +66,7 @@ fn is_one_of_them(world: &mut FormatsOffered, name: String) {
 /// # Panics
 ///
 /// Where the format `name` is among the formats found.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -94,7 +93,7 @@ fn is_at(world: &mut FormatsOffered, place: usize, name: &str) {
 /// # Panics
 ///
 /// Where the first format offered is not `name`, or none is offered, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -108,7 +107,7 @@ fn the_first_format_is(world: &mut FormatsOffered, name: String) {
 /// # Panics
 ///
 /// Where the second format offered is not `name`, or there is no second, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -122,7 +121,7 @@ fn the_second_format_is(world: &mut FormatsOffered, name: String) {
 /// # Panics
 ///
 /// Where the third format offered is not `name`, or there is no third, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -136,7 +135,7 @@ fn the_third_format_is(world: &mut FormatsOffered, name: String) {
 /// # Panics
 ///
 /// Where the fourth format offered is not `name`, or there is no fourth, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -150,7 +149,7 @@ fn the_fourth_format_is(world: &mut FormatsOffered, name: String) {
 /// # Panics
 ///
 /// Where the fifth format offered is not `name`, or there is no fifth, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

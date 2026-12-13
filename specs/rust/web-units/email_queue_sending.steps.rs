@@ -7,7 +7,6 @@
 //! that 40 seconds pass without being waited for, and one scenario's seconds are not another's.
 //! The TypeScript steps call the sending's timers by hand a second at a time; tokio counts the
 //! seconds itself here, as it will on the server, so the steps move its time and nothing more.
-#![warn(clippy::pedantic)]
 // Not everything the clock offers is asked for here: the scenarios set what it reads, and no zone.
 #[path = "support/clock.rs"]
 #[allow(dead_code)]
@@ -136,7 +135,7 @@ fn moving_with_the_runtime(set: Clock) -> Clock {
 /// # Panics
 ///
 /// Where `moment` cannot be read as a moment, as `ScenarioClock::reads` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -247,7 +246,7 @@ fn the_queue_has_been_sent(world: &mut Sending, times: usize) {
 /// Where `moment` cannot be read as a moment or is not one the site can hold, where the queue was
 /// never sent or was last sent at another moment, or where a lock on the moments has been
 /// poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

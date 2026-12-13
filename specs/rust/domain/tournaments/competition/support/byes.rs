@@ -57,7 +57,7 @@ fn the_bye_is_removed(world: &mut Competitions, order: i64) {
 /// # Panics
 ///
 /// Where the competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -113,7 +113,7 @@ fn the_bye(world: &Competitions) -> CompetitionPlayer {
 /// # Panics
 ///
 /// Where the competition has no bye, as `the_bye` says, or its bye has another id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -127,7 +127,7 @@ fn the_competitions_bye_has_the_id(world: &mut Competitions, written: String) {
 /// # Panics
 ///
 /// Where the competition has no bye, as `the_bye` says, or its bye is of another tournament player.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

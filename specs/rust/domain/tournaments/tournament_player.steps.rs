@@ -1,7 +1,6 @@
 //! The steps of `tournament_player.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/tournament_player.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::Slug;
@@ -111,7 +110,7 @@ fn said_of(player: &TournamentPlayer) -> Said {
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -129,7 +128,7 @@ fn a_player_named(world: &mut Players, name: String) {
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -146,7 +145,7 @@ fn a_player_named_in_the_order(world: &mut Players, name: String, order: i32) {
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -168,7 +167,7 @@ fn a_player_named_with_the_world_ranking_name(world: &mut Players, name: String,
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -190,7 +189,7 @@ fn a_player_named_representing(world: &mut Players, name: String, representing: 
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -212,7 +211,7 @@ fn a_player_named_with_the_handicap(world: &mut Players, name: String, handicap:
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -234,7 +233,7 @@ fn a_player_named_flying_the_flag(world: &mut Players, name: String, flag: Strin
 /// Where the player is refused, or archiving them is, or what the feature wrote for the name has a
 /// backslash in it that a scenario cannot write, as `unescape` says, or the domain panics on making
 /// the player, which `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -263,7 +262,7 @@ fn the_tournament_says_the_player_has_no_games(world: &mut Players) {
 /// Where the first player has not been made, or this one is refused, or what the feature wrote for
 /// the name has a backslash in it that a scenario cannot write, as `unescape` says, or the domain
 /// panics on making the player, which `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -280,7 +279,7 @@ fn another_player_with_the_same_id(world: &mut Players, name: String) {
 /// Where the player is refused, or what the feature wrote for the name has a backslash in it that a
 /// scenario cannot write, as `unescape` says, or the domain panics on making the player, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -296,7 +295,7 @@ fn another_player_named(world: &mut Players, name: String) {
 ///
 /// Where what the feature wrote for the name has a backslash in it that a scenario cannot write, as
 /// `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -345,7 +344,7 @@ fn the_player_is_made(world: &mut Players) {
 /// Where what the feature wrote for the name has a backslash in it that a scenario cannot write, as
 /// `unescape` says, or the domain panics on making the player, which `make` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -491,7 +490,7 @@ fn update(world: &mut Players, change: impl FnOnce(&mut Said)) {
 /// Where no player has been made, or what the feature wrote for the name has a backslash in it that
 /// a scenario cannot write, as `unescape` says, or the domain panics on updating them, which
 /// `update` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -610,7 +609,7 @@ fn the_players_are_compared(world: &mut Players) {
 /// # Panics
 ///
 /// Where it is some other slug, or no player has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -625,7 +624,7 @@ fn the_players_slug_is(world: &mut Players, slug: String) {
 ///
 /// Where it is some other name, or no player has been made, or what the feature wrote for the name
 /// has a backslash in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -639,7 +638,7 @@ fn the_players_name_is(world: &mut Players, name: String) {
 /// # Panics
 ///
 /// Where they represent something else, or nothing, or no player has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -666,7 +665,7 @@ fn the_player_represents_nothing(world: &mut Players) {
 /// # Panics
 ///
 /// Where it is some other handicap, or they have none, or no player has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -690,7 +689,7 @@ fn the_player_has_no_handicap(world: &mut Players) {
 /// # Panics
 ///
 /// Where it is some other name, or they have none, or no player has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -719,7 +718,7 @@ fn the_player_has_no_world_ranking_name(world: &mut Players) {
 /// # Panics
 ///
 /// Where they fly some other flag, or none, or no player has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -817,7 +816,7 @@ fn it_is_not_refused(world: &mut Players) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

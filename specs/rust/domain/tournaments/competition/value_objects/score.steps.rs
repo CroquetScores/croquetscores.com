@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/competition/value_objects/score.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::competition::value_objects::score::{Score, ScoreCode};
@@ -53,7 +52,7 @@ impl Worlds {
 /// # Panics
 ///
 /// Where `host` cannot be read as a website.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -68,7 +67,7 @@ fn the_website(world: &mut Worlds, host: String) {
 ///
 /// Where no website has been named, or what the feature wrote for it has a backslash in it that a
 /// scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -83,7 +82,7 @@ fn the_score(world: &mut Worlds, typed: String) {
 ///
 /// Where no website has been named, or what the feature wrote for it has a backslash in it that a
 /// scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -99,7 +98,7 @@ fn the_score_is_read(world: &mut Worlds, typed: String) {
 /// Where the score `typed` is refused, or no website has been named, or no score has been read, or
 /// it was refused, or what the feature wrote for it has a backslash in it that a scenario cannot
 /// write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -126,7 +125,7 @@ fn the_scores_points_are(world: &mut Worlds, points: u64) {
 ///
 /// Where the score is written some other way, or no score has been read, or it was refused, or what
 /// the feature wrote has a backslash in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -180,7 +179,7 @@ fn it_is_not_more(world: &mut Worlds) {
 /// # Panics
 ///
 /// Where the score was read, or was refused for breaking another rule, or no score has been read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

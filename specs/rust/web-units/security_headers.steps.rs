@@ -1,7 +1,6 @@
 //! The steps of `security_headers.feature`, carried out against
 //! `rust/crates/web/src/security_headers.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use axum::Router;
 use axum::body::Body;
 use axum::http::header::{CONTENT_SECURITY_POLICY, X_CONTENT_TYPE_OPTIONS};

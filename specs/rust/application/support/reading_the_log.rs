@@ -84,7 +84,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where nothing has been read yet, the reading was refused, or the first entry says something
 /// else, or there is none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -105,7 +105,7 @@ fn first_says(world: &mut Accounts, said: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, `written_at` cannot be read as a
 /// moment, or the first entry was written at another moment, or there is none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -123,7 +123,7 @@ fn first_written_at(world: &mut Accounts, written_at: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, or the first entry has another
 /// severity, or there is none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

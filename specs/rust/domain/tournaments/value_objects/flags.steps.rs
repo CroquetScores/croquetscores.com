@@ -1,7 +1,6 @@
 //! The steps of `flags.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/flags.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -117,7 +116,7 @@ fn the_flags_are_made(world: &mut FlagSets) {
 /// # Panics
 ///
 /// Where there is no flag `name`, or, as `flags` says, no flags were made or they were refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -133,7 +132,7 @@ fn the_flag_is_found(world: &mut FlagSets, name: String) {
 /// # Panics
 ///
 /// Where there is none, or, as `flags` says, no flags were made or they were refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -150,7 +149,7 @@ fn there_is_a_flag(world: &mut FlagSets, name: String) {
 /// # Panics
 ///
 /// Where there is one, or, as `flags` says, no flags were made or they were refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -167,7 +166,7 @@ fn there_is_no_flag(world: &mut FlagSets, name: String) {
 /// # Panics
 ///
 /// Where no flag was found, or its image is at another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -183,7 +182,7 @@ fn its_relative_path_is(world: &mut FlagSets, path: String) {
 ///
 /// As `flag_at` does: where there is no first flag, or it is another, or, as `flags` says, no flags
 /// were made or they were refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -198,7 +197,7 @@ fn the_first_flag_is(world: &mut FlagSets, name: String) {
 ///
 /// As `flag_at` does: where there is no second flag, or it is another, or, as `flags` says, no
 /// flags were made or they were refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -213,7 +212,7 @@ fn the_second_flag_is(world: &mut FlagSets, name: String) {
 ///
 /// As `flag_at` does: where there is no third flag, or it is another, or, as `flags` says, no flags
 /// were made or they were refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -238,7 +237,7 @@ fn there_are_no_more_flags(world: &mut FlagSets) {
 ///
 /// Where an image is no flag's, or the folder of images cannot be read, as `files_under_images`
 /// says, or, as `flags` says, no flags were made or they were refused.
-#[allow(
+#[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the domain makes flags only of files ending `.png` in lower case, so an image is one \
               ending that way"
@@ -281,7 +280,7 @@ fn every_one_of_them_has_its_image(world: &mut FlagSets) {
 /// # Panics
 ///
 /// Where no flags were made, or they were made, or they were refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -15,7 +15,9 @@ use crate::maintenance::Exit;
 /// What Docker answered a command with.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DockerAnswer {
+    /// Its exit code.
     pub exit_code: i32,
+    /// What it wrote.
     pub output: String,
 }
 
@@ -59,6 +61,7 @@ pub trait CreateContainerWorld: Send + Sync {
     /// Waits that long, so that a scenario need not.
     async fn wait(&self, milliseconds: u64);
 
+    /// Says a line to whoever ran the script.
     fn say(&self, line: &str);
 }
 

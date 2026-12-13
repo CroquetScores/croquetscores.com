@@ -189,7 +189,7 @@ async fn player_numbered(world: &mut Accounts, sport: String, name: String, numb
 /// # Panics
 ///
 /// Where `written` cannot be read as a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -236,7 +236,7 @@ async fn page_asked_for(world: &mut Accounts, page: f64, sport: String) {
 /// # Panics
 ///
 /// Where `name` is not answered, nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -251,7 +251,7 @@ fn is_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is answered, nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -267,7 +267,7 @@ fn is_not_answered(world: &mut Accounts, name: String) {
 ///
 /// Where another player or none is answered there, nothing has been asked yet, or the last asking
 /// was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -285,7 +285,7 @@ fn answered_in_place(world: &mut Accounts, which: String, name: String) {
 ///
 /// Where they are answered as from another country or none, no player is answered there, nothing
 /// has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -339,7 +339,7 @@ async fn answered_with_identifier(world: &mut Accounts, name: String) {
 ///
 /// Where it is answered with another, `name` is answered other than once, nothing has been asked
 /// yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -354,7 +354,7 @@ fn answered_with_number(world: &mut Accounts, name: String, number: i64) {
 ///
 /// Where it is answered as from another country or none, `name` is answered other than once,
 /// nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -372,7 +372,7 @@ fn answered_from(world: &mut Accounts, name: String, country: String) {
 ///
 /// Where it is answered as from a country, `name` is answered other than once, nothing has been
 /// asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -387,7 +387,7 @@ fn answered_from_no_country(world: &mut Accounts, name: String) {
 ///
 /// Where it is answered as another moment, `written` cannot be read as a moment, `name` is answered
 /// other than once, nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -405,7 +405,7 @@ fn answered_last_changed_at(world: &mut Accounts, name: String, written: String)
 ///
 /// Where it is answered as another moment or as not archived, `written` cannot be read as a moment,
 /// `name` is answered other than once, nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -423,7 +423,7 @@ fn answered_archived_at(world: &mut Accounts, name: String, written: String) {
 ///
 /// Where it is answered as archived, `name` is answered other than once, nothing has been asked
 /// yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -491,7 +491,7 @@ fn no_next_page(world: &mut Accounts) {
 ///
 /// Where it says another moment or none, `written` cannot be read as a moment, nothing has been
 /// asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

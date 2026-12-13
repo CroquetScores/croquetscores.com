@@ -305,7 +305,7 @@ async fn a_server_log(world: &mut ServerLogs, from: String) {
 ///
 /// Where `written` is not a moment, as `moment` says, or where a lock on the moment has been
 /// poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -319,7 +319,7 @@ fn the_moment(world: &mut ServerLogs, written: String) {
 /// # Panics
 ///
 /// Where `from` names no severity, as `severity` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -370,7 +370,7 @@ macro_rules! logged {
 /// Where `written` names no severity, as `severity` says, or where there is no server log kept in
 /// the database yet, as `ServerLogs::writing` says. A panic while logging is kept to be asked
 /// about, and is not this step's.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -395,7 +395,7 @@ fn the_server_logs(world: &mut ServerLogs, message: String, written: String, ref
 ///
 /// Where `written` names no severity, as `severity` says, or where there is no server log kept in
 /// the database yet, as `ServerLogs::writing` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -413,7 +413,7 @@ fn the_server_logs_a_null_character(world: &mut ServerLogs, message: String, wri
 ///
 /// Where `written` names no severity, as `severity` says, or where there is no server log kept in
 /// the database yet, as `ServerLogs::writing` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -444,7 +444,7 @@ fn the_server_logs_for_an_address(
 ///
 /// Where `written` names no severity, as `severity` says, or where there is no server log kept in
 /// the database yet, as `ServerLogs::writing` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -468,7 +468,7 @@ fn the_server_logs_so_many_lines(world: &mut ServerLogs, count: usize, written: 
 ///
 /// Where there is no server log kept in the database yet, as `ServerLogs::writing` says. A panic
 /// while writing is kept to be asked about, and is not this step's.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -737,7 +737,7 @@ async fn looked_up(world: &mut ServerLogs, text: String, from: String) {
 /// # Panics
 ///
 /// Where nothing has been read, no entry was read, or the first says something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -765,7 +765,7 @@ fn so_many_read(world: &mut ServerLogs, count: usize) {
 ///
 /// Where `written` names no severity, nothing has been read, no entry was read, or the first has
 /// another severity.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

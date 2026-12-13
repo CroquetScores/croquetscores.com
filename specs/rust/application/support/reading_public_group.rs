@@ -48,7 +48,7 @@ async fn asked_for(world: &mut Accounts, group: String, address: String) {
 /// # Panics
 ///
 /// Where it is called another name, or no group's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -62,7 +62,7 @@ fn called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it is found at another, or no group's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -77,7 +77,7 @@ fn found_at(world: &mut Accounts, slug: String) {
 ///
 /// Where it is found at another address, or no test is answered there; `which` is no place from
 /// first to fifth; or no group's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

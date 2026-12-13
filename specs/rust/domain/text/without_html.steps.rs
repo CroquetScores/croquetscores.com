@@ -1,7 +1,6 @@
 //! The steps of `without_html.feature`, carried out against
 //! `rust/crates/domain/src/text/without_html.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::text::without_html_or_scripts;
 use cucumber::gherkin::Step;
 use cucumber::{World, then, when};
@@ -37,7 +36,7 @@ impl Texts {
 ///
 /// Where `written` cannot be read, as `unescape` says, or the domain panics on cleaning it, which
 /// `without_html_or_scripts` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -63,7 +62,7 @@ fn the_text_has_its_html_taken_out_from(world: &mut Texts, step: &Step) {
 ///
 /// Where no text has had its HTML taken out, or what is left is not `written`, or `written`
 /// cannot be read, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

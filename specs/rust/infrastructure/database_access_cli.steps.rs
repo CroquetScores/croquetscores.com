@@ -3,7 +3,6 @@
 //! reads it as the site does and another that the script writes with, so that what is read is what
 //! the script left in the file and not what a switch remembered. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/scenario_clock.rs"]
 mod scenario_clock;
 
@@ -186,7 +185,7 @@ fn a_file_that_does_not_exist(world: &mut Script) {
 ///
 /// Where `written` is not a moment as the features write one, or where a lock on the moment has
 /// been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -297,7 +296,7 @@ fn exits_with_failure(world: &mut Script) {
 /// # Panics
 ///
 /// Where the script has not been run yet, or did not say so.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -331,7 +330,7 @@ fn says_not_off(world: &mut Script) {
 /// # Panics
 ///
 /// Where the script has not been run yet, or did not say so.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -428,7 +427,7 @@ fn database_access_is_off(world: &mut Script) {
 ///
 /// Where database access has not been read yet, was read as on, or is expected back at another
 /// moment; or where `written` is not a moment as the features write one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -443,7 +442,7 @@ fn expected_back_at(world: &mut Script, written: String) {
 ///
 /// Where database access has not been read yet, was read as on, or was turned off at another
 /// moment; or where `written` is not a moment as the features write one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -457,7 +456,7 @@ fn turned_off_at(world: &mut Script, written: String) {
 /// # Panics
 ///
 /// Where database access has not been read yet, was read as on, or tells readers something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

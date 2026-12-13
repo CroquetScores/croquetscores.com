@@ -2,7 +2,6 @@
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1). The TypeScript feature's two scenarios about naming a refusal after its
 //! kind are not here: a refusal is one type in Rust, so there is no kind to name it after.
-#![warn(clippy::pedantic)]
 use std::error::Error;
 use std::fmt;
 
@@ -55,7 +54,7 @@ fn the_store_failed(world: &mut Refusals) {
 /// # Panics
 ///
 /// Where no message was given, or `code` is not the example's, as `example_code` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -71,7 +70,7 @@ fn refused(world: &mut Refusals, code: String) {
 ///
 /// Where the store did not fail, or no message was given, or `code` is not the example's, as
 /// `example_code` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -87,7 +86,7 @@ fn refused_because_of_it(world: &mut Refusals, code: String) {
 /// # Panics
 ///
 /// Where nothing was refused, or the code is not `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -101,7 +100,7 @@ fn the_code_is(world: &mut Refusals, code: String) {
 /// # Panics
 ///
 /// Where nothing was refused, or the message is not `message`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

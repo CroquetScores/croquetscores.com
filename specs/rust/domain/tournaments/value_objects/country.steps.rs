@@ -1,7 +1,6 @@
 //! The steps of `country.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/country.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::country::{Country, CountryError};
 use croquetscores_domain::tournaments::value_objects::flag::Flag;
 use croquetscores_domain::tournaments::value_objects::region::Region;
@@ -84,7 +83,7 @@ fn region_at(world: &mut CountriesMade, position: usize, code: &str) {
 /// # Panics
 ///
 /// As `a_flag` does: where a flag cannot be named `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -98,7 +97,7 @@ fn the_flag(world: &mut CountriesMade, name: String) {
 /// # Panics
 ///
 /// As `a_flag` does: where a flag cannot be named `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -118,7 +117,7 @@ fn the_region_called(world: &mut CountriesMade, code: String, name: String) {
 ///
 /// Where no other flag was made, or the other country is refused, or the domain panics on making
 /// it, which `Country::new` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -134,7 +133,7 @@ fn the_other_country_named(world: &mut CountriesMade, name: String) {
 ///
 /// As `made` does: where no flag was made for it, or the domain panics on making it, which
 /// `Country::new` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -161,7 +160,7 @@ fn the_countries_are_compared(world: &mut CountriesMade) {
 ///
 /// Where the country has no region `code`, or, as `country` says, no country was made or it was
 /// refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -196,7 +195,7 @@ fn they_are_different_countries(world: &mut CountriesMade) {
 /// # Panics
 ///
 /// Where it is another, or, as `country` says, no country was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -210,7 +209,7 @@ fn the_countrys_code_is(world: &mut CountriesMade, code: String) {
 /// # Panics
 ///
 /// Where it is another, or, as `country` says, no country was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -224,7 +223,7 @@ fn the_countrys_name_is(world: &mut CountriesMade, name: String) {
 /// # Panics
 ///
 /// Where it is another, or, as `country` says, no country was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -238,7 +237,7 @@ fn the_countrys_flag_is(world: &mut CountriesMade, name: String) {
 /// # Panics
 ///
 /// Where it has none, or, as `country` says, no country was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -255,7 +254,7 @@ fn the_country_has_a_region(world: &mut CountriesMade, code: String) {
 /// # Panics
 ///
 /// Where it has one, or, as `country` says, no country was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -272,7 +271,7 @@ fn the_country_has_no_region(world: &mut CountriesMade, code: String) {
 /// # Panics
 ///
 /// Where no region was found, or it is named otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -290,7 +289,7 @@ fn the_regions_name_is(world: &mut CountriesMade, name: String) {
 ///
 /// As `region_at` does: where there is no first region, or it is coded otherwise, or, as `country`
 /// says, no country was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -305,7 +304,7 @@ fn the_first_region_is(world: &mut CountriesMade, code: String) {
 ///
 /// As `region_at` does: where there is no second region, or it is coded otherwise, or, as `country`
 /// says, no country was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -320,7 +319,7 @@ fn the_second_region_is(world: &mut CountriesMade, code: String) {
 ///
 /// As `region_at` does: where there is no third region, or it is coded otherwise, or, as `country`
 /// says, no country was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -344,7 +343,7 @@ fn there_are_no_more_regions(world: &mut CountriesMade) {
 /// # Panics
 ///
 /// Where no country was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

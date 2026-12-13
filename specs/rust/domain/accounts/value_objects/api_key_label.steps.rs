@@ -1,7 +1,6 @@
 //! The steps of `api_key_label.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/api_key_label.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::api_key_label::{ApiKeyLabel, ApiKeyLabelCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
@@ -46,7 +45,7 @@ impl Labels {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -78,7 +77,7 @@ fn an_api_key_label_with_spaces_around_it_is_made(world: &mut Labels, length: us
 ///
 /// Where no label was made, or making it was refused, or it is written otherwise, or `written` has
 /// a backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -102,7 +101,7 @@ fn it_is_not_refused(world: &mut Labels) {
 /// # Panics
 ///
 /// Where no label was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

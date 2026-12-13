@@ -1,7 +1,6 @@
 //! The steps of `role.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/role.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::value_objects::role::Role;
@@ -43,7 +42,7 @@ fn there_are_roles(world: &mut Roles, count: usize) {
 /// # Panics
 ///
 /// Where no role written as `kept` was listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -56,7 +55,7 @@ fn is_one_of_the_roles(world: &mut Roles, kept: String) {
     );
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

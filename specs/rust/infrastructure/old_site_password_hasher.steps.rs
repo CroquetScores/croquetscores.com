@@ -1,7 +1,6 @@
 //! The steps of `old_site_password_hasher.feature`, carried out against the old site's hasher. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (AI.md section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use cucumber::{World, given, then, when};
@@ -40,7 +39,7 @@ impl OldSite {
 /// # Panics
 ///
 /// Where the old site's hasher refuses `salt`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -54,7 +53,7 @@ fn made_with_no_salt(world: &mut OldSite) {
     world.refusal = OldSitePasswordHasher::new(None).err();
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -68,7 +67,7 @@ fn made_with_salt(world: &mut OldSite, salt: String) {
 /// # Panics
 ///
 /// Where there is no old site's hasher yet, as `OldSite::check` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -82,7 +81,7 @@ fn checked(world: &mut OldSite, password: String, kept: String) {
 /// # Panics
 ///
 /// Where there is no old site's hasher yet, as `OldSite::check` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -98,7 +97,7 @@ fn checked_as_one_character(world: &mut OldSite, password: String, kept: String)
 /// # Panics
 ///
 /// Where there is no old site's hasher yet, as `OldSite::check` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -114,7 +113,7 @@ fn checked_as_letter_then_accent(world: &mut OldSite, password: String, kept: St
 /// # Panics
 ///
 /// Where there is no old site's hasher yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -162,7 +161,7 @@ fn it_does_not_match(world: &mut OldSite) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

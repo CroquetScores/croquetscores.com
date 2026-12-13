@@ -1,7 +1,6 @@
 //! The steps of `flag.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/flag.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::flag::{Flag, FlagCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
@@ -48,7 +47,7 @@ fn the_flag_is_made(world: &mut FlagsMade, name: String) {
     world.name = Some(name);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -63,7 +62,7 @@ fn a_flag_is_made_with_the_relative_path(world: &mut FlagsMade, path: String) {
 /// # Panics
 ///
 /// Where no flag was named.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -83,7 +82,7 @@ fn another_flag(world: &mut FlagsMade, name: String) {
 /// # Panics
 ///
 /// Where no other flag was named.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -102,7 +101,7 @@ fn the_other_flags_image_is_at(world: &mut FlagsMade, path: String) {
 ///
 /// As `compare` does: where the flag `name` is refused, or, as `flag` says, no flag was made or it
 /// was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -145,7 +144,7 @@ fn compare(world: &mut FlagsMade) {
 /// # Panics
 ///
 /// Where it is written otherwise, or, as `flag` says, no flag was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -159,7 +158,7 @@ fn the_flag_is_written(world: &mut FlagsMade, written: String) {
 /// # Panics
 ///
 /// Where it is at another, or, as `flag` says, no flag was made or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -205,7 +204,7 @@ fn it_is_not_refused(world: &mut FlagsMade) {
 /// # Panics
 ///
 /// Where no flag was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

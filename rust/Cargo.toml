@@ -27,5 +27,14 @@ debug = 0
 [profile.dev.package."*"]
 opt-level = 2
 
+# Declared once for every crate and every target of each, the step definitions included, which
+# Cargo hands them to by each crate's `[lints] workspace = true`, so that no file can hold itself
+# to less by leaving an attribute out. Pedantic Clippy is a group, given the lower priority Cargo
+# asks of a group, so that a lint of it named here later overrides it rather than being overridden.
 [workspace.lints.rust]
 unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }

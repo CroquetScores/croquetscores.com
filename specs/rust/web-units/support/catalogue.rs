@@ -73,7 +73,7 @@ fn missing_from<'a>(from: &'a Language, to: &Language) -> BTreeSet<&'a str> {
 ///
 /// Where English or `name` is not in hand, or where an entry in English that is not written in
 /// English only has none in `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -91,7 +91,7 @@ fn every_entry_in_english_has_one_in(world: &mut Catalogues, name: String) {
 /// # Panics
 ///
 /// Where English or `name` is not in hand, or where an entry in `name` has none in English.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -123,7 +123,7 @@ fn fills_in(words: &str) -> BTreeSet<&str> {
 ///
 /// Where English or `name` is not in hand, or where an entry in `name` fills in something its
 /// English one does not, or leaves out something its English one fills in.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -1,7 +1,6 @@
 //! The steps of `website.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/website.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website, WebsiteError};
@@ -57,7 +56,7 @@ fn made(host: &str) -> Website {
         .unwrap_or_else(|refusal| panic!("{host} was refused for breaking {}", refusal.code()))
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -66,7 +65,7 @@ fn the_website_is_made(world: &mut Websites, host: String) {
     world.result = Some(Website::from_str(&host));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -80,7 +79,7 @@ fn a_request_addressed_to_is_placed(world: &mut Websites, host: String) {
 /// # Panics
 ///
 /// Where `host` is refused as a website.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -94,7 +93,7 @@ fn the_website(world: &mut Websites, host: String) {
 /// # Panics
 ///
 /// Where `host` is refused as a website.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -121,7 +120,7 @@ fn it_is_not_refused(world: &mut Websites) {
 ///
 /// Where it was not refused, or was refused for breaking another rule, or no website was made and
 /// no request placed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -139,7 +138,7 @@ fn it_is_refused_for_breaking(world: &mut Websites, code: String) {
 ///
 /// Where it came to a website other than `host`, or was refused, or no website was made and no
 /// request placed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -155,7 +154,7 @@ fn it_is_for_the_website(world: &mut Websites, host: String) {
 ///
 /// Where it counts as a website other than `host`, or was refused, or no website was made and no
 /// request placed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -170,7 +169,7 @@ fn it_counts_as_the_website(world: &mut Websites, host: String) {
 /// # Panics
 ///
 /// Where its address is not `address`, or no website was given.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -184,7 +183,7 @@ fn its_address_is(world: &mut Websites, address: String) {
 /// # Panics
 ///
 /// Where it serves a site other than the one called `name`, or no website was given.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

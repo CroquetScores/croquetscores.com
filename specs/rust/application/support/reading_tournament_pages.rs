@@ -134,7 +134,7 @@ pub fn place(ordinal: &str) -> usize {
 ///
 /// Where no page with the heading of the tournament's pages was answered, or the tournament
 /// answered is called something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -149,7 +149,7 @@ fn tournament_called(world: &mut Accounts, name: String) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, or the tournament
 /// answered has another subtitle, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -178,7 +178,7 @@ fn has_no_subtitle(world: &mut Accounts) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, or the tournament
 /// answered is found at another address.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -194,7 +194,7 @@ fn tournament_found_at(world: &mut Accounts, address: String) {
 /// Where no page with the heading of the tournament's pages was answered, `ordinal` is
 /// no place in a list, no manager note is answered at that place, `at` cannot be read as a
 /// moment, or the note last changed at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -215,7 +215,7 @@ fn manager_note_changed_at(world: &mut Accounts, ordinal: String, at: String) {
 /// Where no page with the heading of the tournament's pages was answered, `ordinal` is
 /// no place in a list, no commentary is answered at that place, `at` cannot be read as a moment,
 /// or the commentary last changed at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -235,7 +235,7 @@ fn commentary_changed_at(world: &mut Accounts, ordinal: String, at: String) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, no competition called
 /// `name` is answered in it, or it is found at another address.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -250,7 +250,7 @@ fn competition_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, no competition called
 /// `name` is answered in it, or it is in another group, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -270,7 +270,7 @@ fn competition_in_group(world: &mut Accounts, name: String, group: String) {
 /// Where no page with the heading of the tournament's pages was answered, no competition called
 /// `name` is answered in it, or it is in a group found at another
 /// address, or in none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -289,7 +289,7 @@ fn competition_in_group_at(world: &mut Accounts, name: String, slug: String) {
 ///
 /// Where no page with the heading of the tournament's pages was answered, no competition called
 /// `name` is answered in it, or it is in a group.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

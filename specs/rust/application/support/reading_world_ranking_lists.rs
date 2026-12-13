@@ -107,6 +107,10 @@ async fn the_list_is_read(world: &mut Accounts, sport: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, or the first player read is someone
 /// else, or nobody is read.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first player read is {string}")]
 fn the_first_player_read_is(world: &mut Accounts, full_name: String) {
     assert_eq!(
@@ -141,6 +145,10 @@ fn the_first_player_has_no_country(world: &mut Accounts) {
 ///
 /// Where nothing has been read yet, the reading was refused, nobody is read, or the first player
 /// read is from another country, or none.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the first player read is from {string}")]
 fn the_first_player_is_from(world: &mut Accounts, country: String) {
     assert_eq!(
@@ -195,6 +203,10 @@ fn the_reading_is_not_refused(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing has been read yet, the reading was not refused, or was refused with another code.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the reading is refused with {string}")]
 fn the_reading_is_refused_with(world: &mut Accounts, code: String) {
     assert_eq!(world.reading_refused().code(), code);
@@ -206,6 +218,10 @@ fn the_reading_is_refused_with(world: &mut Accounts, code: String) {
 ///
 /// Where the reading was not refused for duplicate names, as `duplicates_named` says, or no
 /// duplicate it names is called `name`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(expr = "the refusal names {string}")]
 fn the_refusal_names(world: &mut Accounts, name: String) {
     assert!(

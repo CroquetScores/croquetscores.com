@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/value_objects/manager_note_description.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::manager_note_description::{
     ManagerNoteDescription, ManagerNoteDescriptionCode,
 };
@@ -48,7 +47,7 @@ impl Descriptions {
 /// # Panics
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -77,7 +76,7 @@ fn a_manager_note_description_of_accented_letters_is_made(world: &mut Descriptio
 ///
 /// Where no manager note description was made, or it was refused or left blank, or it is written
 /// otherwise, or `written` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -117,7 +116,7 @@ fn it_is_not_refused(world: &mut Descriptions) {
 ///
 /// Where no manager note description was made, or it was made, or it was refused for breaking
 /// another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

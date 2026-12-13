@@ -131,7 +131,7 @@ async fn asked_for_nobody(world: &mut Accounts, year: i32) {
 /// # Panics
 ///
 /// Where `name` is not answered, nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -145,7 +145,7 @@ fn is_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is answered, nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -175,7 +175,7 @@ fn none_answered(world: &mut Accounts) {
 ///
 /// Where it is answered as another part, `name` is not answered, nothing has been asked yet, or the
 /// last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

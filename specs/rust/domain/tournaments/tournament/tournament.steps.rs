@@ -5,7 +5,6 @@
 //! The world, what more than one family of steps uses, and the steps of the tournament itself are
 //! here; the steps of its players, competitions, teams and tests are in the modules under
 //! `support/`, since one file of 7,000 lines was too long to read.
-#![warn(clippy::pedantic)]
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 #[path = "support/competitions.rs"]
@@ -145,7 +144,7 @@ impl Refusal for WebsiteError {
 
 /// The code of `refusal`, so that one reading serves the value objects' refusals and the
 /// tournament's alike.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "it is handed to `map_err`, which hands on the refusal by value"
 )]
@@ -715,7 +714,7 @@ fn team_ref_of(tournament: &Tournament, written: &str) -> TeamId {
 /// # Panics
 ///
 /// Where `written` is not an account id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -739,7 +738,7 @@ fn the_moment(world: &mut Tournaments, count: i64) {
 /// # Panics
 ///
 /// Where `written` is not a tournament id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -753,7 +752,7 @@ fn the_tournament_id(world: &mut Tournaments, written: String) {
 /// # Panics
 ///
 /// Where `written` is not an account id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -786,7 +785,7 @@ fn the_address_is_taken(world: &mut Tournaments, address: String) {
 ///
 /// Where either address is shorter than two characters or does not end in two digits, or the two
 /// differ before those digits.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -926,7 +925,7 @@ fn a_stream_where_a_tournament_was_created_as(world: &mut Tournaments, name: Str
 ///
 /// Where `written` is not a tournament address; where the tournament cannot be created, as
 /// `creation` says; or where, once created, it is not found at `written`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1132,7 +1131,7 @@ fn it_was_restored(world: &mut Tournaments) {
 ///
 /// Where `written` is not an account id, or making it a manager is refused, or as `happened` does;
 /// or the domain panics on it, which `Tournament::add_manager` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1148,7 +1147,7 @@ fn the_account_was_made_a_manager_of_it(world: &mut Tournaments, written: String
 ///
 /// Where `written` is not an account id, or taking it off is refused, or as `happened` does; or the
 /// domain panics on it, which `Tournament::remove_manager` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1166,7 +1165,7 @@ fn the_account_was_taken_off_its_managers(world: &mut Tournaments, written: Stri
 ///
 /// Where `written` is not an account id, or making it a scorer is refused, or as `happened` does;
 /// or the domain panics on it, which `Tournament::add_scorer` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1182,7 +1181,7 @@ fn the_account_was_made_a_scorer_of_it(world: &mut Tournaments, written: String)
 ///
 /// Where `written` is not an account id, or taking it off is refused, or as `happened` does; or the
 /// domain panics on it, which `Tournament::remove_scorer` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1256,7 +1255,7 @@ fn it_was_updated_with_the_sport(world: &mut Tournaments, sport: String) {
 ///
 /// Where there is no stream, as `stream` says, or nothing has been kept in it, or the last thing
 /// kept has no `thing` that the step can write over.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1412,7 +1411,7 @@ fn a_tournament_is_created(world: &mut Tournaments) {
 /// one with no regions and nothing of the region, or a start or finish that is not a moment a date
 /// can hold, as `made_of` says; or the domain panics on it, which `Tournament::bring_over` says
 /// never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1485,7 +1484,7 @@ fn the_tournament_is_restored(world: &mut Tournaments) {
 /// Where `written` is not an account id, or the scenario has no tournament, names no moment, or
 /// names nobody to ask, as `ask` says; or the domain panics on it, which `Tournament::add_manager`
 /// says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1502,7 +1501,7 @@ fn the_account_is_made_a_manager(world: &mut Tournaments, written: String) {
 /// Where `written` is not an account id, or the scenario has no tournament, names no moment, or
 /// names nobody to ask, as `ask` says; or the domain panics on it, which
 /// `Tournament::remove_manager` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1519,7 +1518,7 @@ fn the_account_is_taken_off_the_managers(world: &mut Tournaments, written: Strin
 /// Where `written` is not an account id, or the scenario has no tournament, names no moment, or
 /// names nobody to ask, as `ask` says; or the domain panics on it, which `Tournament::add_scorer`
 /// says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1536,7 +1535,7 @@ fn the_account_is_made_a_scorer(world: &mut Tournaments, written: String) {
 /// Where `written` is not an account id, or the scenario has no tournament, names no moment, or
 /// names nobody to ask, as `ask` says; or the domain panics on it, which
 /// `Tournament::remove_scorer` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1674,7 +1673,7 @@ fn the_first_thing_it_recorded_is_a_scorer_being_taken_off(world: &mut Tournamen
 ///
 /// Where the scenario has no tournament, or it recorded nothing, or something caused by another
 /// account.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1693,7 +1692,7 @@ fn what_it_recorded_was_caused_by(world: &mut Tournaments, account: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is known by another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1707,7 +1706,7 @@ fn it_is_known_by(world: &mut Tournaments, id: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is on another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1721,7 +1720,7 @@ fn the_tournament_is_on_the_website(world: &mut Tournaments, host: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is called otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1735,7 +1734,7 @@ fn the_tournament_is_called(world: &mut Tournaments, name: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it starts at another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1749,7 +1748,7 @@ fn the_tournament_starts_at(world: &mut Tournaments, moment: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it finishes at another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1763,7 +1762,7 @@ fn the_tournament_finishes_at(world: &mut Tournaments, moment: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is played in another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1777,7 +1776,7 @@ fn the_tournament_is_played_in_the_format(world: &mut Tournaments, name: String)
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is played in another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1791,7 +1790,7 @@ fn the_tournament_is_played_in_the_sport(world: &mut Tournaments, code: String) 
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is played in another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1805,7 +1804,7 @@ fn the_tournament_is_played_in_the_country(world: &mut Tournaments, code: String
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is played in another, or in none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1832,7 +1831,7 @@ fn the_tournament_is_played_in_no_region(world: &mut Tournaments) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or its subtitle is another, or it has none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1882,7 +1881,7 @@ fn the_tournament_decides_a_level_test_on_net_games_and_hoops(world: &mut Tourna
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is not what the step says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1896,7 +1895,7 @@ fn the_tournament_is_a_national_event(world: &mut Tournaments, not: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is not what the step says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1930,7 +1929,7 @@ fn the_tournament_is_not_archived(world: &mut Tournaments) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it is found at another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1944,7 +1943,7 @@ fn the_tournament_is_found_at(world: &mut Tournaments, address: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it has never been found there.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2002,7 +2001,7 @@ fn it_may_not_write_to_the_managers(world: &mut Tournaments) {
 ///
 /// Where the scenario has no tournament, or `written` is not an account id, or the account does not
 /// manage it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2021,7 +2020,7 @@ fn the_account_manages_the_tournament(world: &mut Tournaments, written: String) 
 ///
 /// Where the scenario has no tournament, or `written` is not an account id, or the account manages
 /// it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2040,7 +2039,7 @@ fn the_account_does_not_manage_the_tournament(world: &mut Tournaments, written: 
 ///
 /// Where the scenario has no tournament, or `written` is not an account id, or the account does not
 /// score it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2059,7 +2058,7 @@ fn the_account_scores_the_tournament(world: &mut Tournaments, written: String) {
 ///
 /// Where the scenario has no tournament, or `written` is not an account id, or the account scores
 /// it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2087,7 +2086,7 @@ fn the_tournament_has_managers(world: &mut Tournaments, count: usize) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it has one.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]
@@ -2104,7 +2103,7 @@ fn the_tournament_has_no_scorers(world: &mut Tournaments) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

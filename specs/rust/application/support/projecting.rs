@@ -303,7 +303,7 @@ fn a_projection_that_fails(world: &mut Appending) {
 /// # Panics
 ///
 /// Where no place to keep notes has been stood up.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -367,7 +367,7 @@ async fn the_events_are_appended(world: &mut Appending, expected_version: u64) {
 ///
 /// Where it was given another event, or none there; where `which` is neither "first" nor
 /// "second"; or where the scenario named no example projection.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -387,7 +387,7 @@ fn event_given_to_the_projection(world: &mut Appending, which: String, event: St
 ///
 /// Where it was given another event, or none there; where `which` is neither "first" nor
 /// "second"; or where the scenario named no other example projection.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -529,7 +529,7 @@ fn appending_fails_with_the_projections_failure(world: &mut Appending) {
 /// # Panics
 ///
 /// Where the append was accepted, or it failed with anything other than a refusal with `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

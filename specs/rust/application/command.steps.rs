@@ -7,7 +7,6 @@
 //! not here: a moment and an account's id are types, a stamp cannot be made without a moment, and a
 //! stamp has no way to change, so each is held by the compiler and there is nothing to make a
 //! scenario of.
-#![warn(clippy::pedantic)]
 #[path = "support/examples.rs"]
 #[allow(dead_code)]
 mod examples;
@@ -60,7 +59,7 @@ impl Commands {
 /// # Panics
 ///
 /// Where `written` is not an account's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -74,7 +73,7 @@ fn the_account(world: &mut Commands, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -115,7 +114,7 @@ fn made_without_who(world: &mut Commands) {
 /// # Panics
 ///
 /// Where no command was made, or it was asked for at another moment than `moment`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -132,7 +131,7 @@ fn asked_for_at(world: &mut Commands, moment: String) {
 /// # Panics
 ///
 /// Where no command was made, or it was asked for by another account than `account`, or by nobody.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

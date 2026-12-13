@@ -8,7 +8,6 @@
 //! whose every address is a request the store is read or appended to for, so that what is asked is
 //! who is asking and nothing else of the site is in the way. It is asked in process, so no socket
 //! is opened, and no database is needed.
-#![warn(clippy::pedantic)]
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

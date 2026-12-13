@@ -7,7 +7,6 @@
 //! the scenario as a whole. Each family of steps is a module under `support/`, as the competition
 //! is told what it is, its players, byes, knockouts and games, the players made on their own, and
 //! what it recorded.
-#![warn(clippy::pedantic)]
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 #[path = "support/byes.rs"]
@@ -243,7 +242,7 @@ impl Competitions {
     // The domain is handed an order as the request carries it, a float. The orders a scenario gives
     // or counts are far below 2^53, so the float holds each exactly.
     /// The order in the tournament of the tournament player called `name`.
-    #[allow(
+    #[expect(
         clippy::cast_precision_loss,
         reason = "an order a scenario gives or counts is far below 2^53, which a float holds exactly"
     )]
@@ -442,7 +441,7 @@ impl Competitions {
 /// # Panics
 ///
 /// Where `written` is not an account's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -484,7 +483,7 @@ fn the_competition_is_rebuilt_from_its_stream(world: &mut Competitions) {
 /// # Panics
 ///
 /// Where the last request was not refused, or was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

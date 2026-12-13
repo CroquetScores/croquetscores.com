@@ -86,7 +86,7 @@ async fn asked_for_on(world: &mut Accounts, slug: String, website: String, addre
 /// # Panics
 ///
 /// Where it is called another title, or no manager note's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -103,7 +103,7 @@ fn called(world: &mut Accounts, title: String) {
 ///
 /// Where it has another id, no manager note was added called `title`, or no manager note's page was
 /// answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -146,7 +146,7 @@ fn says_nothing_more(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is found at another address, or no manager note's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -161,7 +161,7 @@ fn found_at(world: &mut Accounts, address: String) {
 ///
 /// Where it was written at another moment, `at` cannot be read as a moment, or no manager note's
 /// page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -186,7 +186,7 @@ fn never_edited(world: &mut Accounts) {
 ///
 /// Where it was last edited at another moment, or never; `at` cannot be read as a moment; or no
 /// manager note's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -204,7 +204,7 @@ fn last_edited_at(world: &mut Accounts, at: String) {
 ///
 /// Where it last changed at another moment, `at` cannot be read as a moment, or no manager note's
 /// page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -4,7 +4,6 @@
 //! API, so that what it was given is read from the request and not from what the script says it
 //! sent. Not a harness of cargo's: cucumber reads the feature and calls them, and
 //! there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -252,7 +251,7 @@ fn a_server_log(world: &mut Summary) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -407,7 +406,7 @@ async fn the_summary_is_run(world: &mut Summary) {
 ///
 /// Where Claude was not asked, was asked with no messages, or was not given it; or where a lock on
 /// what was seen has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -425,7 +424,7 @@ fn claude_was_given_the_entry(world: &mut Summary, message: String) {
 ///
 /// Where Claude was asked with no messages, or was given it; or where a lock on what was seen has
 /// been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -446,7 +445,7 @@ fn claude_was_not_given_the_entry(world: &mut Summary, message: String) {
 ///
 /// Where Claude was not asked, was asked with no messages, or was not given it; or where a lock on
 /// what was seen has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -464,7 +463,7 @@ fn claude_was_given_the_text(world: &mut Summary, text: String) {
 ///
 /// Where Claude was not asked, was asked with no messages, or was given it; or where a lock on what
 /// was seen has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -555,7 +554,7 @@ fn claude_was_not_asked(world: &mut Summary) {
 ///
 /// Where no email was sent, or the last went to another address; or where a lock on what was seen
 /// has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -570,7 +569,7 @@ fn an_email_was_sent_to(world: &mut Summary, address: String) {
 ///
 /// Where no email was sent, or the last does not say them; or where a lock on what was seen has
 /// been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -586,7 +585,7 @@ fn the_email_says(world: &mut Summary, words: String) {
 ///
 /// Where no email was sent, or the last says them; or where a lock on what was seen has been
 /// poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -635,7 +634,7 @@ fn the_email_says_no_log(world: &mut Summary) {
 /// # Panics
 ///
 /// As `the_email_says` does: where no email was sent, or the last does not say it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -652,7 +651,7 @@ fn the_email_says_so_many_at(world: &mut Summary, count: usize, severity: String
 ///
 /// Where no email was sent, or its subject does not say it; or where a lock on what was seen has
 /// been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -671,7 +670,7 @@ fn the_subject_says_so_many(world: &mut Summary, count: usize, noun: String) {
 ///
 /// Where no email was sent, or its subject does not say them; or where a lock on what was seen has
 /// been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

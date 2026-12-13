@@ -2,7 +2,6 @@
 //! is made of: `account_menu.rs`, `text_size_script.rs` and the offer to install the site in
 //! `web_app_manifest.rs`. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/drawn.rs"]
 mod drawn;
 
@@ -76,7 +75,7 @@ const OWN_NAVIGATION: &str =
     r#"<nav class="own-navigation"><a href="/elsewhere">Elsewhere</a></nav>"#;
 
 /// A page as a scenario sets it out, and what was drawn of it.
-#[allow(
+#[expect(
     clippy::struct_excessive_bools,
     reason = "each is a switch a scenario sets on its own"
 )]
@@ -304,7 +303,7 @@ fn the_page_says_of_itself(page: &mut Page, description: String) {
 /// # Panics
 ///
 /// Where the site offers no language called `language`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -327,7 +326,7 @@ fn the_site_offers_english_alone(page: &mut Page) {
 /// # Panics
 ///
 /// Where no theme is called `theme`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -430,7 +429,7 @@ fn the_section_being_read_leads_to(page: &mut Page, href: String) {
 /// # Panics
 ///
 /// As `Page::section` does: where the page has no section labelled `label`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -444,7 +443,7 @@ fn the_section_is_a_competition(page: &mut Page, label: String) {
 /// # Panics
 ///
 /// As `Page::section` does: where the page has no section labelled `label`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -579,7 +578,7 @@ fn the_footer_is_drawn_alone(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one title in its head, or it is not
 /// `title`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -597,7 +596,7 @@ fn the_pages_title_is(page: &mut Page, title: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one description in its head, or it is
 /// not `description`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -624,7 +623,7 @@ fn the_page_has_no_description(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one document, or it does not say it is
 /// in `tag`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -664,7 +663,7 @@ fn the_page_says_nothing_of_its_direction(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one document, or it does not name
 /// `theme`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -710,7 +709,7 @@ fn the_page_is_drawn_with_the_sites_stylesheet(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one set of rules in its head, or they
 /// are not `rules`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -785,7 +784,7 @@ fn the_page_carries_the_web_analytics(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one noscript in its head, or it does
 /// not hold exactly one refresh, or the refresh does not send the reader to `path`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -816,7 +815,7 @@ fn a_reader_without_scripting_is_sent_nowhere(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one panel in its main part, or it does
 /// not say `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -841,7 +840,7 @@ fn the_page_has_no_panel(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one main content, or it does not say
 /// `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -855,7 +854,7 @@ fn the_content_says(page: &mut Page, words: String) {
 /// # Panics
 ///
 /// Where nothing has been drawn, or nothing emphasised in the panel says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -872,7 +871,7 @@ fn the_panel_has_emphasis_on(page: &mut Page, words: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one site's name in the header, or it
 /// is not `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -890,7 +889,7 @@ fn the_sites_name_in_the_header_is(page: &mut Page, name: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one site's name in the header, or it
 /// does not lead to `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -907,7 +906,7 @@ fn the_sites_name_in_the_header_leads_to(page: &mut Page, address: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one link past the header, or it does
 /// not say `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -922,7 +921,7 @@ fn the_headers_way_past_it_says(page: &mut Page, words: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one link past the header, or it does
 /// not lead to `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -941,7 +940,7 @@ fn the_headers_way_past_it_leads_to(page: &mut Page, address: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one tournament named in the header, or
 /// it is not `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -959,7 +958,7 @@ fn the_header_names_the_tournament(page: &mut Page, name: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one tournament named in the header, or
 /// it does not lead to `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -986,7 +985,7 @@ fn the_header_names_no_tournament(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one page named in the header, or it is
 /// not `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1004,7 +1003,7 @@ fn the_header_names_the_page(page: &mut Page, name: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one page named in the header, or it
 /// does not lead to `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1021,7 +1020,7 @@ fn the_page_named_in_the_header_leads_to(page: &mut Page, address: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one title beneath the header, or it is
 /// not `title`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1049,7 +1048,7 @@ fn the_header_has_no_title(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one subtitle, or it does not say
 /// `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1066,7 +1065,7 @@ fn the_subtitle_says(page: &mut Page, words: String) {
 /// # Panics
 ///
 /// Where nothing has been drawn, or nothing in bold in the subtitle says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1138,7 +1137,7 @@ fn the_search_is_empty(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one field in the search, or it does
 /// not hold `searched`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1159,7 +1158,7 @@ const NAVIGATION_LINKS: &str = "nav.menu-links a";
 ///
 /// Where nothing has been drawn, or the navigation has no link at `place`, or it does not say
 /// `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1193,7 +1192,7 @@ fn the_navigation_offers_links(page: &mut Page, count: usize) {
 ///
 /// Where nothing has been drawn, or no link in the navigation says `words`, or it does not lead to
 /// `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1210,7 +1209,7 @@ fn the_navigations_link_leads_to(page: &mut Page, words: String, address: String
 ///
 /// Where nothing has been drawn, or no link in the navigation says `words`, or it is not drawn as
 /// one picture.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1226,7 +1225,7 @@ fn the_navigations_link_is_drawn_as_a_picture(page: &mut Page, words: String) {
 /// # Panics
 ///
 /// Where nothing has been drawn, or no link in the navigation says `words`, or it has a picture.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1261,7 +1260,7 @@ fn the_navigations_link_says_its_words_only_to_a_screen_reader(page: &mut Page, 
 ///
 /// Where nothing has been drawn, or no link in the navigation says `words`, or it is not marked as
 /// the page being read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1278,7 +1277,7 @@ fn the_navigation_marks_as_the_page_being_read(page: &mut Page, words: String) {
 ///
 /// Where nothing has been drawn, or no link in the navigation says `words`, or it is marked as the
 /// page being read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1337,7 +1336,7 @@ fn signing_out_posts_to(page: &Page, menu: &str, path: &str) {
 ///
 /// As `offers_leading_to` does: where nothing has been drawn, or no link in the account menu says
 /// `words`, or it does not lead to `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1351,7 +1350,7 @@ fn the_account_menu_offers(page: &mut Page, words: String, address: String) {
 /// # Panics
 ///
 /// Where nothing has been drawn, or a link or button in the account menu says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1389,7 +1388,7 @@ fn the_account_menu_offers_signing_out(page: &mut Page) {
 ///
 /// As `signing_out_posts_to` does: where nothing has been drawn, or the account menu has not
 /// exactly one form, or it does not post to `path`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1404,7 +1403,7 @@ fn signing_out_from_the_account_menu_posts_to(page: &mut Page, path: String) {
 ///
 /// Where nothing has been drawn, or no link in the account menu says `words`, or it is not marked
 /// as the page being read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1421,7 +1420,7 @@ fn the_account_menu_marks_as_the_page_being_read(page: &mut Page, words: String)
 ///
 /// Where nothing has been drawn, or no link in the account menu says `words`, or it is marked as
 /// the page being read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1438,7 +1437,7 @@ fn the_account_menu_does_not_mark_as_the_page_being_read(page: &mut Page, words:
 ///
 /// As `offers_leading_to` does: where nothing has been drawn, or no link in the account group says
 /// `words`, or it does not lead to `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1464,7 +1463,7 @@ fn the_navigations_account_group_offers_signing_out(page: &mut Page) {
 ///
 /// As `signing_out_posts_to` does: where nothing has been drawn, or the account group has not
 /// exactly one form, or it does not post to `path`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1530,7 +1529,7 @@ fn section_leading_to<'a>(drawn: &'a Html, address: &str) -> ElementRef<'a> {
 ///
 /// Where nothing has been drawn, or no section in the section bar leads to `address`, or it does
 /// not say `label`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1546,7 +1545,7 @@ fn the_section_bar_offers(page: &mut Page, label: String, address: String) {
 ///
 /// Where nothing has been drawn, or no section in the section bar leads to `address`, or it is not
 /// marked as being read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1563,7 +1562,7 @@ fn the_section_bar_marks_as_being_read(page: &mut Page, address: String) {
 ///
 /// Where nothing has been drawn, or no section in the section bar leads to `address`, or it is
 /// marked as being read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1580,7 +1579,7 @@ fn the_section_bar_does_not_mark_as_being_read(page: &mut Page, address: String)
 ///
 /// Where nothing has been drawn, or no section in the section bar says `label`, or it is not drawn
 /// as a tile.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1600,7 +1599,7 @@ fn the_section_is_drawn_as_a_tile(page: &mut Page, label: String) {
 ///
 /// Where nothing has been drawn, or no section in the section bar says `label`, or it is drawn as a
 /// tile.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1620,7 +1619,7 @@ fn the_section_is_not_drawn_as_a_tile(page: &mut Page, label: String) {
 ///
 /// Where nothing has been drawn, or no section in the section bar says `label`, or it does not
 /// carry exactly one mark of something new.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1641,7 +1640,7 @@ fn the_section_is_marked_as_new(page: &mut Page, label: String) {
 ///
 /// Where nothing has been drawn, or no section in the section bar says `label`, or it carries a
 /// mark of something new.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1663,7 +1662,7 @@ fn the_section_is_not_marked_as_new(page: &mut Page, label: String) {
 ///
 /// Where nothing has been drawn, or no section in the section bar says `label`, or its link does
 /// not say `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1708,7 +1707,7 @@ fn the_page_has_its_own_navigation_beneath_the_header(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one mark with words for a screen
 /// reader, or they are not `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1743,7 +1742,7 @@ fn the_mark_is_drawn_as_a_picture_hidden_from_a_screen_reader(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one banner, or it does not say
 /// `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1784,7 +1783,7 @@ const FOOTER_LINKS: &str = "footer.site-footer .site-footer-links a";
 /// # Panics
 ///
 /// Where nothing has been drawn, or no paragraph of the footer says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1801,7 +1800,7 @@ fn the_footer_says(page: &mut Page, words: String) {
 /// # Panics
 ///
 /// As `saying` does: where nothing has been drawn, or no button of the footer says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1815,7 +1814,7 @@ fn the_footer_has_a_button(page: &mut Page, words: String) {
 /// # Panics
 ///
 /// Where nothing has been drawn, or a button of the footer says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1829,7 +1828,7 @@ fn the_footer_has_no_button(page: &mut Page, words: String) {
 /// # Panics
 ///
 /// Where nothing has been drawn, or no button of the footer says `words`, or it is not hidden.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1846,7 +1845,7 @@ fn the_button_is_hidden(page: &mut Page, words: String) {
 ///
 /// Where nothing has been drawn, or the page has not exactly one version in the footer, or it is
 /// not `version`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1874,7 +1873,7 @@ fn the_footer_carries_no_version(page: &mut Page) {
 ///
 /// Where nothing has been drawn, or no link of the footer says `words`, or it does not lead to
 /// `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1890,7 +1889,7 @@ fn the_footer_offers(page: &mut Page, words: String, address: String) {
 /// # Panics
 ///
 /// Where nothing has been drawn, or a link of the footer says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1919,7 +1918,7 @@ fn written_to(page: &Page, words: &str) -> Url {
 /// As `written_to` does: where nothing has been drawn, or no link of the footer says `words`, or it
 /// leads nowhere or to something that is not an address; or where it does not write an email to
 /// `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1937,7 +1936,7 @@ fn the_link_writes_to(page: &mut Page, words: String, address: String) {
 /// As `written_to` does: where nothing has been drawn, or no link of the footer says `words`, or it
 /// leads nowhere or to something that is not an address; or where the email it writes has not the
 /// one subject `subject`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1972,7 +1971,7 @@ fn name_writes_to(page: &Page, name: &str) -> Url {
 /// As `name_writes_to` does: where nothing has been drawn, or no link in the copyright line says
 /// `name`, or it leads nowhere or to something that is not an address; or where it does not write
 /// an email to `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1991,7 +1990,7 @@ fn the_name_in_the_copyright_writes_to(page: &mut Page, name: String, address: S
 /// As `name_writes_to` does: where nothing has been drawn, or no link in the copyright line says
 /// `name`, or it leads nowhere or to something that is not an address; or where the email it writes
 /// has not the one subject `subject`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2012,7 +2011,7 @@ fn the_name_in_the_copyright_has_the_subject(page: &mut Page, name: String, subj
 ///
 /// Where nothing has been drawn, or no link in the copyright line says `name`, or it is not
 /// announced as `announced`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2030,7 +2029,7 @@ const THEMES: &str = "footer.site-footer form.theme button";
 /// # Panics
 ///
 /// As `saying` does: where nothing has been drawn, or no theme in the footer says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2045,7 +2044,7 @@ fn the_footer_offers_the_theme(page: &mut Page, words: String) {
 ///
 /// Where nothing has been drawn, or no theme in the footer says `words`, or it is not marked as
 /// chosen.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2063,7 +2062,7 @@ fn the_theme_is_marked_as_chosen(page: &mut Page, words: String) {
 /// # Panics
 ///
 /// Where nothing has been drawn, or no theme in the footer says `words`, or it is marked as chosen.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2094,7 +2093,7 @@ fn returns_to(page: &Page, form: &str) -> String {
 ///
 /// Where nothing has been drawn, or the footer's choice of theme has not exactly one field saying
 /// where to return to, or it does not say `path`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2110,7 +2109,7 @@ const LANGUAGES: &str = "footer.site-footer form.language select option";
 /// # Panics
 ///
 /// As `saying` does: where nothing has been drawn, or no language in the footer is named `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2125,7 +2124,7 @@ fn the_footer_offers_the_language(page: &mut Page, name: String) {
 ///
 /// Where nothing has been drawn, or no language in the footer is named `name`, or it is not said to
 /// be named in `tag`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2144,7 +2143,7 @@ fn the_language_is_named_in(page: &mut Page, name: String, tag: String) {
 ///
 /// Where nothing has been drawn, or no language in the footer is named `name`, or it is not said to
 /// be written left to right.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2163,7 +2162,7 @@ fn the_language_is_named_left_to_right(page: &mut Page, name: String) {
 ///
 /// Where nothing has been drawn, or no language in the footer is named `name`, or it is not said to
 /// be written right to left.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2198,7 +2197,7 @@ fn the_language_chosen_is(page: &mut Page, name: String) {
 ///
 /// Where nothing has been drawn, or the footer's choice of language has not exactly one field
 /// saying where to return to, or it does not say `path`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

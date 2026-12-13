@@ -180,10 +180,6 @@ macro_rules! asking_steps {
         /// # Panics
         ///
         /// Where `written` is not an account's id.
-        #[allow(
-            clippy::needless_pass_by_value,
-            reason = "cucumber hands a step what it captured by value"
-        )]
         #[::cucumber::given(expr = "the account {string}")]
         fn the_account(world: &mut $world, written: String) {
             world.scenario.account = Some(

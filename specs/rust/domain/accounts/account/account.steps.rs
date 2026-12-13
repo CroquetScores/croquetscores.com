@@ -4,7 +4,6 @@
 //! what it is, is said in more than one of them, and a step is defined once. Not a harness of
 //! cargo's: cucumber reads the features and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 use std::collections::hash_map::DefaultHasher;
@@ -244,7 +243,7 @@ fn name(written: &str) -> PersonName {
 /// # Panics
 ///
 /// Where `account` cannot be read as an account id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -258,7 +257,7 @@ fn it_is_asked_for_by(world: &mut Accounts, account: String) {
 /// # Panics
 ///
 /// Where `account` cannot be read as an account id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -275,7 +274,7 @@ fn it_is_asked_for_by_an_officer(world: &mut Accounts, account: String, sport: S
 /// # Panics
 ///
 /// Where `account` cannot be read as an account id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -291,7 +290,7 @@ fn it_is_asked_for_by_an_administrator(world: &mut Accounts, account: String) {
 /// # Panics
 ///
 /// Where `written` cannot be read as an account id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -361,7 +360,7 @@ fn registered(world: &Accounts, written: &str) -> Event {
 /// # Panics
 ///
 /// Where the scenario named no account, or no moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -376,7 +375,7 @@ fn a_stream_where_an_account_was_registered(world: &mut Accounts, written: Strin
 /// # Panics
 ///
 /// Where the scenario named no account, or no moment, or no name was given.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -416,7 +415,7 @@ fn confirmed(world: &Accounts, name: &str, password_hash: Option<String>) -> Eve
 /// # Panics
 ///
 /// Where the scenario named no account, or no moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -530,7 +529,7 @@ fn a_new_password_was_set_on_the_account(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario named no moment, or no role is called `role`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -549,7 +548,7 @@ fn the_role_was_added_to_it(world: &mut Accounts, role: String) {
 /// # Panics
 ///
 /// Where the scenario named no moment, or no role is called `role`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -648,7 +647,7 @@ fn the_limits_of_the_key_were_changed(world: &mut Accounts) {
 
 /// A limit the scenario gave, as an event writes it.
 fn number_of(count: f64) -> Number {
-    #[allow(
+    #[expect(
         clippy::cast_possible_truncation,
         reason = "a limit a scenario gives is read by `{int}`, so is a whole number an i64 holds"
     )]
@@ -765,7 +764,7 @@ fn the_account_is_rebuilt_from_the_stream(world: &mut Accounts) {
 /// Where the scenario named no account, or no moment, or the domain refuses `written` as an email
 /// address, or the domain panics on registering it, which `Account::register` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -787,7 +786,7 @@ fn an_account_is_registered_at(world: &mut Accounts, written: String) {
 /// Where the scenario named no account, or no moment, or no name was given, or the domain refuses
 /// the name or `written` as an email address, or the domain panics on bringing it over, which
 /// `Account::bring_over` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -827,7 +826,7 @@ fn confirm(world: &mut Accounts, called: &str, password_hash: Option<&str>) {
 ///
 /// As `confirm` does: where the scenario named no moment, or there is no account to confirm, or the
 /// domain refuses `called` as a person's name, or panics on confirming it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -842,7 +841,7 @@ fn the_accounts_email_address_is_confirmed_as(world: &mut Accounts, called: Stri
 ///
 /// As `confirm` does: where the scenario named no moment, or there is no account to confirm, or the
 /// domain panics on confirming it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -871,7 +870,7 @@ fn the_accounts_email_address_is_confirmed_with_no_password(world: &mut Accounts
 ///
 /// As `confirm` does: where the scenario named no moment, or there is no account to confirm, or the
 /// domain panics on confirming it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -890,7 +889,7 @@ fn the_accounts_email_address_is_confirmed_with_the_password(
 /// Where the scenario named no moment, or there is no account to ask, or the domain refuses
 /// `called` as a person's name, or the domain panics on changing it, which `Account::change_name`
 /// says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -907,7 +906,7 @@ fn the_accounts_name_is_changed_to(world: &mut Accounts, called: String) {
 /// Where the scenario named no moment, or there is no account to ask, or no reference was given, or
 /// the domain refuses `written` as an email address, or the domain panics on asking it, which
 /// `Account::ask_to_change_email_address` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -927,7 +926,7 @@ fn moving_the_account_is_asked_for(world: &mut Accounts, written: String) {
 /// Where the scenario named no moment, or there is no account to ask, or the domain refuses
 /// `written` as an email address, or the domain panics on moving it, which
 /// `Account::change_email_address` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -970,7 +969,7 @@ fn a_new_password_is_set_on_the_account(world: &mut Accounts) {
 ///
 /// Where the scenario named no moment, or there is no account to ask, or the domain panics on
 /// setting it, which `Account::set_new_password` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -998,7 +997,7 @@ fn its_password_is_hashed_again(world: &mut Accounts) {
 ///
 /// Where the scenario named no moment, or there is no account to ask, or the domain panics on
 /// hashing it, which `Account::hash_password_again` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1014,7 +1013,7 @@ fn its_password_is_hashed_again_as(world: &mut Accounts, password: String) {
 ///
 /// Where the scenario named no moment, or there is no account to ask, or the domain panics on
 /// linking it, which `Account::link_google_account` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1030,7 +1029,7 @@ fn the_google_account_is_linked_to_the_account(world: &mut Accounts, subject: St
 ///
 /// Where the scenario named no moment, or there is no account to ask, or no role is called `role`,
 /// or the domain panics on adding it, which `Account::add_role` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1047,7 +1046,7 @@ fn the_role_is_added_to_the_account(world: &mut Accounts, role: String) {
 /// Where the scenario named no moment, or there is no account to ask, or no role is called `role`,
 /// or the domain panics on removing it, which `Account::remove_role` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1064,7 +1063,7 @@ fn the_role_is_removed_from_the_account(world: &mut Accounts, role: String) {
 /// Where the scenario named no moment, or there is no account to ask, or the domain refuses `label`
 /// as a key's label, or the domain panics on making it, which `Account::create_api_key` says never
 /// happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1357,7 +1356,7 @@ fn first_is_being_forgotten(world: &mut Accounts) {
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its registering, or it
 /// says another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1375,7 +1374,7 @@ fn its_registering_says_the_email_address_hash(world: &mut Accounts, hash: Strin
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its being brought over,
 /// or it says another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1393,7 +1392,7 @@ fn its_being_brought_over_says_the_email_address_hash(world: &mut Accounts, hash
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its name being changed,
 /// or it says another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1412,7 +1411,7 @@ fn its_name_being_changed_says_the_name(world: &mut Accounts, called: String) {
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its email address being
 /// changed, or it says another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1430,7 +1429,7 @@ fn its_email_address_being_changed_says_the_hash(world: &mut Accounts, hash: Str
 ///
 /// Where the scenario has no account, or the first thing it recorded is not a Google account being
 /// linked, or it says another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1448,7 +1447,7 @@ fn its_google_account_being_linked_says_the_subject(world: &mut Accounts, subjec
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its being given a role,
 /// or no role is called `role`, or it says another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1466,7 +1465,7 @@ fn its_being_given_a_role_says_the_role(world: &mut Accounts, role: String) {
 ///
 /// Where the scenario has no account, or the first thing it recorded is not its losing a role, or
 /// no role is called `role`, or it says another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1496,7 +1495,7 @@ fn key_being_made(world: &Accounts) -> &ApiKeyCreated {
 ///
 /// As `key_being_made` does: where there is no account, or the first thing it recorded is not a key
 /// being made; or where it says otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1511,7 +1510,7 @@ fn the_key_being_made_says_the_label(world: &mut Accounts, label: String) {
 ///
 /// As `key_being_made` does: where there is no account, or the first thing it recorded is not a key
 /// being made; or where it says otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1526,7 +1525,7 @@ fn the_key_being_made_says_the_hash(world: &mut Accounts, hash: String) {
 ///
 /// As `key_being_made` does: where there is no account, or the first thing it recorded is not a key
 /// being made; or where it says otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1635,7 +1634,7 @@ fn the_limits_being_changed_were_caused_by_whoever_changed_them(world: &mut Acco
 /// Where the scenario has no account, or it recorded nothing, or something it recorded was caused
 /// by another, or the domain panics on writing it as JSON, which `Event::data` says never happens
 /// in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1656,7 +1655,7 @@ fn what_it_recorded_was_caused_by(world: &mut Accounts, cause: String) {
 /// Where the scenario has no account, or it recorded nothing, or something it recorded contains
 /// `words`, or the domain panics on writing it as JSON, which `Event::data` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1679,7 +1678,7 @@ fn what_it_recorded_does_not_contain(world: &mut Accounts, words: String) {
 ///
 /// Where the scenario has no account, or it is reached at another, or the domain panics on saying
 /// where, which `Account::email_address` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1693,7 +1692,7 @@ fn the_account_is_reached_at(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where the scenario has no account, or it is called otherwise, or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1750,7 +1749,7 @@ fn the_account_has_no_password(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario has no account, or it is another, or it has none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1809,7 +1808,7 @@ fn the_accounts_password_was_never_set(world: &mut Accounts) {
 ///
 /// Where the scenario has no account, or it is to another address, or no move was asked for as
 /// `reference`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1827,7 +1826,7 @@ fn the_move_asked_for_is_to(world: &mut Accounts, reference: String, written: St
 /// # Panics
 ///
 /// Where the scenario has no account, or one is.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1859,7 +1858,7 @@ fn copy_of_the_account(world: &Accounts) -> Account {
 /// Where the scenario has no account, or rebuilding a copy of it is refused, or it is linked to
 /// another Google account or none, or the domain panics on linking the copy, which
 /// `Account::link_google_account` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1909,7 +1908,7 @@ fn holds(world: &Accounts, role: &str) -> bool {
 ///
 /// As `holds` does: where there is no account, or no role is called `role`; or where it does not
 /// hold it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1923,7 +1922,7 @@ fn the_account_holds_the_role(world: &mut Accounts, role: String) {
 /// # Panics
 ///
 /// As `holds` does: where there is no account, or no role is called `role`; or where it holds it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1947,7 +1946,7 @@ fn the_account_holds_keys(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where the scenario has no account, or it holds one.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "`assert_eq!` would change the step's failure message"
 )]
@@ -2036,7 +2035,7 @@ fn the_account_does_not_ask_as_a_world_ranking_officer(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario has no account, or it does not.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2050,7 +2049,7 @@ fn the_account_asks_as_a_world_ranking_officer_for(world: &mut Accounts, sport: 
 /// # Panics
 ///
 /// Where the scenario has no account, or it does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2065,7 +2064,7 @@ fn the_account_does_not_ask_as_a_world_ranking_officer_for(world: &mut Accounts,
 ///
 /// Where the scenario has no account, or `written` cannot be read as an account id, or it asks as
 /// another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2091,7 +2090,7 @@ fn it_is_not_refused(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

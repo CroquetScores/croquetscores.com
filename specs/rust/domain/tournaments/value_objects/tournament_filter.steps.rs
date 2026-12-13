@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/value_objects/tournament_filter.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
@@ -47,7 +46,7 @@ impl TournamentFilters {
 /// # Panics
 ///
 /// Where `host` is not a website.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -62,7 +61,7 @@ fn the_website(world: &mut TournamentFilters, host: String) {
 ///
 /// Where there is no country `code`, or the domain panics on finding the countries there are, which
 /// `Countries::there_are` says is a fault in its tables.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -113,7 +112,7 @@ fn the_filter_is_made(world: &mut TournamentFilters) {
 /// # Panics
 ///
 /// Where it filters by no country or by another, or no filter was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -140,7 +139,7 @@ fn it_filters_by_no_country(world: &mut TournamentFilters) {
 /// # Panics
 ///
 /// Where it filters by no region or by another, or no filter was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -167,7 +166,7 @@ fn it_filters_by_no_region(world: &mut TournamentFilters) {
 /// # Panics
 ///
 /// Where it filters by no sport or by another, or no filter was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -191,7 +190,7 @@ fn it_filters_by_no_sport(world: &mut TournamentFilters) {
 /// # Panics
 ///
 /// Where it filters by no first day or by another, or no filter was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -215,7 +214,7 @@ fn it_filters_by_no_first_day(world: &mut TournamentFilters) {
 /// # Panics
 ///
 /// Where it filters by no last day or by another, or no filter was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -239,7 +238,7 @@ fn it_filters_by_no_last_day(world: &mut TournamentFilters) {
 /// # Panics
 ///
 /// Where no filter was made, it was not refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

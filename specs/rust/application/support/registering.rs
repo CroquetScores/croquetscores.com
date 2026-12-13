@@ -242,7 +242,7 @@ fn made_with_no_request_id(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where making it was not refused, or was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -251,7 +251,7 @@ fn making_it_is_refused(world: &mut Accounts, code: String) {
     assert_eq!(world.failure.as_deref(), Some(code.as_str()));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -341,7 +341,7 @@ async fn many_at_once(world: &mut Accounts, count: usize, address: String) {
 /// # Panics
 ///
 /// Where no rule is broken, or the first is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -359,7 +359,7 @@ fn the_first_rule(world: &mut Accounts, code: String) {
 /// # Panics
 ///
 /// Where no rule is broken after those checked, or the next is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -644,7 +644,7 @@ fn none_was_refused(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where other than two answers came back, or either names `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

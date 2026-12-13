@@ -2,7 +2,6 @@
 //! `rust/crates/web/src/help_library.rs`, over a folder of pages and pictures written for each
 //! scenario as the build writes them. Not a harness of cargo's: cucumber reads the feature and
 //! calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/scenario_folders.rs"]
 #[allow(
     dead_code,
@@ -91,7 +90,7 @@ fn write(file: &PathBuf, content: &str) {
 /// # Panics
 ///
 /// As `write` does: where the page cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -110,7 +109,7 @@ fn the_built_help_has(built: &mut Built, tag: String, name: String, title: Strin
 ///
 /// Where the page has not been written, or what was written is not a page, or it cannot be
 /// written again.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -162,7 +161,7 @@ async fn the_page_is_read(built: &mut Built, tag: String, name: String) {
 /// # Panics
 ///
 /// Where the page read is not called `title`, or no page was read, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -180,7 +179,7 @@ fn the_page_read_is_called(built: &mut Built, title: String) {
 ///
 /// Where the page read does not say it was released on `released`, or no page was read, or none
 /// was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -223,7 +222,7 @@ fn picture_of(tag: &str) -> Vec<u8> {
 /// # Panics
 ///
 /// Where the folder of the picture cannot be made, or the picture cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -266,7 +265,7 @@ fn picture_read(built: &Built) -> Option<&Vec<u8>> {
 /// # Panics
 ///
 /// Where the picture read is another, or none was read, or none was asked for.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

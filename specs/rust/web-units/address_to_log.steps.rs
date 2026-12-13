@@ -1,7 +1,6 @@
 //! The steps of `address_to_log.feature`, carried out against
 //! `rust/crates/web/src/address_to_log.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_web::address_to_log::address_to_log;
 use cucumber::{World, given, then, when};
 

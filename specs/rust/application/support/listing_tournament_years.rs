@@ -105,7 +105,7 @@ fn is_not_answered(world: &mut Accounts, year: i32) {
 ///
 /// Where nothing has been asked yet, asking was refused, or another year, or none, is answered in
 /// that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

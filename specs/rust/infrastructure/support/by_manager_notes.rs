@@ -378,7 +378,7 @@ fn first(world: &ManagerNotes) -> &ManagerNoteHeading {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first is titled otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -397,7 +397,7 @@ fn first_found(world: &mut ManagerNotes, title: String) {
 /// # Panics
 ///
 /// Where fewer than two manager notes were found, or where the second is titled otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -436,7 +436,7 @@ fn count_found(world: &mut ManagerNotes, count: usize) {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first is known by another id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -450,7 +450,7 @@ fn first_known_by(world: &mut ManagerNotes, id: String) {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first is found at another slug.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -464,7 +464,7 @@ fn first_found_at(world: &mut ManagerNotes, slug: String) {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first was written at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -478,7 +478,7 @@ fn first_written_at(world: &mut ManagerNotes, moment: String) {
 /// # Panics
 ///
 /// Where no manager note was found, or where the first last changed at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -541,7 +541,7 @@ fn the_taken(world: &ManagerNotes) -> &[String] {
 /// # Panics
 ///
 /// Where nothing has been looked for, or where `slug` is not among the slugs taken.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -654,7 +654,7 @@ fn refused_as_not_kept(world: &mut ManagerNotes) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// is titled otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -669,7 +669,7 @@ fn read_titled(world: &mut ManagerNotes, title: String) {
 ///
 /// Where no note was added called `title`, where nothing has been read, where reading it was
 /// refused, where no note was read, or where another note was read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -689,7 +689,7 @@ fn read_is_added(world: &mut ManagerNotes, title: String) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// is at another slug.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -704,7 +704,7 @@ fn read_at(world: &mut ManagerNotes, slug: String) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// says something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -719,7 +719,7 @@ fn read_says(world: &mut ManagerNotes, said: String) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// was written at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -761,7 +761,7 @@ fn read_edited_at(world: &mut ManagerNotes, moment: String) {
 ///
 /// Where nothing has been read, where reading it was refused, where no note was read, or where it
 /// last changed at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

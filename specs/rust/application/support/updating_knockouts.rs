@@ -43,7 +43,7 @@ impl Accounts {
     /// `name`.
     async fn knockout_update_of(&mut self, name: &str) -> (String, KnockoutSaid) {
         let (id, found, said) = self.competition_to_update(name).await;
-        #[allow(
+        #[expect(
             clippy::cast_precision_loss,
             reason = "a draw's places and a round's games are small counts, which a float holds exactly"
         )]
@@ -66,11 +66,11 @@ impl Accounts {
             Some(other) => (other.reference.name().to_string(), least_draw()),
             None => (name.to_owned(), least_draw()),
         };
-        #[allow(
+        #[expect(
             clippy::float_cmp,
             reason = "places are whole numbers, which floats hold and compare exactly"
         )]
-        #[allow(
+        #[expect(
             clippy::cast_possible_truncation,
             clippy::cast_sign_loss,
             reason = "the rounds a draw's places need are at least 1 and few, so they fit"
@@ -144,7 +144,7 @@ fn update_places(world: &mut Accounts, places: i32) {
 /// # Panics
 ///
 /// Where `ordinal` is not a round a scenario says, first to fifth.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

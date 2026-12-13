@@ -3,7 +3,6 @@
 //! running site by `specs/web`, so nothing of the web crate is named here. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};

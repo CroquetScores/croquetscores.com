@@ -83,10 +83,12 @@ fn streams_said(count: u64) -> String {
 // exactly halfway is rounded up, as the TypeScript site's `toFixed` and `toLocaleString` round it:
 // Rust's own formatting rounds it to the even digit, so that 0.25 would be "0.2" here and "0.3"
 // there.
-#[allow(
+#[expect(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
-    clippy::cast_sign_loss
+    clippy::cast_sign_loss,
+    reason = "a figure of minutes is far from where a double loses a whole number, and is never less \
+              than nothing"
 )]
 fn minutes_said(minutes: f64, places: u32) -> String {
     let scale = 10_u64.pow(places);
@@ -100,12 +102,18 @@ fn minutes_said(minutes: f64, places: u32) -> String {
 }
 
 // Minutes, to three decimal places and with commas, as the estimate is said.
-#[allow(clippy::cast_precision_loss)]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "a minute's milliseconds are held exactly by a double"
+)]
 fn minutes_left_said(milliseconds: f64) -> String {
     minutes_said(milliseconds / A_MINUTE as f64, 3)
 }
 
-#[allow(clippy::cast_precision_loss)]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "how long a rebuild took is far from where a double loses a whole number"
+)]
 fn took_said(milliseconds: i64) -> String {
     if milliseconds < UNDER_A_TENTH {
         "less than 0.1 minutes".to_owned()
@@ -119,7 +127,12 @@ fn took_said(milliseconds: i64) -> String {
 
 // How many whole minutes the page is told, which cannot be said in parts: rounded up, and no fewer
 // than one, since a page that says "0 minutes" and goes on is worse than one that is a little long.
-#[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "a figure of minutes is far from where a double loses a whole number or a whole \
+              number runs out"
+)]
 fn whole_minutes_left(milliseconds: f64) -> i64 {
     ((milliseconds / A_MINUTE as f64).ceil() as i64).max(1)
 }
@@ -151,7 +164,11 @@ impl RebuildProgress for Saying<'_> {
         self.last_update = self.began;
     }
 
-    #[allow(clippy::cast_precision_loss)]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a count of streams and a span of milliseconds are far from where a double loses a \
+                  whole number"
+    )]
     async fn stream_done(&mut self, completed: u64) {
         // Not when everything is done: the next line says how long it took.
         if completed >= self.total {
@@ -188,7 +205,10 @@ impl Saying<'_> {
         // What a reader is told follows what the rebuild has found out, with five minutes in hand,
         // and never more than can be said.
         let back = (whole_minutes_left(left) + IN_HAND).min(i64::from(MOST_MINUTES_OFF));
-        #[allow(clippy::cast_precision_loss)]
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "no more than a day of minutes, which a double holds exactly"
+        )]
         let Err(failure) = self.access.move_return(back as f64, now, None).await else {
             return;
         };

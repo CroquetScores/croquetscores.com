@@ -38,12 +38,16 @@ const BETWEEN: &str = "\n;\n";
 pub enum Value {
     /// Nothing.
     Null,
+    /// True or false.
     Boolean(bool),
     /// A whole number. One that is not whole is handed over as `Text`: every value is written
     /// without a type and takes the one its place asks for, so text that reads as a number is one.
     Number(i64),
+    /// Text, and a number that is not whole.
     Text(String),
+    /// A moment, as Postgres keeps a timestamp.
     Moment(ReadOnlyDate),
+    /// Bytes, as Postgres keeps `bytea`.
     Bytes(Vec<u8>),
     /// A list, as Postgres keeps an array.
     List(Vec<Value>),

@@ -109,7 +109,7 @@ async fn answered_with_the_id(world: &mut Accounts, title: String) {
 ///
 /// Where `address` is not an email address or no account was registered at it, or no tournament
 /// called `name` was created.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

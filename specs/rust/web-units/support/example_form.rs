@@ -149,7 +149,7 @@ impl Code for PassphraseCode {
 const SHORTEST_PASSPHRASE: usize = 12;
 
 /// Whether the passphrase was left out or left empty.
-#[allow(
+#[expect(
     clippy::ref_option,
     reason = "a validator's rule is handed its field by reference, and this field is an `Option`"
 )]
