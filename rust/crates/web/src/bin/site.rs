@@ -59,6 +59,7 @@ use croquetscores_infrastructure::build_version::read_built_version;
 use croquetscores_infrastructure::config::{Config, load_config};
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_infrastructure::smtp_email_sender::SmtpEmailSender;
 use croquetscores_web::admin_page::{
     AdminBuild, AdminPage, name_the_build, read_admin, register_admin,
 };
@@ -330,16 +331,22 @@ fn emails_of(
             from_name: application.config.administrator_email_from_name.clone(),
         },
     ));
-    // Written to a file, as the TypeScript site writes an email where it is given no mail server:
-    // to the folder the specs give a site that has the test control, and otherwise the
-    // repository's own.
-    let sender: Arc<dyn EmailSender> = Arc::new(FileEmailSender::new(
-        application
-            .config
-            .test_email_folder
-            .clone()
-            .unwrap_or_else(|| root.join("temp").join("emails")),
-    ));
+    // Handed to the mail server where the settings name one, as the TypeScript site does, and
+    // otherwise written to a file: to the folder the specs give a site that has the test control,
+    // and otherwise the repository's own.
+    let sender: Arc<dyn EmailSender> = match &application.config.smtp {
+        Some(smtp) => Arc::new(
+            SmtpEmailSender::new(smtp.clone())
+                .expect("A mail server with no certificate of its own to trust can be sent to."),
+        ),
+        None => Arc::new(FileEmailSender::new(
+            application
+                .config
+                .test_email_folder
+                .clone()
+                .unwrap_or_else(|| root.join("temp").join("emails")),
+        )),
+    };
     (writer, sender)
 }
 
