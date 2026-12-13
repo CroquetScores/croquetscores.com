@@ -1,5 +1,5 @@
 //! What the run's sites were asked, kept in a file when the run ends, so that
-//! `scripts/check-route-hits.mjs` can say which of the site's routes no scenario reached. The
+//! `croquetscores-check-routes` (`route_check.rs`) can say which of the site's routes no scenario reached. The
 //! requests are read from the site's log, which already says each one, so that nothing is added
 //! to the site for it and a site written another way need only log each request as the TypeScript
 //! one does. The TypeScript harness's is `specs/web/support/routeHits.ts`.

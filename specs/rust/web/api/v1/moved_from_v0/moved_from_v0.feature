@@ -82,6 +82,31 @@ Feature: An app still asking /api/v0 is sent to /api/v1
       Then the answer is a redirect that keeps the method
       And it is sent to "/api/v1"
 
+    Scenario: A read of the address with a slash after it is sent to where it now is
+      When "/api/v0/" is asked without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1/"
+
+    Scenario: A change of the address with a slash after it is sent with its method kept
+      When "/api/v0/" is sent as "POST" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1/"
+
+    Scenario: A replacement of the address with a slash after it is sent with its method kept
+      When "/api/v0/" is sent as "PUT" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1/"
+
+    Scenario: A part change of the address with a slash after it is sent with its method kept
+      When "/api/v0/" is sent as "PATCH" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1/"
+
+    Scenario: A removal of the address with a slash after it is sent with its method kept
+      When "/api/v0/" is sent as "DELETE" without following where it is sent
+      Then the answer is a redirect that keeps the method
+      And it is sent to "/api/v1/"
+
   Rule: Only whole segments of the old address are sent
 
     Scenario: An address that merely begins like it is not the API

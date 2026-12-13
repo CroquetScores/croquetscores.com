@@ -1,7 +1,9 @@
-# The routes no scenario of specs/web asks, each with why (npm run test:routes,
-# scripts/check-route-hits.mjs). A route is written as the site registers it,
-# the method and then the address, and then " -- " and the reason. A route
-# that is asked after all is reported, so that this list does not outlive what
-# it excused.
+# The routes no scenario of the site asks, each with why. Read by
+# croquetscores-check-routes for the Rust site (route_check.feature) and by
+# npm run test:routes (scripts/check-route-hits.mjs) for the TypeScript one. A
+# route is written as the site registers it, the method and then the address,
+# and then " -- " and the reason: the Rust site writes a part that varies as
+# {name}, and the TypeScript one as :name. A route that is asked after all is
+# reported, so that this list does not outlive what it excused.
 #
 # Nothing is knowingly unasked yet. The first run says what is.

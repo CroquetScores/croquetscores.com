@@ -64,6 +64,10 @@ Feature: The help is read in the language the site is shown in
       When the help page "tournament-managers/index" is opened
       Then the page is not found
 
+    Scenario: The first page of the help asked with a slash after its address
+      When the help is opened with a slash after its address
+      Then the page is the first page of the help
+
   Rule: A page not written in the reader's language is shown in English
 
     Scenario: A page missing from a language

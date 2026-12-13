@@ -15,6 +15,12 @@ async fn the_api_is_asked_for_its_own_address(world: &mut WebWorld) {
     asked(world, "/api/v1", &headers).await;
 }
 
+#[when("the API is asked for its own address with a slash after it")]
+async fn the_api_is_asked_for_its_own_address_with_a_slash(world: &mut WebWorld) {
+    let headers = with_that_key(world);
+    asked(world, "/api/v1/", &headers).await;
+}
+
 #[when("the API is asked for an address there is nothing at")]
 async fn the_api_is_asked_for_an_address_there_is_nothing_at(world: &mut WebWorld) {
     let headers = with_that_key(world);

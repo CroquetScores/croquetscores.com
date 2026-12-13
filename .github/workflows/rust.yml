@@ -236,6 +236,15 @@ jobs:
       - run: cargo test --locked --test web -- --shard ${{ matrix.shard }}/8
         working-directory: rust
 
+      # What this shard's sites were asked, for the routes job, which says which of the site's
+      # routes no scenario of any shard reached.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: route-hits-web-${{ matrix.shard }}
+          path: reports/route-hits
+          if-no-files-found: ignore
+          retention-days: 1
+
       - if: always()
         run: npm run db:down
 
@@ -268,6 +277,7 @@ jobs:
           path: |
             rust/target/debug/croquetscores-site
             rust/target/debug/croquetscores-migrate
+            rust/target/debug/croquetscores-check-routes
           if-no-files-found: error
           retention-days: 1
 
@@ -329,5 +339,44 @@ jobs:
           features=(specs/web/**/*.feature)
           node scripts/run-cucumber.mjs changed --parallel 2 --shard ${{ matrix.shard }}/8 "${features[@]}"
 
+      # What this shard's sites were asked, as the web job keeps it.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: route-hits-site-${{ matrix.shard }}
+          path: reports/route-hits
+          if-no-files-found: ignore
+          retention-days: 1
+
       - if: always()
         run: npm run db:down
+
+  # A route added without a scenario fails here, on the pull request that adds it
+  # (route_check.feature). Only after every shard of both runs of the site's scenarios has passed,
+  # since a shard that did not finish asked less than it would have and would name routes that are
+  # covered. It needs no database: the site is asked what its routes are, and nothing else.
+  routes:
+    needs: [web, site]
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rust-site
+          path: rust/target/debug
+
+      - run: chmod +x rust/target/debug/croquetscores-site rust/target/debug/croquetscores-check-routes
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: route-hits-*
+          path: route-hits
+
+      - run: rust/target/debug/croquetscores-check-routes route-hits
