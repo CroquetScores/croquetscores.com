@@ -1,7 +1,6 @@
 //! The steps of `team.feature`, carried out against `rust/crates/domain/src/tournaments/team.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::Slug;
@@ -98,7 +97,7 @@ fn details_changed<'a>(
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says, or a team cannot be
 /// called `name`; or as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -120,7 +119,7 @@ fn a_team_named(world: &mut Teams, name: String) {
 ///
 /// Where `name` or `short_name` has an escape a scenario cannot write, as `unescape` says, or a
 /// team cannot be made of them; or as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -143,7 +142,7 @@ fn a_team_named_known_for_short_as(world: &mut Teams, name: String, short_name: 
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says, or a team called `name`
 /// cannot be in the order `order`; or as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -165,7 +164,7 @@ fn a_team_named_in_the_order(world: &mut Teams, name: String, order: i32) {
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says, or a team called `name`
 /// cannot be made or archived; or as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -188,7 +187,7 @@ fn a_team_named_that_is_archived(world: &mut Teams, name: String) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or a
 /// team player cannot be called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -227,7 +226,7 @@ fn a_team_player(name: &str, order: f64, archived: bool) -> TeamPlayer {
 /// # Panics
 ///
 /// Where no team was made; or as `a_team_player` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -243,7 +242,7 @@ fn the_player_is_one_of_the_teams_in_the_order(world: &mut Teams, name: String, 
 /// # Panics
 ///
 /// Where no team was made; or as `a_team_player` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -264,7 +263,7 @@ fn the_archived_player_is_one_of_the_teams_in_the_order(
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or a
 /// team cannot be called `name`; or as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -285,7 +284,7 @@ fn another_team_with_the_same_id(world: &mut Teams, name: String) {
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says, or a team cannot be
 /// called `name`; or as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -314,7 +313,7 @@ fn the_tournament_says_the_team_is_in_no_test(world: &mut Teams) {
 /// # Panics
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -328,7 +327,7 @@ fn the_team_is_to_be_named(world: &mut Teams, name: String) {
 /// # Panics
 ///
 /// Where `short_name` has an escape a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -372,7 +371,7 @@ fn the_team_is_made(world: &mut Teams) {
 /// # Panics
 ///
 /// Where `name` has an escape a scenario cannot write, as `unescape` says; or as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -395,7 +394,7 @@ fn a_team_named_is_made(world: &mut Teams, name: String) {
 /// # Panics
 ///
 /// Where `short_name` has an escape a scenario cannot write, as `unescape` says; or as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -419,7 +418,7 @@ fn a_team_known_for_short_as_is_made(world: &mut Teams, short_name: String) {
 ///
 /// Where `name` or `short_name` has an escape a scenario cannot write, as `unescape` says; or as
 /// `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -446,7 +445,7 @@ fn a_team_named_known_for_short_as_is_made(world: &mut Teams, name: String, shor
 ///
 /// Where `name` or `short_name` has an escape a scenario cannot write, as `unescape` says; or as
 /// `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -477,7 +476,7 @@ fn a_team_is_made_with_each_accent_typed_after_its_letter(
 /// # Panics
 ///
 /// Where the domain panics on making the team, as `make` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -523,7 +522,7 @@ fn a_team_in_the_order_is_made(world: &mut Teams, order: f64) {
 ///
 /// Where no team was made, `name` or `renamed` has an escape a scenario cannot write, as `unescape`
 /// says, the team has no player called `name`, or a team player cannot be called `renamed`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -564,7 +563,7 @@ fn the_team_is_given_the_order(world: &mut Teams, order: i32) {
 /// Where no team was made, or `name` has an escape a scenario cannot write, as `unescape` says; or
 /// where the domain panics on updating the team, which `Team::update` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -583,7 +582,7 @@ fn the_team_is_updated_to_be_called(world: &mut Teams, name: String) {
 /// Where no team was made, or `short_name` has an escape a scenario cannot write, as `unescape`
 /// says; or where the domain panics on updating the team, which `Team::update` says never happens
 /// in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -601,7 +600,7 @@ fn the_team_is_updated_to_be_known_for_short_as(world: &mut Teams, short_name: S
 ///
 /// Where no team was made; or where the domain panics on updating the team, which `Team::update`
 /// says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -674,7 +673,7 @@ fn the_teams_are_compared(world: &mut Teams) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team is not called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -689,7 +688,7 @@ fn the_teams_name_is(world: &mut Teams, name: String) {
 ///
 /// Where no team was made, `short_name` has an escape a scenario cannot write, as `unescape` says,
 /// or the team is not known for short as `short_name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -706,7 +705,7 @@ fn the_teams_short_name_is(world: &mut Teams, short_name: String) {
 /// # Panics
 ///
 /// Where no team was made, or the team does not fly the flag `flag`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -733,7 +732,7 @@ fn the_team_flies_no_flag(world: &mut Teams) {
 /// # Panics
 ///
 /// Where no team was made, or the team has a player.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]
@@ -748,7 +747,7 @@ fn the_team_has_no_players(world: &mut Teams) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team has no player called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -784,7 +783,7 @@ fn player_at(world: &mut Teams, place: usize, name: &str) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team's first player is not called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -799,7 +798,7 @@ fn the_teams_first_player_is(world: &mut Teams, name: String) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team's second player is not called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -814,7 +813,7 @@ fn the_teams_second_player_is(world: &mut Teams, name: String) {
 ///
 /// Where no team was made, `name` has an escape a scenario cannot write, as `unescape` says, or the
 /// team's third player is not called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -838,7 +837,7 @@ fn there_are_no_more_players(world: &mut Teams) {
 /// # Panics
 ///
 /// Where no team was made, or the team is not found at `slug`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -923,7 +922,7 @@ fn it_is_not_refused(world: &mut Teams) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused for breaking a rule other than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

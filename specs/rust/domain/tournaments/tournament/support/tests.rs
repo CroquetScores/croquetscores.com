@@ -81,7 +81,7 @@ fn base_of_new(tournament: &Tournament, said: &TestSaid) -> TestBase {
 /// What a test updated is, where the update says nothing of a part: what the test already is. A
 /// competition that is not a test is updated as a test added would be, so that the tournament
 /// refuses it for being no test.
-#[allow(
+#[expect(
     clippy::cast_precision_loss,
     reason = "a count of matches or games is small, which a float holds exactly"
 )]
@@ -388,7 +388,7 @@ fn the_test_between_was_added_to_it_as(
 /// # Panics
 ///
 /// Where the stream makes no tournament, or the scenario named no account or no moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -433,7 +433,7 @@ fn the_test_was_added_by_an_event_that_says_nothing_of_advantage(
 ///
 /// As `update_named_test` does: where the stream makes no tournament or it has no competition
 /// called `name`, or the update is refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -449,7 +449,7 @@ fn the_test_was_updated_to_be_in_the_group(world: &mut Tournaments, name: String
 ///
 /// As `update_named_test` does: where the stream makes no tournament or it has no competition
 /// called `name`, or the update is refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -465,7 +465,7 @@ fn the_test_was_updated_to_be_expected_to_have(world: &mut Tournaments, name: St
 ///
 /// As `update_named_test` does: where the stream makes no tournament or it has no competition
 /// called `name`, or the update is refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -485,7 +485,7 @@ fn the_test_was_updated_to_have_each_match_the_best_of(
 ///
 /// As `update_named_test` does: where the stream makes no tournament or it has no competition
 /// called `name`, or the update is refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -556,7 +556,7 @@ fn the_most_games_two_players_have_played_in_the_test(
         .most_games_between_two = games;
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -569,7 +569,7 @@ fn the_update_has_the_tests_team_be(world: &mut Tournaments, which: String, team
     }
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -608,7 +608,7 @@ fn the_update_has_the_test_in_no_group(world: &mut Tournaments) {
 ///
 /// Where `day` is not written as a day, as `day_moment` says; or as `updated_with` does: where the
 /// stream makes no tournament, or the update cannot be made or is refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -629,7 +629,7 @@ fn it_was_updated_to_start_on(world: &mut Tournaments, day: String) {
 ///
 /// Where `day` is not written as a day, as `day_moment` says; or as `updated_with` does: where the
 /// stream makes no tournament, or the update cannot be made or is refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -679,7 +679,7 @@ fn a_test_between_two_teams_is_added(world: &mut Tournaments) {
 /// As `update_named_test` does: where the stream makes no tournament or it has no competition
 /// called `name`, the scenario has no tournament to ask, or the update gives a day that cannot be
 /// read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -696,7 +696,7 @@ fn the_test_is_updated(world: &mut Tournaments, name: String) {
 /// or nobody to ask, as `Tournaments::ask` says; where the update gives a day that cannot be read;
 /// or where the domain panics on updating it, which `Tournament::update_test` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -729,7 +729,7 @@ fn the_test_is_updated_by_its_id(world: &mut Tournaments, written: String) {
 /// Where the scenario has no tournament, it has no competition called `name` or that competition is
 /// not a test, or the tournament has no team the test names first, or that team is not called
 /// `team`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -747,7 +747,7 @@ fn the_first_team_of_the_test_is(world: &mut Tournaments, name: String, team: St
 /// Where the scenario has no tournament, it has no competition called `name` or that competition is
 /// not a test, or the tournament has no team the test names second, or that team is not called
 /// `team`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -764,7 +764,7 @@ fn the_second_team_of_the_test_is(world: &mut Tournaments, name: String, team: S
 ///
 /// Where the scenario has no tournament, it has no competition called `name` or that competition is
 /// not a test, or the test starts on another day than `day`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -780,7 +780,7 @@ fn the_test_starts_on(world: &mut Tournaments, name: String, day: String) {
 ///
 /// Where the scenario has no tournament, it has no competition called `name` or that competition is
 /// not a test, or the test finishes on another day than `day`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -796,7 +796,7 @@ fn the_test_finishes_on(world: &mut Tournaments, name: String, day: String) {
 ///
 /// Where the scenario has no tournament, it has no competition called `name` or that competition is
 /// not a test, or the test is expected to have another number than `count`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -812,7 +812,7 @@ fn the_test_is_expected_to_have(world: &mut Tournaments, name: String, count: u6
 ///
 /// Where the scenario has no tournament, it has no competition called `name` or that competition is
 /// not a test, or each match is the best of another number than `games`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -828,7 +828,7 @@ fn each_match_of_the_test_is_the_best_of(world: &mut Tournaments, name: String, 
 ///
 /// Where the scenario has no tournament, it has no competition called `name` or that competition is
 /// not a test, or the test is in no group, or another than `group`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -844,7 +844,7 @@ fn the_test_is_in_the_group(world: &mut Tournaments, name: String, group: String
 ///
 /// Where the scenario has no tournament, it has no competition called `name` or that competition is
 /// not a test, or the test is in a group.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -860,7 +860,7 @@ fn the_test_is_in_no_group(world: &mut Tournaments, name: String) {
 ///
 /// Where the scenario has no tournament, it has fewer than two competitions called `name`, or the
 /// second has a slug other than `slug`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

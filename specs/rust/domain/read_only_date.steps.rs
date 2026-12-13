@@ -1,7 +1,6 @@
 //! The steps of `read_only_date.feature`, carried out against
 //! `rust/crates/domain/src/read_only_date.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::read_only_date::{ReadOnlyDate, ReadOnlyDateError};
@@ -101,7 +100,7 @@ fn another_read_only_date_made_from_it(world: &mut Moments) {
     world.another = Some(ReadOnlyDate::from_millis(count));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -136,7 +135,7 @@ fn the_read_only_date_is_written_down_as_data(world: &mut Moments) {
 /// # Panics
 ///
 /// Where no read-only date was made or read, or it was refused, or it does not say `written`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -172,7 +171,7 @@ fn the_year_is(world: &mut Moments, year: i64) {
 ///
 /// Where no read-only date was made or read, or one was made, or it was refused for breaking
 /// another rule than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

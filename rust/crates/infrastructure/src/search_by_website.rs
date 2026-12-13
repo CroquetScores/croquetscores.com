@@ -169,7 +169,10 @@ impl SearchByWebsite {
         self.project_events(stream, events).await
     }
 
-    #[allow(clippy::too_many_lines)]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm for each kind of event, read best side by side"
+    )]
     async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for event in events {
             match event {

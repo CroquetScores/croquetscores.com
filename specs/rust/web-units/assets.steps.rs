@@ -1,7 +1,6 @@
 //! The steps of `assets.feature`, carried out against the serving of the files in
 //! `rust/crates/web/src/assets.rs`. Not a harness of cargo's: cucumber reads the feature and calls
 //! these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/scenario_folders.rs"]
 #[allow(
     dead_code,

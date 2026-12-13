@@ -146,7 +146,7 @@ async fn of_the_team(world: &mut Accounts, name: String) {
 ///
 /// Where it is of a team in another, no tournament called `name` was created, or where nothing was
 /// answered, the page not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -162,7 +162,7 @@ fn of_a_team_in(world: &mut Accounts, name: String) {
 ///
 /// Where it is of a team called something else, or where nothing was answered, the page not having
 /// been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -177,7 +177,7 @@ fn of_the_team_called(world: &mut Accounts, name: String) {
 ///
 /// Where the team is known for short as something else, or where nothing was answered, the page not
 /// having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -214,7 +214,7 @@ fn flying_no_flag(world: &mut Accounts) {
 ///
 /// Where the team is found at another, or where nothing was answered, the page not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -229,7 +229,7 @@ fn found_at(world: &mut Accounts, slug: String) {
 ///
 /// Where its tournament is found at another, or where nothing was answered, the page not having
 /// been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

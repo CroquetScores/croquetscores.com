@@ -50,7 +50,7 @@ fn draw_of(
             .unwrap_or_else(|| KnockoutDraw::new(4.0, &[1.0, 1.0]).expect("the usual draw")));
     };
     let rounds: Vec<f64> = if said.draw_rounds.is_empty() {
-        #[allow(
+        #[expect(
             clippy::cast_possible_truncation,
             clippy::cast_sign_loss,
             reason = "the rounds a draw's places need are at least 1 and few, so they fit"
@@ -180,7 +180,7 @@ fn set_round(said: &mut CompetitionSaid, ordinal: &str, games: f64) {
 /// # Panics
 ///
 /// Where `ordinal` is not "first", "second", "third", "fourth" or "fifth".
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -201,7 +201,7 @@ fn the_competition_is_to_allow_drawn_results(world: &mut Tournaments) {
     rules_said(&mut world.competition).draws_allowed = Some(true);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -218,7 +218,7 @@ fn the_competition_is_said_to_be_advantage(world: &mut Tournaments) {
     rules_said(&mut world.competition).advantage = Some(true);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -274,7 +274,7 @@ fn the_update_says_the_competition_counts_towards_the_world_rankings(world: &mut
     rules_said(&mut world.competition_update).world_rankings = Some(true);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -283,7 +283,7 @@ fn the_update_says_the_competition_is_advantage(world: &mut Tournaments, not: St
     rules_said(&mut world.competition_update).advantage = Some(not.is_empty());
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -317,7 +317,7 @@ fn the_competition_has_a_game_kept(world: &mut Tournaments, name: String) {
 /// # Panics
 ///
 /// Where `ordinal` is not "first", "second", "third", "fourth" or "fifth".
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -339,7 +339,7 @@ fn the_knockout_has_a_decided_match_in_its_round(
 /// # Panics
 ///
 /// Where `ordinal` is not "first", "second", "third", "fourth" or "fifth".
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -362,7 +362,7 @@ fn the_knockout_has_a_game_in_its_round(world: &mut Tournaments, name: String, o
 /// Where the id said of the competition is not a competition id, or the tournament refuses to add
 /// it; or where the scenario has begun no stream that makes a tournament, or has named no account
 /// or moment, as `happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -381,7 +381,7 @@ fn the_competition_was_added_to_it(world: &mut Tournaments, kind: String, name: 
 /// competition name, `ordinal` is not "first", "second", "third", "fourth" or "fifth", or the
 /// tournament refuses the losers knockout; or where the scenario has begun no stream that makes a
 /// tournament, or has named no account or moment, as `happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -397,7 +397,7 @@ fn the_losers_knockout_was_added(
     let source = world.competition_of(&from).reference.id().clone();
     let name = name_of(&name).expect("a name");
     world.happened(|tournament, by, at| {
-        #[allow(
+        #[expect(
             clippy::cast_precision_loss,
             reason = "a round's index is at most 4, which a float holds exactly"
         )]
@@ -415,7 +415,7 @@ fn the_losers_knockout_was_added(
 /// Where the tournament the stream makes has no competition called `name`, or refuses to archive
 /// it; or where the scenario has begun no stream that makes a tournament, or has named no account
 /// or moment, as `happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -437,7 +437,7 @@ fn the_competition_was_archived(world: &mut Tournaments, name: String) {
 /// Where the tournament the stream makes has no competition called `name`, or refuses to restore
 /// it; or where the scenario has begun no stream that makes a tournament, or has named no account
 /// or moment, as `happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -457,7 +457,7 @@ fn the_competition_was_restored(world: &mut Tournaments, name: String) {
 /// `called` is not a competition name, or the tournament refuses the update; or where the scenario
 /// has begun no stream that makes a tournament, or has named no account or moment, as `happened`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -494,7 +494,7 @@ fn the_knockout_was_updated_to_be_called(world: &mut Tournaments, name: String, 
 /// `called` is not a competition name, or the tournament refuses the update; or where the scenario
 /// has begun no stream that makes a tournament, or has named no account or moment, as `happened`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -522,7 +522,7 @@ fn the_swiss_was_updated_to_be_called(world: &mut Tournaments, name: String, cal
 /// competition name, the rounds the update says cannot be rounds, or the tournament refuses the
 /// update; or where the scenario has begun no stream that makes a tournament, or has named no
 /// account or moment, as `happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -557,7 +557,7 @@ fn the_block_was_updated_to_be_called(world: &mut Tournaments, name: String, cal
 /// says cannot be rounds, the tie break it says is not a tie break, or the tournament refuses the
 /// update; or where the scenario has begun no stream that makes a tournament, or has named no
 /// account or moment, as `happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -610,7 +610,7 @@ fn block_as_updated(world: &Tournaments, found: &CompetitionInTournament) -> (Be
 /// Where the scenario's stream does not make a tournament, as `stream` and `rebuilt` say, or the
 /// tournament it makes has no competition called `name`; or where the scenario has named no account
 /// or moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -655,7 +655,7 @@ fn the_competitions_were_spaced_out(world: &mut Tournaments) {
 /// Where the scenario's stream does not make a tournament, as `stream` and `rebuilt` say, or the
 /// tournament it makes has no competition called `name`; or where the scenario has named no account
 /// or moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -682,7 +682,7 @@ fn the_competition_was_archived_before_archiving_renamed_it(world: &mut Tourname
 ///
 /// Where `to` is not `from` followed by a hyphen and a number, or the scenario has named no account
 /// or moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -726,7 +726,7 @@ fn a_competition_was_added_to_it_with_every_slug(
 /// # Panics
 ///
 /// Where the scenario has named no account or moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -829,7 +829,7 @@ fn the_block_was_kept_as_added_as(world: &mut Tournaments, name: String, id: Str
 /// Where the scenario has begun no stream, as `stream` says, or nothing has been kept; where what
 /// `thing` names is a number and `kept` is not one, or is not one an event can hold; or where the
 /// last thing kept is not an event of a competition that says `thing`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -839,7 +839,7 @@ fn the_last_thing_kept_has_the_competitions(world: &mut Tournaments, thing: Stri
     let last = stream.last_mut().expect("nothing has been kept");
     let number = || {
         let written: f64 = kept.parse().expect("a number");
-        #[allow(
+        #[expect(
             clippy::cast_possible_truncation,
             reason = "a kept order or number is a small whole number here, which an i64 holds exactly"
         )]
@@ -920,7 +920,7 @@ fn the_last_thing_kept_is_of_a_competition_the_tournament_does_not_have(world: &
 /// Where the id said of the competition is not a competition id; where the scenario has no
 /// tournament, or has named no moment or nobody to ask, as `ask` says; or where the domain panics
 /// on adding it, which `Tournament::add_block` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -938,7 +938,7 @@ fn the_competition_is_added(world: &mut Tournaments, kind: String, name: String)
 /// Where `ordinal` is not "first", "second", "third", "fourth" or "fifth", or as
 /// `losers_knockout_added` says: where the scenario has no tournament, or has named no moment or
 /// nobody to ask, as `ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -951,7 +951,7 @@ fn the_losers_knockout_is_added(
     ordinal: String,
     from: String,
 ) {
-    #[allow(
+    #[expect(
         clippy::cast_precision_loss,
         reason = "a round's index is at most 4, which a float holds exactly"
     )]
@@ -966,7 +966,7 @@ fn the_losers_knockout_is_added(
 ///
 /// As `losers_knockout_added` says: where the scenario has no tournament, or has named no moment or
 /// nobody to ask, as `ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1025,7 +1025,7 @@ fn name_and_best_of(
     found: Option<&CompetitionInTournament>,
 ) -> Result<(CompetitionName, BestOf), String> {
     let said = &world.competition_update;
-    #[allow(
+    #[expect(
         clippy::cast_precision_loss,
         reason = "a count of games is small, which a float holds exactly"
     )]
@@ -1134,7 +1134,7 @@ fn found_or_new(
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`; or as
 /// `update_block` says, where the scenario has named no moment or nobody to ask.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1150,7 +1150,7 @@ fn the_block_is_updated(world: &mut Tournaments, name: String) {
 ///
 /// Where `id` is not a competition id, or as `update_block` says: where the scenario has no
 /// tournament, or has named no moment or nobody to ask.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1166,7 +1166,7 @@ fn the_block_is_updated_by_its_id(world: &mut Tournaments, id: String) {
 /// Where the scenario has no tournament, or it has no competition called `name`; where the scenario
 /// has named no moment or nobody to ask, as `ask` says; or where the domain panics on updating it,
 /// which `Tournament::update_knockout` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1224,7 +1224,7 @@ fn the_knockout_is_updated(world: &mut Tournaments, name: String) {
 /// Where the scenario has no tournament, or it has no competition called `name`; where the scenario
 /// has named no moment or nobody to ask, as `ask` says; or where the domain panics on updating it,
 /// which `Tournament::update_swiss` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1250,7 +1250,7 @@ fn the_swiss_is_updated(world: &mut Tournaments, name: String) {
 /// Where the scenario has no tournament, or has named no moment or nobody to ask, as `ask` says; or
 /// where the domain panics on archiving it, which `Tournament::archive_competition` says never
 /// happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1272,7 +1272,7 @@ fn the_competition_is_archived(world: &mut Tournaments, name: String) {
 /// Where `id` is not a competition id; where the scenario has no tournament, or has named no moment
 /// or nobody to ask, as `ask` says; or where the domain panics on archiving it, which
 /// `Tournament::archive_competition` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1293,7 +1293,7 @@ fn the_competition_is_archived_by_its_id(world: &mut Tournaments, id: String) {
 /// Where the scenario has no tournament, or has named no moment or nobody to ask, as `ask` says; or
 /// where the domain panics on restoring it, which `Tournament::restore_competition` says never
 /// happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1310,7 +1310,7 @@ fn the_competition_is_restored(world: &mut Tournaments, name: String) {
 /// Where `id` is not a competition id; where the scenario has no tournament, or has named no moment
 /// or nobody to ask, as `ask` says; or where the domain panics on restoring it, which
 /// `Tournament::restore_competition` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1327,7 +1327,7 @@ fn the_competition_is_restored_by_its_id(world: &mut Tournaments, id: String) {
 /// Where the scenario has no tournament, or has named no moment or nobody to ask, as `ask` says; or
 /// where the domain panics on moving it, which `Tournament::move_competition` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1349,7 +1349,7 @@ fn the_competition_is_moved(world: &mut Tournaments, name: String, direction: St
 /// Where `id` is not a competition id; where the scenario has no tournament, or has named no moment
 /// or nobody to ask, as `ask` says; or where the domain panics on moving it, which
 /// `Tournament::move_competition` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1426,7 +1426,7 @@ fn the_tournament_has_no_competitions(world: &mut Tournaments) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1440,7 +1440,7 @@ fn the_tournament_has_the_competition(world: &mut Tournaments, name: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it has a competition called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1478,7 +1478,7 @@ fn nth_competition_is(world: &Tournaments, index: usize, name: &str) {
 ///
 /// As `nth_competition_is` says: where the scenario has no tournament, or it has no first
 /// competition or its first is not called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1493,7 +1493,7 @@ fn the_tournaments_first_competition_is(world: &mut Tournaments, name: String) {
 ///
 /// As `nth_competition_is` says: where the scenario has no tournament, or it has no second
 /// competition or its second is not called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1508,7 +1508,7 @@ fn the_tournaments_second_competition_is(world: &mut Tournaments, name: String) 
 ///
 /// As `nth_competition_is` says: where the scenario has no tournament, or it has no third
 /// competition or its third is not called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1523,7 +1523,7 @@ fn the_tournaments_third_competition_is(world: &mut Tournaments, name: String) {
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition has another slug.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1544,7 +1544,7 @@ fn the_tournaments_competition_has_the_slug(world: &mut Tournaments, name: Strin
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition has another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1564,7 +1564,7 @@ fn the_tournaments_competition_has_the_order(world: &mut Tournaments, name: Stri
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is known by another id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1585,7 +1585,7 @@ fn the_tournaments_competition_is_known_by(world: &mut Tournaments, name: String
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is archived where the step says it is not, or the other way round.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1605,7 +1605,7 @@ fn the_tournaments_competition_is_archived(world: &mut Tournaments, name: String
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is not a `kind`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1628,7 +1628,7 @@ fn the_tournaments_competition_is_a(world: &mut Tournaments, name: String, kind:
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is not a block or a Swiss, or is not the best of `games`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1648,7 +1648,7 @@ fn the_tournaments_competition_is_the_best_of(world: &mut Tournaments, name: Str
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is not a block, or is played in another number of rounds.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1670,7 +1670,7 @@ fn the_tournaments_competition_is_played_in_rounds(
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is not a block, or goes by another tie break.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1692,7 +1692,7 @@ fn the_tournaments_competition_goes_by_the_tie_break(
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is not a knockout, or its draw has another number of places.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1715,7 +1715,7 @@ fn the_tournaments_competition_has_a_draw_of_places(
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is not a knockout; where `ordinal` is not "first", "second", "third", "fourth" or
 /// "fifth"; or where its draw has no such round, or that round is not the best of `games`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1747,14 +1747,14 @@ fn the_tournaments_competition_has_its_round_the_best_of(
 /// Where the scenario has no tournament, or it has no competition called `from` or `name`; where
 /// `name` takes no losers, or takes them of another competition or another round; or where
 /// `ordinal` is not "first", "second", "third", "fourth" or "fifth".
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
     expr = "the tournament's competition {string} takes the losers of the {word} round of {string}"
 )]
-#[allow(
+#[expect(
     clippy::cast_precision_loss,
     reason = "a round's index is at most 4, which a float holds exactly"
 )]
@@ -1786,7 +1786,7 @@ fn the_tournaments_competition_takes_the_losers_of(
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is not a knockout, or takes the losers of one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1805,7 +1805,7 @@ fn the_tournaments_competition_takes_the_losers_of_nothing(world: &mut Tournamen
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is played under handicap where the step says it is not, or the other way round.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1828,7 +1828,7 @@ fn the_tournaments_competition_is_played_under_handicap(
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition allows drawn results where the step says it does not, or the other way round.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1854,7 +1854,7 @@ fn the_tournaments_competition_allows_drawn_results(
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition counts towards the world rankings where the step says it does not, or the other way
 /// round.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1880,7 +1880,7 @@ fn the_tournaments_competition_counts_towards_the_world_rankings(
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition is Advantage where the step says it is not, or the other way round.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1898,7 +1898,7 @@ fn the_tournaments_competition_is_advantage(world: &mut Tournaments, name: Strin
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition has another maximum, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1924,7 +1924,7 @@ fn the_tournaments_competition_has_a_maximum_of_hoops(
 ///
 /// Where the scenario has no tournament, or it has no competition called `name`, or that
 /// competition has a maximum.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

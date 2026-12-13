@@ -280,7 +280,7 @@ async fn the_applications_world_ranking_players(world: &mut Players) {
 /// # Panics
 ///
 /// Where `written` is not a moment as the features write one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -361,7 +361,7 @@ async fn is_given(world: &mut Players, sport: String, number: i32, name: String,
 /// # Panics
 ///
 /// Where there is no world ranking list for `sport`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -476,7 +476,7 @@ fn refused_of(world: &Players) -> &ListRefused {
 ///
 /// Where giving the players was not refused, or was refused with something other than a list
 /// refused, or other than names taken, or without `name` among them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -494,7 +494,7 @@ fn the_refusal_names_the_name_taken(world: &mut Players, name: String) {
 ///
 /// Where giving the players was not refused, or was refused with something other than a list
 /// refused, or with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -762,7 +762,7 @@ async fn read_on_another_connection(world: &mut Players, sport: String) {
 ///
 /// Where there is no world ranking list for `sport`; where nothing was read, or what was read was
 /// of another sport's players; or where `name` was not among them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

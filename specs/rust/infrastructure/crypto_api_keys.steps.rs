@@ -1,7 +1,6 @@
 //! The steps of `crypto_api_keys.feature`, carried out against the keys the site makes. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (AI.md section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_application::api_keys::{ApiKeys, MadeApiKey};
 use croquetscores_infrastructure::crypto_api_keys::{CryptoApiKeys, PREFIX};
 use cucumber::{World, then, when};
@@ -40,7 +39,7 @@ fn a_key_is_made(world: &mut Keys) {
     world.made.push(CryptoApiKeys.make());
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -54,7 +53,7 @@ fn the_key_is_hashed(world: &mut Keys, key: String) {
 /// # Panics
 ///
 /// Where no key has been made, or the key does not begin with `start`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -82,7 +81,7 @@ fn is_so_long(world: &mut Keys, length: usize) {
 /// # Panics
 ///
 /// Where no key has been made, or the key holds any other character.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -117,7 +116,7 @@ fn the_two_differ(world: &mut Keys) {
 /// # Panics
 ///
 /// Where no key has been hashed, or its hash is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

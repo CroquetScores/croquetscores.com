@@ -129,7 +129,7 @@ async fn asked_for_on(world: &mut Accounts, website: String, address: String) {
 /// # Panics
 ///
 /// Where it is called another name, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -143,7 +143,7 @@ fn called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it is found at another address, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -157,7 +157,7 @@ fn found_at(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where it starts on another day, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -171,7 +171,7 @@ fn starts_on(world: &mut Accounts, day: String) {
 /// # Panics
 ///
 /// Where it finishes on another day, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -185,7 +185,7 @@ fn finishes_on(world: &mut Accounts, day: String) {
 /// # Panics
 ///
 /// Where it is for another sport, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -199,7 +199,7 @@ fn for_the_sport(world: &mut Accounts, sport: String) {
 /// # Panics
 ///
 /// Where it is played in another, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -262,7 +262,7 @@ fn not_available(world: &mut Accounts) {
 ///
 /// Where they are available, or not for another reason; `reason` is neither the sport nor that none
 /// of its competitions counts; or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -304,7 +304,7 @@ fn so_many_counted(world: &mut Accounts, count: usize) {
 ///
 /// Where another competition is answered there, or none; `which` is no place from first to fifth;
 /// or the rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -325,7 +325,7 @@ fn competition_in_place(world: &mut Accounts, which: String, name: String) {
 ///
 /// Where one is; `which` is no place from first to fifth; or the rankings answered are not
 /// available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -344,7 +344,7 @@ fn no_competition_in_place(world: &mut Accounts, which: String) {
 /// # Panics
 ///
 /// Where one is, the rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]
@@ -359,7 +359,7 @@ fn no_competition(world: &mut Accounts) {
 ///
 /// Where it has another number, or no competition is answered there; `which` is no place from first
 /// to fifth; or the rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -378,7 +378,7 @@ fn so_many_results(world: &mut Accounts, which: String, count: usize) {
 ///
 /// Where another winner is answered, or nobody, or none; or where no competition called `name` is
 /// answered, the rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -396,7 +396,7 @@ fn competition_won_by(world: &mut Accounts, name: String, winner: String) {
 ///
 /// Where a winner is answered, or none; or where no competition called `name` is answered, the
 /// rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -414,7 +414,7 @@ fn competition_won_by_nobody(world: &mut Accounts, name: String) {
 ///
 /// Where a winner is answered, or nobody; or where no competition called `name` is answered, the
 /// rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -435,7 +435,7 @@ fn competition_not_placed(world: &mut Accounts, name: String) {
 /// Where it was won by another player; or where no result is answered at the place `which` of the
 /// first competition, no competition is answered, `which` is no place from first to fifth, the
 /// rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -451,7 +451,7 @@ fn result_won_by(world: &mut Accounts, which: String, winner: String) {
 /// Where it was lost by another player; or where no result is answered at the place `which` of the
 /// first competition, no competition is answered, `which` is no place from first to fifth, the
 /// rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -467,7 +467,7 @@ fn result_lost_by(world: &mut Accounts, which: String, loser: String) {
 /// Where it has another number; or where no result is answered at the place `which` of the first
 /// competition, no competition is answered, `which` is no place from first to fifth, the rankings
 /// answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -484,7 +484,7 @@ fn so_many_games(world: &mut Accounts, which: String, count: usize) {
 /// place `game`, `game` is no place from first to fifth, or where no result is answered at the
 /// place `result` of the first competition, no competition is answered, `result` is no place from
 /// first to fifth, the rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -504,7 +504,7 @@ fn winner_score(world: &mut Accounts, game: String, result: String, score: Strin
 /// place `game`, `game` is no place from first to fifth, or where no result is answered at the
 /// place `result` of the first competition, no competition is answered, `result` is no place from
 /// first to fifth, the rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -525,7 +525,7 @@ fn loser_score(world: &mut Accounts, game: String, result: String, score: String
 /// `game` is no place from first to fifth, or where no result is answered at the place `result` of
 /// the first competition, no competition is answered, `result` is no place from first to fifth, the
 /// rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -543,7 +543,7 @@ fn won_by_winner(world: &mut Accounts, game: String, result: String) {
 /// is no place from first to fifth, or where no result is answered at the place `result` of the
 /// first competition, no competition is answered, `result` is no place from first to fifth, the
 /// rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -560,7 +560,7 @@ fn not_won_by_winner(world: &mut Accounts, game: String, result: String) {
 /// place `game`, `game` is no place from first to fifth, or where no result is answered at the
 /// place `result` of the first competition, no competition is answered, `result` is no place from
 /// first to fifth, the rankings answered are not available, or no rankings page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

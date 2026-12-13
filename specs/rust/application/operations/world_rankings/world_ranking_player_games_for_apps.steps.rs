@@ -4,7 +4,6 @@
 //! each sport's players by the id the site gave them, and each player's games in the order they
 //! were kept. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -202,7 +201,7 @@ fn page_size_asked(world: &mut Telling, page_size: f64) {
 /// # Panics
 ///
 /// Where `moment` cannot be read as a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -211,7 +210,7 @@ fn changed_since(world: &mut Telling, moment: String) {
     world.changed_since = Some(at(&moment));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -221,7 +220,7 @@ fn player_kept(world: &mut Telling, sport: String, name: String) {
     world.kept.keep(sport_called(&sport), &id);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -237,7 +236,7 @@ fn player_not_kept(world: &mut Telling, name: String) {
 ///
 /// Where the player `name` is not kept, of either sport, or `moment` cannot be read as a
 /// moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -255,7 +254,7 @@ fn has_the_game(world: &mut Telling, name: String, game: String, moment: String)
 /// Where the player `name` is not kept, of either sport, or a minute after the game before is
 /// past the last moment there is or overflows working it out, as it is only for a count far
 /// beyond any page.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -294,7 +293,7 @@ async fn asked_for(world: &mut Telling, sport: String, name: String) {
 ///
 /// Where another, or none, is there, or the games were refused, or they have not been asked for
 /// yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -378,7 +377,7 @@ fn no_next_page(world: &mut Telling) {
 ///
 /// Where another moment is told, or none, `moment` cannot be read as a moment, or the games were
 /// refused, or they have not been asked for yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -403,7 +402,7 @@ fn not_changed(world: &mut Telling) {
 ///
 /// Where it was refused with another code, or failed otherwise than by being refused, or was not
 /// refused, or the games have not been asked for yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

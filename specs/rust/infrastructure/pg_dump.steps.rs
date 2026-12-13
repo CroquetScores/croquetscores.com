@@ -2,7 +2,6 @@
 //! scenario's own, so that what is asked of it and what is made of its answer are read and no
 //! `pg_dump` is run. Not a harness of cargo's: cucumber reads the feature and calls them, and there
 //! are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/programs.rs"]
 mod programs;
 
@@ -246,7 +245,7 @@ fn ends_in_success(world: &mut Dumping) {
 /// # Panics
 ///
 /// Where a lock on how `pg_dump` ends has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -336,7 +335,7 @@ fn asked_never_to_prompt(world: &mut Dumping) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held, as `ScenarioPrograms::asked` says; or where it was not given `--table=` with it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -371,7 +370,7 @@ fn asked_for_so_many_tables(world: &mut Dumping, count: usize) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held, as `ScenarioPrograms::asked` says; or where another was run.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -457,7 +456,7 @@ fn the_environment_has_no_password(world: &mut Dumping) {
 ///
 /// Where no program was asked for, or a lock on what was asked has been poisoned by a panic while
 /// it was held, as `ScenarioPrograms::asked` says; or where one of them has it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -498,7 +497,7 @@ fn the_environment_has_no_ssl_mode(world: &mut Dumping) {
 ///
 /// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where it was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -513,7 +512,7 @@ fn it_is_refused_with(world: &mut Dumping, code: String) {
 ///
 /// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where the refusal does not say `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -529,7 +528,7 @@ fn the_refusal_says(world: &mut Dumping, words: String) {
 ///
 /// Where `pg_dump` was never asked for a dump, or nothing was refused, as `Dumping::refusal` says;
 /// or where the refusal says `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

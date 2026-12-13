@@ -3,7 +3,6 @@
 //! pointed at in Google's place. What that fake shares with the other fakes of outside services is
 //! in `infrastructure/support/fake_service.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/fake_recaptcha.rs"]
 mod fake_recaptcha;
 #[path = "support/fake_service.rs"]
@@ -215,7 +214,7 @@ async fn no_token_is_judged(world: &mut Judging) {
 /// # Panics
 ///
 /// Where the judging was refused, or the reader was judged otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -243,7 +242,7 @@ fn the_reader_has_no_judgement(world: &mut Judging) {
 /// # Panics
 ///
 /// Where the judging was not refused, or was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -277,7 +276,7 @@ fn was_sent_the_secret_key(world: &mut Judging) {
 /// As `Judging::the_one_asked` does: where reCAPTCHA was not asked exactly once, no fake of it has
 /// been started, or a lock on what it was told has been poisoned. Otherwise where it was sent
 /// another token.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

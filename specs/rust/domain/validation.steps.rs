@@ -1,7 +1,6 @@
 //! The steps of `validation.feature`, carried out against
 //! `rust/crates/domain/src/validation.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::error::Error;
 
 use croquetscores_domain::validation::{
@@ -352,7 +351,7 @@ fn no_rule_is_broken(world: &mut Validation) {
 ///
 /// Where the example range has not been checked, or it broke no rule, or the first it broke is not
 /// `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -372,7 +371,7 @@ fn the_first_rule_broken_is(world: &mut Validation, code: String) {
 ///
 /// Where the example range has not been checked, or it broke no other rule, or the next it broke is
 /// not `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -466,7 +465,7 @@ fn it_is_not_refused(world: &mut Validation) {
 ///
 /// Where the example range was not required to be valid, or it was not refused, or it was refused
 /// for breaking another rule than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -481,7 +480,7 @@ fn it_is_refused_for_breaking(world: &mut Validation, code: String) {
 ///
 /// Where the example range was not required to be valid, or it was not refused, or its message is
 /// not `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

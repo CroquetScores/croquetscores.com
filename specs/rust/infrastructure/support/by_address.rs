@@ -462,7 +462,7 @@ fn the_taken(world: &Addresses) -> &HashSet<String> {
 /// # Panics
 ///
 /// Where nothing has been looked for, or `address` is not among what was found.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -476,7 +476,7 @@ fn among_them(world: &mut Addresses, address: String) {
 /// # Panics
 ///
 /// Where nothing has been looked for, or `address` is among what was found.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -7,7 +7,6 @@
 //! what it means in the mediator's features. Its handler is this feature's, since what it keeps is
 //! when each command it was given was asked for.
 //! Not everything the harness offers is asked for here: no projection, and no database read back.
-#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -212,7 +211,7 @@ async fn the_application_is_built(world: &mut Stamping) {
 /// # Panics
 ///
 /// Where the scenario has not built the application, or the zone database has no zone named `zone`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -226,7 +225,7 @@ fn the_server_is_in(world: &mut Stamping, zone: String) {
 /// # Panics
 ///
 /// Where the scenario has not built the application, or `moment` is not written as an instant is.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -306,7 +305,7 @@ async fn the_example_route_is_requested(world: &mut Stamping) {
 /// # Panics
 ///
 /// Where the example command was handled other than once, or was asked for at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -328,7 +327,7 @@ fn the_example_command_was_asked_for_at(world: &mut Stamping, moment: String) {
 /// # Panics
 ///
 /// Where that example command was never handled, or was asked for at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

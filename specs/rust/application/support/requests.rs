@@ -198,7 +198,7 @@ fn handler_for_example_command(world: &mut Requests) {
 /// # Panics
 ///
 /// Where a handler is already registered for the example command.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -257,7 +257,7 @@ fn handler_for_example_query(world: &mut Requests) {
 /// # Panics
 ///
 /// Where a handler is already registered for the example query.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -292,7 +292,7 @@ fn pending_command_handler(world: &mut Requests) {
     ));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -308,7 +308,7 @@ fn pending_query_handler(world: &mut Requests) {
     world.pending = Some(Pending::QueryHandler(world.example_query_handler("found")));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -592,7 +592,7 @@ fn example_command_handled(world: &mut Requests) {
 /// # Panics
 ///
 /// Where handing the request in failed, or it was answered with something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -645,7 +645,7 @@ fn example_query_not_called(world: &mut Requests) {
 /// # Panics
 ///
 /// Where nothing failed, or the failure says another code, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -692,7 +692,7 @@ fn fails_with_the_handlers_failure(world: &mut Requests) {
 ///
 /// Where the trace's lock is poisoned, something having panicked while it held it, or something
 /// else happened first, or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -708,7 +708,7 @@ fn first_thing(world: &mut Requests, what: String) {
 ///
 /// Where the trace's lock is poisoned, something having panicked while it held it, or something
 /// else happened next, or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -738,7 +738,7 @@ fn nothing_else(world: &mut Requests) {
 ///
 /// Where the trace's lock is poisoned, something having panicked while it held it, or the behaviour
 /// `name` did not see the failure.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -758,7 +758,7 @@ fn saw_the_failure(world: &mut Requests, name: String) {
 ///
 /// Where the trace's lock is poisoned, something having panicked while it held it, or something
 /// called `name` happened.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -778,7 +778,7 @@ fn nothing_called(world: &mut Requests, name: String) {
 /// # Panics
 ///
 /// Where no rule is broken, or the first is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -792,7 +792,7 @@ fn first_rule_broken(world: &mut Requests, code: String) {
 /// # Panics
 ///
 /// Where no rule is broken after those checked, or the next is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -817,7 +817,7 @@ fn no_other_rule_broken(world: &mut Requests) {
 /// # Panics
 ///
 /// Where no rule has been named yet, or the rule named last does not read `field`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

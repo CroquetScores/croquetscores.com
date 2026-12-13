@@ -15,7 +15,6 @@
 //! reader is signed in to from a cookie of its own, and asks the application for that account's
 //! profile, which is what the TypeScript site asks of a session, and which uses the database as a
 //! session does.
-#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -153,8 +152,11 @@ impl DatabaseAccess for HeldInMemory {
         at: ReadOnlyDate,
         words: Option<&str>,
     ) -> Result<(), Failure> {
-        // The scenarios give whole minutes; what else may be given is the switch's own feature's.
-        #[allow(clippy::cast_possible_truncation)]
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "the scenarios give whole minutes; what else may be given is the switch's own \
+                      feature's"
+        )]
         let back = ReadOnlyDate::from_millis(at.to_millis() + (minutes as i64) * 60 * 1000)?;
         *self.0.lock().unwrap_or_else(PoisonError::into_inner) = DatabaseAccessState::Off {
             turned_off_at: at,
@@ -351,7 +353,7 @@ struct Answered {
 /// A scenario of the site while database access is turned off: the application it built, the
 /// switch, what was sent to the administrator, the accounts and the reader, the example routes, and
 /// what the site answered.
-#[allow(
+#[expect(
     clippy::struct_excessive_bools,
     reason = "each is a switch a scenario sets on its own"
 )]
@@ -614,7 +616,7 @@ async fn the_application_is_built(world: &mut Maintained) {
 ///
 /// Where the scenario has not built the application, or `moment` cannot be read as a moment, as
 /// `ScenarioClock::reads` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -677,7 +679,7 @@ async fn has_been_given_the_role(world: &mut Maintained, address: String, role: 
 /// # Panics
 ///
 /// Where the scenario made no account for `address`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -889,7 +891,7 @@ fn the_route_answers_unavailable(world: &mut Maintained) {
 ///
 /// Where nothing has been asked for, the answer is not JSON, or it gives no error or another code
 /// than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

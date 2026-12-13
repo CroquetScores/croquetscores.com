@@ -192,7 +192,7 @@ async fn asks_in_a_tournament_there_is_not(world: &mut Accounts, address: String
 ///
 /// Where it is called something else, or where nothing was answered, the note not having been asked
 /// for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -207,7 +207,7 @@ fn answered_is_called(world: &mut Accounts, title: String) {
 ///
 /// Where it says something else or nothing, or where nothing was answered, the note not having been
 /// asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -59,7 +59,9 @@ pub struct DumpAsked {
     pub database: String,
     /// The file the dump is written to.
     pub file: String,
+    /// The tables dumped.
     pub tables: Vec<String>,
+    /// The `pg_dump` run, where it is not the one on the path.
     pub program: Option<String>,
 }
 
@@ -78,8 +80,11 @@ impl std::fmt::Debug for DumpAsked {
 /// An email to the administrator.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmailToSend {
+    /// Who it is sent to.
     pub to: String,
+    /// What its subject says.
     pub subject: String,
+    /// What it says.
     pub body: String,
 }
 
@@ -101,8 +106,10 @@ pub trait BackupWorld: Send + Sync {
     /// Where it cannot.
     async fn send(&self, email: &EmailToSend) -> Result<(), Failure>;
 
+    /// The moment it is now, which names the dump.
     fn now(&self) -> ReadOnlyDate;
 
+    /// Says a line to whoever ran the script.
     fn say(&self, line: &str);
 }
 

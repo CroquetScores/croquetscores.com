@@ -55,7 +55,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where the site has no country called `name`, or the lock on the countries named is poisoned.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -108,7 +108,7 @@ async fn lists(world: &mut Accounts, address: String) {
 ///
 /// Where `name` is answered other than once, nothing has been listed yet, or the last listing was
 /// refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -122,7 +122,7 @@ fn is_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is answered, nothing has been listed yet, or the last listing was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -147,7 +147,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where it is answered as another, `name` is answered other than once, nothing has been listed
 /// yet, or the last listing was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -162,7 +162,7 @@ fn answered_as_in_the_country(world: &mut Accounts, name: String, country: Strin
 ///
 /// Where it is answered as another, `name` is answered other than once, nothing has been listed
 /// yet, or the last listing was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -177,7 +177,7 @@ fn answered_as_in(world: &mut Accounts, name: String, country: String) {
 ///
 /// Where it is answered as another, `name` is answered other than once, nothing has been listed
 /// yet, or the last listing was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -194,7 +194,7 @@ const PLACES: [&str; 3] = ["first", "second", "third"];
 ///
 /// Where another tournament or none is answered there, `place` is not first, second or third,
 /// nothing has been listed yet, or the last listing was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -215,7 +215,7 @@ fn the_place_answered_is(world: &mut Accounts, place: String, name: String) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

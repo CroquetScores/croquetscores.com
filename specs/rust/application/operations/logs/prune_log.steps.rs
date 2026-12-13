@@ -6,7 +6,6 @@
 //! `application/support/pruning_the_log.rs`, and the entries it is given in `kept_log.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

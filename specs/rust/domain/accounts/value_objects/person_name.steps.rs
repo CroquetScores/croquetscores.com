@@ -1,7 +1,6 @@
 //! The steps of `person_name.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/person_name.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::person_name::{PersonName, PersonNameCode};
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
@@ -47,7 +46,7 @@ impl Names {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -64,7 +63,7 @@ fn the_name_is_made(world: &mut Names, written: String) {
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says, or
 /// it has no accent to type after its letter.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -96,7 +95,7 @@ fn a_name_with_spaces_around_it_is_made(world: &mut Names, length: usize) {
 ///
 /// Where no name was made, or making it was refused, or it is written otherwise, or `written` has a
 /// backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -120,7 +119,7 @@ fn it_is_not_refused(world: &mut Names) {
 /// # Panics
 ///
 /// Where no name was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -343,7 +343,10 @@ async fn has_added_typed_as(
 #[given(
     regex = r#"^"([^"]*)" has added the Advantage game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "cucumber hands a step each thing it captured as an argument of its own"
+)]
 async fn has_added_advantage(
     world: &mut Accounts,
     address: String,
@@ -547,7 +550,10 @@ async fn adds_against_one_written_as(
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" adds the Advantage game of "([^"]*)" beating "([^"]*)" (\S+) of (\S+) to (\S+) of (\S+) in "([^"]*)"$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "cucumber hands a step each thing it captured as an argument of its own"
+)]
 async fn adds_advantage(
     world: &mut Accounts,
     address: String,
@@ -646,7 +652,7 @@ async fn has_the_game_kept_as(
 /// # Panics
 ///
 /// Where it is about something else, or no rule has been named yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

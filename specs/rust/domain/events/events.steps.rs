@@ -1,7 +1,6 @@
 //! The steps of `events.feature`, carried out against `rust/crates/domain/src/events.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::collections::HashSet;
 use std::fs;
 use std::str::FromStr;
@@ -95,7 +94,7 @@ fn the_names_of_the_kinds_are_counted(world: &mut Events) {
 /// # Panics
 ///
 /// Where no name was looked up, or it was refused, or the kind found is not kept under `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -137,7 +136,7 @@ fn each_is_found_as_itself(world: &mut Events) {
 ///
 /// Where neither a name was looked up nor an event read, or both were, or what was asked for was
 /// not refused, or it was refused with another code than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -226,7 +225,7 @@ fn the_kept_event_as_in_its_example(world: &mut Events, name: String) {
 /// # Panics
 ///
 /// Where `what` is not a kind of value a scenario can give, as `given_as` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -261,7 +260,7 @@ fn the_kept_event_is_a_list(world: &mut Events, name: String) {
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object, or it has no `key` to leave out.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -278,7 +277,7 @@ fn it_has_no(world: &mut Events, key: String) {
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object, or it has no `key` to make null.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -293,7 +292,7 @@ fn its_is_null(world: &mut Events, key: String) {
 ///
 /// Where no event was kept, or it is not an object, or it has no `key` to change, or `what` is not
 /// a kind of value a scenario can give, as `given_as` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -308,7 +307,7 @@ fn its_is_given_as(world: &mut Events, key: String, what: String) {
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object, or it has no `key` to change.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -322,7 +321,7 @@ fn its_is_the_text(world: &mut Events, key: String, text: String) {
 /// # Panics
 ///
 /// Where no event was kept, or it is not an object, or it has `key` already.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -380,7 +379,7 @@ fn it_is_not_refused(world: &mut Events) {
 /// # Panics
 ///
 /// Where the event was not read leniently, or the keys it had no field for are not `keys`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -412,7 +411,7 @@ fn it_had_a_field_for_every_key(world: &mut Events) {
 /// # Panics
 ///
 /// Where no event was written, or `key` was written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

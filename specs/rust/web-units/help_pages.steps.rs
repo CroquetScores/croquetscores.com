@@ -1,7 +1,6 @@
 //! The steps of `help_pages.feature`, carried out against `rust/crates/web/src/help_pages.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_web::help_pages::{ConvertedHelpPage, convert_help_page};
 use cucumber::{World, given, then, when};
 
@@ -88,7 +87,7 @@ fn help_page(world: &mut Help, source: String) {
     });
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -121,7 +120,7 @@ fn the_help_page_is_converted(world: &mut Help) {
 /// # Panics
 ///
 /// Where the page has no such heading, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -136,7 +135,7 @@ fn the_page_has_the_heading(world: &mut Help, heading: String) {
 ///
 /// Where the heading's bookmark is not `bookmark`, or the page has no such heading, or no help
 /// page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -154,7 +153,7 @@ fn the_heading_has_the_bookmark(world: &mut Help, heading: String, bookmark: Str
 ///
 /// Where the heading has something said of it, or the page has no such heading, or no help page
 /// has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -168,7 +167,7 @@ fn the_heading_has_no_bookmark(world: &mut Help, heading: String) {
 /// # Panics
 ///
 /// Where the title is not `title`, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -193,7 +192,7 @@ fn the_page_has_no_script(world: &mut Help) {
 /// # Panics
 ///
 /// Where the page does not link to `to`, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -211,7 +210,7 @@ fn the_page_links_to(world: &mut Help, to: String) {
 /// # Panics
 ///
 /// Where the page does not show the picture, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -240,7 +239,7 @@ fn heading_listed(world: &Help, at: usize) -> Option<&str> {
 /// # Panics
 ///
 /// Where the first heading listed is not `heading`, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -254,7 +253,7 @@ fn the_first_heading_listed_is(world: &mut Help, heading: String) {
 /// # Panics
 ///
 /// Where the second heading listed is not `heading`, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -268,7 +267,7 @@ fn the_second_heading_listed_is(world: &mut Help, heading: String) {
 /// # Panics
 ///
 /// Where the text is not `text`, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -282,7 +281,7 @@ fn the_text_of_the_page_is(world: &mut Help, text: String) {
 /// # Panics
 ///
 /// Where the text does not hold `words`, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -297,7 +296,7 @@ fn the_text_of_the_page_says(world: &mut Help, words: String) {
 /// # Panics
 ///
 /// Where the text holds `words`, or no help page has been converted.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

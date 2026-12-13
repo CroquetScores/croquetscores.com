@@ -122,7 +122,7 @@ async fn the_read_model(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where nothing says what a tournament called `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -136,7 +136,7 @@ fn is_subtitled(world: &mut HeldTournaments, name: String, subtitle: String) {
 /// # Panics
 ///
 /// Where nothing says what a tournament called `name` is to be.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -219,7 +219,7 @@ fn no_page_is_read(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where no page was asked for, or none was read, or where it is called anything else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -253,7 +253,7 @@ fn page_has_no_subtitle(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where no page was asked for, or none was read, or where it is played in another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -267,7 +267,7 @@ fn page_played_in_the_country(world: &mut HeldTournaments, country: String) {
 /// # Panics
 ///
 /// Where no page was asked for, or none was read, or where it starts on another day.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -281,7 +281,7 @@ fn page_starts_on(world: &mut HeldTournaments, day: String) {
 /// # Panics
 ///
 /// Where no page was asked for, or none was read, or where it finishes on another day.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -296,7 +296,7 @@ fn page_finishes_on(world: &mut HeldTournaments, day: String) {
 ///
 /// Where no page was asked for, or none was read, or where its competitions are any others, or in
 /// another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -317,7 +317,7 @@ fn the_competitions_of_the_page_are(world: &mut HeldTournaments, said: String) {
 ///
 /// Where no page was asked for, or none was read, where the page has no competition or its first is
 /// not a test, or where the test is between any other teams.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -385,7 +385,7 @@ fn page_does_not_draw_a_level_test(world: &mut HeldTournaments) {
 ///
 /// Where nobody was asked for, or the asking failed, as `HeldTournaments::people_read` says; or
 /// where the teams are any others, or in another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -417,7 +417,7 @@ fn the_pages_have_no_teams(world: &mut HeldTournaments) {
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it is not archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -432,7 +432,7 @@ fn team_of_the_pages_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it is archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -447,7 +447,7 @@ fn team_of_the_pages_not_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it is known for short by another name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -462,7 +462,7 @@ fn team_of_the_pages_known_for_short(world: &mut HeldTournaments, name: String, 
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it flies another flag, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -477,7 +477,7 @@ fn team_of_the_pages_flies(world: &mut HeldTournaments, name: String, flag: Stri
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it flies one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -492,7 +492,7 @@ fn team_of_the_pages_flies_no_flag(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no team called `name` was read, or nobody was asked for, or the asking failed, as
 /// `HeldTournaments::people_read` says; or where it has any other players, or in another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -514,7 +514,7 @@ fn team_of_the_pages_has_the_players(world: &mut HeldTournaments, name: String, 
 ///
 /// Where nobody was asked for, or the asking failed, as `HeldTournaments::people_read` says; or
 /// where `name` is not among the players.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -591,7 +591,7 @@ impl HeldTournaments {
 ///
 /// Where no player called `player` was made in `tournament`, or no names of players were asked for,
 /// or where the player is named anything else, or not at all.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -607,7 +607,7 @@ fn name_of_player(world: &mut HeldTournaments, player: String, tournament: Strin
 ///
 /// Where no player called `player` was made in `tournament`, or no names of players were asked for,
 /// or where the player is named.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -643,7 +643,7 @@ async fn in_use_read_back(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no competitions in use were asked for, or where they are any others, or in another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -673,7 +673,7 @@ fn no_competitions_are_in_use(world: &mut HeldTournaments) {
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where it is of
 /// another kind.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -688,7 +688,7 @@ fn competition_in_use_is(world: &mut HeldTournaments, name: String, kind: String
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where it names a
 /// team.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -704,7 +704,7 @@ fn competition_in_use_has_no_teams(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where it is
 /// expected to have another number, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -722,7 +722,7 @@ fn competition_in_use_expected(world: &mut HeldTournaments, name: String, matche
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where they are the
 /// best of another number, or it has no best-of.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -736,7 +736,7 @@ fn competition_in_use_best_of(world: &mut HeldTournaments, name: String, games: 
 /// # Panics
 ///
 /// Where no competitions in use were asked for, or `name` is not among them, or where it has one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -753,7 +753,7 @@ fn competition_in_use_no_best_of(world: &mut HeldTournaments, name: String) {
 /// Where no tournament called `tournament` was created or its events cannot be read back, where it
 /// has no team called `first` or `second`, where no competitions in use were asked for, or `name`
 /// is not among them, or where the competition is between any other teams.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -953,7 +953,7 @@ fn no_competition_found(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where no competition was asked for, or none was found, or where it is called anything else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -967,7 +967,7 @@ fn competition_found_called(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no competition was asked for, or none was found, or where it is of another kind.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1113,7 +1113,7 @@ async fn players_read_back(world: &mut HeldTournaments, competition: String, tou
 ///
 /// Where no players were asked for, or reading them failed, or where they are any others, or in
 /// another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1149,7 +1149,7 @@ fn the_players_cannot_be_read(world: &mut HeldTournaments) {
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they have another handicap, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1165,7 +1165,7 @@ fn player_of_the_page_handicap(world: &mut HeldTournaments, name: String, handic
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they have one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1191,7 +1191,7 @@ fn the_page_has_no_players(world: &mut HeldTournaments) {
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they have another slug.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1207,7 +1207,7 @@ fn player_of_the_page_has_the_slug(world: &mut HeldTournaments, name: String, sl
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they are not withdrawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1223,7 +1223,7 @@ fn player_of_the_page_withdrawn(world: &mut HeldTournaments, name: String) {
 /// Where no player called `name` was read for the page, or as
 /// `HeldTournaments::the_players_of_the_page` says: no players were asked for, or reading them
 /// failed; or where they are withdrawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

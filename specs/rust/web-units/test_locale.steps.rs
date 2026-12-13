@@ -5,7 +5,6 @@
 //! The marks are written here again rather than read from the site, since a site that changed
 //! them should fail these scenarios and not follow them, as the scenarios of the website alone
 //! write them again (`specs/web/support/languages.ts`).
-#![warn(clippy::pedantic)]
 use croquetscores_web::language::Language;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::test_locale::{TEST_LOCALE, marked};
@@ -42,7 +41,7 @@ fn the_test_locale_is_looked_at(world: &mut Marking) {
 /// # Panics
 ///
 /// Where the tag is not `tag`, or the scenario has not looked at the test locale.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -56,7 +55,7 @@ fn its_tag_is(world: &mut Marking, tag: String) {
 /// # Panics
 ///
 /// Where the name is not `name`, or the scenario has not looked at the test locale.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -104,7 +103,7 @@ fn each_of_its_phrases_is_englishs_marked(world: &mut Marking) {
     }
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -118,7 +117,7 @@ fn is_marked(world: &mut Marking, written: String) {
 /// # Panics
 ///
 /// Where it does not read `expected`, or nothing has been marked.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

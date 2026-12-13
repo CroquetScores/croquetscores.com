@@ -8,7 +8,6 @@
 //!
 //! The site is asked in process, as `test_control.steps.rs` asks it, so that no socket is opened,
 //! and built as the site runs, since the stand-in is what it is built with.
-#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -257,7 +256,7 @@ async fn the_tokens_are_asked_for_through_the_control(world: &mut ReaderCheckSit
 /// # Panics
 ///
 /// Where no tokens were asked for, or the first told is not `token`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -292,7 +291,7 @@ fn the_stand_in(world: &mut ReaderCheckSite) {
 /// # Panics
 ///
 /// Where `judgement` is not one the stand-in can be told, or the scenario made no stand-in.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -311,7 +310,7 @@ fn the_stand_in_is_told_to_judge(world: &mut ReaderCheckSite, judgement: String)
 /// # Panics
 ///
 /// Where the scenario made no stand-in, or `name` is not a service the site asks.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -325,7 +324,7 @@ fn is_taken_down(world: &mut ReaderCheckSite, name: String) {
 /// # Panics
 ///
 /// Where the scenario made no stand-in, or `name` is not a service the site asks.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -429,7 +428,7 @@ fn the_site_shows_the_scenarios_own_recaptcha_key(world: &mut ReaderCheckSite) {
 /// # Panics
 ///
 /// Where the site was not started, or shows another key or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -498,7 +497,7 @@ fn there_is_no_judgement(world: &mut ReaderCheckSite) {
 /// # Panics
 ///
 /// Where nothing was judged, or the reader was judged, or the refusal's code is not `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -514,7 +513,7 @@ fn the_judging_is_refused_with(world: &mut ReaderCheckSite, code: String) {
 ///
 /// Where no password was asked about, or the asking was not refused, or failed some other way, or
 /// the refusal's code is not `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -543,7 +542,7 @@ fn the_password_is_told_not_to_have_been_breached(world: &mut ReaderCheckSite) {
 /// # Panics
 ///
 /// Where the scenario made no stand-in, or it kept no token, or the first is not `token`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -558,7 +557,7 @@ fn the_first_token_kept_is(world: &mut ReaderCheckSite, token: String) {
 ///
 /// Where the scenario made no stand-in, or it kept fewer than two tokens, or the second is not
 /// `token`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

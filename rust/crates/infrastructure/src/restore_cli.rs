@@ -45,7 +45,9 @@ impl std::fmt::Debug for RestoreSettings {
 pub struct RestoreAsked {
     /// The address of the database the file's data is put into, whose tables have been made.
     pub address: String,
+    /// The dump read.
     pub file: String,
+    /// The `pg_restore` run, where it is not the one on the path.
     pub program: Option<String>,
 }
 
@@ -79,6 +81,7 @@ pub trait RestoreWorld: Send + Sync {
     /// With what went wrong as what it says, where it could not.
     async fn restore(&self, asked: &RestoreAsked) -> Result<(), Failure>;
 
+    /// Says a line to whoever ran the script.
     fn say(&self, line: &str);
 }
 

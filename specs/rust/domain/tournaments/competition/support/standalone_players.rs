@@ -10,7 +10,7 @@ use cucumber::{given, then, when};
 
 use super::{Competitions, count_named, counts_of};
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -35,7 +35,7 @@ fn a_player_in_a_competition_who_has_withdrawn(world: &mut Competitions) {
 /// # Panics
 ///
 /// Where `number` is not a whole number from 0 up, which a carry forward refuses.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -103,7 +103,7 @@ fn another_player_with_the_same_id(world: &mut Competitions, order: i64) {
     );
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -113,7 +113,7 @@ fn a_player_in_a_competition_for_the_tournament_player(world: &mut Competitions,
     world.player = Some(standalone_player(tournament_player, 10_000));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -165,7 +165,7 @@ fn a_player_in_the_order_who_has_withdrawn(world: &mut Competitions, order: i64)
 
 // A player's order is handed to them as a request carries it, a float.
 /// The order `order`, as a request carries it.
-#[allow(
+#[expect(
     clippy::cast_precision_loss,
     reason = "an order a scenario gives is far below 2^53, which a float holds exactly"
 )]
@@ -326,7 +326,7 @@ fn the_order_found_is(world: &mut Competitions, order: i64) {
 ///
 /// Where the scenario has made no player in a competition, or `name` is neither an id nor a
 /// tournament player the scenario has named, or the player is of another tournament player.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -393,7 +393,7 @@ fn the_player_carries_nothing_forward(world: &mut Competitions) {
 ///
 /// Where the scenario has made no player in a competition, or the player carries forward another
 /// number in that count, or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -411,7 +411,7 @@ fn the_player_carries_forward(world: &mut Competitions, count: String, number: u
 ///
 /// Where the scenario has made no player in a competition, or the player carries something forward
 /// in that count.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

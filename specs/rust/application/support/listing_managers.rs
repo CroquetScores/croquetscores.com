@@ -117,7 +117,7 @@ async fn the_account_written_as_lists(world: &mut Accounts, written: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// or that account is not answered as a manager.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -132,7 +132,7 @@ fn answered(world: &mut Accounts, address: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// or that account is answered as a manager.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -147,7 +147,7 @@ fn not_answered(world: &mut Accounts, address: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// or another manager, or none, is answered first.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -180,7 +180,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is answered with another name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -195,7 +195,7 @@ fn answered_named(world: &mut Accounts, address: String, name: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is not said to be the reader.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -210,7 +210,7 @@ fn answered_as_the_reader(world: &mut Accounts, address: String) {
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is said to be the reader.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -226,7 +226,7 @@ fn not_answered_as_the_reader(world: &mut Accounts, address: String) {
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is answered with another email address, or
 /// none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -244,7 +244,7 @@ fn answered_with_the_address(world: &mut Accounts, address: String, email_addres
 ///
 /// Where no account was registered for `address`, nothing has been listed yet, listing was refused,
 /// that account is not answered as a manager, or it is answered with an email address.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

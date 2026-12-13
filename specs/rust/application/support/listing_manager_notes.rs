@@ -142,7 +142,7 @@ fn none_answered(world: &mut Accounts) {
 ///
 /// Where nothing has been listed yet, listing was refused, no note was answered, or the first has
 /// another title.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -157,7 +157,7 @@ fn first_answered(world: &mut Accounts, title: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, fewer than two notes were answered, or
 /// the second has another title.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -172,7 +172,7 @@ fn second_answered(world: &mut Accounts, title: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, no note was answered, `written` cannot
 /// be read as a moment, or the first was written at another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -190,7 +190,7 @@ fn first_answered_written_at(world: &mut Accounts, written: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, no note was answered, `written` cannot
 /// be read as a moment, or the first last changed at another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

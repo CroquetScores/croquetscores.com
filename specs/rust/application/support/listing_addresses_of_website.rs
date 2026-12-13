@@ -64,7 +64,7 @@ async fn asked_for_on(world: &mut Accounts, website: String) {
 /// # Panics
 ///
 /// Where nothing has been asked yet, asking was refused, or `address` is not answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -82,7 +82,7 @@ fn is_answered(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where nothing has been asked yet, asking was refused, or `address` is answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -101,7 +101,7 @@ fn is_not_answered(world: &mut Accounts, address: String) {
 ///
 /// Where nothing has been asked yet, asking was refused, or another address, or none, is
 /// answered in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

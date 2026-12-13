@@ -213,7 +213,7 @@ async fn signing_in_is_sent(world: &mut Accounts, address: String, password: Str
     world.signed_in(outcome);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

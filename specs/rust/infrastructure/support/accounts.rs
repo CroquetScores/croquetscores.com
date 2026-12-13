@@ -8,10 +8,10 @@
 #[allow(dead_code)]
 mod lookup;
 
-// The application's own, so that what a world holds is shown one way across the layers. It is
-// held to its own layer's lints, and only `Opaque` of it is used here.
+// The application's own, so that what a world holds is shown one way across the layers. Only
+// `Opaque` of it is used here.
 #[path = "../../application/support/opaque.rs"]
-#[allow(dead_code, clippy::pedantic)]
+#[allow(dead_code)]
 mod opaque;
 pub use lookup::Lookup;
 use std::collections::{BTreeMap, HashMap};
@@ -59,7 +59,7 @@ const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 ///
 /// Where `written` is not a moment.
 pub fn moment(written: &str) -> ReadOnlyDate {
-    #[allow(
+    #[expect(
         clippy::case_sensitive_file_extension_comparisons,
         reason = "the ending of a moment, not of a file name"
     )]
@@ -534,7 +534,7 @@ async fn keeping_accounts(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where `written` is not a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -898,7 +898,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where nothing was read back, or the account is called something else or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -915,7 +915,7 @@ fn the_account_is_called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where nothing was read back, or the account is reached at another address.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -929,7 +929,7 @@ fn the_account_is_reached_at(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where nothing was read back, or the account is linked to another Google account or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -965,7 +965,7 @@ fn reached_the_same(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1581,7 +1581,7 @@ async fn the_read_model_holds(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where nothing keeps accounts yet, the database cannot be read, or a row holds one.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]
@@ -2208,7 +2208,7 @@ async fn the_queue_holds(world: &mut Accounts, count: usize) {
 ///
 /// Where `to` was sent nothing, the writer was not asked to write `kind`, or a lock on what was
 /// sent or what was asked has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2231,7 +2231,7 @@ fn was_sent_the_email(world: &mut Accounts, to: String, kind: String) {
 ///
 /// Where `to` was sent another number, or a lock on what was sent has been poisoned by a panic
 /// while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2266,7 +2266,7 @@ async fn no_queue_row_contains(world: &mut Accounts, words: String) {
 ///
 /// Where nothing was sent to `to`, its replies go elsewhere or nowhere, or a lock on what was sent
 /// has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2286,7 +2286,7 @@ fn replies_going_to(world: &mut Accounts, to: String, reply_to: String) {
 ///
 /// Where nothing was sent to `to`, it has a reply address, or a lock on what was sent has been
 /// poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2307,7 +2307,7 @@ fn no_reply_address(world: &mut Accounts, to: String) {
 ///
 /// Where nothing was sent to `to`, the writer was asked nothing, the subject is another, or
 /// a lock on what was sent or what was asked has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2329,7 +2329,7 @@ fn the_subject(world: &mut Accounts, to: String) {
 ///
 /// Where nothing was sent to `to`, the writer was asked nothing, the body is another, or a lock on
 /// what was sent or what was asked has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2352,7 +2352,7 @@ fn the_body(world: &mut Accounts, to: String) {
 /// # Panics
 ///
 /// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2366,7 +2366,7 @@ fn asked_to_write(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2380,7 +2380,7 @@ fn asked_in(world: &mut Accounts, language: String) {
 /// # Panics
 ///
 /// Where it was not, or a lock on what was asked has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2815,7 +2815,7 @@ async fn nothing_kept_of_the_account(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

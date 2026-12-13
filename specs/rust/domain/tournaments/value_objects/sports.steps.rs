@@ -1,7 +1,6 @@
 //! The steps of `sports.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/sports.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
 use croquetscores_domain::tournaments::value_objects::website::Site;
@@ -25,7 +24,7 @@ struct SportsOffered {
 /// # Panics
 ///
 /// Where there is no site called `name`, as `site_called` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -49,7 +48,7 @@ fn the_sports_it_offers_are_found(world: &mut SportsOffered) {
 /// # Panics
 ///
 /// Where the sport `code` is not among the sports found.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -66,7 +65,7 @@ fn the_sport_is_offered(world: &mut SportsOffered, code: String) {
 /// # Panics
 ///
 /// Where the sport `code` is among the sports found.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -93,7 +92,7 @@ fn is_at(world: &mut SportsOffered, place: usize, code: &str) {
 /// # Panics
 ///
 /// Where the first sport offered is not `code`, or none is offered, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -107,7 +106,7 @@ fn the_first_sport_is(world: &mut SportsOffered, code: String) {
 /// # Panics
 ///
 /// Where the second sport offered is not `code`, or there is no second, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -121,7 +120,7 @@ fn the_second_sport_is(world: &mut SportsOffered, code: String) {
 /// # Panics
 ///
 /// Where the third sport offered is not `code`, or there is no third, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -135,7 +134,7 @@ fn the_third_sport_is(world: &mut SportsOffered, code: String) {
 /// # Panics
 ///
 /// Where the fourth sport offered is not `code`, or there is no fourth, as `is_at` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -253,7 +253,7 @@ fn the_one_asked_for(world: &mut Accounts) {
 ///
 /// Where it is called something else, or where nothing was told, the games not having been asked
 /// for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -268,7 +268,7 @@ fn called(world: &mut Accounts, name: String) {
 ///
 /// Where it is of another kind, or where nothing was told, the games not having been asked for or
 /// the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -283,7 +283,7 @@ fn of_kind(world: &mut Accounts, kind: String) {
 ///
 /// Where it last changed at another moment, `at` is not a moment, or where nothing was told, the
 /// games not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -312,7 +312,7 @@ fn so_many_games(world: &mut Accounts, count: usize) {
 /// Where it is of others, `ordinal` is no place in a list, no game is told there or the games were
 /// told under matches, or where nothing was told, the games not having been asked for or the asking
 /// having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -353,7 +353,7 @@ async fn side_told_by_id(world: &mut Accounts, side: String, name: String) {
 ///
 /// Where it was won with another, no first game is told or the games were told under matches, or
 /// where nothing was told, the games not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -368,7 +368,7 @@ fn won_with(world: &mut Accounts, score: String) {
 ///
 /// Where it was lost with another, no first game is told or the games were told under matches, or
 /// where nothing was told, the games not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -384,7 +384,7 @@ fn lost_with(world: &mut Accounts, score: String) {
 /// Where it is not drawn, `ordinal` is no place in a list, no game is told there or the games were
 /// told under matches, or where nothing was told, the games not having been asked for or the asking
 /// having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -400,7 +400,7 @@ fn drawn(world: &mut Accounts, ordinal: String) {
 /// Where it is drawn, `ordinal` is no place in a list, no game is told there or the games were told
 /// under matches, or where nothing was told, the games not having been asked for or the asking
 /// having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -438,7 +438,7 @@ fn not_withdrawn(world: &mut Accounts) {
 /// Where it last changed at another moment, `at` is not a moment, no first game is told or the
 /// games were told under matches, or where nothing was told, the games not having been asked for or
 /// the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -454,7 +454,7 @@ fn game_changed_at(world: &mut Accounts, at: String) {
 /// Where it was played in another round or in none, `ordinal` is no place in a list, no game is
 /// told there or the games were told under matches, or where nothing was told, the games not having
 /// been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -494,7 +494,7 @@ fn so_many_matches(world: &mut Accounts, count: usize) {
 /// Where it is another, `side` is neither first nor second, `ordinal` is no place in a list, no
 /// match is told there or the games were not told under matches, or where nothing was told, the
 /// games not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -543,7 +543,7 @@ fn match_has_games(world: &mut Accounts, count: usize) {
 /// Where it is of others, `ordinal` is no place in a list, no game of the match is told there, no
 /// first match is told or the games were not told under matches, or where nothing was told, the
 /// games not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

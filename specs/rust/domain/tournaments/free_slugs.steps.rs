@@ -1,7 +1,6 @@
 //! The steps of `free_slugs.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/free_slugs.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::Slug;
@@ -45,7 +44,7 @@ impl Searching {
 /// # Panics
 ///
 /// Where `written` cannot be read as a slug.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -59,7 +58,7 @@ fn the_slug(world: &mut Searching, written: String) {
 /// # Panics
 ///
 /// Where `written` cannot be read as the id of a manager note.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -114,7 +113,7 @@ fn the_slugs_it_may_be_found_at_are_listed(world: &mut Searching) {
 /// # Panics
 ///
 /// Where some other slug was found, or none has been.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -151,7 +150,7 @@ fn listed_at(world: &Searching, position: usize) -> &str {
 /// # Panics
 ///
 /// Where it is some other slug, or no slug was listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -165,7 +164,7 @@ fn the_first_is(world: &mut Searching, slug: String) {
 /// # Panics
 ///
 /// Where it is some other slug, or fewer than two were listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -179,7 +178,7 @@ fn the_second_is(world: &mut Searching, slug: String) {
 /// # Panics
 ///
 /// Where it is some other slug, or fewer than two were listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -193,7 +192,7 @@ fn the_one_before_the_last_is(world: &mut Searching, slug: String) {
 /// # Panics
 ///
 /// Where it is some other slug, or no slug was listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

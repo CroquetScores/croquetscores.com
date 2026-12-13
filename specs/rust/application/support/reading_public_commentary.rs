@@ -130,7 +130,7 @@ async fn asked_for_by(world: &mut Accounts, signed_in: String, slug: String, add
 /// # Panics
 ///
 /// Where it is titled otherwise, or no commentary's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -144,7 +144,7 @@ fn titled(world: &mut Accounts, title: String) {
 /// # Panics
 ///
 /// Where it is written by somebody else, or no commentary's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -158,7 +158,7 @@ fn written_by(world: &mut Accounts, writer: String) {
 /// # Panics
 ///
 /// Where it is found at another address, or no commentary's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -189,7 +189,7 @@ async fn with_its_id(world: &mut Accounts, title: String) {
 ///
 /// Where it is of another tournament, no tournament called `name` was created, or no commentary's
 /// page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -239,7 +239,7 @@ fn so_many_comments(world: &mut Accounts, count: usize) {
 ///
 /// Where another comment is answered there, or none; `which` is no place from first to fifth; or no
 /// commentary's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -261,7 +261,7 @@ fn comment_in_place(world: &mut Accounts, which: String, text: String) {
 ///
 /// Where it is answered with another id, or the scenario added no comment saying `text`; or where
 /// no comment saying `text` is answered, or no commentary's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -279,7 +279,7 @@ fn comment_with_its_id(world: &mut Accounts, text: String) {
 ///
 /// Where it is answered as written at another moment, `at` cannot be read as a moment, no comment
 /// saying `text` is answered, or no commentary's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -294,7 +294,7 @@ fn comment_written_at(world: &mut Accounts, text: String, at: String) {
 ///
 /// Where it is answered as edited, no comment saying `text` is answered, or no commentary's page
 /// was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -309,7 +309,7 @@ fn comment_not_edited(world: &mut Accounts, text: String) {
 ///
 /// Where it is answered as last edited at another moment, or never; `at` cannot be read as a
 /// moment; no comment saying `text` is answered, or no commentary's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

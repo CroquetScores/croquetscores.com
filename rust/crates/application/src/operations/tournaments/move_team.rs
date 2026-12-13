@@ -64,17 +64,6 @@ impl Command for MoveTeam {
     }
 }
 
-// The way `written` says, where it says one: up or down, as written, and nothing else. Moving a
-// team's player, moving a tournament's player, moving a competition, moving a competition's player,
-// and moving a test's game read it the same.
-pub(crate) fn direction_of(written: &str) -> Option<Direction> {
-    match written {
-        "up" => Some(Direction::Up),
-        "down" => Some(Direction::Down),
-        _ => None,
-    }
-}
-
 /// Asked on the way in: that the way to move is up or down, as the field `direction`.
 #[derive(Debug, Default)]
 pub struct MoveTeamValidator;
@@ -83,7 +72,7 @@ impl CommandValidator for MoveTeamValidator {
     type Command = MoveTeam;
 
     fn validate(&self, command: &MoveTeam) -> Vec<BrokenRule> {
-        if direction_of(&command.direction).is_some() {
+        if command.direction.parse::<Direction>().is_ok() {
             Vec::new()
         } else {
             vec![BrokenRule {
@@ -148,8 +137,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for MoveTeamHandler<E> {
         })?;
         // Up or down, and nothing else, once the validator has let it in; refused as it would have
         // been where nothing asked first.
-        let direction = direction_of(&command.direction)
-            .ok_or_else(|| Refused::new("MoveTeam.NoSuchDirection", "A team moves up or down."))?;
+        let direction = command
+            .direction
+            .parse::<Direction>()
+            .map_err(|_| Refused::new("MoveTeam.NoSuchDirection", "A team moves up or down."))?;
         tournament
             .move_team(&team, direction, &by, command.stamp().requested_at())
             .map_err(as_refusal)?;

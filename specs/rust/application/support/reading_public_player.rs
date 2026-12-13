@@ -88,7 +88,7 @@ async fn asked_for_on(world: &mut Accounts, slug: String, website: String, addre
 /// # Panics
 ///
 /// Where they are called another name, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -136,7 +136,7 @@ fn so_many_games(world: &mut Accounts, count: usize) {
 ///
 /// Where it was lost or drawn, no game is answered at the place `ordinal`, `ordinal` is no place
 /// from first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -151,7 +151,7 @@ fn won(world: &mut Accounts, ordinal: String) {
 ///
 /// Where it was won or drawn, no game is answered at the place `ordinal`, `ordinal` is no place
 /// from first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -166,7 +166,7 @@ fn lost(world: &mut Accounts, ordinal: String) {
 ///
 /// Where it was won or lost, no game is answered at the place `ordinal`, `ordinal` is no place from
 /// first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -181,7 +181,7 @@ fn drawn(world: &mut Accounts, ordinal: String) {
 ///
 /// Where it was against another player, no game is answered at the place `ordinal`, `ordinal` is no
 /// place from first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -196,7 +196,7 @@ fn against(world: &mut Accounts, ordinal: String, opponent: String) {
 ///
 /// Where another score is answered, no game is answered at the place `ordinal`, `ordinal` is no
 /// place from first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -211,7 +211,7 @@ fn the_players_score(world: &mut Accounts, ordinal: String, score: String) {
 ///
 /// Where another score is answered, no game is answered at the place `ordinal`, `ordinal` is no
 /// place from first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -226,7 +226,7 @@ fn the_opponents_score(world: &mut Accounts, ordinal: String, score: String) {
 ///
 /// Where they are found at another address, no game is answered at the place `ordinal`, `ordinal`
 /// is no place from first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -241,7 +241,7 @@ fn against_one_found_at(world: &mut Accounts, ordinal: String, address: String) 
 ///
 /// Where they are of one, no game is answered at the place `ordinal`, `ordinal` is no place from
 /// first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -256,7 +256,7 @@ fn against_one_of_no_team(world: &mut Accounts, ordinal: String) {
 ///
 /// Where they are of another team, or none, no game is answered at the place `ordinal`, `ordinal`
 /// is no place from first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -274,7 +274,7 @@ fn against_one_of_the_team(world: &mut Accounts, ordinal: String, team: String) 
 ///
 /// Where it was played in another, no game is answered at the place `ordinal`, `ordinal` is no
 /// place from first to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -289,7 +289,7 @@ fn played_in(world: &mut Accounts, ordinal: String, competition: String) {
 ///
 /// Where it was not, no game is answered at the place `ordinal`, `ordinal` is no place from first
 /// to fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -304,7 +304,7 @@ fn withdrawn(world: &mut Accounts, ordinal: String) {
 ///
 /// Where it was, no game is answered at the place `ordinal`, `ordinal` is no place from first to
 /// fifth, or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -331,7 +331,7 @@ fn so_many_competitions(world: &mut Accounts, count: usize) {
 ///
 /// Where another competition is answered there, or none; `ordinal` is no place from first to fifth;
 /// or no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -353,7 +353,7 @@ fn competition_in_place(world: &mut Accounts, ordinal: String, name: String) {
 ///
 /// Where it is answered as found at another address, no competition called `name` is answered, or
 /// no player's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

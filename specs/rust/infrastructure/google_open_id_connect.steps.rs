@@ -3,7 +3,6 @@
 //! Google's place. What that fake shares with the other fakes of outside services is in
 //! `infrastructure/support/fake_service.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/fake_google.rs"]
 mod fake_google;
 #[path = "support/fake_service.rs"]
@@ -490,7 +489,7 @@ async fn who_came_back_has_been_asked(world: &mut Believing) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where they are known as another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -505,7 +504,7 @@ fn the_reader_is_known_as(world: &mut Believing, subject: String) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where it is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -542,7 +541,7 @@ fn the_email_address_is_not_verified(world: &mut Believing) {
 ///
 /// Where the client has not been asked who came back, or refused them, as `Believing::came_back`
 /// says; or where they are called something else, or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -578,7 +577,7 @@ fn google_was_asked_for_its_keys(world: &mut Believing, times: usize) {
 /// # Panics
 ///
 /// Where who came back was not refused, or was refused with another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

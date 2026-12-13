@@ -5,11 +5,10 @@
 //! Each scenario says what its work does, one step at a time, and the work is done once, inside one
 //! transaction, the first time a step asks what came of it. Whether it batches is said by the steps
 //! that write, and a scenario that says both is a mistake.
-#![warn(clippy::pedantic)]
 // The step that deletes by the number ignores the text it is given, and cucumber's attribute hands
 // every captured argument on by its name in code of its own beside the step, out of reach of an
 // allow on the step.
-#![allow(
+#![expect(
     clippy::used_underscore_binding,
     reason = "cucumber hands on by name an argument a step ignores"
 )]
@@ -307,7 +306,7 @@ fn a_unit_of_work(world: &mut Batching) {
 /// # Panics
 ///
 /// Where the scenario has already said the other of whether the work batches.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -326,7 +325,7 @@ fn values_are_written(world: &mut Batching, count: u32, how: String) {
 /// # Panics
 ///
 /// Where the scenario has already said the other of whether the work batches.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -467,7 +466,7 @@ fn the_number_is_written(world: &mut Batching, number: i64) {
 ///
 /// Where `moment` is not a moment written as an ISO string, or where the scenario has already said
 /// the work does not batch.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -626,7 +625,7 @@ fn naming_a_second_value(world: &mut Batching) {
 /// # Panics
 ///
 /// Where the scenario has already said the work does not batch.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -656,7 +655,7 @@ fn ends_in_a_semicolon(world: &mut Batching) {
 /// # Panics
 ///
 /// Where the scenario has already said the other of whether the work batches.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

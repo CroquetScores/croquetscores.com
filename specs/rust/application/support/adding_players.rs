@@ -288,7 +288,7 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
 ///
 /// Where it has one, the scenario looks at no tournament, the application's tournaments are not
 /// stood up, or nothing is kept of the tournament.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]

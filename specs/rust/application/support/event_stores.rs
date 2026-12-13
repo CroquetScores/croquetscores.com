@@ -285,7 +285,7 @@ async fn a_stream_holding(world: &mut Stores, count: usize) {
 /// # Panics
 ///
 /// Where `CAUSED_BY` is not written as an account's id, or `HAPPENED_AT` as a moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -386,7 +386,7 @@ fn it_holds_no_events(world: &mut Stores) {
 ///
 /// Where it is called something else, there is none there, `which` is not first, second or third,
 /// or nothing has been read back.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -443,7 +443,7 @@ fn it_happened_at(world: &mut Stores) {
 /// # Panics
 ///
 /// Where it was refused with another code, accepted, or failed rather than being refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -1,7 +1,6 @@
 //! The steps of `postgres_emails_written.feature`, carried out against the record of emails written
 //! kept in Postgres. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -105,7 +104,7 @@ async fn the_record(world: &mut Written) {
 /// # Panics
 ///
 /// Where `written` is not a moment as the features write one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -189,7 +188,7 @@ async fn latest_asked(world: &mut Written) {
 ///
 /// Where `at` is not a moment as the features write one, where nothing was asked, or where the
 /// latest was written at another moment or never.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

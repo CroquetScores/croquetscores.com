@@ -914,7 +914,7 @@ async fn the_tournaments_page_is_asked_for(world: &mut TestControlSite) {
 /// # Panics
 ///
 /// Where nothing was asked of the site, or the page does not say `words`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1031,7 +1031,7 @@ async fn the_notes_are_asked_for(world: &mut TestControlSite) {
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no block called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1053,7 +1053,7 @@ fn it_is_told_to_hold_the_block(world: &mut TestControlSite, name: String) {
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no block called `name` played as Advantage.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1075,7 +1075,7 @@ fn it_is_told_to_hold_the_block_played_as_advantage(world: &mut TestControlSite,
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no player called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1107,7 +1107,7 @@ fn it_is_told_not_to_be_archived(world: &mut TestControlSite) {
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no such game.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1179,7 +1179,7 @@ fn a_player_carries_forward(world: &mut TestControlSite, wins: u64) {
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where it
 /// tells of no such note.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

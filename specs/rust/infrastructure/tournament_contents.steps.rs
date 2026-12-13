@@ -3,7 +3,6 @@
 //! and steps of their own in `infrastructure/support/kept_contents.rs` and
 //! `infrastructure/support/in_tournaments.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;

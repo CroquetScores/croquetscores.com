@@ -16,7 +16,9 @@ use crate::maintenance::Exit;
 /// What the script did, and what it says of it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatabaseAccessOutcome {
+    /// How the script ended.
     pub exit: Exit,
+    /// What it said.
     pub said: String,
 }
 

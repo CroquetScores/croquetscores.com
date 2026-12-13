@@ -14,6 +14,7 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::competition::{
     CompetitionError, CompetitionPlayerId, CompetitionState,
 };
+use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
@@ -26,7 +27,6 @@ use crate::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_by,
 };
-use crate::operations::tournaments::move_team::direction_of;
 
 /// Moving one of a competition's players up or down a place.
 #[derive(Debug)]
@@ -88,7 +88,7 @@ impl CommandValidator for MoveCompetitionPlayerValidator {
     type Command = MoveCompetitionPlayer;
 
     fn validate(&self, command: &MoveCompetitionPlayer) -> Vec<BrokenRule> {
-        if direction_of(&command.direction).is_some() {
+        if command.direction.parse::<Direction>().is_ok() {
             Vec::new()
         } else {
             vec![BrokenRule {
@@ -164,7 +164,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for MoveCompetitionPlayerHandl
         })?;
         // Up or down, and nothing else, once the validator has let it in; refused as it would have
         // been where nothing asked first.
-        let direction = direction_of(&command.direction).ok_or_else(|| {
+        let direction = command.direction.parse::<Direction>().map_err(|_| {
             Refused::new(
                 "MoveCompetitionPlayer.NoSuchDirection",
                 "A competition's player moves up or down.",

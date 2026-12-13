@@ -6,7 +6,6 @@
 //! own steps are among forgetting's, in `application/support/forgetting.rs`, and what came back is
 //! read by confirming's, in `application/support/confirming.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

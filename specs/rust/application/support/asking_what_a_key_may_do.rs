@@ -60,7 +60,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where no tournament called `name` was created.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -135,7 +135,7 @@ async fn the_key_asked_about_none(world: &mut Accounts, key: String) {
 /// # Panics
 ///
 /// Where another part is answered, or nothing was answered, as `Accounts::what_it_may_do` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

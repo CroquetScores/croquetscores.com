@@ -305,7 +305,7 @@ fn second_is_not_first(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is labelled otherwise, no key was listed, or no keys have been listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -390,7 +390,7 @@ fn per_day(world: &mut Accounts, count: u32) {
 ///
 /// Where it was made at another, `at` cannot be read as a moment, no key was listed, or no keys
 /// have been listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -699,7 +699,7 @@ fn first_of_every_is_made(world: &mut Accounts) {
 ///
 /// Where it is labelled otherwise, none is listed, or the keys of every account have not been
 /// listed, or listing them was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -714,7 +714,7 @@ fn first_of_every_labelled(world: &mut Accounts, label: String) {
 ///
 /// Where it belongs to someone else, `which` is neither first nor second, no key is listed there,
 /// or the keys of every account have not been listed, or listing them was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -763,7 +763,7 @@ fn first_of_every_a_day(world: &mut Accounts, count: u32) {
 ///
 /// Where it was made at another, `at` cannot be read as a moment, none is listed, or the keys of
 /// every account have not been listed, or listing them was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

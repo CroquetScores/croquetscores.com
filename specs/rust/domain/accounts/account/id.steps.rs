@@ -1,7 +1,6 @@
 //! The steps of `id.feature`, carried out against
 //! `rust/crates/domain/src/accounts/account/id.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -31,7 +30,7 @@ fn a_new_account_id_is_minted(world: &mut Accounts) {
     world.id = Some(AccountId::mint());
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -48,7 +47,7 @@ fn an_account_id_is_read_from(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where no id was minted or read, or it does not begin with `start`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -63,7 +62,7 @@ fn it_begins_with(world: &mut Accounts, start: String) {
 /// # Panics
 ///
 /// Where no id was minted or read, or it is written otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -77,7 +76,7 @@ fn it_is_written(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where reading the id was not refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

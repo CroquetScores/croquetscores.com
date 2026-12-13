@@ -1,7 +1,6 @@
 //! The steps of `aggregate_root.feature`, carried out against
 //! `rust/crates/domain/src/aggregate_root.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -203,7 +202,7 @@ impl Things {
 /// # Panics
 ///
 /// Where `written` is not an account's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -250,7 +249,7 @@ fn the_example_thing_was_then_renamed(world: &mut Things, name: String) {
 /// # Panics
 ///
 /// Where no account or no moment has been named, or `name` is nothing, as `open` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -265,7 +264,7 @@ fn a_new_example_thing_is_opened_as(world: &mut Things, name: String) {
 ///
 /// Where `id` is not an id of a thing, or no account or no moment has been named, or `name` is
 /// nothing, as `open` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -293,7 +292,7 @@ fn the_example_thing_is_rebuilt_from_the_stream(world: &mut Things) {
 /// # Panics
 ///
 /// Where `id` is not an id of a thing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -308,7 +307,7 @@ fn the_example_thing_is_rebuilt_from_the_stream_named(world: &mut Things, id: St
 ///
 /// Where no account or no moment has been named, or the scenario has opened or rebuilt no example
 /// thing, or `name` is nothing, as `rename` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -337,7 +336,7 @@ fn what_it_recorded_is_handed_over(world: &mut Things) {
 /// # Panics
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it is not known by `id`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -351,7 +350,7 @@ fn it_is_known_by(world: &mut Things, id: String) {
 /// # Panics
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it is not called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -402,7 +401,7 @@ fn it_has_recorded_events(world: &mut Things, count: usize) {
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or the first
 /// thing it recorded is not an opening, or not as `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -454,7 +453,7 @@ fn handed_is_renaming_to(world: &Things, position: usize, name: &str) {
 ///
 /// As `handed_is_renaming_to` does: where nothing was handed over, or the first thing is not a
 /// renaming to `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -469,7 +468,7 @@ fn the_first_thing_handed_over_is_its_renaming_to(world: &mut Things, name: Stri
 ///
 /// As `handed_is_renaming_to` does: where fewer than two things were handed over, or the second is
 /// not a renaming to `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -494,7 +493,7 @@ fn nothing_else_is_handed_over(world: &mut Things) {
 ///
 /// As `is_renaming_to` does: where the scenario has opened or rebuilt no example thing, or it
 /// recorded nothing, or the first thing it recorded is not a renaming to `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -509,7 +508,7 @@ fn the_first_thing_it_recorded_is_its_renaming_to(world: &mut Things, name: Stri
 ///
 /// As `is_renaming_to` does: where the scenario has opened or rebuilt no example thing, or it
 /// recorded fewer than two things, or the second is not a renaming to `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -524,7 +523,7 @@ fn the_second_thing_it_recorded_is_its_renaming_to(world: &mut Things, name: Str
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or something
 /// it recorded was caused by another account.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -543,7 +542,7 @@ fn what_it_recorded_was_caused_by(world: &mut Things, account: String) {
 ///
 /// Where the scenario has opened or rebuilt no example thing, or it recorded nothing, or something
 /// it recorded happened at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -562,7 +561,7 @@ fn what_it_recorded_happened_at(world: &mut Things, moment: String) {
 ///
 /// Where it was not refused, or it was refused for breaking another rule than `code`, or an example
 /// thing was made all the same.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

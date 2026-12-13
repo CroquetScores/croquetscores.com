@@ -1,7 +1,6 @@
 //! The steps of `slug.feature`, carried out against `rust/crates/domain/src/text/slug.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::text::{Slug, SlugError};
@@ -13,7 +12,7 @@ struct Slugs {
     made: Option<Result<Slug, SlugError>>,
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -22,7 +21,7 @@ fn a_slug_is_made_from_the_name(world: &mut Slugs, name: String) {
     world.made = Some(Slug::from_name(&name));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -36,7 +35,7 @@ fn a_slug_is_read_from(world: &mut Slugs, written: String) {
 /// # Panics
 ///
 /// Where no slug was made or read, or it was refused, or it is not written `written`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -54,7 +53,7 @@ fn the_slug_is_written(world: &mut Slugs, written: String) {
 ///
 /// Where no slug was made or read, or one was made, or it was refused for breaking another rule
 /// than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -74,7 +73,7 @@ fn it_is_refused_for_breaking(world: &mut Slugs, code: String) {
 ///
 /// Where `code_point` is not written `U+` and hexadecimal digits, or the digits are not a
 /// character.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

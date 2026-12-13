@@ -110,7 +110,7 @@ fn add_player_as(world: &mut Tournaments, name: &str, id: TournamentPlayerId) {
 /// # Panics
 ///
 /// As `add_player_as` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -124,7 +124,7 @@ fn the_player_was_added_to_it(world: &mut Tournaments, name: String) {
 /// # Panics
 ///
 /// Where `id` is not a tournament player id, or as `add_player_as` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -143,7 +143,7 @@ fn the_player_was_added_to_it_as(world: &mut Tournaments, name: String, id: Stri
 /// Where the stream's tournament has no player called `name`, or archiving them is refused, or as
 /// `happened` does; or the domain panics on it, which `Tournament::archive_player` says never
 /// happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -164,7 +164,7 @@ fn the_player_was_archived(world: &mut Tournaments, name: String) {
 /// Where the stream's tournament has no player called `name`, or restoring them is refused, or as
 /// `happened` does; or the domain panics on it, which `Tournament::restore_player` says never
 /// happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -181,7 +181,7 @@ fn the_player_was_restored(world: &mut Tournaments, name: String) {
 /// Where the stream's tournament has no player called `name`, or updating them is refused, or as
 /// `happened` does; or the domain panics on it, which `Tournament::update_player` says never
 /// happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -210,7 +210,7 @@ fn the_player_was_updated_to_be_called(world: &mut Tournaments, name: String, ca
 /// Where the stream's tournament has no player called `name`, or updating them is refused, or as
 /// `happened` does; or the domain panics on it, which `Tournament::update_player` says never
 /// happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -241,7 +241,7 @@ fn the_player_was_updated_to_be_known_as(world: &mut Tournaments, name: String, 
 /// Where the stream does not make a tournament, as `stream` says or by being refused; where neither
 /// the tournament nor any of its teams has a player called `name`; or where no account or no moment
 /// has been named.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -293,7 +293,7 @@ fn the_player_was_kept_as_updated_to_be_called(
 ///
 /// Where the stream does not make a tournament, as `stream` says or by being refused, or the
 /// tournament has no player called `name`; or where no account or no moment has been named.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -357,7 +357,7 @@ fn the_players_were_spaced_out(world: &mut Tournaments) {
     ));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -417,7 +417,7 @@ fn that_account_is_a_world_ranking_officer_for(world: &mut Tournaments, sport: S
 /// Where there is no stream, as `stream` says, or nothing has been kept in it; where the last thing
 /// kept has no `thing` of a player that the step can write over; or where an order is not a number,
 /// or is not finite.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -431,7 +431,7 @@ fn the_last_thing_kept_has_the_player(world: &mut Tournaments, thing: String, ke
             .map(|number| {
                 // A whole number is written as one, as the old site writes it.
                 if number.as_f64().is_some_and(|value| value.fract() == 0.0) {
-                    #[allow(
+                    #[expect(
                         clippy::cast_possible_truncation,
                         reason = "a kept order or number is a small whole number here, which an i64 holds exactly"
                     )]
@@ -494,7 +494,7 @@ fn the_last_thing_kept_is_of_a_player_the_tournament_does_not_have(world: &mut T
 /// Where the id the scenario gives the player is not a tournament player id, or the scenario has no
 /// tournament, names no moment, or names nobody to ask, as `ask` says; or the domain panics on it,
 /// which `Tournament::add_player` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -583,7 +583,7 @@ fn update_the_player(
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or as
 /// `update_the_player` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -598,7 +598,7 @@ fn the_player_is_updated(world: &mut Tournaments, name: String) {
 /// # Panics
 ///
 /// Where `id` is not a tournament player id, or as `update_the_player` does.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -614,7 +614,7 @@ fn the_player_is_updated_by_their_id(world: &mut Tournaments, id: String) {
 /// Where the tournament has no player called `name`, or the scenario has no tournament, names no
 /// moment, or names nobody to ask, as `ask` says; or the domain panics on it, which
 /// `Tournament::archive_player` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -636,7 +636,7 @@ fn the_player_is_archived(world: &mut Tournaments, name: String) {
 /// Where `id` is not a tournament player id, or the scenario has no tournament, names no moment, or
 /// names nobody to ask, as `ask` says; or the domain panics on it, which
 /// `Tournament::archive_player` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -657,7 +657,7 @@ fn the_player_is_archived_by_their_id(world: &mut Tournaments, id: String) {
 /// Where the tournament has no player called `name`, or the scenario has no tournament, names no
 /// moment, or names nobody to ask, as `ask` says; or the domain panics on it, which
 /// `Tournament::restore_player` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -674,7 +674,7 @@ fn the_player_is_restored(world: &mut Tournaments, name: String) {
 /// Where `id` is not a tournament player id, or the scenario has no tournament, names no moment, or
 /// names nobody to ask, as `ask` says; or the domain panics on it, which
 /// `Tournament::restore_player` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -691,7 +691,7 @@ fn the_player_is_restored_by_their_id(world: &mut Tournaments, id: String) {
 /// Where the tournament has no player called `name`, or the scenario has no tournament, names no
 /// moment, or names nobody to ask, as `ask` says; or the domain panics on it, which
 /// `Tournament::move_player` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -713,7 +713,7 @@ fn the_player_is_moved(world: &mut Tournaments, name: String, direction: String)
 /// Where `id` is not a tournament player id, or the scenario has no tournament, names no moment, or
 /// names nobody to ask, as `ask` says; or the domain panics on it, which `Tournament::move_player`
 /// says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -734,7 +734,7 @@ fn the_player_is_moved_up_by_their_id(world: &mut Tournaments, id: String) {
 /// Where the scenario has no tournament, names no moment, or names nobody to ask, as `ask` says; or
 /// the domain panics on it, which `Tournament::change_world_ranking_name` says never happens in
 /// practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -853,7 +853,7 @@ fn the_second_thing_it_recorded_is_a_player_being_moved(world: &mut Tournaments)
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it has one.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]
@@ -867,7 +867,7 @@ fn the_tournament_has_no_players(world: &mut Tournaments) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it has no player called `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -881,7 +881,7 @@ fn the_tournament_has_the_player(world: &mut Tournaments, name: String) {
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it has one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -902,7 +902,7 @@ fn the_tournament_has_no_player(world: &mut Tournaments, name: String) {
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or the player is known
 /// by another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -917,7 +917,7 @@ fn the_tournaments_player_is_known_by(world: &mut Tournaments, name: String, id:
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or the player
 /// represents another or nobody.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -935,7 +935,7 @@ fn the_tournaments_player_represents(world: &mut Tournaments, name: String, repr
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or the player flies
 /// another flag or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -955,7 +955,7 @@ fn the_tournaments_player_flies_the_flag(world: &mut Tournaments, name: String, 
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or the player has
 /// another world ranking name or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -979,7 +979,7 @@ fn the_tournaments_player_has_the_world_ranking_name(
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or the player has
 /// another handicap or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1001,7 +1001,7 @@ fn the_tournaments_player_has_the_handicap(
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or the player has
 /// another slug.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1019,7 +1019,7 @@ fn the_tournaments_player_has_the_slug(world: &mut Tournaments, name: String, sl
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or the player has
 /// another order.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1034,7 +1034,7 @@ fn the_tournaments_player_has_the_order(world: &mut Tournaments, name: String, o
 ///
 /// Where the scenario has no tournament, or it has no player called `name`, or the player is not
 /// what the step says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1066,7 +1066,7 @@ fn nth_player_is(world: &Tournaments, index: usize, name: &str) {
 ///
 /// Where the scenario has no tournament, or it has no first player, or the first is called
 /// otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1081,7 +1081,7 @@ fn the_tournaments_first_player_is(world: &mut Tournaments, name: String) {
 ///
 /// Where the scenario has no tournament, or it has no second player, or the second is called
 /// otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1096,7 +1096,7 @@ fn the_tournaments_second_player_is(world: &mut Tournaments, name: String) {
 ///
 /// Where the scenario has no tournament, or it has no third player, or the third is called
 /// otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -74,7 +74,7 @@ fn the_competition_is_a_losers_knockout(world: &mut Competitions, places: u64, b
 ///
 /// Where the draw is refused: where `places` is too few, does not halve down to one or does not
 /// have as many rounds as `bests` gives, or a round is the best of an even number of games.
-#[allow(
+#[expect(
     clippy::cast_precision_loss,
     reason = "a knockout's places and games a round is the best of are few, which a float holds exactly"
 )]
@@ -108,7 +108,7 @@ fn drawn_games_are_allowed(world: &mut Competitions) {
     world.draws_allowed = true;
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -130,7 +130,7 @@ fn a_test_between_the_teams(world: &mut Competitions, first: String, second: Str
 /// # Panics
 ///
 /// Where the scenario has not said the competition is a test.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -187,7 +187,7 @@ fn the_tests_matches_are_each_the_best_of(world: &mut Competitions, games: u64) 
 /// # Panics
 ///
 /// Where the scenario has not said the competition is a test.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -210,7 +210,7 @@ fn is_archived_from(world: &mut Competitions, name: String) {
 /// # Panics
 ///
 /// Where the scenario has not said the competition is a test.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

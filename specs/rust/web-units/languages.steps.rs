@@ -2,7 +2,6 @@
 //! `rust/crates/web/src/languages` as they are on disk, and the help beside them in `docs/help`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/help_folders.rs"]
 #[allow(
     dead_code,
@@ -87,7 +86,7 @@ fn help_folders() -> BTreeSet<String> {
 /// # Panics
 ///
 /// Where `name` is not a language file, or the folders of catalogues cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -104,7 +103,7 @@ fn the_language_file(_: &mut Languages, name: String) {
 /// # Panics
 ///
 /// Where `code` is not a country tournaments are played in.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -126,7 +125,7 @@ fn the_country_is_one_tournaments_are_played_in(_: &mut Languages, code: String)
 ///
 /// Where the site is not written in exactly the languages named, or the folders of catalogues
 /// cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

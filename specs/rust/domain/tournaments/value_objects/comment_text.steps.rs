@@ -1,7 +1,6 @@
 //! The steps of `comment_text.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/comment_text.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::comment_text::{
     CommentText, CommentTextCode,
 };
@@ -44,7 +43,7 @@ impl Texts {
 /// # Panics
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -73,7 +72,7 @@ fn a_comment_text_of_accented_letters_is_made(world: &mut Texts, length: usize) 
 ///
 /// Where no comment was made, or it was refused, or it is written otherwise, or `written` has a
 /// backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -97,7 +96,7 @@ fn it_is_not_refused(world: &mut Texts) {
 /// # Panics
 ///
 /// Where no comment was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

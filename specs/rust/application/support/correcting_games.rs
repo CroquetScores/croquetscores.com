@@ -203,7 +203,10 @@ async fn written_account_corrects(
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to the game of "([^"]*)" beating "([^"]*)" (\S+) to (\S+)$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "cucumber hands a step each thing it captured as an argument of its own"
+)]
 async fn corrects_to_players(
     world: &mut Accounts,
     address: String,
@@ -237,7 +240,10 @@ async fn corrects_to_players(
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to one won by the player written as "([^"]*)" (\S+) to (\S+)$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "cucumber hands a step each thing it captured as an argument of its own"
+)]
 async fn corrects_to_written_winner(
     world: &mut Accounts,
     address: String,
@@ -270,7 +276,10 @@ async fn corrects_to_written_winner(
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" corrects the Advantage game of "([^"]*)" beating "([^"]*)" in "([^"]*)" to (\S+) of (\S+) to (\S+) of (\S+)$"#
 )]
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "cucumber hands a step each thing it captured as an argument of its own"
+)]
 async fn corrects_advantage(
     world: &mut Accounts,
     address: String,

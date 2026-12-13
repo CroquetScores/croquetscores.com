@@ -1,7 +1,6 @@
 //! The steps of `knockout_draw.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/knockout_draw.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::knockout_draw::{
     KnockoutDraw, KnockoutDrawError,
 };
@@ -45,7 +44,7 @@ fn set_round(world: &mut KnockoutDraws, round: usize, games: f64) {
 /// # Panics
 ///
 /// Where `places` is not a number.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -128,7 +127,7 @@ fn the_second_round_is_the_best_of(world: &mut KnockoutDraws, games: u64) {
 /// # Panics
 ///
 /// Where no knockout draw was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

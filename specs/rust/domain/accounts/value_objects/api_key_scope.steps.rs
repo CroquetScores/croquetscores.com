@@ -1,7 +1,6 @@
 //! The steps of `api_key_scope.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/api_key_scope.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::value_objects::api_key_scope::{ApiKeyScope, ApiKeyScopeCode};
@@ -48,7 +47,7 @@ impl Scopes {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -92,7 +91,7 @@ fn the_key_may_write(world: &mut Scopes) {
 /// # Panics
 ///
 /// Where no scope was made, or making it was refused, or its code is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -116,7 +115,7 @@ fn it_is_not_refused(world: &mut Scopes) {
 /// # Panics
 ///
 /// Where no scope was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

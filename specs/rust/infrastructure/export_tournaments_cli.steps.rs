@@ -7,100 +7,61 @@
 //! `application/support`/, as the features of the public pages have them, since the script reads
 //! what those pages read. Not a harness of cargo's: cucumber reads the feature and calls them, and
 //! there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "../application/support/accounts.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod accounts;
 #[path = "../application/support/adding_blocks.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_blocks;
 #[path = "../application/support/adding_competitions.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_competitions;
 #[path = "../application/support/adding_knockouts.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_knockouts;
 #[path = "../application/support/adding_players.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_players;
 #[path = "../application/support/adding_swisses.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_swisses;
 #[path = "../application/support/adding_team_players.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_team_players;
 #[path = "../application/support/adding_teams.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_teams;
 #[path = "../application/support/adding_tests.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod adding_tests;
 #[path = "../application/support/archiving_competitions.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_competitions;
 #[path = "../application/support/archiving_players.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_players;
 #[path = "../application/support/archiving_team_players.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_team_players;
 #[path = "../application/support/archiving_teams.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_teams;
 #[path = "../application/support/archiving_tournaments.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod archiving_tournaments;
 #[path = "../application/support/asking_games.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod asking_games;
 #[path = "../application/support/changing_team_player_world_ranking_names.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod changing_team_player_world_ranking_names;
 #[path = "../application/support/changing_world_ranking_names.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod changing_world_ranking_names;
 #[path = "../application/support/commentaries.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod commentaries;
 #[path = "../application/support/confirming.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod confirming;
 #[path = "support/database.rs"]
@@ -109,102 +70,66 @@ mod database;
 #[path = "support/emails_sent.rs"]
 mod emails_sent;
 #[path = "../application/support/entering_players.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod entering_players;
 #[path = "../application/support/identifying_api_keys.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod identifying_api_keys;
 #[path = "support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
 #[path = "../application/support/making_api_keys.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod making_api_keys;
 #[path = "../application/support/manager_notes.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod manager_notes;
 #[path = "support/old_site.rs"]
 #[allow(dead_code)]
 mod old_site;
 #[path = "../application/support/opaque.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod opaque;
 #[path = "support/postgres_accounts.rs"]
 #[allow(dead_code)]
 mod postgres_accounts;
 #[path = "../application/support/reading_public_block.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod reading_public_block;
 #[path = "../application/support/reading_tournament_pages.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod reading_tournament_pages;
 #[path = "../application/support/registering.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod registering;
 #[path = "../application/support/resetting.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod resetting;
 #[path = "../application/support/sending_again.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod sending_again;
 #[path = "../application/support/signing_in.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod signing_in;
 #[path = "../application/support/signing_in_with_google.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod signing_in_with_google;
 #[path = "../application/support/team_player_requests.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod team_player_requests;
 #[path = "../application/support/team_requests.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod team_requests;
 #[path = "../application/support/tournaments.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod tournaments;
 #[path = "../application/support/updating_competitions.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod updating_competitions;
 #[path = "../application/support/updating_teams.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod updating_teams;
 #[path = "../application/support/updating_tests.rs"]
-// The application's support is held to its own layer's lints, not these.
-#[allow(clippy::pedantic)]
 #[allow(dead_code)]
 mod updating_tests;
 
@@ -284,7 +209,7 @@ enum Happened {
 /// What the script's world keeps from one run to the next: the scenario's screen, each Git command
 /// it ran, each file it wrote and each email it sent, and whether writing or sending is to fail.
 #[derive(Default)]
-#[allow(
+#[expect(
     clippy::struct_excessive_bools,
     reason = "each is a failure a scenario sets on its own, and any of them may be set together"
 )]
@@ -810,7 +735,7 @@ fn committed_to_the_remote(world: &Accounts, name: &str, text: &str) {
 ///
 /// As `committed_to_the_remote` does: where no folder for the export was made, a folder or a file
 /// cannot be written, or Git cannot be run or fails.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -871,7 +796,7 @@ fn the_remote_cannot_be_pulled_from(world: &mut Accounts) {
 ///
 /// Where no folder for the export was made; where the path given cannot be written as text; or
 /// where Git cannot be run or fails to add the remote.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -926,7 +851,7 @@ fn pushing_fails_because(world: &mut Accounts, because: String) {
 /// # Panics
 ///
 /// Where no folder for the export was made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -982,7 +907,7 @@ fn committing_works(world: &mut Accounts) {
 ///
 /// Where no folder for the export was made, or the repository's list of what to ignore, or its
 /// folder, cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1002,7 +927,7 @@ fn told_to_ignore(world: &mut Accounts, pattern: String) {
 /// # Panics
 ///
 /// Where no folder for the export was made, or Git cannot be run or fails to stage it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1124,7 +1049,7 @@ fn says_the_line(world: &Accounts, line: &str) {
 ///
 /// Where it did not; or, as `says_the_line` does, where no folder for the export was made or a lock
 /// on what was said has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1407,7 +1332,7 @@ fn the_email_says(world: &Accounts, words: &str) {
 /// Where it was sent to another address; or, as `Export::last_email` does, where no folder for the
 /// export was made, no email was sent, or a lock on the emails has been poisoned by a panic while
 /// it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1466,7 +1391,7 @@ fn the_email_says_pushing_failed(world: &mut Accounts) {
 ///
 /// Where it does not; or, as `the_email_says` does, where no folder for the export was made, no
 /// email was sent, or a lock on the emails has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1481,7 +1406,7 @@ fn the_email_says_why(world: &mut Accounts, why: String) {
 ///
 /// Where it is another; or, as `Export::last_email` does, where no folder for the export was made,
 /// no email was sent, or a lock on the emails has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1496,7 +1421,7 @@ fn the_email_subject_is(world: &mut Accounts, subject: String) {
 ///
 /// Where it does; or, as `Export::email_text` does, where no folder for the export was made, no
 /// email was sent, or a lock on the emails has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1542,7 +1467,7 @@ fn the_folder_has_no_files(world: &mut Accounts) {
 ///
 /// Where it does not; where no folder for the export was made; or, as `Export::files` does, where a
 /// file of the folder cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1558,7 +1483,7 @@ fn the_folder_has_the_file(world: &mut Accounts, name: String) {
 ///
 /// Where it does; where no folder for the export was made; or, as `Export::files` does, where a
 /// file of the folder cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1589,7 +1514,7 @@ fn the_folder_does_not_have_the_folder(world: &mut Accounts, name: String) {
 ///
 /// Where it says something else; where the folder did not have it as the last run began; where no
 /// folder for the export was made; or where the file cannot be read now.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1640,7 +1565,7 @@ fn writes_of(world: &Accounts, name: &str) -> usize {
 ///
 /// Where it wrote it another number of times; or, as `writes_of` does, where no folder for the
 /// export was made or a lock on what happened has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1656,7 +1581,7 @@ fn written_once(world: &mut Accounts, name: String) {
 ///
 /// Where it wrote it another number of times; or, as `writes_of` does, where no folder for the
 /// export was made or a lock on what happened has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1673,7 +1598,7 @@ fn written_twice(world: &mut Accounts, name: String) {
 /// Where the file was never written under another name beginning with its own, is not there under
 /// its own, or is still there under the other; where no folder for the export was made; or where a
 /// lock on what happened has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1722,7 +1647,7 @@ fn was_pulled(happened: &[Happened]) -> Option<usize> {
 /// Where the folder was not pulled, the file was not written, or it was written before the pull;
 /// where no folder for the export was made; or where a lock on what happened has been poisoned by a
 /// panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1825,7 +1750,7 @@ fn commits_in(folder: &Path) -> String {
 /// Where the last commit neither added nor changed it; or, as `changed_by_the_last_commit` does,
 /// where no folder for the export was made, or Git cannot be run or fails, as it does where the
 /// folder has no commit.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1858,7 +1783,7 @@ fn changed_by_the_last_commit(world: &Accounts) -> Vec<String> {
 ///
 /// Where it has it; or, as `in_the_last_commit` does, where no folder for the export was made, or
 /// Git cannot be run or fails, as it does where the folder has no commit.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1874,7 +1799,7 @@ fn last_commit_does_not_have(world: &mut Accounts, name: String) {
 ///
 /// Where it did not; or, as `changed_by_the_last_commit` does, where no folder for the export was
 /// made, or Git cannot be run or fails, as it does where the folder has no commit.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1903,7 +1828,7 @@ fn last_commit_message_says(world: &mut Accounts, count: u32) {
 /// # Panics
 ///
 /// Where it is; where no folder for the export was made; or where Git cannot be run or fails.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1922,7 +1847,7 @@ fn is_not_staged(world: &mut Accounts, name: String) {
 ///
 /// Where it does not; or, as `on_the_remote` does, where no folder for the export was made, or Git
 /// cannot be run or fails, as it does where the remote has no main.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1938,7 +1863,7 @@ fn the_remote_has(world: &mut Accounts, name: String) {
 ///
 /// Where it does; or, as `on_the_remote` does, where no folder for the export was made, or Git
 /// cannot be run or fails, as it does where the remote has no main.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2001,7 +1926,7 @@ fn text_of(world: &Accounts, name: &str) -> String {
 ///
 /// Where the file says `words`; or, as `text_of` does, where no folder for the export was made or
 /// the file cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2018,7 +1943,7 @@ fn does_not_contain(world: &mut Accounts, name: String, words: String) {
 ///
 /// Where the file is not JSON; or, as `text_of` does, where no folder for the export was made or
 /// the file cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2035,7 +1960,7 @@ fn the_file_is_read(world: &mut Accounts, name: String) {
 ///
 /// Where it is not; or, as `text_of` does, where no folder for the export was made or the file
 /// cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2150,7 +2075,7 @@ fn said_of(world: &Accounts, name: &str) -> serde_json::Value {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2165,7 +2090,7 @@ fn says_the_name(world: &mut Accounts, name: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `sport`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2180,7 +2105,7 @@ fn says_the_sport(world: &mut Accounts, sport: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `firstDay`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2195,7 +2120,7 @@ fn says_the_first_day(world: &mut Accounts, day: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `lastDay`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2210,7 +2135,7 @@ fn says_the_last_day(world: &mut Accounts, day: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `country`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2225,7 +2150,7 @@ fn says_the_country(world: &mut Accounts, country: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `region`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2252,7 +2177,7 @@ fn says_the_layout(world: &mut Accounts, layout: u32) {
 ///
 /// Where it says another; where no tournament called `name` was created; or, as `said_of` does,
 /// where no folder for the export was made, no file has been read, or it says no id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2269,7 +2194,7 @@ fn says_the_id(world: &mut Accounts, name: String) {
 ///
 /// Where it says otherwise; or, as `said_of` does, where no folder for the export was made, no file
 /// has been read, or it says nothing under `level`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2286,7 +2211,7 @@ fn says_whether(world: &mut Accounts, not: String, level: String) {
 ///
 /// Where the line says them otherwise, or the file has no line of its players; or, as `text_of`
 /// does, where no folder for the export was made or the file cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2340,7 +2265,7 @@ fn said_of_player(world: &Accounts, name: &str, of: &str) -> serde_json::Value {
 ///
 /// Where it is another, or there is none; or, as `said_of` does, where no folder for the export was
 /// made, no file has been read, or it says nothing of the players.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2356,7 +2281,7 @@ fn first_player_named(world: &mut Accounts, name: String) {
 ///
 /// Where it does not; or, as `player_said` does, where no folder for the export was made, no file
 /// has been read, or it says nothing of the players or they are not a list.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2371,7 +2296,7 @@ fn names_the_player(world: &mut Accounts, name: String) {
 ///
 /// Where it does; or, as `player_said` does, where no folder for the export was made, no file has
 /// been read, or it says nothing of the players or they are not a list.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2403,7 +2328,7 @@ async fn says_the_players_id(world: &mut Accounts, name: String) {
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `representing` for
 /// them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2419,7 +2344,7 @@ fn says_represents(world: &mut Accounts, name: String, representing: String) {
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `representing` for
 /// them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2435,7 +2360,7 @@ fn says_represents_nothing(world: &mut Accounts, name: String) {
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `worldRankingName`
 /// for them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2451,7 +2376,7 @@ fn says_the_world_rankings_know(world: &mut Accounts, name: String, known_as: St
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `handicap` for
 /// them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2467,7 +2392,7 @@ fn says_the_handicap(world: &mut Accounts, name: String, handicap: String) {
 /// Where it says otherwise; or, as `said_of_player` does, where no folder for the export was made,
 /// no file has been read, it does not name the player, or it says nothing under `handicap` for
 /// them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2510,7 +2435,7 @@ fn competition_said(world: &Accounts, name: &str) -> serde_json::Value {
 ///
 /// Where it does; or, as `competition_found` does, where no folder for the export was made, no file
 /// has been read, or it says nothing of the competitions or they are not a list.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2597,7 +2522,7 @@ fn last_game(world: &Accounts) -> String {
 ///
 /// As `competition_said` does: where no folder for the export was made, no file has been read, its
 /// competitions are not a list, or it does not name the competition.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2631,7 +2556,7 @@ async fn says_the_competitions_id(world: &mut Accounts, name: String) {
 ///
 /// Where they are the same; or, as `competition_said` does, where no folder for the export was
 /// made, no file has been read, or it does not name either competition.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2649,7 +2574,7 @@ fn competition_ids_differ(world: &mut Accounts, first: String, second: String) {
 ///
 /// Where it says another; or, as `competition_said` does, where no folder for the export was made,
 /// no file has been read, or it does not name the competition.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2667,7 +2592,7 @@ fn says_the_kind(world: &mut Accounts, name: String, kind: String) {
 /// file has been read, it does not name the competition, or the competition has no game in that
 /// place, `place` is not a place a scenario says, or the game has no list of players, as `between`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2693,7 +2618,7 @@ fn game_is_between(
 /// Where it has another; where the scenario has no game, as `last_game` says; or, as `game_said`
 /// does, where no folder for the export was made, no file has been read, it does not name the
 /// competition, or the competition has no game in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2713,7 +2638,7 @@ fn game_has_the_id(world: &mut Accounts, competition: String) {
 /// Where they are the same; or, as `game_said` does, where no folder for the export was made, no
 /// file has been read, it does not name the competition, or the competition has no game in that
 /// place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2751,7 +2676,7 @@ async fn game_says_the_players_id(world: &mut Accounts, competition: String, nam
 /// Where it says another score; or, as `game_said` does, where no folder for the export was made,
 /// no file has been read, it does not name the competition, or the competition has no game in that
 /// place, or `name` did not play in the game, as `said_of_side` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2768,7 +2693,7 @@ fn game_says_the_score(world: &mut Accounts, competition: String, name: String, 
 ///
 /// Where it is otherwise; or, as `game_said` does, where no folder for the export was made, no file
 /// has been read, it does not name the competition, or the competition has no game in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2786,7 +2711,7 @@ fn game_is(world: &mut Accounts, competition: String, not: String, which: String
 ///
 /// Where it has another number, or no list of games; or, as `competition_said` does, where no
 /// folder for the export was made, no file has been read, or it does not name the competition.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2805,7 +2730,7 @@ fn has_games(world: &mut Accounts, competition: String, count: usize) {
 /// no file has been read, or it does not name the competition, `place` is not a place a scenario
 /// says, or the competition has no match in that place; or where the match has no list of players,
 /// as `between` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2832,7 +2757,7 @@ fn match_is_between(
 /// was made, no file has been read, or it does not name the competition, the competition has no
 /// first match, or the match no second game; or where the game has no list of players, as `between`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2855,7 +2780,7 @@ fn game_of_match_is_between(
 /// Where it has another; where the scenario has no game, as `last_game` says; or, as `match_said`
 /// and `placed` do, where no folder for the export was made, no file has been read, or it does not
 /// name the competition, the competition has no first match, or the match no first game.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -2897,7 +2822,7 @@ async fn game_of_match_says_the_players_id(
 /// Where it has another number, or no list of games; or, as `match_said` does, where no folder for
 /// the export was made, no file has been read, or it does not name the competition, or the
 /// competition has no first match.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3016,7 +2941,7 @@ fn first_game_of_test(world: &Accounts) -> serde_json::Value {
 ///
 /// As `team_said` does: where no folder for the export was made, no file has been read, it says
 /// nothing of the teams or they are not a list, or it does not name the team.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3031,7 +2956,7 @@ fn names_the_team(world: &mut Accounts, name: String) {
 ///
 /// Where it does; or, as `team_found` does, where no folder for the export was made, no file has
 /// been read, or it says nothing of the teams or they are not a list.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3047,7 +2972,7 @@ fn does_not_name_the_team(world: &mut Accounts, name: String) {
 /// Where it says otherwise; or, as `team_said` does, where no folder for the export was made, no
 /// file has been read, it says nothing of the teams or they are not a list, or it does not name the
 /// team.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3063,7 +2988,7 @@ fn team_known_for_short(world: &mut Accounts, name: String, short: String) {
 /// As `team_player_said` does: where no folder for the export was made, no file has been read, it
 /// does not name the team, the team's players are not a list, or it does not name the player of the
 /// team.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3078,7 +3003,7 @@ fn team_has_the_player(world: &mut Accounts, team: String, name: String) {
 ///
 /// Where it does; or, as `team_player_found` does, where no folder for the export was made, no file
 /// has been read, it does not name the team, or the team's players are not a list.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3094,7 +3019,7 @@ fn team_does_not_have_the_player(world: &mut Accounts, team: String, name: Strin
 ///
 /// Where it says otherwise; or, as `team_player_said` does, where no folder for the export was
 /// made, no file has been read, or it does not name the team or the player of it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3142,7 +3067,7 @@ async fn says_the_team_players_id(world: &mut Accounts, name: String, team: Stri
 /// Where it is between others; or, as `test_said` does, where no folder for the export was made, no
 /// file has been read, `place` is not a place a scenario says, or the file has no list of tests or
 /// no test in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3160,7 +3085,7 @@ fn test_is_between(world: &mut Accounts, place: String, first: String, second: S
 ///
 /// Where it is another; or, as `test_said` does, where no folder for the export was made, no file
 /// has been read, the file has no list of tests or no test in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3189,7 +3114,7 @@ fn test_is_the_best_of(world: &mut Accounts, best_of: u32) {
 /// made, no file has been read, `place` is not a place a scenario says, or the file has no first
 /// test or the test no match in that place; or where the match has no list of players, as `between`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3219,7 +3144,7 @@ fn match_of_test_has_games(world: &mut Accounts, count: usize) {
 /// Where it says another score; or, as `first_game_of_test` does, where no folder for the export
 /// was made, no file has been read, or the file has no first test, the test no first match, or the
 /// match no first game; or where `name` did not play in the game, as `said_of_side` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3315,7 +3240,7 @@ fn test_game_not_withdrawn(world: &mut Accounts) {
 /// Where it is in another, or in none; or, as `test_said` does, where no folder for the export was
 /// made, no file has been read, `place` is not a place a scenario says, or the file has no list of
 /// tests or no test in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -3331,7 +3256,7 @@ fn test_in_the_group(world: &mut Accounts, place: String, group: String) {
 /// Where it is in one; or, as `test_said` does, where no folder for the export was made, no file
 /// has been read, `place` is not a place a scenario says, or the file has no list of tests or no
 /// test in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -244,7 +244,7 @@ async fn last_player(world: &mut Accounts, name: String) {
 ///
 /// Where it has one, or the scenario looks at no team, the application's tournaments are not stood
 /// up, or no tournament the scenario created has the team looked at, as `Accounts::the_team` says.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]

@@ -1,7 +1,6 @@
 //! The steps of `best_of.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/best_of.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::best_of::{BestOf, BestOfCode};
 use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, given, then, when};
@@ -45,7 +44,7 @@ fn a_best_of_is_made(world: &mut BestOfs, games: f64) {
 ///
 /// Where it is of another number of games, or, as `best_of` says, no best-of was made or it was
 /// refused.
-#[allow(
+#[expect(
     clippy::cast_precision_loss,
     reason = "a best-of is a small count of games, which a float holds exactly"
 )]
@@ -79,7 +78,7 @@ fn the_best_of_is_not_odd(world: &mut BestOfs) {
 /// # Panics
 ///
 /// Where no best-of was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

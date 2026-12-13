@@ -21,7 +21,7 @@ impl Accounts {
     fn knockout_to_add(&mut self, name: &str) -> KnockoutRequest {
         let said = std::mem::take(&mut self.tournaments.competition_said);
         let places = said.places.unwrap_or(4.0);
-        #[allow(
+        #[expect(
             clippy::cast_possible_truncation,
             clippy::cast_sign_loss,
             reason = "the rounds a draw's places need are at least 1 and few, so they fit"
@@ -80,7 +80,7 @@ fn draw_places(world: &mut Accounts, places: i32) {
 /// # Panics
 ///
 /// Where `ordinal` is not a round a scenario says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -99,13 +99,13 @@ fn round_best_of(world: &mut Accounts, ordinal: String, games: i32) {
 /// # Panics
 ///
 /// Where `ordinal` is not a round a scenario says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the knockout is to have its {word} round's losers played on in {string}")]
 fn losers_played_on(world: &mut Accounts, ordinal: String, name: String) {
-    #[allow(
+    #[expect(
         clippy::cast_precision_loss,
         reason = "a round's index is at most 4, which a float holds exactly"
     )]

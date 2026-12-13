@@ -371,7 +371,7 @@ fn no_key_is_found(world: &mut Accounts) {
 ///
 /// Where `address` is not an email address, where no account was registered at it, where nothing
 /// has been looked for or no key was found, or where the key belongs to another account.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

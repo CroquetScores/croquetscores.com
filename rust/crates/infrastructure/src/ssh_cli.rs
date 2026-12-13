@@ -11,6 +11,7 @@ pub trait SshWorld: Send + Sync {
     /// Signs in and stays until the session ends, giving the status it ended with.
     async fn sign_in(&self, account: &str, host: &str) -> i32;
 
+    /// Says a line to whoever ran the script.
     fn say(&self, line: &str);
 }
 

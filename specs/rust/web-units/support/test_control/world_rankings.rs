@@ -218,7 +218,7 @@ async fn the_association_croquet_players_are_asked_for(world: &mut TestControlSi
 ///
 /// As `read_whole` does: where nothing was asked of the site or its answer is not JSON; or where
 /// the names it tells are not `names`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -289,7 +289,7 @@ fn the_site_tells_the_golf_croquet_id(world: &mut TestControlSite) {
 ///
 /// As `player_told` does: where the control told of no player called `name`; or where it told
 /// another country.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -305,7 +305,7 @@ fn the_country_told(world: &mut TestControlSite, name: String, country: String) 
 ///
 /// As `player_told` does: where the control told of no player called `name`; or where it told
 /// another number.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -321,7 +321,7 @@ fn the_number_told(world: &mut TestControlSite, name: String, number: i64) {
 ///
 /// As `player_told` does: where the control told of no player called `name`; or where it told a
 /// moment it was archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -338,7 +338,7 @@ fn archived_at_nothing(world: &mut TestControlSite, name: String) {
 /// As `player_told` does: where the control told of no player called `name`; or, as
 /// `within_seconds` does, where a moment in the feature cannot be read, or the control told no
 /// moment it changed, or one five seconds or more from `moment`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -355,7 +355,7 @@ fn the_moment_changed(world: &mut TestControlSite, name: String, moment: String)
 /// As `player_told` does: where the control told of no player called `name`; or, as
 /// `within_seconds` does, where a moment in the feature cannot be read, or the control told no
 /// moment it was archived, or one five seconds or more from `moment`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -404,7 +404,7 @@ fn the_id_told_is_kept(world: &mut TestControlSite, name: String) {
 ///
 /// As `player_told` does: where the control told of no player called `name`; or where the id it
 /// told is not the one kept.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

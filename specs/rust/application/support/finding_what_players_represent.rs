@@ -235,7 +235,7 @@ async fn found_matching(world: &mut Accounts, typed: String) {
 /// # Panics
 ///
 /// Where it is not, finding them was refused, or nothing has been found yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -271,7 +271,7 @@ fn so_many_are_found(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where another is or none is, finding them was refused, or nothing has been found yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

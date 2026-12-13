@@ -8,7 +8,6 @@
 //! composition root builds it, and asked by what the maintenance script would ask of it. The keys
 //! a scenario changes from and to are its own, never a real site's, and are changed only in the
 //! scenario's own database.
-#![warn(clippy::pedantic)]
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;

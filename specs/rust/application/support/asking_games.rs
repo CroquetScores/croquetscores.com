@@ -427,7 +427,7 @@ async fn round_made_the_best_of(world: &mut Accounts, ordinal: String, games: u3
             let CompetitionShape::Knockout { draw, .. } = &found.shape else {
                 panic!("The competition is not a knockout.");
             };
-            #[allow(
+            #[expect(
                 clippy::cast_precision_loss,
                 reason = "a count of games is small, which a float holds exactly"
             )]
@@ -437,7 +437,7 @@ async fn round_made_the_best_of(world: &mut Accounts, ordinal: String, games: u3
                 .map(|each| each.count() as f64)
                 .collect();
             rounds[round_index(&ordinal)] = f64::from(games);
-            #[allow(
+            #[expect(
                 clippy::cast_precision_loss,
                 reason = "a draw's places are a small count, which a float holds exactly"
             )]
@@ -581,7 +581,7 @@ async fn competition_archived(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where no tournament called `name` was created.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -629,7 +629,7 @@ async fn entered(world: &mut Accounts, name: String) {
                 .into_iter()
                 .find(|player| player.name().as_str() == name)
                 .unwrap_or_else(|| panic!("The tournament has no player called {name}."));
-            #[allow(
+            #[expect(
                 clippy::cast_precision_loss,
                 reason = "a player's order is a small count, which a float holds exactly"
             )]
@@ -1406,7 +1406,7 @@ fn name_no_round(world: &mut Accounts) {
 ///
 /// Where they did not, `ordinal` is not a round a scenario says, they named no rounds at all, or
 /// the games have not been asked.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1425,7 +1425,7 @@ fn name_the_round(world: &mut Accounts, ordinal: String) {
 ///
 /// Where they named others or not it, `ordinal` is not a round a scenario says, they named no
 /// rounds at all, or the games have not been asked.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

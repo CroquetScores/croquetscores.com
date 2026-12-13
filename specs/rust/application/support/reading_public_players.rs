@@ -123,7 +123,7 @@ fn so_many_players(world: &mut Accounts, count: usize) {
 ///
 /// Where another player is answered there, or none; `ordinal` is no place from first to fifth; or
 /// no players' page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -145,7 +145,7 @@ fn player_in_place(world: &mut Accounts, ordinal: String, name: String) {
 ///
 /// Where they represent something else, or nothing, no player called `name` is answered, or no
 /// players' page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -163,7 +163,7 @@ fn answered_representing(world: &mut Accounts, name: String, representing: Strin
 ///
 /// Where they are known by another, no player called `name` is answered, or no players' page was
 /// answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -181,7 +181,7 @@ fn known_by_the_rankings(world: &mut Accounts, name: String, world_ranking_name:
 ///
 /// Where they have another handicap, or none, no player called `name` is answered, or no players'
 /// page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -199,7 +199,7 @@ fn with_the_handicap(world: &mut Accounts, name: String, handicap: String) {
 ///
 /// Where they fly another flag, or none, no player called `name` is answered, or no players' page
 /// was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -217,7 +217,7 @@ fn flying(world: &mut Accounts, name: String, flag: String) {
 ///
 /// Where they are found at another address, no player called `name` is answered, or no players'
 /// page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -264,7 +264,7 @@ fn so_many_teams(world: &mut Accounts, count: usize) {
 ///
 /// Where another team is answered there, or none; `ordinal` is no place from first to fifth; or no
 /// players' page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -285,7 +285,7 @@ fn team_in_place(world: &mut Accounts, ordinal: String, name: String) {
 /// # Panics
 ///
 /// Where another number are, no team called `team` is answered, or no players' page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -300,7 +300,7 @@ fn so_many_of_the_team(world: &mut Accounts, count: usize, team: String) {
 ///
 /// Where another player is answered there, or none; `ordinal` is no place from first to fifth; or
 /// no team called `team` is answered, or no players' page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -322,7 +322,7 @@ fn team_player_in_place(world: &mut Accounts, ordinal: String, team: String, nam
 ///
 /// Where they are known by another, no player called `name` of the team `team` is answered, no team
 /// called `team` is, or no players' page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -347,7 +347,7 @@ fn team_player_known_by_the_rankings(
 ///
 /// Where they are found at another address, no player called `name` of the team `team` is answered,
 /// no team called `team` is, or no players' page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

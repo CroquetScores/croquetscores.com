@@ -113,7 +113,7 @@ fn the_password(world: &mut Hashing, password: String) {
 /// # Panics
 ///
 /// Where `last` is longer than `length` characters.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -125,7 +125,7 @@ fn a_long_password(world: &mut Hashing, length: usize, last: String) {
     ));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -265,7 +265,7 @@ fn need_not_be_made_again(world: &mut Hashing) {
 /// # Panics
 ///
 /// Where it does, or the password has not been hashed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

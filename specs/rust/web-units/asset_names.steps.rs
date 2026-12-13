@@ -2,7 +2,6 @@
 //! files are real ones, in a folder of the scenario's own, because what is asked is what the
 //! machine says of a file: its size and the time it was last changed. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/scenario_folders.rs"]
 #[allow(
     dead_code,
@@ -150,7 +149,7 @@ fn a_folder_of_the_sites_files(world: &mut Names) {
 /// # Panics
 ///
 /// As `write` does: where no folder of files has been made, or the file cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -164,7 +163,7 @@ fn the_file_says(world: &mut Names, name: String, contents: String) {
 /// # Panics
 ///
 /// As `write` does: where no folder of files has been made, or the file cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -184,7 +183,7 @@ fn the_file_is_added_saying(world: &mut Names, name: String, contents: String) {
 /// Where no folder of files has been made, or the file is not there, or it cannot be written or its
 /// time moved on, or moving it on would pass the last time the machine can hold, which never
 /// happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -207,7 +206,7 @@ fn the_file_is_changed_to_say(world: &mut Names, name: String, contents: String)
 ///
 /// Where the new contents are not the length of the old, or the time cannot be put back, or
 /// no folder of files has been made, or the file is not there or cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -277,7 +276,7 @@ fn the_files_are_read_again(world: &mut Names) {
 ///
 /// Where the name has no code in it, or the files have not been read, or `file` was not given a
 /// name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -292,7 +291,7 @@ fn the_name_has_a_code_in_it(world: &mut Names, file: String) {
 ///
 /// Where the name does not end in `ending`, or the files have not been read, or `file` was not
 /// given a name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -307,7 +306,7 @@ fn the_name_ends_in(world: &mut Names, file: String, ending: String) {
 /// # Panics
 ///
 /// Where the codes are the same, or either name has no code, or the files have not been read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -321,7 +320,7 @@ fn they_have_different_codes(world: &mut Names, first: String, second: String) {
 /// # Panics
 ///
 /// Where the codes differ, or either name has no code, or the files have not been read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -335,7 +334,7 @@ fn they_have_the_same_code(world: &mut Names, first: String, second: String) {
 /// # Panics
 ///
 /// Where the names differ, or the files have not been read, or `file` was not given a name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -349,7 +348,7 @@ fn it_has_the_same_name_as_it_had(world: &mut Names, file: String) {
 /// # Panics
 ///
 /// Where the names are the same, or the files have not been read, or `file` was not given a name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

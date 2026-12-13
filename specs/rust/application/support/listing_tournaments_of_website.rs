@@ -60,7 +60,7 @@ fn a_filter_of_the_sport(world: &mut Accounts, sport: String) {
 /// # Panics
 ///
 /// Where `name` is not answered, nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -74,7 +74,7 @@ fn is_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is answered, nothing has been asked yet, or the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -111,7 +111,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where another tournament or none is answered there, nothing has been asked yet, or the last
 /// asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -135,7 +135,7 @@ fn the_place_answered_is(world: &mut Accounts, place: String, name: String) {
 ///
 /// Where it is answered as another day, `name` is not answered, nothing has been asked yet, or the
 /// last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -150,7 +150,7 @@ fn answered_as_starting_on(world: &mut Accounts, name: String, day: String) {
 ///
 /// Where it is answered as another day, `name` is not answered, nothing has been asked yet, or the
 /// last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -165,7 +165,7 @@ fn answered_as_finishing_on(world: &mut Accounts, name: String, day: String) {
 ///
 /// Where it is answered as another country, `name` is not answered, nothing has been asked yet, or
 /// the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -180,7 +180,7 @@ fn answered_as_played_in(world: &mut Accounts, name: String, country: String) {
 ///
 /// Where it is answered at another address, `name` is not answered, nothing has been asked yet, or
 /// the last asking was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

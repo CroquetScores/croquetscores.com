@@ -112,7 +112,7 @@ async fn asked_for(world: &mut Accounts, slug: String, address: String) {
 ///
 /// Where no team of the test is answered at the place `which`, as `team_of_the_test` says, or it is
 /// known for short by another name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -127,7 +127,7 @@ fn team_is(world: &mut Accounts, which: String, short_name: String) {
 ///
 /// Where no team of the test is answered at the place `which`, as `team_of_the_test` says, or it is
 /// called something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -152,7 +152,7 @@ fn best_of(world: &mut Accounts, games: u32) {
 ///
 /// Where no team of the test is answered at the place `which`, as `team_of_the_test` says, or it is
 /// answered with another number of matches.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -167,7 +167,7 @@ fn team_matches(world: &mut Accounts, which: String, count: usize) {
 ///
 /// Where no team of the test is answered at the place `which`, as `team_of_the_test` says, or it is
 /// answered with another number of games.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -182,7 +182,7 @@ fn team_games(world: &mut Accounts, which: String, count: usize) {
 ///
 /// Where no team of the test is answered at the place `which`, as `team_of_the_test` says, or it is
 /// answered with another number of hoops.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -210,7 +210,7 @@ fn so_many_matches(world: &mut Accounts, count: usize) {
 /// Where no match of the test is answered at the place `which`, as `match_of_the_test` says, `side`
 /// is no place in a list, the match has no side at that place, or the side is called something
 /// else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -252,7 +252,7 @@ async fn side_kept_as(world: &mut Accounts, side: String, which: String, name: S
 /// Where no match of the test is answered at the place `which`, or it has no game answered at the
 /// place `game`, as `game_of_the_match` says, `side` is no place in a list, the game has no score
 /// at that place, or the side scored something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -273,7 +273,7 @@ fn side_scored(world: &mut Accounts, side: String, score: String, game: String, 
 /// Where no match of the test is answered at the place `which`, or it has no game answered at the
 /// place `game`, as `game_of_the_match` says, `side` is no place in a list, or the game was won by
 /// the other side, or neither.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -293,7 +293,7 @@ fn match_game_won_by(world: &mut Accounts, game: String, which: String, side: St
 ///
 /// Where no match of the test is answered at the place `which`, or it has no game answered at the
 /// place `game`, as `game_of_the_match` says, or a side won it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -308,7 +308,7 @@ fn match_game_drawn(world: &mut Accounts, game: String, which: String) {
 ///
 /// Where no match of the test is answered at the place `which`, as `match_of_the_test` says, `side`
 /// is no place in a list, or the match was won by the other side, or neither.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -325,7 +325,7 @@ fn match_won_by(world: &mut Accounts, which: String, side: String) {
 ///
 /// Where no match of the test is answered at the place `which`, as `match_of_the_test` says, or a
 /// side won it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -340,7 +340,7 @@ fn match_undecided(world: &mut Accounts, which: String) {
 ///
 /// Where no match of the test is answered at the place `which`, as `match_of_the_test` says, or a
 /// side won it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -367,7 +367,7 @@ fn so_many_games(world: &mut Accounts, count: usize) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or
 /// someone else won it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -382,7 +382,7 @@ fn won_by(world: &mut Accounts, which: String, name: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or
 /// someone else lost it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -397,7 +397,7 @@ fn lost_by(world: &mut Accounts, which: String, name: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or the
 /// winner's score is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -412,7 +412,7 @@ fn winner_score(world: &mut Accounts, which: String, score: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or the
 /// loser's score is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -427,7 +427,7 @@ fn loser_score(world: &mut Accounts, which: String, score: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or it
 /// was not drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -442,7 +442,7 @@ fn drawn(world: &mut Accounts, which: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or it
 /// was drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -457,7 +457,7 @@ fn not_drawn(world: &mut Accounts, which: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or the
 /// winner represents another team, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -475,7 +475,7 @@ fn winner_representing(world: &mut Accounts, which: String, team: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or the
 /// loser represents another team, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -493,7 +493,7 @@ fn loser_representing(world: &mut Accounts, which: String, team: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or the
 /// winner flies another flag, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -508,7 +508,7 @@ fn winner_flying(world: &mut Accounts, which: String, flag: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or the
 /// winner flies a flag.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -523,7 +523,7 @@ fn winner_flying_none(world: &mut Accounts, which: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, or the
 /// winner is found at another address.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -538,7 +538,7 @@ fn winner_found_at(world: &mut Accounts, which: String, address: String) {
 ///
 /// Where no game of the test is answered at the place `which`, as `game_of_the_test` says, `at`
 /// cannot be read as a moment, or the game was added at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

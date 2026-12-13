@@ -33,7 +33,7 @@ fn written_game_id(written: &str) -> GameId {
 /// Where the competition is not a test and has no player of the tournament player called `winner`
 /// or `loser`, or `won` or `lost` does not begin with a digit; or where the competition refuses the
 /// game or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -70,7 +70,7 @@ fn the_game_was_added_to_it(
 ///
 /// Where `won` or `lost` does not begin with a digit, or the competition cannot be rebuilt, as
 /// `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -107,7 +107,7 @@ fn the_game_is_added(
 ///
 /// Where `won` or `lost` does not begin with a digit, or the competition cannot be rebuilt, as
 /// `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -156,7 +156,7 @@ fn score_of(typed: &str) -> Score {
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or where the competition refuses
 /// to archive it or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -173,7 +173,7 @@ fn the_game_was_archived(world: &mut Competitions, winner: String, loser: String
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or the competition cannot be
 /// rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -190,7 +190,7 @@ fn the_game_is_archived(world: &mut Competitions, winner: String, loser: String)
 ///
 /// Where `written` is not a game's id, or the competition cannot be rebuilt, as `Competitions::ask`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -207,7 +207,7 @@ fn the_game_is_archived_by_its_id(world: &mut Competitions, written: String) {
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or where the competition refuses
 /// to withdraw it or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -224,7 +224,7 @@ fn the_game_was_withdrawn(world: &mut Competitions, winner: String, loser: Strin
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or the competition cannot be
 /// rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -241,7 +241,7 @@ fn the_game_is_withdrawn(world: &mut Competitions, winner: String, loser: String
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or where the competition refuses
 /// to reverse its withdrawal or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -260,7 +260,7 @@ fn the_games_withdrawal_was_reversed(world: &mut Competitions, winner: String, l
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or the competition cannot be
 /// rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -279,7 +279,7 @@ fn the_games_withdrawal_is_reversed(world: &mut Competitions, winner: String, lo
 ///
 /// Where `written` is not a game's id, or the competition cannot be rebuilt, as `Competitions::ask`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -296,7 +296,7 @@ fn the_games_withdrawal_is_reversed_by_its_id(world: &mut Competitions, written:
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or where the competition refuses
 /// to restore it or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -313,7 +313,7 @@ fn the_game_was_restored(world: &mut Competitions, winner: String, loser: String
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or the competition cannot be
 /// rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -330,7 +330,7 @@ fn the_game_is_restored(world: &mut Competitions, winner: String, loser: String)
 ///
 /// Where `written` is not a game's id, or the competition cannot be rebuilt, as `Competitions::ask`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -347,7 +347,7 @@ fn the_game_is_restored_by_its_id(world: &mut Competitions, written: String) {
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or where the competition refuses
 /// to move it or cannot be rebuilt, as `Competitions::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -367,7 +367,7 @@ fn the_game_was_moved(world: &mut Competitions, winner: String, loser: String, d
 ///
 /// Where the scenario added no game of `winner` beating `loser`, or the competition cannot be
 /// rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -387,7 +387,7 @@ fn the_game_is_moved(world: &mut Competitions, winner: String, loser: String, di
 ///
 /// Where `written` is not a game's id, or the competition cannot be rebuilt, as `Competitions::ask`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -482,7 +482,7 @@ fn correct_the_game(
 ///
 /// As `correct_the_game` does: where the scenario added no such game or `target` cannot be read, or
 /// where the competition refuses the correction or cannot be rebuilt.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -504,7 +504,7 @@ fn the_game_was_corrected_to(
 ///
 /// As `correct_the_game` does: where the scenario added no such game or `target` cannot be read, or
 /// where the competition cannot be rebuilt.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -526,7 +526,7 @@ fn the_game_is_corrected_to(
 ///
 /// Where `written` is not a game's id, `won` or `lost` does not begin with a digit, or the
 /// competition cannot be rebuilt, as `Competitions::ask` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -570,7 +570,7 @@ fn the_competition_has_games(world: &mut Competitions, count: usize) {
 /// Where the scenario added no game of `winner` beating `loser`, the scenario has not rebuilt or
 /// asked the competition, or the competition does not have the game; or where whether it is
 /// withdrawn is not as `state` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -597,7 +597,7 @@ fn the_competitions_game_is_withdrawn(
 /// Where the scenario added no game of `winner` beating `loser`, the scenario has not rebuilt or
 /// asked the competition, or the competition does not have the game; or where whether it counts is
 /// not as `state` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -626,7 +626,7 @@ fn the_competitions_game_counts(
 /// Where the scenario added no game of `winner` beating `loser`, the scenario has not rebuilt or
 /// asked the competition, or the competition does not have the game; or where the game counts for
 /// nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -650,7 +650,7 @@ fn the_game_counts(world: &mut Competitions, winner: String, loser: String) {
 /// Where the scenario added no game of `winner` beating `loser`, the scenario has not rebuilt or
 /// asked the competition, or the competition does not have the game; or where the game's scores are
 /// written otherwise.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -681,7 +681,7 @@ fn the_competition_has_the_game(
 /// Where the scenario added no game of `winner` beating `loser`, the scenario has not rebuilt or
 /// asked the competition, or the competition does not have the game; or where whether it is
 /// archived is not as `state` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -709,7 +709,7 @@ fn the_competitions_game_is_archived(
 /// says, or has no player of the tournament player called `winner` or `loser`; where the scenario
 /// has not rebuilt or asked the competition, or it has no game; or where its first game is between
 /// other players.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

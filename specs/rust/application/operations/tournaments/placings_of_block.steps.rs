@@ -3,7 +3,6 @@
 //! the name the scenario gave them, which is all a player is here, and the players are in the order
 //! they were named, which is the block's order. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_application::operations::tournaments::placings_of_block::{
@@ -71,7 +70,7 @@ fn best_of(world: &mut Placings, games: u32) {
 /// # Panics
 ///
 /// Where `code` is not a tie break.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -100,7 +99,7 @@ fn the_player(world: &mut Placings, name: String) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -114,7 +113,7 @@ fn has_won(world: &mut Placings, name: String, matches: i64) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -128,7 +127,7 @@ fn has_lost(world: &mut Placings, name: String, matches: i64) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -142,7 +141,7 @@ fn net_games(world: &mut Placings, name: String, games: i64) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -156,7 +155,7 @@ fn net_hoops(world: &mut Placings, name: String, hoops: i64) {
 /// # Panics
 ///
 /// Where the scenario named no player `name`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -195,7 +194,7 @@ fn the_players_are_placed(world: &mut Placings) {
 ///
 /// Where another, or nobody, is placed there, `ordinal` is no place in a list, or the players
 /// have not been placed yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -209,7 +208,7 @@ fn placed_in(world: &mut Placings, ordinal: String, name: String) {
 /// # Panics
 ///
 /// Where they have another place, or none, or the players have not been placed yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -230,7 +229,7 @@ fn place_of(world: &mut Placings, name: String, at: usize) {
 /// # Panics
 ///
 /// Where it is not shared, or they have no place, or the players have not been placed yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -251,7 +250,7 @@ fn shared(world: &mut Placings, name: String) {
 /// # Panics
 ///
 /// Where it is shared, or they have no place, or the players have not been placed yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -272,7 +271,7 @@ fn not_shared(world: &mut Placings, name: String) {
 /// # Panics
 ///
 /// Where they have one, or the players have not been placed yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -287,7 +286,7 @@ fn no_place(world: &mut Placings, name: String) {
 ///
 /// Where something else, or nothing, told them apart there, `what` is not net games, net hoops
 /// or who beat who, `ordinal` is no place in a list, or the players have not been placed yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

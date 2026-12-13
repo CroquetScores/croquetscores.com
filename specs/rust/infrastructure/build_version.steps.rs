@@ -3,7 +3,6 @@
 //! scenario's own, because what is asked is what git says of it: a stand-in that agreed with the
 //! code about how to count would agree with it wherever it was wrong. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "../domain/support/lookup.rs"]
 #[allow(dead_code)]
 mod lookup;
@@ -294,7 +293,7 @@ fn nothing_was_built(world: &mut Version) {
 /// # Panics
 ///
 /// Where a folder of the scenario's own cannot be made, or what is written cannot be written down.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

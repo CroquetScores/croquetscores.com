@@ -1,7 +1,6 @@
 //! The steps of `markdown.feature`, carried out against `rust/crates/web/src/markdown.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/drawn.rs"]
 mod drawn;
 
@@ -84,7 +83,7 @@ fn it_is_drawn(world: &mut Drawing) {
 /// # Panics
 ///
 /// Where `words` are not in bold, or nothing has been drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -103,7 +102,7 @@ fn it_has_in_bold(world: &mut Drawing, words: String) {
 /// # Panics
 ///
 /// Where `words` are not in italics, or nothing has been drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -134,7 +133,7 @@ fn it_has_nothing_in_bold(world: &mut Drawing) {
 ///
 /// Where the link does not lead to `address`, or no link says `words`, or nothing has been
 /// drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -152,7 +151,7 @@ fn the_link_leads_to(world: &mut Drawing, words: String, address: String) {
 /// # Panics
 ///
 /// Where the link is not marked `mark`, or no link says `words`, or nothing has been drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -205,7 +204,7 @@ fn it_has_line_breaks(world: &mut Drawing, breaks: usize) {
 /// # Panics
 ///
 /// Where what is drawn does not say `words`, or nothing has been drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -220,7 +219,7 @@ fn it_says(world: &mut Drawing, words: String) {
 ///
 /// Where there is not exactly one picture, or it is not described as `description`, or nothing
 /// has been drawn.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

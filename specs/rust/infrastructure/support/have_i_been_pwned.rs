@@ -83,7 +83,7 @@ fn its_sha1(world: &Checking) -> String {
 ///
 /// Where `shared` is more than the 40 characters of a SHA-1, where no fake was stood up behind the
 /// world, or where a lock on what the fake was told has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -183,7 +183,7 @@ fn asked_about_the_start(world: &mut Checking, sent: usize) {
 ///
 /// Where something the fake was sent contains `said`, where no fake was stood up behind the world,
 /// or where a lock on what the fake was told has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

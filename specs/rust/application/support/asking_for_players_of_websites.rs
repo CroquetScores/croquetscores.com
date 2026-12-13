@@ -80,7 +80,7 @@ async fn asked_for(world: &mut Accounts, slug: String) {
 ///
 /// Where they are called something else, or where nothing was answered, the player not having been
 /// asked for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -95,7 +95,7 @@ fn is_called(world: &mut Accounts, name: String) {
 ///
 /// Where the player is not in the tournament `name`, or where nothing was answered, the player not
 /// having been asked for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -110,7 +110,7 @@ fn is_in(world: &mut Accounts, name: String) {
 ///
 /// Where they are in it, or where nothing was answered, the player not having been asked for or the
 /// question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -141,7 +141,7 @@ fn is_in_so_many(world: &mut Accounts, count: usize) {
 ///
 /// Where it is found at another, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -156,7 +156,7 @@ fn tournament_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// Where it starts on another day, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -171,7 +171,7 @@ fn tournament_starts_on(world: &mut Accounts, name: String, day: String) {
 ///
 /// Where it finishes on another day, the player is not in the tournament `name`, or where nothing
 /// was answered, the player not having been asked for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -186,7 +186,7 @@ fn tournament_finishes_on(world: &mut Accounts, name: String, day: String) {
 ///
 /// Where it is found at another, the player is not in the tournament `name`, or where nothing was
 /// answered, the player not having been asked for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -204,7 +204,7 @@ fn page_found_at(world: &mut Accounts, name: String, address: String) {
 ///
 /// Where it is not as the step says, the player is not in the tournament `name`, or where nothing
 /// was answered, the player not having been asked for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -225,7 +225,7 @@ fn tournament_is(world: &mut Accounts, name: String, not: String, which: String)
 ///
 /// Where another is there or none, or where nothing was answered, the player not having been asked
 /// for or the question having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

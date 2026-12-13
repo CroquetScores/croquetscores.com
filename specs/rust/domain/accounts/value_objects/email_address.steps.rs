@@ -1,7 +1,6 @@
 //! The steps of `email_address.feature`, carried out against
 //! `rust/crates/domain/src/accounts/value_objects/email_address.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::accounts::value_objects::email_address::{
     EmailAddress, EmailAddressCode,
 };
@@ -81,7 +80,7 @@ impl Addresses {
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -98,7 +97,7 @@ fn given_the_email_address(world: &mut Addresses, written: String) {
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says, or it
 /// has no accent to type after its letter.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -118,7 +117,7 @@ fn given_the_email_address_with_its_accent_typed_after_the_letter(
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -160,7 +159,7 @@ fn an_email_address_of_accented_letters_is_made(world: &mut Addresses, letters: 
 /// # Panics
 ///
 /// Where `written` has a backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -205,7 +204,7 @@ fn they_are_not_the_same_address(world: &mut Addresses) {
 ///
 /// Where no email address was made, or making it was refused, or it is written otherwise, or
 /// `written` has a backslash that is not one a scenario can write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -229,7 +228,7 @@ fn it_is_not_refused(world: &mut Addresses) {
 /// # Panics
 ///
 /// Where no email address was made, or it was made, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

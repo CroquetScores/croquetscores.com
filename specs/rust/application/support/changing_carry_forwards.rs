@@ -101,7 +101,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `count` is not a count a carry forward has.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -302,7 +302,7 @@ async fn carries_nothing(world: &mut Accounts, name: String, competition: String
 ///
 /// Where no rule has been named yet, the rule last named is about something else, or `count` is
 /// not a count a carry forward has.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/value_objects/world_ranking_name.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::world_ranking_name::{
     WorldRankingName, WorldRankingNameCode,
 };
@@ -45,7 +44,7 @@ impl WorldRankingNames {
 /// # Panics
 ///
 /// Where `written` has something escaped in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -86,7 +85,7 @@ fn a_world_ranking_name_with_spaces_around_it_is_made(
 /// Where the world ranking name is not written `written`, or there is no world ranking name, or
 /// none was made, or it was refused; or where `written` has something escaped in it that a scenario
 /// cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -125,7 +124,7 @@ fn it_is_not_refused(world: &mut WorldRankingNames) {
 /// # Panics
 ///
 /// Where nothing was made, it was not refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

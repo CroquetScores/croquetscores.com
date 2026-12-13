@@ -2,7 +2,6 @@
 //! `rust/crates/web/src/help_pages_to_search.rs`, over a folder of each scenario's own laid out as
 //! the build of the help lays out `dist/help`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/scenario_folders.rs"]
 #[allow(
     dead_code,
@@ -114,7 +113,7 @@ impl Drop for Built {
 ///
 /// As `written` does: where `folder` is not the folder of a language, or the page cannot be
 /// written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -133,7 +132,7 @@ fn the_built_help_has_the_page(world: &mut Built, folder: String, name: String) 
 ///
 /// As `written` does: where `folder` is not the folder of a language, or the page cannot be
 /// written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -158,7 +157,7 @@ fn the_built_help_has_the_page_titled(
 ///
 /// As `written` does: where `folder` is not the folder of a language, or the page cannot be
 /// written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -173,7 +172,7 @@ fn the_built_help_has_the_page_without_its_words(world: &mut Built, folder: Stri
 ///
 /// As `written` does: where `folder` is not the folder of a language, or the file cannot be
 /// written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -240,7 +239,7 @@ fn the_pages_cannot_be_listed(world: &mut Built) {
 /// # Panics
 ///
 /// Where `name` is not listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -258,7 +257,7 @@ fn the_pages_listed_include(world: &mut Built, name: String) {
 /// # Panics
 ///
 /// Where `name` is listed.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -275,7 +274,7 @@ fn the_pages_listed_do_not_include(world: &mut Built, name: String) {
 /// # Panics
 ///
 /// Where `name` is not listed, or is listed more than once.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -296,7 +295,7 @@ fn the_pages_listed_include_once(world: &mut Built, name: String) {
 /// # Panics
 ///
 /// Where the page is not listed titled `title`, or is not listed at all.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -310,11 +309,11 @@ fn the_page_is_listed_titled(world: &mut Built, name: String, title: String) {
 /// # Panics
 ///
 /// Where the page is listed with headings, or is not listed at all.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "`assert_eq!` would change the step's failure message"
 )]
@@ -328,7 +327,7 @@ fn the_page_is_listed_with_no_headings(world: &mut Built, name: String) {
 /// # Panics
 ///
 /// Where the page is listed with text, or is not listed at all.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

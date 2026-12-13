@@ -3,7 +3,6 @@
 //! the script refuses, and not git or ssh: nothing here reaches GitHub or a server, and nothing is
 //! deployed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
@@ -184,7 +183,7 @@ fn the_server_address(world: &mut Deploying, address: String) {
 }
 
 // A commit on GitHub's copy of a branch is on GitHub by being there.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -197,7 +196,7 @@ fn is_the_commit(world: &mut Deploying, name: String, commit: String) {
     world.scene.on_github.insert(commit);
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -307,7 +306,7 @@ async fn run_with_the_flag_and_the_branch(world: &mut Deploying, flag: String, n
 /// Where the script has not been run yet, where the server was given no deploy, more than one, or
 /// one of another commit, or where a lock on what was given or said has been poisoned by a panic
 /// while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -435,7 +434,7 @@ fn exits_with_failure(world: &mut Deploying) {
 ///
 /// Where it did not, or where a lock on what was said has been poisoned by a panic while it was
 /// held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -625,7 +625,7 @@ fn found<'a>(world: &'a Commentaries, title: &str) -> &'a CommentaryListed {
 /// # Panics
 ///
 /// Where the commentary `title` was not found, or is listed but not shown.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -644,7 +644,7 @@ fn is_found(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where no commentary was found, or the first is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -661,7 +661,7 @@ fn first_found(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where fewer than two commentaries were found, or the second is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -711,7 +711,7 @@ fn count_found(world: &mut Commentaries, count: usize) {
 /// # Panics
 ///
 /// Where the commentary `title` was not found, or is at another slug.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -725,7 +725,7 @@ fn found_at(world: &mut Commentaries, title: String, slug: String) {
 /// # Panics
 ///
 /// Where the commentary `title` was not found, or is written by another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -740,7 +740,7 @@ fn found_written_by(world: &mut Commentaries, title: String, writer: String) {
 /// # Panics
 ///
 /// Where the commentary `title` was not found, is not shown, or last changed at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -763,7 +763,7 @@ fn found_last_changed(world: &mut Commentaries, title: String, moment: String) {
 /// # Panics
 ///
 /// Where no commentary was found, or the first last changed at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -804,7 +804,7 @@ fn the_taken(world: &Commentaries) -> &CommentariesTaken {
 /// # Panics
 ///
 /// Where it is not, or nothing has been looked for yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -822,7 +822,7 @@ fn title_taken(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where it is, or nothing has been looked for yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -840,7 +840,7 @@ fn title_not_taken(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where it is, or nothing has been looked for yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -854,7 +854,7 @@ fn slug_not_taken(world: &mut Commentaries, slug: String) {
 /// # Panics
 ///
 /// Where it is not, or nothing has been looked for yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -957,7 +957,7 @@ fn none_read(world: &mut Commentaries) {
 /// # Panics
 ///
 /// Where it has another title, nothing has been read yet, or no commentary was read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -971,7 +971,7 @@ fn read_titled(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where it is at another slug, nothing has been read yet, or no commentary was read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -985,7 +985,7 @@ fn read_at(world: &mut Commentaries, slug: String) {
 /// # Panics
 ///
 /// Where it is written by another, nothing has been read yet, or no commentary was read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1000,7 +1000,7 @@ fn read_written_by(world: &mut Commentaries, writer: String) {
 ///
 /// Where it is another, no commentary was started called `title`, nothing has been read yet, or no
 /// commentary was read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1040,7 +1040,7 @@ fn count_read(world: &mut Commentaries, count: usize) {
 ///
 /// Where it says something else, or as `comment_read` does: where `which` is no place, nothing or
 /// no commentary was read, or it has no comment in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1055,7 +1055,7 @@ fn comment_says(world: &mut Commentaries, which: String, text: String) {
 ///
 /// Where it is another, where no comment has said `text`, or as `comment_read` does: where `which`
 /// is no place, nothing or no commentary was read, or it has no comment in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1073,7 +1073,7 @@ fn comment_is_added(world: &mut Commentaries, which: String, text: String) {
 ///
 /// Where it was written at another moment, or as `comment_read` does: where `which` is no place,
 /// nothing or no commentary was read, or it has no comment in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1091,7 +1091,7 @@ fn comment_written_at(world: &mut Commentaries, which: String, moment: String) {
 ///
 /// Where it was edited, or as `comment_read` does: where `which` is no place, nothing or no
 /// commentary was read, or it has no comment in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1106,7 +1106,7 @@ fn comment_never_edited(world: &mut Commentaries, which: String) {
 ///
 /// Where it was never edited or last edited at another moment, or as `comment_read` does: where
 /// `which` is no place, nothing or no commentary was read, or it has no comment in that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

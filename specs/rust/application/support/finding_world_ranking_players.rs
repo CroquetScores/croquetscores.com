@@ -103,7 +103,7 @@ async fn found_for_the_sport(world: &mut Accounts, typed: String, sport: String)
 /// # Panics
 ///
 /// Where they are not, finding them was refused, or nothing has been found yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -118,7 +118,7 @@ fn is_among(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where they are, finding them was refused, or nothing has been found yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -143,7 +143,7 @@ fn nobody_is_found(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where another is or nobody is, finding them was refused, or nothing has been found yet.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -187,7 +187,7 @@ fn the_name_is_not_known(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it was refused with another code, or not refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

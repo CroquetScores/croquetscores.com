@@ -1,7 +1,6 @@
 //! The steps of `sport.feature`, carried out against
 //! `rust/crates/domain/src/tournaments/value_objects/sport.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::value_objects::sport::{Sport, SportCode};
@@ -54,7 +53,7 @@ impl Sports {
     }
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -64,7 +63,7 @@ fn the_sport_is_made(world: &mut Sports, code: String) {
     world.made = Some(Sport::from_str(&code));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -78,7 +77,7 @@ fn it_is_compared_with(world: &mut Sports, code: String) {
 /// # Panics
 ///
 /// Where the sport's name is not `name`, or no sport was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -113,7 +112,7 @@ fn they_are_different(world: &mut Sports) {
 ///
 /// Where the sport has world rankings and the scenario says it does not, or the other way about; or
 /// where no sport was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -128,7 +127,7 @@ fn the_sport_has_world_rankings(world: &mut Sports, has: String) {
 ///
 /// Where the sport counts towards the world rankings and the scenario says it does not, or the
 /// other way about; or where no sport was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -166,7 +165,7 @@ fn it_is_not_refused(world: &mut Sports) {
 /// # Panics
 ///
 /// Where no sport was made, it was not refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

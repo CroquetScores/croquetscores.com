@@ -1,7 +1,6 @@
 //! The steps of `id.feature`, carried out against `rust/crates/domain/src/id.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::id::{Id, IdError, IdKind, is_plain_uuid, uuid_of};
@@ -68,7 +67,7 @@ fn another_new_id(world: &mut Ids) {
     world.another = Some(ExampleId::mint());
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -77,7 +76,7 @@ fn an_id_is_read_from(world: &mut Ids, written: String) {
     world.id = world.kept(ExampleId::from_str(&written));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -107,7 +106,7 @@ fn it_is_written_down(world: &mut Ids) {
     world.written = Some(world.id().to_string());
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -121,7 +120,7 @@ fn the_uuid_is_taken_from_the_writing(world: &mut Ids, written: String) {
 /// # Panics
 ///
 /// Where the scenario has no id, or it does not begin with `start`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -169,7 +168,7 @@ fn the_two_ids_are_the_same(world: &mut Ids) {
 /// # Panics
 ///
 /// Where the scenario has no id, or its uuid is not `uuid`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -183,7 +182,7 @@ fn its_uuid_is(world: &mut Ids, uuid: String) {
 /// # Panics
 ///
 /// Where no uuid was taken, or it is not `uuid`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -197,7 +196,7 @@ fn the_uuid_taken_is(world: &mut Ids, uuid: String) {
 /// # Panics
 ///
 /// Where nothing was written down, or it is not `written`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -211,7 +210,7 @@ fn what_was_written_is(world: &mut Ids, written: String) {
 /// # Panics
 ///
 /// Where no reading was refused, or one was refused for breaking another rule than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

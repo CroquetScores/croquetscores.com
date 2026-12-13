@@ -144,7 +144,7 @@ async fn the_read_model(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Never in practice: the player to be is made here, as an object, where there was none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -158,7 +158,7 @@ fn to_have_the_world_ranking_name(world: &mut HeldTournaments, called: String, r
 /// # Panics
 ///
 /// Never in practice: the player to be is made here, as an object, where there was none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -172,7 +172,7 @@ fn to_have_the_handicap(world: &mut HeldTournaments, called: String, handicap: S
 /// # Panics
 ///
 /// Never in practice: the player to be is made here, as an object, where there was none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -186,7 +186,7 @@ fn to_represent(world: &mut HeldTournaments, called: String, representing: Strin
 /// # Panics
 ///
 /// Never in practice: the player to be is made here, as an object, where there was none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -577,7 +577,7 @@ fn players_held(world: &mut HeldTournaments, count: usize) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -591,7 +591,7 @@ fn is_held(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held with another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -607,7 +607,7 @@ fn held_with_the_world_ranking_name(world: &mut HeldTournaments, name: String, r
 ///
 /// Where no player called `name` is among those read back, or where they are held with another
 /// handicap, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -624,7 +624,7 @@ fn held_with_the_handicap(world: &mut HeldTournaments, name: String, handicap: S
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held with one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -639,7 +639,7 @@ fn held_with_no_handicap(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no player called `name` is among those read back, or where they are held representing
 /// anything else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -654,7 +654,7 @@ fn held_representing(world: &mut HeldTournaments, name: String, representing: St
 ///
 /// Where no player called `name` is among those read back, or where they are held representing
 /// something.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -669,7 +669,7 @@ fn held_representing_nothing(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no player called `name` is among those read back, or where they are held flying another,
 /// or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -683,7 +683,7 @@ fn held_flying_the_flag(world: &mut HeldTournaments, name: String, flag: String)
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held with another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -697,7 +697,7 @@ fn held_with_the_slug(world: &mut HeldTournaments, name: String, slug: String) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are not held as archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -711,7 +711,7 @@ fn held_as_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held as archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -726,7 +726,7 @@ fn held_as_not_archived(world: &mut HeldTournaments, name: String) {
 ///
 /// Where `at` is not a moment, where no player called `name` is among those read back, or where
 /// they are held as last changed at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -743,7 +743,7 @@ fn held_as_last_changed_at(world: &mut HeldTournaments, name: String, at: String
 /// Where no player called `name` is among those read back, where they are held with no moment they
 /// were changed, where the machine's clock cannot be read, as `now_in_milliseconds` says, or where
 /// they were changed later than now.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -806,7 +806,7 @@ async fn held_as_golf_croquet(world: &mut HeldTournaments, name: String, number:
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held as one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -820,7 +820,7 @@ fn held_as_no_association_croquet_player(world: &mut HeldTournaments, name: Stri
 /// # Panics
 ///
 /// Where no player called `name` is among those read back, or where they are held as one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

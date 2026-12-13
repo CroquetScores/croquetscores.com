@@ -11,7 +11,6 @@
 //! archived by the steps of `archiving_tournaments.rs`, and those every feature about tournaments
 //! shares, moving and renaming one among them, are in `tournaments.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;

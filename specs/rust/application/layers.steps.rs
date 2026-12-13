@@ -3,7 +3,6 @@
 //! say, not what they do, so there is nothing to run but the reading. In the application's crate,
 //! since it needs nothing of any other. Not a harness of cargo's: cucumber reads the feature and
 //! calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -857,7 +856,7 @@ fn it_is_checked_for_the_web_tier(world: &mut Layers) {
 ///
 /// Where `layers` is not a layer beneath the web tier, that layer has no files, or its specs, the
 /// web tier's, or a file or folder among them cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

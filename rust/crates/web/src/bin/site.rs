@@ -41,10 +41,6 @@
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a
 //! deployment does.
 
-// Held to pedantic Clippy, and to documenting and debugging every public item, as the crate is
-// (#1498's conventions).
-#![warn(clippy::pedantic, missing_docs, missing_debug_implementations)]
-
 use std::collections::HashMap;
 use std::io::{ErrorKind, Write};
 use std::net::SocketAddr;

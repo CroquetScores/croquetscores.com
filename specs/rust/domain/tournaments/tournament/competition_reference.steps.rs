@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/tournament/competition_reference.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::competition::CompetitionId;
 use croquetscores_domain::tournaments::tournament::{
     CompetitionReference, CompetitionReferenceDetails, CompetitionReferenceError,
@@ -90,7 +89,7 @@ fn named(name: &str) -> Said {
 /// Where the reference is refused, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says, or the domain panics on making it, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -108,7 +107,7 @@ fn a_reference_to_a_competition_named(world: &mut References, name: String) {
 /// Where the first reference has not been made, or this one is refused, or what the feature wrote
 /// for the name has a backslash in it that a scenario cannot write, as `unescape` says, or the
 /// domain panics on making it, which `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -125,7 +124,7 @@ fn another_reference_with_the_same_id(world: &mut References, name: String) {
 /// Where the reference is refused, or what the feature wrote for the name has a backslash in it
 /// that a scenario cannot write, as `unescape` says, or the domain panics on making it, which
 /// `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -151,7 +150,7 @@ fn the_slug(world: &mut References, slug: String) {
 ///
 /// Where what the feature wrote for the name has a backslash in it that a scenario cannot write, as
 /// `unescape` says, or the domain panics on making it, which `make` says never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -262,7 +261,7 @@ fn the_references_are_compared(world: &mut References) {
 ///
 /// Where it has some other name, or no reference has been made, or what the feature wrote for the
 /// name has a backslash in it that a scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -276,7 +275,7 @@ fn the_references_name_is(world: &mut References, name: String) {
 /// # Panics
 ///
 /// Where it has some other slug, or no reference has been made.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -350,7 +349,7 @@ fn it_is_not_refused(world: &mut References) {
 /// # Panics
 ///
 /// Where it was not refused, or was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

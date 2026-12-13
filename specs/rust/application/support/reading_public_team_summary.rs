@@ -84,7 +84,7 @@ async fn asked_for(world: &mut Accounts, address: String) {
 ///
 /// Where no team summary or group was answered, no team called `name` is answered in the summary,
 /// or it is known for short by another name.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -99,7 +99,7 @@ fn known_for_short(world: &mut Accounts, name: String, short_name: String) {
 ///
 /// Where no team summary or group was answered, `which` is no place in a list, or another team, or
 /// none, is answered at that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -131,7 +131,7 @@ fn so_many_teams(world: &mut Accounts, count: usize) {
 ///
 /// Where no team summary or group was answered, no team called `name` is answered in the summary,
 /// the count is none the step knows, or the team is answered with another count.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -210,7 +210,7 @@ fn does_not_show_nets(world: &mut Accounts) {
 ///
 /// Where no team summary or group was answered, no team called `name` is answered in the summary,
 /// `which` is no place in a list, or another team, or none, is ranked at that place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

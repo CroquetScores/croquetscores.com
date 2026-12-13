@@ -5,7 +5,6 @@
 //! that the script writes with, so that what is read is what the script left in the file. What
 //! happened is kept in order, so that the order is what is asserted. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -85,7 +84,7 @@ fn record(kept: &Kept) -> MutexGuard<'_, Record> {
 }
 
 /// What the rebuild is to be, as the scenario says.
-#[allow(
+#[expect(
     clippy::struct_excessive_bools,
     reason = "each is a switch a scenario sets on its own, not a state of one thing"
 )]
@@ -302,7 +301,12 @@ impl Rebuilding for TakesAsLongAsSaid {
     /// held. Where the scenario has somebody turn database access on part of the way through, and
     /// the file cannot be removed. Never otherwise in practice: what the scenario says it takes is
     /// a matter of minutes, far from where a moment runs out.
-    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+    #[expect(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        reason = "what a scenario says a rebuild takes is minutes, far from where a double loses a \
+                  whole number or a whole number runs out"
+    )]
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         record(&self.kept).calls += 1;
         // Counting the streams takes time, which is not the rebuild's.
@@ -506,7 +510,7 @@ fn a_file_that_does_not_exist(world: &mut Script) {
 ///
 /// Where `written` is not a moment, or a lock on the clock has been poisoned by a panic while it
 /// was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -535,7 +539,7 @@ async fn turned_off(world: &mut Script, minutes: u32) {
 /// # Panics
 ///
 /// Where the number of streams is more than a `u64` holds, which no scenario says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -668,7 +672,7 @@ fn exits_with_failure(world: &mut Script) {
 ///
 /// Where no line the script said holds the words, or where a lock on what is kept has been poisoned
 /// by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -689,7 +693,7 @@ fn says(world: &mut Script, words: String) {
 ///
 /// Where a line the script said holds the words, or where a lock on what is kept has been poisoned
 /// by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -823,7 +827,7 @@ fn off_while_made(world: &mut Script) {
 ///
 /// Where `written` is not a moment, the site was expected back at another moment or none, or where
 /// a lock on what is kept has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -916,7 +920,7 @@ fn database_access_is_off(world: &mut Script) {
 ///
 /// Where database access has not been read or is on, `written` is not a moment, or the site is
 /// expected back at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -938,7 +942,7 @@ fn expected_back_at(world: &mut Script, written: String) {
 ///
 /// Where `written` is not a moment, the return was never moved or was first moved elsewhere, or
 /// where a lock on what is kept has been poisoned by a panic while it was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

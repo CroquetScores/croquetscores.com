@@ -38,10 +38,6 @@ macro_rules! id_steps {
             world.id = Some($id::mint());
         }
 
-        #[allow(
-            clippy::needless_pass_by_value,
-            reason = "cucumber hands a step what it captured by value"
-        )]
         #[::cucumber::when(expr = "an id is read from {string}")]
         fn an_id_is_read_from(world: &mut Ids, written: String) {
             match written.parse::<$id>() {
@@ -66,10 +62,6 @@ macro_rules! id_steps {
         /// # Panics
         ///
         /// Where the id does not begin with `start`, or, as `Ids::id` does, the scenario has no id.
-        #[allow(
-            clippy::needless_pass_by_value,
-            reason = "cucumber hands a step what it captured by value"
-        )]
         #[::cucumber::then(expr = "it begins with {string}")]
         fn it_begins_with(world: &mut Ids, start: String) {
             assert!(world.id().value().starts_with(&start), "{}", world.id());
@@ -80,10 +72,6 @@ macro_rules! id_steps {
         /// # Panics
         ///
         /// Where the id was not written down, or what it was written down as is not `written`.
-        #[allow(
-            clippy::needless_pass_by_value,
-            reason = "cucumber hands a step what it captured by value"
-        )]
         #[::cucumber::then(expr = "what was written is {string}")]
         fn what_was_written_is(world: &mut Ids, written: String) {
             assert_eq!(world.written.as_deref(), Some(written.as_str()));
@@ -95,10 +83,6 @@ macro_rules! id_steps {
         ///
         /// Where reading the id was not refused, or was refused for breaking a rule other than
         /// `code`.
-        #[allow(
-            clippy::needless_pass_by_value,
-            reason = "cucumber hands a step what it captured by value"
-        )]
         #[::cucumber::then(expr = "it is refused for breaking {string}")]
         fn it_is_refused_for_breaking(world: &mut Ids, code: String) {
             let refusal = world.refusal.expect("it was not refused");

@@ -344,7 +344,7 @@ async fn what_it_is_worth(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it answered another worth, or nothing has been asked.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

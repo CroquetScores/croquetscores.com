@@ -114,7 +114,7 @@ async fn page_asked_for(world: &mut Accounts, page: f64) {
 ///
 /// Where no tournament called `name` was created, nothing was answered, or `name` is answered
 /// other than once.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -128,7 +128,7 @@ fn answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is answered, no tournament called `name` was created, or nothing was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -160,7 +160,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where another tournament is answered there, none is, no tournament called `name` was created,
 /// or nothing was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -188,7 +188,7 @@ fn answered_in_order(world: &mut Accounts, ordinal: String, name: String) {
 ///
 /// Where it is answered as another year, or as `the_tournament_changed_year` does: no tournament
 /// called `name` was created, nothing was answered, or `name` is answered other than once.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -203,7 +203,7 @@ fn previous_year(world: &mut Accounts, name: String, year: i32) {
 ///
 /// Where it is answered as another year, or as `the_tournament_changed_year` does: no tournament
 /// called `name` was created, nothing was answered, or `name` is answered other than once.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -219,7 +219,7 @@ fn new_year(world: &mut Accounts, name: String, year: i32) {
 /// Where it is answered as another moment, `written` cannot be read as a moment, or as
 /// `the_tournament_changed_year` does: no tournament called `name` was created, nothing was
 /// answered, or `name` is answered other than once.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -55,3 +55,11 @@ pub fn by_name_in(
 /// Why a language tag could not be ordered by: it is not one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NotALanguage;
+
+impl std::fmt::Display for NotALanguage {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("The tag is not one of a language.")
+    }
+}
+
+impl std::error::Error for NotALanguage {}

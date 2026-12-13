@@ -3,7 +3,6 @@
 //! container's name from, and make unavailable or slow to be ready. No Docker of the computer is
 //! asked anything. Not a harness of cargo's: cucumber reads the feature and calls them, and there
 //! are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
@@ -320,7 +319,7 @@ fn no_container_was_made(world: &mut Containers) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -335,7 +334,7 @@ fn says_it_is_needed(world: &mut Containers, what: String) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -361,7 +360,7 @@ fn a_container_was_made(world: &mut Containers, name: String) {
 ///
 /// As `Containers::made` does, where no container was made; otherwise where Docker was given
 /// nothing, or it was made from another image.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -400,7 +399,7 @@ fn was_made_from_the_image_compose_names(world: &mut Containers) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -451,7 +450,7 @@ fn was_made_to_run_in_the_background(world: &mut Containers) {
 ///
 /// As `Containers::made` does, where no container was made; otherwise where it was given another
 /// volume, or more than one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -493,7 +492,7 @@ fn is_reached_on_this_computer_only(world: &mut Containers, port: u16) {
 /// # Panics
 ///
 /// As `Containers::made` does, where no container was made; otherwise where it was not.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -511,7 +510,7 @@ fn the_postgres_user_is(world: &mut Containers, user: String) {
 /// # Panics
 ///
 /// As `Containers::made` does, where no container was made; otherwise where it was not.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -530,7 +529,7 @@ fn the_database_is(world: &mut Containers, database: String) {
 ///
 /// As `Containers::made` does, where no container was made; otherwise where it was given another,
 /// or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -630,7 +629,7 @@ fn waited_so_long(world: &mut Containers, milliseconds: u64) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -667,7 +666,7 @@ fn says_docker_could_not_be_reached(world: &mut Containers) {
 ///
 /// Where it did not say so, or where a lock on what was said has been poisoned by a panic while it
 /// was held.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

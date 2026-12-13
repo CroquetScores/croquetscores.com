@@ -63,6 +63,7 @@ pub struct ExportSettings {
 /// How a run of Git ended, and what it said as it did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GitEnded {
+    /// Its exit code.
     pub code: i32,
     /// What it wrote as its answer, which is what is read.
     pub said: String,
@@ -105,6 +106,7 @@ pub trait ExportWorld: Send + Sync {
     /// Where it cannot.
     async fn send(&self, email: &EmailToSend) -> Result<(), Failure>;
 
+    /// Says a line to whoever ran the script.
     fn say(&self, line: &str);
 }
 

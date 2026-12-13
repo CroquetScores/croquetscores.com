@@ -117,7 +117,7 @@ async fn asked_for(world: &mut Accounts, slug: String, address: String) {
 /// # Panics
 ///
 /// Where it is called another name, or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -194,7 +194,7 @@ fn so_many_rounds(world: &mut Accounts, count: usize) {
 ///
 /// Where it is the best of another number, or no round is answered at the place `round`, `round` is
 /// no place from first to fifth, or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -209,7 +209,7 @@ fn round_best_of(world: &mut Accounts, round: String, games: u32) {
 ///
 /// Where another number are, or no round is answered at the place `round`, `round` is no place from
 /// first to fifth, or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -228,7 +228,7 @@ fn so_many_matches(world: &mut Accounts, count: usize, round: String) {
 /// known; `side` is neither first nor second; or where no match is answered at the place `which` of
 /// that round, or no round at the place `round`; `which` or `round` is no place from first to
 /// fifth; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -250,7 +250,7 @@ fn side_is(world: &mut Accounts, side: String, which: String, round: String, nam
 /// Where it is not; or where `side` is neither first nor second; or where no match is answered at
 /// the place `which` of that round, or no round at the place `round`; `which` or `round` is no
 /// place from first to fifth; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -269,7 +269,7 @@ fn side_bye(world: &mut Accounts, side: String, which: String, round: String) {
 /// Where it is not; or where `side` is neither first nor second; or where no match is answered at
 /// the place `which` of that round, or no round at the place `round`; `which` or `round` is no
 /// place from first to fifth; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -288,7 +288,7 @@ fn side_empty(world: &mut Accounts, side: String, which: String, round: String) 
 /// Where it is known; or where `side` is neither first nor second; or where no match is answered at
 /// the place `which` of that round, or no round at the place `round`; `which` or `round` is no
 /// place from first to fifth; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -308,7 +308,7 @@ fn side_not_yet_known(world: &mut Accounts, side: String, which: String, round: 
 /// `side` is neither first nor second; or where no match is answered at the place `which` of that
 /// round, or no round at the place `round`; `which` or `round` is no place from first to fifth; or
 /// no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -329,7 +329,7 @@ fn side_withdrawn(world: &mut Accounts, side: String, which: String, round: Stri
 /// not yet known; `side` is neither first nor second; or where no match is answered at the place
 /// `which` of that round, or no round at the place `round`; `which` or `round` is no place from
 /// first to fifth; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -362,7 +362,7 @@ fn side_found_at(
 /// first to fifth; or where no match is answered at the place `which` of that round, or no round at
 /// the place `round`; `which` or `round` is no place from first to fifth; or no knockout's page was
 /// answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -394,7 +394,7 @@ fn match_game_won_by(
 /// `side` is neither first nor second; or where no match is answered at the place `which` of that
 /// round, or no round at the place `round`; `which` or `round` is no place from first to fifth; or
 /// no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -426,7 +426,7 @@ fn side_scored(
 /// Where another number are; or where no match is answered at the place `which` of that round, or
 /// no round at the place `round`; `which` or `round` is no place from first to fifth; or no
 /// knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -445,7 +445,7 @@ fn so_many_match_games(world: &mut Accounts, count: usize, which: String, round:
 /// Where the other side won it, or neither has; `side` is no place from first to fifth; or where no
 /// match is answered at the place `which` of that round, or no round at the place `round`; `which`
 /// or `round` is no place from first to fifth; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -464,7 +464,7 @@ fn match_won_by(world: &mut Accounts, which: String, round: String, side: String
 /// Where it is; or where no match is answered at the place `which` of that round, or no round at
 /// the place `round`; `which` or `round` is no place from first to fifth; or no knockout's page was
 /// answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -481,7 +481,7 @@ fn match_undecided(world: &mut Accounts, which: String, round: String) {
 ///
 /// Where another player won it, or no game is answered there; `which` is no place from first to
 /// fifth; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -503,7 +503,7 @@ fn won_by(world: &mut Accounts, which: String, name: String) {
 ///
 /// Where it was added at another moment, or no game is answered there; `which` is no place from
 /// first to fifth; `at` cannot be read as a moment; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -526,7 +526,7 @@ fn added_at(world: &mut Accounts, which: String, at: String) {
 ///
 /// Where it was played in another round, or none, or no game is answered there; `which` is neither
 /// last nor a place from first to fifth; or no knockout's page was answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

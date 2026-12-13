@@ -173,7 +173,10 @@ impl CompetitionGames {
         }
     }
 
-    #[allow(clippy::too_many_lines)]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm for each kind of event, read best side by side"
+    )]
     async fn write(&self, stream: &str, event: &Event, version: u64) -> Result<(), Failure> {
         let mut connection = self.unit_of_work.connection()?;
         let bye = CompetitionPlayerId::bye();

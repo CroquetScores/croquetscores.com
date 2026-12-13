@@ -39,6 +39,7 @@ pub trait DeployWorld: Send + Sync {
     /// Has the server deploy the commit, and gives the status it ended with.
     async fn deploy(&self, host: &str, commit: &str, options: DeployOptions) -> i32;
 
+    /// Says a line to whoever ran the script.
     fn say(&self, line: &str);
 }
 

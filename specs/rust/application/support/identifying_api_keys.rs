@@ -219,7 +219,7 @@ async fn the_events_are_gone(world: &mut Accounts) {
 ///
 /// Where it belongs to another, `address` is not an email address or no account was registered at
 /// it, no key was presented, or it is known to nobody.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

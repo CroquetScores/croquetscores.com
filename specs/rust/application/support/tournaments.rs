@@ -423,7 +423,7 @@ fn the_address_typed(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where `address` is not an email address or no account was registered at it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1002,7 +1002,7 @@ async fn is_found_at(world: &mut Accounts, address: String) {
 ///
 /// Where something is; or where the scenario looks at no tournament, nothing keeps tournaments, or
 /// reading its events fails.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]

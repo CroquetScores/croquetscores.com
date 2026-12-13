@@ -2,7 +2,6 @@
 //! comment, carried out against `rust/crates/domain/src/tournaments/commentary.rs`. Not a harness
 //! of cargo's: cucumber reads the features and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
 #[path = "../../support/aggregate_steps.rs"]
@@ -136,7 +135,7 @@ aggregate_steps::asking_steps!(Commentaries);
 /// # Panics
 ///
 /// Where `written` is not a commentary's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -150,7 +149,7 @@ fn the_commentary_id(world: &mut Commentaries, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a comment's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -164,7 +163,7 @@ fn the_comment_id(world: &mut Commentaries, written: String) {
 /// # Panics
 ///
 /// Where `written` is not a tournament's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -180,7 +179,7 @@ fn the_commentary_is_to_be_started_on(world: &mut Commentaries, written: String)
 /// # Panics
 ///
 /// Where `written` is not an account's id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -205,7 +204,7 @@ fn the_tournaments_other_commentaries_are_found_at(world: &mut Commentaries, slu
 /// # Panics
 ///
 /// Where `last` is not `first` followed by `-99`, which is the only range this says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -235,7 +234,7 @@ fn the_tournaments_other_commentaries_are_found_at_every_slug(
 ///
 /// Where the scenario named no account, or starting the commentary is refused; or as `started`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -254,7 +253,7 @@ fn a_stream_where_the_commentary_was_started(world: &mut Commentaries, title: St
 ///
 /// Where `written` is not an account's id, or starting the commentary is refused; or as `started`
 /// says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -273,7 +272,7 @@ fn a_stream_where_a_commentary_was_started_by(world: &mut Commentaries, written:
 ///
 /// Where `title` cannot be a commentary's title, or changing the title is refused; or as
 /// `title_from` and `Scenario::happened` say.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -292,7 +291,7 @@ fn the_commentarys_title_was_changed_to(world: &mut Commentaries, title: String)
 /// # Panics
 ///
 /// Where `text` cannot be a comment, or adding it is refused; or as `Scenario::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -312,7 +311,7 @@ fn the_comment_was_added_to_it(world: &mut Commentaries, text: String) {
 ///
 /// Where `text` cannot be a comment, `id` is not a comment's id, or adding it is refused; or as
 /// `Scenario::happened` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -394,7 +393,7 @@ fn a_comment_nobody_added_was_kept_as_edited_to(world: &mut Commentaries, text: 
 ///
 /// Where the stream never says a comment says `text`, `edited` cannot be a comment, or editing it
 /// is refused; or as `id_of_the_comment_saying` and `Scenario::happened` say.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -415,7 +414,7 @@ fn the_comment_was_edited_to(world: &mut Commentaries, text: String, edited: Str
 ///
 /// Where the stream never says a comment says `text`, or deleting it is refused; or as
 /// `id_of_the_comment_saying` and `Scenario::happened` say.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -452,7 +451,7 @@ fn a_stream_that_begins_with_a_comment_being_added(world: &mut Commentaries) {
 /// # Panics
 ///
 /// Where something has been kept in it.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "`assert_eq!` would change the step's failure message"
 )]
@@ -580,7 +579,7 @@ fn the_commentary_is_rebuilt_from_its_stream(world: &mut Commentaries) {
 /// # Panics
 ///
 /// Where the scenario named no account; or as `started` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -598,7 +597,7 @@ fn the_commentary_is_started(world: &mut Commentaries, title: String) {
 /// Where there is no commentary, or the scenario named no account or no moment, as `Scenario::ask`
 /// says; or where the domain panics on making the title or changing it, which
 /// `CommentaryTitle::new` and `Commentary::change_title` say never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -620,7 +619,7 @@ fn the_commentarys_title_is_changed_to(world: &mut Commentaries, title: String) 
 /// Where there is no commentary, or the scenario named no account or no moment, as `Scenario::ask`
 /// says; or where the domain panics on adding the comment, which `Commentary::add_comment` says
 /// never happens in practice.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -657,7 +656,7 @@ fn edit(world: &mut Commentaries, id: &CommentId, edited: &str) {
 ///
 /// Where the stream never says a comment says `text`, as `id_of_the_comment_saying` says; or as
 /// `edit` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -672,7 +671,7 @@ fn the_comment_is_edited_to(world: &mut Commentaries, text: String, edited: Stri
 /// # Panics
 ///
 /// Where `id` is not a comment's id; or as `edit` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -703,7 +702,7 @@ fn delete(world: &mut Commentaries, id: &CommentId) {
 ///
 /// Where the stream never says a comment says `text`, as `id_of_the_comment_saying` says; or as
 /// `delete` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -718,7 +717,7 @@ fn the_comment_is_deleted(world: &mut Commentaries, text: String) {
 /// # Panics
 ///
 /// Where `id` is not a comment's id; or as `delete` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -805,7 +804,7 @@ fn the_first_thing_it_recorded_is_a_comment_being_deleted(world: &mut Commentari
 /// # Panics
 ///
 /// Where there is no commentary, or it is not known by `id`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -819,7 +818,7 @@ fn the_commentary_is_known_by(world: &mut Commentaries, id: String) {
 /// # Panics
 ///
 /// Where there is no commentary, or it is on another tournament.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -833,7 +832,7 @@ fn the_commentary_is_on_the_tournament(world: &mut Commentaries, id: String) {
 /// # Panics
 ///
 /// Where there is no commentary, or it is not called `title`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -847,7 +846,7 @@ fn the_commentary_is_called(world: &mut Commentaries, title: String) {
 /// # Panics
 ///
 /// Where there is no commentary, or its writer is another account.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -861,7 +860,7 @@ fn the_commentarys_writer_is(world: &mut Commentaries, account: String) {
 /// # Panics
 ///
 /// Where there is no commentary, or it is not found at `slug`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -885,7 +884,7 @@ fn the_commentary_has_no_comments(world: &mut Commentaries) {
 /// # Panics
 ///
 /// Where there is no commentary, or it has no comment that says `text`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -902,7 +901,7 @@ fn the_commentary_has_the_comment(world: &mut Commentaries, text: String) {
 /// # Panics
 ///
 /// Where there is no commentary, or it has a comment that says `text`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -917,7 +916,7 @@ fn the_commentary_does_not_have_the_comment(world: &mut Commentaries, text: Stri
 ///
 /// Where there is no commentary, it has no comment that says `text`, or that comment is not known
 /// by `id`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -932,7 +931,7 @@ fn the_commentarys_comment_is_known_by(world: &mut Commentaries, text: String, i
 ///
 /// Where there is no commentary, it has no comment that says `text`, or that comment was not
 /// written at `moment`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -950,7 +949,7 @@ fn the_commentarys_comment_was_written_at(world: &mut Commentaries, text: String
 ///
 /// Where there is no commentary, it has no comment that says `text`, or that comment has been
 /// edited.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -965,7 +964,7 @@ fn the_commentarys_comment_has_not_been_edited(world: &mut Commentaries, text: S
 ///
 /// Where there is no commentary, it has no comment that says `text`, or that comment has not been
 /// edited.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -980,7 +979,7 @@ fn the_commentarys_comment_has_been_edited(world: &mut Commentaries, text: Strin
 ///
 /// Where there is no commentary, it has no comment that says `text`, or that comment was not last
 /// edited at `moment`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1004,7 +1003,7 @@ fn the_commentarys_comment_was_last_edited_at(
 /// # Panics
 ///
 /// Where there is no commentary, it has no comments, or its first comment does not say `text`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1019,7 +1018,7 @@ fn the_commentarys_first_comment_is(world: &mut Commentaries, text: String) {
 ///
 /// Where there is no commentary, it has fewer than two comments, or its second comment does not say
 /// `text`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -1036,7 +1035,7 @@ fn the_commentarys_second_comment_is(world: &mut Commentaries, text: String) {
 /// # Panics
 ///
 /// Where nothing was refused, or it was refused for breaking a rule other than `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

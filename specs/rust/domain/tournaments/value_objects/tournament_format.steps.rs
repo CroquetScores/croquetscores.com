@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/value_objects/tournament_format.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::tournaments::value_objects::tournament_format::{
@@ -57,7 +56,7 @@ impl TournamentFormats {
     }
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -67,7 +66,7 @@ fn the_format_is_made(world: &mut TournamentFormats, name: String) {
     world.made = Some(TournamentFormat::from_str(&name));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -81,7 +80,7 @@ fn it_is_compared_with(world: &mut TournamentFormats, name: String) {
 /// # Panics
 ///
 /// Where the format's name is not `name`, or no format was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -95,7 +94,7 @@ fn the_formats_name_is(world: &mut TournamentFormats, name: String) {
 /// # Panics
 ///
 /// Where the format's code is not `code`, or no format was made, or it was refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -199,7 +198,7 @@ fn it_is_not_refused(world: &mut TournamentFormats) {
 /// # Panics
 ///
 /// Where no format was made, it was not refused, or it was refused for breaking another rule.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

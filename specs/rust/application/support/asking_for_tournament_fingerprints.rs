@@ -127,7 +127,7 @@ async fn asked_for_on(world: &mut Accounts, website: String) {
 ///
 /// Where it is not, no tournament called `name` was created, or where nothing was answered, the
 /// fingerprints not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -148,7 +148,7 @@ fn is_given(world: &mut Accounts, name: String) {
 ///
 /// Where it is, no tournament called `name` was created, or where nothing was answered, the
 /// fingerprints not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -186,7 +186,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 /// Where it has changed, the fingerprints were not asked for before, `name` was not given one then
 /// or is not given one now, no tournament called `name` was created, or where nothing was answered,
 /// the fingerprints not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -203,7 +203,7 @@ fn is_as_it_was(world: &mut Accounts, name: String) {
 /// Where it is as it was, the fingerprints were not asked for before, `name` was not given one then
 /// or is not given one now, no tournament called `name` was created, or where nothing was answered,
 /// the fingerprints not having been asked for or the asking having been refused.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

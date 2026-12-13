@@ -3,7 +3,6 @@
 //! `rust/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `docs/help`. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
@@ -99,7 +98,7 @@ fn the_question_is_expanded_by_the_list_kept_for_the_language(world: &mut Asking
 /// # Panics
 ///
 /// Where `searched` is not among them, or no question has been expanded.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -118,7 +117,7 @@ fn the_words_searched_for_include(world: &mut Asking, searched: String) {
 /// # Panics
 ///
 /// Where `searched` is among them, or no question has been expanded.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

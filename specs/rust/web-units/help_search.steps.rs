@@ -2,7 +2,6 @@
 //! with an index whose findings each scenario says, and which notes what it was asked, and against
 //! what the form sends and which requests are counted. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
@@ -121,7 +120,7 @@ fn the_help_finds_the_page(world: &mut Asking, tag: String, name: String, title:
     found(world, tag, name, title, "");
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -164,7 +163,7 @@ async fn the_question_is_answered(world: &mut Asking) {
 ///
 /// Where the question was answered, or refused with a code other than `code`, or no question has
 /// been answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -192,7 +191,7 @@ fn the_question_is_answered_with_something(world: &mut Asking) {
 ///
 /// Where that help was not searched, or was searched by other rules, or what was asked cannot be
 /// read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -208,7 +207,7 @@ fn the_help_was_searched_by(world: &mut Asking, tag: String, rules: String) {
 /// # Panics
 ///
 /// Where that help was searched, or what was asked cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -222,7 +221,7 @@ fn the_help_was_not_searched(world: &mut Asking, tag: String) {
 /// # Panics
 ///
 /// Where that help was not searched once, or what was asked cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -236,7 +235,7 @@ fn the_help_was_searched_once(world: &mut Asking, tag: String) {
 /// # Panics
 ///
 /// Where that help was not searched for `searched`, or what was asked cannot be read.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -266,7 +265,7 @@ fn there_are_no_answers(world: &mut Asking) {
 ///
 /// Where the first answer is not titled `title`, or there is no answer, or the question was
 /// refused or not answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -281,7 +280,7 @@ fn the_first_answer_is_titled(world: &mut Asking, title: String) {
 ///
 /// Where the first answer does not lead to `address`, or there is no answer, or the question was
 /// refused or not answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -296,7 +295,7 @@ fn the_first_answer_leads_to(world: &mut Asking, address: String) {
 ///
 /// Where the first answer does not say `said`, or there is no answer, or the question was refused
 /// or not answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -314,7 +313,7 @@ fn sent(questions: &[&str]) -> String {
     query.finish()
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -328,7 +327,7 @@ fn the_form_sends_no_question(world: &mut Asking) {
     world.read = Some(question_asked(Some("page=2")));
 }
 
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -354,7 +353,7 @@ fn read(world: &Asking) -> &str {
 /// # Panics
 ///
 /// Where the question read is not `question`, or nothing has been sent by the form.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

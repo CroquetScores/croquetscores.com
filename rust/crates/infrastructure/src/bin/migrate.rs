@@ -9,8 +9,6 @@
 //! alone, and not from a `.env` beside it as the TypeScript command also reads: whoever runs this
 //! tells it its settings, as the specs of the website alone and a deployment do.
 
-#![warn(clippy::pedantic)]
-
 use std::collections::HashMap;
 use std::process::ExitCode;
 

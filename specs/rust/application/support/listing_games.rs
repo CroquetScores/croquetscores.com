@@ -132,7 +132,7 @@ fn none_answered(world: &mut Accounts) {
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered with another score.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -157,7 +157,7 @@ fn is_answered(
 ///
 /// Where nothing has been listed yet, listing was refused, no game was answered, or the first is
 /// answered of other players.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -176,7 +176,7 @@ fn first_is_of(world: &mut Accounts, winner: String, loser: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, no game was answered, or the first is
 /// answered with another score.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -206,7 +206,7 @@ fn first_is_kept_as(world: &mut Accounts, winner_score: String, loser_score: Str
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered the other way.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -224,7 +224,7 @@ fn is_answered_as_archived(world: &mut Accounts, winner: String, loser: String, 
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered the other way.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -243,7 +243,7 @@ fn is_answered_as_withdrawn(world: &mut Accounts, winner: String, loser: String,
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered the other way.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -262,7 +262,7 @@ fn is_answered_as_archivable(world: &mut Accounts, winner: String, loser: String
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered the other way.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -308,7 +308,7 @@ async fn is_answered_with_team(
 ///
 /// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
 /// answered, or it is answered with either playing for one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -377,7 +377,7 @@ fn first_has_no_hoops_and_targets(world: &mut Accounts) {
 ///
 /// Where nothing has been listed yet, listing was refused, no game was answered, or the first is
 /// answered the other way, or with nothing said of it.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

@@ -17,7 +17,9 @@ use url::Url;
 /// A program to run, with what it is given.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Program {
+    /// The program, by its name or its path.
     pub command: String,
+    /// What it is given on its command line.
     pub args: Vec<String>,
     /// Added to the environment the program is run in.
     pub env: BTreeMap<String, String>,
@@ -39,6 +41,7 @@ impl std::fmt::Debug for Program {
 pub struct Ended {
     /// Its exit code, or nothing where it was ended by a signal.
     pub code: Option<i32>,
+    /// What it wrote as its complaint, where it says why it failed.
     pub said: String,
 }
 
@@ -122,11 +125,17 @@ const NOT_AN_ADDRESS: &str = "The website's database is not named by an address 
 /// A database address, as the parts a Postgres program is given it as.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Connection {
+    /// The computer the database is on.
     pub host: String,
+    /// The port it listens on.
     pub port: String,
+    /// Who signs in.
     pub user: String,
+    /// Their password.
     pub password: String,
+    /// The database's name.
     pub database: String,
+    /// How the connection is encrypted, where the address says.
     pub ssl_mode: Option<String>,
     /// Files the address names for the connection's encryption, by the variable each is given in.
     pub ssl_files: BTreeMap<String, String>,

@@ -1,7 +1,6 @@
 //! The steps of `forgotten_account.feature`, carried out against
 //! `rust/crates/domain/src/accounts/forgotten_account.rs`. Not a harness of cargo's: cucumber reads
 //! the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#![warn(clippy::pedantic)]
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -36,7 +35,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `written` cannot be read as an account id.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -50,7 +49,7 @@ fn the_account(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where the scenario named no account, or it is given another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -64,7 +63,7 @@ fn a_forgotten_account_is_called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the scenario named no account, or it is given another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -78,7 +77,7 @@ fn a_forgotten_account_is_reached_at(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where the scenario named no account, or it is linked to another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -92,7 +91,7 @@ fn a_forgotten_account_is_linked_to(world: &mut Accounts, subject: String) {
 /// # Panics
 ///
 /// Where the scenario named no account, or it is given another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

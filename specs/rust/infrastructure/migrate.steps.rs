@@ -1,7 +1,6 @@
 //! The steps of `migrate.feature`, carried out against the runner of the site's migrations, on a
 //! database of the scenario's own. Not a harness of cargo's: cucumber reads the feature and calls
 //! them, and there are no tests besides (AI.md section 1).
-#![warn(clippy::pedantic)]
 #[path = "support/database.rs"]
 #[allow(dead_code)]
 mod database;
@@ -194,7 +193,7 @@ async fn migrated_as_the_typescript_site(world: &mut Migrating) {
             .file_name()
             .into_string()
             .expect("a name that is text");
-        #[allow(
+        #[expect(
             clippy::case_sensitive_file_extension_comparisons,
             reason = "the site reads a migration by its lower-case `.sql`, and so do these steps"
         )]
@@ -238,7 +237,7 @@ fn a_folder_that_is_not_there(world: &mut Migrating) {
 /// # Panics
 ///
 /// Where the scenario has made no folder of migrations, or the file cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -253,7 +252,7 @@ fn a_migration_making(world: &mut Migrating, name: String, table: String) {
 /// # Panics
 ///
 /// Where the scenario has made no folder of migrations, or the file cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -293,7 +292,7 @@ async fn applied_as_the_typescript_site(world: &mut Migrating, name: String) {
 /// # Panics
 ///
 /// Where the scenario has made no folder of migrations, or the file cannot be written.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -395,7 +394,7 @@ fn the_only_migration_applied_is(world: &mut Migrating, name: String) {
 ///
 /// Where the migrations were not run exactly once, the run was refused, or it applied another
 /// first, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -410,7 +409,7 @@ fn the_first_applied_is(world: &mut Migrating, name: String) {
 ///
 /// Where the migrations were not run exactly once, the run was refused, or it applied another
 /// second, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -425,7 +424,7 @@ fn the_second_applied_is(world: &mut Migrating, name: String) {
 ///
 /// Where the migrations were not run exactly once, or the run was not refused, or was refused with
 /// another code.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -440,7 +439,7 @@ fn is_refused_with(world: &mut Migrating, code: String) {
 ///
 /// Where the migrations were not run exactly once, or the run was not refused, was refused for
 /// something other than a migration failing, or for another migration.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -477,7 +476,7 @@ fn neither_run_is_refused(world: &mut Migrating) {
 fn each_was_applied_by_one_run(world: &mut Migrating) {
     let mut applied: Vec<&String> = world.runs.iter().flatten().flatten().collect();
     applied.sort();
-    #[allow(
+    #[expect(
         clippy::case_sensitive_file_extension_comparisons,
         reason = "the site reads a migration by its lower-case `.sql`, and so do these steps"
     )]

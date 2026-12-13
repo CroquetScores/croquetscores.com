@@ -98,7 +98,7 @@ impl std::error::Error for FailedAfterClaiming {}
 ///
 /// Where `at` is not a moment, where the machine's clock is set before 1970, or where there is no
 /// record of handled requests kept in Postgres.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -240,7 +240,7 @@ async fn still_remembered(world: &mut Claiming, request: String) {
 ///
 /// Where no record kept in Postgres has been stood up behind the world, or where the claim was not
 /// refused with `code`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

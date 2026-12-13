@@ -52,6 +52,7 @@ pub trait SummaryWorld: Send + Sync {
     /// Where it cannot.
     async fn send(&self, email: &EmailToSend) -> Result<(), Failure>;
 
+    /// Says a line to whoever ran the script.
     fn say(&self, line: &str);
 }
 

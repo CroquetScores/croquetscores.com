@@ -2,7 +2,6 @@
 //! `rust/crates/domain/src/tournaments/value_objects/pair_representing.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#![warn(clippy::pedantic)]
 use croquetscores_domain::tournaments::value_objects::pair_representing::pair_representing;
 use cucumber::{World, given, then, when};
 
@@ -58,7 +57,7 @@ impl Representing {
 /// # Panics
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -72,7 +71,7 @@ fn the_first_represents(world: &mut Representing, written: String) {
 /// # Panics
 ///
 /// Where `written` has a backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -105,7 +104,7 @@ fn what_the_pair_represents_is_made(world: &mut Representing) {
 ///
 /// Where nothing was made, or the pair represents something else or nothing, or `written` has a
 /// backslash the scenario cannot write, as `unescape` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

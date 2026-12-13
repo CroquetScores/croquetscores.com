@@ -165,7 +165,7 @@ async fn asked_for_none(world: &mut Accounts, tournament: String) {
 /// # Panics
 ///
 /// Where no standings were answered, or they are of another competition.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -179,7 +179,7 @@ fn of_the_competition(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no standings were answered, or they are of another kind of competition.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -209,7 +209,7 @@ fn lines(world: &mut Accounts, count: usize) {
 ///
 /// Where no standings were answered, or the line at that place is of another, or there is none
 /// there.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -260,7 +260,7 @@ async fn of_the_player(world: &mut Accounts, name: String, player: String, tourn
 ///
 /// Where no standings were answered, they have no line called `name`, or it has another number
 /// played.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -274,7 +274,7 @@ fn played(world: &mut Accounts, name: String, count: i64) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it has another number won.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -289,7 +289,7 @@ fn won(world: &mut Accounts, name: String, count: i64) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it has another number
 /// lost, or says nothing of them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -304,7 +304,7 @@ fn lost(world: &mut Accounts, name: String, count: i64) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it has another number of
 /// games won, or says nothing of them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -319,7 +319,7 @@ fn games_won(world: &mut Accounts, name: String, count: i64) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it has other net games, or
 /// says nothing of them.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -333,7 +333,7 @@ fn net_games(world: &mut Accounts, name: String, count: i64) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it has other net hoops.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -348,7 +348,7 @@ fn net_hoops(world: &mut Accounts, name: String, count: i64) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it says how many were
 /// lost.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -362,7 +362,7 @@ fn no_lost(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it says how many were won.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -376,7 +376,7 @@ fn no_games_won(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it says what they are.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -391,7 +391,7 @@ fn no_net_games(world: &mut Accounts, name: String) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it is placed otherwise, or
 /// has no place.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -405,7 +405,7 @@ fn placed(world: &mut Accounts, name: String, place: i64) {
 /// # Panics
 ///
 /// Where no standings were answered, they have no line called `name`, or it has one.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -420,7 +420,7 @@ fn no_place(world: &mut Accounts, name: String) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it is shared where the
 /// step says not, or the other way round.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -435,7 +435,7 @@ fn shared(world: &mut Accounts, name: String, not: String) {
 ///
 /// Where no standings were answered, they have no line called `name`, or it is withdrawn where the
 /// step says not, or the other way round.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

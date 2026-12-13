@@ -133,7 +133,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 /// # Panics
 ///
 /// Where nothing has been listed yet, listing was refused, or `name` is not answered.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -148,7 +148,7 @@ fn is_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, no player was answered, or the first is
 /// another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -163,7 +163,7 @@ fn first_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, fewer than two players were answered, or
 /// the second is another.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -178,7 +178,7 @@ fn second_answered(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, or another player, or none, is answered
 /// last.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -211,7 +211,7 @@ async fn answered_with_their_id(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered representing something else, or nothing.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -229,7 +229,7 @@ fn answered_representing(world: &mut Accounts, name: String, representing: Strin
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered representing something.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -244,7 +244,7 @@ fn answered_representing_nothing(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered with another handicap, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -259,7 +259,7 @@ fn answered_with_the_handicap(world: &mut Accounts, name: String, handicap: Stri
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered with a handicap.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -274,7 +274,7 @@ fn answered_with_no_handicap(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered flying another flag, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -289,7 +289,7 @@ fn answered_flying(world: &mut Accounts, name: String, flag: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered flying a flag.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -304,7 +304,7 @@ fn answered_flying_no_flag(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered with another world ranking name, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -322,7 +322,7 @@ fn answered_with_the_world_ranking_name(world: &mut Accounts, name: String, rank
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered as not archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -337,7 +337,7 @@ fn answered_archived(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered as archived.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -352,7 +352,7 @@ fn answered_not_archived(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered as not having played.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -367,7 +367,7 @@ fn answered_having_played(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered as having played.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -382,7 +382,7 @@ fn answered_not_having_played(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered in any.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -400,7 +400,7 @@ fn answered_in_no_competitions(world: &mut Accounts, name: String) {
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered not in `competition`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -421,7 +421,7 @@ fn answered_in_the_competition(world: &mut Accounts, name: String, competition: 
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered in `competition`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -442,7 +442,7 @@ fn not_answered_in_the_competition(world: &mut Accounts, name: String, competiti
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered in another first, or in none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -460,7 +460,7 @@ fn first_competition_answered_in(world: &mut Accounts, name: String, competition
 ///
 /// Where nothing has been listed yet, listing was refused, `name` is not answered, or they are
 /// answered in another second, or in fewer than two.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

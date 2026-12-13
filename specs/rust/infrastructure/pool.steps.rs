@@ -5,7 +5,6 @@
 //! What a pool connects to is read off the pool and not off a connection made with it: nothing here
 //! needs a database, which is what keeps these scenarios quick. A pool connects only when it is
 //! first used, so the one made here never does.
-#![warn(clippy::pedantic)]
 use croquetscores_infrastructure::pool::{PoolSettings, connected_to, create_pool};
 use cucumber::{World, given, then, when};
 use sqlx::PgPool;
@@ -85,7 +84,7 @@ fn the_database_address(world: &mut Pools, address: String) {
 ///
 /// Never in practice: the address it is made from parses and has a host, so a password can be set
 /// on it, as `Pools::on_localhost` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -99,7 +98,7 @@ fn with_the_password(world: &mut Pools, password: String) {
 /// # Panics
 ///
 /// Never in practice, as `Pools::on_localhost` says.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -159,7 +158,7 @@ fn a_pool_is_made(world: &mut Pools) {
 ///
 /// Where no pool was made yet or the driver refused to make it, where `expected` is not an address
 /// the driver reads, or where the pool was handed another address or connects anywhere else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -180,7 +179,7 @@ fn connects_to(world: &mut Pools, expected: String) {
 ///
 /// Where no pool was made yet or the driver refused to make it, or where it connects to another
 /// host.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -196,7 +195,7 @@ fn connects_to_the_host(world: &mut Pools, host: String) {
 /// Where no pool was made yet or the driver refused to make it, or where it was handed another
 /// password. Never otherwise in practice: the address handed is one the driver read, so it parses
 /// and takes a password.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -217,7 +216,7 @@ fn connects_with_the_password(world: &mut Pools, password: String) {
 ///
 /// Where no pool was made yet or the driver refused to make it, or where it connects with another
 /// application name, or none.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -244,7 +243,7 @@ fn holds_at_most(world: &mut Pools, limit: u32) {
 /// # Panics
 ///
 /// Where no pool was made yet, or the driver was handed another address.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

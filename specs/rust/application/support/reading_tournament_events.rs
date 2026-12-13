@@ -152,7 +152,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event is answered, or the first is
 /// of another kind.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -167,7 +167,7 @@ fn the_first_is_a(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event is answered, or the last is
 /// of another kind.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -185,7 +185,7 @@ fn the_last_is_a(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where nothing has been read yet, the reading was refused, or no event answered is of `kind`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -199,7 +199,7 @@ fn one_is_a(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where nothing has been read yet, the reading was refused, or an event answered is of `kind`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -218,7 +218,7 @@ fn none_is_a(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event is answered, `at` cannot be
 /// read as a moment, or the first happened at another moment.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -278,7 +278,7 @@ fn kept_in_a(world: &Accounts, kind: &str, stream: &str) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event answered is of `kind`, or the
 /// first that is was kept in a stream of another kind.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -293,7 +293,7 @@ fn kept_in_the_competitions_stream(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event answered is of `kind`, or the
 /// first that is was kept in a stream of another kind.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -308,7 +308,7 @@ fn kept_in_the_commentarys_stream(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event answered is of `kind`, or the
 /// first that is was kept in a stream of another kind.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -324,7 +324,7 @@ fn kept_in_the_manager_notes_stream(world: &mut Accounts, kind: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, no event answered is of `sooner` or of
 /// `later`, or the first of `sooner` comes after the first of `later`.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
@@ -345,7 +345,7 @@ fn comes_before(world: &mut Accounts, sooner: String, later: String) {
 ///
 /// Where nothing has been read yet, the reading was refused, or they are of a tournament called
 /// something else.
-#[allow(
+#[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]

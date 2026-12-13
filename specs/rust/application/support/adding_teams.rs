@@ -291,7 +291,7 @@ fn about_the_team(world: &mut Accounts) {
 ///
 /// Where it has one, the scenario looks at no tournament, the application's tournaments are not
 /// stood up, or nothing is kept of the tournament.
-#[allow(
+#[expect(
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]
