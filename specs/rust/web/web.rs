@@ -10,6 +10,7 @@
 //! Run with `cargo test --test web` in `rust/`, which builds the site's programs first. A feature,
 //! or several, is named by a glob after `--`, as `-- --input 'specs/rust/web/common/**/*.feature'`,
 //! and a scenario by its name, as `-- --name 'its name'`; told neither, every feature is run.
+//! `-- --shard 2/8` runs an eighth of the features, as CI's shards each do.
 //! Scenarios are run one at a time, since they share one site, which each tells to forget what the
 //! last one left.
 

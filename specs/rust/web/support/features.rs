@@ -29,6 +29,32 @@ pub struct Cli {
         global = true
     )]
     pub features: Option<String>,
+
+    /// One share of the features, as `2/8` for the second of eight: every eighth feature, in the
+    /// order of their paths, from the second on. So that several runners, each on a machine of
+    /// its own, run every feature between them and none twice, as CI's shards do.
+    #[arg(long = "shard", value_name = "share", value_parser = share, global = true)]
+    pub shard: Option<Share>,
+}
+
+/// One share of the features: the `index`th of `count`, counted from one.
+#[derive(Clone, Copy, Debug)]
+pub struct Share {
+    index: usize,
+    count: usize,
+}
+
+/// A share as `--shard` is told it: two whole numbers with a slash between, the first from one
+/// to the second.
+fn share(told: &str) -> Result<Share, String> {
+    let refused = || format!("{told} is not a share such as 2/8");
+    let (index, count) = told.split_once('/').ok_or_else(refused)?;
+    let index: usize = index.parse().map_err(|_| refused())?;
+    let count: usize = count.parse().map_err(|_| refused())?;
+    if index == 0 || index > count {
+        return Err(refused());
+    }
+    Ok(Share { index, count })
 }
 
 /// The parser the runner reads its features with.
@@ -112,6 +138,15 @@ impl<I: AsRef<Path>> cucumber::Parser<I> for Features {
                     .build()
                     .expect("a walk of the features"),
             )
+        };
+        let files = match cli.shard {
+            Some(Share { index, count }) => files
+                .into_iter()
+                .enumerate()
+                .filter(|(at, _)| at % count == index - 1)
+                .map(|(_, file)| file)
+                .collect(),
+            None => files,
         };
         stream::iter(
             files
