@@ -101,7 +101,8 @@ impl<E: EventStore<Event = Event>> QueryHandler for ManagersOfTournamentHandler<
     ///
     /// # Panics
     ///
-    /// Never in practice: only where `Account::email_address` does, and it says why it does not.
+    /// Never in practice: only where `Account::email_address` or `managed_or_written_to_by` does,
+    /// and each says why it does not.
     async fn handle(&self, query: &ManagersOfTournament) -> Result<ManagersListed, Failure> {
         let ManagedOrWrittenTo {
             by,

@@ -655,7 +655,7 @@ fn the_record_is_deleted(world: &mut Accounts) {
 /// Where the scenario looks at no tournament, or nothing is kept of it, as
 /// `Accounts::the_tournament` says; where the tournament has no manager; where no folder for the
 /// export was made; or where a lock on the change to send has been poisoned by a panic while it was
-/// held.
+/// held. Otherwise never in practice: only where `update_of` does, and it says why it does not.
 #[given(expr = "the tournament is renamed {string} while it is being read")]
 async fn renamed_while_read(world: &mut Accounts, name: String) {
     let tournament = world.the_tournament().await;

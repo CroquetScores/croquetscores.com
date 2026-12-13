@@ -90,6 +90,11 @@ impl Command for AddPlayer {
 
 /// The rule `player` breaks of a player's own, as the field `player`, or nothing where it breaks
 /// none: asked as making the player asks it, before the tournament says where they come.
+///
+/// # Panics
+///
+/// Never in practice: only where `TournamentPlayer::ensure_valid` does, and it says why it does
+/// not.
 #[must_use]
 pub fn broken_by_player(player: &PlayerRequest) -> Vec<BrokenRule> {
     match TournamentPlayer::ensure_valid(&player.details()) {
@@ -109,6 +114,11 @@ pub struct AddPlayerValidator;
 impl CommandValidator for AddPlayerValidator {
     type Command = AddPlayer;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `broken_by_player` does, and it says why it does not.
     fn validate(&self, command: &AddPlayer) -> Vec<BrokenRule> {
         broken_by_player(&command.player)
     }

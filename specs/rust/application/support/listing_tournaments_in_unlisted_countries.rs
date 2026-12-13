@@ -55,6 +55,8 @@ impl Accounts {
 /// # Panics
 ///
 /// Where the site has no country called `name`, or the lock on the countries named is poisoned.
+/// Where the domain's tables of countries are not ones that make countries, which is a fault in
+/// them (`Countries::there_are`).
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"

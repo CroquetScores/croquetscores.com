@@ -178,6 +178,10 @@ fn sorted<'a>(
 /// The rows of `listed` sorted as the lists of tournaments are, by `sorting`, each row's start
 /// and name being what `keys` says of it, as the search's rows are sorted by their tournament's
 /// start and their own name.
+///
+/// # Panics
+///
+/// Never in practice: only where `by_name` does, and it says why it does not.
 pub(crate) fn sorted_by<'a, T>(
     listed: &'a [T],
     sorting: Option<Sorting>,
@@ -743,7 +747,7 @@ fn country_field(asked: &Asked, speaking: &Speaking<'_>) -> String {
 /// Where the reader's language, and the one it falls back to, have no words for a key it says, as
 /// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
 /// the domain's tables of countries are at fault, as `Countries::there_are` says, which is never so
-/// in practice.
+/// in practice. Nor where `sorted_by` does, and it says why it does not.
 #[must_use]
 pub fn table(
     listing: &Listing<'_>,
@@ -1073,7 +1077,8 @@ pub fn shown_on_year_page(year: i32) -> usize {
 ///
 /// Where the reader's language, and the one it falls back to, have no words for a key it says, as
 /// `Speaking::say` does. Where the domain's tables of countries are at fault, as
-/// `Countries::there_are` says, which is never so in practice.
+/// `Countries::there_are` says, which is never so in practice. Nor where `by_name` does, and it
+/// says why it does not.
 #[must_use]
 pub fn filter(website: Website, asked: &Asked, speaking: &Speaking<'_>, shown: usize) -> String {
     let nothing = HashMap::new();

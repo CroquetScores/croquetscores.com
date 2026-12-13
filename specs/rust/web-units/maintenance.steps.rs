@@ -634,6 +634,8 @@ fn the_servers_clock_reads(world: &mut Maintained, moment: String) {
 ///
 /// Where the scenario has not built the application, the server's clock reads a moment the site
 /// cannot hold, `address` is not an email address, or the account cannot be confirmed or kept.
+/// Otherwise never in practice: only where `Account::confirm` or `Account::register` does, and each
+/// says why it does not.
 #[given(expr = "{string} has an account, confirmed")]
 async fn has_an_account_confirmed(world: &mut Maintained, address: String) {
     let at = world.now();
@@ -661,7 +663,8 @@ async fn has_an_account_confirmed(world: &mut Maintained, address: String) {
 ///
 /// Where the scenario has not built the application, the server's clock reads a moment the site
 /// cannot hold, there is no role called `role`, the scenario made no account for `address`, or the
-/// account cannot be read, given the role or kept.
+/// account cannot be read, given the role or kept. Otherwise never in practice: only where
+/// `Account::add_role` does, and it says why it does not.
 #[given(expr = "{string} has been given the role {string}")]
 async fn has_been_given_the_role(world: &mut Maintained, address: String, role: String) {
     let at = world.now();

@@ -52,7 +52,8 @@ impl Accounts {
 ///
 /// Where no tournament called `name` was created, nothing is kept of it, the application's
 /// tournaments are not stood up or cannot be read, or the asking could not be sent, as
-/// `Accounts::ask_for_the_page` says.
+/// `Accounts::ask_for_the_page` says. Otherwise never in practice: only where `Tournament::address`
+/// does, and it says why it does not.
 #[when(expr = "the reader signed in to the account for {string} asks for the page of {string}")]
 async fn asks_for_the_page_of(world: &mut Accounts, address: String, name: String) {
     let id = world.tournament_named(&name);

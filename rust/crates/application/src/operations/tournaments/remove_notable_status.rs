@@ -110,7 +110,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemoveNotableStatusHandler
     /// `Tournament::address`, `Tournament::country`, `Tournament::finishes`, `Tournament::format`,
     /// `Tournament::international`, `Tournament::level_tests_drawn`, `Tournament::name`,
     /// `Tournament::national`, `Tournament::region`, `Tournament::sport`, `Tournament::starts`,
-    /// `Tournament::subtitle` or `Tournament::website` does, and each says why it does not.
+    /// `Tournament::subtitle`, `Tournament::website` or `Tournament::update` does, and each says
+    /// why it does not.
     async fn handle(&self, command: &RemoveNotableStatus) -> Result<(), Failure> {
         // Asked before the tournament is looked for, so that a reader who is not an administrator
         // is told nothing of which tournaments there are.

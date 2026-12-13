@@ -223,6 +223,12 @@ impl AddPlayersValidator {
 impl CommandValidator for AddPlayersValidator {
     type Command = AddPlayers;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `TournamentPlayer::ensure_valid` does, and it says why it does
+    /// not.
     fn validate(&self, command: &AddPlayers) -> Vec<BrokenRule> {
         let shape = Self::shape_broken_by(command);
         if !shape.is_empty() {

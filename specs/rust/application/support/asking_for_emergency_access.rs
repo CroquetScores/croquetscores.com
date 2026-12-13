@@ -118,7 +118,9 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `address` is not an email address, `name` is not a name, no part of the application keeps
-/// accounts, reading the account back fails, or confirming it is refused.
+/// accounts, reading the account back fails, or confirming it is refused. Otherwise never in
+/// practice: only where `Account::confirm` or `Account::register` does, and each says why it does
+/// not.
 async fn give_an_account(world: &mut Accounts, name: &str, address: &str, begun: i64) {
     world.people.push((name.to_owned(), address.to_owned()));
     let account = Account::register(
@@ -143,7 +145,8 @@ async fn give_an_account(world: &mut Accounts, name: &str, address: &str, begun:
 /// # Panics
 ///
 /// Where `address` is not an email address, `name` is not a name, no part of the application keeps
-/// accounts, reading the account back fails, or confirming it is refused.
+/// accounts, reading the account back fails, or confirming it is refused. Where `give_an_account`
+/// does, as it says.
 #[given(expr = "an account {string} at {string}")]
 async fn an_account(world: &mut Accounts, name: String, address: String) {
     give_an_account(world, &name, &address, 0).await;
@@ -156,7 +159,8 @@ async fn an_account(world: &mut Accounts, name: String, address: String) {
 /// Where `address` is not an email address, `name` is not a name, no part of the application keeps
 /// accounts, reading the account back fails, confirming it is refused, the time moved by is more
 /// milliseconds than an `i64` holds, or the moment moved to is further from the start of 1970 than
-/// a moment can be, as `shifted_by` says: no number a feature gives comes near either.
+/// a moment can be, as `shifted_by` says: no number a feature gives comes near either. Where
+/// `give_an_account` does, as it says.
 #[given(expr = "an account {string} at {string} begun {int} day(s) ago")]
 async fn an_account_begun_days_ago(world: &mut Accounts, name: String, address: String, days: i64) {
     give_an_account(world, &name, &address, days * A_DAY).await;
@@ -167,7 +171,8 @@ async fn an_account_begun_days_ago(world: &mut Accounts, name: String, address: 
 /// # Panics
 ///
 /// Where `name` is not a name, `address` is not an email address, or no part of the application
-/// keeps accounts.
+/// keeps accounts. Otherwise never in practice: only where `Account::bring_over` does, and it says
+/// why it does not.
 #[given(expr = "an account {string} at {string} brought over from the old site")]
 async fn an_account_from_the_old_site(world: &mut Accounts, name: String, address: String) {
     world.people.push((name.clone(), address.clone()));
@@ -189,7 +194,8 @@ async fn an_account_from_the_old_site(world: &mut Accounts, name: String, addres
 ///
 /// Where the scenario gave nobody an account called `name`, no account was registered at its email
 /// address, no part of the application keeps accounts, reading it back or looking for it fails, or
-/// it is still found there.
+/// it is still found there. Otherwise never in practice: only where `Account::forget` does, and it
+/// says why it does not.
 #[given(expr = "{string} is forgotten")]
 #[when(expr = "{string} is forgotten")]
 async fn is_forgotten(world: &mut Accounts, name: String) {

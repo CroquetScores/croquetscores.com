@@ -227,8 +227,8 @@ impl QueryHandler for GamesForAppsHandler {
     ///
     /// # Panics
     ///
-    /// Never in practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does,
-    /// and each says why it does not.
+    /// Never in practice: only where `CompetitionPlayerId::bye`, `TournamentPlayerId::bye` or
+    /// `matches_of_kept` does, and each says why it does not.
     async fn handle(&self, query: &GamesForApps) -> Result<GamesToTell, Failure> {
         let head = match self
             .contents

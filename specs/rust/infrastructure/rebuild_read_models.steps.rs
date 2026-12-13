@@ -169,7 +169,8 @@ impl Rebuild {
     /// # Panics
     ///
     /// Where no account was made, where `said` is not a JSON object or not what an event called
-    /// `name` says, where the store does not append it, or as `Rebuild::database` does.
+    /// `name` says, where the store does not append it, or as `Rebuild::database` does. Otherwise
+    /// never in practice: only where `Event::from_stored` does, and it says why it does not.
     async fn append_to_account(&mut self, name: &str, said: &Value) {
         let account = self.account.clone().expect("No account was made.");
         let expected = u64::try_from(self.next_version(&account) - 1).expect("a version");

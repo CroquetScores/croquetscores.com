@@ -430,6 +430,8 @@ fn answered_a_bye_in_place(world: &mut Accounts, ordinal: String) {
 ///
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, no player was answered in that place, or the one answered there has another id.
+/// Otherwise never in practice: only where `CompetitionPlayerId::bye` does, and it says why it does
+/// not.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -448,7 +450,8 @@ fn answered_in_place_with_the_id_of_a_bye(world: &mut Accounts, ordinal: String)
 ///
 /// Where `ordinal` is not a place a scenario says, nothing has been listed yet, listing was
 /// refused, no player was answered in that place, or the one answered there is another tournament
-/// player.
+/// player. Otherwise never in practice: only where `TournamentPlayerId::bye` does, and it says why
+/// it does not.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"

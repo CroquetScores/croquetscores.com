@@ -105,7 +105,8 @@ impl Accounts {
     /// Where the scenario looks at no competition or no tournament, nothing is kept of the
     /// tournament, it has no such competition, what is kept of the competition is not one, the
     /// application's tournaments are not stood up, cannot be read or do not take the change, or
-    /// `change` panics.
+    /// `change` panics. Otherwise never in practice: only where `Competition::from_stream` does,
+    /// and it says why it does not.
     async fn change_the_competition(
         &mut self,
         change: impl FnOnce(&mut Competition, &CompetitionType, ReadOnlyDate, &Tournament),
@@ -242,7 +243,8 @@ fn competitor_called(
 /// # Panics
 ///
 /// Where the domain refuses to add them, or the tournament could not be changed, as
-/// `Accounts::change_the_tournament` says.
+/// `Accounts::change_the_tournament` says. Otherwise never in practice: only where
+/// `Tournament::add_player` does, and it says why it does not.
 #[given(expr = "the tournament has the player {string}")]
 async fn has_the_player(world: &mut Accounts, name: String) {
     world
@@ -266,7 +268,8 @@ async fn has_the_player(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the tournament has no player called `name`, the domain refuses to move them, or the
-/// tournament could not be changed, as `Accounts::change_the_tournament` says.
+/// tournament could not be changed, as `Accounts::change_the_tournament` says. Otherwise never in
+/// practice: only where `Tournament::move_player` does, and it says why it does not.
 #[given(expr = "the tournament's player {string} is moved up")]
 async fn player_moved_up(world: &mut Accounts, name: String) {
     world
@@ -284,7 +287,8 @@ async fn player_moved_up(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the tournament has no player called `name`, the domain refuses to archive them, or the
-/// tournament could not be changed, as `Accounts::change_the_tournament` says.
+/// tournament could not be changed, as `Accounts::change_the_tournament` says. Otherwise never in
+/// practice: only where `Tournament::archive_player` does, and it says why it does not.
 #[given(expr = "the tournament's player {string} has been archived")]
 async fn player_archived(world: &mut Accounts, name: String) {
     world
@@ -302,7 +306,8 @@ async fn player_archived(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the tournament has no player called `name`, the domain refuses to restore them, or the
-/// tournament could not be changed, as `Accounts::change_the_tournament` says.
+/// tournament could not be changed, as `Accounts::change_the_tournament` says. Otherwise never in
+/// practice: only where `Tournament::restore_player` does, and it says why it does not.
 #[given(expr = "the tournament's player {string} has been restored")]
 async fn player_restored(world: &mut Accounts, name: String) {
     world
@@ -320,7 +325,8 @@ async fn player_restored(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the tournament has no player called `name`, the domain refuses to rename them, or the
-/// tournament could not be changed, as `Accounts::change_the_tournament` says.
+/// tournament could not be changed, as `Accounts::change_the_tournament` says. Otherwise never in
+/// practice: only where `Tournament::update_player` does, and it says why it does not.
 #[given(expr = "the tournament's player {string} has been renamed {string}")]
 async fn player_renamed(world: &mut Accounts, name: String, renamed: String) {
     world
@@ -353,7 +359,8 @@ async fn player_renamed(world: &mut Accounts, name: String, renamed: String) {
 /// # Panics
 ///
 /// Where `name` is not a competition's name, the domain refuses to add it, or the tournament could
-/// not be changed, as `Accounts::change_the_tournament` says.
+/// not be changed, as `Accounts::change_the_tournament` says. Otherwise never in practice: only
+/// where `CompetitionName::new` or `Tournament::add_block` does, and each says why it does not.
 #[given(expr = "the tournament has the block {string}")]
 async fn has_the_block(world: &mut Accounts, name: String) {
     let id = CompetitionId::mint();
@@ -383,7 +390,8 @@ async fn has_the_block(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `name` is not a competition's name, the domain refuses to add it, or the tournament could
-/// not be changed, as `Accounts::change_the_tournament` says.
+/// not be changed, as `Accounts::change_the_tournament` says. Otherwise never in practice: only
+/// where `CompetitionName::new` or `Tournament::add_knockout` does, and each says why it does not.
 #[given(expr = "the tournament has the knockout {string}")]
 async fn has_the_knockout(world: &mut Accounts, name: String) {
     let id = CompetitionId::mint();
@@ -413,7 +421,8 @@ async fn has_the_knockout(world: &mut Accounts, name: String) {
 /// Where the scenario looks at no competition, the tournament has no such competition, it is not a
 /// knockout, `ordinal` is not a round a scenario says or the knockout has no such round, `games`
 /// makes no draw, the domain refuses to update it, or the tournament could not be changed, as
-/// `Accounts::change_the_tournament` says.
+/// `Accounts::change_the_tournament` says. Otherwise never in practice: only where
+/// `Tournament::update_knockout` does, and it says why it does not.
 #[given(expr = "the competition's {word} round is made the best of {int}")]
 async fn round_made_the_best_of(world: &mut Accounts, ordinal: String, games: u32) {
     let id = world.competition_looked_at();
@@ -467,7 +476,8 @@ async fn round_made_the_best_of(world: &mut Accounts, ordinal: String, games: u3
 /// # Panics
 ///
 /// Where the domain refuses to add it, or the tournament could not be changed, as
-/// `Accounts::change_the_tournament` says.
+/// `Accounts::change_the_tournament` says. Otherwise never in practice: only where
+/// `Tournament::add_team` does, and it says why it does not.
 #[given(expr = "the tournament has the team {string}")]
 async fn has_the_team(world: &mut Accounts, name: String) {
     let id = TeamId::mint();
@@ -490,7 +500,8 @@ async fn has_the_team(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the scenario looks at no team, the domain refuses to add them, or the tournament could not
-/// be changed, as `Accounts::change_the_tournament` says.
+/// be changed, as `Accounts::change_the_tournament` says. Otherwise never in practice: only where
+/// `Tournament::add_team_player` does, and it says why it does not.
 #[given(expr = "the team has the player {string}")]
 async fn the_team_has_the_player(world: &mut Accounts, name: String) {
     let team = world
@@ -529,7 +540,8 @@ fn test_best_of(world: &mut Accounts, games: u32) {
 ///
 /// Where the tournament has fewer than two teams, the expected matches or the best-of the scenario
 /// said are not ones a test may have, the domain refuses to add it, or the tournament could not be
-/// changed, as `Accounts::change_the_tournament` says.
+/// changed, as `Accounts::change_the_tournament` says. Otherwise never in practice: only where
+/// `Tournament::add_test` or `Tournament::starts` does, and each says why it does not.
 #[given(expr = "the tournament has a test between its teams")]
 async fn has_a_test(world: &mut Accounts) {
     let id = CompetitionId::mint();
@@ -563,7 +575,8 @@ async fn has_a_test(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario looks at no competition, the domain refuses to archive it, or the tournament
-/// could not be changed, as `Accounts::change_the_tournament` says.
+/// could not be changed, as `Accounts::change_the_tournament` says. Otherwise never in practice:
+/// only where `Tournament::archive_competition` does, and it says why it does not.
 #[given(expr = "the competition is archived")]
 async fn competition_archived(world: &mut Accounts) {
     let id = world.competition_looked_at();
@@ -618,7 +631,8 @@ async fn the_competition_looked_at_is(world: &mut Accounts, name: String) {
 ///
 /// Where the tournament has no player called `name`, the tournament looked at has no manager, the
 /// domain refuses to enter them, or the competition could not be changed, as
-/// `Accounts::change_the_competition` says.
+/// `Accounts::change_the_competition` says. Otherwise never in practice: only where
+/// `Competition::enter_player` does, and it says why it does not.
 #[given(expr = "{string} is entered in the competition")]
 async fn entered(world: &mut Accounts, name: String) {
     let by = world.first_manager().await;
@@ -652,7 +666,8 @@ async fn entered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the tournament looked at has no manager, the domain refuses to enter it, or the
-/// competition could not be changed, as `Accounts::change_the_competition` says.
+/// competition could not be changed, as `Accounts::change_the_competition` says. Otherwise never in
+/// practice: only where `Competition::enter_bye` does, and it says why it does not.
 #[given(expr = "a bye is entered in the competition")]
 async fn bye_entered(world: &mut Accounts) {
     let by = world.first_manager().await;
@@ -669,7 +684,8 @@ async fn bye_entered(world: &mut Accounts) {
 ///
 /// Where `winner` or `loser` is not one who plays in the competition, as `competitor_called` says,
 /// the tournament looked at has no manager, the domain refuses to add the game, or the competition
-/// could not be changed, as `Accounts::change_the_competition` says.
+/// could not be changed, as `Accounts::change_the_competition` says. Otherwise never in practice:
+/// only where `Competition::add_game` does, and it says why it does not.
 #[given(expr = "{string} has beaten {string} in the competition")]
 async fn has_beaten(world: &mut Accounts, winner: String, loser: String) {
     let by = world.first_manager().await;
@@ -706,7 +722,8 @@ async fn has_beaten(world: &mut Accounts, winner: String, loser: String) {
 /// Where `name` is neither the tournament's player entered in the competition nor, in a test, a
 /// player of one of its teams, the tournament looked at has no manager, the domain refuses to
 /// withdraw them, or the competition could not be changed, as `Accounts::change_the_competition`
-/// says.
+/// says. Otherwise never in practice: only where `Competition::withdraw_player` does, and it says
+/// why it does not.
 #[given(expr = "{string} has withdrawn from the competition")]
 async fn has_withdrawn(world: &mut Accounts, name: String) {
     let by = world.first_manager().await;
@@ -727,6 +744,8 @@ async fn has_withdrawn(world: &mut Accounts, name: String) {
 /// Where `name` is neither the tournament's player entered in the competition nor, in a test, a
 /// player of one of its teams, the tournament looked at has no manager, the domain refuses to move
 /// them, or the competition could not be changed, as `Accounts::change_the_competition` says.
+/// Otherwise never in practice: only where `Competition::move_player` does, and it says why it does
+/// not.
 #[given(expr = "{string} is moved down in the competition")]
 async fn moved_down(world: &mut Accounts, name: String) {
     let by = world.first_manager().await;
@@ -746,6 +765,8 @@ async fn moved_down(world: &mut Accounts, name: String) {
 ///
 /// Where no game has been added, the tournament looked at has no manager, the domain refuses to
 /// archive it, or the competition could not be changed, as `Accounts::change_the_competition` says.
+/// Otherwise never in practice: only where `Competition::archive_game` does, and it says why it
+/// does not.
 #[given(expr = "the last game is archived")]
 async fn last_game_archived(world: &mut Accounts) {
     let by = world.first_manager().await;
@@ -769,6 +790,8 @@ async fn last_game_archived(world: &mut Accounts) {
 ///
 /// Where no game has been added, the tournament looked at has no manager, the domain refuses to
 /// restore it, or the competition could not be changed, as `Accounts::change_the_competition` says.
+/// Otherwise never in practice: only where `Competition::restore_game` does, and it says why it
+/// does not.
 #[given(expr = "the last game is restored")]
 async fn last_game_restored(world: &mut Accounts) {
     let by = world.first_manager().await;
@@ -840,7 +863,8 @@ async fn has_beaten_by_fractions(
 ///
 /// Where `winner` or `loser` is not one who plays in the competition, as `competitor_called` says,
 /// the tournament looked at has no manager, the domain refuses to add the game, or the competition
-/// could not be changed, as `Accounts::change_the_competition` says.
+/// could not be changed, as `Accounts::change_the_competition` says. Otherwise never in practice:
+/// only where `Competition::add_game` does, and it says why it does not.
 async fn play(world: &mut Accounts, winner: String, loser: String, scores: (Score, Score)) {
     let by = world.first_manager().await;
     let id = GameId::mint();
@@ -863,7 +887,8 @@ async fn play(world: &mut Accounts, winner: String, loser: String, scores: (Scor
 ///
 /// Where no such game is in use, as `game_between` says, the tournament looked at has no manager,
 /// the domain refuses to correct it, or the competition could not be changed, as
-/// `Accounts::change_the_competition` says.
+/// `Accounts::change_the_competition` says. Otherwise never in practice: only where
+/// `Competition::correct_game` does, and it says why it does not.
 #[given(expr = "the score of {string} beating {string} has been corrected to {int} to {int}")]
 async fn corrected(
     world: &mut Accounts,
@@ -897,7 +922,8 @@ async fn corrected(
 ///
 /// Where no such game is in use, as `game_between` says, the tournament looked at has no manager,
 /// the domain refuses to withdraw it, or the competition could not be changed, as
-/// `Accounts::change_the_competition` says.
+/// `Accounts::change_the_competition` says. Otherwise never in practice: only where
+/// `Competition::withdraw_game` does, and it says why it does not.
 #[given(expr = "the score of {string} beating {string} has been withdrawn")]
 async fn game_withdrawn(world: &mut Accounts, winner: String, loser: String) {
     let by = world.first_manager().await;
@@ -917,7 +943,8 @@ async fn game_withdrawn(world: &mut Accounts, winner: String, loser: String) {
 ///
 /// Where no such game is in use, as `game_between` says, the tournament looked at has no manager,
 /// the domain refuses to archive it, or the competition could not be changed, as
-/// `Accounts::change_the_competition` says.
+/// `Accounts::change_the_competition` says. Otherwise never in practice: only where
+/// `Competition::archive_game` does, and it says why it does not.
 #[given(expr = "the score of {string} beating {string} has been archived")]
 async fn game_archived(world: &mut Accounts, winner: String, loser: String) {
     let by = world.first_manager().await;
@@ -938,6 +965,8 @@ async fn game_archived(world: &mut Accounts, winner: String, loser: String) {
 /// Where `name` is neither the tournament's player entered in the competition nor, in a test, a
 /// player of one of its teams, the tournament looked at has no manager, the domain refuses to
 /// reverse it, or the competition could not be changed, as `Accounts::change_the_competition` says.
+/// Otherwise never in practice: only where `Competition::reverse_withdrawal` does, and it says why
+/// it does not.
 #[given(expr = "the withdrawal of {string} from the competition has been reversed")]
 async fn withdrawal_reversed(world: &mut Accounts, name: String) {
     let by = world.first_manager().await;
@@ -958,7 +987,8 @@ async fn withdrawal_reversed(world: &mut Accounts, name: String) {
 /// Where `name` is neither the tournament's player entered in the competition nor, in a test, a
 /// player of one of its teams, the tournament looked at has no manager, the domain refuses to
 /// remove them, or the competition could not be changed, as `Accounts::change_the_competition`
-/// says.
+/// says. Otherwise never in practice: only where `Competition::remove_player` does, and it says why
+/// it does not.
 #[given(expr = "{string} has been removed from the competition")]
 async fn removed(world: &mut Accounts, name: String) {
     let by = world.first_manager().await;
@@ -979,7 +1009,8 @@ async fn removed(world: &mut Accounts, name: String) {
 /// Where `direction` is neither up nor down, `name` is neither the tournament's player entered in
 /// the competition nor, in a test, a player of one of its teams, the tournament looked at has no
 /// manager, the domain refuses to move them, or the competition could not be changed, as
-/// `Accounts::change_the_competition` says.
+/// `Accounts::change_the_competition` says. Otherwise never in practice: only where
+/// `Competition::move_player` does, and it says why it does not.
 #[given(expr = "{string} has been moved {word} in the competition")]
 async fn moved(world: &mut Accounts, name: String, direction: String) {
     let by = world.first_manager().await;
@@ -1005,6 +1036,8 @@ async fn moved(world: &mut Accounts, name: String, direction: String) {
 /// Where `name` is neither the tournament's player entered in the competition nor, in a test, a
 /// player of one of its teams, the tournament looked at has no manager, the domain refuses to
 /// change it, or the competition could not be changed, as `Accounts::change_the_competition` says.
+/// Otherwise never in practice: only where `Competition::change_carry_forward` does, and it says
+/// why it does not.
 #[given(
     regex = r#"^"([^"]*)" has been given a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against) of (\d+)$"#
 )]
@@ -1195,7 +1228,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament or no competition, or the application's games are
-    /// not stood up or fail to answer.
+    /// not stood up or fail to answer. Where `Games::knockout_rounds_played` does, as it says an
+    /// implementation may.
     async fn knockout_rounds_played(&self) -> KnockoutRoundsPlayed {
         self.games()
             .knockout_rounds_played(&self.tournament_looked_at(), &self.competition_looked_at())
@@ -1209,7 +1243,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where the scenario looks at no tournament or no competition, or the application's games are not
-/// stood up or fail to answer.
+/// stood up or fail to answer. Where `knockout_rounds_played` does, as it says.
 #[when(expr = "the games are asked which rounds of the competition have a decided match")]
 async fn asked_rounds_decided(world: &mut Accounts) {
     let played = world.knockout_rounds_played().await;
@@ -1221,7 +1255,7 @@ async fn asked_rounds_decided(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the scenario looks at no tournament or no competition, or the application's games are not
-/// stood up or fail to answer.
+/// stood up or fail to answer. Where `knockout_rounds_played` does, as it says.
 #[when(expr = "the games are asked which rounds of the competition have a game")]
 async fn asked_rounds_with_games(world: &mut Accounts) {
     let played = world.knockout_rounds_played().await;

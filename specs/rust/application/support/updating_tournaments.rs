@@ -15,7 +15,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament, the application's tournaments are not stood up or
-    /// cannot be read, or the mediator panics on the update.
+    /// cannot be read, or the mediator panics on the update. Otherwise never in practice: only
+    /// where `update_of` does, and it says why it does not.
     async fn update_the_tournament(&mut self, account: &str) {
         let request = match self
             .tournaments_keeping()

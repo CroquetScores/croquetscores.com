@@ -140,8 +140,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for CorrectGameHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `Tournament::website` does, and it says why it does not.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Where
+    /// `keep_losers_knockouts_in_step` does, as it says. Otherwise never in practice: only where
+    /// `Tournament::website`, `Competition::correct_game` or `competition_managed_or_scored_by`
+    /// does, and each says why it does not.
     async fn handle(&self, command: &CorrectGame) -> Result<(), Failure> {
         let mut managed = competition_managed_or_scored_by(
             &self.tournaments,

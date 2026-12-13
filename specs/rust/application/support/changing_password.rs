@@ -74,9 +74,10 @@ fn the_new_password_confirmed(world: &mut Accounts, password: String) {
 ///
 /// # Panics
 ///
-/// Where the application's password hasher has not been stood up or fails to hash `password`,
-/// there is no account at `address`, the account is forgotten or not yet confirmed, or a lock on
-/// what is done meanwhile has been poisoned.
+/// Where the application's password hasher has not been stood up or fails to hash `password`, there
+/// is no account at `address`, the account is forgotten or not yet confirmed, or a lock on what is
+/// done meanwhile has been poisoned. Otherwise never in practice: only where
+/// `Account::set_new_password` does, and it says why it does not.
 #[given(
     expr = "the password of the account for {string} is changed to {string} while the new one is asked about"
 )]

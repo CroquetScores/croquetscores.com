@@ -295,7 +295,7 @@ impl<E: EventStore<Event = croquetscores_domain::events::Event>> CommandHandler
     /// `Links::make` does, as each says an implementation may. Where a moment it moves is moved
     /// further from the start of 1970 than a moment can be, as `shifted_by` says, which no length
     /// the application moves by comes near. Otherwise never in practice: only where
-    /// `Account::email_address` does, and it says why it does not.
+    /// `Account::email_address` or `Account::register` does, and each says why it does not.
     async fn handle(&self, command: &RegisterAccount) -> Result<(), Failure> {
         // Asked of every registration before anything else, and not only of one that writes a link,
         // so that a website that is not the site's is refused whatever the address: refused for some

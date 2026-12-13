@@ -34,7 +34,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament, nothing keeps tournaments, or nothing is kept of
-    /// the tournament.
+    /// the tournament. Otherwise never in practice: only where `Tournament::address` does, and it
+    /// says why it does not.
     async fn address_now(&self) -> String {
         self.the_tournament().await.address().to_string()
     }
@@ -77,7 +78,7 @@ impl Accounts {
 ///
 /// Where `address` is not an email address or no account was registered at it, or the tournament
 /// looked at has no competition called `name` or cannot be read back, as `slug_of` says; or where
-/// the page cannot be asked for, as `ask_for_the_page` says.
+/// the page cannot be asked for, as `ask_for_the_page` says. Where `address_now` does, as it says.
 #[when(expr = "the reader signed in to the account for {string} asks for the page of {string}")]
 async fn asks(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address).value().to_owned();
@@ -92,7 +93,7 @@ async fn asks(world: &mut Accounts, address: String, name: String) {
 ///
 /// Where no account has been taken hold of, or the tournament looked at has no competition called
 /// `name` or cannot be read back, as `slug_of` says; or where the page cannot be asked for, as
-/// `ask_for_the_page` says.
+/// `ask_for_the_page` says. Where `address_now` does, as it says.
 #[when(expr = "the reader signed in to that account asks for the page of {string}")]
 async fn asks_held(world: &mut Accounts, name: String) {
     let account = world.account_held();
@@ -126,7 +127,8 @@ async fn asks_at(world: &mut Accounts, address: String, name: String, at: String
 ///
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// looks at no tournament, nothing keeps tournaments, or nothing is kept of the tournament; or
-/// where the page cannot be asked for, as `ask_for_the_page` says.
+/// where the page cannot be asked for, as `ask_for_the_page` says. Where `address_now` does, as it
+/// says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the page at the slug {string}"
 )]

@@ -75,6 +75,11 @@ pub struct AddManagerNoteValidator;
 impl CommandValidator for AddManagerNoteValidator {
     type Command = AddManagerNote;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `broken_by_manager_note` does, and it says why it does not.
     fn validate(&self, command: &AddManagerNote) -> Vec<BrokenRule> {
         broken_by_manager_note(&command.title, &command.description)
     }
@@ -126,7 +131,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddManagerNoteHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `ManagerNote::add` does, and it says why it does not.
+    /// practice: only where `ManagerNote::add` or `ManagerNoteTitle::new` does, and each says why
+    /// it does not.
     async fn handle(&self, command: &AddManagerNote) -> Result<ManagerNoteId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let tournament = tournament_for(

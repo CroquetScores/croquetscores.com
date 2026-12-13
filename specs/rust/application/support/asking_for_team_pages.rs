@@ -34,7 +34,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament, nothing is kept of it, or the application's
-    /// tournaments are not stood up or cannot be read.
+    /// tournaments are not stood up or cannot be read. Otherwise never in practice: only where
+    /// `Tournament::address` does, and it says why it does not.
     async fn address_looked_at(&self) -> String {
         self.the_tournament().await.address().to_string()
     }
@@ -76,7 +77,8 @@ impl Accounts {
 ///
 /// Where the scenario looks at no tournament, nothing is kept of it, no tournament the scenario
 /// created has a team called `team`, the application's tournaments are not stood up or cannot be
-/// read, or the asking could not be sent, as `Accounts::ask_for_the_team_page` says.
+/// read, or the asking could not be sent, as `Accounts::ask_for_the_team_page` says. Where
+/// `address_looked_at` does, as it says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the page of the team {string}"
 )]
@@ -111,7 +113,7 @@ async fn asks_at(world: &mut Accounts, reader: String, team: String, address: St
 ///
 /// Where the scenario looks at no tournament, nothing is kept of it, the application's tournaments
 /// are not stood up or cannot be read, or the asking could not be sent, as
-/// `Accounts::ask_for_the_team_page` says.
+/// `Accounts::ask_for_the_team_page` says. Where `address_looked_at` does, as it says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the page of a team the tournament does not have"
 )]

@@ -240,7 +240,8 @@ fn read_together(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where there is no account at `address`, or reading it fails.
+/// Where there is no account at `address`, or reading it fails. Otherwise never in practice: only
+/// where `Account::forget` does, and it says why it does not.
 #[given(expr = "the account for {string} has been forgotten")]
 async fn has_been_forgotten(world: &mut Accounts, address: String) {
     let account = world.confirmed_account_for(&address).await;

@@ -83,6 +83,11 @@ impl<E: EventStore<Event = Event>> AccountsWithRoleHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for AccountsWithRoleHandler<E> {
     type Query = AccountsWithRole;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `by_name` does, and it says why it does not.
     async fn handle(&self, query: &AccountsWithRole) -> Result<Vec<AccountWithRole>, Failure> {
         let by = administrator_asking(&self.accounts, &query.account).await?;
         let role = role_named(&query.role, "AccountsWithRole.NoSuchRole")?;

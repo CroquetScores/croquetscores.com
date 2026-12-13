@@ -114,7 +114,8 @@ impl Addresses {
     /// # Panics
     ///
     /// Where the scenario has said no moment, `more` is not an object, or an event of `name` cannot
-    /// be read from what it says, which is a fault in the steps.
+    /// be read from what it says, which is a fault in the steps. Otherwise never in practice: only
+    /// where `Event::from_stored` does, and it says why it does not.
     fn event(&self, name: &str, more: &serde_json::Value) -> Event {
         let mut data = json!({
             "createdBy": "account/00000000-0000-4000-8000-000000000001",
@@ -320,8 +321,8 @@ async fn moved(world: &mut Addresses, address: String) {
 ///
 /// # Panics
 ///
-/// Where no tournament has been made, the scenario has said no moment, or the read model cannot
-/// be stood up.
+/// Where no tournament has been made, the scenario has said no moment, or the read model cannot be
+/// stood up. Where `Addresses::event` does, as it says.
 #[given(expr = "it is archived")]
 async fn archived(world: &mut Addresses) {
     let archived = world.event("tournament-archived", &json!({}));

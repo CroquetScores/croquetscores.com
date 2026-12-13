@@ -280,7 +280,8 @@ async fn says_nothing_more(world: &mut Accounts, title: String, name: String) {
 ///
 /// Where another account added it, it recorded nothing, no tournament called `name` was created, no
 /// account was registered at `address`, the application's tournaments are not stood up, or reading
-/// the notes fails or their events.
+/// the notes fails or their events. Otherwise never in practice: only where `Event::data` does, and
+/// it says why it does not.
 #[then(expr = "the manager note {string} of {string} was added by the account for {string}")]
 async fn was_added_by(world: &mut Accounts, title: String, name: String, address: String) {
     let id = world
@@ -299,7 +300,8 @@ async fn was_added_by(world: &mut Accounts, title: String, name: String, address
 /// # Panics
 ///
 /// Where it is found elsewhere, nothing is kept of it, no tournament called `name` was created, the
-/// application's tournaments are not stood up, or reading the notes fails.
+/// application's tournaments are not stood up, or reading the notes fails. Otherwise never in
+/// practice: only where `ManagerNote::slug` does, and it says why it does not.
 #[then(expr = "the manager note {string} of {string} is found at {string}")]
 async fn found_at(world: &mut Accounts, title: String, name: String, slug: String) {
     let note = world.manager_note_called(&title, &name).await;

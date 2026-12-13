@@ -68,6 +68,12 @@ pub struct StartCommentaryValidator;
 impl CommandValidator for StartCommentaryValidator {
     type Command = StartCommentary;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `broken_by_commentary_title` does, and it says why it does
+    /// not.
     fn validate(&self, command: &StartCommentary) -> Vec<BrokenRule> {
         broken_by_commentary_title(&command.title)
     }
@@ -121,7 +127,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for StartCommentaryHandler<E> 
     /// # Panics
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `Commentary::start` does, and it says why it does not.
+    /// practice: only where `Commentary::start` or `CommentaryTitle::new` does, and each says why
+    /// it does not.
     async fn handle(&self, command: &StartCommentary) -> Result<CommentaryId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let tournament = tournament_for(

@@ -133,6 +133,11 @@ impl PublicPlayersOfTournamentHandler {
 impl QueryHandler for PublicPlayersOfTournamentHandler {
     type Query = PublicPlayersOfTournament;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `by_name` does, and it says why it does not.
     async fn handle(
         &self,
         query: &PublicPlayersOfTournament,

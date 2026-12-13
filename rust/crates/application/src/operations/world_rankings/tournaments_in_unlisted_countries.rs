@@ -91,7 +91,8 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentsInUnlistedCountri
     ///
     /// Where `WorldRankingCountries::countries_of` does, as it says an implementation may. Where
     /// the domain's tables of countries are not ones that make countries, which is a fault in them
-    /// (`Countries::there_are`).
+    /// (`Countries::there_are`). Otherwise never in practice: only where `by_name` does, and it
+    /// says why it does not.
     async fn handle(
         &self,
         query: &TournamentsInUnlistedCountries,

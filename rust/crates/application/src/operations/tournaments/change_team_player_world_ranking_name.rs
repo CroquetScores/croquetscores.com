@@ -130,7 +130,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeTeamPlayerWorldRanki
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Tournament::change_team_player_world_ranking_name` does, and it says
+    /// why it does not.
     async fn handle(&self, command: &ChangeTeamPlayerWorldRankingName) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

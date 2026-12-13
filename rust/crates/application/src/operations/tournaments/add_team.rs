@@ -82,6 +82,10 @@ impl Command for AddTeam {
 
 /// The rule `team` breaks of a team's own, as the field `field`, or nothing where it breaks none:
 /// asked as making the team asks it, before the tournament says where it comes.
+///
+/// # Panics
+///
+/// Never in practice: only where `Team::ensure_valid` does, and it says why it does not.
 #[must_use]
 pub fn broken_by_team(team: &TeamRequest, field: &'static str) -> Vec<BrokenRule> {
     match Team::ensure_valid(&team.details()) {
@@ -101,6 +105,11 @@ pub struct AddTeamValidator;
 impl CommandValidator for AddTeamValidator {
     type Command = AddTeam;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `broken_by_team` does, and it says why it does not.
     fn validate(&self, command: &AddTeam) -> Vec<BrokenRule> {
         broken_by_team(&command.team, "team")
     }

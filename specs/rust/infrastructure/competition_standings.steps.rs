@@ -46,7 +46,8 @@ async fn the_read_model(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where no tournament called `tournament` was created, it refuses the Swiss, or the read models do
-/// not take what it records, as `HeldTournaments::done_to` says.
+/// not take what it records, as `HeldTournaments::done_to` says. Otherwise never in practice: only
+/// where `CompetitionName::new` or `Tournament::add_swiss` does, and each says why it does not.
 #[given(expr = "a Swiss named {string} is made in {string}")]
 async fn swiss_made(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.competition_remembered(&name, &tournament);
@@ -67,7 +68,8 @@ async fn swiss_made(world: &mut HeldTournaments, name: String, tournament: Strin
 /// # Panics
 ///
 /// Where no competition called `competition` was added to `tournament`, the tournament refuses the
-/// change, or the read models do not take what it records.
+/// change, or the read models do not take what it records. Otherwise never in practice: only where
+/// `CompetitionName::new` or `Tournament::update_block` does, and each says why it does not.
 #[given(expr = "the tie break of {string} of {string} is changed to who beat who")]
 async fn tie_break_changed(world: &mut HeldTournaments, competition: String, tournament: String) {
     let id = world.the_competition_id(&competition, &tournament);
@@ -94,6 +96,8 @@ async fn tie_break_changed(world: &mut HeldTournaments, competition: String, tou
 ///
 /// Where `player` was not entered in `competition` of `tournament`, either cannot be read from what
 /// it recorded, the competition refuses the change, or the read models do not take what it records.
+/// Otherwise never in practice: only where `Competition::change_carry_forward` does, and it says
+/// why it does not.
 #[given(expr = "the player {string} in {string} of {string} carries forward {int} match wins")]
 async fn carries_forward(
     world: &mut HeldTournaments,

@@ -336,7 +336,11 @@ async fn search_page(
     Ok(sent_page(headers, html))
 }
 
-// `one` and `other` in the order of the reader's language, or of English where it has none.
+/// `one` and `other` in the order of the reader's language, or of English where it has none.
+///
+/// # Panics
+///
+/// Never in practice: only where `by_name` does, and it says why it does not.
 pub(crate) fn named(speaking: &Speaking<'_>, one: &str, other: &str) -> Ordering {
     by_name_in(speaking.language.tag).map_or_else(
         |_| by_name(one, other),

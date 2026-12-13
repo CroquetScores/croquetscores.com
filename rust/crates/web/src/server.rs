@@ -3026,7 +3026,7 @@ impl TournamentsToControl for KeptTournaments {
     /// # Panics
     ///
     /// Never in practice, as the tournament's own accessors say: what it recorded is what it can
-    /// apply.
+    /// apply. Nor where `plain_tournament` does, and it says why it does not.
     async fn kept_of(
         &self,
         id: &str,
@@ -3281,7 +3281,8 @@ impl AccountsToControl for KeptAccounts {
     /// # Panics
     ///
     /// Where `AggregateRepository::save` does, as `EventStore::append_events` says an
-    /// implementation may.
+    /// implementation may. Otherwise never in practice: only where `Account::add_role` or
+    /// `Account::remove_role` does, and each says why it does not.
     async fn change_role(
         &self,
         address: &EmailAddress,
@@ -3302,7 +3303,8 @@ impl AccountsToControl for KeptAccounts {
     /// # Panics
     ///
     /// Where `AggregateRepository::save` does, as `EventStore::append_events` says an
-    /// implementation may.
+    /// implementation may. Otherwise never in practice: only where `Account::link_google_account`
+    /// does, and it says why it does not.
     async fn link_google_account(
         &self,
         address: &EmailAddress,
@@ -3328,6 +3330,8 @@ impl AccountsToControl for KeptAccounts {
     ///
     /// Where `EmailAddressHasher::hash` does, as it says an implementation may, or where
     /// `AggregateRepository::save` does, as `EventStore::append_events` says an implementation may.
+    /// Otherwise never in practice: only where `Account::bring_over` does, and it says why it does
+    /// not.
     async fn bring_over(
         &self,
         address: &EmailAddress,

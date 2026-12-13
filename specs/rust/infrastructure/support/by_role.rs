@@ -54,6 +54,7 @@ impl Accounts {
 ///
 /// Where there is no role called `role`, where no account has been registered or nothing keeps
 /// accounts yet, or where the account cannot be read back, or where the account refuses the role.
+/// Otherwise never in practice: only where `Account::add_role` does, and it says why it does not.
 #[given(expr = "the account is given the role {string}")]
 async fn given_the_role(world: &mut Accounts, role: String) {
     let role = role_called(&role);
@@ -71,7 +72,8 @@ async fn given_the_role(world: &mut Accounts, role: String) {
 ///
 /// Where there is no role called `role`, where no account has been registered or nothing keeps
 /// accounts yet, or where the account cannot be read back, or where the account refuses to give the
-/// role up.
+/// role up. Otherwise never in practice: only where `Account::remove_role` does, and it says why it
+/// does not.
 #[given(expr = "the role {string} is taken from the account")]
 async fn taken_from_the_account(world: &mut Accounts, role: String) {
     let role = role_called(&role);

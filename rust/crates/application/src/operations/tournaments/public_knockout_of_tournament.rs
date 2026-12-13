@@ -209,8 +209,8 @@ impl QueryHandler for PublicKnockoutOfTournamentHandler {
     ///
     /// # Panics
     ///
-    /// Never in practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does,
-    /// and each says why it does not.
+    /// Never in practice: only where `CompetitionPlayerId::bye`, `TournamentPlayerId::bye`,
+    /// `CompetitionPlayer::is_bye` or `matches_of_kept` does, and each says why it does not.
     async fn handle(&self, query: &PublicKnockoutOfTournament) -> Result<KnockoutToRead, Failure> {
         let tournament = tournament_of_page(
             self.addresses.as_ref(),

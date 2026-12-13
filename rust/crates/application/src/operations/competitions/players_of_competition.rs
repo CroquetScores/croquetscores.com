@@ -118,6 +118,12 @@ impl<E: EventStore<Event = Event>> PlayersOfCompetitionHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfCompetitionHandler<E> {
     type Query = PlayersOfCompetition;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Competition::all_players`, `Competition::drawn_against`,
+    /// `CompetitionPlayer::is_bye` or `competition_of` does, and each says why it does not.
     async fn handle(
         &self,
         query: &PlayersOfCompetition,

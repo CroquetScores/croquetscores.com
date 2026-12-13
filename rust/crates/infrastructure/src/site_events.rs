@@ -25,9 +25,14 @@ impl EventRegistry for SiteEvents {
         })
     }
 
-    // Read leniently: a key the domain has no field for is passed over rather than refused, since a
-    // rollback to the old site may append one this does not know, and refusing it would leave its
-    // whole stream unreadable.
+    /// Read leniently: a key the domain has no field for is passed over rather than refused, since
+    /// a rollback to the old site may append one this does not know, and refusing it would leave
+    /// its whole stream unreadable.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Event::from_stored_leniently` does, and it says why it does
+    /// not.
     fn read_back(&self, kept: &KeptEvent) -> Result<Event, Refused> {
         match Event::from_stored_leniently(&kept.name, &kept.data) {
             Ok((event, _passed_over)) => Ok(event),

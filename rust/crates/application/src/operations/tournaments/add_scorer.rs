@@ -116,7 +116,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddScorerHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Tournament::add_scorer` does, and it says why it does not.
     async fn handle(&self, command: &AddScorer) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

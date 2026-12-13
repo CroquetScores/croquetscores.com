@@ -100,7 +100,8 @@ impl Tournament {
     ///
     /// Never in practice: a name that passes is one a slug can be made of, `slugs_for` always has a
     /// last, the images there are make flags, a tournament is made by creating it or rebuilt from a
-    /// stream that did, and what is recorded is what a tournament can apply.
+    /// stream that did, and what is recorded is what a tournament can apply. Nor where
+    /// `order_after` does, and it says why it does not.
     pub fn add_player(
         &mut self,
         id: TournamentPlayerId,
@@ -208,7 +209,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: what is recorded is what a tournament can apply.
+    /// Never in practice: what is recorded is what a tournament can apply. Nor where `order_after`
+    /// does, and it says why it does not.
     pub fn archive_player(
         &mut self,
         id: &TournamentPlayerId,
@@ -247,7 +249,8 @@ impl Tournament {
     /// # Panics
     ///
     /// Never in practice: once the players are spaced out there is room to move into, and what is
-    /// recorded is what a tournament can apply.
+    /// recorded is what a tournament can apply. Nor where `order_past` does, and it says why it
+    /// does not.
     pub fn move_player(
         &mut self,
         id: &TournamentPlayerId,

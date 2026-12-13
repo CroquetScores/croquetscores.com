@@ -193,7 +193,8 @@ impl Commentaries {
     ///
     /// Where the scenario has said no moment, `name` and what it says are not an event the site
     /// reads, no commentary was started called `title`, the scenario's database cannot be made or
-    /// reached, as `ScenarioDatabase::create` says, or projecting fails.
+    /// reached, as `ScenarioDatabase::create` says, or projecting fails. Otherwise never in
+    /// practice: only where `Event::from_stored` does, and it says why it does not.
     async fn append_to(&mut self, title: &str, name: &str, more: serde_json::Value, kept: bool) {
         let mut data = json!({"createdBy": WRITER, "occurredAt": self.moment()});
         data.as_object_mut()
@@ -257,7 +258,8 @@ async fn started_by(world: &mut Commentaries, title: String, name: String, write
 /// # Panics
 ///
 /// Where the scenario has said no moment, the scenario's database cannot be made or reached, or the
-/// accounts' read model does not take the events.
+/// accounts' read model does not take the events. Otherwise never in practice: only where
+/// `Event::from_stored` does, and it says why it does not.
 #[given(expr = "the account {string} is forgotten")]
 async fn account_forgotten(world: &mut Commentaries, account: String) {
     let said = |name: &str, more: serde_json::Value| {
@@ -335,7 +337,8 @@ impl Commentaries {
     /// # Panics
     ///
     /// Where the scenario has said no moment, the scenario's database cannot be made or reached, as
-    /// `ScenarioDatabase::create` says, or projecting fails.
+    /// `ScenarioDatabase::create` says, or projecting fails. Otherwise never in practice: only
+    /// where `Event::from_stored` does, and it says why it does not.
     async fn start(&mut self, title: String, name: &str, slug: String, writer: &str, kept: bool) {
         let tournament = self.tournament_called(name);
         let event = Event::from_stored(
@@ -364,7 +367,8 @@ impl Commentaries {
 /// # Panics
 ///
 /// Where the scenario has said no moment, no commentary was started called `title`, the scenario's
-/// database cannot be made or reached, or projecting fails.
+/// database cannot be made or reached, or projecting fails. Otherwise never in practice: only where
+/// `Event::from_stored` does, and it says why it does not.
 #[given(expr = "the title of {string} is changed to {string}")]
 async fn title_changed(world: &mut Commentaries, title: String, to: String) {
     let event = Event::from_stored(

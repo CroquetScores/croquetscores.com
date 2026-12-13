@@ -116,6 +116,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ForgetAccountHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` or `Links::read` does, as each says an implementation may.
+    /// Otherwise never in practice: only where `Account::forget` does, and it says why it does not.
     async fn handle(&self, command: &ForgetAccount) -> Result<AccountId, Failure> {
         let reader = AccountId::from_str(&command.reader).map_err(|failure| {
             Refused::new(

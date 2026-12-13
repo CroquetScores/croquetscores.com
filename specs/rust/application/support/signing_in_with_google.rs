@@ -30,6 +30,8 @@ impl Accounts {
 /// # Panics
 ///
 /// Where linking is refused, or no account is found at `address`, or nothing keeps accounts.
+/// Otherwise never in practice: only where `Account::link_google_account` does, and it says why it
+/// does not.
 #[given(expr = "the account for {string} was linked to the Google account {string}")]
 async fn was_linked(world: &mut Accounts, address: String, subject: String) {
     let account = world.the_account_at(&address).await;
@@ -44,7 +46,8 @@ async fn was_linked(world: &mut Accounts, address: String, subject: String) {
 /// # Panics
 ///
 /// Where `name` is not a person's name, or the account refuses it; or where no account is found at
-/// `address`, or nothing keeps accounts.
+/// `address`, or nothing keeps accounts. Otherwise never in practice: only where
+/// `Account::change_name` does, and it says why it does not.
 #[given(expr = "the account for {string} is called {string}")]
 async fn is_called(world: &mut Accounts, address: String, name: String) {
     let account = world.the_account_at(&address).await;
@@ -105,9 +108,10 @@ fn looks_too_early(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where the scenario has done nothing to an account yet, or the lock on what the next finding
-/// does is poisoned; or where the account cannot be read back, as `changed_later` says. What is
-/// kept later panics where keeping it fails.
+/// Where the scenario has done nothing to an account yet, or the lock on what the next finding does
+/// is poisoned; or where the account cannot be read back, as `changed_later` says. What is kept
+/// later panics where keeping it fails. Otherwise never in practice: only where
+/// `Account::email_address` or `Account::forget` does, and each says why it does not.
 #[given(expr = "the next signing in with Google finds its account before it is forgotten")]
 async fn finds_before_forgotten(world: &mut Accounts) {
     let address = world

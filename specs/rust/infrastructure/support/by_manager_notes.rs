@@ -133,7 +133,8 @@ impl ManagerNotes {
     ///
     /// Where no note was added called `title`, where the scenario has said no moment, where `more`
     /// is not a JSON object or not what an event of `name` says, or as `ManagerNotes::project`
-    /// does.
+    /// does. Otherwise never in practice: only where `Event::from_stored` does, and it says why it
+    /// does not.
     async fn append_to(&mut self, title: &str, name: &str, more: serde_json::Value) {
         let mut data = json!({"createdBy": WRITER, "occurredAt": self.moment()});
         data.as_object_mut()
@@ -158,7 +159,8 @@ impl ManagerNotes {
     ///
     /// # Panics
     ///
-    /// Where the scenario has said no moment, or as `ManagerNotes::project` does.
+    /// Where the scenario has said no moment, or as `ManagerNotes::project` does. Otherwise never
+    /// in practice: only where `Event::from_stored` does, and it says why it does not.
     async fn add(&mut self, title: &str, name: &str, id: ManagerNoteId) {
         let tournament = self.tournament_called(name);
         let event = Event::from_stored(

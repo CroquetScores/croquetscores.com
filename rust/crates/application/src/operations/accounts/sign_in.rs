@@ -178,7 +178,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for SignInHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Account::hash_password_again` or `Account::sign_in` does, and each
+    /// says why it does not.
     async fn handle(&self, command: &SignIn) -> Result<AccountId, Failure> {
         let at = command.stamp().requested_at();
         let password = trim(&command.password);

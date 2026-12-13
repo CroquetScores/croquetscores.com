@@ -231,7 +231,8 @@ fn the_moment(world: &mut Things, written: String) {
 ///
 /// # Panics
 ///
-/// Where no account, or no moment, has been named.
+/// Where no account, or no moment, has been named. Where the thing cannot apply what it records, as
+/// `AggregateRoot::record` says.
 #[given(expr = "a new example thing is opened as {string}")]
 fn a_new_example_thing(world: &mut Things, name: String) {
     let mut thing = Thing::new(Id::mint(), ThingState::default());
@@ -248,7 +249,8 @@ fn a_new_example_thing(world: &mut Things, name: String) {
 /// # Panics
 ///
 /// Where no account, or no moment, has been named, or there is no example thing: none was opened,
-/// or the last load found nothing.
+/// or the last load found nothing. Where the thing cannot apply what it records, as
+/// `AggregateRoot::record` says.
 #[given(expr = "it is renamed {string}")]
 fn it_is_renamed(world: &mut Things, name: String) {
     let (by, at) = (world.who(), world.when());
@@ -263,7 +265,8 @@ fn it_is_renamed(world: &mut Things, name: String) {
 ///
 /// # Panics
 ///
-/// Where no account, or no moment, has been named, or there is no copy `which`.
+/// Where no account, or no moment, has been named, or there is no copy `which`. Where the thing
+/// cannot apply what it records, as `AggregateRoot::record` says.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"

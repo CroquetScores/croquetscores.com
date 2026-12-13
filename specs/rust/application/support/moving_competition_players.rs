@@ -65,6 +65,10 @@ fn named(player: String) -> Moved {
 }
 
 /// A bye, which every bye's id names, with the order it has.
+///
+/// # Panics
+///
+/// Never in practice: only where `CompetitionPlayerId::bye` does, and it says why it does not.
 fn a_bye(order: Option<i64>) -> Moved {
     Moved {
         player: CompetitionPlayerId::bye().to_string(),
@@ -236,8 +240,9 @@ async fn moves_one_written_as(
 /// tournament or nothing is kept of it or of `competition`, or as `move_the_competition_player`
 /// does: the scenario neither wrote a tournament nor looks at one, it wrote no competition's id and
 /// the tournament has no competition called `competition`, the application's tournaments are not
-/// stood up or cannot be read, or the mediator panics on the
-/// request.
+/// stood up or cannot be read, or the mediator panics on the request. Where `competition_as_kept`
+/// does, as it says. Otherwise never in practice: only where `Competition::all_players`,
+/// `CompetitionPlayer::is_bye` or `a_bye` does, and each says why it does not.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the bye in the (\w+) place of "([^"]*)" (up|down)$"#
 )]
@@ -278,7 +283,8 @@ async fn moves_the_bye_at(
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// neither wrote a tournament nor looks at one, it wrote no competition's id and the tournament has
 /// no competition called `competition`, the application's tournaments are not stood up or cannot be
-/// read, or the mediator panics on the request.
+/// read, or the mediator panics on the request. Otherwise never in practice: only where `a_bye`
+/// does, and it says why it does not.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves the bye with the order (\d+) in "([^"]*)" (up|down)$"#
 )]
@@ -303,7 +309,8 @@ async fn moves_the_bye_with_order(
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// neither wrote a tournament nor looks at one, it wrote no competition's id and the tournament has
 /// no competition called `competition`, the application's tournaments are not stood up or cannot be
-/// read, or the mediator panics on the request.
+/// read, or the mediator panics on the request. Otherwise never in practice: only where `a_bye`
+/// does, and it says why it does not.
 #[when(
     regex = r#"^the reader signed in to the account for "([^"]*)" moves a bye with no order in "([^"]*)" (up|down)$"#
 )]

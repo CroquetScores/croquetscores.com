@@ -218,6 +218,11 @@ fn a_player_in_a_competition_with_the_order_is_made(world: &mut Competitions, or
     }
 }
 
+/// Finds the order after every player.
+///
+/// # Panics
+///
+/// Never in practice: only where `order_after` does, and it says why it does not.
 #[when("the order after every player is found")]
 fn the_order_after_every_player_is_found(world: &mut Competitions) {
     world.order_found = Some(order_after(

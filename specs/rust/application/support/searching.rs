@@ -130,7 +130,8 @@ async fn so_many_tournaments(world: &mut Accounts, organiser: String, count: usi
 /// # Panics
 ///
 /// Where adding a player is refused, as it is where the tournament already has a player of that
-/// name; or where the tournament cannot be read back or kept, or it has no manager.
+/// name; or where the tournament cannot be read back or kept, or it has no manager. Otherwise never
+/// in practice: only where `Tournament::add_player` does, and it says why it does not.
 #[given(expr = "{int} players are called {string} followed by a number")]
 async fn so_many_players(world: &mut Accounts, count: usize, name: String) {
     world
@@ -159,7 +160,8 @@ async fn so_many_players(world: &mut Accounts, count: usize, name: String) {
 ///
 /// Where `name` and a number is not a competition's name, or adding a block is refused, as it is
 /// where the tournament already has a competition of that name; or where the tournament cannot be
-/// read back or kept, or it has no manager.
+/// read back or kept, or it has no manager. Otherwise never in practice: only where
+/// `CompetitionName::new` or `Tournament::add_block` does, and each says why it does not.
 #[given(expr = "{int} blocks are called {string} followed by a number")]
 async fn so_many_blocks(world: &mut Accounts, count: usize, name: String) {
     world

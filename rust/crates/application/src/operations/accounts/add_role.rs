@@ -128,7 +128,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddRoleHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Account::add_role` does, and it says why it does not.
     async fn handle(&self, command: &AddRole) -> Result<(), Failure> {
         let by = administrator_asking(&self.accounts, &command.account).await?;
         let role = role_named(&command.role, "AddRole.NoSuchRole")?;

@@ -87,6 +87,11 @@ impl<E: EventStore<Event = Event>> TeamsOfTournamentHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for TeamsOfTournamentHandler<E> {
     type Query = TeamsOfTournament;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `managed_or_ranked_by` does, and it says why it does not.
     async fn handle(&self, query: &TeamsOfTournament) -> Result<Vec<ListedTeam>, Failure> {
         let tournament = managed_or_ranked_by(
             &self.tournaments,

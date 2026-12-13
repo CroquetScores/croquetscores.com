@@ -188,7 +188,8 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
     ///
     /// Where the domain's tables of countries are not ones that make countries, which is a fault in
     /// them (`Countries::there_are`). Otherwise never in practice: only where
-    /// `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does, and each says why it does not.
+    /// `CompetitionPlayerId::bye`, `TournamentPlayerId::bye` or `matches_of_kept` does, and each
+    /// says why it does not.
     async fn handle(&self, query: &PublicRankingsOfTournament) -> Result<RankingsToRead, Failure> {
         let page = tournament_of_page(
             self.addresses.as_ref(),

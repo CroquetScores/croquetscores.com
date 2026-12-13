@@ -22,6 +22,10 @@ use crate::failure::Failure;
 
 /// Every rule of its own a note's `title` and `description` break, the title's before the
 /// description's, as the panel asks them.
+///
+/// # Panics
+///
+/// Never in practice: only where `ManagerNoteTitle::new` does, and it says why it does not.
 #[must_use]
 pub fn broken_by_manager_note(title: &str, description: &str) -> Vec<BrokenRule> {
     let mut broken = Vec::new();

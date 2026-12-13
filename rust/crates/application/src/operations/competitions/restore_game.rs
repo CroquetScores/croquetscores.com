@@ -106,7 +106,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for RestoreGameHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Where
+    /// `keep_losers_knockouts_in_step` does, as it says. Otherwise never in practice: only where
+    /// `Competition::restore_game` or `competition_managed_or_scored_by` does, and each says why it
+    /// does not.
     async fn handle(&self, command: &RestoreGame) -> Result<(), Failure> {
         let mut managed = competition_managed_or_scored_by(
             &self.tournaments,

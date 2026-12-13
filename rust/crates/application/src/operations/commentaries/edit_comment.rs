@@ -122,7 +122,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for EditCommentHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `Commentary::tournament` does, and it says why it does not.
+    /// practice: only where `Commentary::tournament` or `Commentary::edit_comment` does, and each
+    /// says why it does not.
     async fn handle(&self, command: &EditComment) -> Result<(), Failure> {
         let (by, mut commentary) = commentary_asked_by(
             &self.tournaments,

@@ -228,7 +228,8 @@ async fn moves_written(
 ///
 /// Where it is another game, `competition` has no game there, `winner` or `loser` does not play it,
 /// the scenario looks at no tournament, nothing is kept of it or of `competition`, or the
-/// application's tournaments are not stood up or cannot be read.
+/// application's tournaments are not stood up or cannot be read. Where `competition_as_kept` does,
+/// as it says.
 #[then(regex = r#"^the (first|second) game of "([^"]*)" is of "([^"]*)" beating "([^"]*)"$"#)]
 async fn game_in_place(
     world: &mut Accounts,
