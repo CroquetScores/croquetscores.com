@@ -84,6 +84,14 @@ pub fn check_order(order: f64) -> Result<i64, OrderError> {
 /// 2^53 - 1, this gives one that `check_order` refuses as not whole; the old
 /// site's gives the same, a little different in its last digit where it is
 /// rounded, since it is a floating-point number there and a whole one here.
+///
+/// # Panics
+///
+/// Never in practice: the orders are those that passed `check_order`, at most
+/// 2^53 - 1, far below where an `i64` ends. One within `ORDER_STEP` of
+/// `i64::MAX` overflows the sum, which panics where overflow is checked, as it
+/// is in the development and test builds, and wraps in the release build, where
+/// it is not.
 #[must_use]
 pub fn order_after(ordered: impl IntoIterator<Item = i64>) -> i64 {
     ordered.into_iter().fold(0, i64::max) + ORDER_STEP
@@ -140,6 +148,15 @@ impl FromStr for Direction {
 /// has. A place that is not there is answered as the old site answers it, and
 /// not refused: moving it up past the end gives the order of something put
 /// last, which can be one already given, and moving it down gives nothing.
+///
+/// # Panics
+///
+/// Never in practice: the orders are those that passed `check_order`, at most
+/// 2^53 - 1, so the two either side add up to far below where an `i64` ends.
+/// Where they add up to more than `i64::MAX`, or one put last is within
+/// `ORDER_STEP` of it, the sum overflows, which panics where overflow is
+/// checked, as it is in the development and test builds, and wraps in the
+/// release build, where it is not.
 #[must_use]
 pub fn order_past(ordered: &[i64], at: usize, direction: Direction) -> Option<i64> {
     let order_at = |index: Option<usize>| index.and_then(|index| ordered.get(index)).copied();

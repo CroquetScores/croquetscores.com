@@ -20,7 +20,7 @@ impl Accounts {
     /// wrote no player's id and the tournament looked at is kept and has no player called `name`,
     /// the application's tournaments are not stood up or cannot be read, or no part of the
     /// application has been stood up or the archiving panics in the mediator, as `Mediator::send`
-    /// says.
+    /// says. Where `player_asked_about` does, as it says.
     async fn archive_the_player(&mut self, account: &str, name: &str) {
         let tournament = self.tournament_asked_about().await;
         let player = self.player_asked_about(Some(name)).await;

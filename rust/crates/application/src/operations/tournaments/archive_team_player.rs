@@ -114,7 +114,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ArchiveTeamPlayerHandler<E
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Tournament::archive_team_player` does, and it says why it does not.
     async fn handle(&self, command: &ArchiveTeamPlayer) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

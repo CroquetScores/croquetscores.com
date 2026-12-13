@@ -157,7 +157,9 @@ impl HeldTournaments {
     ///
     /// Where no competition called `competition` was made in `tournament`, either cannot be read
     /// from what it recorded, the competition refuses what is done to it, or the read models do not
-    /// take what it records.
+    /// take what it records. Where `HeldTournaments::creator_of` or
+    /// `HeldTournaments::the_tournament` does, as each says. Otherwise never in practice: only
+    /// where `Competition::from_stream` does, and it says why it does not.
     async fn done_to_competition_at(
         &mut self,
         competition: &str,
@@ -230,6 +232,8 @@ impl HeldTournaments {
     /// website reads, or as `done_to_competition_at` does: where no competition called
     /// `competition` was made in `tournament`, either cannot be read from what it recorded, the
     /// competition refuses what is done to it, or the read models do not take what it records.
+    /// Otherwise never in practice: only where `Competition::add_game` or `Tournament::website`
+    /// does, and each says why it does not.
     async fn game_added(
         &mut self,
         (winner, loser): (&str, &str),
@@ -272,7 +276,8 @@ impl HeldTournaments {
     /// Where no game known as `label` was added to the test, or as `done_to_competition_at` does:
     /// where no competition called `competition` was made in `tournament`, either cannot be read
     /// from what it recorded, the competition refuses what is done to it, or the read models do not
-    /// take what it records.
+    /// take what it records. Otherwise never in practice: only where `Competition::move_game` does,
+    /// and it says why it does not.
     async fn game_moved(&mut self, label: &str, tournament: &str, direction: Direction) {
         let game = self.the_game(label, THE_TEST, tournament);
         self.done_to_competition(THE_TEST, tournament, |each, with| {
@@ -404,7 +409,9 @@ async fn the_read_model(world: &mut HeldTournaments) {
 ///
 /// Where `name` is not one a competition can have; or where no tournament called `tournament` was
 /// created, it cannot be read back or refuses the change, or the read models do not take what it
-/// records, as `HeldTournaments::done_to_at` says.
+/// records, as `HeldTournaments::done_to_at` says. Where `block_made` does, as it says. Otherwise
+/// never in practice: only where `CompetitionName::new` or `Tournament::add_knockout` does, and
+/// each says why it does not.
 #[given(
     regex = r#"^an? (block|knockout) named "([^"]*)"( that allows drawn results)? is made in "([^"]*)"$"#
 )]
@@ -443,6 +450,8 @@ async fn competition_made(
 ///
 /// Where `name` is not one a competition can have, or, as `done_to_at` does, no tournament called
 /// `tournament` was created, it refuses the block, or the read models do not take what it records.
+/// Otherwise never in practice: only where `CompetitionName::new` or `Tournament::add_block` does,
+/// and each says why it does not.
 async fn block_made(
     world: &mut HeldTournaments,
     name: &str,
@@ -480,7 +489,8 @@ async fn block_made(
 ///
 /// Where `moment` is not a moment, or `name` is not one a competition can have; or where no
 /// tournament called `tournament` was created, it cannot be read back or refuses the change, or the
-/// read models do not take what it records, as `HeldTournaments::done_to_at` says.
+/// read models do not take what it records, as `HeldTournaments::done_to_at` says. Where
+/// `block_made` does, as it says.
 #[given(expr = "a block named {string} is made in {string} at {string}")]
 async fn block_made_at(
     world: &mut HeldTournaments,
@@ -498,6 +508,8 @@ async fn block_made_at(
 ///
 /// Where no tournament called `tournament` was created, it cannot be read back or refuses the
 /// change, or the read models do not take what it records, as `HeldTournaments::done_to_at` says.
+/// Otherwise never in practice: only where `Tournament::add_player` does, and it says why it does
+/// not.
 #[given(expr = "the player {string} is made in {string}")]
 async fn player_made(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = TournamentPlayerId::mint();
@@ -526,7 +538,7 @@ async fn player_made(world: &mut HeldTournaments, name: String, tournament: Stri
 /// Where no player called `player` was added to `tournament`, or is not in it; or where no
 /// competition called `competition` was made in `tournament`, either cannot be read from what it
 /// recorded, the competition refuses what is done to it, or the read models do not take what it
-/// records, as `HeldTournaments::done_to_competition_at` says.
+/// records, as `HeldTournaments::done_to_competition_at` says. Where `entered_at` does, as it says.
 #[given(expr = "the player {string} is entered in {string} of {string}")]
 async fn player_entered(
     world: &mut HeldTournaments,
@@ -551,7 +563,8 @@ async fn player_entered(
 /// Where `moment` is not a moment; where no player called `player` was added to `tournament`, or is
 /// not in it; or where no competition called `competition` was made in `tournament`, either cannot
 /// be read from what it recorded, the competition refuses what is done to it, or the read models do
-/// not take what it records, as `HeldTournaments::done_to_competition_at` says.
+/// not take what it records, as `HeldTournaments::done_to_competition_at` says. Where `entered_at`
+/// does, as it says.
 #[given(expr = "the player {string} is entered in {string} of {string} at {string}")]
 #[when(expr = "the player {string} is entered in {string} of {string} at {string}")]
 async fn player_entered_at(
@@ -572,7 +585,8 @@ async fn player_entered_at(
 /// Where no player called `player` was added to `tournament`, or is not in it, or as
 /// `done_to_competition_at` does: where no competition called `competition` was made in
 /// `tournament`, either cannot be read from what it recorded, the competition refuses what is done
-/// to it, or the read models do not take what it records.
+/// to it, or the read models do not take what it records. Otherwise never in practice: only where
+/// `Competition::enter_player` does, and it says why it does not.
 async fn entered_at(
     world: &mut HeldTournaments,
     player: &str,
@@ -611,7 +625,8 @@ async fn entered_at(
 ///
 /// Where no competition called `competition` was made in `tournament`, either cannot be read from
 /// what it recorded, the competition refuses what is done to it, or the read models do not take
-/// what it records, as `HeldTournaments::done_to_competition_at` says.
+/// what it records, as `HeldTournaments::done_to_competition_at` says. Otherwise never in practice:
+/// only where `Competition::enter_bye` does, and it says why it does not.
 #[given(expr = "a bye is entered in {string} of {string}")]
 async fn bye_entered(world: &mut HeldTournaments, competition: String, tournament: String) {
     world
@@ -629,7 +644,9 @@ async fn bye_entered(world: &mut HeldTournaments, competition: String, tournamen
 /// Where `player` was not entered in `competition` of `tournament`; or where no competition called
 /// `competition` was made in `tournament`, either cannot be read from what it recorded, the
 /// competition refuses what is done to it, or the read models do not take what it records, as
-/// `HeldTournaments::done_to_competition_at` says.
+/// `HeldTournaments::done_to_competition_at` says. Otherwise never in practice: only where
+/// `Competition::move_player`, `Competition::remove_player` or `Competition::withdraw_player` does,
+/// and each says why it does not.
 #[given(
     regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" is (moved down|withdrawn|removed)$"#
 )]
@@ -659,7 +676,8 @@ async fn player_changed(
 /// Where `moment` is not a moment; where `player` was not entered in `competition` of `tournament`;
 /// or where no competition called `competition` was made in `tournament`, either cannot be read
 /// from what it recorded, the competition refuses what is done to it, or the read models do not
-/// take what it records, as `HeldTournaments::done_to_competition_at` says.
+/// take what it records, as `HeldTournaments::done_to_competition_at` says. Otherwise never in
+/// practice: only where `Competition::withdraw_player` does, and it says why it does not.
 #[given(expr = "the player {string} in {string} of {string} is withdrawn at {string}")]
 #[when(expr = "the player {string} in {string} of {string} is withdrawn at {string}")]
 async fn player_withdrawn_at(
@@ -687,6 +705,8 @@ async fn player_withdrawn_at(
 /// Where `moment` is not a moment; where no player called `player` was added to `tournament`; or
 /// where no tournament called `tournament` was created, it cannot be read back or refuses the
 /// change, or the read models do not take what it records, as `HeldTournaments::done_to_at` says.
+/// Otherwise never in practice: only where `Tournament::archive_player` does, and it says why it
+/// does not.
 #[given(expr = "the player {string} of {string} is archived at {string}")]
 #[when(expr = "the player {string} of {string} is archived at {string}")]
 async fn player_archived_at(
@@ -711,7 +731,8 @@ async fn player_archived_at(
 /// Where `player` was not entered in `competition` of `tournament`; or where no competition called
 /// `competition` was made in `tournament`, either cannot be read from what it recorded, the
 /// competition refuses what is done to it, or the read models do not take what it records, as
-/// `HeldTournaments::done_to_competition_at` says.
+/// `HeldTournaments::done_to_competition_at` says. Otherwise never in practice: only where
+/// `Competition::reverse_withdrawal` does, and it says why it does not.
 #[given(expr = "the withdrawal of the player {string} in {string} of {string} is reversed")]
 async fn player_withdrawal_reversed(
     world: &mut HeldTournaments,
@@ -734,7 +755,8 @@ async fn player_withdrawal_reversed(
 /// Where the competition has no bye; or where no competition called `competition` was made in
 /// `tournament`, either cannot be read from what it recorded, the competition refuses what is done
 /// to it, or the read models do not take what it records, as
-/// `HeldTournaments::done_to_competition_at` says.
+/// `HeldTournaments::done_to_competition_at` says. Otherwise never in practice: only where
+/// `Competition::move_bye` or `Competition::remove_bye` does, and each says why it does not.
 #[given(regex = r#"^the bye of "([^"]*)" of "([^"]*)" is (moved up|removed)$"#)]
 async fn bye_changed(
     world: &mut HeldTournaments,
@@ -764,7 +786,8 @@ async fn bye_changed(
 /// Where either player was not entered in the competition, or a score is not one the tournament's
 /// website reads; or where no competition called `competition` was made in `tournament`, either
 /// cannot be read from what it recorded, the competition refuses what is done to it, or the read
-/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says.
+/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says. Where
+/// `game_added` does, as it says.
 #[given(
     regex = r#"^"([^"]*)" beat "([^"]*)" (\S+) to (\S+) in "([^"]*)" of "([^"]*)" as "([^"]*)"$"#
 )]
@@ -801,7 +824,8 @@ async fn beat(
 /// the tournament's website reads; or where no competition called `competition` was made in
 /// `tournament`, either cannot be read from what it recorded, the competition refuses what is done
 /// to it, or the read models do not take what it records, as
-/// `HeldTournaments::done_to_competition_at` says.
+/// `HeldTournaments::done_to_competition_at` says. Otherwise never in practice: only where
+/// `Competition::correct_game` or `Tournament::website` does, and each says why it does not.
 #[given(expr = "the game {string} in {string} of {string} is corrected to {int} to {int}")]
 async fn game_corrected(
     world: &mut HeldTournaments,
@@ -840,7 +864,9 @@ async fn game_corrected(
 /// Where no game known as `label` was added to `competition` of `tournament`; or where no
 /// competition called `competition` was made in `tournament`, either cannot be read from what it
 /// recorded, the competition refuses what is done to it, or the read models do not take what it
-/// records, as `HeldTournaments::done_to_competition_at` says.
+/// records, as `HeldTournaments::done_to_competition_at` says. Otherwise never in practice: only
+/// where `Competition::archive_game`, `Competition::restore_game` or `Competition::withdraw_game`
+/// does, and each says why it does not.
 #[given(
     regex = r#"^the game "([^"]*)" in "([^"]*)" of "([^"]*)" is (archived|restored|withdrawn)$"#
 )]
@@ -871,7 +897,8 @@ async fn game_changed(
 ///
 /// Where no game known as `label` was added to `competition` of `tournament`, or no competition
 /// called `competition` was; or where the event cannot be projected, as
-/// `HeldTournaments::append_to_competition` says.
+/// `HeldTournaments::append_to_competition` says. Otherwise never in practice: only where
+/// `Event::from_stored` does, and it says why it does not.
 #[given(expr = "the withdrawal of the game {string} in {string} of {string} is reversed")]
 async fn game_withdrawal_reversed(
     world: &mut HeldTournaments,
@@ -956,6 +983,10 @@ impl HeldTournaments {
 /// short names either side of " v "; or where the scenario already has a competition called `name`,
 /// or where no tournament called `tournament` was created, it cannot be read back or refuses the
 /// change, or the read models do not take what it records, as `HeldTournaments::done_to_at` says.
+/// Where `HeldTournaments::the_tournament`, `test_between` or `HeldTournaments::competition_added`
+/// does, as each says. Otherwise never in practice: only where `CompetitionName::new`,
+/// `Tournament::add_knockout`, `Tournament::add_losers_knockout` or `Tournament::format` does, and
+/// each says why it does not.
 #[given(regex = r#"^the (knockout|losers knockout|Swiss|test) "([^"]*)" is added to "([^"]*)"$"#)]
 async fn competition_of_kind_added(
     world: &mut HeldTournaments,
@@ -1047,7 +1078,10 @@ fn playing_in(tournament: &Tournament, id: &CompetitionId) -> Playing {
 /// read back or has no such competition; where `moment` is not a moment; or where no competition
 /// called `competition` was made in `tournament`, either cannot be read from what it recorded, the
 /// competition refuses what is done to it, or the read models do not take what it records, as
-/// `HeldTournaments::done_to_competition_at` says.
+/// `HeldTournaments::done_to_competition_at` says. Where `HeldTournaments::the_tournament` or
+/// `add_players_for_a_game` does, as each says. Otherwise never in practice: only where
+/// `Competition::add_game`, `Competition::enter_loser`, `Competition::enter_player` or
+/// `Tournament::website` does, and each says why it does not.
 #[given(expr = "a game is added to {string} of {string} at {string}")]
 async fn a_game_added_at(
     world: &mut HeldTournaments,
@@ -1153,6 +1187,8 @@ async fn a_game_added_at(
 ///
 /// As `HeldTournaments::done_to` does: where no tournament called `tournament` was created, it
 /// cannot be read back or refuses the players, or the events it records cannot be projected.
+/// Otherwise never in practice: only where `Tournament::add_player` or
+/// `Tournament::add_team_player` does, and each says why it does not.
 async fn add_players_for_a_game(
     world: &mut HeldTournaments,
     tournament: &str,
@@ -1199,7 +1235,9 @@ async fn add_players_for_a_game(
 /// Where `corrected` or `moment` is not a moment, or no game was added then to `competition` of
 /// `tournament`; or where no competition called `competition` was made in `tournament`, either
 /// cannot be read from what it recorded, the competition refuses what is done to it, or the read
-/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says.
+/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says. Otherwise
+/// never in practice: only where `Competition::correct_game` or `Tournament::website` does, and
+/// each says why it does not.
 #[given(expr = "the game added to {string} of {string} at {string} is corrected at {string}")]
 async fn game_added_corrected(
     world: &mut HeldTournaments,
@@ -1240,7 +1278,8 @@ async fn game_added_corrected(
 /// Where `moment` is not a moment, or no game was added then to `competition` of `tournament`; or
 /// where no competition called `competition` was made in `tournament`, either cannot be read from
 /// what it recorded, the competition refuses what is done to it, or the read models do not take
-/// what it records, as `HeldTournaments::done_to_competition_at` says.
+/// what it records, as `HeldTournaments::done_to_competition_at` says. Otherwise never in practice:
+/// only where `Competition::archive_game` does, and it says why it does not.
 #[given(expr = "the game added to {string} of {string} at {string} is archived")]
 async fn game_added_archived(
     world: &mut HeldTournaments,
@@ -1264,7 +1303,8 @@ async fn game_added_archived(
 /// Where `restored` or `moment` is not a moment, or no game was added then to `competition` of
 /// `tournament`; or where no competition called `competition` was made in `tournament`, either
 /// cannot be read from what it recorded, the competition refuses what is done to it, or the read
-/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says.
+/// models do not take what it records, as `HeldTournaments::done_to_competition_at` says. Otherwise
+/// never in practice: only where `Competition::restore_game` does, and it says why it does not.
 #[given(expr = "the game added to {string} of {string} at {string} is restored at {string}")]
 async fn game_added_restored(
     world: &mut HeldTournaments,
@@ -1347,7 +1387,9 @@ async fn test_made(world: &mut HeldTournaments, first: String, second: String, t
 /// # Panics
 ///
 /// As `done_to` does: where no tournament called `tournament` was created, it refuses the teams or
-/// the test, or the read models do not take what it records.
+/// the test, or the read models do not take what it records. Otherwise never in practice: only
+/// where `Tournament::add_team`, `Tournament::add_test`, `Tournament::finishes` or
+/// `Tournament::starts` does, and each says why it does not.
 async fn test_between(
     world: &mut HeldTournaments,
     name: &str,
@@ -1388,6 +1430,8 @@ async fn test_between(
 ///
 /// Where no tournament called `tournament` was created, it cannot be read back or refuses the
 /// change, or the read models do not take what it records, as `HeldTournaments::done_to_at` says.
+/// Otherwise never in practice: only where `Tournament::add_team_player` does, and it says why it
+/// does not.
 #[given(expr = "the team players {string} and {string} play in the test of {string}")]
 async fn team_players_play(
     world: &mut HeldTournaments,
@@ -1428,7 +1472,8 @@ async fn team_players_play(
 ///
 /// Where either player does not play in the test, or a score is not one the tournament's website
 /// reads; or where no test was made in `tournament`, or it refuses the game, or the read models do
-/// not take what it records, as `HeldTournaments::done_to_competition_at` says.
+/// not take what it records, as `HeldTournaments::done_to_competition_at` says. Where `game_added`
+/// does, as it says.
 #[given(
     regex = r#"^"([^"]*)" beat "([^"]*)" (\S+) to (\S+) in the test of "([^"]*)" as "([^"]*)"$"#
 )]
@@ -1458,7 +1503,7 @@ async fn beat_in_the_test(
 ///
 /// Where no game known as `label` was added to the test; or where no test was made in `tournament`,
 /// or it refuses the move, or the read models do not take what it records, as
-/// `HeldTournaments::done_to_competition_at` says.
+/// `HeldTournaments::done_to_competition_at` says. Where `game_moved` does, as it says.
 #[given(expr = "the game {string} in the test of {string} is moved up")]
 async fn game_moved_up(world: &mut HeldTournaments, label: String, tournament: String) {
     world.game_moved(&label, &tournament, Direction::Up).await;
@@ -1470,7 +1515,7 @@ async fn game_moved_up(world: &mut HeldTournaments, label: String, tournament: S
 ///
 /// Where no game known as `label` was added to the test; or where no test was made in `tournament`,
 /// or it refuses the move, or the read models do not take what it records, as
-/// `HeldTournaments::done_to_competition_at` says.
+/// `HeldTournaments::done_to_competition_at` says. Where `game_moved` does, as it says.
 #[given(expr = "the game {string} in the test of {string} is moved down")]
 async fn game_moved_down(world: &mut HeldTournaments, label: String, tournament: String) {
     world.game_moved(&label, &tournament, Direction::Down).await;

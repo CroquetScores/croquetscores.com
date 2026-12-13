@@ -28,7 +28,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where nothing keeps accounts, or the mediator panics, as `Mediator::send` says.
+    /// Where nothing keeps accounts, or the mediator panics, as `Mediator::send` says. Otherwise
+    /// never in practice: only where `Account::email_address` does, and it says why it does not.
     async fn ask_to_forget(&mut self, account: &str) {
         // The address whose emails "that email" means, where the account has one.
         if let Ok(id) = AccountId::from_str(account)
@@ -105,7 +106,8 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where there is no account at `address`, or the mediator panics on the asking.
+/// Where there is no account at `address`, or the mediator panics on the asking. Where
+/// `ask_to_forget` does, as it says.
 #[when(expr = "the reader signed in to the account for {string} asks to forget it")]
 async fn asks_to_forget(world: &mut Accounts, address: String) {
     let account = world.id_at(&address).await;
@@ -128,7 +130,8 @@ async fn has_asked_to_forget(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where no account has been taken hold of, or the mediator panics on the asking.
+/// Where no account has been taken hold of, or the mediator panics on the asking. Where
+/// `ask_to_forget` does, as it says.
 #[when(expr = "the reader signed in to that account asks to forget it")]
 async fn that_account_asks(world: &mut Accounts) {
     let account = world.account_held();
@@ -139,7 +142,8 @@ async fn that_account_asks(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where nothing keeps accounts, or the mediator panics on the asking.
+/// Where nothing keeps accounts, or the mediator panics on the asking. Where `ask_to_forget` does,
+/// as it says.
 #[when(expr = "the reader signed in to an account nobody has asks to forget it")]
 async fn nobody_asks(world: &mut Accounts) {
     world.ask_to_forget(AccountId::mint().value()).await;
@@ -149,7 +153,8 @@ async fn nobody_asks(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where nothing keeps accounts, or the mediator panics on the asking.
+/// Where nothing keeps accounts, or the mediator panics on the asking. Where `ask_to_forget` does,
+/// as it says.
 #[when(expr = "the reader signed in to the account written as {string} asks to forget it")]
 async fn written_as_asks(world: &mut Accounts, account: String) {
     world.ask_to_forget(&account).await;

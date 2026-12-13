@@ -90,6 +90,12 @@ fn things_listed_at(world: &mut Orderings, first: i64, second: i64, third: i64) 
     world.listed = vec![first, second, third];
 }
 
+/// Puts something last among the things listed.
+///
+/// # Panics
+///
+/// Where an order the scenario listed is within `ORDER_STEP` of `i64::MAX`, as `order_after` says,
+/// since the steps list orders as written and not through `check_order`.
 #[when("something is put last")]
 fn something_is_put_last(world: &mut Orderings) {
     world.given = Lookup::Found(order_after(world.listed.iter().copied()));
@@ -99,7 +105,9 @@ fn something_is_put_last(world: &mut Orderings) {
 ///
 /// # Panics
 ///
-/// Where `direction` is neither up nor down.
+/// Where `direction` is neither up nor down, or where the orders the scenario listed either side of
+/// the place add up to more than `i64::MAX`, as `order_past` says, since the steps list orders as
+/// written and not through `check_order`.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"

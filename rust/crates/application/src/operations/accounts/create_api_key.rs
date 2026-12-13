@@ -157,7 +157,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateApiKeyHandler<E> {
     /// # Panics
     ///
     /// Where `ApiKeys::make` or `EventStore::append_events` does, as each says an implementation
-    /// may.
+    /// may. Otherwise never in practice: only where `Account::create_api_key` does, and it says why
+    /// it does not.
     async fn handle(&self, command: &CreateApiKey) -> Result<CreatedApiKey, Failure> {
         let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(

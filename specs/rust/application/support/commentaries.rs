@@ -256,7 +256,8 @@ async fn has_deleted_the_comment(
 /// # Panics
 ///
 /// Where another account wrote it, `address` is not an email address or no account was registered
-/// at it, or the commentary cannot be found, as `Accounts::commentary_called` says.
+/// at it, or the commentary cannot be found, as `Accounts::commentary_called` says. Otherwise never
+/// in practice: only where `Commentary::writer` does, and it says why it does not.
 #[then(expr = "the writer of the commentary {string} of {string} is the account for {string}")]
 async fn the_writer_is(world: &mut Accounts, title: String, name: String, address: String) {
     let commentary = world.commentary_called(&title, &name).await;
@@ -268,8 +269,9 @@ async fn the_writer_is(world: &mut Accounts, title: String, name: String, addres
 ///
 /// # Panics
 ///
-/// Where another account caused it, the commentary recorded nothing, no account was registered
-/// at `address`, no tournament called `name` was created, or its commentaries cannot be read.
+/// Where another account caused it, the commentary recorded nothing, no account was registered at
+/// `address`, no tournament called `name` was created, or its commentaries cannot be read.
+/// Otherwise never in practice: only where `Event::data` does, and it says why it does not.
 #[then(
     expr = "the last thing the commentary {string} of {string} recorded was caused by the account for {string}"
 )]
@@ -290,7 +292,8 @@ async fn last_caused_by(world: &mut Accounts, title: String, name: String, addre
 /// # Panics
 ///
 /// Where it is found at another slug, or the commentary cannot be found, as
-/// `Accounts::commentary_called` says.
+/// `Accounts::commentary_called` says. Otherwise never in practice: only where `Commentary::slug`
+/// does, and it says why it does not.
 #[then(expr = "the commentary {string} of {string} is found at {string}")]
 async fn found_at(world: &mut Accounts, title: String, name: String, slug: String) {
     let commentary = world.commentary_called(&title, &name).await;

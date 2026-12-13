@@ -38,6 +38,10 @@ use crate::operations::tournaments::tournament_operations::{
 /// # Errors
 ///
 /// The store's own failure.
+///
+/// # Panics
+///
+/// Never in practice: only where `Competition::from_stream` does, and it says why it does not.
 pub async fn competition_of<E: EventStore<Event = Event>>(
     competitions: &AggregateRepository<CompetitionState, E>,
     id: &CompetitionId,
@@ -153,6 +157,11 @@ impl From<Failure> for Stopped {
 /// right is left alone (`Competition::enter_loser`), so asking again does no harm. A place that has
 /// been played on is left as it is (`Competition::clear_loser`). An archived knockout is left until
 /// it is restored.
+///
+/// # Panics
+///
+/// Never in practice: only where `Competition::clear_loser`, `Competition::enter_loser`,
+/// `Competition::losers_of_round` or `competition_of` does, and each says why it does not.
 fn carry_losers_on<'a, E: EventStore<Event = Event>>(
     competitions: &'a AggregateRepository<CompetitionState, E>,
     tournament: &'a Tournament,
@@ -235,7 +244,8 @@ fn carry_losers_on<'a, E: EventStore<Event = Event>>(
 ///
 /// # Panics
 ///
-/// Where `EventStore::append_events` does, as it says an implementation may.
+/// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+/// practice: only where `carry_losers_on` or `competition_of` does, and each says why it does not.
 pub async fn keep_losers_knockouts_in_step<E: EventStore<Event = Event>>(
     competitions: &AggregateRepository<CompetitionState, E>,
     tournament: &Tournament,
@@ -287,6 +297,10 @@ pub struct ManagedCompetition {
 /// `refuse_unless_it_may_be_changed`, `Tournament.NotAManager` then `Tournament.Archived`; the id's
 /// own code for a competition written as no id could be; `Tournament.NoSuchCompetition`; and
 /// `Tournament.CompetitionArchived` for a competition that can only be restored.
+///
+/// # Panics
+///
+/// Never in practice: only where `competition_of` does, and it says why it does not.
 pub async fn competition_managed_by<E: EventStore<Event = Event>>(
     tournaments: &AggregateRepository<TournamentState, E>,
     accounts: &AggregateRepository<AccountState, E>,
@@ -307,6 +321,10 @@ pub async fn competition_managed_by<E: EventStore<Event = Event>>(
 ///
 /// As `competition_managed_by`, but for anybody who neither manages nor scores the tournament, who
 /// is refused with `Tournament.NotAManagerOrScorer`.
+///
+/// # Panics
+///
+/// Never in practice: only where `competition_of` does, and it says why it does not.
 pub async fn competition_managed_or_scored_by<E: EventStore<Event = Event>>(
     tournaments: &AggregateRepository<TournamentState, E>,
     accounts: &AggregateRepository<AccountState, E>,
@@ -407,6 +425,10 @@ pub struct CompetitionAskedAbout<'a> {
 /// `TournamentPlayer.Archived` for one set aside, who is in no competition until they are
 /// restored, and what the competition refuses. A refusal rather than a failure, since entering a
 /// list says each player's refusal of them by its code and goes on.
+///
+/// # Panics
+///
+/// Never in practice: only where `Competition::enter_player` does, and it says why it does not.
 #[expect(
     clippy::cast_precision_loss,
     reason = "an order is whole and kept within what an `f64` counts exactly, as the domain checks"

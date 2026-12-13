@@ -752,7 +752,8 @@ fn competition_in_use_no_best_of(world: &mut HeldTournaments, name: String) {
 ///
 /// Where no tournament called `tournament` was created or its events cannot be read back, where it
 /// has no team called `first` or `second`, where no competitions in use were asked for, or `name`
-/// is not among them, or where the competition is between any other teams.
+/// is not among them, or where the competition is between any other teams. Where
+/// `HeldTournaments::the_tournament` does, as it says.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -795,7 +796,9 @@ impl HeldTournaments {
     ///
     /// Where `name` is not a competition's name, `best_of` not a best of or `rounds` not a number
     /// of rounds, or as `HeldTournaments::done_to` does: no tournament called `tournament` was
-    /// created, it refuses the block, or what it records cannot be projected.
+    /// created, it refuses the block, or what it records cannot be projected. Otherwise never in
+    /// practice: only where `CompetitionName::new` or `Tournament::add_block` does, and each says
+    /// why it does not.
     async fn block_made_as(
         &mut self,
         name: &str,
@@ -1042,6 +1045,8 @@ fn competition_found_says_no_hoops(world: &mut HeldTournaments) {
 ///
 /// As `HeldTournaments::done_to` does: where no tournament called `tournament` was created, it
 /// cannot be read back, or it refuses the player; or where what it records cannot be projected.
+/// Otherwise never in practice: only where `Tournament::add_player` does, and it says why it does
+/// not.
 #[given(expr = "the player {string} with the handicap {string} is made in {string}")]
 async fn player_made_with_handicap(
     world: &mut HeldTournaments,

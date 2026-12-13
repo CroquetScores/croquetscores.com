@@ -151,7 +151,8 @@ async fn changed_by_a_letter(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where revoking it is refused, no key was made, no account kept made it, an account kept cannot
-/// be read back, or keeping the change fails.
+/// be read back, or keeping the change fails. Otherwise never in practice: only where
+/// `Account::revoke_api_key` does, and it says why it does not.
 #[given(expr = "that key has been revoked")]
 async fn that_key_revoked(world: &mut Accounts) {
     world
@@ -182,7 +183,8 @@ fn new_fractional_a_minute(world: &mut Accounts, limit: f64) {
 ///
 /// Where no new limit a minute or a day was given, they are not limits a key may have, changing
 /// them is refused, no key was made, no account kept made it, an account kept cannot be read back,
-/// or keeping the change fails.
+/// or keeping the change fails. Otherwise never in practice: only where
+/// `Account::change_api_key_limits` does, and it says why it does not.
 #[given(expr = "that key's limits have been changed")]
 async fn limits_changed(world: &mut Accounts) {
     let limits = ApiKeyLimits::new(

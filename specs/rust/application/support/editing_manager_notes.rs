@@ -181,7 +181,8 @@ async fn edits_in_a_tournament_there_is_not(world: &mut Accounts, address: Strin
 ///
 /// Where the note recorded nothing, or what it last recorded was caused by another account than the
 /// one registered at `address`; or where no tournament called `name` was created, no account was
-/// registered at `address`, or the application's tournaments are not stood up.
+/// registered at `address`, or the application's tournaments are not stood up. Otherwise never in
+/// practice: only where `Event::data` does, and it says why it does not.
 #[then(expr = "the manager note {string} of {string} was last edited by the account for {string}")]
 async fn was_last_edited_by(world: &mut Accounts, title: String, name: String, address: String) {
     let id = world

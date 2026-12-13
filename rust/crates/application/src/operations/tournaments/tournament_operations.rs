@@ -315,6 +315,11 @@ pub async fn managed_by<E: EventStore<Event = Event>>(
 ///
 /// As `asked_by` and `tournament_for`, with `no_such_tournament` for a tournament there is not, and
 /// `Tournament.NotAManager` for anybody else.
+///
+/// # Panics
+///
+/// Never in practice: only where `Tournament::may_change_world_ranking_names` does, and it says why
+/// it does not.
 pub async fn managed_or_ranked_by<E: EventStore<Event = Event>>(
     tournaments: &AggregateRepository<TournamentState, E>,
     accounts: &AggregateRepository<AccountState, E>,
@@ -356,6 +361,11 @@ pub struct ManagedOrWrittenTo {
 ///
 /// As `asked_by` and `tournament_for`, with `no_such_tournament` for a tournament there is not, and
 /// `Tournament.NotAManager` for anybody else.
+///
+/// # Panics
+///
+/// Never in practice: only where `Tournament::may_write_to_managers` does, and it says why it does
+/// not.
 pub async fn managed_or_written_to_by<E: EventStore<Event = Event>>(
     tournaments: &AggregateRepository<TournamentState, E>,
     accounts: &AggregateRepository<AccountState, E>,
@@ -478,6 +488,10 @@ pub fn broken_by_comment_text(written: &str) -> Vec<BrokenRule> {
 
 /// The rule `written` breaks of a commentary's title's, as the field `title`, or nothing where it
 /// breaks none.
+///
+/// # Panics
+///
+/// Never in practice: only where `CommentaryTitle::new` does, and it says why it does not.
 #[must_use]
 pub fn broken_by_commentary_title(written: &str) -> Vec<BrokenRule> {
     broken_as(
@@ -514,7 +528,8 @@ impl DetailsGiven {
     /// # Panics
     ///
     /// Where the domain's tables of countries are not ones that make countries, which is a fault in
-    /// them (`Countries::there_are`).
+    /// them (`Countries::there_are`). Otherwise never in practice: only where `TournamentName::new`
+    /// or `TournamentSubtitle::new` does, and each says why it does not.
     pub fn new(request: &TournamentRequest) -> Result<Self, Failure> {
         Ok(Self {
             name: TournamentName::new(&request.name).map_err(as_refusal)?,
@@ -598,7 +613,8 @@ pub(crate) fn broken_as<T>(field: &'static str, made: Result<T, &'static str>) -
 /// # Panics
 ///
 /// Where the domain's tables of countries are not ones that make countries, which is a fault in
-/// them (`Countries::there_are`).
+/// them (`Countries::there_are`). Otherwise never in practice: only where `TournamentName::new` or
+/// `TournamentSubtitle::new` does, and each says why it does not.
 #[must_use]
 pub fn broken_by_tournament(
     request: &TournamentRequest,

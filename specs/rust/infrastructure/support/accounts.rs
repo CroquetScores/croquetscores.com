@@ -289,7 +289,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where `address` is not an email address, or as `ensure` does: where the scenario's database
-    /// cannot be made.
+    /// cannot be made. Otherwise never in practice: only where `Account::register` does, and it
+    /// says why it does not.
     pub async fn register(&mut self, address: &str, id: AccountId) {
         self.ensure().await;
         let at = self.moment();
@@ -568,7 +569,7 @@ async fn an_account_is_registered(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where `id` is not an account's id, `address` is not an email address, or the scenario's database
-/// cannot be made.
+/// cannot be made. Where `Accounts::register` does, as it says.
 #[given(expr = "an account {string} is registered at {string}")]
 #[when(expr = "an account {string} is registered at {string}")]
 async fn an_account_with_its_id_is_registered(world: &mut Accounts, id: String, address: String) {
@@ -592,7 +593,8 @@ async fn an_account_for(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where `address` is not an email address, or the scenario's database cannot be made.
+/// Where `address` is not an email address, or the scenario's database cannot be made. Otherwise
+/// never in practice: only where `Account::bring_over` does, and it says why it does not.
 #[given(expr = "an account for {string} is brought over from the old site")]
 async fn brought_over(world: &mut Accounts, address: String) {
     world.ensure().await;
@@ -612,7 +614,8 @@ async fn brought_over(world: &mut Accounts, address: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario's database cannot be made.
+/// Where the scenario's database cannot be made. Otherwise never in practice: only where
+/// `Account::register` does, and it says why it does not.
 #[when(expr = "an account is registered expecting its stream to have been added to")]
 async fn registered_expecting_more(world: &mut Accounts) {
     world.ensure().await;
@@ -637,7 +640,8 @@ async fn registered_expecting_more(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where `name` is not a person's name, no account has been registered, it cannot be read back, or
-/// the account refuses to be confirmed.
+/// the account refuses to be confirmed. Otherwise never in practice: only where `Account::confirm`
+/// does, and it says why it does not.
 #[given(expr = "the account's email address is confirmed as {string}")]
 #[when(expr = "the account's email address is confirmed as {string}")]
 async fn confirmed_as(world: &mut Accounts, name: String) {
@@ -652,7 +656,8 @@ async fn confirmed_as(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no account was registered at `address`, `address` is not an email address, the account
-/// cannot be read back, or it refuses to be confirmed.
+/// cannot be read back, or it refuses to be confirmed. Otherwise never in practice: only where
+/// `Account::confirm` does, and it says why it does not.
 #[given(expr = "the account for {string} confirms its address")]
 #[when(expr = "the account for {string} confirms its address")]
 async fn the_account_for_confirms(world: &mut Accounts, address: String) {
@@ -668,7 +673,8 @@ async fn the_account_for_confirms(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where `name` is not a person's name, no account has been registered, it cannot be read back, or
-/// the account refuses the name.
+/// the account refuses the name. Otherwise never in practice: only where `Account::change_name`
+/// does, and it says why it does not.
 #[given(expr = "the account's name is changed to {string}")]
 #[when(expr = "the account's name is changed to {string}")]
 async fn name_changed(world: &mut Accounts, name: String) {
@@ -683,7 +689,8 @@ async fn name_changed(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `address` is not an email address, no account has been registered, it cannot be read back,
-/// or the account refuses to be asked.
+/// or the account refuses to be asked. Otherwise never in practice: only where
+/// `Account::ask_to_change_email_address` does, and it says why it does not.
 #[given(expr = "moving the account to {string} is asked for, as {string}")]
 #[when(expr = "moving the account to {string} is asked for, as {string}")]
 async fn moving_asked(world: &mut Accounts, address: String, reference: String) {
@@ -702,7 +709,8 @@ async fn moving_asked(world: &mut Accounts, address: String, reference: String) 
 /// # Panics
 ///
 /// Where `address` is not an email address, no account has been registered, it cannot be read back,
-/// or the account refuses to be moved.
+/// or the account refuses to be moved. Otherwise never in practice: only where
+/// `Account::change_email_address` does, and it says why it does not.
 #[given(expr = "the account is moved to {string} with the email address hash {string}")]
 #[when(expr = "the account is moved to {string} with the email address hash {string}")]
 async fn moved_with_hash(world: &mut Accounts, address: String, hash: String) {
@@ -720,8 +728,9 @@ async fn moved_with_hash(world: &mut Accounts, address: String, hash: String) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `from`, either is not an email address, the account cannot
-/// be read back, or it refuses to be confirmed or moved.
+/// Where no account was registered at `from`, either is not an email address, the account cannot be
+/// read back, or it refuses to be confirmed or moved. Otherwise never in practice: only where
+/// `Account::change_email_address` or `Account::confirm` does, and each says why it does not.
 #[given(expr = "the account for {string} is moved to {string}")]
 #[when(expr = "the account for {string} is moved to {string}")]
 async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String) {
@@ -749,7 +758,8 @@ async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String
 /// # Panics
 ///
 /// Where no account has been registered, it cannot be read back, or the account refuses the Google
-/// account.
+/// account. Otherwise never in practice: only where `Account::link_google_account` does, and it
+/// says why it does not.
 #[given(expr = "the Google account {string} is linked to the account")]
 #[when(expr = "the Google account {string} is linked to the account")]
 async fn google_linked(world: &mut Accounts, subject: String) {
@@ -763,7 +773,8 @@ async fn google_linked(world: &mut Accounts, subject: String) {
 /// # Panics
 ///
 /// Where `label` is not a key's label, no account has been registered, it cannot be read back, or
-/// the account refuses to make the key.
+/// the account refuses to make the key. Otherwise never in practice: only where
+/// `Account::create_api_key` does, and it says why it does not.
 #[given(expr = "the account makes a key labelled {string}")]
 async fn makes_a_key(world: &mut Accounts, label: String) {
     let label = ApiKeyLabel::new(&label).expect("a label");
@@ -788,7 +799,8 @@ async fn makes_a_key(world: &mut Accounts, label: String) {
 ///
 /// # Panics
 ///
-/// Where no account has been registered, or it cannot be read back.
+/// Where no account has been registered, or it cannot be read back. Otherwise never in practice:
+/// only where `Account::forget` does, and it says why it does not.
 #[given(expr = "the account is forgotten")]
 #[when(expr = "the account is forgotten")]
 async fn the_account_is_forgotten(world: &mut Accounts) {
@@ -799,7 +811,8 @@ async fn the_account_is_forgotten(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where no account was kept, or it cannot be read back.
+/// Where no account was kept, or it cannot be read back. Otherwise never in practice: only where
+/// `Account::forget` does, and it says why it does not.
 #[when(expr = "the first account is forgotten")]
 async fn the_first_account_is_forgotten(world: &mut Accounts) {
     let first = world.kept_at(1);
@@ -812,8 +825,9 @@ async fn the_first_account_is_forgotten(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where no account was registered at `address`, `address` is not an email address, or the
-/// account cannot be read back.
+/// Where no account was registered at `address`, `address` is not an email address, or the account
+/// cannot be read back. Otherwise never in practice: only where `Account::forget` does, and it says
+/// why it does not.
 #[given(expr = "the account for {string} is forgotten")]
 #[when(expr = "the account for {string} is forgotten")]
 async fn the_account_for_is_forgotten(world: &mut Accounts, address: String) {
@@ -914,7 +928,8 @@ fn the_account_is_called(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where nothing was read back, or the account is reached at another address.
+/// Where nothing was read back, or the account is reached at another address. Otherwise never in
+/// practice: only where `Account::email_address` does, and it says why it does not.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -955,6 +970,8 @@ fn called_the_same(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it was read back fewer than twice, or the two are reached at different addresses.
+/// Otherwise never in practice: only where `Account::email_address` does, and it says why it does
+/// not.
 #[then(expr = "it is reached at the same address both times")]
 fn reached_the_same(world: &mut Accounts) {
     assert_eq!(world.read[0].email_address(), world.read[1].email_address());
@@ -1923,7 +1940,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where no account has been registered.
+    /// Where no account has been registered. Otherwise never in practice: only where
+    /// `Account::email_address` does, and it says why it does not.
     pub fn email_for_the_account(&self, kind: &str) -> EmailToQueue {
         let account = self.account.as_ref().expect("No account.");
         EmailToQueue {
@@ -1938,7 +1956,7 @@ impl Accounts {
 /// # Panics
 ///
 /// Where no account has been registered, or the scenario's database cannot be made, as
-/// `Accounts::queue_email` says.
+/// `Accounts::queue_email` says. Where `Accounts::email_for_the_account` does, as it says.
 #[given(expr = "the email {string} is queued for the account")]
 #[when(expr = "the email {string} is queued for the account")]
 async fn queued_for_the_account(world: &mut Accounts, kind: String) {
@@ -1951,7 +1969,7 @@ async fn queued_for_the_account(world: &mut Accounts, kind: String) {
 /// # Panics
 ///
 /// Where no account has been registered, or the scenario's database cannot be made, as
-/// `Accounts::queue_email` says.
+/// `Accounts::queue_email` says. Where `Accounts::email_for_the_account` does, as it says.
 #[when(expr = "an email is queued for the account")]
 async fn an_email_for_the_account(world: &mut Accounts) {
     let email = world.email_for_the_account("Email.ConfirmAddress");
@@ -1963,7 +1981,7 @@ async fn an_email_for_the_account(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where no account has been registered, or the scenario's database cannot be made, as
-/// `Accounts::queue_email` says.
+/// `Accounts::queue_email` says. Where `Accounts::email_for_the_account` does, as it says.
 #[when(expr = "the email {string} is queued for the account with the link {string}")]
 async fn queued_for_the_account_with_a_link(world: &mut Accounts, kind: String, link: String) {
     let mut email = world.email_for_the_account(&kind);
@@ -2459,7 +2477,8 @@ async fn given_up(world: &mut Accounts, kind: String, to: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario's database cannot be made, as `Accounts::ensure` says.
+/// Where the scenario's database cannot be made, as `Accounts::ensure` says. Otherwise never in
+/// practice: only where `Account::register` does, and it says why it does not.
 #[when(expr = "two appends each register the same account at once")]
 async fn two_appends_register_at_once(world: &mut Accounts) {
     world.ensure().await;
@@ -2532,7 +2551,8 @@ fn the_other_is_kept(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where no account has been registered, nothing keeps accounts yet, or the account cannot be read
-/// back.
+/// back. Otherwise never in practice: only where `Account::forget` does, and it says why it does
+/// not.
 #[when(expr = "the account is forgotten expecting its stream to have been added to")]
 async fn forgotten_expecting_more(world: &mut Accounts) {
     let mut account = world.the_account().await;
@@ -2602,8 +2622,10 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// Where `name` is not a person's name, the account refuses it, or, where no account is held,
-/// no account has been registered, nothing keeps accounts yet, or the account cannot be read back.
+/// Where `name` is not a person's name, the account refuses it, or, where no account is held, no
+/// account has been registered, nothing keeps accounts yet, or the account cannot be read back.
+/// Otherwise never in practice: only where `Account::change_name` does, and it says why it does
+/// not.
 #[given(expr = "the account's name is changed to {string}, not yet kept")]
 async fn renamed_not_kept(world: &mut Accounts, name: String) {
     let mut account = world.holding().await;
@@ -2617,7 +2639,8 @@ async fn renamed_not_kept(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no account is held and none can be read back: no account has been registered, nothing
-/// keeps accounts yet, or the account cannot be read back.
+/// keeps accounts yet, or the account cannot be read back. Otherwise never in practice: only where
+/// `Account::forget` does, and it says why it does not.
 #[given(expr = "the account is forgotten, not yet kept")]
 async fn forgotten_not_kept(world: &mut Accounts) {
     let mut account = world.holding().await;
@@ -2699,6 +2722,7 @@ async fn reserved_for_a_new_account(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where no address was reserved, `address` is not an email address, or nothing keeps accounts yet.
+/// Otherwise never in practice: only where `Account::bring_over` does, and it says why it does not.
 #[given(expr = "that account is brought over from the old site at {string}")]
 async fn that_account_brought_over(world: &mut Accounts, address: String) {
     let id = world.reserved.clone().expect("No address was reserved.");

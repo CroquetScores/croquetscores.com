@@ -73,8 +73,8 @@ pub fn players_of_kept(kept: &GamesKept) -> Result<Vec<CompetitionPlayer>, Failu
 ///
 /// # Panics
 ///
-/// Never in practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does, and
-/// each says why it does not.
+/// Never in practice: only where `CompetitionPlayerId::bye`, `TournamentPlayerId::bye` or
+/// `knockout_play` does, and each says why it does not.
 pub fn matches_of_kept(kept: &GamesKept) -> Result<Vec<Match>, Failure> {
     let Some(draw) = &kept.draw else {
         return Ok(Vec::new());

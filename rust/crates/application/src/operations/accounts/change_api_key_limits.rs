@@ -134,7 +134,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeApiKeyLimitsHandler<
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Account::change_api_key_limits` does, and it says why it does not.
     async fn handle(&self, command: &ChangeApiKeyLimits) -> Result<(), Failure> {
         // Asked first, so that nobody else learns by asking which keys there are.
         let by = administrator_asking(&self.accounts, &command.account).await?;

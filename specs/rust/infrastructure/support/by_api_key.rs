@@ -105,6 +105,8 @@ fn to_make_a_day(world: &mut Accounts, count: u32) {
 ///
 /// Where no account was registered at `address`, where `address` is not an email address, where the
 /// account cannot be read back or kept, or where the limits given or the key's name are refused.
+/// Otherwise never in practice: only where `Account::create_api_key` does, and it says why it does
+/// not.
 #[given(expr = "the account for {string} makes the key {string}")]
 #[when(expr = "the account for {string} makes the key {string}")]
 async fn makes_the_key(world: &mut Accounts, address: String, name: String) {
@@ -154,7 +156,8 @@ fn new_limit_a_day(world: &mut Accounts, count: u32) {
 ///
 /// Where no key called `name` was made, where no new limit a minute or a day was given, where the
 /// limits are refused, where no account has been registered or it cannot be read back, or where the
-/// account refuses the change.
+/// account refuses the change. Otherwise never in practice: only where
+/// `Account::change_api_key_limits` does, and it says why it does not.
 #[given(expr = "the limits of the key {string} are changed")]
 #[when(expr = "the limits of the key {string} are changed")]
 async fn limits_changed(world: &mut Accounts, name: String) {
@@ -184,7 +187,8 @@ async fn limits_changed(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where no key called `name` was made, where no account was registered at `address` or it cannot
-/// be read back, or where the account refuses to revoke the key.
+/// be read back, or where the account refuses to revoke the key. Otherwise never in practice: only
+/// where `Account::revoke_api_key` does, and it says why it does not.
 #[given(expr = "the account for {string} revokes the key {string}")]
 #[when(expr = "the account for {string} revokes the key {string}")]
 async fn revokes_the_key(world: &mut Accounts, address: String, name: String) {

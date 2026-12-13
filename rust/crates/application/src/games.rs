@@ -67,6 +67,10 @@ pub trait Games: Send + Sync + 'static {
     /// # Errors
     ///
     /// The store's own failure.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     async fn knockout_rounds_played(
         &self,
         tournament: &TournamentId,
@@ -296,11 +300,16 @@ impl<E: EventStore<Event = Event>> Games for GamesKeptByCompetitions<E> {
             .is_some_and(|kept| kept.games().iter().any(|game| !game.archived())))
     }
 
-    // Played out as the knockout's own matches are, from the games that count, so an archived game
-    // decides nothing and is in no round. A match is decided by playing only where its winner won
-    // it, which a bye or a withdrawal is not, since only then could a shorter best-of undo it. A
-    // game that counts is always in a match: the competition refuses whatever would leave one in
-    // none.
+    /// Played out as the knockout's own matches are, from the games that count, so an archived game
+    /// decides nothing and is in no round. A match is decided by playing only where its winner won
+    /// it, which a bye or a withdrawal is not, since only then could a shorter best-of undo it. A
+    /// game that counts is always in a match: the competition refuses whatever would leave one in
+    /// none.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Competition::knockout_matches` does, and it says why it does
+    /// not.
     async fn knockout_rounds_played(
         &self,
         tournament: &TournamentId,

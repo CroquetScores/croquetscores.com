@@ -137,6 +137,10 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     /// # Errors
     ///
     /// As `events` fails, for any one of the streams.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventRegistry::read_back` does, as it says an implementation may.
     pub async fn read_streams(
         &self,
         streams: &[String],
@@ -397,6 +401,10 @@ impl<R: EventRegistry> EventStore for PostgresEventStore<R> {
 
     /// Every event in the stream, in the order it was appended, none where nobody has written to
     /// it.
+    ///
+    /// # Panics
+    ///
+    /// Where `EventRegistry::read_back` does, as it says an implementation may.
     async fn events(&self, stream: &str) -> Result<Vec<R::Event>, Failure> {
         let rows =
             sqlx::query("select name, data from events where stream_id = $1 order by version")

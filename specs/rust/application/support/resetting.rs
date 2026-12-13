@@ -62,7 +62,8 @@ async fn written_to(world: &mut Accounts, address: String, times: usize) {
 /// # Panics
 ///
 /// Where no account is found at `address`, or it cannot be read back, as `the_account_at` says, or
-/// the lock on what finding an account does next is poisoned.
+/// the lock on what finding an account does next is poisoned. Otherwise never in practice: only
+/// where `Account::forget` does, and it says why it does not.
 #[given(expr = "the account for {string} is forgotten just after it is found by its address")]
 async fn forgotten_just_after(world: &mut Accounts, address: String) {
     let done = world.changed_later(&address, Account::forget).await;

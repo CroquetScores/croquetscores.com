@@ -18,8 +18,8 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote a tournament nor looks at one, it wrote no player and the
     /// tournament it looks at has no player called `name`, the application's tournaments are not
-    /// stood up or cannot be read, or the mediator panics on
-    /// the request.
+    /// stood up or cannot be read, or the mediator panics on the request. Where
+    /// `player_asked_about` does, as it says.
     async fn move_the_player(&mut self, account: &str, name: &str, way: &str) {
         let tournament = self.tournament_asked_about().await;
         let player = self.player_asked_about(Some(name)).await;

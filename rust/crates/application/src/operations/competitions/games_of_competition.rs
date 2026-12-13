@@ -140,6 +140,12 @@ struct Person {
 impl<E: EventStore<Event = Event>> QueryHandler for GamesOfCompetitionHandler<E> {
     type Query = GamesOfCompetition;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Competition::all_players`, `Competition::can_be_archived` or
+    /// `competition_of` does, and each says why it does not.
     async fn handle(&self, query: &GamesOfCompetition) -> Result<Vec<ListedGame>, Failure> {
         let by = asked_by(&self.accounts, &query.account).await?;
         let tournament = tournament_for(

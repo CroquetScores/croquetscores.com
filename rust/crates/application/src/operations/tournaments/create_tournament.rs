@@ -85,7 +85,7 @@ impl CommandValidator for CreateTournamentValidator {
     /// # Panics
     ///
     /// Where the domain's tables of countries are not ones that make countries, which is a fault in
-    /// them (`Countries::there_are`).
+    /// them (`Countries::there_are`). Where `broken_by_tournament` does, as it says.
     fn validate(&self, command: &CreateTournament) -> Vec<BrokenRule> {
         broken_by_tournament(&command.tournament, "CreateTournament.NoSuchCountry")
     }
@@ -125,10 +125,10 @@ impl<E: EventStore<Event = Event>> CommandHandler for CreateTournamentHandler<E>
     ///
     /// Where `EmailQueue::queue` or `EventStore::append_events` does, as each says an
     /// implementation may. Where the domain's tables of countries are not ones that make countries,
-    /// which is a fault in them (`Countries::there_are`). Otherwise never in practice: only where
-    /// `Tournament::address`, `Tournament::create`, `Tournament::international`,
-    /// `Tournament::name`, `Tournament::national` or `Tournament::website` does, and each says why
-    /// it does not.
+    /// which is a fault in them (`Countries::there_are`). Where `DetailsGiven::new` does, as it
+    /// says. Otherwise never in practice: only where `Tournament::address`, `Tournament::create`,
+    /// `Tournament::international`, `Tournament::name`, `Tournament::national` or
+    /// `Tournament::website` does, and each says why it does not.
     async fn handle(&self, command: &CreateTournament) -> Result<CreatedTournament, Failure> {
         let by = asked_by(&self.with.accounts, &command.account).await?;
         let id = TournamentId::mint();

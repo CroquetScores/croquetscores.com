@@ -295,7 +295,7 @@ impl Tournament {
     ///
     /// Never in practice: a name that passes makes a slug, `slugs_for` always has a last, a
     /// tournament is made by creating it or rebuilt from a stream that did, and what is recorded is
-    /// what a tournament can apply.
+    /// what a tournament can apply. Nor where `order_after` does, and it says why it does not.
     pub fn add_test(
         &mut self,
         id: &CompetitionId,
@@ -455,7 +455,8 @@ impl Tournament {
     /// # Panics
     ///
     /// Never in practice: `slugs_for` always has a last, a tournament is made by creating it or
-    /// rebuilt from a stream that did, and what is recorded is what a tournament can apply.
+    /// rebuilt from a stream that did, and what is recorded is what a tournament can apply. Nor
+    /// where `order_after` does, and it says why it does not.
     #[expect(
         clippy::too_many_arguments,
         reason = "each is a thing the change is told, as the old site's method is told it"
@@ -501,7 +502,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: see `add_block`.
+    /// Never in practice: see `add_block`. Nor where `order_after` does, and it says why it does
+    /// not.
     pub fn add_knockout(
         &mut self,
         id: &CompetitionId,
@@ -554,7 +556,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: see `add_block`.
+    /// Never in practice: see `add_block`. Nor where `order_after` does, and it says why it does
+    /// not.
     #[expect(
         clippy::too_many_arguments,
         reason = "each is a thing the change is told, as the old site's method is told it"
@@ -628,7 +631,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: see `add_block`.
+    /// Never in practice: see `add_block`. Nor where `order_after` does, and it says why it does
+    /// not.
     pub fn add_swiss(
         &mut self,
         id: &CompetitionId,
@@ -925,7 +929,7 @@ impl Tournament {
     ///
     /// Never in practice: what is recorded is what a tournament can apply, a slug made of a name is
     /// one that reading it back accepts, and a number not too large fits a name and one is always
-    /// free.
+    /// free. Nor where `order_after` does, and it says why it does not.
     pub fn archive_competition(
         &mut self,
         id: &CompetitionId,
@@ -984,7 +988,8 @@ impl Tournament {
     /// # Panics
     ///
     /// Never in practice: once the competitions are spaced out there is room to move into, and what
-    /// is recorded is what a tournament can apply.
+    /// is recorded is what a tournament can apply. Nor where `order_past` does, and it says why it
+    /// does not.
     pub fn move_competition(
         &mut self,
         id: &CompetitionId,

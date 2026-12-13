@@ -31,6 +31,8 @@ use cucumber::{World, then, when};
 ///
 /// Where no account was registered at `address`, or it cannot be read back, as
 /// `Accounts::the_account_for` says; or where the account will not have the Google account linked.
+/// Otherwise never in practice: only where `Account::link_google_account` does, and it says why it
+/// does not.
 #[when(expr = "the account for {string} has the Google account {string} linked")]
 async fn has_the_google_account_linked(world: &mut Accounts, address: String, subject: String) {
     world.the_account_for(&address).await;
@@ -45,6 +47,7 @@ async fn has_the_google_account_linked(world: &mut Accounts, address: String, su
 ///
 /// Where `role` is not a role; where no account was registered at `address`, or it cannot be read
 /// back, as `Accounts::the_account_for` says; or where the account will not take the role.
+/// Otherwise never in practice: only where `Account::add_role` does, and it says why it does not.
 #[when(expr = "the account for {string} is given the role {string}")]
 async fn is_given_the_role(world: &mut Accounts, address: String, role: String) {
     let role = Role::from_str(&role).unwrap_or_else(|_| panic!("{role} is not a role."));
@@ -62,7 +65,8 @@ async fn is_given_the_role(world: &mut Accounts, address: String, role: String) 
 /// # Panics
 ///
 /// Where no account was registered at `address`, or it cannot be read back, as
-/// `Accounts::the_account_for` says; or where the account will not make the key.
+/// `Accounts::the_account_for` says; or where the account will not make the key. Otherwise never in
+/// practice: only where `Account::create_api_key` does, and it says why it does not.
 #[when(expr = "the account for {string} makes an API key")]
 async fn makes_an_api_key(world: &mut Accounts, address: String) {
     let label = ApiKeyLabel::new("A key").expect("a label");

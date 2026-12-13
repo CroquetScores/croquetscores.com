@@ -496,7 +496,8 @@ impl HeldTournaments {
     /// # Panics
     ///
     /// Where no tournament called `called` was created, or its events cannot be read back as a
-    /// tournament.
+    /// tournament. Otherwise never in practice: only where `Tournament::from_stream` does, and it
+    /// says why it does not.
     pub fn the_tournament(&self, called: &str) -> Tournament {
         let (_, id, events) = self
             .made
@@ -531,7 +532,8 @@ impl HeldTournaments {
     /// # Panics
     ///
     /// Where no tournament called `called` was created, or the first of its events names no account
-    /// as its creator.
+    /// as its creator. Otherwise never in practice: only where `Event::data` does, and it says why
+    /// it does not.
     pub fn creator_of(&self, called: &str) -> AccountId {
         let (_, _, events) = self
             .made
@@ -606,6 +608,7 @@ impl HeldTournaments {
     ///
     /// Where no tournament called `called` was created, it cannot be read back or names no creator,
     /// or it refuses `change`; or where the events it records cannot be projected, as `project`
+    /// says. Where `HeldTournaments::creator_of` or `HeldTournaments::the_tournament` does, as each
     /// says.
     #[allow(dead_code)]
     pub async fn done_to_at(
@@ -629,6 +632,8 @@ impl HeldTournaments {
     ///
     /// Where an event of `name` cannot be read from `data`, which is a fault in the steps, no
     /// tournament called `called` was created, or the event cannot be projected, as `project` says.
+    /// Otherwise never in practice: only where `Event::from_stored` does, and it says why it does
+    /// not.
     pub async fn append_to(&mut self, called: &str, name: &str, data: &Value) {
         let event = Event::from_stored(name, data).expect("an event");
         self.append_event_to(called, event).await;
@@ -749,7 +754,7 @@ impl HeldTournaments {
     ///
     /// Where the scenario already has a competition called `name`, `kind` is not a block, a
     /// knockout or a Swiss, no tournament called `called` was created, or the event cannot be
-    /// appended, as `append_to` says.
+    /// appended, as `append_to` says. Where `HeldTournaments::creator_of` does, as it says.
     #[allow(dead_code)]
     pub async fn competition_added(
         &mut self,
@@ -825,7 +830,7 @@ impl HeldTournaments {
     ///
     /// Where no competition called `name` was added to `called`, it was added by the tournament
     /// itself rather than by a step of this file, or the update cannot be appended, as `append_to`
-    /// says.
+    /// says. Where `HeldTournaments::creator_of` does, as it says.
     #[allow(dead_code)]
     pub async fn competition_updated(
         &mut self,
@@ -1101,7 +1106,8 @@ fn to_be_international(world: &mut HeldTournaments, name: String) {
 /// Where nothing says what `name` is to be, where what it is to start on does not begin with a
 /// year, where the moment the scenario said is not one an event can say, or where the scenario's
 /// database cannot be made or the read models do not take the event, as `HeldTournaments::project`
-/// says.
+/// says. Otherwise never in practice: only where `Event::from_stored` does, and it says why it does
+/// not.
 #[given(expr = "{string} is created by the account for {string}")]
 #[when(expr = "{string} is created by the account for {string}")]
 async fn is_created(world: &mut HeldTournaments, name: String, address: String) {
@@ -1317,7 +1323,8 @@ impl HeldTournaments {
 /// # Panics
 ///
 /// Where no tournament called `name` was created, where its first event names no account as its
-/// creator, or where the event cannot be appended, as `HeldTournaments::append_to` says.
+/// creator, or where the event cannot be appended, as `HeldTournaments::append_to` says. Where
+/// `HeldTournaments::creator_of` does, as it says.
 #[given(expr = "{string} is archived")]
 #[when(expr = "{string} is archived")]
 async fn is_archived(world: &mut HeldTournaments, name: String) {
@@ -1330,7 +1337,8 @@ async fn is_archived(world: &mut HeldTournaments, name: String) {
 /// # Panics
 ///
 /// Where no tournament called `name` was created, where its first event names no account as its
-/// creator, or where the event cannot be appended, as `HeldTournaments::append_to` says.
+/// creator, or where the event cannot be appended, as `HeldTournaments::append_to` says. Where
+/// `HeldTournaments::creator_of` does, as it says.
 #[given(expr = "{string} is restored")]
 #[when(expr = "{string} is restored")]
 async fn is_restored(world: &mut HeldTournaments, name: String) {
@@ -1386,7 +1394,9 @@ async fn held_that_no_event_says(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Where the scenario's database cannot be made, as `HeldTournaments::standing` says. How the
-/// rebuild went is kept rather than panicked on.
+/// rebuild went is kept rather than panicked on. Otherwise never in practice: only where
+/// `competitions_streams` or `TournamentContents::rebuild_from_stream` does, and each says why it
+/// does not.
 #[when(expr = "the read model is rebuilt from the events")]
 async fn rebuilt(world: &mut HeldTournaments) {
     let mut made: Vec<(String, Vec<Event>)> = world
@@ -1479,6 +1489,7 @@ fn competitions_first(world: &mut HeldTournaments) {
 /// # Panics
 ///
 /// Never in practice: the player entered is made of ids and a moment written as an event says them.
+/// Nor where `Event::from_stored` does, and it says why it does not.
 fn competitions_streams(world: &HeldTournaments) -> Vec<(String, Vec<Event>)> {
     world
         .competitions_made
@@ -1589,7 +1600,7 @@ impl HeldTournaments {
     /// # Panics
     ///
     /// Where no competition called `name` was added to `called`, or the event cannot be appended,
-    /// as `append_to` says.
+    /// as `append_to` says. Where `HeldTournaments::creator_of` does, as it says.
     #[allow(dead_code)]
     pub async fn competition_archived(&mut self, called: &str, name: &str, renamed: Option<&str>) {
         let id = self.the_competition_made(name, called).id.clone();
@@ -1625,7 +1636,7 @@ impl HeldTournaments {
     /// # Panics
     ///
     /// Where no competition called `name` was added to `called`, or the event cannot be appended,
-    /// as `append_to` says.
+    /// as `append_to` says. Where `HeldTournaments::creator_of` does, as it says.
     #[allow(dead_code)]
     pub async fn competition_restored(&mut self, called: &str, name: &str) {
         let id = self.the_competition_made(name, called).id.clone();

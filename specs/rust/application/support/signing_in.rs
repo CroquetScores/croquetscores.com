@@ -87,7 +87,8 @@ impl Accounts {
 ///
 /// Where the account refuses the new password, or no account is found at `address`, or nothing
 /// keeps accounts; or where no part of the application that hashes passwords has been stood up, or
-/// the hasher fails.
+/// the hasher fails. Otherwise never in practice: only where `Account::set_new_password` does, and
+/// it says why it does not.
 #[given(expr = "the password of the account for {string} is {string}")]
 async fn the_password_is(world: &mut Accounts, address: String, password: String) {
     let hash = world.passwords().hash(&password).await.expect("hashed");
@@ -102,7 +103,9 @@ async fn the_password_is(world: &mut Accounts, address: String, password: String
 ///
 /// # Panics
 ///
-/// Where `address` is not an email address, confirming is refused, or nothing keeps accounts.
+/// Where `address` is not an email address, confirming is refused, or nothing keeps accounts. Where
+/// `Accounts::register` does, as it says. Otherwise never in practice: only where
+/// `Account::confirm` does, and it says why it does not.
 #[given(expr = "{string} has an account, confirmed with Google")]
 async fn confirmed_with_google(world: &mut Accounts, address: String) {
     world.register(&address, AccountId::mint()).await;
@@ -124,7 +127,8 @@ fn the_old_sites_password(world: &mut Accounts, address: String, password: Strin
 /// # Panics
 ///
 /// Where the scenario said of no password the old site had for `address`, or `address` is not an
-/// email address; or where nothing keeps accounts, or importing the hash fails.
+/// email address; or where nothing keeps accounts, or importing the hash fails. Otherwise never in
+/// practice: only where `Account::bring_over` does, and it says why it does not.
 #[given(expr = "{string} has an account brought over from the old site")]
 async fn brought_over_from_the_old_site(world: &mut Accounts, address: String) {
     let (_, password) = world
@@ -150,7 +154,8 @@ async fn brought_over_from_the_old_site(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where `to` is not an email address, or moving is refused; or where the change cannot be made, as
-/// `changed_while_checking` says. What is kept later panics where keeping it fails.
+/// `changed_while_checking` says. What is kept later panics where keeping it fails. Otherwise never
+/// in practice: only where `Account::change_email_address` does, and it says why it does not.
 #[given(expr = "the account for {string} is moved to {string} while a password is checked")]
 async fn moved_while_checking(world: &mut Accounts, address: String, to: String) {
     let hash = world.hash(&to);
@@ -169,7 +174,8 @@ async fn moved_while_checking(world: &mut Accounts, address: String, to: String)
 /// # Panics
 ///
 /// Where the change cannot be made, as `changed_while_checking` says. What is kept later panics
-/// where keeping it fails.
+/// where keeping it fails. Otherwise never in practice: only where `Account::forget` does, and it
+/// says why it does not.
 #[given(expr = "the account for {string} is forgotten while a password is checked")]
 async fn forgotten_while_checking(world: &mut Accounts, address: String) {
     world
@@ -184,7 +190,8 @@ async fn forgotten_while_checking(world: &mut Accounts, address: String) {
 ///
 /// Where the account refuses the new password, or the change cannot be made, as
 /// `changed_while_checking` says; or where no part of the application that hashes passwords has
-/// been stood up, or the hasher fails. What is kept later panics where keeping it fails.
+/// been stood up, or the hasher fails. What is kept later panics where keeping it fails. Otherwise
+/// never in practice: only where `Account::set_new_password` does, and it says why it does not.
 #[given(
     expr = "the password of the account for {string} is changed to {string} while a password is checked"
 )]

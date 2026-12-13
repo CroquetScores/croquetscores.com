@@ -196,6 +196,13 @@ impl Accounts {
     /// The request to update `tournament`, which says everything again: as it is, with what
     /// `changed` changes, and anything the scenario says a request says put in as typed, where
     /// `as_typed`.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `Tournament::country`, `Tournament::finishes`,
+    /// `Tournament::format`, `Tournament::international`, `Tournament::level_tests_drawn`,
+    /// `Tournament::name`, `Tournament::national`, `Tournament::region`, `Tournament::sport`,
+    /// `Tournament::starts` or `Tournament::subtitle` does, and each says why it does not.
     pub fn update_of(
         &self,
         tournament: &Tournament,
@@ -303,7 +310,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
-    /// says.
+    /// says. Otherwise never in practice: only where `update_of` does, and it says why it does not.
     pub async fn update_as_its_manager(&mut self, changed: &TournamentSaid) {
         let request = self.update_of(&self.the_tournament().await, changed, false);
         self.ask_as_its_manager(|manager, tournament, at| {
@@ -319,7 +326,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the request recorded nothing of the tournament; or where the scenario looks at no
-    /// tournament, nothing keeps tournaments, or reading its events fails.
+    /// tournament, nothing keeps tournaments, or reading its events fails. Otherwise never in
+    /// practice: only where `Event::data` does, and it says why it does not.
     pub async fn the_last_recorded(&self) -> serde_json::Value {
         let id = self.tournament_looked_at();
         let events = self.tournaments_keeping().tournament_events(&id).await;
@@ -503,7 +511,7 @@ async fn has_created_so_many(world: &mut Accounts, address: String, count: usize
 /// # Panics
 ///
 /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
-/// says.
+/// says. Where `update_as_its_manager` does, as it says.
 #[given(expr = "the tournament has been renamed {string}")]
 async fn renamed(world: &mut Accounts, name: String) {
     let changed = TournamentSaid {
@@ -518,7 +526,7 @@ async fn renamed(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
-/// says.
+/// says. Where `update_as_its_manager` does, as it says.
 #[given(expr = "the tournament has been moved to the sport {string}")]
 async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
     let changed = TournamentSaid {
@@ -533,7 +541,7 @@ async fn moved_to_the_sport(world: &mut Accounts, sport: String) {
 /// # Panics
 ///
 /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
-/// says.
+/// says. Where `update_as_its_manager` does, as it says.
 #[given(expr = "the tournament has been moved to start at {string}")]
 async fn moved_to_start_at(world: &mut Accounts, starts: String) {
     let changed = TournamentSaid {
@@ -548,7 +556,7 @@ async fn moved_to_start_at(world: &mut Accounts, starts: String) {
 /// # Panics
 ///
 /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
-/// says.
+/// says. Where `update_as_its_manager` does, as it says.
 #[given(expr = "the tournament has been moved to finish at {string}")]
 async fn moved_to_finish_at(world: &mut Accounts, finishes: String) {
     let changed = TournamentSaid {
@@ -569,6 +577,7 @@ impl Accounts {
     /// Where the update is refused, `address` is not an email address or no account was registered
     /// at it, or nothing is kept of the tournament; or where no part of the application has been
     /// stood up, or a behaviour or the handler panics on the request, as `Mediator::send` says.
+    /// Otherwise never in practice: only where `update_of` does, and it says why it does not.
     async fn updated_by(&mut self, address: &str, id: TournamentId, changed: &TournamentSaid) {
         let account = self.account_id_for(address);
         self.tournaments.looking = Some(id.clone());
@@ -645,7 +654,7 @@ async fn has_moved_every(world: &mut Accounts, address: String, starts: String, 
 /// # Panics
 ///
 /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
-/// says.
+/// says. Otherwise never in practice: only where `update_of` does, and it says why it does not.
 #[given(expr = "the tournament has been given the subtitle {string}")]
 async fn given_the_subtitle(world: &mut Accounts, subtitle: String) {
     let request = TournamentRequest {
@@ -669,7 +678,7 @@ async fn given_the_subtitle(world: &mut Accounts, subtitle: String) {
 /// # Panics
 ///
 /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
-/// says.
+/// says. Where `update_as_its_manager` does, as it says.
 #[given(expr = "the tournament has been made national")]
 async fn made_national(world: &mut Accounts) {
     let changed = TournamentSaid {
@@ -686,7 +695,7 @@ async fn made_national(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the update is refused, or the tournament cannot be read back, as `ask_as_its_manager`
-/// says.
+/// says. Where `update_as_its_manager` does, as it says.
 #[given(expr = "the tournament has been made international")]
 async fn made_international(world: &mut Accounts) {
     let changed = TournamentSaid {
@@ -819,7 +828,8 @@ fn asked_about_written_as(world: &mut Accounts, written: String) {
 /// # Panics
 ///
 /// Where it is called something else; or where the scenario looks at no tournament, nothing keeps
-/// tournaments, or nothing is kept of the tournament.
+/// tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::name` does, and it says why it does not.
 #[then(expr = "the tournament is called {string}")]
 async fn is_called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_tournament().await.name().as_str(), name);
@@ -830,7 +840,8 @@ async fn is_called(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it starts at another moment; or where the scenario looks at no tournament, nothing keeps
-/// tournaments, or nothing is kept of the tournament.
+/// tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::starts` does, and it says why it does not.
 #[then(expr = "the tournament starts at {string}")]
 async fn starts_at(world: &mut Accounts, moment: String) {
     assert_eq!(
@@ -844,7 +855,8 @@ async fn starts_at(world: &mut Accounts, moment: String) {
 /// # Panics
 ///
 /// Where it finishes at another moment; or where the scenario looks at no tournament, nothing keeps
-/// tournaments, or nothing is kept of the tournament.
+/// tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::finishes` does, and it says why it does not.
 #[then(expr = "the tournament finishes at {string}")]
 async fn finishes_at(world: &mut Accounts, moment: String) {
     assert_eq!(
@@ -858,7 +870,8 @@ async fn finishes_at(world: &mut Accounts, moment: String) {
 /// # Panics
 ///
 /// Where it is played as something else; or where the scenario looks at no tournament, nothing
-/// keeps tournaments, or nothing is kept of the tournament.
+/// keeps tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::format` does, and it says why it does not.
 #[then(expr = "the tournament is played as {string}")]
 async fn played_as(world: &mut Accounts, format: String) {
     assert_eq!(world.the_tournament().await.format().name(), format);
@@ -869,7 +882,8 @@ async fn played_as(world: &mut Accounts, format: String) {
 /// # Panics
 ///
 /// Where it does not; or where the scenario looks at no tournament, nothing keeps tournaments, or
-/// nothing is kept of the tournament.
+/// nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::level_tests_drawn` does, and it says why it does not.
 #[then(expr = "the tournament draws level tests")]
 async fn draws_level_tests(world: &mut Accounts) {
     assert!(world.the_tournament().await.level_tests_drawn());
@@ -880,7 +894,8 @@ async fn draws_level_tests(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is played in another; or where the scenario looks at no tournament, nothing keeps
-/// tournaments, or nothing is kept of the tournament.
+/// tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::country` does, and it says why it does not.
 #[then(expr = "the tournament is played in the country {string}")]
 async fn played_in_the_country(world: &mut Accounts, country: String) {
     assert_eq!(world.the_tournament().await.country().code(), country);
@@ -891,7 +906,8 @@ async fn played_in_the_country(world: &mut Accounts, country: String) {
 /// # Panics
 ///
 /// Where it is played in another, or in none; or where the scenario looks at no tournament, nothing
-/// keeps tournaments, or nothing is kept of the tournament.
+/// keeps tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::region` does, and it says why it does not.
 #[then(expr = "the tournament is played in the region {string}")]
 async fn played_in_the_region(world: &mut Accounts, region: String) {
     assert_eq!(
@@ -909,7 +925,8 @@ async fn played_in_the_region(world: &mut Accounts, region: String) {
 /// # Panics
 ///
 /// Where it has another, or none; or where the scenario looks at no tournament, nothing keeps
-/// tournaments, or nothing is kept of the tournament.
+/// tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::subtitle` does, and it says why it does not.
 #[then(expr = "the tournament's subtitle is {string}")]
 async fn subtitle_is(world: &mut Accounts, subtitle: String) {
     assert_eq!(
@@ -927,7 +944,8 @@ async fn subtitle_is(world: &mut Accounts, subtitle: String) {
 /// # Panics
 ///
 /// Where it is on another; or where the scenario looks at no tournament, nothing keeps tournaments,
-/// or nothing is kept of the tournament.
+/// or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::website` does, and it says why it does not.
 #[then(expr = "the tournament is on the website {string}")]
 async fn is_on_the_website(world: &mut Accounts, website: String) {
     assert_eq!(world.the_tournament().await.website().host(), website);
@@ -951,7 +969,8 @@ async fn manages(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where it is not as the step says; or where the scenario looks at no tournament, nothing keeps
-/// tournaments, or nothing is kept of the tournament.
+/// tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::international` or `Tournament::national` does, and each says why it does not.
 #[then(regex = r"^the tournament is (not )?(national|international)$")]
 async fn is_notable(world: &mut Accounts, not: String, level: String) {
     let tournament = world.the_tournament().await;
@@ -990,7 +1009,8 @@ async fn is_not_archived(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is found at another address; or where the scenario looks at no tournament, nothing
-/// keeps tournaments, or nothing is kept of the tournament.
+/// keeps tournaments, or nothing is kept of the tournament. Otherwise never in practice: only where
+/// `Tournament::address` does, and it says why it does not.
 #[then(expr = "the tournament is found at {string}")]
 async fn is_found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_tournament().await.address().to_string(), address);

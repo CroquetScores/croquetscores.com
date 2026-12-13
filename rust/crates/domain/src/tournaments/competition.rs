@@ -820,7 +820,8 @@ impl Competition {
     ///
     /// # Panics
     ///
-    /// Never in practice: the bye's id is written as an id.
+    /// Never in practice: the bye's id is written as an id. Nor where `order_after` does, and it
+    /// says why it does not.
     #[must_use]
     pub fn order_after_every_player(&self) -> i64 {
         order_after(self.all_players().iter().map(CompetitionPlayer::order))
@@ -977,7 +978,8 @@ impl Competition {
     /// # Panics
     ///
     /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
-    /// as an id, and once they are spaced out there is room to move into.
+    /// as an id, and once they are spaced out there is room to move into. Nor where `order_past`
+    /// does, and it says why it does not.
     pub fn enter_player(
         &mut self,
         id: &CompetitionPlayerId,
@@ -1055,7 +1057,8 @@ impl Competition {
     /// # Panics
     ///
     /// Never in practice: what is recorded is what a competition can apply, and the bye's id is
-    /// written as an id.
+    /// written as an id. Nor where `Competition::order_after_every_player` does, and it says why it
+    /// does not.
     pub fn enter_bye(
         &mut self,
         told: &CompetitionType,
@@ -1133,7 +1136,8 @@ impl Competition {
     /// # Panics
     ///
     /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
-    /// as an id, and once they are spaced out there is room to move into.
+    /// as an id, and once they are spaced out there is room to move into. Nor where `order_past`
+    /// does, and it says why it does not.
     pub fn move_player(
         &mut self,
         id: &CompetitionPlayerId,
@@ -1168,7 +1172,8 @@ impl Competition {
     /// # Panics
     ///
     /// Never in practice: what is recorded is what a competition can apply, the bye's id is written
-    /// as an id, and once they are spaced out there is room to move into.
+    /// as an id, and once they are spaced out there is room to move into. Nor where `order_past`
+    /// does, and it says why it does not.
     pub fn move_bye(
         &mut self,
         order: i64,
@@ -1204,7 +1209,8 @@ impl Competition {
     /// # Panics
     ///
     /// Never in practice: what is recorded is what a competition can apply, and the bye's id is
-    /// written as an id.
+    /// written as an id. Nor where `Competition::order_after_every_player` does, and it says why it
+    /// does not.
     pub fn withdraw_player(
         &mut self,
         id: &CompetitionPlayerId,

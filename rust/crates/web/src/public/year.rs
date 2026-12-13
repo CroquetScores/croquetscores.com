@@ -150,7 +150,7 @@ fn path_of(year: &str, sport: Option<Sport>) -> String {
 /// or where the mediator does, as `Mediator::query` says. Where the domain's tables of countries
 /// are at fault, as `Countries::there_are` says, which is never so in practice. Where the Markdown
 /// it draws holds markup that does not begin with a tag, as `markdown_without_html` says, which is
-/// never so in practice.
+/// never so in practice. Where `filter` does, as it says.
 pub(crate) async fn year_page(
     pages: &PublicPages,
     mediator: &Mediator,

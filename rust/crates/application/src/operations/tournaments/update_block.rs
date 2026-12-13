@@ -74,6 +74,11 @@ pub struct UpdateBlockValidator;
 impl CommandValidator for UpdateBlockValidator {
     type Command = UpdateBlock;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `broken_by_block` does, and it says why it does not.
     fn validate(&self, command: &UpdateBlock) -> Vec<BrokenRule> {
         broken_by_block(&command.block)
     }
@@ -132,7 +137,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateBlockHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Tournament::update_block` or `block_values` does, and each says why it
+    /// does not.
     async fn handle(&self, command: &UpdateBlock) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

@@ -18,6 +18,10 @@ use serde_json::{Value, json};
 /// # Panics
 ///
 /// Never in practice, as the tournament's own accessors say: what it recorded is what it can apply.
+/// Nor where `Tournament::address`, `Tournament::country`, `Tournament::finishes`,
+/// `Tournament::format`, `Tournament::international`, `Tournament::level_tests_drawn`,
+/// `Tournament::name`, `Tournament::national`, `Tournament::region`, `Tournament::sport`,
+/// `Tournament::starts` or `Tournament::subtitle` does, and each says why it does not.
 #[must_use]
 pub fn plain_tournament(tournament: &Tournament) -> Value {
     let players: Vec<Value> = tournament
@@ -160,6 +164,11 @@ fn plain_competition_in(competition: &CompetitionInTournament) -> Value {
 
 /// What the competition `competition` holds, as plain data: its players, byes among them, and its
 /// games by the ids of those who played them, as `plainCompetition` says it.
+///
+/// # Panics
+///
+/// Never in practice: only where `Competition::all_players` or `CompetitionPlayer::is_bye` does,
+/// and each says why it does not.
 #[must_use]
 pub fn plain_competition(competition: &Competition) -> Value {
     let players: Vec<Value> = competition

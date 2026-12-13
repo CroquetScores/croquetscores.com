@@ -243,7 +243,8 @@ async fn reverses_one_written_as(
 /// # Panics
 ///
 /// Where they have not, the scenario looks at no tournament or nothing is kept of it, or `name` is
-/// not in a competition called `competition` whose events can be read back.
+/// not in a competition called `competition` whose events can be read back. Where
+/// `competitor_as_kept` does, as it says.
 #[then(expr = "the player {string} in {string} has withdrawn")]
 async fn has_withdrawn_now(world: &mut Accounts, name: String, competition: String) {
     assert!(
@@ -259,7 +260,8 @@ async fn has_withdrawn_now(world: &mut Accounts, name: String, competition: Stri
 /// # Panics
 ///
 /// Where they have, the scenario looks at no tournament or nothing is kept of it, or `name` is not
-/// in a competition called `competition` whose events can be read back.
+/// in a competition called `competition` whose events can be read back. Where `competitor_as_kept`
+/// does, as it says.
 #[then(expr = "the player {string} in {string} has not withdrawn")]
 async fn has_not_withdrawn(world: &mut Accounts, name: String, competition: String) {
     assert!(

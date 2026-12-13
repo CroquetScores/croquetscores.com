@@ -344,7 +344,8 @@ async fn is_restored_at(world: &mut HeldTournaments, called: String, at: String)
 /// # Panics
 ///
 /// Where the event cannot be read from what it says, which is a fault in the step, or it cannot be
-/// projected, as `HeldTournaments::project` says.
+/// projected, as `HeldTournaments::project` says. Otherwise never in practice: only where
+/// `Event::from_stored` does, and it says why it does not.
 #[given(expr = "a player is added in a stream that is not a tournament's")]
 async fn added_elsewhere(world: &mut HeldTournaments) {
     let stream = format!("competition/{}", uuid::Uuid::new_v4());

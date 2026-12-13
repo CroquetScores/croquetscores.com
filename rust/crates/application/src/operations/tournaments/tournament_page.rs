@@ -133,7 +133,8 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentPageHandler<E> {
     /// # Panics
     ///
     /// Never in practice: only where `Tournament::address`, `Tournament::format`,
-    /// `Tournament::name` or `Tournament::sport` does, and each says why it does not.
+    /// `Tournament::name`, `Tournament::sport`, `Tournament::may_change_world_ranking_names` or
+    /// `Tournament::may_write_to_managers` does, and each says why it does not.
     async fn handle(&self, query: &TournamentPage) -> Result<TournamentAsPaged, Failure> {
         let tournament =
             tournament_at_address(&self.tournaments, &*self.addresses, &query.address).await?;

@@ -284,8 +284,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangePasswordHandler<E> {
     /// # Panics
     ///
     /// Where `EmailQueue::queue` or `EventStore::append_events` does, as each says an
-    /// implementation may. Otherwise never in practice: only where `Account::email_address` does,
-    /// and it says why it does not.
+    /// implementation may. Otherwise never in practice: only where `Account::email_address` or
+    /// `Account::set_new_password` does, and each says why it does not.
     async fn handle(&self, command: &ChangePassword) -> Result<AccountId, Failure> {
         // Asked first, since the email telling the address is written from the website.
         let website = Website::addressed_to(&command.website).map_err(|failure| {

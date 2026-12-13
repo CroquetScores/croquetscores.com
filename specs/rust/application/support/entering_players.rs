@@ -22,7 +22,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario wrote no player and looks at no tournament, the tournament it looks at
-    /// has no player called `name`, or the application's tournaments are not stood up.
+    /// has no player called `name`, or the application's tournaments are not stood up. Otherwise
+    /// never in practice: only where `TournamentPlayerId::bye` does, and it says why it does not.
     pub(crate) async fn player_asked_about(&mut self, name: Option<&str>) -> String {
         if let Some(written) = self.tournaments.player_written_as.take() {
             return written;
@@ -52,6 +53,7 @@ impl Accounts {
     /// Where the scenario looks at no tournament, the tournament it looks at has no competition
     /// called `competition` or no player called `player`, the application's tournaments are not
     /// stood up, reading the tournament's events fails, or the mediator panics on the entering.
+    /// Where `player_asked_about` does, as it says.
     async fn enter_in(&mut self, account: &str, player: Option<&str>, competition: &str) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(competition).await;
@@ -66,7 +68,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament, nothing is kept of it, it has no competition
-    /// called `name`, or what is kept of the competition is not a competition.
+    /// called `name`, or what is kept of the competition is not a competition. Otherwise never in
+    /// practice: only where `Competition::from_stream` does, and it says why it does not.
     pub(crate) async fn competition_as_kept(&self, name: &str) -> Competition {
         let id = self.competition_called(name).await.reference.id().clone();
         let events = self.tournaments_keeping().stream_events(id.value()).await;
@@ -95,7 +98,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the scenario looks at no tournament, nothing is kept of it, it has no player called
-    /// `name` or no competition called `competition`, or `name` is not in `competition`.
+    /// `name` or no competition called `competition`, or `name` is not in `competition`. Where
+    /// `competition_as_kept` does, as it says.
     pub(crate) async fn competition_player_called(
         &self,
         competition: &str,
@@ -119,7 +123,9 @@ impl Accounts {
     ///
     /// Where `ordinal` is not first to fifth, `competition` has no one in that place, the one there
     /// is not a player of the tournament, or the scenario looks at no tournament, nothing is kept
-    /// of it, or it has no competition called `competition`.
+    /// of it, or it has no competition called `competition`. Where `competition_as_kept` does, as
+    /// it says. Otherwise never in practice: only where `Competition::all_players` or
+    /// `CompetitionPlayer::is_bye` does, and each says why it does not.
     async fn player_in_place(&self, competition: &str, ordinal: &str) -> String {
         let holder = self
             .competition_as_kept(competition)
@@ -145,7 +151,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where nothing is recorded of the competition, or the scenario looks at no tournament,
-    /// nothing is kept of it, or it has no competition called `name`.
+    /// nothing is kept of it, or it has no competition called `name`. Otherwise never in practice:
+    /// only where `Event::data` does, and it says why it does not.
     async fn last_recorded_of(&self, name: &str) -> serde_json::Value {
         let id = self.competition_called(name).await.reference.id().clone();
         let events = self.tournaments_keeping().stream_events(id.value()).await;
@@ -166,7 +173,8 @@ impl Accounts {
 /// Where entering them was refused, `address` is not an email address or no account was registered
 /// at it, or the scenario looks at no tournament, the tournament it looks at has no competition
 /// called `competition` or no player called `name`, the application's tournaments are not stood up,
-/// reading the tournament's events fails, or the mediator panics on the entering.
+/// reading the tournament's events fails, or the mediator panics on the entering. Where `enter_in`
+/// does, as it says.
 #[given(expr = "{string} has entered the player {string} in {string}")]
 async fn has_entered(world: &mut Accounts, address: String, name: String, competition: String) {
     let account = world.account_id_for(&address);
@@ -183,7 +191,8 @@ async fn has_entered(world: &mut Accounts, address: String, name: String, compet
 /// Where entering the bye was refused, `address` is not an email address or no account was
 /// registered at it, or the scenario looks at no tournament, the tournament it looks at has no
 /// competition called `competition`, the application's tournaments are not stood up, reading the
-/// tournament's events fails, or the mediator panics on the entering.
+/// tournament's events fails, or the mediator panics on the entering. Where `enter_in` does, as it
+/// says.
 #[given(expr = "{string} has entered a bye in {string}")]
 async fn has_entered_a_bye(world: &mut Accounts, address: String, competition: String) {
     let account = world.account_id_for(&address);
@@ -200,7 +209,7 @@ async fn has_entered_a_bye(world: &mut Accounts, address: String, competition: S
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// looks at no tournament, the tournament it looks at has no competition called `competition` or no
 /// player called `name`, the application's tournaments are not stood up, reading the tournament's
-/// events fails, or the mediator panics on the entering.
+/// events fails, or the mediator panics on the entering. Where `enter_in` does, as it says.
 #[when(
     expr = "the reader signed in to the account for {string} enters the player {string} in {string}"
 )]
@@ -218,7 +227,7 @@ async fn enters(world: &mut Accounts, address: String, name: String, competition
 /// Where no account has been taken hold of, or the scenario looks at no tournament, the tournament
 /// it looks at has no competition called `competition` or no player called `name`, the
 /// application's tournaments are not stood up, reading the tournament's events fails, or the
-/// mediator panics on the entering.
+/// mediator panics on the entering. Where `enter_in` does, as it says.
 #[when(expr = "the reader signed in to that account enters the player {string} in {string}")]
 async fn that_account_enters(world: &mut Accounts, name: String, competition: String) {
     let account = world.account_held();
@@ -231,7 +240,8 @@ async fn that_account_enters(world: &mut Accounts, name: String, competition: St
 ///
 /// Where the scenario looks at no tournament, the tournament it looks at has no competition called
 /// `competition` or no player called `name`, the application's tournaments are not stood up,
-/// reading the tournament's events fails, or the mediator panics on the entering.
+/// reading the tournament's events fails, or the mediator panics on the entering. Where `enter_in`
+/// does, as it says.
 #[when(
     expr = "the reader signed in to the account written as {string} enters the player {string} in {string}"
 )]
@@ -251,7 +261,8 @@ async fn the_account_written_as_enters(
 /// Where no player has been asked about, `address` is not an email address or no account was
 /// registered at it, or the scenario looks at no tournament, the tournament it looks at has no
 /// competition called `competition`, the application's tournaments are not stood up, reading the
-/// tournament's events fails, or the mediator panics on the entering.
+/// tournament's events fails, or the mediator panics on the entering. Where `enter_in` does, as it
+/// says.
 #[when(
     expr = "the reader signed in to the account for {string} enters the player asked about in {string}"
 )]
@@ -271,7 +282,7 @@ async fn enters_the_player_asked_about(world: &mut Accounts, address: String, co
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// looks at no tournament, the tournament it looks at has no competition called `competition`, the
 /// application's tournaments are not stood up, reading the tournament's events fails, or the
-/// mediator panics on the entering.
+/// mediator panics on the entering. Where `enter_in` does, as it says.
 #[when(expr = "the reader signed in to the account for {string} enters a bye in {string}")]
 async fn enters_a_bye(world: &mut Accounts, address: String, competition: String) {
     let account = world.account_id_for(&address);
@@ -285,7 +296,7 @@ async fn enters_a_bye(world: &mut Accounts, address: String, competition: String
 /// # Panics
 ///
 /// Where it was answered with another or refused, or `name` is not in `competition` of the
-/// tournament the scenario looks at.
+/// tournament the scenario looks at. Where `competition_player_called` does, as it says.
 #[then(expr = "it is answered with the id of the player {string} in {string}")]
 async fn answered_with_the_id(world: &mut Accounts, name: String, competition: String) {
     let found = world.competition_player_called(&competition, &name).await;
@@ -296,7 +307,8 @@ async fn answered_with_the_id(world: &mut Accounts, name: String, competition: S
 ///
 /// # Panics
 ///
-/// Where it was answered with another or refused.
+/// Where it was answered with another or refused. Otherwise never in practice: only where
+/// `CompetitionPlayerId::bye` does, and it says why it does not.
 #[then(expr = "it is answered with the id of a bye")]
 fn answered_with_a_bye(world: &mut Accounts) {
     assert_eq!(
@@ -310,7 +322,7 @@ fn answered_with_a_bye(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where they are not, or the tournament the scenario looks at has no player called `name` or no
-/// competition called `competition`.
+/// competition called `competition`. Where `competition_player_called` does, as it says.
 #[then(expr = "the competition {string} has the player {string}")]
 async fn has_the_player(world: &mut Accounts, competition: String, name: String) {
     world.competition_player_called(&competition, &name).await;
@@ -321,7 +333,7 @@ async fn has_the_player(world: &mut Accounts, competition: String, name: String)
 /// # Panics
 ///
 /// Where they are, or the tournament the scenario looks at has no player called `name` or no
-/// competition called `competition`.
+/// competition called `competition`. Where `competition_as_kept` does, as it says.
 #[then(expr = "the competition {string} does not have the player {string}")]
 async fn does_not_have_the_player(world: &mut Accounts, competition: String, name: String) {
     let player = world.tournament_player_called(&name).await;
@@ -341,7 +353,7 @@ async fn does_not_have_the_player(world: &mut Accounts, competition: String, nam
 /// # Panics
 ///
 /// Where it has another number, or the tournament the scenario looks at has no competition called
-/// `competition`.
+/// `competition`. Where `competition_as_kept` does, as it says.
 #[then(expr = "the competition {string} has {int} player(s)")]
 async fn has_so_many_players(world: &mut Accounts, competition: String, count: usize) {
     assert_eq!(
@@ -359,7 +371,9 @@ async fn has_so_many_players(world: &mut Accounts, competition: String, count: u
 /// # Panics
 ///
 /// Where it has another number, or the tournament the scenario looks at has no competition called
-/// `competition`.
+/// `competition`. Where `competition_as_kept` does, as it says. Otherwise never in practice: only
+/// where `Competition::all_players` or `CompetitionPlayer::is_bye` does, and each says why it does
+/// not.
 #[then(expr = "the competition {string} has {int} bye(s)")]
 async fn has_so_many_byes(world: &mut Accounts, competition: String, count: usize) {
     let byes = world
@@ -377,7 +391,8 @@ async fn has_so_many_byes(world: &mut Accounts, competition: String, count: usiz
 /// # Panics
 ///
 /// Where someone else or a bye is, or no one is, `ordinal` is not first to fifth, or the tournament
-/// the scenario looks at has no competition called `competition`.
+/// the scenario looks at has no competition called `competition`. Where `player_in_place` does, as
+/// it says.
 #[then(expr = "the {word} player of {string} is {string}")]
 async fn player_in_place(world: &mut Accounts, ordinal: String, competition: String, name: String) {
     assert_eq!(world.player_in_place(&competition, &ordinal).await, name);
@@ -388,7 +403,7 @@ async fn player_in_place(world: &mut Accounts, ordinal: String, competition: Str
 /// # Panics
 ///
 /// Where a player is, or no one is, `ordinal` is not first to fifth, or the tournament the scenario
-/// looks at has no competition called `competition`.
+/// looks at has no competition called `competition`. Where `player_in_place` does, as it says.
 #[then(expr = "the {word} player of {string} is a bye")]
 async fn bye_in_place(world: &mut Accounts, ordinal: String, competition: String) {
     assert_eq!(world.player_in_place(&competition, &ordinal).await, "a bye");
@@ -400,6 +415,7 @@ async fn bye_in_place(world: &mut Accounts, ordinal: String, competition: String
 ///
 /// Where it was caused by another account, nothing is recorded of it, no account was registered at
 /// `address`, or the tournament the scenario looks at has no competition called `competition`.
+/// Where `last_recorded_of` does, as it says.
 #[then(
     expr = "the last thing the competition {string} recorded was caused by the account for {string}"
 )]
@@ -416,7 +432,7 @@ async fn last_caused_by(world: &mut Accounts, competition: String, address: Stri
 /// # Panics
 ///
 /// Where it happened at another, nothing is recorded of it, or the tournament the scenario looks at
-/// has no competition called `competition`.
+/// has no competition called `competition`. Where `last_recorded_of` does, as it says.
 #[then(expr = "the last thing the competition {string} recorded happened at {string}")]
 async fn last_happened_at(world: &mut Accounts, competition: String, moment: String) {
     assert_eq!(

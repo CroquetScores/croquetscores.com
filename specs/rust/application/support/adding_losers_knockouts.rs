@@ -46,8 +46,9 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where the tournament looked at has no competition called `name` or what is kept of it is
-    /// not a competition.
+    /// Where the tournament looked at has no competition called `name` or what is kept of it is not
+    /// a competition. Otherwise never in practice: only where `Competition::from_stream` does, and
+    /// it says why it does not.
     async fn competition_kept(&self, name: &str) -> Competition {
         let id = self.competition_called(name).await.reference.id().clone();
         let events = self.tournaments_keeping().stream_events(id.value()).await;
@@ -61,7 +62,9 @@ impl Accounts {
     ///
     /// Where `ordinal` is not a place a scenario says, "first" to "fifth", the tournament looked at
     /// has no competition called `name` or what is kept of it is not a competition, or the holder
-    /// of the place is no player of the tournament.
+    /// of the place is no player of the tournament. Where `competition_kept` does, as it says.
+    /// Otherwise never in practice: only where `Competition::all_players` or
+    /// `CompetitionPlayer::is_bye` does, and each says why it does not.
     async fn in_place(&self, name: &str, ordinal: &str) -> Option<String> {
         let order = order_of_place(round_index(ordinal) as u64);
         let holder = self
@@ -257,7 +260,8 @@ async fn has_nobody_in_place(world: &mut Accounts, name: String, ordinal: String
 /// # Panics
 ///
 /// Where it has them, the tournament looked at has no player called `player`, or the tournament
-/// looked at has no competition called `name` or what is kept of it is not a competition.
+/// looked at has no competition called `name` or what is kept of it is not a competition. Where
+/// `competition_kept` does, as it says.
 #[then(expr = "the competition {string} does not have {string}")]
 async fn does_not_have(world: &mut Accounts, name: String, player: String) {
     let tournament = world.the_tournament().await;

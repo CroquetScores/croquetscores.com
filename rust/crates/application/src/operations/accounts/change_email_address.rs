@@ -157,7 +157,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeEmailAddressHandler<
     ///
     /// Where `EmailAddressHasher::hash`, `EmailQueue::queue`, `EventStore::append_events` or
     /// `Links::read` does, as each says an implementation may. Otherwise never in practice: only
-    /// where `Account::email_address` does, and it says why it does not.
+    /// where `Account::email_address` or `Account::change_email_address` does, and each says why it
+    /// does not.
     async fn handle(&self, command: &ChangeEmailAddress) -> Result<AccountId, Failure> {
         // Asked first, since the email telling the old address is written from the website.
         let website = Website::addressed_to(&command.website).map_err(|failure| {

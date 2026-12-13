@@ -131,7 +131,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeCarryForwardHandler<
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Competition::change_carry_forward` or `competition_managed_by` does,
+    /// and each says why it does not.
     async fn handle(&self, command: &ChangeCarryForward) -> Result<(), Failure> {
         let mut managed = competition_managed_by(
             &self.tournaments,

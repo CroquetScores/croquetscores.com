@@ -108,7 +108,8 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `address` is not an email address, nothing keeps accounts, or, for an account to be
-/// confirmed, recording it is refused or fails and it cannot be read back.
+/// confirmed, recording it is refused or fails and it cannot be read back. Where
+/// `has_an_account_called` does, as it says.
 async fn has_an_account(world: &mut Accounts, address: &str, confirmed: bool) {
     has_an_account_called(world, address, confirmed.then_some("Sam Someone")).await;
 }
@@ -120,7 +121,9 @@ async fn has_an_account(world: &mut Accounts, address: &str, confirmed: bool) {
 /// # Panics
 ///
 /// Where `address` is not an email address, nothing keeps accounts, recording the account is
-/// refused or fails and it cannot be read back, or `called` is not a person's name.
+/// refused or fails and it cannot be read back, or `called` is not a person's name. Where
+/// `Accounts::register` does, as it says. Otherwise never in practice: only where
+/// `Account::confirm` does, and it says why it does not.
 async fn has_an_account_called(world: &mut Accounts, address: &str, called: Option<&str>) {
     world.register(address, AccountId::mint()).await;
     if let Some(called) = called {
@@ -140,7 +143,7 @@ async fn has_an_account_called(world: &mut Accounts, address: &str, called: Opti
 /// # Panics
 ///
 /// Where `address` is not an email address, nothing keeps accounts, recording the account is
-/// refused or fails and it cannot be read back.
+/// refused or fails and it cannot be read back. Where `has_an_account` does, as it says.
 #[given(expr = "{string} has an account, confirmed")]
 async fn has_an_account_confirmed(world: &mut Accounts, address: String) {
     has_an_account(world, &address, true).await;
@@ -151,7 +154,8 @@ async fn has_an_account_confirmed(world: &mut Accounts, address: String) {
 /// # Panics
 ///
 /// Where `address` is not an email address, nothing keeps accounts, recording the account is
-/// refused or fails and it cannot be read back, or `name` is not a person's name.
+/// refused or fails and it cannot be read back, or `name` is not a person's name. Where
+/// `has_an_account_called` does, as it says.
 #[given(expr = "{string} has an account, confirmed, called {string}")]
 async fn has_an_account_confirmed_called(world: &mut Accounts, address: String, name: String) {
     has_an_account_called(world, &address, Some(&name)).await;
@@ -161,7 +165,8 @@ async fn has_an_account_confirmed_called(world: &mut Accounts, address: String, 
 ///
 /// # Panics
 ///
-/// Where `address` is not an email address, or nothing keeps accounts.
+/// Where `address` is not an email address, or nothing keeps accounts. Where `has_an_account` does,
+/// as it says.
 #[given(expr = "{string} has an account, not confirmed")]
 async fn has_an_account_not_confirmed(world: &mut Accounts, address: String) {
     has_an_account(world, &address, false).await;

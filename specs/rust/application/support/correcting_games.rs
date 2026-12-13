@@ -73,7 +73,7 @@ impl Accounts {
     ///
     /// Where it has one, the scenario looks at no tournament, the application's tournaments are not
     /// stood up or cannot be read, the tournament has no competition called `competition`, or
-    /// `winner` or `loser` does not play it.
+    /// `winner` or `loser` does not play it. Where `competition_as_kept` does, as it says.
     async fn lacks_game_scored(
         &self,
         competition: &str,

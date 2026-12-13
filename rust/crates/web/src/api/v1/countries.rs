@@ -28,8 +28,9 @@ use crate::language::{Speaking, offered_as, speaking_in, speaking_of};
 ///
 /// Where the request was never spoken to, as `speaking_of` says; where the reader's language, and
 /// the one it falls back to, have no words for a key it says, as `Speaking::say` does; or where the
-/// mediator does, as `Mediator::query` says. Otherwise never in practice: the domain's tables of
-/// countries make countries, as `Countries::there_are` says.
+/// mediator does, as `Mediator::query` says; or where `countries_spoken_in` does, as it says.
+/// Otherwise never in practice: the domain's tables of countries make countries, as
+/// `Countries::there_are` says.
 pub async fn countries(
     State(mediator): State<Arc<Mediator>>,
     Extension(allowances): Extension<Arc<Allowances>>,
@@ -82,6 +83,12 @@ pub async fn countries(
 /// Every country by its code, named and put in order as `speaking`'s language has it, as JSON. A
 /// region is named as it was recorded, since there are hundreds, most already in their own
 /// country's language.
+///
+/// # Panics
+///
+/// Where the domain's tables of countries are not ones that make countries, which is a fault in
+/// them (`Countries::there_are`). Otherwise never in practice: only where `by_name` does, and it
+/// says why it does not.
 fn countries_spoken_in(speaking: &Speaking<'_>) -> String {
     let nothing = HashMap::new();
     let mut named: Vec<(String, String)> = Countries::there_are()

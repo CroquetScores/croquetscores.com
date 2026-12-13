@@ -86,6 +86,15 @@ impl Command for AddKnockout {
     }
 }
 
+/// The competition's name `written` is, or the code of the rule it breaks.
+///
+/// # Errors
+///
+/// The code of the first rule `written` breaks as a competition's name.
+///
+/// # Panics
+///
+/// Never in practice: only where `CompetitionName::new` does, and it says why it does not.
 pub(crate) fn name_of(written: &str) -> Result<CompetitionName, &'static str> {
     CompetitionName::new(written).map_err(|broken| broken.code().as_str())
 }
@@ -104,6 +113,11 @@ pub struct AddKnockoutValidator;
 impl CommandValidator for AddKnockoutValidator {
     type Command = AddKnockout;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `name_of` does, and it says why it does not.
     fn validate(&self, command: &AddKnockout) -> Vec<BrokenRule> {
         let knockout = &command.knockout;
         let mut broken = broken_as("name", name_of(&knockout.name));
@@ -159,8 +173,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddKnockoutHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `Tournament::add_knockout` or `Tournament::add_losers_knockout` does,
-    /// and each says why it does not.
+    /// practice: only where `Tournament::add_knockout`, `Tournament::add_losers_knockout` or
+    /// `name_of` does, and each says why it does not.
     async fn handle(&self, command: &AddKnockout) -> Result<CompetitionId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

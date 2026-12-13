@@ -345,6 +345,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for SetNewPasswordHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` or `Links::read` does, as each says an implementation may.
+    /// Otherwise never in practice: only where `Account::set_new_password` does, and it says why it
+    /// does not.
     async fn handle(&self, command: &SetNewPassword) -> Result<AccountId, Failure> {
         let mut settled = None;
         self.transactions

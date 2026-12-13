@@ -212,7 +212,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for SignInWithGoogleHandler<E>
     /// # Panics
     ///
     /// Where `EmailAddressHasher::hash` or `EventStore::append_events` does, as each says an
-    /// implementation may.
+    /// implementation may. Otherwise never in practice: only where `Account::confirm`,
+    /// `Account::link_google_account`, `Account::register` or `Account::sign_in` does, and each
+    /// says why it does not.
     async fn handle(&self, command: &SignInWithGoogle) -> Result<AccountId, Failure> {
         let at = command.stamp().requested_at();
         if !command.email_address_verified {

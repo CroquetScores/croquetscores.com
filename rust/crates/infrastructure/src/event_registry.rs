@@ -37,5 +37,9 @@ pub trait EventRegistry: Send + Sync + 'static {
     /// # Errors
     ///
     /// `EventStore.UnknownEvent` for a name that is not a kind this knows.
+    ///
+    /// # Panics
+    ///
+    /// An implementation may, and says when.
     fn read_back(&self, kept: &KeptEvent) -> Result<Self::Event, Refused>;
 }

@@ -112,8 +112,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayerHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `CompetitionPlayerId::bye` or `TournamentPlayerId::bye` does, and each
-    /// says why it does not.
+    /// practice: only where `CompetitionPlayerId::bye`, `TournamentPlayerId::bye`,
+    /// `Competition::enter_bye`, `enter_tournament_player` or `competition_managed_by` does, and
+    /// each says why it does not.
     async fn handle(&self, command: &EnterPlayer) -> Result<CompetitionPlayerId, Failure> {
         let mut managed = competition_managed_by(
             &self.tournaments,

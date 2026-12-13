@@ -83,6 +83,11 @@ pub struct AddLosersKnockoutValidator;
 impl CommandValidator for AddLosersKnockoutValidator {
     type Command = AddLosersKnockout;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `name_of` does, and it says why it does not.
     fn validate(&self, command: &AddLosersKnockout) -> Vec<BrokenRule> {
         [
             broken_as("name", name_of(&command.name)),
@@ -139,8 +144,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddLosersKnockoutHandler<E
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `Tournament::add_losers_knockout` does, and it says why it does not.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Where
+    /// `keep_losers_knockouts_in_step` does, as it says. Otherwise never in practice: only where
+    /// `Tournament::add_losers_knockout` or `name_of` does, and each says why it does not.
     async fn handle(&self, command: &AddLosersKnockout) -> Result<CompetitionId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

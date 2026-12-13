@@ -473,7 +473,8 @@ impl KeepsTournaments for PostgresAccounts {
     ///
     /// # Panics
     ///
-    /// Where reading its events fails, or they are not a tournament.
+    /// Where reading its events fails, or they are not a tournament. Otherwise never in practice:
+    /// only where `Tournament::from_stream` does, and it says why it does not.
     async fn tournament(&self, id: &TournamentId) -> Option<Tournament> {
         let events = self.tournament_events(id).await;
         (!events.is_empty())
@@ -555,7 +556,8 @@ impl KeepsCommentaries for PostgresAccounts {
     ///
     /// # Panics
     ///
-    /// Where reading its events fails, or they are not a commentary.
+    /// Where reading its events fails, or they are not a commentary. Otherwise never in practice:
+    /// only where `Commentary::from_stream` does, and it says why it does not.
     async fn commentary(&self, id: &CommentaryId) -> Option<Commentary> {
         let events = self.commentary_events(id).await;
         (!events.is_empty())
@@ -595,7 +597,8 @@ impl KeepsManagerNotes for PostgresAccounts {
     ///
     /// # Panics
     ///
-    /// Where reading its events fails, or they are not a manager note.
+    /// Where reading its events fails, or they are not a manager note. Otherwise never in practice:
+    /// only where `ManagerNote::from_stream` does, and it says why it does not.
     async fn manager_note(&self, id: &ManagerNoteId) -> Option<ManagerNote> {
         let events = self.manager_note_events(id).await;
         (!events.is_empty())

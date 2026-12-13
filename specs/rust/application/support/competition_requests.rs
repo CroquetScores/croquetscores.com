@@ -32,7 +32,8 @@ impl Accounts {
     ///
     /// Where the scenario looks at no tournament, or the application's tournaments are not stood up
     /// or cannot be read; or where the tournament is kept and has no player called `name`, no
-    /// competition called `competition`, or `name` is not in it.
+    /// competition called `competition`, or `name` is not in it. Where `competition_player_called`
+    /// does, as it says.
     pub(crate) async fn competition_player_written(&self, competition: &str, name: &str) -> String {
         if !self.tournament_is_kept().await {
             return CompetitionPlayerId::mint().to_string();
@@ -50,7 +51,7 @@ impl Accounts {
     ///
     /// Where the scenario looks at no tournament, the application's tournaments are not stood up or
     /// cannot be read, the tournament has no player called `name` or no competition called
-    /// `competition`, or `name` is not in it.
+    /// `competition`, or `name` is not in it. Where `competition_as_kept` does, as it says.
     pub(crate) async fn competitor_as_kept(
         &self,
         competition: &str,

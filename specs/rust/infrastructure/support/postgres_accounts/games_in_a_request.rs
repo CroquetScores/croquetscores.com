@@ -54,6 +54,11 @@ impl Games for GamesInARequest {
 
     /// Which rounds of the knockout `competition` of `tournament` have a match won by playing it,
     /// and which have any game in use, asked in a request of its own.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `GamesKeptByCompetitions::knockout_rounds_played` does, and it
+    /// says why it does not.
     async fn knockout_rounds_played(
         &self,
         tournament: &TournamentId,

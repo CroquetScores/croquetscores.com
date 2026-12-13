@@ -83,6 +83,10 @@ impl Command for AddBlock {
 /// Every rule `block` breaks of its values' own, in the order a form asks them, so that a page can
 /// show each beside its field: a competition's name, a best-of, a number of rounds, and a tie
 /// break there is if one is said. Correcting a block asks the same.
+///
+/// # Panics
+///
+/// Never in practice: only where `CompetitionName::new` does, and it says why it does not.
 #[must_use]
 pub fn broken_by_block(block: &BlockRequest) -> Vec<BrokenRule> {
     [
@@ -115,6 +119,11 @@ pub struct AddBlockValidator;
 impl CommandValidator for AddBlockValidator {
     type Command = AddBlock;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `broken_by_block` does, and it says why it does not.
     fn validate(&self, command: &AddBlock) -> Vec<BrokenRule> {
         broken_by_block(&command.block)
     }
@@ -126,6 +135,10 @@ impl CommandValidator for AddBlockValidator {
 ///
 /// The code of the first rule a value breaks, which the validator has already refused, so never
 /// in practice.
+///
+/// # Panics
+///
+/// Never in practice: only where `CompetitionName::new` does, and it says why it does not.
 pub fn block_values(
     block: &BlockRequest,
 ) -> Result<(CompetitionName, BestOf, Rounds, Option<TieBreak>), &'static str> {
@@ -183,7 +196,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddBlockHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `Tournament::add_block` does, and it says why it does not.
+    /// practice: only where `Tournament::add_block` or `block_values` does, and each says why it
+    /// does not.
     async fn handle(&self, command: &AddBlock) -> Result<CompetitionId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

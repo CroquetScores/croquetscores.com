@@ -203,7 +203,9 @@ async fn a_site_served_as(world: &mut Changing) {
 /// # Panics
 ///
 /// Where the scenario has not built the application, where `address` is not an email address or
-/// `name` is not a name, or where the account cannot be confirmed or kept.
+/// `name` is not a name, or where the account cannot be confirmed or kept. Otherwise never in
+/// practice: only where `Account::confirm` or `Account::register` does, and each says why it does
+/// not.
 #[given(expr = "{string} has an account, confirmed, called {string}")]
 async fn has_an_account_confirmed_called(world: &mut Changing, address: String, name: String) {
     let at = world.now();

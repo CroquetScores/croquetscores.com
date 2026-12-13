@@ -135,7 +135,8 @@ impl HeldTournaments {
     ///
     /// Where no tournament called `called` was created or it cannot be read, the scenario's
     /// database cannot be made or reached, as `ScenarioDatabase::create` says, or the read model
-    /// holds no such part, or the moment it keeps is further from 1970 than a moment can be.
+    /// holds no such part, or the moment it keeps is further from 1970 than a moment can be. Where
+    /// `HeldTournaments::the_tournament` does, as it says.
     async fn changed_at(&mut self, address: &str, called: &str) -> ReadOnlyDate {
         let account = self.account_for(address);
         let tournament = self.the_tournament(called).id().value().to_owned();
@@ -267,7 +268,8 @@ async fn taken_off_the_scorers(world: &mut HeldTournaments, address: String, cal
 /// # Panics
 ///
 /// Where no tournament called `called` was created, or it cannot be read back; or where the
-/// scenario's database cannot be made or reached, or it does not take the row.
+/// scenario's database cannot be made or reached, or it does not take the row. Where
+/// `HeldTournaments::the_tournament` does, as it says.
 #[given(expr = "the account for {string} is held as a manager of {string} though no event said so")]
 async fn held_with_no_event(world: &mut HeldTournaments, address: String, called: String) {
     let account = world.account_for(&address);
@@ -547,7 +549,8 @@ async fn ranking_officer_years_looked_for(world: &mut HeldTournaments, address: 
 /// # Panics
 ///
 /// Where no tournament called `called` was created, or it cannot be read back; or where the
-/// scenario's database cannot be made or reached, or looking fails.
+/// scenario's database cannot be made or reached, or looking fails. Where
+/// `HeldTournaments::the_tournament` does, as it says.
 #[when(expr = "the part of the account for {string} in {string} is looked for")]
 async fn part_looked_for(world: &mut HeldTournaments, address: String, called: String) {
     let tournament = world.the_tournament(&called).id().value().to_owned();
@@ -772,7 +775,7 @@ async fn last_changed_no_later_than_now(
 ///
 /// Where no tournament called `called` was created, or it cannot be read back; where the scenario's
 /// database cannot be made or reached, or the read model cannot be read; or where some other number
-/// than `count` have a part.
+/// than `count` have a part. Where `HeldTournaments::the_tournament` does, as it says.
 #[then(expr = "{int} account(s) has/have a part in {string}")]
 async fn accounts_with_a_part(world: &mut HeldTournaments, count: i64, called: String) {
     let tournament = world.the_tournament(&called).id().value().to_owned();

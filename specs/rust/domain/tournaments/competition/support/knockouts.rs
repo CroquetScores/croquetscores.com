@@ -36,7 +36,8 @@ fn assert_side(world: &Competitions, side: &Side, what: &str) {
 /// # Panics
 ///
 /// Where the competition refuses to enter them or cannot be rebuilt, as `Competitions::happened`
-/// says.
+/// says. Otherwise never in practice: only where `Competition::order_after_every_player` does, and
+/// it says why it does not.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"

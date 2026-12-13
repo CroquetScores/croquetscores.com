@@ -160,7 +160,7 @@ fn in_game(player: &PlayerOfBlock) -> PlayerInGame {
 /// Where the reader's language, and the one it falls back to, have no words for a key it says, as
 /// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
 /// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
-/// practice.
+/// practice. Nor where `sorted_games` does, and it says why it does not.
 #[must_use]
 pub fn block_order_of_play(
     asked: &BlockToRead,
@@ -199,7 +199,7 @@ pub fn block_order_of_play(
 /// Where the reader's language, and the one it falls back to, have no words for a key it says, as
 /// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
 /// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
-/// practice.
+/// practice. Nor where `sorted_games` does, and it says why it does not.
 #[must_use]
 pub fn swiss_order_of_play(
     asked: &SwissToRead,
@@ -250,7 +250,7 @@ fn never_withdrawn<'a>(
 /// Where the reader's language, and the one it falls back to, have no words for a key it says, as
 /// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
 /// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
-/// practice.
+/// practice. Nor where `sorted_games` does, and it says why it does not.
 #[must_use]
 pub fn knockout_order_of_play(
     asked: &KnockoutToRead,
@@ -281,7 +281,7 @@ pub fn knockout_order_of_play(
 /// Where the reader's language, and the one it falls back to, have no words for a key it says, as
 /// `Speaking::say` does, or a file it names is not among the site's, as `Assets::url` does. Where
 /// the domain's list of flags is at fault, as `Flags::there_are` says, which is never so in
-/// practice.
+/// practice. Nor where `sorted_games` does, and it says why it does not.
 #[must_use]
 pub fn test_order_of_play(
     asked: &TestToRead,

@@ -43,7 +43,8 @@ fn one() -> BestOf {
 ///
 /// # Panics
 ///
-/// Where `name` is not one a competition can have, which is a fault in the scenario.
+/// Where `name` is not one a competition can have, which is a fault in the scenario. Otherwise
+/// never in practice: only where `CompetitionName::new` does, and it says why it does not.
 fn named(name: &str) -> CompetitionName {
     CompetitionName::new(name).expect("a name")
 }
@@ -97,7 +98,8 @@ impl HeldTournaments {
     ///
     /// Where `tournament` has no team called `name`; or, as `done_to` does, where no tournament
     /// called `tournament` was created, it refuses the change, or the read models do not take what
-    /// it records.
+    /// it records. Otherwise never in practice: only where `Tournament::update_team` does, and it
+    /// says why it does not.
     async fn team_updated(&mut self, name: &str, tournament: &str) {
         let team = self.the_team_made(name, tournament).clone();
         self.done_to(tournament, |each, by, at| {
@@ -265,7 +267,8 @@ impl HeldTournaments {
 /// # Panics
 ///
 /// Where no tournament called `tournament` was created, it refuses the change, or the read models
-/// do not take what it records, as `HeldTournaments::done_to` says.
+/// do not take what it records, as `HeldTournaments::done_to` says. Where `add_the_team` does, as
+/// it says.
 #[given(expr = "the team {string} is added to {string} with the short name {string}")]
 async fn team_added(world: &mut HeldTournaments, name: String, tournament: String, short: String) {
     add_the_team(world, name, tournament, short, None).await;
@@ -276,7 +279,8 @@ async fn team_added(world: &mut HeldTournaments, name: String, tournament: Strin
 /// # Panics
 ///
 /// Where no tournament called `tournament` was created, it refuses the change, or the read models
-/// do not take what it records, as `HeldTournaments::done_to` says.
+/// do not take what it records, as `HeldTournaments::done_to` says. Where `add_the_team` does, as
+/// it says.
 #[given(
     expr = "the team {string} is added to {string} with the short name {string}, flying the flag {string}"
 )]
@@ -296,7 +300,8 @@ async fn team_added_flying(
 /// # Panics
 ///
 /// As `done_to` does: where no tournament called `tournament` was created, it refuses the change,
-/// or the read models do not take what it records.
+/// or the read models do not take what it records. Otherwise never in practice: only where
+/// `Tournament::add_team` does, and it says why it does not.
 async fn add_the_team(
     world: &mut HeldTournaments,
     name: String,
@@ -331,7 +336,7 @@ async fn add_the_team(
 ///
 /// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
 /// it refuses the change, or the read models do not take what it records, as
-/// `HeldTournaments::done_to` says.
+/// `HeldTournaments::done_to` says. Where `team_updated` does, as it says.
 #[given(expr = "the team {string} of {string} is renamed {string}")]
 async fn team_renamed(
     world: &mut HeldTournaments,
@@ -349,7 +354,7 @@ async fn team_renamed(
 ///
 /// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
 /// it refuses the change, or the read models do not take what it records, as
-/// `HeldTournaments::done_to` says.
+/// `HeldTournaments::done_to` says. Where `team_updated` does, as it says.
 #[given(expr = "the team {string} of {string} is given the short name {string}")]
 async fn team_given_the_short_name(
     world: &mut HeldTournaments,
@@ -367,7 +372,8 @@ async fn team_given_the_short_name(
 ///
 /// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
 /// it refuses the change, or the read models do not take what it records, as
-/// `HeldTournaments::done_to` says.
+/// `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::archive_team` does, and it says why it does not.
 #[given(expr = "the team {string} of {string} is archived")]
 async fn team_archived(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_team_made(&name, &tournament).id.clone();
@@ -382,7 +388,8 @@ async fn team_archived(world: &mut HeldTournaments, name: String, tournament: St
 ///
 /// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
 /// it refuses the change, or the read models do not take what it records, as
-/// `HeldTournaments::done_to` says.
+/// `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::restore_team` does, and it says why it does not.
 #[given(expr = "the team {string} of {string} is restored")]
 async fn team_restored(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_team_made(&name, &tournament).id.clone();
@@ -397,7 +404,8 @@ async fn team_restored(world: &mut HeldTournaments, name: String, tournament: St
 ///
 /// Where `tournament` has no team called `name`, or no tournament called `tournament` was created,
 /// it refuses the change, or the read models do not take what it records, as
-/// `HeldTournaments::done_to` says.
+/// `HeldTournaments::done_to` says. Otherwise never in practice: only where `Tournament::move_team`
+/// does, and it says why it does not.
 #[given(expr = "the team {string} of {string} is moved up")]
 async fn team_moved_up(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_team_made(&name, &tournament).id.clone();
@@ -414,7 +422,8 @@ async fn team_moved_up(world: &mut HeldTournaments, name: String, tournament: St
 ///
 /// Where `tournament` has no team called `team`, or no tournament called `tournament` was created,
 /// it refuses the change, or the read models do not take what it records, as
-/// `HeldTournaments::done_to` says.
+/// `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::add_team_player` does, and it says why it does not.
 #[given(expr = "the player {string} is added to the team {string} of {string}")]
 async fn team_player_added(
     world: &mut HeldTournaments,
@@ -447,7 +456,8 @@ async fn team_player_added(
 ///
 /// Where no player called `name` was added to the team `team` of `tournament`, or no tournament
 /// called `tournament` was created, it refuses the change, or the read models do not take what it
-/// records, as `HeldTournaments::done_to` says.
+/// records, as `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::update_team_player` does, and it says why it does not.
 #[given(expr = "the player {string} of the team {string} of {string} is renamed {string}")]
 async fn team_player_renamed(
     world: &mut HeldTournaments,
@@ -474,7 +484,8 @@ async fn team_player_renamed(
 ///
 /// Where no player called `name` was added to the team `team` of `tournament`, or no tournament
 /// called `tournament` was created, it refuses the change, or the read models do not take what it
-/// records, as `HeldTournaments::done_to` says.
+/// records, as `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::archive_team_player` does, and it says why it does not.
 #[given(expr = "the player {string} of the team {string} of {string} is archived")]
 async fn team_player_archived(
     world: &mut HeldTournaments,
@@ -496,7 +507,8 @@ async fn team_player_archived(
 ///
 /// Where no player called `name` was added to the team `team` of `tournament`, or no tournament
 /// called `tournament` was created, it refuses the change, or the read models do not take what it
-/// records, as `HeldTournaments::done_to` says.
+/// records, as `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::restore_team_player` does, and it says why it does not.
 #[given(expr = "the player {string} of the team {string} of {string} is restored")]
 async fn team_player_restored(
     world: &mut HeldTournaments,
@@ -521,7 +533,9 @@ async fn team_player_restored(
 ///
 /// Where `name` is not one a competition can have, or no tournament called `tournament` was
 /// created, it refuses the change, or the read models do not take what it records, as
-/// `HeldTournaments::done_to` says.
+/// `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::add_block`, `Tournament::add_knockout`, `Tournament::add_swiss` or `named` does,
+/// and each says why it does not.
 #[given(regex = r#"^a (block|Swiss|knockout) called "([^"]*)" is added(?: again)? to "([^"]*)"$"#)]
 async fn competition_added(
     world: &mut HeldTournaments,
@@ -562,7 +576,8 @@ async fn competition_added(
 ///
 /// Where `tournament` has no team called `first` or `second`, or no tournament called `tournament`
 /// was created, it refuses the change, or the read models do not take what it records, as
-/// `HeldTournaments::done_to` says.
+/// `HeldTournaments::done_to` says. Otherwise never in practice: only where `Tournament::add_test`,
+/// `Tournament::finishes` or `Tournament::starts` does, and each says why it does not.
 #[given(expr = "the test between {string} and {string} is added to {string}")]
 async fn test_added(
     world: &mut HeldTournaments,
@@ -597,7 +612,8 @@ async fn test_added(
 ///
 /// Where no competition called `name` was added to `tournament`, `renamed` is not one a competition
 /// can have, or no tournament called `tournament` was created, it refuses the change, or the read
-/// models do not take what it records, as `HeldTournaments::done_to` says.
+/// models do not take what it records, as `HeldTournaments::done_to` says. Otherwise never in
+/// practice: only where `Tournament::update_block` does, and it says why it does not.
 #[given(expr = "the block {string} of {string} is renamed {string}")]
 async fn block_renamed(
     world: &mut HeldTournaments,
@@ -629,7 +645,8 @@ async fn block_renamed(
 ///
 /// Where no competition called `name` was added to `tournament`, or no tournament called
 /// `tournament` was created, it refuses the change, or the read models do not take what it records,
-/// as `HeldTournaments::done_to` says.
+/// as `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::archive_competition` does, and it says why it does not.
 #[given(regex = r#"^the (?:block|test) "([^"]*)" is archived in "([^"]*)"$"#)]
 async fn competition_archived(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_competition_id(&name, &tournament);
@@ -646,7 +663,8 @@ async fn competition_archived(world: &mut HeldTournaments, name: String, tournam
 ///
 /// Where no competition called `name` was added to `tournament`, or no tournament called
 /// `tournament` was created, it refuses the change, or the read models do not take what it records,
-/// as `HeldTournaments::done_to` says.
+/// as `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::restore_competition` does, and it says why it does not.
 #[given(regex = r#"^the (?:block|test) "([^"]*)" is restored in "([^"]*)"$"#)]
 async fn competition_restored(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_competition_id(&name, &tournament);
@@ -663,7 +681,8 @@ async fn competition_restored(world: &mut HeldTournaments, name: String, tournam
 ///
 /// Where no competition called `name` was added to `tournament`, or no tournament called
 /// `tournament` was created, it refuses the change, or the read models do not take what it records,
-/// as `HeldTournaments::done_to` says.
+/// as `HeldTournaments::done_to` says. Otherwise never in practice: only where
+/// `Tournament::move_competition` does, and it says why it does not.
 #[given(expr = "the block {string} is moved up in {string}")]
 async fn competition_moved_up(world: &mut HeldTournaments, name: String, tournament: String) {
     let id = world.the_competition_id(&name, &tournament);

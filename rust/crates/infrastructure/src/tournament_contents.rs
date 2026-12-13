@@ -180,6 +180,8 @@ impl TournamentContents {
     /// # Panics
     ///
     /// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
+    /// Nor where `CompetitionName::new`, `Team::new` or `TournamentPlayer::new` does, and each says
+    /// why it does not.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.project_events(stream, events, true).await
     }
@@ -1042,6 +1044,8 @@ impl Projection<Event> for TournamentContents {
     /// # Panics
     ///
     /// Never in practice: the tables of countries make countries, as `Countries::there_are` says.
+    /// Nor where `CompetitionName::new`, `Team::new` or `TournamentPlayer::new` does, and each says
+    /// why it does not.
     async fn project(
         &self,
         stream: &str,
@@ -1144,6 +1148,10 @@ impl Asked for TournamentContents {
     /// The tournament `tournament`, by its id as it is written, of the website `website`, with its
     /// competitions in use, its players and its teams; nothing where there is none there, or it is
     /// archived, and nothing for what is no id at all.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `by_name` does, and it says why it does not.
     async fn tournament(
         &self,
         website: &str,

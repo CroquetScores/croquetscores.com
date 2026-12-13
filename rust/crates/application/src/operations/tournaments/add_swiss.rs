@@ -74,6 +74,10 @@ impl Command for AddSwiss {
 /// Every rule `swiss` breaks of its values' own, in the order a form asks them, so that a page can
 /// show each beside its field: a competition's name and a best-of. Correcting a Swiss asks the
 /// same.
+///
+/// # Panics
+///
+/// Never in practice: only where `CompetitionName::new` does, and it says why it does not.
 #[must_use]
 pub fn broken_by_swiss(swiss: &SwissRequest) -> Vec<BrokenRule> {
     [
@@ -95,6 +99,10 @@ pub fn broken_by_swiss(swiss: &SwissRequest) -> Vec<BrokenRule> {
 ///
 /// The code of the first rule a value breaks, which the validator has already refused, so never
 /// in practice.
+///
+/// # Panics
+///
+/// Never in practice: only where `CompetitionName::new` does, and it says why it does not.
 pub fn swiss_values(swiss: &SwissRequest) -> Result<(CompetitionName, BestOf), &'static str> {
     Ok((
         CompetitionName::new(&swiss.name).map_err(|broken| broken.code().as_str())?,
@@ -109,6 +117,11 @@ pub struct AddSwissValidator;
 impl CommandValidator for AddSwissValidator {
     type Command = AddSwiss;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `broken_by_swiss` does, and it says why it does not.
     fn validate(&self, command: &AddSwiss) -> Vec<BrokenRule> {
         broken_by_swiss(&command.swiss)
     }
@@ -155,7 +168,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddSwissHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `Tournament::add_swiss` does, and it says why it does not.
+    /// practice: only where `Tournament::add_swiss` or `swiss_values` does, and each says why it
+    /// does not.
     async fn handle(&self, command: &AddSwiss) -> Result<CompetitionId, Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

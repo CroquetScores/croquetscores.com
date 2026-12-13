@@ -17,7 +17,8 @@ impl Accounts {
     ///
     /// Where the scenario neither wrote a tournament nor looks at one; where the tournament looked
     /// at has no player called `name`; or where no part of the application has been stood up, or a
-    /// behaviour or the handler panics on the request, as `Mediator::send` says.
+    /// behaviour or the handler panics on the request, as `Mediator::send` says. Where
+    /// `player_asked_about` does, as it says.
     async fn restore_the_player(&mut self, account: &str, name: Option<&str>) {
         let tournament = self.tournament_asked_about().await;
         let player = self.player_asked_about(name).await;

@@ -165,7 +165,9 @@ async fn removes_one_written_as(
 /// `competition` has no player at that place or the one there is not a bye, or the tournament or
 /// the competition asked about cannot be found, as `tournament_asked_about` and
 /// `competition_to_update` say, no part of the application has been stood up, or sending the
-/// removal through the mediator panics, as `Mediator::send` says.
+/// removal through the mediator panics, as `Mediator::send` says. Otherwise never in practice: only
+/// where `Competition::all_players`, `CompetitionPlayer::is_bye` or `CompetitionPlayerId::bye`
+/// does, and each says why it does not.
 #[when(
     expr = "the reader signed in to the account for {string} removes the bye in the {word} place of {string}"
 )]
@@ -200,7 +202,8 @@ async fn removes_the_bye_at(
 /// Where `address` is not an email address or no account was registered at it, or the tournament or
 /// the competition asked about cannot be found, as `tournament_asked_about` and
 /// `competition_to_update` say, no part of the application has been stood up, or sending the
-/// removal through the mediator panics, as `Mediator::send` says.
+/// removal through the mediator panics, as `Mediator::send` says. Otherwise never in practice: only
+/// where `CompetitionPlayerId::bye` does, and it says why it does not.
 #[when(
     expr = "the reader signed in to the account for {string} removes the bye with the order {int} in {string}"
 )]
@@ -225,7 +228,8 @@ async fn removes_the_bye_with_order(
 /// Where `address` is not an email address or no account was registered at it, or the tournament or
 /// the competition asked about cannot be found, as `tournament_asked_about` and
 /// `competition_to_update` say, no part of the application has been stood up, or sending the
-/// removal through the mediator panics, as `Mediator::send` says.
+/// removal through the mediator panics, as `Mediator::send` says. Otherwise never in practice: only
+/// where `CompetitionPlayerId::bye` does, and it says why it does not.
 #[when(
     expr = "the reader signed in to the account for {string} removes a bye with no order in {string}"
 )]

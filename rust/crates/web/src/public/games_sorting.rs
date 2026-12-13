@@ -195,6 +195,10 @@ pub fn sorting_of(fields: &[(String, String)], headers: &HeaderMap) -> Sorting {
 /// `games`, which come oldest first, sorted, their names compared as the language written as
 /// `language` orders them. Alike in what they are sorted by, a game keeps the place it was in, so
 /// that the newest first is the oldest first turned round.
+///
+/// # Panics
+///
+/// Never in practice: only where `by_name` does, and it says why it does not.
 #[must_use]
 pub fn sorted_games<'a>(
     mut games: Vec<GameShown<'a>>,

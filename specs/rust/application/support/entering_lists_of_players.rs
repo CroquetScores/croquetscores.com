@@ -93,6 +93,8 @@ fn not_had_to_be_entered(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where the bye's tournament player, written once in the domain, is not written as an id.
+/// Otherwise never in practice: only where `TournamentPlayerId::bye` does, and it says why it does
+/// not.
 #[given(expr = "a bye is to be entered")]
 fn bye_to_be_entered(world: &mut Accounts) {
     world

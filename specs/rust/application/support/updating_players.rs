@@ -80,7 +80,7 @@ impl Accounts {
     /// Where the application's tournaments are not stood up, reading the tournament's events fails,
     /// the scenario looks at no tournament, the tournament has no player called `name`, nothing
     /// says what the player is called, as `player_update_of` says, or the mediator panics on the
-    /// update.
+    /// update. Where `player_asked_about` does, as it says.
     async fn update_the_player(&mut self, account: &str, name: Option<&str>) {
         let tournament = self.tournament_asked_about().await;
         let details = self.player_update_of(name).await;

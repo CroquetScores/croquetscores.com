@@ -284,7 +284,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AskToChangeEmailAddressHan
     /// `Links::make` does, as each says an implementation may. Where a moment it moves is moved
     /// further from the start of 1970 than a moment can be, as `shifted_by` says, which no length
     /// the application moves by comes near. Otherwise never in practice: only where
-    /// `Account::email_address` does, and it says why it does not.
+    /// `Account::email_address` or `Account::ask_to_change_email_address` does, and each says why
+    /// it does not.
     async fn handle(&self, command: &AskToChangeEmailAddress) -> Result<(), Failure> {
         // Asked first, since whatever is written is written from the website.
         let website = Website::addressed_to(&command.website).map_err(|failure| {

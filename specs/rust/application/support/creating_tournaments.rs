@@ -52,6 +52,7 @@ impl Accounts {
     ///
     /// Where nothing has been created yet, the last creation was refused, the application's
     /// tournaments are not stood up or cannot be read, or the tournament recorded nothing.
+    /// Otherwise never in practice: only where `Event::data` does, and it says why it does not.
     async fn the_creation(&self) -> serde_json::Value {
         let id = self.the_answer().id.clone();
         self.tournaments_keeping()

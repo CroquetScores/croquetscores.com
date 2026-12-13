@@ -113,7 +113,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for DeleteTournamentHandler<E>
     ///
     /// Where `EmailQueue::queue` or `EventStore::append_events` does, as each says an
     /// implementation may. Otherwise never in practice: only where `Account::email_address`,
-    /// `Tournament::name` or `Tournament::website` does, and each says why it does not.
+    /// `Tournament::name`, `Tournament::website` or `Tournament::archive` does, and each says why
+    /// it does not.
     async fn handle(&self, command: &DeleteTournament) -> Result<(), Failure> {
         // Asked before anything else is looked at, so that a reader who is not an administrator is
         // told nothing of which tournaments there are.

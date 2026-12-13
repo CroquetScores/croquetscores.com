@@ -110,7 +110,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeNameHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Account::change_name` does, and it says why it does not.
     async fn handle(&self, command: &ChangeName) -> Result<AccountId, Failure> {
         let id = AccountId::from_str(&command.account).map_err(|failure| {
             Refused::new(

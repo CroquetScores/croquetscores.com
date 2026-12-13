@@ -1474,6 +1474,8 @@ impl Accounts {
     /// # Panics
     ///
     /// Where `address` is not an email address, or no part of the application has been stood up.
+    /// Otherwise never in practice: only where `Account::register` does, and it says why it does
+    /// not.
     pub async fn register(&mut self, address: &str, id: AccountId) {
         let at = self.moment();
         let account = Account::register(
@@ -1642,7 +1644,8 @@ fn the_moment(world: &mut Accounts, written: String) {
 ///
 /// Where no account was registered at `from`, either address is not an email address, no part of
 /// the application has been stood up, the account cannot be read back, or confirming or moving it
-/// is refused.
+/// is refused. Otherwise never in practice: only where `Account::change_email_address` or
+/// `Account::confirm` does, and each says why it does not.
 #[given(expr = "the account for {string} is moved to {string}")]
 #[when(expr = "the account for {string} is moved to {string}")]
 async fn the_account_for_is_moved(world: &mut Accounts, from: String, to: String) {
@@ -1690,7 +1693,8 @@ pub fn role_called(name: &str) -> Role {
 /// # Panics
 ///
 /// Where there is no role called `role`, no account at `address`, no part of the application has
-/// been stood up, or giving the role is refused.
+/// been stood up, or giving the role is refused. Otherwise never in practice: only where
+/// `Account::add_role` does, and it says why it does not.
 #[given(expr = "{string} has been given the role {string}")]
 async fn has_been_given_the_role(world: &mut Accounts, address: String, role: String) {
     let role = role_called(&role);
@@ -1706,7 +1710,8 @@ async fn has_been_given_the_role(world: &mut Accounts, address: String, role: St
 /// # Panics
 ///
 /// Where there is no role called `role`, no account at `address`, no part of the application has
-/// been stood up, or taking the role away is refused.
+/// been stood up, or taking the role away is refused. Otherwise never in practice: only where
+/// `Account::remove_role` does, and it says why it does not.
 #[given(expr = "{string} has had the role {string} taken away")]
 async fn has_had_the_role_taken_away(world: &mut Accounts, address: String, role: String) {
     let role = role_called(&role);

@@ -329,9 +329,9 @@ impl Rebuilding for ReadModelsRebuild {
     ///
     /// # Panics
     ///
-    /// Never in practice, as the read models' own `rebuild_from_stream` say: an HMAC takes a key
-    /// of any length, an event is made of what JSON can say, the bye's id is an id, and the tables
-    /// of countries make countries.
+    /// Where `read_streams` does, as it says. Otherwise never in practice, as the read models' own
+    /// `rebuild_from_stream` say: an HMAC takes a key of any length, an event is made of what JSON
+    /// can say, the bye's id is an id, and the tables of countries make countries.
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         self.unit_of_work
             .in_transaction(|| {

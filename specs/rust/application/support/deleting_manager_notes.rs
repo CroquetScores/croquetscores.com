@@ -136,7 +136,8 @@ async fn deletes_in_a_tournament_there_is_not(world: &mut Accounts, address: Str
 ///
 /// Where the note recorded nothing, or last recorded something other than its deleting by the
 /// account registered at `address`; or where no tournament called `name` was created, no account
-/// was registered at `address`, or the application's tournaments are not stood up.
+/// was registered at `address`, or the application's tournaments are not stood up. Otherwise never
+/// in practice: only where `Event::data` does, and it says why it does not.
 #[then(expr = "the manager note {string} of {string} was deleted by the account for {string}")]
 async fn was_deleted_by(world: &mut Accounts, title: String, name: String, address: String) {
     let id = world

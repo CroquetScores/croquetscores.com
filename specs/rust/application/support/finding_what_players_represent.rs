@@ -159,7 +159,8 @@ async fn players_each_represent(
 /// # Panics
 ///
 /// Where archiving them is refused, or the scenario has added no player, nothing is kept of its
-/// tournament, the tournament has no manager, or keeping the change fails.
+/// tournament, the tournament has no manager, or keeping the change fails. Otherwise never in
+/// practice: only where `Tournament::archive_player` does, and it says why it does not.
 #[given(expr = "that player is archived")]
 async fn that_player_is_archived(world: &mut Accounts) {
     world
@@ -176,7 +177,8 @@ async fn that_player_is_archived(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where restoring them is refused, or the scenario has added no player, nothing is kept of its
-/// tournament, the tournament has no manager, or keeping the change fails.
+/// tournament, the tournament has no manager, or keeping the change fails. Otherwise never in
+/// practice: only where `Tournament::restore_player` does, and it says why it does not.
 #[given(expr = "that player is restored")]
 async fn that_player_is_restored(world: &mut Accounts) {
     world
@@ -192,7 +194,8 @@ async fn that_player_is_restored(world: &mut Accounts) {
 ///
 /// Where the tournament no longer has the player, changing them is refused, or the scenario has
 /// added no player, nothing is kept of its tournament, the tournament has no manager, or keeping
-/// the change fails.
+/// the change fails. Otherwise never in practice: only where `Tournament::update_player` does, and
+/// it says why it does not.
 #[given(expr = "that player is changed to represent {string}")]
 async fn that_player_represents(world: &mut Accounts, representing: String) {
     world

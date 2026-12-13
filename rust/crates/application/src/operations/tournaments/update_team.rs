@@ -71,6 +71,11 @@ pub struct UpdateTeamValidator;
 impl CommandValidator for UpdateTeamValidator {
     type Command = UpdateTeam;
 
+    /// The rules the command breaks.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `broken_by_team` does, and it says why it does not.
     fn validate(&self, command: &UpdateTeam) -> Vec<BrokenRule> {
         broken_by_team(&command.details, "details")
     }
@@ -116,7 +121,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for UpdateTeamHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Tournament::update_team` does, and it says why it does not.
     async fn handle(&self, command: &UpdateTeam) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(

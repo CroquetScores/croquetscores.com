@@ -107,7 +107,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for WithdrawGameHandler<E> {
     ///
     /// # Panics
     ///
-    /// Where `EventStore::append_events` does, as it says an implementation may.
+    /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
+    /// practice: only where `Competition::withdraw_game` or `competition_managed_or_scored_by`
+    /// does, and each says why it does not.
     async fn handle(&self, command: &WithdrawGame) -> Result<(), Failure> {
         let mut managed = competition_managed_or_scored_by(
             &self.tournaments,

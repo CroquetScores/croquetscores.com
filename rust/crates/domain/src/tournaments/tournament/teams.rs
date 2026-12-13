@@ -136,7 +136,8 @@ impl Tournament {
     ///
     /// Never in practice: a team's own rules have it made as a slug, `slugs_for` always has a last,
     /// the images there are make flags, a tournament is made by creating it or rebuilt from a
-    /// stream that did, and what is recorded is what a tournament can apply.
+    /// stream that did, and what is recorded is what a tournament can apply. Nor where
+    /// `order_after` does, and it says why it does not.
     pub fn add_team(
         &mut self,
         id: &TeamId,
@@ -237,7 +238,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: what is recorded is what a tournament can apply.
+    /// Never in practice: what is recorded is what a tournament can apply. Nor where `order_after`
+    /// does, and it says why it does not.
     pub fn archive_team(
         &mut self,
         id: &TeamId,
@@ -315,7 +317,8 @@ impl Tournament {
     /// # Panics
     ///
     /// Never in practice: once the teams are spaced out there is room to move into, and what is
-    /// recorded is what a tournament can apply.
+    /// recorded is what a tournament can apply. Nor where `order_past` does, and it says why it
+    /// does not.
     pub fn move_team(
         &mut self,
         id: &TeamId,
@@ -409,7 +412,8 @@ impl Tournament {
     /// # Panics
     ///
     /// Never in practice: a name that passes is one a slug can be made of, `slugs_for` always has a
-    /// last, and what is recorded is what a tournament can apply.
+    /// last, and what is recorded is what a tournament can apply. Nor where `order_after` does, and
+    /// it says why it does not.
     pub fn add_team_player(
         &mut self,
         team_id: &TeamId,
@@ -530,7 +534,8 @@ impl Tournament {
     ///
     /// # Panics
     ///
-    /// Never in practice: what is recorded is what a tournament can apply.
+    /// Never in practice: what is recorded is what a tournament can apply. Nor where `order_after`
+    /// does, and it says why it does not.
     pub fn archive_team_player(
         &mut self,
         team_id: &TeamId,
@@ -597,7 +602,8 @@ impl Tournament {
     /// # Panics
     ///
     /// Never in practice: once the team's players are spaced out there is room to move into, and
-    /// what is recorded is what a tournament can apply.
+    /// what is recorded is what a tournament can apply. Nor where `order_past` does, and it says
+    /// why it does not.
     pub fn move_team_player(
         &mut self,
         team_id: &TeamId,

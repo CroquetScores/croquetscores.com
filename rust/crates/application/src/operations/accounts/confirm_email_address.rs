@@ -358,6 +358,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for ConfirmEmailAddressHandler
     /// # Panics
     ///
     /// Where `EventStore::append_events` or `Links::read` does, as each says an implementation may.
+    /// Otherwise never in practice: only where `Account::confirm` does, and it says why it does
+    /// not.
     async fn handle(&self, command: &ConfirmEmailAddress) -> Result<(), Failure> {
         let mut already = false;
         self.transactions
