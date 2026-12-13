@@ -358,20 +358,17 @@ async fn says_where_the_api_tells_of_its_games(world: &mut WebWorld, name: Strin
 
 #[then(expr = "the golf croquet world ranking player {string} says it is not archived")]
 async fn says_it_is_not_archived(world: &mut WebWorld, name: String) {
-    // None said is not archived too, as JavaScript's loose equality with null takes it.
-    let archived = field_of(world, &name, "archivedAt");
-    assert!(matches!(archived, None | Some(Value::Null)), "{archived:?}");
+    // Said as null, and not left out, as the TypeScript's strict equality with null holds it.
+    assert_eq!(field_of(world, &name, "archivedAt"), Some(&Value::Null));
 }
 
 // Said without the moment where the archiving was done by the site's own clock, which keeps
 // running from the moment the scenario set it.
 #[then(expr = "the golf croquet world ranking player {string} says it is archived")]
 async fn says_it_is_archived(world: &mut WebWorld, name: String) {
+    // Anything but null, as the TypeScript's strict inequality with null allows.
     let archived = field_of(world, &name, "archivedAt");
-    assert!(
-        !matches!(archived, None | Some(Value::Null)),
-        "{archived:?}"
-    );
+    assert_ne!(archived, Some(&Value::Null), "{archived:?}");
 }
 
 #[then(expr = "the golf croquet world ranking player {string} says it was archived at {string}")]

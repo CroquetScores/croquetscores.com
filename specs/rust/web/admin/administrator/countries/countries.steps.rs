@@ -12,7 +12,7 @@ use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 fn row_at(world: &WebWorld, place: &str) -> Locator {
-    let index = if place == "first" { 0 } else { 1 };
+    let index = i32::from(place != "first");
     world
         .page()
         .locator("main ul.countries > li.country-tournament-row")
@@ -116,7 +116,9 @@ async fn the_page_says_no_tournament_is_played_in_a_country_the_lists_do_not_nam
 
 // The countries the world rankings' lists name, said to the site, which knows none until it is
 // told.
-#[given(regex = r#"^the (Association Croquet|Golf Croquet) world rankings list names the country "(.*)"$"#)]
+#[given(
+    regex = r#"^the (Association Croquet|Golf Croquet) world rankings list names the country "(.*)"$"#
+)]
 async fn the_world_rankings_list_names_the_country(
     _world: &mut WebWorld,
     which: String,

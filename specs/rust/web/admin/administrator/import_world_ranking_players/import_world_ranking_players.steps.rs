@@ -69,7 +69,10 @@ async fn line_at(world: &WebWorld, place: &str) -> Result<Marked, String> {
     let line = all.nth(i32::try_from(index).expect("a line's place is small"));
     let mut marked = Marked::new();
     for mark in MARKS {
-        marked.insert(mark, said(line.get_attribute(&format!("data-{mark}")).await)?);
+        marked.insert(
+            mark,
+            said(line.get_attribute(&format!("data-{mark}")).await)?,
+        );
     }
     Ok(marked)
 }
@@ -98,7 +101,9 @@ async fn expecting(world: &WebWorld, place: &str, expected: &[(&'static str, &st
         if found == *wanted {
             Ok(())
         } else {
-            Err(format!("The {place} line says {found:?}, and not {wanted:?}."))
+            Err(format!(
+                "The {place} line says {found:?}, and not {wanted:?}."
+            ))
         }
     })
     .await;
@@ -115,9 +120,8 @@ async fn the_import_is_answered_with_a_server_error(world: &mut WebWorld) {
         .route("**/*", move |route| {
             let answered = answered.clone();
             async move {
-                let path = Url::parse(&route.request().url())
-                    .map(|url| url.path().to_owned())
-                    .unwrap_or_default();
+                let path =
+                    Url::parse(&route.request().url()).map_or_default(|url| url.path().to_owned());
                 if path != "/api/site/world-ranking-players/import"
                     || answered.swap(true, Ordering::SeqCst)
                 {

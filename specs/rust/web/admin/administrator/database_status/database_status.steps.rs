@@ -191,10 +191,7 @@ async fn the_database_access_status_is_asked_for(world: &mut WebWorld) {
 }
 
 #[when(expr = "database access is asked to be turned off for {int} minutes")]
-async fn database_access_is_asked_to_be_turned_off_for_minutes(
-    world: &mut WebWorld,
-    minutes: u32,
-) {
+async fn database_access_is_asked_to_be_turned_off_for_minutes(world: &mut WebWorld, minutes: u32) {
     let request = world
         .context()
         .request()

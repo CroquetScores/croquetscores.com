@@ -208,7 +208,11 @@ async fn is_typed_on_a_keypad_of_numbers(world: &mut WebWorld, label: String) {
         .get_attribute("inputmode")
         .await
         .unwrap_or_else(|failure| panic!("{label} could not be read: {failure}"));
-    assert_eq!(keypad.as_deref(), Some("numeric"), "{label} is typed on {keypad:?}.");
+    assert_eq!(
+        keypad.as_deref(),
+        Some("numeric"),
+        "{label} is typed on {keypad:?}."
+    );
 }
 
 // The first of what the reader fills in or chooses, in the order a reader meets them. Asked of
@@ -263,7 +267,11 @@ async fn the_test_dialog_is_refused_above_its_fields_with(world: &mut WebWorld, 
         } else {
             Err(format!(
                 "Above the fields says {}.",
-                if refused.is_empty() { "nothing" } else { &refused }
+                if refused.is_empty() {
+                    "nothing"
+                } else {
+                    &refused
+                }
             ))
         }
     })

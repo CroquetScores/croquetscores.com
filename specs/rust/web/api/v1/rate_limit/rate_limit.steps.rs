@@ -148,12 +148,18 @@ async fn asked_for_nothing_times(world: &mut WebWorld, times: u32) {
     }
 }
 
-// Read as JavaScript's Number reads a header, so that what is not a number is not one here either.
+// Read as JavaScript's Number reads a header, so that what is not a number is not one here either,
+// and nothing but spaces is nought.
 fn number_in(world: &WebWorld, header: &str) -> f64 {
     let said = answered(world)
         .header(header)
         .unwrap_or_else(|| panic!("The API sent no {header}."));
-    said.trim().parse().unwrap_or(f64::NAN)
+    let said = said.trim();
+    if said.is_empty() {
+        0.0
+    } else {
+        said.parse().unwrap_or(f64::NAN)
+    }
 }
 
 #[then(expr = "the API says the allowance was {int}")]

@@ -50,6 +50,9 @@ pub struct Scene {
     /// The answer a request was last made with the mark and date of, to ask again.
     pub earlier: Option<Answer>,
     /// A moment a scenario kept, to ask what changed since.
+    // The TypeScript's scene has it and no step there reads it yet. It is kept so that the scene
+    // is the same one, and allowed rather than expected, since a step that reads it is no fault.
+    #[allow(dead_code)]
     pub kept: Option<String>,
     /// The session of the reader a scenario signed in, as their browser holds it.
     pub session: Option<String>,

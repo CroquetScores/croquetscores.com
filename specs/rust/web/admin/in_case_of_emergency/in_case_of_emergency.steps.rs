@@ -219,10 +219,9 @@ async fn the_page_tells_them_loudly_to_wait(world: &mut WebWorld) {
     let wait = world.page().locator("[data-wait]");
     shown(&wait, "Nothing telling them to wait").await;
     let said = words_of(&wait).await;
-    let loudly = Regex::new(
-        r"^YOU HAVE ALREADY ASKED\. YOU MUST WAIT UNTIL .+ BEFORE YOU CAN ASK AGAIN\.$",
-    )
-    .expect("the pattern");
+    let loudly =
+        Regex::new(r"^YOU HAVE ALREADY ASKED\. YOU MUST WAIT UNTIL .+ BEFORE YOU CAN ASK AGAIN\.$")
+            .expect("the pattern");
     assert!(loudly.is_match(&said), "The page says \"{said}\".");
 }
 
@@ -276,7 +275,11 @@ async fn the_page_does_not_tell_them_to_wait(world: &mut WebWorld) {
 
 #[then("the question is no longer on the page")]
 async fn the_question_is_no_longer_on_the_page(world: &mut WebWorld) {
-    shown(&world.page().locator("[data-sent]"), "Nothing saying it was sent").await;
+    shown(
+        &world.page().locator("[data-sent]"),
+        "Nothing saying it was sent",
+    )
+    .await;
     assert_eq!(
         count_of(&world.page().locator(".field label")).await,
         0,
@@ -286,7 +289,11 @@ async fn the_question_is_no_longer_on_the_page(world: &mut WebWorld) {
 
 #[then("the button to send is no longer on the page")]
 async fn the_button_to_send_is_no_longer_on_the_page(world: &mut WebWorld) {
-    shown(&world.page().locator("[data-sent]"), "Nothing saying it was sent").await;
+    shown(
+        &world.page().locator("[data-sent]"),
+        "Nothing saying it was sent",
+    )
+    .await;
     assert_eq!(
         count_of(&send_button_of(world)).await,
         0,
@@ -392,7 +399,11 @@ async fn the_answer_typed_is(world: &mut WebWorld, answer: String) {
 
 #[then("the page says the message was sent")]
 async fn the_page_says_the_message_was_sent(world: &mut WebWorld) {
-    shown(&world.page().locator("[data-sent]"), "Nothing saying it was sent").await;
+    shown(
+        &world.page().locator("[data-sent]"),
+        "Nothing saying it was sent",
+    )
+    .await;
 }
 
 #[then(expr = "the answer is refused with {string}")]

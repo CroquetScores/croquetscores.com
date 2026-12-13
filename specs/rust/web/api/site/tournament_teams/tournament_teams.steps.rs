@@ -71,7 +71,6 @@ fn team_listed(world: &WebWorld, name: &str) -> Value {
         .unwrap_or_else(|| panic!("\"{name}\" is not listed."))
 }
 
-#[given(expr = "the teams of the tournament {string} are asked for")]
 #[when(expr = "the teams of the tournament {string} are asked for")]
 async fn the_teams_of_the_tournament_are_asked_for(world: &mut WebWorld, tournament: String) {
     let path = format!("{}/teams", tournament_at(world, &tournament));

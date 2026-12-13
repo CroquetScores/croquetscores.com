@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
+use crate::api_site_advantage_api_scene::tournament_id_of;
 use crate::api_v1_api_of_apps::{
     Answer, Headers, answered, asked, bearer, key_made, said_as_text, scene_of,
 };
@@ -23,15 +24,6 @@ fn list_path(year: Option<&str>, more: &[(&str, &str)]) -> String {
 
 fn with_that_key(world: &WebWorld) -> Headers {
     bearer(&key_made(world))
-}
-
-fn tournament_id_of(world: &WebWorld, name: &str) -> String {
-    world
-        .tournaments
-        .get(name)
-        .unwrap_or_else(|| panic!("No tournament called {name} was made."))
-        .id
-        .clone()
 }
 
 #[given(expr = "the tournaments of {int} are asked with that key")]
@@ -322,9 +314,8 @@ async fn the_next_page_is(world: &mut WebWorld, page: i64) {
 
 #[then("the API says there is no next page")]
 async fn there_is_no_next_page(world: &mut WebWorld) {
-    // None said is no next page too, as JavaScript's loose equality with null takes it.
-    let next = answered(world).field("next");
-    assert!(matches!(next, None | Some(Value::Null)), "{next:?}");
+    // Said as null, and not left out, as the TypeScript's strict equality with null holds it.
+    assert_eq!(answered(world).field("next"), Some(&Value::Null));
 }
 
 #[then(expr = "the API says the page size is {int}")]

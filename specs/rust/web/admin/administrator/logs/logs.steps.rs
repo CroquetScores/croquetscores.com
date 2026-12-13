@@ -143,9 +143,7 @@ async fn an_entry_says(world: &mut WebWorld, expected: String) {
         if messages.contains(expected) {
             Ok(())
         } else {
-            Err(format!(
-                "The entries say {messages:?}, and not {expected}."
-            ))
+            Err(format!("The entries say {messages:?}, and not {expected}."))
         }
     })
     .await;
@@ -182,11 +180,9 @@ fn entry_saying(world: &WebWorld, words: &str) -> Locator {
 
 #[then(expr = "the entry {string} was written at {string}")]
 async fn the_entry_was_written_at(world: &mut WebWorld, words: String, moment: String) {
-    let expected = iso(
-        moment
-            .parse::<Timestamp>()
-            .unwrap_or_else(|failure| panic!("\"{moment}\" is not a moment: {failure}")),
-    );
+    let expected = iso(moment
+        .parse::<Timestamp>()
+        .unwrap_or_else(|failure| panic!("\"{moment}\" is not a moment: {failure}")));
     let found = entry_saying(world, &words)
         .first()
         .locator("time.log-entry-written");
@@ -397,7 +393,7 @@ async fn the_show_button_is_pressed(world: &mut WebWorld) {
 #[then(expr = "the address's search is {string}")]
 async fn the_addresss_search_is(world: &mut WebWorld, search: String) {
     wait_for_address(world.page(), |url| {
-        url.query().map(|query| format!("?{query}")).unwrap_or_default() == search
+        url.query().map_or_default(|query| format!("?{query}")) == search
     })
     .await;
 }

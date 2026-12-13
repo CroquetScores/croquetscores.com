@@ -745,17 +745,25 @@ async fn nothing_is_said_above_the_list_of_scores(world: &mut WebWorld) {
     );
 }
 
-async fn style_of_first_in_use(world: &WebWorld, within: &str, property: &str) -> String {
-    world
-        .page()
-        .evaluate::<(), String>(
-            &format!(
-                r#"getComputedStyle(document.querySelector('[data-listed="in-use"] > .listed-item {within}')).{property}"#
-            ),
-            None,
-        )
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
+// An error rather than a panic where the page cannot be asked, as where the row has not been
+// drawn yet, so that the step that asks asks again, as the TypeScript's does on a throw.
+async fn style_of_first_in_use(
+    world: &WebWorld,
+    within: &str,
+    property: &str,
+) -> Result<String, String> {
+    read(
+        world
+            .page()
+            .evaluate::<(), String>(
+                &format!(
+                    r#"getComputedStyle(document.querySelector('[data-listed="in-use"] > .listed-item {within}')).{property}"#
+                ),
+                None,
+            )
+            .await,
+        "The page could not be asked",
+    )
 }
 
 // Laid out as columns (scores_tab.feature): what each part of a row is drawn as is asked of the
@@ -775,7 +783,7 @@ async fn the_parts_of_the_first_score_listed_do_not_wrap(world: &mut WebWorld) {
         }
         for part in ["winner", "winner-score", "loser", "loser-score"] {
             let white_space =
-                style_of_first_in_use(world, &format!(".score-{part}"), "whiteSpace").await;
+                style_of_first_in_use(world, &format!(".score-{part}"), "whiteSpace").await?;
             if white_space != "nowrap" {
                 return Err(format!("The {part} can wrap."));
             }
@@ -852,7 +860,7 @@ async fn what_can_be_done_has_pixels_of_padding_before_it(world: &mut WebWorld, 
         {
             return Err("No score is listed.".to_owned());
         }
-        let padding = style_of_first_in_use(world, ".listed-options", "paddingInlineStart").await;
+        let padding = style_of_first_in_use(world, ".listed-options", "paddingInlineStart").await?;
         if padding == format!("{pixels}px") {
             Ok(())
         } else {

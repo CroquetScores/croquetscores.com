@@ -5,8 +5,8 @@
 use cucumber::{then, when};
 use serde_json::{Value, json};
 
+use crate::api_site_advantage_api_scene::tournament_id_of;
 use crate::api_v1_api_of_apps::{Answer, answered, asked, bearer, key_made, scene_of};
-use crate::support::competitions::tournament_of;
 use crate::support::http::client;
 use crate::support::world::WebWorld;
 
@@ -23,8 +23,8 @@ pub fn permissions_of(tournament: &str) -> String {
 ///
 /// Where the scenario made no tournament called `name`.
 pub fn bare(world: &WebWorld, name: &str) -> String {
-    let id = &tournament_of(world, name).id;
-    id.strip_prefix("tournament/").unwrap_or(id).to_owned()
+    let id = tournament_id_of(world, name);
+    id.strip_prefix("tournament/").unwrap_or(&id).to_owned()
 }
 
 /// Asks for `path` as the website's own page asks, with the session of the reader the scenario

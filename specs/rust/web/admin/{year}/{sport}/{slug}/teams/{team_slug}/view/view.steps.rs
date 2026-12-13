@@ -72,7 +72,7 @@ async fn the_heading_shows_the_flag(world: &mut WebWorld, flag: String) {
         .count()
         .await
         .unwrap_or_else(|failure| panic!("The heading could not be read: {failure}"));
-    assert_eq!(shown, 2, "The heading shows the flag {flag} {shown} times.");
+    assert_eq!(shown, 1, "The heading shows the flag {flag} {shown} times.");
 }
 
 // What the page offers, outside any dialog: nothing beneath one can be pressed. Once the page has

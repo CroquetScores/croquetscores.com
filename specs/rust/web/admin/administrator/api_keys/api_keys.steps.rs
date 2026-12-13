@@ -82,13 +82,19 @@ fn key_called(world: &WebWorld, heading: &str) -> Locator {
     let label = parts.collect::<Vec<_>>().join(": ");
     let page = world.page();
     page.locator("section[data-owner]")
-        .filter(FilterOptions::default().has(
-            page.locator("h2").filter(FilterOptions::default().has_text(owner)),
-        ))
+        .filter(
+            FilterOptions::default().has(
+                page.locator("h2")
+                    .filter(FilterOptions::default().has_text(owner)),
+            ),
+        )
         .locator("tr[data-key]")
-        .filter(FilterOptions::default().has(
-            page.locator("[data-label]").filter(FilterOptions::default().has_text(label)),
-        ))
+        .filter(
+            FilterOptions::default().has(
+                page.locator("[data-label]")
+                    .filter(FilterOptions::default().has_text(label)),
+            ),
+        )
 }
 
 fn field(world: &WebWorld, heading: &str, name: &str) -> Locator {
@@ -160,7 +166,11 @@ async fn value_of(world: &WebWorld, heading: &str, name: &str) -> String {
 }
 
 #[then(expr = "the requests a minute of the key {string} are {string}")]
-async fn the_requests_a_minute_of_the_key_are(world: &mut WebWorld, heading: String, value: String) {
+async fn the_requests_a_minute_of_the_key_are(
+    world: &mut WebWorld,
+    heading: String,
+    value: String,
+) {
     assert_eq!(value_of(world, &heading, "perMinute").await, value);
 }
 
@@ -212,15 +222,17 @@ async fn save_is_pressed_for_the_key(world: &mut WebWorld, heading: String) {
 async fn the_key_is_refused_with(world: &mut WebWorld, heading: String, code: String) {
     let message =
         key_called(world, &heading).locator(format!(r#".field-message[data-refused~="{code}"]"#));
-    message
-        .wait_for(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The key {heading} is not refused with {code}: {failure}"));
+    message.wait_for(None).await.unwrap_or_else(|failure| {
+        panic!("The key {heading} is not refused with {code}: {failure}")
+    });
     let count = message
         .count()
         .await
         .unwrap_or_else(|failure| panic!("The refusals could not be counted: {failure}"));
-    assert_eq!(count, 1, "The key {heading} is refused {count} times with {code}.");
+    assert_eq!(
+        count, 1,
+        "The key {heading} is refused {count} times with {code}."
+    );
 }
 
 #[then(expr = "the page says it was refused with {string}")]

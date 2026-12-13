@@ -4,10 +4,10 @@
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
+use crate::api_site_advantage_api_scene::{tournament_id_of, within};
 use crate::api_v1_api_of_apps::{
     Headers, answered, asked, bearer, key_made, remember_key_shown_by, said_as_text, scene_of,
 };
-use crate::support::competitions::within;
 use crate::support::control::session_for;
 use crate::support::http::client;
 use crate::support::world::{MadeTournament, WebWorld};
@@ -17,10 +17,6 @@ fn tournament_called<'a>(world: &'a WebWorld, name: &str) -> &'a MadeTournament 
         .tournaments
         .get(name)
         .unwrap_or_else(|| panic!("No tournament called {name} was made."))
-}
-
-fn tournament_id_of(world: &WebWorld, name: &str) -> String {
-    tournament_called(world, name).id.clone()
 }
 
 fn last_tournament(world: &WebWorld) -> String {
@@ -351,21 +347,23 @@ async fn the_player_says_their_world_ranking_name(
 
 #[then(expr = "the player {string} says their handicap is the number {float}")]
 async fn the_player_says_their_handicap_is(world: &mut WebWorld, name: String, said: f64) {
-    // Strictly: "5" as a string is not the number 5.
+    // Strictly: "5" as a string is not the number 5. And exactly, as JavaScript's strict equality
+    // compares two numbers.
     let handicap = named_in(world, "players", &name).get("handicap");
-    assert!(
-        handicap
-            .and_then(Value::as_f64)
-            .is_some_and(|number| (number - said).abs() < f64::EPSILON),
-        "{handicap:?} is not the number {said}."
-    );
+    #[allow(clippy::float_cmp)]
+    let is_it = handicap
+        .and_then(Value::as_f64)
+        .is_some_and(|number| number == said);
+    assert!(is_it, "{handicap:?} is not the number {said}.");
 }
 
 #[then(expr = "the player {string} says they have no handicap")]
 async fn the_player_says_they_have_no_handicap(world: &mut WebWorld, name: String) {
-    // None said is no handicap too, as JavaScript's loose equality with null takes it.
-    let handicap = named_in(world, "players", &name).get("handicap");
-    assert!(matches!(handicap, None | Some(Value::Null)), "{handicap:?}");
+    // Said as null, and not left out, as the TypeScript's strict equality with null holds it.
+    assert_eq!(
+        named_in(world, "players", &name).get("handicap"),
+        Some(&Value::Null)
+    );
 }
 
 #[then(expr = "the player {string} says they represent {string}")]
