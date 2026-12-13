@@ -20,12 +20,15 @@ Feature: Linking a Google account to an account
   account had does not find it, and gets a new account instead
   (`SignInWithGoogle.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  This is the old site's behaviour, held to the same scenarios in the same words, except that a
+  step carries one thing (a moment is said in milliseconds, and what an account is given beside
+  its address, a name or a hash or a reference, is said on its own), and except the scenarios
+  "Linking the Google account linked already is not refused after linking another was" and "An
+  account can be rebuilt after linking another Google account was refused", which are the port's
+  own and have no counterpart in the old site's specs: they hold the step definitions to
+  forgetting a refusal once something is asked after it. The port has to keep the same and
+  refuse the same, since what it keeps is read by the old site after a rollback. A character
+  that cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

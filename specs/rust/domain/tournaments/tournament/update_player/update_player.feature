@@ -23,10 +23,13 @@ Feature: Changing what a tournament's player is
 
   An update that changes nothing records nothing, because nothing happened.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
+  said in milliseconds), except the scenarios under the Rule "Updating a player by their id
+  updates that player and no other", which are the port's own and have no counterpart in the old
+  site's specs: they hold the step definitions to changing only what an update gives, and only
+  for the player it names. The port has to keep the same and refuse the same, since what it
+  keeps is read by the old site after a rollback. A character that cannot be seen is written \u
+  and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
