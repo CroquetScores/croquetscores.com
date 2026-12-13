@@ -28,15 +28,25 @@ workspace = true
 
 [dev-dependencies]
 async-trait = "0.1"
+# The stand-in for Google makes the keys it signs with for the run, and publishes the public half
+# as Google does, by its modulus and exponent: jsonwebtoken neither makes a key nor reads one's
+# modulus. Already in the workspace, by way of the infrastructure, with the same feature.
+aws-lc-rs = { version = "1", features = ["ring-io"] }
 # The stand-in for Google answers on a socket of the run's own, as a server of its own does in
 # the TypeScript harness. Already in the workspace, by way of the web crate.
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query", "form", "json"] }
 base64 = "0.23"
+# What the runner's own reader of features (support/features.rs) is told on its command line, as
+# cucumber-rs's own is. Already in the workspace, by way of cucumber.
+clap = { version = "4", features = ["derive"] }
 cucumber = "0.23.0"
 futures = "0.3.34"
 # The token the run makes up for the test control, and the keys the site is given, which nobody
 # may guess. Already in the workspace.
 getrandom = "0.4"
+# How the runner's reader of features finds the files a glob names, as cucumber-rs's own does.
+# Already in the workspace, by way of cucumber.
+globwalk = "0.9"
 # The moments a scenario sets up at, written as the site reads them. Already in the workspace.
 jiff = { version = "1.1", default-features = false, features = ["std"] }
 # The stand-in for Google signs what it says as Google does, with a key made for the run. Already

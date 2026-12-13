@@ -1,0 +1,116 @@
+//! How the runner reads the features: as cucumber-rs's own parser does, with one difference. The
+//! Gherkin parser cucumber-rs stands on (the `gherkin` crate) takes a line of a feature's or a
+//! rule's description that begins with the word `Scenarios` or `Examples` for the keyword, though
+//! no colon follows it, and refuses the feature. Cucumber's own parser, which `specs/web` is read
+//! with, takes a keyword only with its colon, and five features open a sentence of their
+//! description with "Scenarios here read pages…". The features are copies of `specs/web`'s and are
+//! not changed to suit a parser, so such a line has a zero-width space put before it as it is read:
+//! it is still the same words to whoever reads the run's report, and no longer a keyword. Nothing
+//! else in a feature is touched, and no line is added or taken away, so every line is reported at
+//! the number it has in the file.
+use std::path::{Path, PathBuf};
+
+use cucumber::feature::Ext as _;
+use cucumber::gherkin::{self, GherkinEnv};
+use futures::stream;
+
+/// What the runner is told on its command line about which features to read: a glob, as
+/// cucumber-rs's own `--input` is, from the root of the repository.
+#[derive(Clone, Debug, Default, clap::Args)]
+#[group(skip)]
+pub struct Cli {
+    /// A glob of the feature files to run, from the root of the repository. Told none, every
+    /// feature under the path the runner is given is run.
+    #[arg(id = "input", long = "input", short = 'i', value_name = "glob", global = true)]
+    pub features: Option<String>,
+}
+
+/// The parser the runner reads its features with.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Features;
+
+/// Whether `line` would be taken by the `gherkin` crate for a keyword it is not: a word that
+/// opens one of the keywords that end with a colon, with no colon after it.
+fn taken_for_a_keyword(line: &str) -> bool {
+    let words = line.trim_start();
+    ["Scenarios", "Examples"].iter().any(|keyword| {
+        words
+            .strip_prefix(keyword)
+            .is_some_and(|rest| !rest.trim_start().starts_with(':'))
+    })
+}
+
+/// The text of a feature as the `gherkin` crate is to read it.
+fn readable(text: &str) -> String {
+    let mut lines = Vec::new();
+    let mut in_doc_string = false;
+    for line in text.split_inclusive('\n') {
+        let trimmed = line.trim_start();
+        if trimmed.starts_with("\"\"\"") || trimmed.starts_with("```") {
+            in_doc_string = !in_doc_string;
+        }
+        if !in_doc_string && taken_for_a_keyword(line) {
+            let indent = line.len() - trimmed.len();
+            lines.push(format!("{}\u{200B}{trimmed}", &line[..indent]));
+        } else {
+            lines.push(line.to_owned());
+        }
+    }
+    lines.concat()
+}
+
+fn parse_file(path: &Path) -> Result<gherkin::Feature, cucumber::parser::Error> {
+    let text = std::fs::read_to_string(path).map_err(|source| {
+        cucumber::parser::Error::from(gherkin::ParseFileError::Reading {
+            path: path.to_path_buf(),
+            source,
+        })
+    })?;
+    let mut feature = gherkin::Feature::parse(readable(&text), GherkinEnv::default()).map_err(
+        |source| {
+            cucumber::parser::Error::from(gherkin::ParseFileError::Parsing {
+                path: path.to_path_buf(),
+                error: None,
+                source,
+            })
+        },
+    )?;
+    feature.path = Some(path.to_path_buf());
+    feature.expand_examples().map_err(cucumber::parser::Error::from)
+}
+
+/// Every feature file `walker` finds, in the order of their paths, as cucumber-rs reads them.
+fn walked(walker: globwalk::GlobWalker) -> Vec<PathBuf> {
+    let mut found: Vec<PathBuf> = walker
+        .filter_map(Result::ok)
+        .map(|file| file.path().to_path_buf())
+        .collect();
+    found.sort();
+    found
+}
+
+impl<I: AsRef<Path>> cucumber::Parser<I> for Features {
+    type Cli = Cli;
+    type Output = stream::Iter<std::vec::IntoIter<cucumber::parser::Result<gherkin::Feature>>>;
+
+    fn parse(self, input: I, cli: Self::Cli) -> Self::Output {
+        let files = if let Some(glob) = cli.features {
+            walked(
+                globwalk::glob(&glob)
+                    .unwrap_or_else(|failure| panic!("{glob} is not a glob: {failure}")),
+            )
+        } else {
+            walked(
+                globwalk::GlobWalkerBuilder::new(input.as_ref(), "*.feature")
+                    .build()
+                    .expect("a walk of the features"),
+            )
+        };
+        stream::iter(
+            files
+                .iter()
+                .map(|path| parse_file(path))
+                .collect::<Vec<_>>(),
+        )
+    }
+}

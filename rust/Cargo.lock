@@ -622,11 +622,14 @@ name = "croquetscores-web-specs"
 version = "0.0.0"
 dependencies = [
  "async-trait",
+ "aws-lc-rs",
  "axum",
  "base64 0.23.1",
+ "clap",
  "cucumber",
  "futures",
  "getrandom 0.4.3",
+ "globwalk",
  "jiff",
  "jsonwebtoken",
  "playwright-rs",

@@ -47,7 +47,7 @@ pub struct AsDrawn {
 pub async fn drawn_beside_a_button(world: &WebWorld, selector: &str) -> Option<AsDrawn> {
     evaluate_with(
         world.page(),
-        r#"({ selector, drawn }) => {
+        r##"({ selector, drawn }) => {
           const it = document.querySelector(selector);
           const row = document.querySelector("section.dialog .dialog-buttons");
           if (!it || !row) return null;
@@ -65,7 +65,7 @@ pub async fn drawn_beside_a_button(world: &WebWorld, selector: &str) -> Option<A
           const found = { it: read(it), aButton: read(probe) };
           probe.remove();
           return found;
-        }"#,
+        }"##,
         &json!({ "selector": selector, "drawn": DRAWN }),
     )
     .await

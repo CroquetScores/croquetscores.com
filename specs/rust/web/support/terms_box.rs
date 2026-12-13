@@ -55,7 +55,7 @@ async fn the_dialog_asks_the_reader_to_agree_to_the_terms_of_use_for_those_who_w
 }
 
 // Beneath the box, found by what the box announces, as a field's message is.
-#[then("the terms of use box says {string}")]
+#[then(expr = "the terms of use box says {string}")]
 async fn the_terms_of_use_box_says(world: &mut WebWorld, words: String) {
     let said: Option<String> = evaluate_with(
         world.page(),

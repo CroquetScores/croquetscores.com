@@ -109,7 +109,9 @@ async fn the_commentary_of_has_a_comment_of_characters(
     assert!(
         kept.iter().any(|text| characters_in(text) == length),
         "It has comments of {:?} characters.",
-        kept.iter().map(|text| characters_in(text)).collect::<Vec<_>>()
+        kept.iter()
+            .map(|text| characters_in(text))
+            .collect::<Vec<_>>()
     );
 }
 

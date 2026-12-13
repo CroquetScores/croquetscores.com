@@ -44,7 +44,9 @@ async fn database_access_is_turned_off_for_minutes(_world: &mut WebWorld, minute
     said(json!({ "off": true, "minutes": minutes_of(&minutes) })).await;
 }
 
-#[given(regex = r#"^database access is turned off for (-?[\d.]+) minutes with the words "([^"]*)"$"#)]
+#[given(
+    regex = r#"^database access is turned off for (-?[\d.]+) minutes with the words "([^"]*)"$"#
+)]
 async fn database_access_is_turned_off_for_minutes_with_the_words(
     _world: &mut WebWorld,
     minutes: String,
@@ -53,7 +55,9 @@ async fn database_access_is_turned_off_for_minutes_with_the_words(
     said(json!({ "off": true, "minutes": minutes_of(&minutes), "words": words })).await;
 }
 
-#[given(regex = r"^database access is turned off for (\d+) minutes with (\d+) characters of words$")]
+#[given(
+    regex = r"^database access is turned off for (\d+) minutes with (\d+) characters of words$"
+)]
 async fn database_access_is_turned_off_for_minutes_with_characters_of_words(
     _world: &mut WebWorld,
     minutes: String,
@@ -145,7 +149,10 @@ async fn readers_are_told(_world: &mut WebWorld, words: String) {
         if state.words.as_deref() == Some(words.as_str()) {
             Ok(())
         } else {
-            Err(format!("Readers are told {:?}, not {words:?}.", state.words))
+            Err(format!(
+                "Readers are told {:?}, not {words:?}.",
+                state.words
+            ))
         }
     })
     .await;

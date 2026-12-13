@@ -61,12 +61,11 @@ pub enum ListAnswer {
 // the rest their surname. Split where JavaScript's `indexOf` and `slice` would split it, so that a
 // name of one word comes out as the TypeScript harness has it.
 fn first_and_surname(full_name: &str) -> (&str, &str) {
-    match full_name.split_once(' ') {
-        Some(split) => split,
-        None => {
-            let last = full_name.char_indices().last().map_or(0, |(at, _)| at);
-            (&full_name[..last], full_name)
-        }
+    if let Some(split) = full_name.split_once(' ') {
+        split
+    } else {
+        let last = full_name.char_indices().last().map_or(0, |(at, _)| at);
+        (&full_name[..last], full_name)
     }
 }
 
@@ -151,11 +150,7 @@ impl FakeWorldRankings {
         let listening = tokio::spawn(async move {
             while let Ok((stream, _)) = listener.accept().await {
                 let answering = tokio::spawn(serve(Arc::clone(&serving), stream));
-                serving
-                    .lock()
-                    .expect("the fake")
-                    .answering
-                    .push(answering);
+                serving.lock().expect("the fake").answering.push(answering);
             }
         });
         Self {
@@ -328,8 +323,6 @@ async fn written(stream: &mut TcpStream, status: u16, body: &[u8]) {
     let _ = stream.shutdown().await;
 }
 
-const SPORT: &str = "(association croquet|golf croquet)";
-
 fn sport_called(name: &str) -> WorldRankingSport {
     match name {
         "association croquet" => WorldRankingSport::Ac,
@@ -406,10 +399,7 @@ async fn the_list_has_an_empty_line(world: &mut WebWorld, sport: String) {
 // Nothing like either sport's lines, so that it is refused whichever list it is on.
 #[given(regex = r"^the (association croquet|golf croquet) list has a line that cannot be read$")]
 async fn the_list_has_a_line_that_cannot_be_read(world: &mut WebWorld, sport: String) {
-    fake_of(world).has(
-        sport_called(&sport),
-        b"not a line of the list".to_vec(),
-    );
+    fake_of(world).has(sport_called(&sport), b"not a line of the list".to_vec());
 }
 
 // A whole golf croquet line, with its surname spelled in Latin-1, as a list saved in the wrong
@@ -517,7 +507,3 @@ async fn players_are_kept(_world: &mut WebWorld, count: usize, sport: String) {
     let names = kept(sport_called(&sport)).await;
     assert_eq!(names.len(), count, "Kept {names:?}.");
 }
-
-// The pattern every step above spells out for the sport, kept beside them so that one changed is
-// seen to be changed in all of them.
-const _: () = assert!(SPORT.len() == "(association croquet|golf croquet)".len());

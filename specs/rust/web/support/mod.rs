@@ -1,7 +1,7 @@
 //! What the specs of the website alone share: the site started as a process, its test control,
 //! the browser, the world every scenario holds, and the steps and helpers more than one feature
 //! uses. Each module is the Rust of the file of `specs/web/support` named as it is, in Rust's
-//! casing, except `http` and `hooks`, which the TypeScript harness has no need of.
+//! casing, except `http`, `hooks` and `features`, which the TypeScript harness has no need of.
 pub mod admin_steps;
 pub mod answers;
 pub mod autofocus;
@@ -14,6 +14,7 @@ pub mod database_access;
 pub mod dialog_fields;
 pub mod evaluate_with;
 pub mod fake_world_rankings;
+pub mod features;
 pub mod google_offer;
 pub mod google_stand_in;
 pub mod headers;

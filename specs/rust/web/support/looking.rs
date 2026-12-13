@@ -36,12 +36,12 @@ pub fn looked_at(world: &WebWorld) -> &str {
     &world.looked.as_ref().expect("No page was opened.").body
 }
 
-#[when("the help page {string} is looked at")]
+#[when(expr = "the help page {string} is looked at")]
 async fn the_help_page_is_looked_at(world: &mut WebWorld, name: String) {
     look(world, &format!("/help/{name}")).await;
 }
 
-#[when("the page at {string} is looked at")]
+#[when(expr = "the page at {string} is looked at")]
 async fn the_page_at_is_looked_at(world: &mut WebWorld, address: String) {
     look(world, &address).await;
 }

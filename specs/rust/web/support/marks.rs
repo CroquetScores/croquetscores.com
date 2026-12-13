@@ -83,7 +83,8 @@ pub async fn unmarked_within(world: &WebWorld, selector: &str, names: &[&str]) -
         &json!({ "selector": selector, "names": names }),
     )
     .await;
-    let found = found.unwrap_or_else(|| panic!("There is nothing on the page matching {selector}."));
+    let found =
+        found.unwrap_or_else(|| panic!("There is nothing on the page matching {selector}."));
     assert!(!found.is_empty(), "There are no words in {selector}.");
 
     found

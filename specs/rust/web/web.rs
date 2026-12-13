@@ -383,7 +383,8 @@ async fn main() {
     // scenario that quietly did nothing would read as one that passed. The browser and the site
     // are stopped first, whatever the run said: `main` returning with the browser open never
     // ends, and the site's database would be left behind.
-    let writer = WebWorld::cucumber()
+    let writer = WebWorld::cucumber::<&str>()
+        .with_parser(support::features::Features)
         .fail_on_skipped()
         .max_concurrent_scenarios(1)
         .before(|feature, rule, scenario, world| {
