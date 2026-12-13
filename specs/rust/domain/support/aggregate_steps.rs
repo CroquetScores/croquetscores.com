@@ -37,7 +37,8 @@ pub struct Scenario<S: Rebuildable> {
     /// What the aggregate's stream already holds.
     pub stream: Vec<Event>,
     made: Option<AggregateRoot<S>>,
-    /// The code of what refused it, which is a value object's or the aggregate's.
+    /// The code of what refused the last making or asking, where it was refused, which is a value
+    /// object's or the aggregate's.
     pub refusal: Option<String>,
 }
 
@@ -101,9 +102,15 @@ impl<S: Rebuildable> Scenario<S> {
     }
 
     /// Keeps the aggregate `made`, or the code of what refused it.
+    ///
+    /// What refused an earlier attempt is forgotten when this one succeeds, so that a step that
+    /// asks whether the last attempt was refused is not answered by one before it.
     pub fn keep(&mut self, made: Result<AggregateRoot<S>, String>) {
         match made {
-            Ok(aggregate) => self.made = Some(aggregate),
+            Ok(aggregate) => {
+                self.made = Some(aggregate);
+                self.refusal = None;
+            }
             Err(code) => self.refusal = Some(code),
         }
     }
@@ -128,7 +135,7 @@ impl<S: Rebuildable> Scenario<S> {
     }
 
     // Asking an aggregate something may be refused, and the scenario says whether it expects
-    // that, so a refusal is kept rather than raised.
+    // that, so a refusal is kept rather than raised, and forgotten when a later asking succeeds.
     /// Asks the aggregate what `asking` does, as the account named at the moment named.
     ///
     /// # Panics
@@ -144,9 +151,7 @@ impl<S: Rebuildable> Scenario<S> {
             .made
             .as_mut()
             .unwrap_or_else(|| panic!("there is no {}", S::CALLED));
-        if let Err(code) = asking(aggregate, &by, at) {
-            self.refusal = Some(code);
-        }
+        self.refusal = asking(aggregate, &by, at).err();
     }
 
     // What was kept, written over after the fact, so that a stream is one the old site would

@@ -918,8 +918,7 @@ fn handled_requests(
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_accounts_their_operations(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -1441,8 +1440,7 @@ pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Ref
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -1509,8 +1507,7 @@ pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Ref
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -1608,8 +1605,7 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -1729,8 +1725,7 @@ pub fn give_the_admin_its_administration(application: &mut Application) -> Resul
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_admin_its_accounts(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -1829,8 +1824,7 @@ fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> 
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_admin_its_tournaments(
     application: &mut Application,
     writer: Arc<dyn EmailWriter>,
@@ -1939,8 +1933,7 @@ pub fn give_the_admin_its_tournaments(
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_admin_its_players(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -2165,8 +2158,7 @@ pub fn give_the_tournament_pages_their_operations(
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_notes_and_commentaries_their_operations(
     application: &mut Application,
 ) -> Result<(), Refused> {
@@ -2400,8 +2392,7 @@ pub async fn make_the_help_searchable(
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), Refused> {
     give_the_api_its_reads(application)?;
     application
@@ -2941,8 +2932,7 @@ fn tournaments_of(
 ///
 /// # Panics
 ///
-/// Never in practice: only where a validator has panicked while it was asked, as
-/// `ValidationBehaviour::register_command` says, and none is asked before the site is served.
+/// Never in practice, as `ValidationBehaviour::register_command` says.
 pub fn give_the_api_keys_their_operations(application: &mut Application) -> Result<(), Refused> {
     let accounts = accounts_of(&application.event_store);
     let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(

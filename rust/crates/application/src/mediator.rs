@@ -126,9 +126,7 @@ impl Mediator {
     /// # Panics
     ///
     /// Where a behaviour answers for itself with something other than the command's answer, or
-    /// where a behaviour or the handler panics: the validation behaviour does for every request
-    /// once one of its validators has panicked, since the lock that validator left poisoned is
-    /// not taken again.
+    /// where a behaviour or the handler panics.
     pub async fn send<C: Command>(&self, command: C) -> Result<C::Answer, Failure> {
         let handler = self
             .command_handlers
@@ -150,9 +148,7 @@ impl Mediator {
     /// # Panics
     ///
     /// Where a behaviour answers for itself with something other than the query's answer, or
-    /// where a behaviour or the handler panics: the validation behaviour does for every request
-    /// once one of its validators has panicked, since the lock that validator left poisoned is
-    /// not taken again.
+    /// where a behaviour or the handler panics.
     pub async fn query<Q: Query>(&self, query: Q) -> Result<Q::Answer, Failure> {
         let handler = self
             .query_handlers

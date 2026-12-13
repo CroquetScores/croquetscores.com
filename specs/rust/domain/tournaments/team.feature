@@ -105,6 +105,12 @@ Feature: A team in a tournament
       When the team is updated to be called "Oz"
       Then it is refused for breaking "Team.ShortNameLongerThanName"
 
+    Scenario: A team can be updated after an update that was refused
+      Given a team named "Australia"
+      When the team is updated to be known for short as "Australian"
+      And the team is updated to be known for short as "AUS"
+      Then it is not refused
+
   Rule: A team may fly one of the flags there are
 
     Scenario: A team flies the flag it was given

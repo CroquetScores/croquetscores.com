@@ -230,6 +230,20 @@ impl CommandValidator for ExampleCommandValidator {
     }
 }
 
+/// A validator of the example command with a mistake in it, which panics whatever it is asked about.
+pub struct PanickingCommandValidator;
+
+impl CommandValidator for PanickingCommandValidator {
+    type Command = ExampleCommand;
+
+    /// # Panics
+    ///
+    /// Always, since a validator that panics is what it is for.
+    fn validate(&self, _command: &ExampleCommand) -> Vec<BrokenRule> {
+        panic!("The example command's validator has a mistake in it.")
+    }
+}
+
 /// The example query's validator: the example range's rules.
 pub struct ExampleQueryValidator;
 

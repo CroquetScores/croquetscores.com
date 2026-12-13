@@ -473,7 +473,9 @@ impl UnitOfWork {
     ///
     /// `UnitOfWork.AlreadyUnderway` when this task is already serving a request here: one command is
     /// one unit of work, and a second inside the first belongs to neither. Otherwise whatever `serve`
-    /// fails with, after the transaction is rolled back.
+    /// fails with, and the transaction is rolled back; `UnitOfWork.ConnectionInUse` where `serve`
+    /// answered but left its connection held, so that the transaction cannot be committed; or the
+    /// database's failure to begin or end it.
     pub async fn in_transaction<T, Serve, Serving>(&self, serve: Serve) -> Result<T, Failure>
     where
         Serve: FnOnce() -> Serving,
@@ -517,8 +519,9 @@ impl UnitOfWork {
     ///
     /// # Errors
     ///
-    /// Whatever `serve` fails with, after the transaction is rolled back; or the database's failure
-    /// to begin or end it.
+    /// Whatever `serve` fails with, and the transaction is rolled back; `UnitOfWork.ConnectionInUse`
+    /// where `serve` answered but left its connection held; or the database's failure to begin or
+    /// end it.
     pub async fn in_read_only_transaction<T, Serve, Serving>(
         &self,
         serve: Serve,
@@ -560,15 +563,24 @@ impl UnitOfWork {
             .await;
 
         // A connection held past the end of the request would keep the transaction from ever being
-        // committed or rolled back, and waiting for it would wait for ever. It is refused instead,
-        // and the transaction rolls back when what holds it lets go. A held connection is the only
-        // other owner of the slot once the request's scope is over, since nothing else keeps one,
-        // so the slot is taken back whole, transaction and all, exactly when nothing holds it.
+        // committed or rolled back, and waiting for it would wait for ever. The transaction rolls
+        // back when what holds it lets go. A held connection is the only other owner of the slot
+        // once the request's scope is over, since nothing else keeps one, so the slot is taken back
+        // whole, transaction and all, exactly when nothing holds it.
         let Ok(served) = Arc::try_unwrap(slot) else {
-            return Err(refused(
-                "UnitOfWork.ConnectionInUse",
-                "The request's connection was still held when the request finished.",
-            ));
+            // Where the request failed, that failure is what went wrong, and the caller is owed it,
+            // as the TypeScript site's unit of work gives it: nothing was going to be committed,
+            // and the connection still being held is a second mistake that would hide the first.
+            // Only a request that answered is refused, since its answer would say the change was
+            // recorded when nothing can be. The failure is given as it is, and not said as the
+            // database being out of reach: that is said only where the connection cannot even roll
+            // back, and here it has not been asked to yet.
+            return Err(outcome.err().unwrap_or_else(|| {
+                refused(
+                    "UnitOfWork.ConnectionInUse",
+                    "The request's connection was still held when the request finished.",
+                )
+            }));
         };
         let Served { transaction, .. } = served.into_inner();
         match outcome {

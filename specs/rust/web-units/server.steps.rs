@@ -367,8 +367,7 @@ fn a_query_handler_writing(world: &mut Server, note: String) {
 ///
 /// # Panics
 ///
-/// Where the scenario has built no application, or the example command already has a validator,
-/// or a validator has panicked before, as `ValidationBehaviour::register_command` says.
+/// Where the scenario has built no application, or the example command already has a validator.
 #[given(expr = "a validator registered for the example command")]
 fn a_command_validator(world: &mut Server) {
     world
@@ -383,8 +382,7 @@ fn a_command_validator(world: &mut Server) {
 ///
 /// # Panics
 ///
-/// Where the scenario has built no application, or the example query already has a validator, or a
-/// validator has panicked before, as `ValidationBehaviour::register_query` says.
+/// Where the scenario has built no application, or the example query already has a validator.
 #[given(expr = "a validator registered for the example query")]
 fn a_query_validator(world: &mut Server) {
     world

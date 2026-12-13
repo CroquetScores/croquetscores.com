@@ -3,6 +3,7 @@
 //! came of handing them in. One definition of each step, since the features are all written in
 //! the same words about the same example requests, and a step defined twice in one run is
 //! ambiguous. Included by the steps of each of those features.
+use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -11,10 +12,12 @@ use croquetscores_application::broken_rule::BrokenRule;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::validation_behaviour::{ValidationBehaviour, broken_by};
 use cucumber::{World, given, then, when};
+use futures::FutureExt;
 
 use crate::examples::{
     ExampleCommand, ExampleCommandValidator, ExampleHandler, ExampleQuery, ExampleQueryValidator,
-    ExampleRange, OtherCommand, OtherQuery, PlantedFailure, SharedTrace, code_of,
+    ExampleRange, OtherCommand, OtherQuery, PanickingCommandValidator, PlantedFailure, SharedTrace,
+    code_of,
 };
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::refused::Refused;
@@ -92,6 +95,7 @@ pub struct Requests {
     rules_checked: usize,
     fields_named: usize,
     happened_checked: usize,
+    panicked: bool,
 }
 
 impl Requests {
@@ -412,6 +416,20 @@ fn validator_for_example_query(world: &mut Requests) {
         .expect("registered");
 }
 
+/// Registers a validator for the example command that panics whatever it is asked about.
+///
+/// # Panics
+///
+/// Where the scenario's requests are not validated, or a validator is already registered for the
+/// example command.
+#[given(expr = "a validator registered for the example command that panics")]
+fn panicking_validator_for_example_command(world: &mut Requests) {
+    world
+        .validation()
+        .register_command(PanickingCommandValidator)
+        .expect("registered");
+}
+
 /// Registers another validator for the example command, keeping what it was refused with.
 ///
 /// # Panics
@@ -561,6 +579,26 @@ async fn example_command_sent_for_range(world: &mut Requests) {
     world.settled(outcome);
 }
 
+/// Sends the example command for the example range as a request of its own, as the site serves
+/// each, so that a panic in it ends that request alone and is kept as what came of it.
+///
+/// # Panics
+///
+/// Where no example range has been given.
+#[when(expr = "the example command is sent for the example range in a request of its own")]
+async fn example_command_sent_for_range_on_its_own(world: &mut Requests) {
+    let range = *world.range();
+    // The site's server runs each request on a task of its own, where a panic ends that task and
+    // nothing else; catching it here stands for that without a runtime to spawn on.
+    let sent = AssertUnwindSafe(world.mediator.send(ExampleCommand::asked_for(range)))
+        .catch_unwind()
+        .await;
+    match sent {
+        Ok(outcome) => world.settled(outcome),
+        Err(_) => world.panicked = true,
+    }
+}
+
 /// Asks the example query for the example range, keeping what came of it.
 ///
 /// # Panics
@@ -585,6 +623,16 @@ async fn example_query_asked_for_range(world: &mut Requests) {
 #[then(expr = "the example command's handler has handled it")]
 fn example_command_handled(world: &mut Requests) {
     assert_eq!(world.handled(), ["example command"]);
+}
+
+/// Checks the request sent on its own panicked.
+///
+/// # Panics
+///
+/// Where it did not.
+#[then(expr = "that request panicked")]
+fn that_request_panicked(world: &mut Requests) {
+    assert!(world.panicked, "The request did not panic.");
 }
 
 /// Checks the request handed in was answered with `answer`.

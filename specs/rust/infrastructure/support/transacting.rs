@@ -125,6 +125,7 @@ enum Action {
     AskTheQuery,
     LookForATransaction,
     WaitForBoth,
+    LeaveTheConnectionHeld,
     Fail,
 }
 
@@ -302,6 +303,18 @@ impl CommandHandler for ExampleCommandHandler {
                 }
                 Action::WaitForBoth => {
                     meet(&self.meeting).await?;
+                }
+                Action::LeaveTheConnectionHeld => {
+                    // Held by a task the handler leaves running, as work started during a request
+                    // and not waited for would hold it, and let go of a moment after the request
+                    // has finished, so that the transaction on it is rolled back. Nothing waits for
+                    // the task: discarding the scenario's database closes its pool first, which
+                    // waits for every connection to come back.
+                    let connection = self.unit_of_work.connection()?;
+                    tokio::spawn(async move {
+                        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+                        drop(connection);
+                    });
                 }
                 Action::Fail => return Err(Box::new(PlantedFailure)),
             }
@@ -741,6 +754,11 @@ fn a_command_handler_asking(world: &mut Transacting) {
     world.command_actions = Some(vec![Action::AskTheQuery]);
 }
 
+#[given(expr = "a handler registered for the example command that leaves its connection held")]
+fn a_command_handler_leaving_its_connection_held(world: &mut Transacting) {
+    world.command_actions = Some(vec![Action::LeaveTheConnectionHeld]);
+}
+
 #[given(expr = "a handler registered for the other command")]
 fn the_other_command_handler(world: &mut Transacting) {
     world.other_command = true;
@@ -754,6 +772,7 @@ fn the_other_command_handler(world: &mut Transacting) {
 #[given(expr = "the handler fails after writing the note")]
 #[given(expr = "the handler fails once the projection has run")]
 #[given(expr = "the command's handler fails once the query has answered")]
+#[given(expr = "the handler fails after leaving its connection held")]
 fn the_handler_fails_then(world: &mut Transacting) {
     world.actions().push(Action::Fail);
 }
