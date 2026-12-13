@@ -17,6 +17,13 @@ doctest = false
 name = "croquetscores-site"
 path = "src/bin/site.rs"
 
+# The check of which routes no scenario asked, in place of `scripts/check-route-hits.mjs`, run
+# after the site's scenarios. Here since it asks the site program beside it for the site's routes
+# (route_check.rs).
+[[bin]]
+name = "croquetscores-check-routes"
+path = "src/bin/check_routes.rs"
+
 # The programs the administrator runs that need the site's settings or its application, each in
 # place of one of `scripts/` for the TypeScript site. Each only hands one of the infrastructure's
 # scripts (backup_cli.rs and the rest) the computer it runs on and the application it asks, so what
@@ -270,6 +277,11 @@ path = "../../../specs/rust/web-units/requested_at.steps.rs"
 harness = false
 
 [[test]]
+name = "route_check"
+path = "../../../specs/rust/web-units/route_check.steps.rs"
+harness = false
+
+[[test]]
 name = "search_engines"
 path = "../../../specs/rust/web-units/search_engines.steps.rs"
 harness = false
@@ -391,6 +403,10 @@ icu_locale = "2.4.0"
 # machine, which is what the machine's clock is read in, and the zone database bundled, as the
 # domain has it.
 jiff = { version = "1.1", default-features = false, features = ["std", "tz-system", "tzdb-bundle-always"] }
+# The router axum chooses a route with, for the check of which routes no scenario asked to count a
+# request for the route the site would have chosen (route_check.rs). Already in the workspace, by
+# way of axum, at the version axum uses, so that it chooses as the site does.
+matchit = "0.8.4"
 # The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
 # the run of things written in it, a heading opening, a link, some words, a picture, so that a
 # link, a picture and a heading's bookmark can each be changed before the page is written out,

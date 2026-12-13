@@ -601,6 +601,7 @@ dependencies = [
  "icu_decimal",
  "icu_locale",
  "jiff",
+ "matchit",
  "playwright-rs",
  "pulldown-cmark",
  "pulldown-cmark-escape",
