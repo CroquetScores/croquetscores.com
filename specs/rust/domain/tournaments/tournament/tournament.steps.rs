@@ -325,6 +325,8 @@ struct Tournaments {
     kept: Option<Vec<Event>>,
     taken: HashSet<String>,
     tournament: Option<Tournament>,
+    /// What refused the last step that could be refused, where it was refused. A step that cannot
+    /// be refused leaves it as it was, since no scenario asks whether one was.
     refusal: Option<String>,
 }
 

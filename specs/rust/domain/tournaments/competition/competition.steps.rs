@@ -147,6 +147,9 @@ struct Competitions {
     id: Option<CompetitionId>,
     stream: Vec<Event>,
     competition: Option<Competition>,
+    /// What refused the last step that could be refused, where it was refused. A step that cannot
+    /// be refused, such as a player withdrawing, leaves it as it was, since no scenario asks
+    /// whether one was.
     refusal: Option<String>,
     /// What kind of competition it is, as the tournament tells it: a block unless the scenario
     /// says.

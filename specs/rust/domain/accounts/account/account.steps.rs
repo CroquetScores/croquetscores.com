@@ -115,7 +115,8 @@ struct Accounts {
     // The stream an account is rebuilt from, and the account.
     stream: Vec<Event>,
     account: Option<Account>,
-    /// What refused it, where something did.
+    /// What refused the last step that could be refused, where it was refused. A step that cannot
+    /// be refused, such as registering, leaves it as it was, since no scenario asks whether one was.
     refusal: Option<String>,
 }
 
