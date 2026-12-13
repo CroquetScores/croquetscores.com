@@ -168,6 +168,11 @@ async fn the_help_is_opened(world: &mut WebWorld) {
     read(world, "/help").await;
 }
 
+#[when("the help is opened with a slash after its address")]
+async fn the_help_is_opened_with_a_slash(world: &mut WebWorld) {
+    read(world, "/help/").await;
+}
+
 #[when(expr = "the help page {string} is opened")]
 async fn the_help_page_is_opened(world: &mut WebWorld, name: String) {
     read(world, &format!("/help/{name}")).await;
@@ -213,6 +218,32 @@ async fn the_page_varies_by_the_language_the_reader_has_chosen(world: &mut WebWo
     assert!(
         vary.contains("Accept-Language"),
         "The page does not vary by what the browser asks for."
+    );
+}
+
+/// The page of the help a body holds, from its article to the article's end, which is the same
+/// whichever address it was read at, where the rest of the body names the address.
+fn article_of(body: &str) -> &str {
+    let start = body
+        .find(r#"<article class="help""#)
+        .expect("The page is not a page of the help.");
+    let end = body[start..]
+        .find("</article>")
+        .map_or(body.len(), |end| start + end);
+    &body[start..end]
+}
+
+#[then("the page is the first page of the help")]
+async fn the_page_is_the_first_page_of_the_help(world: &mut WebWorld) {
+    let first = open(world, "/help")
+        .await
+        .text()
+        .await
+        .expect("the first page of the help read");
+    assert_eq!(
+        article_of(&answer(world).body),
+        article_of(&first),
+        "The page is not the first page of the help."
     );
 }
 
