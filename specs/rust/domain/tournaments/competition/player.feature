@@ -66,10 +66,14 @@ Feature: A player in a competition
 
   Two players in a competition are the same player when their ids are.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
+  said in milliseconds), except the scenarios "A player can be made after a player whose order
+  was refused" and "A player whose withdrawal is reversed can be given the carry forward refused
+  them", which are the port's own and have no counterpart in the old site's specs: they hold the
+  step definitions to forgetting a refusal once something is asked after it. The port has to
+  keep the same and refuse the same, since what it keeps is read by the old site after a
+  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a
+  line break \n.
 
   Rule: A player in a competition is one of the tournament's players
 

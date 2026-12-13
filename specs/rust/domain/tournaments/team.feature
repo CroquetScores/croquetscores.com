@@ -54,10 +54,12 @@ Feature: A team in a tournament
   letters of its name in capitals, "AUS" for "Australia", so that a scenario
   about something else need not say it.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  This is the old site's behaviour, held to the same scenarios in the same words, except the
+  scenario "A team can be updated after an update that was refused", which is the port's own and
+  has no counterpart in the old site's specs: it holds the step definitions to forgetting a
+  refusal once something is asked after it. The port has to keep the same and refuse the same,
+  since what it keeps is read by the old site after a rollback. A character that cannot be seen
+  is written \u and four hexadecimal digits, and a line break \n.
 
   Rule: A team has a team name and a short name
 

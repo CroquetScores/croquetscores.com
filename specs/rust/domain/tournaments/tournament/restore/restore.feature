@@ -7,10 +7,14 @@ Feature: Restoring an archived tournament
   Restoring a tournament that is not archived records nothing, because
   nothing happened.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
+  said in milliseconds), except the scenarios "An archived tournament can be restored after
+  something asked of it was refused" and "An archived tournament can be rebuilt after something
+  asked of it was refused", which are the port's own and have no counterpart in the old site's
+  specs: they hold the step definitions to forgetting a refusal once something is asked after
+  it. The port has to keep the same and refuse the same, since what it keeps is read by the old
+  site after a rollback. A character that cannot be seen is written \u and four hexadecimal
+  digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

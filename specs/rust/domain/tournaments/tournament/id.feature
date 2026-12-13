@@ -6,8 +6,11 @@ Feature: Knowing which tournament is which
   one.
 
   This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to read and write the same ids, since an id is kept in every event
-  that names the thing and read by the old site after a rollback.
+  except the scenario "A tournament id can be read after a reading that was refused",
+  which is the port's own and has no counterpart in the old site's specs: it holds
+  the step definitions to forgetting a refusal once something is asked after it. The
+  port has to read and write the same ids, since an id is kept in every event that
+  names the thing and read by the old site after a rollback.
 
   Rule: A tournament id names a tournament
 

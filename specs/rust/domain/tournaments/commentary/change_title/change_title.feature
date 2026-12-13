@@ -22,10 +22,13 @@ Feature: Changing a commentary's title
   (`writeCommentary.feature`), and whatever changes a title has asked it
   first.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
+  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
+  said in milliseconds), except the scenario "A commentary's title can be changed after a change
+  that was refused", which is the port's own and has no counterpart in the old site's specs: it
+  holds the step definitions to forgetting a refusal once something is asked after it. The port
   has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a
+  line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
