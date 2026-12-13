@@ -17,6 +17,31 @@ doctest = false
 name = "croquetscores-site"
 path = "src/bin/site.rs"
 
+# The programs the administrator runs that need the site's settings or its application, each in
+# place of one of `scripts/` for the TypeScript site. Each only hands one of the infrastructure's
+# scripts (backup_cli.rs and the rest) the computer it runs on and the application it asks, so what
+# it does is specified by that script's feature. The programs that need neither are the
+# infrastructure crate's.
+[[bin]]
+name = "croquetscores-backup"
+path = "src/bin/backup.rs"
+
+[[bin]]
+name = "croquetscores-change-site-key"
+path = "src/bin/change_site_key.rs"
+
+[[bin]]
+name = "croquetscores-export-tournaments"
+path = "src/bin/export_tournaments.rs"
+
+[[bin]]
+name = "croquetscores-rebuild-read-models"
+path = "src/bin/rebuild_read_models.rs"
+
+[[bin]]
+name = "croquetscores-summarise-log"
+path = "src/bin/summarise_log.rs"
+
 [[test]]
 name = "address_to_log"
 path = "../../../specs/rust/web-units/address_to_log.steps.rs"
@@ -385,6 +410,10 @@ jiff = { version = "1.1", default-features = false, features = ["std", "tz-syste
 # markdown-it does is in markdown.rs, which the help and what writers write share, and a
 # tournament's subtitle is drawn by it too.
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+# Asking Claude for the morning summary of the log (src/bin/summarise_log.rs), over TLS, as the
+# infrastructure asks Have I Been Pwned and Google. Already in the workspace, by way of the
+# infrastructure, with some of the features it has there, so nothing more is built.
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 # What a failure of the server's own is given as its reference (errors.rs), made afresh for each,
 # as the TypeScript site's are. Already in the workspace, by way of the infrastructure.
 uuid = { version = "1", features = ["v4"] }

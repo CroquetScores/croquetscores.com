@@ -306,6 +306,7 @@ use croquetscores_application::operations::tournaments::start_commentary::{
 use croquetscores_application::operations::tournaments::team_page::TeamPageHandler;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournamentHandler;
 use croquetscores_application::operations::tournaments::tournament_contents::TournamentContents as ContentsOfTournaments;
+use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprintsHandler;
 use croquetscores_application::operations::tournaments::tournament_for_apps::TournamentForAppsHandler;
 use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
@@ -1707,6 +1708,47 @@ pub fn give_the_admin_its_administration(application: &mut Application) -> Resul
             ))),
             lists,
         ))
+}
+
+/// Every operation of the site's that is handed nothing of the site's own, registered with its
+/// mediator: what the site is served with, and what the administrator's programs that ask the
+/// application, such as the export, are given, so that the two are one list.
+///
+/// # Errors
+///
+/// Where an operation is registered twice, as each `give_` says.
+pub fn give_the_site_its_operations(application: &mut Application) -> Result<(), Refused> {
+    give_the_api_its_operations(application)
+        .and_then(|()| give_the_sitemap_its_operations(application))
+        .and_then(|()| give_the_home_page_its_operations(application))
+        .and_then(|()| give_the_search_its_operations(application))
+        .and_then(|()| give_the_tournament_pages_their_operations(application))
+        .and_then(|()| give_the_notes_and_commentaries_their_operations(application))
+        .and_then(|()| give_the_help_its_search(application))
+        .and_then(|()| give_the_api_keys_their_operations(application))
+        .and_then(|()| give_the_admin_its_lists(application))
+        .and_then(|()| give_the_admin_its_players(application))
+        .and_then(|()| give_the_admin_its_teams(application))
+        .and_then(|()| give_the_admin_its_competitions(application))
+        .and_then(|()| give_the_admin_its_notes(application))
+        .and_then(|()| give_the_admin_its_administration(application))
+}
+
+/// What the export of the tournaments asks besides what the site does: the marks of each
+/// tournament of a website, which say which tournaments have changed since the last run
+/// (`export_tournaments_cli.feature`), as `server.ts` registers them for the TypeScript site's
+/// export. No page asks for them, so the site is not given them.
+///
+/// # Errors
+///
+/// Where they are registered already.
+pub fn give_the_export_its_operations(application: &mut Application) -> Result<(), Refused> {
+    let by_website = Arc::new(TournamentsByWebsite::new(Arc::clone(
+        &application.unit_of_work,
+    )));
+    application
+        .mediator
+        .handle_query(TournamentFingerprintsHandler::new(by_website))
 }
 
 /// Gives the admin what its pages of accounts send, as `server.ts` puts it together among an
