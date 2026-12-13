@@ -7,11 +7,11 @@
 //! below the web tier reads one.
 //!
 //! `emailQueueSending.ts` starts and stops the sending with Fastify's hooks, as the server starts
-//! listening and as it closes. Nothing in the Rust site listens yet (server.rs), and axum has no
-//! hooks of its own to hang it on, so the sending has a start and a stop of its own: whatever
-//! comes to serve the site starts it once it is listening, and stops it, and waits on the stop,
-//! before it says it has stopped. A router built and sent requests in process is not up, and sends
-//! nothing, as an application a TypeScript scenario injects into without listening does not.
+//! listening and as it closes. axum has no hooks of its own to hang it on, so the sending has a
+//! start and a stop of its own: whatever serves the site (src/bin/site.rs) starts it once it is
+//! listening, and stops it, and waits on the stop, before it says it has stopped. A router built
+//! and sent requests in process is not up, and sends nothing, as an application a TypeScript
+//! scenario injects into without listening does not.
 
 use std::future::Future;
 use std::panic::AssertUnwindSafe;

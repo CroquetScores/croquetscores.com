@@ -1,41 +1,16 @@
 //! The Rust site, started as `tsx src/web/server.ts` starts the TypeScript one: told its settings
 //! by its environment, read by the same loader as every setting of the Rust site (config.rs), and
-//! listening on every address of the machine at the port they name. It is what the specs of the
-//! website alone start in place of the TypeScript site, when they are told to (specs/web/support/
-//! site.ts), and so far it is no more than they need of it.
+//! listening on every address of the machine at the port they name. It is what a deployment
+//! starts, and what the specs of the website alone start in place of the TypeScript site when they
+//! are told to (specs/web/support/site.ts).
 //!
 //! The site is put together by the composition root (server.rs), and what it is served with is
-//! chosen here, as `server.ts` chooses it when it is started directly. Only what the features the
-//! Rust site passes need is served: the errors, the security headers, the refusal of changes asked
-//! for by another site, the site's files, which an error page names its stylesheet from, the route
-//! of the API that errors.feature sends a body it cannot read to, the health check, the sign in
-//! page, which unknownHost.feature asks for and signIn.feature signs in on, the sessions it starts,
-//! which tell who the reader is and are ended by signing out (session.feature), the pages a reader
-//! who cannot sign in asks for a way back in on and sets a new password on
-//! (forgotPassword.feature), the page a reader with no password asks for a link to set one on
-//! (setPassword.feature), the list of a year's tournaments for apps, with the allowances every
-//! request to the public API is counted against, which dayWithNoKey.feature asks for, a line in the
-//! log for every request, the robots file and what every
-//! answer tells search engines, which
-//! searchEngines.feature asks for, the welcome page, which welcome.feature asks for, the choices
-//! of theme and of language, which theme.feature and each language's feature ask for, the pages of
-//! the help, read from `dist/help`, which helpPages.feature asks for, with
-//! those that have addresses of their own, which privacy.feature, termsOfUse.feature and
-//! dataDeletionPolicy.feature ask for, the test locale, offered only beside the test control, the
-//! sitemap, which sitemap.feature asks for, the home page, with its recent results, its upcoming
-//! tournaments and the years there are tournaments in, which home.feature asks for, a year's page
-//! and the tournaments of each of its months, which year.feature and yearMonths.feature ask for, a
-//! sport's page in a year, which yearSport.feature asks for, the admin built into
-//! `dist/admin`, served with what the site says into its page (App.feature), the alerts of what's
-//! new on the home page and the admin, with the choices made of them (whatsNew.feature), and the test
-//! control, which the specs set the site up through before every scenario, with the accounts and the
-//! tournaments it makes for them, their players, blocks and games among them, which the sitemap's
-//! and the home page's scenarios are set up with. The rest of what `server.ts` serves comes with
-//! the feature that asks it, as the issue that converts them in order says (#1178), and is not
-//! stood in for here: the other pages and their routes, the switch for
-//! maintenance laid over the site (maintenance.feature), the limit on pages, the email queue and
-//! its sending, the copy of the log kept in the database, and an email sent by a mail server,
-//! where the Rust site has only the writing of one to a file.
+//! chosen here, as `server.ts` chooses it when it is started directly: the pages and routes, the
+//! site's files, the admin built into `dist/admin` and the help read from `dist/help`, the sessions
+//! that tell who the reader is, the switch for maintenance, the limit on how many pages an address
+//! may ask for, a mail server where the settings name one and a folder of files where they do not,
+//! the sending of the email queue, the test control where the settings give it a token, and the
+//! log, written to the standard output and copied into the database.
 //!
 //! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
 //! whoever starts this tells it its settings, as the specs of the website alone do, and as a
@@ -47,6 +22,7 @@ use std::net::SocketAddr;
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::Router;
 use croquetscores_application::email_sender::EmailSender;
@@ -59,6 +35,9 @@ use croquetscores_infrastructure::build_version::read_built_version;
 use croquetscores_infrastructure::config::{Config, load_config};
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_infrastructure::server_log_stream::{
+    Clock as LogClock, LogFile, PostgresLogTable, ServerLogStream, ServerLogStreamOptions,
+};
 use croquetscores_infrastructure::smtp_email_sender::SmtpEmailSender;
 use croquetscores_web::admin_page::{
     AdminBuild, AdminPage, name_the_build, read_admin, register_admin,
@@ -70,6 +49,7 @@ use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_
 use croquetscores_web::api::v1::register_api_v1;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
 use croquetscores_web::auth::google::{GoogleRoutes, register_google_routes};
+use croquetscores_web::email_queue_sending::{QueueToSend, start_sending};
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
 use croquetscores_web::help_library::HelpLibrary;
@@ -89,18 +69,22 @@ use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
+use croquetscores_web::requested_at::Clock;
 use croquetscores_web::server::{
     Application, Serving, build_application, give_the_accounts_their_operations,
     give_the_admin_its_accounts, give_the_admin_its_tournaments, give_the_api_its_world_rankings,
     give_the_control_accounts, give_the_control_the_build, give_the_control_tournaments,
     give_the_site_its_operations, google_routes, make_the_help_searchable, report_failures,
-    repository_root, router, signed_links, signing_in, tell_of_outages,
+    repository_root, router, signed_links, signing_in, tell_of_outages, the_email_queue_to_send,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
 use croquetscores_web::test_locale::offered_with;
 use sqlx::PgPool;
 use tokio::net::TcpListener;
+use tracing::Metadata;
+use tracing_subscriber::Layer;
+use tracing_subscriber::filter::filter_fn;
 use tracing_subscriber::layer::SubscriberExt;
 
 // Every language the site is written in, English first as the one it falls back to, in the
@@ -256,9 +240,19 @@ fn routes_of(
     )
 }
 
-// The site served on every address of the machine at `port`, until it is told to stop, and then
-// `pool` closed.
-async fn serve(site: Router, port: u16, pool: PgPool) -> ExitCode {
+// What the site is closed with once it has stopped serving, in the order it is closed in.
+struct Closing {
+    // What sends the email queue, on a site that sends it.
+    queue: Option<(Arc<dyn QueueToSend>, Clock)>,
+    // What keeps the copy of the log in the database.
+    log: ServerLogStream,
+    pool: PgPool,
+}
+
+// The site served on every address of the machine at `port`, sending the email queue while it
+// listens, until it is told to stop; and then the queue's sending stopped, the log's copy kept,
+// and the pool closed.
+async fn serve(site: Router, port: u16, closing: Closing) -> ExitCode {
     let listener = match TcpListener::bind(("0.0.0.0", port)).await {
         Ok(listener) => listener,
         Err(failure) => {
@@ -271,20 +265,32 @@ async fn serve(site: Router, port: u16, pool: PgPool) -> ExitCode {
                 ""
             };
             eprintln!("The site could not listen on port {port}: {failure}{named}");
-            return ExitCode::FAILURE;
+            return given_up(&closing.log).await;
         }
     };
-    // Served with the address each connection came from, which the limit on the site's files
-    // counts by (assets.rs).
+    // Once the site is listening, as `server.ts` starts it as the server is ready, so that a site
+    // that could not listen sends nothing.
+    let sending = closing
+        .queue
+        .map(|(queue, clock)| start_sending(queue, clock));
+    // Served with the address each connection came from, which the limits on the site's files
+    // and on pages count by (assets.rs, `page_limit.rs`).
     let served = axum::serve(
         listener,
         site.into_make_service_with_connect_info::<SocketAddr>(),
     )
     .with_graceful_shutdown(stopped())
     .await;
-    // The pool after the server, as `server.ts` ends them, so that a request still being answered
-    // as the site stops has its connection to the end.
-    pool.close().await;
+    // The sending stopped and waited on while the pool is still open, so that a round going as the
+    // site stops can finish what it is sending; then the log's copy kept, after the sending, which
+    // may have logged, and before the pool it is kept through is closed. The pool last, as
+    // `server.ts` ends it after the server, so that a request still being answered as the site
+    // stops has its connection to the end.
+    if let Some(sending) = sending {
+        sending.stop().await;
+    }
+    keep_the_log(&closing.log).await;
+    closing.pool.close().await;
     match served {
         Ok(()) => ExitCode::SUCCESS,
         Err(failure) => {
@@ -292,6 +298,31 @@ async fn serve(site: Router, port: u16, pool: PgPool) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+// Less than what is left of the 30 seconds a host commonly allows a process to stop in once the
+// sending of the email queue has had its 20 (`email_queue_sending.rs`): keeping the copy goes
+// through the pool, which a database that has gone away would hold up for as long as the pool
+// waits for a connection.
+const LONGEST_WAIT_TO_KEEP_THE_LOG: Duration = Duration::from_secs(5);
+
+// The lines still waiting to be kept in the database kept, before the pool they are kept through
+// is closed, as `server.ts` flushes them as it closes; or let go of, still on the standard output,
+// where the database takes too long, since a site that stopped late would be ended where it stood.
+async fn keep_the_log(log: &ServerLogStream) {
+    if tokio::time::timeout(LONGEST_WAIT_TO_KEEP_THE_LOG, log.flush())
+        .await
+        .is_err()
+    {
+        eprintln!("The site stopped before its log could be kept in the database.");
+    }
+}
+
+// A site that could not be started, with what it logged on the way kept, since why it could not
+// start is what an administrator reading the log would look for.
+async fn given_up(log: &ServerLogStream) -> ExitCode {
+    keep_the_log(log).await;
+    ExitCode::FAILURE
 }
 
 // What writes the site's emails, in the languages it offers, and what sends them.
@@ -355,6 +386,27 @@ fn settings_of_the_environment() -> HashMap<String, String> {
         .collect()
 }
 
+// The application, with the operations every site has, and what keeps the copy of the log it
+// writes; or nothing, where it could not be put together, having said why on the standard error.
+fn put_together(config: Config) -> Option<(Application, ServerLogStream)> {
+    let least = config.log_level;
+    let mut application = match build_application(config) {
+        Ok(application) => application,
+        Err(failure) => {
+            eprintln!("The site could not be put together: {failure}");
+            return None;
+        }
+    };
+    // Once there is a pool to keep the copy through and the clock the site reads, which nothing
+    // before needs to log with: what goes wrong before then is said on the standard error.
+    let log = log_to_standard_output_and_the_database(least, &application);
+    if let Err(refused) = give_the_site_its_operations(&mut application) {
+        eprintln!("The site could not be put together: {refused}");
+        return None;
+    }
+    Some((application, log))
+}
+
 #[tokio::main]
 async fn main() -> ExitCode {
     let config = match load_config(&settings_of_the_environment()) {
@@ -364,34 +416,26 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    log_to_standard_output(config.log_level);
-
     let port = config.port;
     let root = repository_root();
-    let mut application = match build_application(config) {
-        Ok(application) => application,
-        Err(failure) => {
-            eprintln!("The site could not be put together: {failure}");
-            return ExitCode::FAILURE;
-        }
-    };
-    if let Err(refused) = give_the_site_its_operations(&mut application) {
-        eprintln!("The site could not be put together: {refused}");
+    let Some((mut application, log)) = put_together(config) else {
         return ExitCode::FAILURE;
-    }
+    };
 
     let assets = match read_assets(&root.join("assets")) {
         Ok(assets) => Arc::new(assets),
         Err(failure) => {
             eprintln!("The site's files could not be read: {failure}");
-            return ExitCode::FAILURE;
+            return given_up(&log).await;
         }
     };
     let languages = languages_offered(application.test_control().is_some());
     let (writer, sender) = emails_of(&application, &languages, &root);
+    let queue = the_email_queue_to_send(&application, Arc::clone(&writer), Arc::clone(&sender))
+        .map(|queue| (queue, Arc::clone(&application.clock)));
     if let Err(refused) = give_the_site_what_sends_email(&mut application, &writer, &sender) {
         eprintln!("The site could not be put together: {refused}");
-        return ExitCode::FAILURE;
+        return given_up(&log).await;
     }
     let config = &application.config;
     // What the build wrote down, unless the specs say which, as `server.ts` reads it.
@@ -406,7 +450,7 @@ async fn main() -> ExitCode {
         Ok(google) => google,
         Err(failure) => {
             eprintln!("The site could not be put together: {failure}");
-            return ExitCode::FAILURE;
+            return given_up(&log).await;
         }
     };
     make_the_help_searchable_or_say(&application, &languages, &root).await;
@@ -421,7 +465,7 @@ async fn main() -> ExitCode {
         Ok(admin) => admin.map(Arc::new),
         Err(failure) => {
             eprintln!("The admin could not be read: {failure}");
-            return ExitCode::FAILURE;
+            return given_up(&log).await;
         }
     };
     // The page that says the site is down for maintenance is drawn with the site's files too.
@@ -429,6 +473,7 @@ async fn main() -> ExitCode {
     let routes = routes_of(&application, &public_pages, google, admin.clone(), assets);
     let trusted_proxies = config.trusted_proxies.clone();
     let search_engines_welcome = config.search_engines_welcome;
+    let page_requests_a_minute = config.page_requests_a_minute;
     let administrator_email_address = config.administrator_email_address.clone();
     // The build the site names, which the test control can say has been deployed again.
     let build = admin
@@ -466,32 +511,82 @@ async fn main() -> ExitCode {
         test_control,
         search_engines_welcome,
         maintenance: Some(maintenance),
+        page_requests_a_minute: Some(page_requests_a_minute),
     };
     // Outside everything else, so that every answer of the API names the build, one that failed
     // as well, as the TypeScript site's hook on every answer names it.
     let site = name_the_build(router(serving, routes), build);
 
-    serve(site, port, pool).await
+    serve(site, port, Closing { queue, log, pool }).await
+}
+
+// The standard output, which is where the log has always gone.
+struct StandardOutput;
+
+impl LogFile for StandardOutput {
+    fn write(&self, line: &str) {
+        // A line that cannot be written has nowhere else to be said.
+        let _ = std::io::stdout().lock().write_all(line.as_bytes());
+    }
+}
+
+// Whether a line is the database driver's own, which says what it does with the database, a
+// statement that was slow among it at Warn.
+fn the_drivers(metadata: &Metadata<'_>) -> bool {
+    metadata.target().starts_with("sqlx")
 }
 
 // Every line the site logs, at the level its settings name or worse, written to the standard
 // output as the TypeScript site's logger writes it (log_lines.rs), which is where the specs of the
-// website alone read what the site said. Not copied into the database as well, as the TypeScript
-// site copies it, since no feature the Rust site passes yet reads the copy.
-fn log_to_standard_output(least: Severity) {
-    let lines = LogLines::new(
+// website alone read what the site said; and a copy of each at Warn or worse kept in the database
+// the application's pool connects to, for an administrator to read (`server_log_stream.rs`), as
+// `server.ts` keeps one, the entries that are old removed by the application's clock. Answers what
+// keeps the copy, which is flushed before the pool is closed.
+//
+// The driver's own lines go to the standard output and are not copied: the copy is kept by
+// statements of the driver's, so a database slow enough for the driver to say so would have every
+// batch kept make another to keep. The TypeScript site's driver says nothing, so the copy has none
+// of the driver's lines in either site.
+fn log_to_standard_output_and_the_database(
+    least: Severity,
+    application: &Application,
+) -> ServerLogStream {
+    let clock = Arc::clone(&application.clock);
+    let stream = ServerLogStream::new(ServerLogStreamOptions {
+        file: Arc::new(StandardOutput),
+        table: Arc::new(PostgresLogTable::new(application.pool.clone())),
+        now: Arc::new(move || {
+            ReadOnlyDate::from_millis(clock().timestamp().as_millisecond())
+                .expect("Every moment a clock can read is one the site can hold.")
+        }),
+        keep_from: Some(Severity::Warn),
+        complain: None,
+    });
+    // When each line was written, by the machine's clock, as the TypeScript site's logger stamps
+    // it, and not the clock the test control sets.
+    let written: LogClock = Arc::new(|| {
+        ReadOnlyDate::from_millis(jiff::Timestamp::now().as_millisecond())
+            .expect("Every moment the machine's clock reads is one the site can hold.")
+    });
+    let copied = stream.clone();
+    let site = LogLines::new(
         least,
-        Arc::new(|| {
-            ReadOnlyDate::from_millis(jiff::Timestamp::now().as_millisecond())
-                .expect("Every moment the machine's clock reads is one the site can hold.")
-        }),
-        Arc::new(|line: &str| {
-            // A line that cannot be written has nowhere else to be said.
-            let _ = std::io::stdout().lock().write_all(line.as_bytes());
-        }),
+        Arc::clone(&written),
+        Arc::new(move |line: &str| copied.write(line)),
+    )
+    .with_filter(filter_fn(|metadata| !the_drivers(metadata)));
+    let driver = LogLines::new(
+        least,
+        written,
+        Arc::new(|line: &str| StandardOutput.write(line)),
+    )
+    .with_filter(filter_fn(the_drivers));
+    // Installed once, as the site is put together, and by nothing else, so nothing can have
+    // installed one before it.
+    let _ = tracing::subscriber::set_global_default(
+        tracing_subscriber::registry().with(site).with(driver),
     );
-    // Installed once, as the process begins, so nothing else can have installed one before it.
-    let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry().with(lines));
+    stream
 }
 
 // Ends when the process is told to stop, as a deploy tells it and as the specs of the website
