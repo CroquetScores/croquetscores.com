@@ -1,0 +1,76 @@
+# The specs of the website alone (specs/rust/web), carried out against the Rust site as a process
+# of its own and known only by its address, as specs/web is against whichever site it is told to
+# start (SETUP.md section 8.3). A crate apart, and not test targets of the web crate, so that
+# Cargo holds the rule AI.md section 5 sets them: it depends on nothing of the repository, and a
+# step that reached for the site's code would not build.
+[package]
+name = "croquetscores-web-specs"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+test = false
+
+# Every feature of specs/rust/web is run by this one runner, with every step definition loaded
+# together, as Cucumber for JavaScript loads every step of specs/web together: a feature here uses
+# steps defined beside other features, as it does there, so a runner to a feature would have to
+# know which of the others each one leans on.
+[[test]]
+name = "web"
+path = "../../../specs/rust/web/web.rs"
+harness = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+async-trait = "0.1"
+# The stand-in for Google makes the keys it signs with for the run, and publishes the public half
+# as Google does, by its modulus and exponent: jsonwebtoken neither makes a key nor reads one's
+# modulus. Already in the workspace, by way of the infrastructure, with the same feature.
+aws-lc-rs = { version = "1", features = ["ring-io"] }
+# The stand-in for Google answers on a socket of the run's own, as a server of its own does in
+# the TypeScript harness. Already in the workspace, by way of the web crate.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query", "form", "json"] }
+base64 = "0.23"
+# What the runner's own reader of features (support/features.rs) is told on its command line, as
+# cucumber-rs's own is. Already in the workspace, by way of cucumber.
+clap = { version = "4", features = ["derive"] }
+cucumber = "0.23.0"
+# The rankings spreadsheet is a zip whose parts are deflated, and is read as its reader's software
+# reads it (public/rankings/the_file.rs). Already in the workspace, by way of playwright-rs.
+flate2 = "1"
+futures = "0.3.34"
+# The token the run makes up for the test control, and the keys the site is given, which nobody
+# may guess. Already in the workspace.
+getrandom = "0.4"
+# How the runner's reader of features finds the files a glob names, as cucumber-rs's own does.
+# Already in the workspace, by way of cucumber.
+globwalk = "0.9"
+# The moments a scenario sets up at, written as the site reads them. Already in the workspace.
+jiff = { version = "1.1", default-features = false, features = ["std"] }
+# The order the API's countries are said to be in is English's, as `Intl.Collator("en")` puts
+# names, which comparing them character by character is not. Already in the workspace, by way of
+# the domain, which orders names by it.
+icu_collator = "2.4.0"
+icu_locale = "2.4.0"
+# The stand-in for Google signs what it says as Google does, with a key made for the run. Already
+# in the workspace, by way of the infrastructure, which checks what Google says with it.
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
+playwright-rs = { version = "0.21.1", default-features = false, features = ["ring"] }
+regex = "1"
+# What a scenario asks the site without a browser is asked with: plain requests, with no redirect
+# followed, so that what is read is what the site sent. Already in the workspace, by way of the
+# infrastructure, with the same features, so that it is built once.
+reqwest = { version = "0.13", default-features = false, features = ["form", "rustls"] }
+scraper = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The run's own databases are made and dropped by a connection to the database the settings name,
+# as specs/web/support/site.ts does with pg. Already in the workspace.
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "sync", "time"] }
+url = "2"

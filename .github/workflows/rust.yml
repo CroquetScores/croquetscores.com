@@ -11,8 +11,8 @@ name: Rust
 # run or are skipped.
 #
 # What AI.md §6 asks of a change under rust/ is done here: rustfmt and Clippy, every feature under
-# specs/rust, and every feature of specs/web, run against the Rust site, the @browser scenarios
-# of both included. Nor is the Rust code analysed by CodeQL: it was taken out of GitHub's default
+# specs/rust (those of specs/rust/web by the Rust of specs/web's steps), and every feature of
+# specs/web, run against the Rust site, the @browser scenarios of all of them included. Nor is the Rust code analysed by CodeQL: it was taken out of GitHub's default
 # setup for the repository, which analyses only the TypeScript and the workflows, until the port
 # is done.
 #
@@ -79,7 +79,7 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
         working-directory: rust
 
-  # Every feature under specs/rust, in eight shards side by side. Each feature is a test target,
+  # Every feature under specs/rust but the web's, in eight shards side by side. Each feature is a test target,
   # a program of its own linked with all it uses, and building and running them is nearly all of
   # the time it takes, so each shard builds only its own and runs them: every eighth target in
   # the order of their names, which interleaves the crates, so that each shard has a share of the
@@ -110,12 +110,13 @@ jobs:
 
       # The shard's targets, from what cargo says the workspace has, so that a feature added to a
       # crate's Cargo.toml is run without this being told of it. One to a line, for the steps
-      # below to read.
+      # below to read. Not web, the runner of specs/rust/web, which is one target for all of its
+      # features and is sharded by them in the web job below.
       - env:
           SHARD: ${{ matrix.shard }}
         run: |
           cargo metadata --no-deps --format-version 1 --locked \
-            | jq -r '.packages[].targets[] | select(.kind == ["test"]) | .name' \
+            | jq -r '.packages[].targets[] | select(.kind == ["test"] and .name != "web") | .name' \
             | LC_ALL=C sort \
             | awk -v shard="$SHARD" '(NR - 1) % 8 == shard - 1' > shard-tests.txt
           wc -l < shard-tests.txt
@@ -170,6 +171,69 @@ jobs:
       - run: |
           mapfile -t tests < shard-tests.txt
           cargo test --locked "${tests[@]/#/--test=}"
+        working-directory: rust
+
+      - if: always()
+        run: npm run db:down
+
+  # The features of specs/rust/web, the Rust of specs/web, carried out by their runner against the
+  # Rust site, @browser scenarios included. One test target holds every feature, since a feature
+  # leans on steps defined beside others, so the shards are of its features rather than of
+  # targets: each runs every eighth, as the runner's --shard says. The runner builds the site's
+  # programs itself when cargo runs it.
+  web:
+    needs: target
+    if: needs.target.outputs.rust_changed == 'true'
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: rustup show active-toolchain
+        working-directory: rust
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/playwright-rust
+            ~/.cache/ms-playwright
+          key: playwright-rust-${{ hashFiles('rust/Cargo.lock') }}
+
+      # Built before the browser is installed, since playwright-rs's build script is what fetches
+      # the driver that installs it, as in the specs job.
+      - run: cargo test --locked --no-run --test web
+        working-directory: rust
+
+      - run: |
+          drivers=(~/.cache/playwright-rust/*/playwright-*/)
+          driver=${drivers[0]}
+          "${driver}node" "${driver}package/cli.js" install --with-deps chromium
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.13.0
+          cache: npm
+
+      - run: npm ci
+
+      # What the Rust site serves and does not build itself, as the site job builds them.
+      - run: npm run build:admin
+      - run: npm run build:help
+
+      - run: npm run db:up
+
+      - run: cargo test --locked --test web -- --shard ${{ matrix.shard }}/8
         working-directory: rust
 
       - if: always()

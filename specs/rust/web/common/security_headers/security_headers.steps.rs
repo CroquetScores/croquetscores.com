@@ -1,0 +1,240 @@
+//! The steps of `security_headers.feature`: what the running site answered last, asked with a
+//! plain request, since what is read is the headers the site sends and not what a browser makes
+//! of them.
+use cucumber::{then, when};
+use reqwest::header::HeaderMap;
+
+use crate::support::http::client;
+use crate::support::world::WebWorld;
+
+/// The headers of what the site answered last.
+struct Headers(HeaderMap);
+
+async fn asked(world: &mut WebWorld, url: &str) {
+    let response = client()
+        .get(format!("{}{url}", world.base_url))
+        .header("x-forwarded-host", "croquetscores.com")
+        .send()
+        .await
+        .unwrap_or_else(|failure| panic!("{url} was not answered: {failure}"));
+    let headers = response.headers().clone();
+    // Read to the end, as the TypeScript harness reads it, so the connection is left clean.
+    let _ = response.bytes().await;
+    world.keep(Headers(headers));
+}
+
+fn header<'a>(world: &'a WebWorld, name: &str) -> &'a str {
+    let Headers(headers) = world
+        .kept::<Headers>()
+        .expect("Nothing has been asked for.");
+    headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_else(|| panic!("The answer has no {name} header."))
+}
+
+/// What the policy says about one kind of thing, as the places it names.
+fn policy_for(world: &WebWorld, directive: &str) -> Vec<String> {
+    header(world, "content-security-policy")
+        .split(';')
+        .map(|part| part.split_whitespace().collect::<Vec<_>>())
+        .find(|words| words.first() == Some(&directive))
+        .unwrap_or_else(|| panic!("The policy says nothing of {directive}."))[1..]
+        .iter()
+        .map(|&place| place.to_owned())
+        .collect()
+}
+
+#[when("a reader asks for a page")]
+async fn a_reader_asks_for_a_page(world: &mut WebWorld) {
+    asked(world, "/").await;
+}
+
+#[when("a reader asks for a page that is not there")]
+async fn a_reader_asks_for_a_page_that_is_not_there(world: &mut WebWorld) {
+    asked(world, "/nothing-here").await;
+}
+
+#[when("a reader asks for a file that is not a page")]
+async fn a_reader_asks_for_a_file_that_is_not_a_page(world: &mut WebWorld) {
+    // Found as a reader's browser would find it: in the page's own markup.
+    let page = client()
+        .get(format!("{}/", world.base_url))
+        .header("x-forwarded-host", "croquetscores.com")
+        .send()
+        .await
+        .expect("the home page answered")
+        .text()
+        .await
+        .expect("the home page read");
+    let href = regex::Regex::new(r#"href="(/assets/[^"]+\.css)""#)
+        .expect("the pattern")
+        .captures(&page)
+        .map(|found| found[1].to_owned())
+        .expect("The page names no stylesheet.");
+    asked(world, &href).await;
+}
+
+#[then("it asks to be reached only over a secure connection")]
+async fn it_asks_to_be_reached_only_over_a_secure_connection(world: &mut WebWorld) {
+    let said = header(world, "strict-transport-security");
+    assert!(
+        regex::Regex::new(r"max-age=\d+")
+            .expect("the pattern")
+            .is_match(said),
+        "{said}"
+    );
+}
+
+#[then("it asks for that for a year")]
+async fn it_asks_for_that_for_a_year(world: &mut WebWorld) {
+    let said = header(world, "strict-transport-security");
+    assert!(said.contains("max-age=31536000"), "{said}");
+}
+
+#[then("it does not ask for that of the sites beneath this one")]
+async fn it_does_not_ask_for_that_of_the_sites_beneath_this_one(world: &mut WebWorld) {
+    let said = header(world, "strict-transport-security");
+    assert!(!said.to_lowercase().contains("includesubdomains"), "{said}");
+}
+
+#[then("it asks that its kind is not guessed")]
+async fn it_asks_that_its_kind_is_not_guessed(world: &mut WebWorld) {
+    assert_eq!(header(world, "x-content-type-options"), "nosniff");
+}
+
+#[then("it asks not to be framed")]
+async fn it_asks_not_to_be_framed(world: &mut WebWorld) {
+    assert_eq!(header(world, "x-frame-options"), "DENY");
+}
+
+#[then("it has a policy")]
+async fn it_has_a_policy(world: &mut WebWorld) {
+    assert_ne!(header(world, "content-security-policy"), "");
+}
+
+#[then("its policy allows no site to frame it")]
+async fn its_policy_allows_no_site_to_frame_it(world: &mut WebWorld) {
+    assert_eq!(policy_for(world, "frame-ancestors"), ["'none'"]);
+}
+
+#[then("its policy allows loading from the site")]
+async fn its_policy_allows_loading_from_the_site(world: &mut WebWorld) {
+    assert!(
+        policy_for(world, "default-src")
+            .iter()
+            .any(|place| place == "'self'")
+    );
+}
+
+#[then("its policy allows nothing else by default")]
+async fn its_policy_allows_nothing_else_by_default(world: &mut WebWorld) {
+    assert_eq!(policy_for(world, "default-src"), ["'self'"]);
+}
+
+#[then("its policy allows no plug-ins")]
+async fn its_policy_allows_no_plug_ins(world: &mut WebWorld) {
+    assert_eq!(policy_for(world, "object-src"), ["'none'"]);
+}
+
+#[then("its policy allows no other base address")]
+async fn its_policy_allows_no_other_base_address(world: &mut WebWorld) {
+    assert_eq!(policy_for(world, "base-uri"), ["'self'"]);
+}
+
+#[then(expr = "its policy allows scripts from {string}")]
+async fn its_policy_allows_scripts_from(world: &mut WebWorld, place: String) {
+    assert!(policy_for(world, "script-src").contains(&place));
+}
+
+#[then(expr = "its policy allows forms to be sent to {string}")]
+async fn its_policy_allows_forms_to_be_sent_to(world: &mut WebWorld, place: String) {
+    assert!(policy_for(world, "form-action").contains(&place));
+}
+
+#[then("its policy allows forms to be sent to nowhere else")]
+async fn its_policy_allows_forms_to_be_sent_to_nowhere_else(world: &mut WebWorld) {
+    let named = [
+        "'self'",
+        "https://www.paypal.com",
+        "https://accounts.google.com",
+    ];
+    for place in policy_for(world, "form-action") {
+        assert!(
+            named.contains(&place.as_str()),
+            "Forms may be sent to {place}."
+        );
+    }
+}
+
+#[then(expr = "its policy allows frames from {string}")]
+async fn its_policy_allows_frames_from(world: &mut WebWorld, place: String) {
+    assert!(policy_for(world, "frame-src").contains(&place));
+}
+
+#[then(expr = "its policy allows requests to {string}")]
+async fn its_policy_allows_requests_to(world: &mut WebWorld, place: String) {
+    assert!(policy_for(world, "connect-src").contains(&place));
+}
+
+#[then("its policy allows frames from the site")]
+async fn its_policy_allows_frames_from_the_site(world: &mut WebWorld) {
+    assert!(
+        policy_for(world, "frame-src")
+            .iter()
+            .any(|place| place == "'self'")
+    );
+}
+
+/// A directive is held to the places named for it, so that a place added to one by mistake is
+/// noticed, and not only the places the scenarios above ask for.
+fn only_these(world: &WebWorld, directive: &str, named: &[&str]) {
+    let mut found = policy_for(world, directive);
+    found.sort();
+    let mut named: Vec<String> = named.iter().map(|&place| place.to_owned()).collect();
+    named.sort();
+    assert_eq!(found, named);
+}
+
+#[then("its policy allows scripts from nowhere else")]
+async fn its_policy_allows_scripts_from_nowhere_else(world: &mut WebWorld) {
+    only_these(
+        world,
+        "script-src",
+        &[
+            "'self'",
+            "'unsafe-inline'",
+            "https://www.google.com",
+            "https://www.gstatic.com",
+            "https://static.cloudflareinsights.com",
+        ],
+    );
+}
+
+#[then("its policy allows requests to nowhere else")]
+async fn its_policy_allows_requests_to_nowhere_else(world: &mut WebWorld) {
+    only_these(
+        world,
+        "connect-src",
+        &[
+            "'self'",
+            "https://www.google.com",
+            "https://cloudflareinsights.com",
+        ],
+    );
+}
+
+#[then("its policy allows images from nowhere else")]
+async fn its_policy_allows_images_from_nowhere_else(world: &mut WebWorld) {
+    only_these(world, "img-src", &["'self'", "data:"]);
+}
+
+#[then("its policy allows styles from nowhere else")]
+async fn its_policy_allows_styles_from_nowhere_else(world: &mut WebWorld) {
+    only_these(world, "style-src", &["'self'", "'unsafe-inline'"]);
+}
+
+#[then("its policy allows frames from nowhere else")]
+async fn its_policy_allows_frames_from_nowhere_else(world: &mut WebWorld) {
+    only_these(world, "frame-src", &["'self'", "https://www.google.com"]);
+}
