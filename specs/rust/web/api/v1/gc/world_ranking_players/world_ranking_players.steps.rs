@@ -310,7 +310,7 @@ async fn the_world_ranking_player_listed_is_from(
         listed(world)
             .get(place_of(&place))
             .and_then(|each| each.get("country")),
-        Some(&Value::String(country + "x"))
+        Some(&Value::String(country))
     );
 }
 

@@ -1,7 +1,7 @@
 //! The public API's list of the association croquet world ranking players
-//! (world_ranking_players.feature), asked as an app asks: plain requests, with the key as a bearer
+//! (`world_ranking_players.feature`), asked as an app asks: plain requests, with the key as a bearer
 //! token when it has one. What the answers about a page, a mark and a date say is read by the steps
-//! the tournaments' list already has (tournaments.steps.rs), which are not about tournaments in how
+//! the tournaments' list already has (`tournaments.steps.rs`), which are not about tournaments in how
 //! they read. The TypeScript is
 //! `specs/web/api/v1/ac/world-ranking-players/worldRankingPlayers.steps.ts`.
 use std::collections::HashMap;
@@ -163,16 +163,16 @@ pub fn id_of(world: &WebWorld, name: &str) -> String {
 }
 
 async fn made(world: &mut WebWorld, name: &str, world_ranking_id: u64, country: Option<&str>) {
+    #[derive(serde::Deserialize)]
+    struct Made {
+        id: String,
+    }
     let mut body = json!({ "sport": "ac", "name": name, "worldRankingId": world_ranking_id });
     if let Some(country) = country {
         body["country"] = json!(country);
     }
     let answer = call(Method::Post, "/world-ranking-players", Some(body)).await;
     assert_eq!(answer.status, 201, "{}", answer.body);
-    #[derive(serde::Deserialize)]
-    struct Made {
-        id: String,
-    }
     let Made { id } = answer.json();
     world.kept_mut::<IdsMade>().0.insert(name.to_owned(), id);
 }

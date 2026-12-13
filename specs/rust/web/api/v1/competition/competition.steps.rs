@@ -173,16 +173,17 @@ async fn read_as_a_competition_of(
     asked(world, &path, &headers).await;
 }
 
-fn head(world: &WebWorld) -> &Value {
+// The competition the answer begins with, which the standings and the games each say first.
+fn head<'a>(world: &'a WebWorld, what: &str) -> &'a Value {
     answered(world)
         .field("competition")
         .filter(|found| found.is_object())
-        .expect("No competition.")
+        .unwrap_or_else(|| panic!("The {what} name no competition."))
 }
 
-/// What the head of the answer says in `field`, where it says anything.
-fn head_says<'a>(world: &'a WebWorld, field: &str) -> Option<&'a Value> {
-    head(world).get(field)
+/// What the competition the answer begins with says in `field`, where it says anything.
+fn head_says<'a>(world: &'a WebWorld, what: &str, field: &str) -> Option<&'a Value> {
+    head(world, what).get(field)
 }
 
 fn listed<'a>(world: &'a WebWorld, field: &str) -> &'a Vec<Value> {
@@ -345,12 +346,15 @@ async fn the_competition_read_says_no_standings(world: &mut WebWorld) {
 // What the answer begins with ---------------------------------------------------
 
 #[then(regex = r#"^the (standings|games) are of the competition "([^"]*)", an? (\w+)$"#)]
-async fn are_of_the_competition(world: &mut WebWorld, _what: String, name: String, kind: String) {
+async fn are_of_the_competition(world: &mut WebWorld, what: String, name: String, kind: String) {
     let (tournament, _) = both_of(world);
-    assert_eq!(head_says(world, "name"), Some(&Value::String(name.clone())));
-    assert_eq!(head_says(world, "kind"), Some(&Value::String(kind)));
     assert_eq!(
-        head_says(world, "id"),
+        head_says(world, &what, "name"),
+        Some(&Value::String(name.clone()))
+    );
+    assert_eq!(head_says(world, &what, "kind"), Some(&Value::String(kind)));
+    assert_eq!(
+        head_says(world, &what, "id"),
         Some(&Value::String(id_of_competition(world, &tournament, &name)))
     );
 }
@@ -358,7 +362,7 @@ async fn are_of_the_competition(world: &mut WebWorld, _what: String, name: Strin
 #[then(regex = r#"^the (standings|games) say where the API tells of the competition "([^"]*)"$"#)]
 async fn say_where_the_api_tells_of_the_competition(
     world: &mut WebWorld,
-    _what: String,
+    what: String,
     name: String,
 ) {
     let (tournament, _) = both_of(world);
@@ -367,12 +371,15 @@ async fn say_where_the_api_tells_of_the_competition(
         bare(&tournament_id_of(world, &tournament)),
         bare(&id_of_competition(world, &tournament, &name))
     );
-    assert_eq!(head_says(world, "href"), Some(&Value::String(href)));
+    assert_eq!(head_says(world, &what, "href"), Some(&Value::String(href)));
 }
 
 #[then(regex = r#"^the (standings|games) say the competition last changed at "([^"]*)"$"#)]
-async fn say_the_competition_last_changed_at(world: &mut WebWorld, _what: String, moment: String) {
-    assert_eq!(head_says(world, "changedAt"), Some(&Value::String(moment)));
+async fn say_the_competition_last_changed_at(world: &mut WebWorld, what: String, moment: String) {
+    assert_eq!(
+        head_says(world, &what, "changedAt"),
+        Some(&Value::String(moment))
+    );
 }
 
 // Standings ---------------------------------------------------------------------
@@ -485,8 +492,7 @@ fn every_game(world: &WebWorld) -> Vec<&Value> {
         .flat_map(|game| {
             game.get("games")
                 .and_then(Value::as_array)
-                .map(|games| games.iter().collect::<Vec<_>>())
-                .unwrap_or_default()
+                .map_or_else(Vec::new, |games| games.iter().collect::<Vec<_>>())
         })
         .collect()
 }
@@ -668,13 +674,12 @@ fn match_between<'a>(world: &'a WebWorld, one: &str, other: &str) -> &'a Value {
             let names: Vec<Option<&str>> = found
                 .get("players")
                 .and_then(Value::as_array)
-                .map(|players| {
+                .map_or_else(Vec::new, |players| {
                     players
                         .iter()
                         .map(|each| each.get("name").and_then(Value::as_str))
                         .collect()
-                })
-                .unwrap_or_default();
+                });
             names.first() == Some(&Some(one)) && names.get(1) == Some(&Some(other))
         })
         .unwrap_or_else(|| panic!("No match between {one} and {other}."))

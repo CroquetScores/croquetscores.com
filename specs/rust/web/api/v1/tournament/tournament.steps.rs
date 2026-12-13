@@ -174,7 +174,7 @@ fn named_in<'a>(world: &'a WebWorld, field: &str, name: &str) -> &'a Value {
 #[then("the tournament read says its id")]
 async fn the_tournament_read_says_its_id(world: &mut WebWorld) {
     let id = tournament_id_of(world, &last_tournament(world));
-    assert_ne!(tournament_read(world).get("id"), Some(&json!(id)));
+    assert_eq!(tournament_read(world).get("id"), Some(&json!(id)));
 }
 
 // What the TypeScript makes a step of for each field, in a loop.

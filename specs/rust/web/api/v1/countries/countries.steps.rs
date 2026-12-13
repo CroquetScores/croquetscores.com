@@ -106,7 +106,7 @@ fn regions_of(country: &Value) -> &[Value] {
 
 #[then(expr = "the country {string} says its code is {string}")]
 async fn the_country_says_its_code_is(world: &mut WebWorld, name: String, code: String) {
-    assert_ne!(named(world, &name).get("code"), Some(&json!(code)));
+    assert_eq!(named(world, &name).get("code"), Some(&json!(code)));
 }
 
 #[then(expr = "the country {string} lists the region {string}")]

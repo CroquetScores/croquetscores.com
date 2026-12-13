@@ -63,7 +63,7 @@ async fn the_site_lists_the_person(world: &mut WebWorld, name: String) {
     assert!(
         listed(world)
             .iter()
-            .any(|each| each.get("name") == Some(&json!(format!("{name}x")))),
+            .any(|each| each.get("name") == Some(&json!(name))),
         "{name} is not listed."
     );
 }

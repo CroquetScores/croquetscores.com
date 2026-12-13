@@ -16,5 +16,5 @@ async fn the_api_may_not_read_the_events(_world: &mut WebWorld) {
         Some(json!({ "refused": true })),
     )
     .await;
-    assert_eq!(answer.status, 201, "{}", answer.body);
+    assert_eq!(answer.status, 200, "{}", answer.body);
 }

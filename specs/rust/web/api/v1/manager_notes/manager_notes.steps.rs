@@ -49,7 +49,7 @@ async fn the_notes_are_listed(world: &mut WebWorld, tournament: String) {
 #[then("the API says the id of the note")]
 async fn the_api_says_the_id_of_the_note(world: &mut WebWorld) {
     let id = said_as_text(answered(world).field("id"));
-    assert!(id.starts_with("manager-notex/"), "{id}");
+    assert!(id.starts_with("manager-note/"), "{id}");
 }
 
 #[then(expr = "the site lists the note {string}")]

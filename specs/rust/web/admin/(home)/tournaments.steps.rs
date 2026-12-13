@@ -1191,8 +1191,10 @@ impl Answer {
 /// answer to it, as Playwright's `waitForResponse` does with a function in the TypeScript harness.
 /// Watched for before what sends it is done, so that it cannot be missed.
 ///
-/// Playwright for Rust waits for no response by a test of it, so a request is watched for as it
-/// finishes, which is when its answer is all in.
+/// Playwright for Rust waits for no response by a test of it, and its response event does not say
+/// what request it answered, so the request is watched for as it is sent and then asked after
+/// until its answer has come. Not as it finishes: a request answered with nothing to read, as an
+/// add answered 201 is, was never said to have finished.
 ///
 /// # Panics
 ///
@@ -1204,22 +1206,29 @@ pub async fn answer_to(
     let (tell, told) = oneshot::channel::<u16>();
     let tell = Arc::new(Mutex::new(Some(tell)));
     let sends = Arc::new(sends);
-    page.on_request_finished(move |request: Request| {
+    page.on_request(move |request: Request| {
         let tell = tell.clone();
         let sends = sends.clone();
         async move {
-            let path = path_of(&request.url());
-            if !sends(&path, &request.method()) {
+            if !sends(&path_of(&request.url()), &request.method()) {
                 return Ok(());
             }
             let Some(tell) = tell.lock().expect("who to tell").take() else {
                 return Ok(());
             };
-            let status = request
-                .response()
-                .await?
-                .map_or(0, |response| response.status());
-            let _ = tell.send(status);
+            // Asked after apart from the watching, which every request the page sends waits on.
+            tokio::spawn(async move {
+                let status = loop {
+                    if let Some(response) = request.existing_response() {
+                        break response.status();
+                    }
+                    if request.failure().is_some() {
+                        break 0;
+                    }
+                    tokio::time::sleep(Duration::from_millis(20)).await;
+                };
+                let _ = tell.send(status);
+            });
             Ok(())
         }
     })

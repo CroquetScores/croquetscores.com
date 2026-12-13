@@ -68,7 +68,7 @@ async fn the_teams_are_listed(world: &mut WebWorld, tournament: String) {
 #[then("the API says the id of the team")]
 async fn the_api_says_the_id_of_the_team(world: &mut WebWorld) {
     let id = said_as_text(answered(world).field("id"));
-    assert!(id.starts_with("teamx/"), "{id}");
+    assert!(id.starts_with("team/"), "{id}");
 }
 
 fn lists(world: &WebWorld, field: &str, name: &str) -> bool {

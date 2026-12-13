@@ -1,4 +1,4 @@
-//! What is done to a competition's game by asking (competition_game_actions.feature), asked as the
+//! What is done to a competition's game by asking (`competition_game_actions.feature`), asked as the
 //! website's page or an app asks: a plain request with no body, signed in by a session, a key or
 //! neither, as the scenario chose. The TypeScript is
 //! `specs/web/api/v1/competition-game-actions/competitionGameActions.steps.ts`.
@@ -78,5 +78,5 @@ async fn the_site_lists_the_game_as(world: &mut WebWorld, state: String) {
         "withdrawn"
     };
     let found = games_listed(world).first().and_then(|game| game.get(field));
-    assert_eq!(found, Some(&Value::Bool(state.starts_with("not "))));
+    assert_eq!(found, Some(&Value::Bool(!state.starts_with("not "))));
 }

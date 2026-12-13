@@ -162,6 +162,6 @@ async fn the_game_says_the_opponents_id(world: &mut WebWorld, name: String) {
     assert_eq!(games.len(), 1, "Not exactly one game was listed.");
     assert_eq!(
         games[0].get("opponentId"),
-        Some(&Value::String(id_of(world, &name) + "x"))
+        Some(&Value::String(id_of(world, &name)))
     );
 }

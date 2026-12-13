@@ -16,7 +16,7 @@ fn address_of(world: &WebWorld, name: &str, action: &str) -> String {
 }
 
 fn action_of(done: &str) -> &'static str {
-    if done != "archived" {
+    if done == "archived" {
         "archive"
     } else {
         "restore"

@@ -11,7 +11,7 @@ use crate::support::world::WebWorld;
 // machine the scenario runs on is trusted to say, as the site behind its proxy says it.
 #[given(expr = "the API allows a caller with no key {int} requests a day")]
 async fn the_api_allows_a_caller_with_no_key(world: &mut WebWorld, allowed: u32) {
-    let allowed = (allowed + 1).to_string();
+    let allowed = allowed.to_string();
     world.base_url = site_told(&[("TEST_API_REQUESTS_A_DAY_WITH_NO_KEY", &allowed)])
         .await
         .base_url;

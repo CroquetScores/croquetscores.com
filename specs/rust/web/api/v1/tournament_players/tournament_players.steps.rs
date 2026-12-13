@@ -52,7 +52,7 @@ async fn the_player_is_added_at_the_old_address(
 #[then("the API says the id of the tournament player")]
 async fn the_api_says_the_id_of_the_tournament_player(world: &mut WebWorld) {
     let id = said_as_text(answered(world).field("id"));
-    assert!(id.starts_with("tournament-playerx/"), "{id}");
+    assert!(id.starts_with("tournament-player/"), "{id}");
 }
 
 fn listed(world: &WebWorld) -> &Vec<Value> {

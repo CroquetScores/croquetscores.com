@@ -140,8 +140,9 @@ fn next_address() -> String {
 pub fn as_if_from(world: &WebWorld) -> Headers {
     scene_read(world)
         .and_then(|scene| scene.address.clone())
-        .map(|address| vec![("x-forwarded-for".to_owned(), address)])
-        .unwrap_or_default()
+        .map_or_else(Vec::new, |address| {
+            vec![("x-forwarded-for".to_owned(), address)]
+        })
 }
 
 // Sends what has been made ready, and keeps what it was answered as the answer the steps read.

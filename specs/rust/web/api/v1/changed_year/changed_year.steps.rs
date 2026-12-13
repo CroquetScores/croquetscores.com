@@ -1,4 +1,4 @@
-//! The public API's list of the tournaments whose year has changed (changed_year.feature), asked as
+//! The public API's list of the tournaments whose year has changed (`changed_year.feature`), asked as
 //! an app asks: plain requests, with the key as a bearer token when it has one. The TypeScript is
 //! `specs/web/api/v1/changed-year/changedYear.steps.ts`.
 use cucumber::{given, then, when};

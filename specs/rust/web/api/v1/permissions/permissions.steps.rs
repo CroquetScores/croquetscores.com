@@ -102,7 +102,7 @@ async fn the_api_says_the_part_is(world: &mut WebWorld, part: String) {
 
 #[then("the API says the key may write")]
 async fn the_key_may_write(world: &mut WebWorld) {
-    assert_eq!(answered(world).field("mayWrite"), Some(&json!(false)));
+    assert_eq!(answered(world).field("mayWrite"), Some(&json!(true)));
 }
 
 #[then("the API says the key may not write")]

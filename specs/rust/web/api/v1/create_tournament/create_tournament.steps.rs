@@ -123,6 +123,6 @@ async fn the_api_says_where_the_tournament_is(world: &mut WebWorld) {
     let answer = answered(world);
     let id = said_as_text(answer.field("id"));
     let address = said_as_text(answer.field("address"));
-    assert!(id.starts_with("tournamentx/"), "{id}");
+    assert!(id.starts_with("tournament/"), "{id}");
     assert!(address.starts_with("2026/ac/"), "{address}");
 }

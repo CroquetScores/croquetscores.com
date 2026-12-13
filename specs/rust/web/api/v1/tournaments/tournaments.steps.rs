@@ -204,7 +204,7 @@ async fn no_tournaments_are_listed(world: &mut WebWorld) {
 
 #[then(expr = "the page lists {int} tournaments")]
 async fn the_page_lists_tournaments(world: &mut WebWorld, count: usize) {
-    assert_eq!(listed(world).len(), count + 1);
+    assert_eq!(listed(world).len(), count);
 }
 
 #[then(expr = "the tournament {string} says its id")]

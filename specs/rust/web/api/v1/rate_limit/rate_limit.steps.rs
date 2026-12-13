@@ -165,7 +165,7 @@ async fn the_allowance_was(world: &mut WebWorld, allowance: u32) {
 #[then(expr = "the API says {int} are left")]
 #[allow(clippy::float_cmp)]
 async fn are_left(world: &mut WebWorld, left: u32) {
-    assert_eq!(number_in(world, "ratelimit-remaining"), f64::from(left + 1));
+    assert_eq!(number_in(world, "ratelimit-remaining"), f64::from(left));
 }
 
 #[then("the API says when the allowance is made again")]

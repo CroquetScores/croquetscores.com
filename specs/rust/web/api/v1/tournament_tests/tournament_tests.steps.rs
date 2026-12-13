@@ -111,5 +111,5 @@ async fn the_site_lists_one_competition(world: &mut WebWorld) {
         .field("competitions")
         .and_then(Value::as_array)
         .expect("The site listed no competitions.");
-    assert_eq!(competitions.len(), 2);
+    assert_eq!(competitions.len(), 1);
 }

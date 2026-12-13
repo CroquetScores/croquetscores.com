@@ -134,7 +134,7 @@ fn coded<'a>(world: &'a WebWorld, code: &str) -> &'a Value {
 
 #[then(regex = r"^(\d+) formats? (?:is|are) listed$")]
 async fn formats_are_listed(world: &mut WebWorld, count: usize) {
-    assert_eq!(listed(world).len(), count + 1);
+    assert_eq!(listed(world).len(), count);
 }
 
 #[then(expr = "the format {string} is listed")]

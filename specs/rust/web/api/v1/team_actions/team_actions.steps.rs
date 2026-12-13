@@ -75,7 +75,7 @@ fn listed(world: &WebWorld) -> &Vec<Value> {
 #[then(expr = "the first team the site lists is {string}")]
 async fn the_first_team_listed_is(world: &mut WebWorld, name: String) {
     assert_eq!(
-        listed(world).last().and_then(|first| first.get("name")),
+        listed(world).first().and_then(|first| first.get("name")),
         Some(&json!(name))
     );
 }

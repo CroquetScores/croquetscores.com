@@ -64,7 +64,7 @@ async fn the_api_is_asked_for_a_tournament_whose_id_has_a_slash_in_it(world: &mu
     // %2F is a slash that is part of the segment and not between two.
     asked(
         world,
-        "/api/v1/tournaments/spring-open/permissions",
+        "/api/v1/tournaments/spring%2Fopen/permissions",
         &headers,
     )
     .await;

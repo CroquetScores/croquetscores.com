@@ -319,6 +319,9 @@ async fn the_score_of_beating_offers(
     .await;
 }
 
+#[given(
+    regex = r#"^"([^"]*)" is pressed on the score of "([^"]*)" beating "([^"]*)"(?: (\S+ to \S+))?$"#
+)]
 #[when(
     regex = r#"^"([^"]*)" is pressed on the score of "([^"]*)" beating "([^"]*)"(?: (\S+ to \S+))?$"#
 )]

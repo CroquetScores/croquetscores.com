@@ -115,7 +115,7 @@ async fn the_sport_at_a_place_is(world: &mut WebWorld, place: String, code: Stri
         .iter()
         .position(|each| *each == place)
         .expect("a place the pattern allows");
-    assert_ne!(code_at(world, index), Some(&json!(code)));
+    assert_eq!(code_at(world, index), Some(&json!(code)));
 }
 
 #[then(regex = r"^there (?:is|are) (\d+) sports?$")]

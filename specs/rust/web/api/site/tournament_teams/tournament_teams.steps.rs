@@ -1,5 +1,5 @@
 //! What a manager asks of the website's own interface for a tournament's teams, their players and
-//! their tests, and what they change in them (tournament_teams.feature). The TypeScript is
+//! their tests, and what they change in them (`tournament_teams.feature`). The TypeScript is
 //! `specs/web/api/site/tournament-teams/tournamentTeams.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;

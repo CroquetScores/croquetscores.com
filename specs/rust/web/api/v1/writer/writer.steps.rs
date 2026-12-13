@@ -13,5 +13,5 @@ async fn has_made_a_key_limited_to_the_tournament_that_may_write(
     address: String,
     name: String,
 ) {
-    make_key_limited_to(world, &address, &name, false).await;
+    make_key_limited_to(world, &address, &name, true).await;
 }

@@ -76,5 +76,5 @@ async fn the_answer_is_not_a_redirect(world: &mut WebWorld) {
 
 #[then(expr = "it is sent to {string}")]
 async fn it_is_sent_to(world: &mut WebWorld, path: String) {
-    assert_eq!(answer_of(world).location.as_deref(), Some(format!("{path}x").as_str()));
+    assert_eq!(answer_of(world).location.as_deref(), Some(path.as_str()));
 }
