@@ -101,7 +101,7 @@ npm run test:changed
 
 `npm run test:changed` runs the scenarios in the feature files this branch has touched, and none of the others. Cucumber is run in two families, the in-process specs and `specs/web`, which cannot be loaded together (`SETUP.md` §8.3); every `test:*` script goes through `scripts/run-cucumber.mjs`, which runs both, and `test:changed` sends each feature to its own. It looks in all four places a change can be — committed on the branch, staged, in the working tree, and not yet added at all — so a feature still being written counts the same as one that landed three commits ago. The Rust port's feature files, under `specs/rust/`, are carried out by cargo and not by Cucumber, so `test:changed` leaves them out and says so, and on a branch that changed nothing else it fails, since a run of nothing must not read as passing: for those, run `npm run test:rust`, and `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `rust/`, in place of it.
 
-A change under `rust/`, whatever else it changes, is also checked with `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `rust/`, and the Rust site is run against the features of `specs/web` it has been brought to pass, which `.github/rust-site-features` lists: those the change reaches, the features of the pages and routes it touches, and the whole list where it changes what every page stands on, such as the server, the layout or the languages. Built with `cargo build --locked --bins` in `rust/`, with the help built (`npm run build:help`) and the database up (`npm run db:up`), they are run with:
+A change under `rust/`, whatever else it changes, is also checked with `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `rust/`, and the Rust site is run against the features of `specs/web`: those the change reaches, the features of the pages and routes it touches, and all of them where it changes what every page stands on, such as the server, the layout or the languages. Built with `cargo build --locked --bins` in `rust/`, with the help built (`npm run build:help`) and the database up (`npm run db:up`), they are run with:
 
 ```bash
 WEB_SPECS_SITE_COMMAND=rust/target/debug/croquetscores-site \
@@ -109,7 +109,7 @@ WEB_SPECS_MIGRATE_COMMAND=rust/target/debug/croquetscores-migrate \
 node scripts/run-cucumber.mjs changed --parallel 2 <feature files>
 ```
 
-The Rust workflow does all of this again on the pull request, and more widely (`SETUP.md` §13): rustfmt, Clippy, every feature under `specs/rust/`, and every feature `.github/rust-site-features` lists, the `@browser` scenarios included. Running what the change reaches by hand first still tells whoever makes it sooner than a runner does.
+The Rust workflow does all of this again on the pull request, and more widely (`SETUP.md` §13): rustfmt, Clippy, every feature under `specs/rust/`, and every feature under `specs/web/`, the `@browser` scenarios included. Running what the change reaches by hand first still tells whoever makes it sooner than a runner does.
 
 It is narrowed because the whole suite takes long enough that running it after every change holds the work up, and nearly all of what it runs has nothing to do with the change in front of it. A gate that slow stops being run, which is worse than a gate that is narrow.
 

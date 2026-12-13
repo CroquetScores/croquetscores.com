@@ -11,11 +11,10 @@ name: Rust
 # run or are skipped.
 #
 # What AI.md §6 asks of a change under rust/ is done here: rustfmt and Clippy, every feature under
-# specs/rust, and every feature of specs/web the Rust site has been brought to pass
-# (.github/rust-site-features), run against the Rust site, the @browser scenarios of both
-# included. Nor is the Rust code analysed by CodeQL: it was taken out of GitHub's default setup
-# for the repository, which analyses only the TypeScript and the workflows, until the port is
-# done.
+# specs/rust, and every feature of specs/web, run against the Rust site, the @browser scenarios
+# of both included. Nor is the Rust code analysed by CodeQL: it was taken out of GitHub's default
+# setup for the repository, which analyses only the TypeScript and the workflows, until the port
+# is done.
 #
 # This is not one of the checks a pull request must pass. It could be made one now: what skips
 # it is a condition on its jobs and not a filter on the trigger, and a job that is skipped by a
@@ -256,13 +255,14 @@ jobs:
 
       - run: npm run db:up
 
-      # Every feature the list names, read past its comments, run as AI.md §6 runs them by hand,
-      # and an eighth of their scenarios to a shard. Two workers, as CI's shards have.
+      # Every feature of specs/web, run as AI.md §6 runs them by hand, and an eighth of their
+      # scenarios to a shard. Two workers, as CI's shards have.
       - env:
           WEB_SPECS_SITE_COMMAND: rust/target/debug/croquetscores-site
           WEB_SPECS_MIGRATE_COMMAND: rust/target/debug/croquetscores-migrate
         run: |
-          mapfile -t features < <(grep -v '^[[:space:]]*#' .github/rust-site-features | grep -v '^[[:space:]]*$')
+          shopt -s globstar
+          features=(specs/web/**/*.feature)
           node scripts/run-cucumber.mjs changed --parallel 2 --shard ${{ matrix.shard }}/8 "${features[@]}"
 
       - if: always()
