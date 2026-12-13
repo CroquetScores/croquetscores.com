@@ -203,6 +203,35 @@ Feature: Changing what a tournament's player is
       When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
       Then it is refused for breaking "Tournament.NoSuchPlayer"
 
+  Rule: A player found by their id keeps what the update does not change
+
+    A player can be updated by naming their id alone, so what the update does
+    not say is the player's own, whichever player the id is.
+
+    Scenario: A player updated by their id keeps their name
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000"
+      And the tournament is rebuilt from the stream
+      And the update gives the player the handicap "+4"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
+      Then the tournament has the player "Alex Another"
+
+    Scenario: A player updated by their id keeps their world ranking name
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000"
+      And the tournament is rebuilt from the stream
+      And the update gives the player the handicap "+4"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
+      Then the tournament's player "Alex Another" has the world ranking name "Alex Another"
+
+    Scenario: A player updated by their id has the handicap they were updated to
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Alex Another" was added to it as "tournament-player/123e4567-e89b-42d3-a456-426614174000"
+      And the tournament is rebuilt from the stream
+      And the update gives the player the handicap "+4"
+      When the player "tournament-player/123e4567-e89b-42d3-a456-426614174000" is updated by their id
+      Then the tournament's player "Alex Another" has the handicap "+4"
+
   Rule: An update that changes nothing records nothing
 
     Scenario: Updating a player to what they already are records nothing

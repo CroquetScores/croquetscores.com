@@ -175,6 +175,41 @@ Feature: Changing what a player in a tournament's team is
       When the player "Alex Another" of the team "England" is updated as a player of the team "Australia"
       Then it is refused for breaking "Team.NoSuchPlayer"
 
+  Rule: A player found by their id keeps what the update does not change
+
+    A player can be updated by naming their id alone, so what the update does
+    not say is the player's own, whichever player the id is.
+
+    Scenario: A player updated by their id keeps their name
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the tournament is rebuilt from the stream
+      And the update gives the player the world ranking name "Another, Alexander"
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
+      Then the team "England" has the player "Alex Another"
+
+    Scenario: A player updated by their id has the world ranking name they were updated to
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the tournament is rebuilt from the stream
+      And the update gives the player the world ranking name "Another, Alexander"
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
+      Then the player "Alex Another" of the team "England" has the world ranking name "Another, Alexander"
+
+    Scenario: A player updated by their id with nothing new keeps their world ranking name
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the tournament is rebuilt from the stream
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
+      Then the player "Alex Another" of the team "England" has the world ranking name "Another, Alex"
+
+    Scenario: A player updated by their id with nothing new records nothing
+      Given the player is to have the world ranking name "Another, Alex"
+      And the player "Alex Another" was added to the team "England" as "team-player/123e4567-e89b-42d3-a456-426614174000"
+      And the tournament is rebuilt from the stream
+      When the player "team-player/123e4567-e89b-42d3-a456-426614174000" of the team "England" is updated by their id
+      Then it has recorded 0 events
+
   Rule: An update that changes nothing records nothing
 
     Scenario: Updating a player to what they already are records nothing
