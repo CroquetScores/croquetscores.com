@@ -104,6 +104,11 @@ path = "../../../specs/rust/infrastructure/file_database_access.steps.rs"
 harness = false
 
 [[test]]
+name = "smtp_email_sender"
+path = "../../../specs/rust/infrastructure/smtp_email_sender.steps.rs"
+harness = false
+
+[[test]]
 name = "file_email_sender"
 path = "../../../specs/rust/infrastructure/file_email_sender.steps.rs"
 harness = false
@@ -1150,6 +1155,11 @@ hex = "0.4"
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
 # The mark of the site's key the account keys were kept with.
 hmac = "0.13"
+# Handing an email to a mail server over SMTP (smtp_email_sender.rs), on tokio and over rustls on
+# aws-lc-rs, as reqwest's TLS is, with the computer's own certificates trusted as reqwest trusts
+# them, so that no second library of cryptography and no OpenSSL is built. Without its pool, since
+# the queue sends one email at a time and a connection kept open would only be one to lose.
+lettre = { version = "0.11", default-features = false, features = ["aws-lc-rs", "builder", "hostname", "rustls-platform-verifier", "smtp-transport", "tokio1-rustls"] }
 # Undoing the escapes an address spells a name or a password with, before a Postgres program is
 # handed it.
 percent-encoding = "2"
@@ -1188,7 +1198,14 @@ url = "2"
 # Making the key the scenarios' fake of Google signs its tokens with, afresh for each run.
 aws-lc-rs = { version = "1", features = ["ring-io"] }
 cucumber = "0.23.0"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+# Reading an email the scenarios' mail server was handed as a mail reader reads it, its encoded
+# subject and its body among it (smtp_email_sender.feature).
+mail-parser = "0.11"
+# The certificate and key of the scenarios' mail server, read from PEM, and its side of the
+# encrypted connection, on aws-lc-rs as the sender's side is.
+rustls-pki-types = "1"
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time"] }
 # Logging as the server does, in the scenarios of the log's writing: the macros a line is written
 # with, and what hands them to the logger for the length of a step.
 tracing = { version = "0.1", default-features = false, features = ["std"] }
