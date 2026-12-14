@@ -551,8 +551,6 @@ fn the_header_is_drawn_alone_without_the_search(page: &mut Page) {
     let bar = SiteBar {
         account: page.account(),
         site_name: &page.site_name,
-        tournament: None,
-        page_name: None,
         search_text: None,
         with_search: false,
     };
@@ -947,7 +945,7 @@ fn the_headers_way_past_it_leads_to(page: &mut Page, address: String) {
 #[then(expr = "the header names the tournament {string}")]
 fn the_header_names_the_tournament(page: &mut Page, name: String) {
     assert_eq!(
-        words_of(the(&page.drawn(), "header.site-bar .site-tournament")),
+        words_of(the(&page.drawn(), ".site-names-bar .site-tournament")),
         name
     );
 }
@@ -965,7 +963,7 @@ fn the_header_names_the_tournament(page: &mut Page, name: String) {
 #[then(expr = "the tournament named in the header leads to {string}")]
 fn the_tournament_named_in_the_header_leads_to(page: &mut Page, address: String) {
     let drawn = page.drawn();
-    let tournament = the(&drawn, "header.site-bar .site-tournament");
+    let tournament = the(&drawn, ".site-names-bar .site-tournament");
     assert_eq!(attribute(tournament, "href"), Some(address.as_str()));
 }
 
@@ -992,7 +990,7 @@ fn the_header_names_no_tournament(page: &mut Page) {
 #[then(expr = "the header names the page {string}")]
 fn the_header_names_the_page(page: &mut Page, name: String) {
     assert_eq!(
-        words_of(the(&page.drawn(), "header.site-bar .site-page")),
+        words_of(the(&page.drawn(), ".site-names-bar .site-page")),
         name
     );
 }
@@ -1010,7 +1008,7 @@ fn the_header_names_the_page(page: &mut Page, name: String) {
 #[then(expr = "the page named in the header leads to {string}")]
 fn the_page_named_in_the_header_leads_to(page: &mut Page, address: String) {
     let drawn = page.drawn();
-    let named = the(&drawn, "header.site-bar .site-page");
+    let named = the(&drawn, ".site-names-bar .site-page");
     assert_eq!(attribute(named, "href"), Some(address.as_str()));
 }
 
@@ -1054,10 +1052,7 @@ fn the_header_has_no_title(page: &mut Page) {
 )]
 #[then(expr = "the subtitle says {string}")]
 fn the_subtitle_says(page: &mut Page, words: String) {
-    assert_eq!(
-        words_of(the(&page.drawn(), ".tournament-subtitle-text")),
-        words
-    );
+    assert_eq!(words_of(the(&page.drawn(), ".tournament-subtitle")), words);
 }
 
 /// Checks that the tournament's subtitle has `words` in bold.
@@ -1071,11 +1066,7 @@ fn the_subtitle_says(page: &mut Page, words: String) {
 )]
 #[then(expr = "the subtitle has {string} in bold")]
 fn the_subtitle_has_in_bold(page: &mut Page, words: String) {
-    assert!(says(
-        &page.drawn(),
-        ".tournament-subtitle-text strong",
-        &words
-    ));
+    assert!(says(&page.drawn(), ".tournament-subtitle strong", &words));
 }
 
 /// Checks that the tournament's subtitle carries no script.

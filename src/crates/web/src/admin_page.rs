@@ -669,8 +669,6 @@ pub fn admin_page(
             current_path: Some("/admin/"),
         },
         site_name,
-        tournament: None,
-        page_name: None,
         search_text: None,
         with_search: false,
     });

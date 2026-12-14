@@ -91,8 +91,17 @@ Feature: What every page is set in
     not the tournament's name but a player's or a block's. So on every page of
     a tournament the header names the tournament beneath the site's name, set
     as the site's name is, so that the two read as one title, and leads to the
-    tournament's page as the site's name leads to the home page. It is in the
-    pinned bar, so it stays in sight while the page scrolls.
+    tournament's page as the site's name leads to the home page.
+
+    It is on a strip of the header's green beneath the pinned bar rather than
+    in it, and scrolls away with the page, as the subtitle does: a name of two
+    or three lines held at the top of the window took that much of every
+    screen, a phone's most of all, for as long as the reader stayed. It is so
+    at every width, with no breakpoint, since a long name wraps on a narrow
+    window as well as on a phone. The site's name stays in the pinned bar, so
+    the way home is always in reach. What is given up is the tournament's name
+    in sight on a player's or a block's page once the reader has scrolled,
+    where the page's own heading still says what is being read.
 
     Nowhere else names a tournament there: a page of no one tournament, such
     as the home page or a year's, has the site's name alone.
@@ -135,6 +144,27 @@ Feature: What every page is set in
       Given the page at "/2026/ac/spring-open/players" is open
       When the tournament named in the header is pressed
       Then the address is "/2026/ac/spring-open"
+
+    @postgres
+    Scenario: The tournament named in the header scrolls away with the page
+      Given a viewport 1200 pixels wide and 400 pixels high
+      And the page at "/2026/ac/spring-open" is open
+      When the page is scrolled to its bottom
+      Then the tournament named in the header is out of sight
+
+    @postgres
+    Scenario: On a phone the tournament named in the header scrolls away with the page
+      Given a viewport 390 pixels wide and 600 pixels high
+      And the page at "/2026/ac/spring-open" is open
+      When the page is scrolled to its bottom
+      Then the tournament named in the header is out of sight
+
+    @postgres
+    Scenario: The site's name stays in sight when the tournament's has scrolled away
+      Given a viewport 390 pixels wide and 600 pixels high
+      And the page at "/2026/ac/spring-open" is open
+      When the page is scrolled to its bottom
+      Then the site's name in the header is in sight
 
     @postgres
     Scenario: The home page names no tournament in the header
