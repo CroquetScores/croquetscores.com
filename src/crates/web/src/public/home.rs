@@ -9,12 +9,13 @@
 //! that there is something new in the help for everybody, where the reader is to be told of it
 //! (`whats_new.feature`, `whats_new.rs`).
 //!
-//! The page leads to a year's tournaments, from the years and from "All tournaments in" this
-//! year (year.feature), and to the tournaments between the days chosen in the filter
-//! (`tournaments_in_days.feature`). Each answers as an address that is not there until its feature
-//! brings it.
+//! The page leads to a year's tournaments, from the years and from "All tournaments in" each year
+//! the upcoming tournaments start in (year.feature), and to the tournaments between the days
+//! chosen in the filter (`tournaments_in_days.feature`). Each answers as an address that is not
+//! there until its feature brings it.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::sync::Arc;
 
 use axum::Router;
@@ -146,7 +147,7 @@ async fn home_page(
         keeping_filter(&asked.in_address, &format!("/{year}"))
     });
 
-    let every = every_shown(&asked, &speaking, &this_year);
+    let every = every_shown(&upcoming, &asked, &speaking, &this_year);
     let visited = visited_shown(&visited, &asked, &speaking, &pages.assets, &this_year);
     // The alert of what's new for everybody, which the home page is where readers start from.
     let first = speaking.offered.first().map(|first| first.tag);
@@ -200,15 +201,40 @@ async fn recent_and_upcoming(
     Ok((recent, upcoming))
 }
 
-// The way to every tournament this year, which the list of those to come ends with, for a reader
-// after one further off or long finished.
-fn every_shown(asked: &Asked, speaking: &Speaking<'_>, this_year: &str) -> String {
-    format!(
-        r#"
+// The way to every tournament in each year the tournaments to come start in, which their list ends
+// with, for a reader after one further off or long finished. A tournament is listed on the page of
+// the year it starts in, so that is the year it leads to rather than this year: from November the
+// tournaments to come include next year's, and on the first two days of January one carried over
+// from December is listed only on last year's page. The years are those of the tournaments as the
+// filter left them, and in order whatever the reader sorted by. With nothing to come there is no
+// year to go by, and this year by the server's clock is offered.
+fn every_shown(
+    upcoming: &[TournamentOfWebsite],
+    asked: &Asked,
+    speaking: &Speaking<'_>,
+    this_year: &str,
+) -> String {
+    let mut years = upcoming
+        .iter()
+        .filter_map(|tournament| tournament.starts.get(0..4))
+        .collect::<Vec<_>>();
+    years.sort_unstable();
+    years.dedup();
+    if years.is_empty() {
+        years.push(this_year);
+    }
+    let mut every = String::new();
+    for year in years {
+        // Writing to a String cannot fail.
+        let _ = write!(
+            every,
+            r#"
             <p class="home-every"><a href="{}">{}</a></p>"#,
-        escape(&keeping_filter(&asked.in_address, &format!("/{this_year}"))),
-        escape(&speaking.say("home.allTournaments", &HashMap::from([("year", this_year)]))),
-    )
+            escape(&keeping_filter(&asked.in_address, &format!("/{year}"))),
+            escape(&speaking.say("home.allTournaments", &HashMap::from([("year", year)]))),
+        );
+    }
+    every
 }
 
 // The tournaments the reader has visited, under a heading of their own, or nothing where they
@@ -299,8 +325,8 @@ fn lists_shown(
                 with_year: false,
                 this_year: None,
                 unsorted: false,
-                // The way to every tournament this year, for a reader after one further off or
-                // long finished.
+                // The way to every tournament in the years these start in, for a reader after one
+                // further off or long finished.
                 after: every,
             },
             asked,
