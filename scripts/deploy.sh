@@ -108,6 +108,39 @@ elif [ "$status" -ne 0 ]; then
   exit 1
 fi
 
+# The Rust programs built for this commit, which the workflow sends on the
+# standard input (deploy.yml), since the server builds no Rust. Read and
+# checked before anything is changed: a deploy without them, or with programs
+# built from another commit, would put up a checkout whose programs do not
+# match it. Unpacked beside the site, and moved into it with the checkout.
+programs=$root/programs.new
+programs_wanted=(
+  croquetscores-site croquetscores-migrate croquetscores-build-help
+  croquetscores-build-version croquetscores-backup croquetscores-restore
+  croquetscores-export-tournaments croquetscores-summarise-log
+  croquetscores-rebuild-read-models croquetscores-change-site-key
+  croquetscores-database-access
+)
+rm -rf "$programs"
+mkdir -p "$programs"
+if [ -t 0 ] || ! tar -xzf - -C "$programs" 2>/dev/null; then
+  rm -rf "$programs"
+  say "The programs built for $commit were not sent. Deploy from GitHub (Actions, Deploy), which builds and sends them (deploying.md §8)." >&2
+  exit 1
+fi
+if [ "$(cat "$programs/commit" 2>/dev/null)" != "$commit" ]; then
+  rm -rf "$programs"
+  say "The programs sent were not built from $commit." >&2
+  exit 1
+fi
+for program in "${programs_wanted[@]}"; do
+  if [ ! -x "$programs/$program" ]; then
+    rm -rf "$programs"
+    say "The programs sent have no $program." >&2
+    exit 1
+  fi
+done
+
 stage="copying the data"
 
 # The restart succeeding says only that the process started. The health address
@@ -226,6 +259,13 @@ nolock git checkout --quiet "$commit"
 if ! cmp -s /usr/local/bin/croquetscores-deploy scripts/deploy.sh; then
   say "WARNING: the installed deploy script differs from scripts/deploy.sh in this commit. Install it again (deploying.md §8) so the next deploy uses it."
 fi
+
+# Where the programs are run from, and where they were built (deploy.yml): a
+# Rust program finds the repository's files from where it was built. What was
+# there before goes with site.previous.
+rm -rf rust/target/release
+mkdir -p rust/target
+mv "$programs" rust/target/release
 
 nolock npm ci
 nolock npm run build

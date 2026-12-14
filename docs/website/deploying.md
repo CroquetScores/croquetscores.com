@@ -184,7 +184,7 @@ The issue https://github.com/CroquetScores/croquetscores.com/issues/286 (A deplo
 
 Nothing deploys on a merge. A deploy is started by a person, in one of two ways, and both end in `scripts/deploy.sh`, which is §2 as one script and runs on the server. CI is not run again on `main` (§3), so what is deployed from `main` has already passed.
 
-- **From your computer: `npm run deploy`.** It deploys `origin/main`, the commit GitHub has for `main`, and not the `main` of your computer, which may be behind or ahead. It asks GitHub for what is new first. `npm run deploy -- my-branch` deploys your computer's branch of that name, and `npm run deploy -- origin/my-branch` GitHub's copy of it. A branch that is only on your computer is refused, with a reminder to push it, because the server gets its commits from GitHub. Add `--skip-database-update` to any of these (`npm run deploy -- --skip-database-update`) to have the server leave the database alone: no copy of the data first and no migration after. It is for a commit with no migration, or for a time when the database cannot be reached. A commit that does have a migration is then running on a database that has not had it, and the health address will not say so, since it asks nothing of the database. The flag only works once the server's script has been installed again (below). It signs in as `deploy` with your own key, as you do by hand, and needs `DEPLOY_SSH_HOST` (the server's address, as in `.env.example`) in your `.env`.
+- **From your computer: `npm run deploy`.** It deploys `origin/main`, the commit GitHub has for `main`, and not the `main` of your computer, which may be behind or ahead. It asks GitHub for what is new first. `npm run deploy -- my-branch` deploys your computer's branch of that name, and `npm run deploy -- origin/my-branch` GitHub's copy of it. A branch that is only on your computer is refused, with a reminder to push it, because the server gets its commits from GitHub. Add `--skip-database-update` to any of these (`npm run deploy -- --skip-database-update`) to have the server leave the database alone: no copy of the data first and no migration after. It is for a commit with no migration, or for a time when the database cannot be reached. A commit that does have a migration is then running on a database that has not had it, and the health address will not say so, since it asks nothing of the database. The flag only works once the server's script has been installed again (below). It signs in as `deploy` with your own key, as you do by hand, and needs `DEPLOY_SSH_HOST` (the server's address, as in `.env.example`) in your `.env`. Once the server's script has been installed again for the Rust programs (section 9), it refuses a deploy from here, since only the workflow sends the programs it built for the commit; until `npm run deploy` is changed to start the workflow, deploy from GitHub instead.
 - **From GitHub: Actions, Deploy, Run workflow** (or `gh workflow run deploy.yml`). It deploys the branch chosen in "Use workflow from", which is `main`. The `production` environment lets only `main` read the key (below), so another branch is refused there; deploy it from your computer.
 
 The manual sequences in §2 and §4 still work, and are what to use for a release that needs the site stopped (§4): the script does not stop the site.
@@ -193,6 +193,7 @@ The manual sequences in §2 and §4 still work, and are what to use for a releas
 
 - **The copy of the data is taken on the server,** with the same `pg_dump` of the same four tables as `npm run db:backup`, into `/srv/croquetscores/before-deploy/`, and the last five are kept. A deploy does not go on if it fails. It is not the off-site backup (backup-and-restore.md): that is still the daily one from the operator's computer, and a copy on the server is lost with the server. It is there so that a migration that goes wrong can be restored from without anybody having remembered to run the backup first. Restore it as backup-and-restore.md §7 says.
 - **A failure before the migration puts the old build back by itself** (§5, the rename), because the database has not been touched. That includes the run being stopped (the workflow's twenty-minute limit, a cancelled run, a dropped connection). It marks the deploy finished only when the old build answers its health address. It leaves the failed folder as `site.failed`. A failure in or after the migration does not: the old code may not live with the new schema, so the site is left for a person, and `deploy-finished` is not made, so the next deploy refuses to run until §5 has been followed.
+- **The Rust programs come from GitHub, built for the commit.** The workflow builds them (`cargo build --release`) on Ubuntu 24.04, as the server is, in `/srv/croquetscores/site`, where the server keeps its checkout, because a Rust program finds the repository's files from where it was built. It sends them on the same connection, so the key still runs the script and nothing else. The script refuses a deploy that brings none, or brings programs built from another commit, before it has changed anything, and moves them into `rust/target/release/` with the checkout, so `site.previous` keeps the programs of the build it is a copy of. The server needs no Rust. The manual sequences in §2 and §4 bring no programs: after one of them, the programs are still those of the last deploy from GitHub.
 - **It looks at the site after the restart:** the health address on the server for up to a minute, and then from the workflow through the proxy.
 - **It only puts up a commit that comes after the one running,** so that a run started again from GitHub's Actions page after a later merge does no harm, and does nothing where the commit is already running. Where what is running is not on `main`'s line (a branch deployed by hand), it refuses, and the way back onto the line is a deploy by hand (§2).
 
@@ -242,6 +243,39 @@ Under "Deployment branches", choose **Selected branches** and name `main`, so th
 ### Turning it off
 
 Disable the workflow in GitHub (Actions, Deploy, the three dots, Disable workflow), which leaves `npm run deploy` working, or remove the key's line from `~/.ssh/authorized_keys` on the server, which is the one that works even if GitHub has been got into.
+
+## 9. Running the Rust site
+
+Until this is done the server runs the TypeScript site, and the Rust programs a deploy brings (§8) sit beside it unused. Do it once, at a quiet time, at the server.
+
+**1. Install the deploy script again** (§8, step 2), so that the server takes the programs the workflow sends. Until it is, a deploy from GitHub sends them and the old script ignores them.
+
+**2. Deploy from GitHub** (Actions, Deploy) a commit that has this section. Then `ls /srv/croquetscores/site/rust/target/release/` lists the programs, and `cat /srv/croquetscores/site/rust/target/release/commit` is the commit running.
+
+**3. Point the service at the Rust site.** `sudo systemctl edit --full croquetscores`, and change the one line:
+
+```ini
+ExecStart=/srv/croquetscores/site/rust/target/release/croquetscores-site
+```
+
+Then:
+
+```bash
+sudo systemctl daemon-reload && sudo systemctl restart croquetscores && curl -fsS http://127.0.0.1:3000/api/site/health
+```
+
+It reads the same settings file and listens on the same port. Look at it as after any deploy (operations.md §1): the home page, a tournament, signing in, the admin. Register an account with an email address of your own and see the email to confirm it arrive, which is the Rust site sending its queue.
+
+**Going back** is the same line put back as it was, `ExecStart=/usr/bin/node dist/web/server.js`, and the same two commands. The TypeScript site is still built by every deploy until it is taken out of the repository, so it is there to go back to.
+
+**4. Point cron at the Rust programs,** once the site has run for a day without trouble. `crontab -e`, and change the two lines (exporting-tournaments.md, summarising-the-log.md) to:
+
+```
+0 * * * * cd /srv/croquetscores/site && flock -n /tmp/export-tournaments.lock withsettings rust/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data > /home/deploy/export-tournaments.log 2>&1
+0 17 * * * cd /srv/croquetscores/site && withsettings rust/target/release/croquetscores-summarise-log > /home/deploy/summarise-log.log 2>&1
+```
+
+They take the same options as the npm scripts did, and write the same log files. Look at the export's log after the next hour, and at the summary the next morning.
 
 ### Not yet done
 

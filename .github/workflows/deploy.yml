@@ -19,12 +19,84 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The Rust programs the server runs, built here and sent with the commit rather than built on the
+  # server, which has neither Rust nor the memory a release build wants. Ubuntu 24.04, as the server
+  # is (server-setup.md), so that what is built here runs there.
+  #
+  # Built in /srv/croquetscores/site, where the server keeps its checkout, and not in the
+  # workspace: a Rust program finds the repository's files (the migrations, the site's files, what
+  # the builds of the admin and the help write) from where it was built, which has to be where it
+  # runs.
+  build:
+    runs-on: ubuntu-24.04
+
+    # A release build of the workspace from nothing takes the most of this; one that finds its
+    # cache, a few minutes.
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Put the checkout where the server keeps it
+        run: |
+          sudo mkdir -p /srv/croquetscores
+          sudo chown "$USER" /srv/croquetscores
+          cp -a "$GITHUB_WORKSPACE" /srv/croquetscores/site
+
+      - run: rustup show active-toolchain
+        working-directory: /srv/croquetscores/site/rust
+
+      # What was built for the last deploy, so that a deploy of a few changes builds only those.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            /srv/croquetscores/site/rust/target
+          key: deploy-release-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}-${{ github.sha }}
+          restore-keys: |
+            deploy-release-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}-
+
+      - run: cargo build --release --locked --bins
+        working-directory: /srv/croquetscores/site/rust
+
+      # The programs the server runs, and the commit they were built from, which the server checks
+      # against the commit it is told to put up (scripts/deploy.sh).
+      - name: Pack the programs
+        working-directory: /srv/croquetscores/site/rust/target/release
+        run: |
+          echo "$GITHUB_SHA" > commit
+          tar -czf "$RUNNER_TEMP/programs.tar.gz" commit \
+            croquetscores-site \
+            croquetscores-migrate \
+            croquetscores-build-help \
+            croquetscores-build-version \
+            croquetscores-backup \
+            croquetscores-restore \
+            croquetscores-export-tournaments \
+            croquetscores-summarise-log \
+            croquetscores-rebuild-read-models \
+            croquetscores-change-site-key \
+            croquetscores-database-access
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: programs
+          path: ${{ runner.temp }}/programs.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
   deploy:
+    needs: build
+
     runs-on: ubuntu-24.04
 
     # A deploy that hangs would otherwise hold the concurrency group above for
     # GitHub's default six hours, and every merge after it would wait. The
-    # build on the server takes minutes.
+    # build of the admin on the server takes minutes.
     timeout-minutes: 20
 
     # The secrets belong to this environment, which is where a rule such as
@@ -53,6 +125,13 @@ jobs:
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: programs
+          path: ${{ runner.temp }}
+
+      # The programs go to the server on the standard input of the same connection, so that the
+      # key still runs the deploy script and nothing else: there is no copy by scp to allow it.
       - name: Deploy ${{ github.sha }}
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
@@ -67,7 +146,8 @@ jobs:
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             -o ServerAliveInterval=30 \
-            "deploy@$DEPLOY_HOST" "$COMMIT" 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+            "deploy@$DEPLOY_HOST" "$COMMIT" <"$RUNNER_TEMP/programs.tar.gz" 2>&1 \
+            | tee "$RUNNER_TEMP/deploy.log"
 
       # The script on the server is the one installed by hand, so a commit that
       # changes it deploys with the old one. The script says so in a line of its
