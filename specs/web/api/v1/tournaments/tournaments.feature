@@ -306,7 +306,11 @@ Feature: An app lists a year's tournaments
       When the tournaments of 2026 are asked with that key
       Then the API says nothing of when its answer last changed
 
-  Rule: A year is asked for, and a sport there is not is refused
+  Rule: A year is asked for, and a sport the website does not offer is refused
+
+    A sport of the other website is refused as a sport there is not, with the
+    same code and the same field. To an app asking this website, the two are
+    the same mistake, and either way it is told which field to change.
 
     Scenario: A request that names no year is refused
       When the tournaments are asked with that key and no year
@@ -322,6 +326,18 @@ Feature: An app lists a year's tournaments
 
     Scenario: A sport there is not is refused
       When the tournaments of 2026 in the sport "quidditch" are asked with that key
+      Then the API answers 400
+      And the API's code is "Tournaments.SportUnknown"
+      And the API says the field at fault is "sport"
+
+    Scenario: Gateball asked of croquetscores.com is refused as a sport there is not
+      When the tournaments of 2026 in the sport "gb" are asked with that key
+      Then the API answers 400
+      And the API's code is "Tournaments.SportUnknown"
+      And the API says the field at fault is "sport"
+
+    Scenario: Association croquet asked of gateballscores.com is refused as a sport there is not
+      When the tournaments of 2026 in the sport "ac" are asked of "gateballscores.com" with that key
       Then the API answers 400
       And the API's code is "Tournaments.SportUnknown"
       And the API says the field at fault is "sport"

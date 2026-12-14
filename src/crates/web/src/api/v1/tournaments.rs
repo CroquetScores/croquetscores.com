@@ -15,7 +15,8 @@ use croquetscores_application::operations::tournaments::tournaments_for_apps::{
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
+use croquetscores_domain::tournaments::value_objects::website::Website;
 use url::form_urlencoded;
 
 use crate::api::v1::api_key::refuse_key;
@@ -25,6 +26,10 @@ use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::{refusal, with_headers};
 use crate::errors::Failed;
 use crate::site::website_of;
+
+// Said of a sport there is not and of a sport of the other website alike, since to an app asking
+// this website the two are the same mistake.
+const SPORT_NOT_OFFERED: &str = "This website offers no sport with that code.";
 
 // A refusal of what was asked, as the API answers it: its code, the field it is about, and a
 // sentence.
@@ -70,6 +75,12 @@ fn answered_as(refused: &str) -> Option<Refusal> {
             "pageSize",
             "A page holds at least one tournament.",
         ),
+        // Refused by the route before the application is asked, so no scenario reaches this. It is
+        // here so that, should the two ever differ on what a website offers, the answer is still
+        // the refusal and not the server failing, which is how issue 1557 was first seen.
+        "TournamentFilter.SportNotOffered" => {
+            ("Tournaments.SportUnknown", "sport", SPORT_NOT_OFFERED)
+        }
         _ => return None,
     };
     Some(Refusal {
@@ -236,8 +247,7 @@ pub async fn tournaments(
         return with_headers(refuse_key(true), &headers);
     }
     let asked = asked_in(parts.uri.query());
-    let website = website_of(&parts.extensions).host().to_owned();
-    let answer = match asked_of(&asked, website) {
+    let answer = match asked_of(&asked, website_of(&parts.extensions)) {
         Err(refused) => refused,
         Ok(query) => {
             match mediator.query(query).await {
@@ -260,7 +270,7 @@ pub async fn tournaments(
 // order, so that a request wrong in two ways is always told the same of it.
 fn asked_of(
     asked: &HashMap<String, String>,
-    website: String,
+    website: Website,
 ) -> Result<TournamentsForApps, Response> {
     let field = |name: &str| asked.get(name).map(String::as_str);
     let year = match field("year") {
@@ -276,12 +286,16 @@ fn asked_of(
     if !is_whole_number(year) {
         return Err(refused_as("TournamentsForApps.YearNotWhole"));
     }
+    // A sport of the other website is refused as a sport there is not (tournaments.feature). It is
+    // refused here, with the sport, rather than left to the application, which would refuse it
+    // only after the fields that come after the sport had been checked.
     let sport = field("sport");
-    if sport.is_some_and(|sport| !Sport::ALL.iter().any(|each| each.code() == sport)) {
+    let offered = sports_offered(website.site());
+    if sport.is_some_and(|sport| !offered.iter().any(|each| each.code() == sport)) {
         return Err(refused_asked(
             "Tournaments.SportUnknown",
             "sport",
-            "There is no sport with that code.",
+            SPORT_NOT_OFFERED,
         ));
     }
     let changed_since = match field("changedSince") {
@@ -303,7 +317,7 @@ fn asked_of(
         return Err(refused_as("TournamentsForApps.PageSizeNotWhole"));
     }
     Ok(TournamentsForApps {
-        website,
+        website: website.host().to_owned(),
         year: number_of(year),
         sport: sport.map(str::to_owned),
         changed_since,

@@ -64,6 +64,16 @@ async fn asked_in_the_sport(world: &mut WebWorld, year: i64, sport: String) {
     asked(world, &path, &headers).await;
 }
 
+// Of a website named, as something in front of the site would say it, since the API's other steps
+// say none and "a site served as" tells the browser alone.
+#[when(expr = "the tournaments of {int} in the sport {string} are asked of {string} with that key")]
+async fn asked_in_the_sport_of(world: &mut WebWorld, year: i64, sport: String, website: String) {
+    let mut headers = with_that_key(world);
+    headers.push(("x-forwarded-host".to_owned(), website));
+    let path = list_path(Some(&year.to_string()), &[("sport", &sport)]);
+    asked(world, &path, &headers).await;
+}
+
 #[when(expr = "the tournaments of {int} are asked with that key and a page size of {int}")]
 async fn asked_with_a_page_size(world: &mut WebWorld, year: i64, size: i64) {
     let headers = with_that_key(world);
