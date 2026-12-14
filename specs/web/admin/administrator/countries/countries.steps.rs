@@ -47,8 +47,8 @@ async fn the_rows_country_is(world: &mut WebWorld, place: String, name: String) 
     .await;
 }
 
-#[then(regex = r#"^the (first|second) row's tournament leads to "([^"]*)"$"#)]
-async fn the_rows_tournament_leads_to(world: &mut WebWorld, place: String, address: String) {
+#[then(regex = r#"^the (first|second) row's tournament links to "([^"]*)"$"#)]
+async fn the_rows_tournament_links_to(world: &mut WebWorld, place: String, address: String) {
     let found = row_at(world, &place).locator("a.country-tournament");
     retried(|| async {
         let said = attribute_within(&found, "href", 100.0).await?;

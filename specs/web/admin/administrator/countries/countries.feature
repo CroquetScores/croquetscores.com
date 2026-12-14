@@ -94,7 +94,7 @@ Feature: The page where an administrator reads the tournaments played in countri
       And the tournament is to start at "2026-10-03T00:00:00Z"
       And "organiser@example.com" has created the tournament "Fiji Open"
       When the page at "/admin/administrator/countries" is opened
-      Then the first row's tournament leads to "/2026/ac/fiji-open"
+      Then the first row's tournament links to "/2026/ac/fiji-open"
 
     Scenario: The tournament's link names its sport
       Given the tournament is to be played in the country "fj"
@@ -102,7 +102,7 @@ Feature: The page where an administrator reads the tournaments played in countri
       And the tournament is to start at "2026-10-03T00:00:00Z"
       And "organiser@example.com" has created the tournament "Fiji Open"
       When the page at "/admin/administrator/countries" is opened
-      Then the first row's tournament leads to "/2026/gc/fiji-open"
+      Then the first row's tournament links to "/2026/gc/fiji-open"
 
   Rule: The rows are in order of country, then the day the tournament started, then its name
 
