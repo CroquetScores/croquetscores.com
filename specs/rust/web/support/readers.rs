@@ -143,6 +143,8 @@ async fn has_an_account_confirmed_with_the_password(
 // Signed in as the account's owner would be, which the site holds as a session. The password is
 // the one the account was made with, and what is said is that the reader knows it: a session is
 // what signing in with it comes to.
+// A scenario with no browser holds the session as the cookie its plain requests carry
+// (plain_requests.rs).
 #[given(expr = "the reader has signed in as {string} with the password {string}")]
 async fn the_reader_has_signed_in_as_with_the_password(
     world: &mut WebWorld,
@@ -158,6 +160,10 @@ async fn the_reader_has_signed_in_as_with_the_password(
             ..AccountToMake::default()
         })
         .await;
+    }
+    if world.context.is_none() {
+        world.api_session = Some(session_for(&address).await);
+        return;
     }
     sign_in_as(world, &address, &[], false).await;
 }
