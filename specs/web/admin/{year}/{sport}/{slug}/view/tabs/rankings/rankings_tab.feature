@@ -83,7 +83,9 @@ Feature: The rankings tab of a tournament's page
     out, it only has nothing in the file yet. One that does not count is
     listed whether or not it has a game, since a manager may have unticked it
     before the first was played. An archived competition is in nobody's file
-    and is not listed.
+    and is not listed. Which are left out is asked each time the tab is
+    opened, so that one a manager has added or changed in the Competitions tab
+    since the page was opened is not missed.
 
     Scenario: A tournament whose competitions all count says they are all included
       Given "organiser@example.com" has added the block "Block A" to "Spring Open"
@@ -178,6 +180,15 @@ Feature: The rankings tab of a tournament's page
       And "organiser@example.com" has archived the competition "Block B" in "Spring Open"
       When the rankings of "Spring Open" are opened
       Then the tab says "All competitions are included."
+
+    Scenario: A competition added since the page was opened is listed when the tab is opened again
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the rankings of "Spring Open" are open
+      And the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      When the tab "Players" is chosen
+      And the tab "Rankings" is chosen
+      Then "Block B" is listed as not included
 
     Scenario: The competitions not included are in the tournament's order
       Given the competition is said not to count towards the world rankings

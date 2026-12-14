@@ -335,6 +335,7 @@ Feature: A tournament's page, as those who run it read it
     Scenario: The competitions left out are in the tournament's order
       Given the competition is said not to count towards the world rankings
       And "organiser@example.com" has added the block "Block B"
+      And the competition is said not to count towards the world rankings
       And "organiser@example.com" has added the block "Block C"
       When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
       Then the first competition the tournament answered leaves out is "Block B"
