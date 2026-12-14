@@ -1,0 +1,185 @@
+Feature: Anonymising a tournament's player
+
+  A person who played in a tournament may ask for their name to be taken off
+  the site. Their games stay: each was played against somebody else, whose
+  results would go with them, so what changes is who the games were played by,
+  and not what happened in them. The tournament records that the player was
+  anonymised, in an event that holds nothing of the person, beside the events
+  already kept that hold their name being rewritten to hold the anonymous one
+  instead (`infrastructure/player_event_anonymising.feature`). Who may ask, and
+  how a player is chosen, are the application's
+  (`application/operations/tournaments/anonymise_players.feature`).
+
+  An anonymised player is called "Anonymised Player", followed by the uuid in
+  their own id, and is found at "anonymised-player-" and the same uuid. The
+  uuid comes from the id rather than being made afresh, so that the player
+  reads back the same every time, and so that the rewriting can say what an
+  event is to hold from the event alone; and since no two players have the same
+  id, no two anonymised players have the same name or the same slug, which a
+  tournament asks of its players. A world ranking name the player was given is
+  the anonymous name too, and a player who was given none is known in the
+  rankings by their name, which is now the anonymous one, so neither keeps the
+  name the rankings knew them by. What the player represents, their handicap,
+  their flag and their place in the list say nothing on their own of who they
+  are, and stay as they were.
+
+  A player is anonymised once: anonymising them again records nothing, so that
+  whatever acts on it acts once. Once anonymised, they cannot be updated, with
+  `TournamentPlayer.Anonymised`, since an update says the player's name again
+  and would put a name back where one was taken away. A pair made from the
+  player is a player of its own, which nothing links to the two it was made of
+  (`application/operations/tournaments/add_pair.feature`), so it keeps its
+  name unless it is anonymised too.
+
+  An archived player, and a player of an archived tournament, can be
+  anonymised, unlike anything else that changes a player: archiving hides a
+  player from the tournament's pages and keeps their name, and the name is what
+  was asked to be taken away. A player the tournament does not have is refused
+  for breaking `Tournament.NoSuchPlayer`.
+
+  A moment is said in milliseconds.
+
+  Background:
+    Given the account "account/123e4567-e89b-42d3-a456-426614174000"
+    And the moment 1790416800000 milliseconds after the start of 1970
+    And a stream where a tournament was created as "Spring Open"
+    And the player "Sam Someone" was added to it as "tournament-player/7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    And the player "Alex Another" was added to it
+
+  Rule: Anonymising a player is recorded, and holds nothing of the person
+
+    Scenario: Anonymising a player records it
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then it has recorded 1 event
+      And the first thing it recorded is a player being anonymised
+
+    Scenario: What anonymising recorded does not hold the player's name
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then what it recorded does not contain "Sam Someone"
+
+    Scenario: What anonymising recorded does not hold the player's world ranking name
+      Given the player "Sam Someone" was updated to be known in the world rankings as "Samuel Someone"
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then what it recorded does not contain "Samuel Someone"
+
+    Scenario: What anonymising recorded is recorded as done by whoever asked
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then what it recorded was caused by "account/123e4567-e89b-42d3-a456-426614174000"
+
+  Rule: An anonymised player is called by their id
+
+    Scenario: An anonymised player is called anonymised, by their id
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then the tournament has the player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+    Scenario: An anonymised player is no longer called by their name
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then the tournament has no player "Sam Someone"
+
+    Scenario: An anonymised player is found at an anonymous slug, by their id
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then the tournament's player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7" has the slug "anonymised-player-7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+    Scenario: An anonymised player given a world ranking name is known in the rankings by the anonymous name
+      Given the player "Sam Someone" was updated to be known in the world rankings as "Samuel Someone"
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then the tournament's player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7" has the world ranking name "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+    Scenario: An anonymised player given no world ranking name is known in the rankings by the anonymous name
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then the tournament's player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7" has the world ranking name "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+    Scenario: An anonymised player renamed before is called anonymised, whatever they were renamed to
+      Given the player "Sam Someone" was updated to be called "Samantha Someone"
+      And the tournament is rebuilt from the stream
+      When the player "Samantha Someone" is anonymised
+      Then the tournament has the player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+    Scenario: A tournament rebuilt after the player was anonymised calls them anonymised
+      Given the player "Sam Someone" was anonymised
+      When the tournament is rebuilt from the stream
+      Then the tournament has the player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+  Rule: Nothing else about the player or the tournament changes
+
+    Scenario: The anonymised player keeps what they represent
+      Given the player is to represent "Canterbury Croquet Club"
+      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+      And the tournament is rebuilt from the stream
+      When the player "Chris Third" is anonymised
+      Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" represents "Canterbury Croquet Club"
+
+    Scenario: The anonymised player keeps their handicap
+      Given the player is to have the handicap "2.5"
+      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+      And the tournament is rebuilt from the stream
+      When the player "Chris Third" is anonymised
+      Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" has the handicap "2.5"
+
+    Scenario: The anonymised player keeps their flag
+      Given the player is to fly the flag "au"
+      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+      And the tournament is rebuilt from the stream
+      When the player "Chris Third" is anonymised
+      Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" flies the flag "au"
+
+    Scenario: The anonymised player keeps their place in the list
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then the tournament's first player is "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+    Scenario: Another player keeps their name
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then the tournament has the player "Alex Another"
+
+    Scenario: A pair made from the player keeps its name
+      Given the player "Sam Someone & Alex Another" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then the tournament has the player "Sam Someone & Alex Another"
+
+  Rule: A player is anonymised once
+
+    Scenario: Anonymising an anonymised player records nothing
+      Given the player "Sam Someone" was anonymised
+      And the tournament is rebuilt from the stream
+      When the player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7" is anonymised
+      Then it has recorded 0 events
+
+    Scenario: An anonymised player cannot be updated
+      Given the player "Sam Someone" was anonymised
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Sam Someone"
+      When the player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7" is updated
+      Then it is refused for breaking "TournamentPlayer.Anonymised"
+
+  Rule: Being archived does not keep a player from being anonymised
+
+    Scenario: An archived player is anonymised
+      Given the player "Sam Someone" was archived
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then it has recorded 1 event
+
+    Scenario: A player of an archived tournament is anonymised
+      Given it was archived
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is anonymised
+      Then it has recorded 1 event
+
+  Rule: Only a player the tournament has is anonymised
+
+    Scenario: A player the tournament does not have is refused
+      Given the tournament is rebuilt from the stream
+      When the player "tournament-player/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f" is anonymised by their id
+      Then it is refused for breaking "Tournament.NoSuchPlayer"
