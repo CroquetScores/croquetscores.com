@@ -65,6 +65,7 @@ Feature: Only a tournament's managers change it
         | the knockout "Main Event" is updated                                                 |
         | the Swiss "Swiss B" is added                                                         |
         | the Swiss "Swiss" is updated                                                         |
+        | the kind of the competition "Block A" is changed                                     |
         | the competition "Block A" is archived                                                |
         | the competition "Block A" is restored                                                |
         | the competition "Main Event" is moved up                                             |
@@ -106,6 +107,7 @@ Feature: Only a tournament's managers change it
         | the knockout "Main Event" is updated                                                 |
         | the Swiss "Swiss B" is added                                                         |
         | the Swiss "Swiss" is updated                                                         |
+        | the kind of the competition "Block A" is changed                                     |
         | the competition "Block A" is archived                                                |
         | the competition "Block A" is restored                                                |
         | the competition "Main Event" is moved up                                             |
