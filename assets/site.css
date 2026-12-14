@@ -3322,13 +3322,43 @@ a.player-name[data-withdrawn] {
 }
 
 .block-grid-initials,
+.block-grid-carried-group,
+.block-grid-carried-heading,
 .block-grid-total-heading,
 .block-grid-placing-heading,
 .block-grid-cell,
+.block-grid-carried,
 .block-grid-total,
 .block-grid-placing {
   text-align: center;
   white-space: nowrap;
+}
+
+/* What is carried forward is headed on a row above its own columns. The
+   rest of that row is there only so that every row has a cell to every
+   column, which is what the printer's cutting reads the grid by, so it is
+   drawn as nothing. */
+.block-grid .block-grid-above {
+  border: none;
+}
+
+/* The carry forward is set off from the games on one side and the totals on
+   the other, so that it is read as a group of its own, beside the totals it
+   is counted into. A printed piece can begin with it, straight after the
+   names (print_pieces.rs), so it is set off from those too. */
+.block-grid-carried-group,
+.block-grid-corner + .block-grid-carried-heading,
+.block-grid-player + .block-grid-carried,
+.block-grid-initials + .block-grid-carried-heading,
+.block-grid-cell + .block-grid-carried,
+.block-grid-self + .block-grid-carried,
+.block-grid-carried-heading + .block-grid-total-heading,
+.block-grid-carried + .block-grid-total {
+  border-inline-start-width: 3px;
+}
+
+.block-grid-carried-group {
+  border-inline-end-width: 3px;
 }
 
 .block-grid-self {
@@ -3358,6 +3388,12 @@ a.player-name[data-withdrawn] {
 /* A game withdrawn was played, but counts for nothing, so it is struck
    through, and said to be withdrawn for whatever reads the page aloud. */
 .block-grid-score[data-withdrawn] {
+  text-decoration: line-through;
+}
+
+/* A withdrawn player's carry forward was given, but counts for nothing, as
+   their games do, so it is struck through as they are. */
+.block-grid-carried[data-withdrawn] {
   text-decoration: line-through;
 }
 

@@ -443,6 +443,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("block.games", "Partier"),
     ("block.netHoops", "Nettobuer"),
     ("block.netSf", "Netto SF%"),
+    ("block.carryForward", "Overført"),
+    ("block.carried", "Overført {total}"),
     ("block.won", "vant"),
     ("block.lost", "tapte"),
     ("block.drawn", "uavgjort"),

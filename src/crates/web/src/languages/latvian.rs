@@ -444,6 +444,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("block.games", "Partijas"),
     ("block.netHoops", "Vārtiņu starpība"),
     ("block.netSf", "SF% starpība"),
+    ("block.carryForward", "Pārnests"),
+    ("block.carried", "Pārnests: {total}"),
     ("block.won", "uzvarēts"),
     ("block.lost", "zaudēts"),
     ("block.drawn", "neizšķirti"),
