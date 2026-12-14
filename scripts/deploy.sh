@@ -146,11 +146,11 @@ done
 # to src/, would be restarted on the old programs over the new commit's
 # migrations, and would still answer its health address, so nothing would say
 # that the commit is not what is running. Refused before anything is changed;
-# deploying.md §9 step 6 says how to point it.
+# deploying.md §9 step 3 says how to point it.
 service_runs=$(systemctl show --property=ExecStart --value croquetscores 2>/dev/null || true)
 if [[ $service_runs != *"$site/src/target/release/croquetscores-site"* ]]; then
   rm -rf "$programs"
-  say "The service croquetscores does not run $site/src/target/release/croquetscores-site, where this puts the site. Point it there first (deploying.md §9, step 6)." >&2
+  say "The service croquetscores does not run $site/src/target/release/croquetscores-site, where this puts the site. Point it there first (deploying.md §9, step 3)." >&2
   exit 1
 fi
 
