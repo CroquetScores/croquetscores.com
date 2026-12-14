@@ -1,9 +1,9 @@
-//! `npm run deploy`, `npm run deploy -- my-branch` and `npm run deploy -- origin/my-branch`, each of
-//! which may be given `--skip-database-update`: has GitHub's Deploy workflow put a commit up on the
-//! server, from the administrator's own computer (`deploy_cli.feature`). The workflow builds the
-//! Rust programs for the commit and hands both to the server's own script (deploying.md sections 8
-//! and 9); this chooses the commit, starts the workflow with GitHub's command line, signed in as
-//! the administrator, and follows the run to its end. Not to be confused with `scripts/deploy.sh`,
+//! `npm run deploy`, which may be given `--skip-database-update`: has GitHub's Deploy workflow put
+//! main's head up on the server, from the administrator's own computer (`deploy_cli.feature`). The
+//! workflow builds the Rust programs for main's head and hands both to the server's own script
+//! (deploying.md sections 8 and 9); this finds main's head on GitHub, starts the workflow with
+//! GitHub's command line, signed in as the administrator, and follows the run to its end. A branch
+//! is refused, since the workflow deploys only main. Not to be confused with `scripts/deploy.sh`,
 //! which is the server's script, and is why this is not called `croquetscores-deploy`, the name
 //! that script is installed under on the server.
 
@@ -103,38 +103,6 @@ impl DeployWorld for Computer {
             "--quiet",
             &format!("{reference}^{{commit}}"),
         ])
-    }
-
-    // A git that fails is not an answer that the commit is only here: the run stops and says why,
-    // rather than telling the administrator to push a commit GitHub may already have. The script's world can answer only yes or no, so the
-    // program ends here.
-    async fn on_github(&self, commit: &str) -> bool {
-        let output = Command::new("git")
-            .args([
-                "branch",
-                "--remotes",
-                "--contains",
-                commit,
-                "--list",
-                "origin/*",
-            ])
-            .output();
-        match output {
-            Ok(output) if output.status.success() => {
-                !String::from_utf8_lossy(&output.stdout).trim().is_empty()
-            }
-            Ok(output) => {
-                eprintln!(
-                    "git could not say whether GitHub has the commit: {}",
-                    String::from_utf8_lossy(&output.stderr).trim()
-                );
-                std::process::exit(1)
-            }
-            Err(failure) => {
-                eprintln!("git could not be run: {failure}");
-                std::process::exit(1)
-            }
-        }
     }
 
     // Through GitHub's API rather than `gh workflow run`, which says the run's address only in

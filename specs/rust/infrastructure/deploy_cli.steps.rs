@@ -3,7 +3,7 @@
 //! told and how the script ends, and not git or GitHub's command line: nothing here reaches GitHub
 //! or a server, and nothing is deployed. Not a harness of cargo's: cucumber reads the feature and
 //! calls them, and there are no tests besides (AI.md section 1).
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -35,7 +35,6 @@ struct Started {
 struct Scene {
     /// The commit each reference names, keyed by the full reference, as `refs/heads/trial`.
     references: BTreeMap<String, String>,
-    on_github: BTreeSet<String>,
     github_out_of_reach: bool,
     github_cli: GitHubCli,
     refuses_to_start: bool,
@@ -53,7 +52,6 @@ impl Default for Scene {
     fn default() -> Self {
         Self {
             references: BTreeMap::new(),
-            on_github: BTreeSet::new(),
             github_out_of_reach: false,
             github_cli: GitHubCli::Ready,
             refuses_to_start: false,
@@ -99,10 +97,6 @@ impl DeployWorld for Scene {
             .expect("what was asked")
             .push(reference.to_owned());
         self.references.get(reference).cloned()
-    }
-
-    async fn on_github(&self, commit: &str) -> bool {
-        self.on_github.contains(commit)
     }
 
     /// Keeps what the run was started from and told, and gives the one run there is. A refusal
@@ -225,7 +219,6 @@ impl Deploying {
     }
 }
 
-// A commit on GitHub's copy of a branch is on GitHub by being there.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -235,8 +228,7 @@ fn is_the_commit(world: &mut Deploying, name: String, commit: String) {
     world
         .scene
         .references
-        .insert(format!("refs/remotes/{name}"), commit.clone());
-    world.scene.on_github.insert(commit);
+        .insert(format!("refs/remotes/{name}"), commit);
 }
 
 #[expect(
@@ -249,11 +241,6 @@ fn the_branch_is_the_commit(world: &mut Deploying, name: String, commit: String)
         .scene
         .references
         .insert(format!("refs/heads/{name}"), commit);
-}
-
-#[given(expr = "the commit {string} is on GitHub")]
-fn the_commit_is_on_github(world: &mut Deploying, commit: String) {
-    world.scene.on_github.insert(commit);
 }
 
 #[given(expr = "GitHub cannot be reached")]
@@ -452,6 +439,21 @@ fn github_was_asked(world: &mut Deploying) {
     assert!(
         world.asked().contains(&"fetch".to_owned()),
         "GitHub was not asked."
+    );
+}
+
+/// Checks the script ran and did not have git fetch what is new from GitHub.
+///
+/// # Panics
+///
+/// Where the script has not been run yet, where git was asked to fetch, or where a lock on what was
+/// asked has been poisoned by a panic while it was held.
+#[then(expr = "GitHub was not asked for what is new")]
+fn github_was_not_asked(world: &mut Deploying) {
+    let _ = world.exit();
+    assert!(
+        !world.asked().contains(&"fetch".to_owned()),
+        "GitHub was asked."
     );
 }
 

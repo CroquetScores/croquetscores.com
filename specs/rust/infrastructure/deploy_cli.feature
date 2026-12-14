@@ -1,38 +1,34 @@
 Feature: A script deploys from the administrator's own computer
 
-  An administrator puts a commit up on the server from their own computer,
-  with a script:
+  An administrator puts main up on the server from their own computer, with
+  a script:
 
       npm run deploy
-      npm run deploy -- my-branch
-      npm run deploy -- origin/my-branch
 
   The script no longer signs in to the server. It starts the Deploy workflow
-  in GitHub for the commit chosen, because only that workflow builds the
-  Rust programs for a commit and sends them to the server
-  (`deploying.md` sections 8 and 9), and the server refuses a deploy that
-  brings none. The workflow is started from main, whose copy of the workflow
-  is the one allowed the server's key, and is told the commit to build and
-  put up, so a branch can still be deployed without its own copy of the
-  workflow being trusted with the key.
+  in GitHub, because only that workflow builds the Rust programs for a
+  commit and sends them to the server (`deploying.md` sections 8 and 9), and
+  the server refuses a deploy that brings none. The workflow is started from
+  main, whose copy of the workflow is the one allowed the server's key.
 
-  With nothing after it the script deploys `origin/main`, the commit the
-  repository on GitHub has for main, and not whatever main is on the
-  computer it is run from. The computer's own main is often behind, or
-  ahead with work nobody has merged, and a deploy from it would put up a
-  commit the administrator did not mean. The workflow is given that commit
-  itself, and not told to deploy main, so that a merge in between does not
-  change what goes up.
-
-  A branch can be named instead. A name on its own is the computer's own
-  branch, since it is the work being tried that is usually not yet on GitHub's
-  copy of the branch. A name starting `origin/` is GitHub's copy of it. Either
-  way the script goes to GitHub first and asks for what is new there, so that
+  It deploys `origin/main`, the commit the repository on GitHub has for
+  main, and not whatever main is on the computer it is run from. The
+  computer's own main is often behind, or ahead with work nobody has merged,
+  and a deploy from it would put up a commit the administrator did not mean.
+  The script goes to GitHub first and asks for what is new there, so that
   `origin/main` is main as it is now and not as it was when last looked at.
+  The workflow is given that commit as well as being started from main, and
+  fails if main's head has moved on by the time it runs, so that a merge in
+  between does not put up a commit nobody looked at.
 
-  GitHub builds the commit, so a commit that is only on this computer cannot
-  be put up, and the script says to push it first. Pushing is not done for
-  the administrator: what leaves the computer is theirs to send.
+  Only main can be deployed. The workflow builds only the head of main, the
+  commit its run was started from: a run started from main keeps its build
+  in main's cache, and a run that built some other commit would run that
+  commit's code with main's cache in reach, to be read and to be written
+  into for every deploy after it. GitHub's code scanning (CodeQL) refuses a
+  workflow that does that. So a branch named to the script is refused before
+  anything is asked of GitHub, with the way to deploy it: merge it into main,
+  then deploy main.
 
   The workflow is started with the GitHub command line (`gh`), signed in as
   the administrator, which is how they already use GitHub from their
@@ -73,58 +69,47 @@ Feature: A script deploys from the administrator's own computer
       When the script is run with no branch
       Then GitHub was asked for what is new before any branch was looked up
 
-  Rule: A name on its own is the computer's own branch
+  Rule: A branch is refused, with how to deploy it
 
-    Scenario: A local branch that GitHub has is deployed
-      Given the branch "trial" is the commit "3333333333333333333333333333333333333333"
-      And the commit "3333333333333333333333333333333333333333" is on GitHub
-      When the script is run with the branch "trial"
-      Then the Deploy workflow is started for the commit "3333333333333333333333333333333333333333"
-
-    Scenario: A local branch is not taken for GitHub's copy of the same name
-      Given the branch "trial" is the commit "3333333333333333333333333333333333333333"
-      And the commit "3333333333333333333333333333333333333333" is on GitHub
-      And "origin/trial" is the commit "4444444444444444444444444444444444444444"
-      When the script is run with the branch "trial"
-      Then the Deploy workflow is started for the commit "3333333333333333333333333333333333333333"
-
-    Scenario: A local branch that is only on this computer is refused
+    Scenario: A branch of this computer is refused
       Given the branch "trial" is the commit "3333333333333333333333333333333333333333"
       When the script is run with the branch "trial"
       Then the deploy script exits with failure
-      And the deploy script says "Push trial first"
 
     Scenario: A refused branch is not deployed
       Given the branch "trial" is the commit "3333333333333333333333333333333333333333"
       When the script is run with the branch "trial"
       Then the Deploy workflow is not started
 
-    Scenario: A branch that is not there is said with how to name GitHub's copy
-      When the script is run with the branch "nothing"
-      Then the deploy script says "origin/nothing"
+    Scenario: A refused branch is said to be refused because only main can be deployed
+      When the script is run with the branch "trial"
+      Then the deploy script says "Only main can be deployed"
 
-    Scenario: A branch that is not there is refused
-      When the script is run with the branch "nothing"
-      Then the deploy script exits with failure
-      And the deploy script says "nothing"
+    Scenario: A refused branch is said with why
+      When the script is run with the branch "trial"
+      Then the deploy script says "builds only the head of main"
 
-  Rule: A name starting origin/ is GitHub's copy
+    Scenario: A refused branch is said with how to deploy it
+      When the script is run with the branch "trial"
+      Then the deploy script says "merge it into main, then run npm run deploy"
 
-    Scenario: GitHub's copy of a branch is deployed
+    Scenario: GitHub's copy of a branch is refused
       Given "origin/trial" is the commit "4444444444444444444444444444444444444444"
       When the script is run with the branch "origin/trial"
-      Then the Deploy workflow is started for the commit "4444444444444444444444444444444444444444"
-
-    Scenario: GitHub's copy is not taken for a local branch of the same name
-      Given "origin/trial" is the commit "4444444444444444444444444444444444444444"
-      And the branch "trial" is the commit "3333333333333333333333333333333333333333"
-      When the script is run with the branch "origin/trial"
-      Then the Deploy workflow is started for the commit "4444444444444444444444444444444444444444"
-
-    Scenario: A branch GitHub does not have is refused
-      When the script is run with the branch "origin/nothing"
       Then the deploy script exits with failure
-      And the deploy script says "origin/nothing"
+
+    Scenario: A refused copy of a branch on GitHub is not deployed
+      Given "origin/trial" is the commit "4444444444444444444444444444444444444444"
+      When the script is run with the branch "origin/trial"
+      Then the Deploy workflow is not started
+
+    Scenario: Main named as a branch is refused, with how to deploy it
+      When the script is run with the branch "main"
+      Then the deploy script says "run npm run deploy with no branch"
+
+    Scenario: GitHub is not asked anything for a refused branch
+      When the script is run with the branch "trial"
+      Then GitHub was not asked for what is new
 
   Rule: Nothing is deployed unless it is clear what and where
 
@@ -148,12 +133,10 @@ Feature: A script deploys from the administrator's own computer
       Then the deploy script exits with failure
       And the Deploy workflow is not started
 
-  Rule: The workflow is started from main and told the commit
+  Rule: The workflow is started from main and told the commit it should find
 
     Scenario: The workflow is started from main
-      Given the branch "trial" is the commit "3333333333333333333333333333333333333333"
-      And the commit "3333333333333333333333333333333333333333" is on GitHub
-      When the script is run with the branch "trial"
+      When the script is run with no branch
       Then the Deploy workflow is started from "main"
 
     Scenario: The script says where the run can be watched
@@ -241,8 +224,8 @@ Feature: A script deploys from the administrator's own computer
     the database. It is for a change that has no migration, or for a server
     whose database is being worked on and cannot be reached.
 
-    The flag does not change which commit is deployed. It is given to the
-    workflow beside the commit, which says it to the server, and the server's
+    The flag does not change which commit is deployed, and does not let a
+    branch be deployed. It is given to the workflow beside the commit, which says it to the server, and the server's
     own script does the leaving alone.
 
     Scenario: A deploy leaves the database alone when asked
@@ -257,19 +240,15 @@ Feature: A script deploys from the administrator's own computer
       When the script is run with no branch
       Then the Deploy workflow is not told to leave the database alone
 
-    Scenario: The flag can come after a branch
+    Scenario: The flag does not get a branch after it deployed
       Given the branch "trial" is the commit "3333333333333333333333333333333333333333"
-      And the commit "3333333333333333333333333333333333333333" is on GitHub
       When the script is run with the branch "trial" and the flag "--skip-database-update"
-      Then the Deploy workflow is started for the commit "3333333333333333333333333333333333333333"
-      And the Deploy workflow is told to leave the database alone
+      Then the Deploy workflow is not started
 
-    Scenario: The flag can come before a branch
+    Scenario: The flag does not get a branch before it deployed
       Given the branch "trial" is the commit "3333333333333333333333333333333333333333"
-      And the commit "3333333333333333333333333333333333333333" is on GitHub
       When the script is run with the flag "--skip-database-update" and the branch "trial"
-      Then the Deploy workflow is started for the commit "3333333333333333333333333333333333333333"
-      And the Deploy workflow is told to leave the database alone
+      Then the Deploy workflow is not started
 
     Scenario: A flag the script does not know is refused
       When the script is run with no branch and the flag "--skip-database-updat"
@@ -278,7 +257,7 @@ Feature: A script deploys from the administrator's own computer
 
     Scenario: How it is run names the flag
       When the script is run with no branch and the flag "--skip-database-updat"
-      Then the deploy script says "Add --skip-database-update to any of them"
+      Then the deploy script says "Add --skip-database-update"
 
     Scenario: A refused flag is not deployed
       When the script is run with no branch and the flag "--skip-database-updat"

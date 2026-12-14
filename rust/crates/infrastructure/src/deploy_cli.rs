@@ -1,7 +1,7 @@
-//! The script that has GitHub's Deploy workflow put a commit up on the server, from the
+//! The script that has GitHub's Deploy workflow put main's head up on the server, from the
 //! administrator's own computer (`deploy_cli.feature`).
 //!
-//! It chooses the commit, says when it will not go on, starts the workflow and ends as the run
+//! It finds the commit, says when it will not go on, starts the workflow and ends as the run
 //! did, and nothing more: git and GitHub are the world's it is handed, so nothing here reaches
 //! GitHub or the server.
 
@@ -52,10 +52,14 @@ pub enum RunEnd {
 
 const SKIP_DATABASE_UPDATE_FLAG: &str = "--skip-database-update";
 
-/// The branch the workflow is started from. Its copy of the workflow is the only one the
-/// production environment lets read the server's key (`deploying.md` section 8), so the branch
-/// being deployed is told to that copy as a commit, and its own copy is never run.
+/// The branch the workflow is started from, and the only one it deploys. Its copy of the workflow
+/// is the only one the production environment lets read the server's key (`deploying.md` section
+/// 8), and it builds only its own head, since a run started from main uses main's cache and must
+/// not build another commit's code with it.
 const WORKFLOW_BRANCH: &str = "main";
+
+/// GitHub's copy of main, which is what is deployed.
+const DEPLOYED: &str = "origin/main";
 
 /// What the script is given of the world it runs in.
 #[async_trait]
@@ -70,15 +74,12 @@ pub trait DeployWorld: Send + Sync {
     /// With the reason, where it cannot.
     async fn fetch(&self) -> Result<(), Failure>;
 
-    /// The commit a reference such as `refs/heads/trial` or `refs/remotes/origin/main` names,
-    /// or nothing where there is none.
+    /// The commit a reference such as `refs/remotes/origin/main` names, or nothing where there is
+    /// none.
     async fn resolve(&self, reference: &str) -> Option<String>;
 
-    /// Whether some branch on GitHub has the commit in its history.
-    async fn on_github(&self, commit: &str) -> bool;
-
-    /// Starts the Deploy workflow from the branch `from`, told to deploy `commit`, and gives the run
-    /// it started.
+    /// Starts the Deploy workflow from the branch `from`, told that `commit` is the head it expects
+    /// to deploy, and gives the run it started.
     ///
     /// # Errors
     ///
@@ -101,12 +102,12 @@ pub trait DeployWorld: Send + Sync {
 fn usage() -> String {
     format!(
         "Usage:
-  npm run deploy                     deploy origin/main
-  npm run deploy -- <branch>         deploy a branch of this computer
-  npm run deploy -- origin/<branch>  deploy GitHub's copy of a branch
+  npm run deploy  deploy origin/main
 
-Add {SKIP_DATABASE_UPDATE_FLAG} to any of them to have the server leave the
-database alone: no copy of the data, and no migration."
+Add {SKIP_DATABASE_UPDATE_FLAG} (npm run deploy -- {SKIP_DATABASE_UPDATE_FLAG}) to have
+the server leave the database alone: no copy of the data, and no migration.
+
+Only main can be deployed. To deploy a branch, merge it into main first."
     )
 }
 
@@ -117,9 +118,9 @@ fn failed(world: &dyn DeployWorld, said: &str) -> Exit {
 
 /// The script's work, with the arguments as the command line gives them.
 pub async fn run_deploy(args: &[String], world: &dyn DeployWorld) -> Exit {
-    // Taken out before the branch is counted, so that the flag may come on either side of it.
-    // Anything else that starts with a dash is a mistyped flag and not a branch, which a branch
-    // name may not begin with.
+    // Taken out before the rest is looked at, so that a branch named beside it is refused as a
+    // branch. Anything else that starts with a dash is a mistyped flag and not a branch, which a
+    // branch name may not begin with.
     let skip_database_update = args.iter().any(|arg| arg == SKIP_DATABASE_UPDATE_FLAG);
     let names: Vec<&str> = args
         .iter()
@@ -129,7 +130,20 @@ pub async fn run_deploy(args: &[String], world: &dyn DeployWorld) -> Exit {
     if names.len() > 1 || names.iter().any(|name| name.starts_with('-')) {
         return failed(world, &usage());
     }
-    let branch = names.first().copied().unwrap_or("origin/main");
+
+    // Refused before anything is asked of GitHub, since nothing it could answer would change it.
+    // The workflow builds only main's head, so a branch's commit would only fail the run, after a
+    // wait on a runner. Every name is refused, main's included, so that what is deployed is always
+    // GitHub's main as it is now, and never a copy of it on this computer.
+    if let Some(name) = names.first() {
+        return failed(
+            world,
+            &format!(
+                "Only main can be deployed, and {name} was named. The Deploy workflow builds only the head of main, so that a run started from main never builds another commit's code with main's cache. To deploy {name}, merge it into main, then run npm run deploy with no branch."
+            ),
+        );
+    }
+    let branch = DEPLOYED;
 
     // Before anything is fetched or looked up, so that an administrator who has yet to install or
     // sign in to it is told so at once, and not after the wait for GitHub.
@@ -149,7 +163,7 @@ pub async fn run_deploy(args: &[String], world: &dyn DeployWorld) -> Exit {
         }
     }
 
-    // Before the branch is looked up, so that origin/main is main as it is now.
+    // Before main is looked up, so that origin/main is main as it is now.
     if let Err(failure) = world.fetch().await {
         return failed(
             world,
@@ -157,35 +171,9 @@ pub async fn run_deploy(args: &[String], world: &dyn DeployWorld) -> Exit {
         );
     }
 
-    let on_github = branch.starts_with("origin/");
-    let reference = if on_github {
-        format!("refs/remotes/{branch}")
-    } else {
-        format!("refs/heads/{branch}")
+    let Some(commit) = world.resolve(&format!("refs/remotes/{branch}")).await else {
+        return failed(world, &format!("GitHub has no branch {branch}."));
     };
-    let Some(commit) = world.resolve(&reference).await else {
-        return failed(
-            world,
-            &if on_github {
-                format!("GitHub has no branch {branch}.")
-            } else {
-                format!(
-                    "This computer has no branch {branch}. Name GitHub's copy as origin/{branch}."
-                )
-            },
-        );
-    };
-
-    // The workflow would only fail to check the commit out, after a wait on a runner. Said here,
-    // with the way out.
-    if !world.on_github(&commit).await {
-        return failed(
-            world,
-            &format!(
-                "The commit of {branch} is only on this computer, and GitHub builds what is deployed. Push {branch} first."
-            ),
-        );
-    }
 
     world.say(&format!("Deploying {branch}, the commit {commit}."));
     let options = DeployOptions {
