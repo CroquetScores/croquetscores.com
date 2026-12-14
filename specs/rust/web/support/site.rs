@@ -63,6 +63,19 @@ struct Another {
     child: Child,
     running: RunningSite,
     settings: HashMap<String, String>,
+    /// Whether it was given the run's token, and so has a test control to call.
+    controlled: bool,
+}
+
+/// How the harness knows that a site it started is up, and is the one it started and not another
+/// run's that took its port.
+#[derive(Clone, Copy)]
+enum Waited {
+    /// By its test control, which only a site given the run's token answers.
+    ByTheControl,
+    /// By its health check, as whatever watches a deployed site asks it, for a site given no
+    /// token and so no control to ask.
+    ByTheHealthCheck,
 }
 
 static ANOTHER: tokio::sync::Mutex<Option<Another>> = tokio::sync::Mutex::const_new(None);
@@ -334,7 +347,7 @@ async fn start() -> Started {
     for (name, value) in told {
         environment.insert(name.to_owned(), value);
     }
-    let (child, base_url) = spawn_site(&environment, &HashMap::new()).await;
+    let (child, base_url) = spawn_site(&environment, &HashMap::new(), Waited::ByTheControl).await;
     *CHILD.lock().expect("the run's site") = Some(child);
     Started {
         running: RunningSite { base_url, token },
@@ -353,10 +366,11 @@ async fn start() -> Started {
 async fn spawn_site(
     environment: &HashMap<String, String>,
     settings: &HashMap<String, String>,
+    waited: Waited,
 ) -> (Child, String) {
     let mut attempt = 1;
     loop {
-        match spawn_site_on_a_free_port(environment, settings).await {
+        match spawn_site_on_a_free_port(environment, settings, waited).await {
             Ok(started) => return started,
             Err(failure) => {
                 assert!(failure.contains("in use") && attempt < 5, "{failure}");
@@ -369,11 +383,8 @@ async fn spawn_site(
 async fn spawn_site_on_a_free_port(
     environment: &HashMap<String, String>,
     settings: &HashMap<String, String>,
+    waited: Waited,
 ) -> Result<(Child, String), String> {
-    let token = environment
-        .get("TEST_CONTROL_TOKEN")
-        .expect("the run's token, made before any site is started")
-        .clone();
     let port = free_port();
     let mut child = Command::new(program("croquetscores-site"))
         .current_dir(root())
@@ -412,25 +423,18 @@ async fn spawn_site_on_a_free_port(
             tokio::time::sleep(Duration::from_millis(200)).await;
             return Err(format!("The site stopped with {status}. {}", lately()));
         }
-        // Answering is not enough: another run's site may have taken the port between its being
-        // found free and this site listening on it, and that site answers too. Only ours knows
-        // the token, so only ours says yes to the clock. The other is waited out until this site
-        // stops, saying its address is in use, and is started again on another port.
-        let answered = match client()
-            .get(format!("{base_url}/__test/clock"))
-            .header("x-test-control", &token)
-            .timeout(Duration::from_secs(5))
-            .send()
-            .await
-        {
-            Ok(answer) if answer.status() == 200 => return Ok((child, base_url)),
-            Ok(answer) => format!("status {}", answer.status()),
-            Err(_) => "nothing, as it was not listening or did not answer".to_owned(),
+        let answered = match waited {
+            Waited::ByTheControl => answered_by_the_control(environment, &base_url).await,
+            Waited::ByTheHealthCheck => answered_by_the_health_check(&base_url, &said).await,
+        };
+        let answered = match answered {
+            Ok(()) => return Ok((child, base_url)),
+            Err(answered) => answered,
         };
         if Instant::now() > until {
             let _ = child.kill().await;
             return Err(format!(
-                "The site did not start. Its test control answered {answered}. {}",
+                "The site did not start. It answered {answered}. {}",
                 lately()
             ));
         }
@@ -438,10 +442,87 @@ async fn spawn_site_on_a_free_port(
     }
 }
 
+/// Whether the site at `base_url` is up and is the one just started, by its test control.
+///
+/// Answering is not enough: another run's site may have taken the port between its being found
+/// free and this site listening on it, and that site answers too. Only ours knows the token, so
+/// only ours says yes to the clock. The other is waited out until this site stops, saying its
+/// address is in use, and is started again on another port.
+async fn answered_by_the_control(
+    environment: &HashMap<String, String>,
+    base_url: &str,
+) -> Result<(), String> {
+    let token = environment
+        .get("TEST_CONTROL_TOKEN")
+        .expect("the run's token, made before any site is started");
+    match client()
+        .get(format!("{base_url}/__test/clock"))
+        .header("x-test-control", token)
+        .timeout(Duration::from_secs(5))
+        .send()
+        .await
+    {
+        Ok(answer) if answer.status() == 200 => Ok(()),
+        Ok(answer) => Err(format!("its test control status {}", answer.status())),
+        Err(_) => Err("nothing, as it was not listening or did not answer".to_owned()),
+    }
+}
+
+/// Whether the site at `base_url` is up and is the one just started, by its health check, for a
+/// site with no test control.
+///
+/// Answering is not enough here either, for the reason it is not by the control, and a health
+/// check answers every site alike. So it is asked with a mark made up for the asking, and the site
+/// is ours only where what it said, which is what ours alone writes to `said`, logged the request
+/// that carried the mark.
+async fn answered_by_the_health_check(
+    base_url: &str,
+    said: &Mutex<Vec<String>>,
+) -> Result<(), String> {
+    let mark = random_hex(8);
+    let answer = client()
+        .get(format!(
+            "{base_url}/api/site/health?asked-by-the-harness={mark}"
+        ))
+        .timeout(Duration::from_secs(5))
+        .send()
+        .await
+        .map_err(|_| "nothing, as it was not listening or did not answer".to_owned())?;
+    if answer.status() != 200 {
+        return Err(format!("its health check status {}", answer.status()));
+    }
+    // The line is written as the request arrives, before it is answered, but it is read from the
+    // site's output by a task of its own, which may not have reached it yet.
+    let until = Instant::now() + Duration::from_secs(2);
+    loop {
+        if said
+            .lock()
+            .expect("what the site said")
+            .iter()
+            .any(|line| line.contains(&mark))
+        {
+            return Ok(());
+        }
+        if Instant::now() > until {
+            return Err("its health check, but it was another site that did".to_owned());
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
+
 /// The site, started by the first scenario that asks and the same for the rest, or the one the
 /// scenario started with settings of its own, while it runs.
+///
+/// A site the scenario started with no test control is not it: the control calls that go here are
+/// made of the run's site instead, which is over the same database, so that a scenario can still
+/// set up and read what the site it talks to keeps there.
 pub async fn site() -> RunningSite {
-    if let Some(another) = ANOTHER.lock().await.as_ref() {
+    if let Some(another) = ANOTHER
+        .lock()
+        .await
+        .as_ref()
+        .filter(|another| another.controlled)
+    {
         return another.running.clone();
     }
     STARTED.get_or_init(start).await.running.clone()
@@ -463,7 +544,7 @@ pub async fn site_told(settings: &[(&str, &str)]) -> RunningSite {
         told.insert((*name).to_owned(), (*value).to_owned());
     }
     end_another_site().await;
-    let (child, base_url) = spawn_site(&started.environment, &told).await;
+    let (child, base_url) = spawn_site(&started.environment, &told, Waited::ByTheControl).await;
     let running = RunningSite {
         base_url,
         token: started.running.token.clone(),
@@ -472,8 +553,118 @@ pub async fn site_told(settings: &[(&str, &str)]) -> RunningSite {
         child,
         running: running.clone(),
         settings: told,
+        controlled: true,
     });
     running
+}
+
+/// A site given no token, and so with no test control, over the same database as the run's other
+/// site, as a deployment is started. It is the site the scenario talks to until it ends; the
+/// control calls the scenario makes go to the run's site ([`site`]). Like every site the harness
+/// starts it is given no mail server, so what it sends it writes to files, and since the folder a
+/// site can be told to write them in is read only by a site with the control, it writes them where
+/// a site with no mail server does ([`emails_written_since`]).
+///
+/// Answers where it listens.
+pub async fn site_with_no_test_control() -> String {
+    let started = STARTED.get_or_init(start).await;
+    end_another_site().await;
+    let mut environment = started.environment.clone();
+    environment.remove("TEST_CONTROL_TOKEN");
+    // Said again here, though every site of the run is told it, because the harness knows this
+    // site for its own by the line it logs at information for its health check.
+    environment.insert("LOG_LEVEL".to_owned(), "info".to_owned());
+    let (child, base_url) =
+        spawn_site(&environment, &HashMap::new(), Waited::ByTheHealthCheck).await;
+    *ANOTHER.lock().await = Some(Another {
+        child,
+        running: RunningSite {
+            base_url: base_url.clone(),
+            token: String::new(),
+        },
+        settings: HashMap::new(),
+        controlled: false,
+    });
+    base_url
+}
+
+/// Where a site with no mail server writes what it sends when it has not been told a folder of
+/// the harness's own: `temp/emails` in the repository, the folder of the site's own build, which is
+/// this one's.
+fn the_sites_own_email_folder() -> PathBuf {
+    root().join("temp").join("emails")
+}
+
+/// The files of the emails a site with no test control has written to `address` since `since`,
+/// each read as the text it is.
+///
+/// The folder is the repository's, and so shared with whatever else has written there: what a
+/// developer's site sent, and what another run's site with no control sent. So only a file written
+/// since the scenario's own site was started, and to the address asked about, is counted. Another
+/// run started at the same moment, sending to the same address, would still be counted, which is
+/// accepted: only the scenarios of `site_fit_for_production.feature` send at all.
+///
+/// # Panics
+///
+/// Where the folder is there and cannot be read.
+pub fn emails_written_since(address: &str, since: std::time::SystemTime) -> Vec<String> {
+    let folder = the_sites_own_email_folder();
+    let Ok(entries) = std::fs::read_dir(&folder) else {
+        return Vec::new();
+    };
+    entries
+        .map(|entry| entry.unwrap_or_else(|failure| panic!("{}: {failure}", folder.display())))
+        .filter(|entry| {
+            entry
+                .metadata()
+                .and_then(|metadata| metadata.modified())
+                .is_ok_and(|modified| modified >= since)
+        })
+        .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+        .filter(|written| written.contains(&format!(r#"<dd id="to">{}</dd>"#, as_html(address))))
+        .collect()
+}
+
+/// `text` as a file of an email writes who it is to: as text in HTML, so that an address holding
+/// what HTML reads as markup is found as it was written.
+fn as_html(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
+}
+
+/// Tells the site a scenario started for itself to stop, as a host tells a deployed site to
+/// before it ends it, and waits for it to have stopped. The control calls that follow go to the
+/// run's site, which is over the same database.
+///
+/// # Panics
+///
+/// Where the scenario started no site of its own, or it does not stop within the time a host
+/// commonly allows.
+pub async fn tell_another_site_to_stop() {
+    let mut stopping = ANOTHER
+        .lock()
+        .await
+        .take()
+        .expect("The scenario started no site of its own to stop.");
+    let pid = stopping.child.id().expect("the site still running");
+    // The signal a host sends: the site's own handling of it is what is being held to, and the
+    // runtime ends a child only by killing it. Sent by the system's own `kill`, which every Unix
+    // machine the specs are run on has, rather than by a crate brought in for one signal.
+    let told = Command::new("kill")
+        .arg("-TERM")
+        .arg(pid.to_string())
+        .status()
+        .await
+        .expect("the site told to stop");
+    assert!(told.success(), "The site could not be told to stop.");
+    let stopped = tokio::time::timeout(Duration::from_secs(30), stopping.child.wait()).await;
+    if stopped.is_err() {
+        let _ = stopping.child.kill().await;
+        panic!("The site did not stop within 30 seconds of being told to.");
+    }
 }
 
 /// Stops the site a scenario started for itself, if it did.
