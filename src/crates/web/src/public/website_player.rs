@@ -23,17 +23,17 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::text::{by_name, folded_for_search};
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::dates::dated_with_year;
 use crate::errors::{Failed, encode_uri_component, not_there};
 use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, render};
 use crate::public::search::typed_in;
-use crate::public::tournament_lists::sent_page;
+use crate::public::tournament_lists::{dates_of_any_year, sent_page};
 use crate::public::website_players::PLAYERS_PATH;
 use crate::public::{PublicPages, fields_of};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::remembered_sorting::{FORGET, KEEP, Sortable, remembered_of, settle_what_was_pressed};
+use crate::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -162,13 +162,14 @@ pub fn register_website_player_page(
         get(
             move |State(mediator): State<Arc<Mediator>>,
                   slug: Result<Path<String>, PathRejection>,
+                  requested_at: RequestedAt,
                   request: Request| async move {
                 // An address whose escapes are no text is no slug either, and is not there.
                 let Ok(Path(slug)) = slug else {
                     return Ok(not_there());
                 };
                 let (parts, _) = request.into_parts();
-                website_player_page(&pages, &mediator, &slug, &parts).await
+                website_player_page(&pages, &mediator, &slug, requested_at, &parts).await
             },
         ),
     )
@@ -240,8 +241,9 @@ fn heading_of(here: &str, (column, order): (Column, Order), of: Column, words: &
     )
 }
 
-// A row leads to the player's own page in the tournament, not to the tournament's.
-fn row_shown(row: &TournamentOfPlayer, speaking: &Speaking<'_>) -> String {
+// A row leads to the player's own page in the tournament, not to the tournament's. Its dates are
+// those of a tournament of any year, `this_year` marked (tournament_lists.rs).
+fn row_shown(row: &TournamentOfPlayer, speaking: &Speaking<'_>, this_year: &str) -> String {
     format!(
         r#"            <tr{}><td class="tournament-dates">{}</td><td><a href="/{}">{}</a></td></tr>"#,
         if row.national || row.international {
@@ -249,11 +251,7 @@ fn row_shown(row: &TournamentOfPlayer, speaking: &Speaking<'_>) -> String {
         } else {
             ""
         },
-        escape(&dated_with_year(
-            &row.starts,
-            &row.finishes,
-            speaking.language.tag
-        )),
+        dates_of_any_year(&row.starts, &row.finishes, speaking.language.tag, this_year),
         escape(&row.player_address),
         escape(&row.name),
     )
@@ -302,6 +300,7 @@ async fn website_player_page(
     pages: &PublicPages,
     mediator: &Mediator,
     slug: &str,
+    requested_at: RequestedAt,
     request: &Parts,
 ) -> Result<Response, Failed> {
     let (address, headers, extensions) = (&request.uri, &request.headers, &request.extensions);
@@ -343,9 +342,11 @@ async fn website_player_page(
     let rows = sorted_by(asked.tournaments, column, order);
 
     let here = format!("{PLAYERS_PATH}/{}", encode_uri_component(&slug));
+    // This year by the server's clock, in UTC, as the year of a tournament's address is.
+    let this_year = requested_at.moment().utc_year().to_string();
     let lines = rows
         .iter()
-        .map(|row| row_shown(row, &speaking))
+        .map(|row| row_shown(row, &speaking, &this_year))
         .collect::<Vec<_>>()
         .join("\n");
     let usual = usual_order(&here, remembered.is_some(), &speaking);

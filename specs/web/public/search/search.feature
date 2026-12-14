@@ -276,10 +276,6 @@ Feature: A reader searches the website for tournaments, players and competitions
       When the page at "/search?q=spring" is opened
       Then "Spring Open" is dated "10-12 Oct 2026" in the found tournaments
 
-    Scenario: The dates are as wide as they need to be and no wider
-      When the page at "/search?q=spring" is opened
-      Then the dates of the found tournaments are on one line
-
     Scenario: On a phone the country's column is left out
       Given a viewport 375 pixels wide
       When the page at "/search?q=spring" is opened
@@ -320,6 +316,56 @@ Feature: A reader searches the website for tournaments, players and competitions
       And the tournament "Spring Open" finishes on "2026-10-12"
       When the page at "/search?q=spring" is opened
       Then "Spring Open" is dated "10-12 oct 2026" in the found tournaments
+
+  Rule: On a phone the dates are as short as the other lists', and a tournament of this year says no year
+
+    What is found is of any year, as the tournaments a reader visited are
+    (`visited_tournaments.feature`), so its dates are written as theirs: on a
+    phone, dates that run into another month may break before their hyphen,
+    each end kept whole, a year that is this year by the server's clock is left
+    out, and any other is put on a line of its own beneath the dates. The
+    column is then as narrow as the other lists' and the names have the rest.
+    From a tablet's width there is room, and every year is said beside the
+    dates.
+
+    Background:
+      Given a viewport 375 pixels wide
+      And the server's clock reads "2026-10-01T10:00:00Z"
+
+    Scenario: A tournament of this year says no year on a phone
+      Given the tournament "Spring Open" starts on "2026-10-10"
+      And the tournament "Spring Open" finishes on "2026-10-12"
+      When the page at "/search?q=spring" is opened
+      Then the dates of "Spring Open" in the found tournaments are on 1 line
+      And the first line of the dates of "Spring Open" in the found tournaments is "10-12 Oct"
+
+    Scenario: A tournament of another year says its year on a second line
+      Given the tournament "Spring Open" starts on "2025-10-10"
+      And the tournament "Spring Open" finishes on "2025-10-12"
+      When the page at "/search?q=spring" is opened
+      Then the dates of "Spring Open" in the found tournaments are on 2 lines
+      And the second line of the dates of "Spring Open" in the found tournaments is "2025"
+
+    Scenario: Dates that run into another month are broken before their hyphen
+      Given the tournament "Spring Open" starts on "2026-10-29"
+      And the tournament "Spring Open" finishes on "2026-12-03"
+      When the page at "/search?q=spring" is opened
+      Then the dates of "Spring Open" in the found tournaments are on 2 lines
+      And the second line of the dates of "Spring Open" in the found tournaments is "-03 Dec"
+
+    Scenario: A competition's dates are written as its tournament's
+      Given the tournament "Spring Open" starts on "2025-10-10"
+      And the tournament "Spring Open" finishes on "2025-10-12"
+      When the page at "/search?q=block" is opened
+      Then the second line of the dates of "Block A" in the found competitions is "2025"
+
+    Scenario: From a tablet's width the dates and their year are on one line
+      Given a viewport 768 pixels wide
+      And the tournament "Spring Open" starts on "2026-10-29"
+      And the tournament "Spring Open" finishes on "2026-12-03"
+      When the page at "/search?q=spring" is opened
+      Then the dates of "Spring Open" in the found tournaments are on 1 line
+      And "Spring Open" is dated "29 Oct-03 Dec 2026" in the found tournaments
 
   Rule: A national or international tournament is bold along its whole row
 

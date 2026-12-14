@@ -18,19 +18,20 @@ use croquetscores_application::operations::tournaments::searching::{SearchFound,
 use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
-use crate::dates::dated_with_year;
 use crate::errors::Failed;
 use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, PageName, Shell, render};
 use crate::public::tournament_lists::{
-    Column, Order, Sorting, pressed, sent_page, sorted_by, sorting_read, sorting_written,
+    Column, Order, Sorting, dates_of_any_year, pressed, sent_page, sorted_by, sorting_read,
+    sorting_written,
 };
 use crate::public::{PublicPages, fields_of};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::remembered_sorting::{
     FORGET, KEEP, Sortable, remembered_of, set_in, settle_what_was_pressed, written_as_a_query,
 };
+use crate::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -67,9 +68,11 @@ pub fn register_search_page(
     router.route(
         SEARCH_PATH,
         get(
-            move |State(mediator): State<Arc<Mediator>>, request: Request| async move {
+            move |State(mediator): State<Arc<Mediator>>,
+                  requested_at: RequestedAt,
+                  request: Request| async move {
                 let (parts, _) = request.into_parts();
-                search_page(&pages, &mediator, &parts).await
+                search_page(&pages, &mediator, requested_at, &parts).await
             },
         ),
     )
@@ -123,6 +126,9 @@ struct Asked<'a> {
     // How each was last sorted on the reader's device, which sorts it where the address says
     // nothing it can use.
     remembered: HashMap<String, String>,
+    // This year by the server's clock, in UTC, as the year of a tournament's address is, which a
+    // phone leaves out of the dates (tournament_lists.rs).
+    this_year: String,
 }
 
 impl Asked<'_> {
@@ -237,6 +243,7 @@ fn results_found(
 async fn search_page(
     pages: &PublicPages,
     mediator: &Mediator,
+    requested_at: RequestedAt,
     request: &Parts,
 ) -> Result<Response, Failed> {
     let (address, headers, extensions) = (&request.uri, &request.headers, &request.extensions);
@@ -284,6 +291,7 @@ async fn search_page(
             })
             .collect(),
         remembered: remembered_of(headers, PAGE),
+        this_year: requested_at.moment().utc_year().to_string(),
     };
 
     let results = if !searched {
@@ -398,7 +406,13 @@ fn sport_of(tournament: &TournamentFound) -> String {
 }
 
 // A tournament and a competition are drawn alike, but for the tournament a competition is in.
-fn row_shown(pages: &PublicPages, speaking: &Speaking<'_>, kind: Kind, row: &Row<'_>) -> String {
+fn row_shown(
+    pages: &PublicPages,
+    speaking: &Speaking<'_>,
+    this_year: &str,
+    kind: Kind,
+    row: &Row<'_>,
+) -> String {
     format!(
         r#"                <tr class="search-{}"{}>
                   <td class="tournament-dates">{}</td>
@@ -408,11 +422,12 @@ fn row_shown(pages: &PublicPages, speaking: &Speaking<'_>, kind: Kind, row: &Row
                 </tr>"#,
         kind.written(),
         if row.bold { " data-bold" } else { "" },
-        escape(&dated_with_year(
+        dates_of_any_year(
             &row.tournament.starts,
             &row.tournament.finishes,
-            speaking.language.tag
-        )),
+            speaking.language.tag,
+            this_year
+        ),
         sport_of(row.tournament),
         flag_of(pages, speaking, row.tournament),
         escape(row.address),
@@ -497,7 +512,7 @@ fn table(
         (&row.tournament.starts, row.name)
     })
     .into_iter()
-    .map(|row| row_shown(pages, speaking, kind, row))
+    .map(|row| row_shown(pages, speaking, &asked.this_year, kind, row))
     .collect::<Vec<_>>()
     .join("\n");
     let usual = if kept.is_some() {
