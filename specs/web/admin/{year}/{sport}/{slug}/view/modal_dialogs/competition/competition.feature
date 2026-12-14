@@ -17,11 +17,15 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
   competition (`competitions_tab.feature`), so that adding and changing
   cannot come to ask different things. Opened from Edit, it is titled "Edit
   Competition", its button is Save, and it begins on what the competition is:
-  its name and its shape. Its kind is not asked: a block is not made a
-  knockout by changing it (`update_block.feature`, `update_knockout.feature`,
-  `update_swiss.feature`), so the dialog does not offer what it could only
-  refuse. Save keeps the change and closes the dialog, since a competition is
-  changed one at a time, and the reader is back on the Edit they pressed.
+  its kind, its name and its shape. A block, a knockout or a Swiss is made
+  another kind by choosing it and saying the new shape, as when adding, until
+  a game is kept in it (`change_competition_kind.feature`). Whether it has one
+  is not known beforehand: a change refused for it is said above the fields
+  on Save, as `Tournament.CompetitionHasGames`. A losers knockout takes its
+  players and places from another knockout, so its kind is not offered, as its
+  places are not. Save keeps the change and closes the dialog, since a
+  competition is changed one at a time, and the reader is back on the Edit
+  they pressed.
 
   A knockout that has a game has players placed in its draw, and a change to
   its places would move them, so it is refused with
@@ -1578,17 +1582,31 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
       When "Edit" is pressed on the competition "Main Event"
       Then "Final" says "3"
 
-    Scenario Outline: The kind is not offered
+    Scenario: The kind begins as the competition's
+      Given "organiser@example.com" has added the knockout "Main Event" to "Spring Open"
+      And the competitions of "Spring Open" are open
+      When "Edit" is pressed on the competition "Main Event"
+      Then the kind chosen is "Knockout"
+
+    Scenario Outline: The kind is offered on Edit
       Given "organiser@example.com" has added the block "Block A" to "Spring Open"
       And the competitions of "Spring Open" are open
       When "Edit" is pressed on the competition "Block A"
-      Then the competition dialog does not ask for "<kind>"
+      Then the kind "<kind>" is offered
 
       Examples:
         | kind     |
         | Block    |
         | Knockout |
         | Swiss    |
+
+    Scenario: The kind of a losers knockout is not offered
+      Given the knockout is to have a draw of 8 places
+      And "organiser@example.com" has added the knockout "Main Event" to "Spring Open"
+      And "organiser@example.com" has added the losers knockout "Plate" to "Spring Open" for the losers of the first round of "Main Event"
+      And the competitions of "Spring Open" are open
+      When "Edit" is pressed on the competition "Plate"
+      Then the competition dialog does not ask for "Knockout"
 
   Rule: Save keeps the change and closes the dialog
 
@@ -1623,6 +1641,28 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
       And "3" is typed as the "Final"
       When "Save" is pressed
       Then the second round of the knockout "Main Event" of "Spring Open" is the best of 3
+
+    Scenario Outline: A competition made another kind is kept so
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the competitions of "Spring Open" are open
+      And "Edit" is pressed on the competition "Block A"
+      And the kind "<kind>" is chosen
+      When "Save" is pressed
+      Then the competition "Block A" of "Spring Open" is a <kind kept>
+
+      Examples:
+        | kind     | kind kept |
+        | Knockout | knockout  |
+        | Swiss    | Swiss     |
+
+    Scenario: A block made a knockout has the places chosen
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the competitions of "Spring Open" are open
+      And "Edit" is pressed on the competition "Block A"
+      And the kind "Knockout" is chosen
+      And 16 places are chosen
+      When "Save" is pressed
+      Then the knockout "Block A" of "Spring Open" has 16 places
 
     Scenario: Save closes the dialog
       Given "organiser@example.com" has added the block "Block A" to "Spring Open"
@@ -1750,6 +1790,19 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
       When "Save" is pressed
       Then the competition dialog says "Tournament.AdvantageHasGames" above the fields
 
+    Scenario: A competition with a score is not made another kind
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block A" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Block A" of "Spring Open"
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block A" of "Spring Open"
+      And the competitions of "Spring Open" are open
+      And "Edit" is pressed on the competition "Block A"
+      And the kind "Knockout" is chosen
+      When "Save" is pressed
+      Then the competition dialog says "Tournament.CompetitionHasGames" above the fields
+
     Scenario: A competition with a score can still be renamed
       Given the site is told Advantage Golf Croquet is offered
       And the tournament "Spring Open" is for the sport "gc"
@@ -1797,6 +1850,21 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
       Given a browser that asks for "en-XA"
       And the competitions of "Spring Open" are open
       And the way to add a competition is pressed
+      When the competition dialog is sent as it is
+      Then the competition dialog says what it refused
+      And every word in the competition dialog is in the test locale
+
+    Scenario: A refused change of kind is in the reader's language
+      Given a browser that asks for "en-XA"
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block A" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Block A" of "Spring Open"
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block A" of "Spring Open"
+      And the competitions of "Spring Open" are open
+      And the way to edit the competition "Block A" is pressed
+      And the kind of competition is chosen to be a knockout
       When the competition dialog is sent as it is
       Then the competition dialog says what it refused
       And every word in the competition dialog is in the test locale

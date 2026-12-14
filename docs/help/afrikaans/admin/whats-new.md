@@ -6,6 +6,8 @@
 
 ### Kompetisies
 
+- **'n Kompetisie se soort kan verander word totdat 'n spel daarin gehou word.** **Wysig** vra nou die soort, so 'n blok, 'n uitskakeling of 'n Switsers kan enige van die ander gemaak word, met sy nuwe vorm, eerder as om geargiveer en weer bygevoeg te word. Sodra 'n spel daarin gehou word, word die verandering geweier. 'n Verloorders-uitskakeling se soort word nie aangebied nie.
+
 - **Daar word oor 'n walkover gevra, hoe dit ook al geskryf word.** "wo", "walkover", "walk over" en "walk-over" in 'n telling maak nou die dialoog oop wat vra of die opponent onttrek moet word, soos "w/o" gedoen het. Dit is die Engelse woorde wat die webwerf soek. Woorde wat net die letters bevat, soos "two" of "won", doen dit nie.
 
 - **Die Uitslae-oortjie wys Wysig se potlood en Argiveer se asblik op 'n foon.** Die knoppies is as leë blokkies geteken.

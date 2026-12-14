@@ -66,7 +66,7 @@ Trykk på **Legg til**. Konkurransen legges til, dialogen sier fra om det, og na
 
 ## Å endre en konkurranse {#changing-a-competition}
 
-**Rediger** åpner den samme dialogen på konkurransen, med tittelen Rediger konkurranse, med navnet, formen og hvordan den spilles og telles som de er. Slaget spørres det ikke om, siden en blokk ikke gjøres til en utslagning ved å endre den: en konkurranse av feil slag arkiveres og legges til på nytt. Trykk på **Lagre** for å beholde endringen og lukke dialogen.
+**Rediger** åpner den samme dialogen på konkurransen, med tittelen Rediger konkurranse, med navnet, formen og hvordan den spilles og telles som de er. Det spørres også om slaget, som begynner på dens eget: en blokk, en utslagning eller en sveitsisk kan gjøres til hvilken som helst av de andre ved å velge den og oppgi den nye formen, som når den legges til, inntil et parti er lagret i den, arkiverte og trukne medregnet. Etter det avvises endringen. En taperutslagning tar spillerne og plassene sine fra en annen utslagning, så det spørres ikke om slaget, og en utslagning som en annen tar taperne fra, beholder slaget, også når taperutslagningen er arkivert, siden den kan gjenopprettes. Trykk på **Lagre** for å beholde endringen og lukke dialogen.
 
 En utslagning som har et parti, har spillere plassert i trekningen, og en endring av plassene ville flytte dem, så den avvises når et parti er lagt inn. Rundenes best av kan fortsatt endres.
 

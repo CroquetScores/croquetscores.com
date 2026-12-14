@@ -104,6 +104,16 @@ pub enum TournamentError {
     NotAKnockout,
     /// The competition is not a Swiss.
     NotASwiss,
+    /// The competition is a test, which is not made a block, a knockout or a Swiss.
+    NotABlockKnockoutOrSwiss,
+    /// The competition is already of the kind it was asked to be made, so what was asked is an
+    /// update of it and not a change of kind.
+    CompetitionAlreadyThatKind,
+    /// The competition has a game kept, archived or withdrawn among them, so its kind is fixed.
+    CompetitionHasGames,
+    /// A losers knockout's players and places come from the knockout it takes losers from, so it
+    /// is not made another kind.
+    LosersKnockoutKindFixed,
     /// The change to the draw moves a player who has games.
     KnockoutPlayerHasGames,
     /// A round with a decided match cannot be made a shorter best-of.
@@ -206,6 +216,10 @@ impl TournamentError {
             Self::NotABlock => "Tournament.NotABlock",
             Self::NotAKnockout => "Tournament.NotAKnockout",
             Self::NotASwiss => "Tournament.NotASwiss",
+            Self::NotABlockKnockoutOrSwiss => "Tournament.NotABlockKnockoutOrSwiss",
+            Self::CompetitionAlreadyThatKind => "Tournament.CompetitionAlreadyThatKind",
+            Self::CompetitionHasGames => "Tournament.CompetitionHasGames",
+            Self::LosersKnockoutKindFixed => "Tournament.LosersKnockoutKindFixed",
             Self::KnockoutPlayerHasGames => "Tournament.KnockoutPlayerHasGames",
             Self::KnockoutRoundHasDecidedMatch => "Tournament.KnockoutRoundHasDecidedMatch",
             Self::KnockoutLaterRoundHasGames => "Tournament.KnockoutLaterRoundHasGames",

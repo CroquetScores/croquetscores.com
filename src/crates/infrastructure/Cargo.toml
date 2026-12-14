@@ -602,6 +602,11 @@ path = "../../../specs/application/operations/tournaments/add_swiss.steps.rs"
 harness = false
 
 [[test]]
+name = "change_competition_kind"
+path = "../../../specs/application/operations/tournaments/change_competition_kind.steps.rs"
+harness = false
+
+[[test]]
 name = "update_swiss"
 path = "../../../specs/application/operations/tournaments/update_swiss.steps.rs"
 harness = false
