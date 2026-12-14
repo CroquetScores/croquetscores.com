@@ -83,11 +83,11 @@ jobs:
         working-directory: /srv/croquetscores/site/rust
 
       # What was built for the last deploy of main, so that a deploy of a few changes builds only
-      # those. Restored for any commit and saved only from a build of main's own head: every run is
-      # started from main, so a cache saved by a build of a branch's commit would be in main's
-      # scope and restored by the next deploy of main, with whatever that branch's build scripts
-      # had left in the registry or the target folder.
-      - uses: actions/cache/restore@v4
+      # those. Used only by a build of main's own head: every run is started from main, so the
+      # cache is main's, and a branch's commit is built from nothing, so that neither what main
+      # built is handed to a branch's build scripts nor what they leave is kept for main.
+      - if: steps.commit.outputs.commit == github.sha
+        uses: actions/cache/restore@v4
         id: cache
         with:
           path: |
