@@ -220,7 +220,10 @@ Feature: A tournament's page lists its games, the most recent first
   Rule: A name and what is known of the player are each kept whole, and wrap only between them
 
     # A name is never broken, nor is what is known of the player. Where they do not fit
-    # on a row together, it is the row that breaks, between the two.
+    # on a row together, it is the row that breaks, between the two. On a phone the
+    # meta-data always has a row of its own, so that the name has the width of the
+    # window to itself; on anything wider than a phone, a tablet included, it is
+    # beside the name where there is room, so that a game's line reads as one line.
 
     Scenario: A player's name is never broken, on a phone
       Given a viewport 320 pixels wide
@@ -272,8 +275,8 @@ Feature: A tournament's page lists its games, the most recent first
       When the page at "/2026/ac/spring-open" is opened
       Then the first line of the first game has its meta-data below its name
 
-    Scenario: A game's meta-data is always on a row beneath the name on a tablet held upright
-      Given a viewport 800 pixels wide and 1000 pixels high
+    Scenario: A game's meta-data is on a row beneath the name on the widest of phones
+      Given a viewport 639 pixels wide
       And the player is to have the handicap "4"
       And the player is to represent "Canterbury"
       And the player is to fly the flag "nz"
@@ -283,7 +286,29 @@ Feature: A tournament's page lists its games, the most recent first
       When the page at "/2026/ac/spring-open" is opened
       Then the first line of the first game has its meta-data below its name
 
-    Scenario: A game's meta-data is always on a row beneath the name on a tablet held sideways
+    Scenario: A game's meta-data is beside the name on the narrowest of screens wider than a phone
+      Given a viewport 640 pixels wide
+      And the player is to have the handicap "4"
+      And the player is to represent "Canterbury"
+      And the player is to fly the flag "nz"
+      And "organiser@example.com" has added the player "Chris Third" to "Spring Open"
+      And "organiser@example.com" has entered the player "Chris Third" in "Block A" of "Spring Open"
+      And "Chris Third" has beaten "Sam Someone" 26 to 17 in "Block A" of "Spring Open"
+      When the page at "/2026/ac/spring-open" is opened
+      Then the first line of the first game has its meta-data beside its name
+
+    Scenario: A game's meta-data is beside the name on a tablet held upright
+      Given a viewport 800 pixels wide and 1000 pixels high
+      And the player is to have the handicap "4"
+      And the player is to represent "Canterbury"
+      And the player is to fly the flag "nz"
+      And "organiser@example.com" has added the player "Chris Third" to "Spring Open"
+      And "organiser@example.com" has entered the player "Chris Third" in "Block A" of "Spring Open"
+      And "Chris Third" has beaten "Sam Someone" 26 to 17 in "Block A" of "Spring Open"
+      When the page at "/2026/ac/spring-open" is opened
+      Then the first line of the first game has its meta-data beside its name
+
+    Scenario: A game's meta-data is beside the name on a tablet held sideways
       Given a viewport 1024 pixels wide and 768 pixels high
       And the player is to have the handicap "4"
       And the player is to represent "Canterbury"
@@ -292,7 +317,7 @@ Feature: A tournament's page lists its games, the most recent first
       And "organiser@example.com" has entered the player "Chris Third" in "Block A" of "Spring Open"
       And "Chris Third" has beaten "Sam Someone" 26 to 17 in "Block A" of "Spring Open"
       When the page at "/2026/ac/spring-open" is opened
-      Then the first line of the first game has its meta-data below its name
+      Then the first line of the first game has its meta-data beside its name
 
     Scenario: The winner's score is beside their name on a phone
       Given a viewport 375 pixels wide
