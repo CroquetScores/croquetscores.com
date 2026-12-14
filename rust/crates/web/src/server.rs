@@ -7,23 +7,18 @@
 //! mediator through the router it is put on.
 //!
 //! What `server.ts` puts together and the Rust site does not yet have is left out until the item
-//! that brings it, rather than stood in for: the routes and pages, and the handlers they send to,
-//! since a handler registered with nothing to send it is wiring no scenario holds. A route that is
-//! in Rust brings its handler here with it ([`give_the_api_its_operations`]). Left out too are the
-//! log's copy in the database, the sessions, the email queue, the help and its search, and the
-//! world rankings. Each is added here by its own item, as a part applied to the router in turn,
-//! the way the security headers are. The test control is laid over the router that way too,
-//! on a site given a token and on no other, and has so far only the parts its feature's rules have
-//! brought. One of those is the making of an account, so asking for a way back in and forgetting
-//! are registered here, with the email queue they write to, on a site with the control and no
-//! other, since the control is so far all that sends them ([`give_the_control_accounts`]).
-//! Registering and confirming are registered on every site, since the register page and the page
-//! the link opens send them ([`give_the_accounts_their_operations`]). Another is the
-//! making of a tournament, with its commentaries and their comments and its teams, which the
-//! control sends as the site's own pages and dialogs do, so it registers none of those itself
-//! ([`give_the_control_tournaments`]): starting a commentary, changing its title and adding,
-//! editing and deleting a comment are registered on every site, since a tournament's public pages
-//! send them ([`give_the_notes_and_commentaries_their_operations`]).
+//! that brings it, rather than stood in for: a handler registered with nothing to send it is
+//! wiring no scenario holds, so a route that is in Rust brings its handler here with it
+//! ([`give_the_api_its_operations`]). The parts every request goes through are applied to the
+//! router in turn, the way the security headers are ([`router`]). The test control is laid over
+//! the router that way too, on a site given a token and on no other. It makes accounts by the
+//! commands the pages of accounts send, which are registered on every site
+//! ([`give_the_accounts_their_operations`]), and registers only what nothing but the control sends
+//! ([`give_the_control_accounts`]). It makes tournaments, with their commentaries and their
+//! comments and their teams, by the commands the site's own pages and dialogs send, so it registers
+//! none of those itself ([`give_the_control_tournaments`]): starting a commentary, changing its
+//! title and adding, editing and deleting a comment are registered on every site, since a
+//! tournament's public pages send them ([`give_the_notes_and_commentaries_their_operations`]).
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
@@ -32,37 +27,37 @@
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
 //! a request is for, the language it is spoken to in, its theme and its reader. Who the reader is
-//! is handed in by whatever serves the site ([`Serving`]), since what it stands on is not in Rust
-//! yet: the sessions. So is what tells the administrator of a failure, as [`ErrorMapping`] takes
-//! it, since what sends email is chosen with the rest of what the site is served with and nothing
-//! here serves it yet: the error report, made here from the settings ([`report_failures`]), and
-//! the database outage, made here from them too ([`tell_of_outages`]). Each tells
-//! the administrator the settings name, from that address, in an email written by the site's
-//! email writer and handed straight to whatever sends email, without the queue.
+//! is handed in by whatever serves the site ([`Serving`]), which tells it by the sessions
+//! (session.rs). So is what tells the administrator of a failure, as [`ErrorMapping`] takes it,
+//! since what sends email is chosen with the rest of what the site is served with: the error
+//! report, made here from the settings ([`report_failures`]), and the database outage, made here
+//! from them too ([`tell_of_outages`]). Each tells the administrator the settings name, from that
+//! address, in an email written by the site's email writer and handed straight to whatever sends
+//! email, without the queue.
 //!
-//! The switch for maintenance is in Rust (maintenance.rs) and is not applied here yet: it is laid
-//! beneath the placing of a request, its language and its theme, and over what knows the reader,
-//! which are all laid here. The switch it reads is made here, kept where the TypeScript site keeps
-//! it (`file_database_access.rs`) or where the settings say, and handed to the test control, which
-//! turns it off and on; the item that brings maintenance lays the refusal over the site with it.
+//! The switch for maintenance (maintenance.rs) is laid here, beneath the placing of a request, its
+//! language and its theme, and over what knows the reader, where whatever serves the site hands it
+//! in ([`Serving`]). The switch it reads is made here, kept where the TypeScript site keeps it
+//! (`file_database_access.rs`) or where the settings say, and handed to the test control, which
+//! turns it off and on.
 //!
-//! The assets are in Rust (assets.rs) and are not applied here: they count the reader by the
-//! address of the connection, which a router has only when it is served from a socket with
+//! The assets (assets.rs) are not applied here: they count the reader by the address of the
+//! connection, which a router has only when it is served from a socket with
 //! `into_make_service_with_connect_info::<SocketAddr>()`. The site as a command (src/bin/site.rs)
 //! applies them, among the routes this is handed, and serves it that way.
 //!
-//! The limit on pages is in Rust (`page_limit.rs`) and is not applied here either, for the same
-//! reason: it counts by the address of the connection, as the assets do. The site as a command
-//! serves it from a socket and does not lay it yet: the item that brings it lays it over the
-//! routes and their fallback, so that an address nothing answers is counted as a page is, and
-//! beneath what knows the reader, since a reader who is signed in is not counted, with the
-//! allowance the settings give (`page_requests_a_minute`), the proxies they believe and the
-//! application's clock; until then `page_rate_limit.steps.rs` lays it there.
+//! The limit on pages (`page_limit.rs`) counts by the address of the connection too, so it is laid
+//! here only where whatever serves the site says how many pages an address is allowed
+//! ([`Serving::page_requests_a_minute`]), as the site as a command does; a router sent requests in
+//! process has no address to count by. It is laid over the routes and their fallback, so that an
+//! address nothing answers is counted as a page is, and beneath what knows the reader, since a
+//! reader who is signed in is not counted, with the proxies the settings believe and the
+//! application's clock, as `server.ts` lays it after the reader is known.
 //!
-//! The sending of the email queue is in Rust (`email_queue_sending.rs`) and is not started here
-//! either: it is started once the site is listening, and stopped as it stops. The site as a command
-//! listens and does not start it yet: the item that brings it has the Postgres queue answer what
-//! the sending asks of it, and starts it there.
+//! The sending of the email queue (`email_queue_sending.rs`) is not started here: it is started
+//! once the site is listening, and stopped as it stops, which only whatever serves the site knows.
+//! What it sends is made here ([`the_email_queue_to_send`]), the Postgres queue answering what the
+//! sending asks of it, and the site as a command starts it.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -452,11 +447,13 @@ use crate::answered_to_the_end::answer_to_the_end;
 use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
 use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
+use crate::email_queue_sending::QueueToSend;
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
 use crate::help_pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
+use crate::page_limit::limit_pages;
 use crate::page_preview::preview_pages;
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
@@ -907,10 +904,8 @@ fn handled_requests(
 /// The rest of an account's operations come here from the control's as the pages that send them
 /// arrive (#1178).
 ///
-/// What a registration queues is not sent yet, since nothing sends the queue
-/// (`email_queue_sending.rs`); that comes with a later feature of #1178. Until then a site given no
-/// token takes a registration and sends nobody the link to confirm it, so it is not fit to be
-/// deployed, which nothing deploys it to (#1178).
+/// What a registration queues is sent by the sending of the queue, which whatever serves the site
+/// starts on a site given no token ([`the_email_queue_to_send`]).
 ///
 /// # Errors
 ///
@@ -1287,15 +1282,15 @@ pub fn google_routes(
 /// a session for one in the sessions the site keeps, through what it is handed here. Nothing is
 /// done to a site given no token, whose mediator gets no handler that nothing would send.
 ///
-/// The writer and the sender are those the site is served with, which what serves it chooses, as
-/// it chooses them for the error report ([`report_failures`]). Nothing sends the queue here yet
-/// (`email_queue_sending.rs`), so a scenario finds what was queued in the queue. Whether a password
-/// has been breached is asked of the control's stand-in, which the application was built with
-/// ([`Application::breached_passwords`]), and which says none is unless Have I Been Pwned has been
-/// taken down. The passwords are hashed and checked as `server.ts` hashes and checks them: today's
-/// way, and the old site's for an account brought over from it, with the old site's salt from the
-/// settings. Without the salt an account brought over matches no password, and none can be brought
-/// over.
+/// The writer and the sender are those the site is served with, which what serves it chooses, as it
+/// chooses them for the error report ([`report_failures`]). A site given a token never sends the
+/// queue ([`the_email_queue_to_send`]), so a scenario finds what was queued in the queue. Whether a
+/// password has been breached is asked of the control's stand-in, which the application was built
+/// with ([`Application::breached_passwords`]), and which says none is unless Have I Been Pwned has
+/// been taken down. The passwords are hashed and checked as `server.ts` hashes and checks them:
+/// today's way, and the old site's for an account brought over from it, with the old site's salt
+/// from the settings. Without the salt an account brought over matches no password, and none can be
+/// brought over.
 ///
 /// # Errors
 ///
@@ -3605,6 +3600,42 @@ pub fn tell_of_outages(
     })
 }
 
+/// What the sending of the email queue sends (`email_queue_sending.rs`), on a site given no token:
+/// the queue every operation queues to, writing with `writer` and sending with `sender`, and
+/// sealing and opening with the accounts' keys. Whatever serves the site starts the sending once
+/// it is listening, and stops it before it closes the pool, as `server.ts` sends it while the
+/// server is listening.
+///
+/// Nothing on a site given a token, as `server.ts` sends nothing there: what such a site has
+/// queued is what a scenario reads from the queue through the control, and an email sent is an
+/// email taken out of the queue before the scenario read it.
+#[must_use]
+pub fn the_email_queue_to_send(
+    application: &Application,
+    writer: Arc<dyn EmailWriter>,
+    sender: Arc<dyn EmailSender>,
+) -> Option<Arc<dyn QueueToSend>> {
+    if application.test_control.is_some() {
+        return None;
+    }
+    Some(Arc::new(PostgresEmailQueue::new(
+        Arc::clone(&application.unit_of_work),
+        Arc::clone(&application.account_keys),
+        writer,
+        sender,
+        &application.config.administrator_email_address,
+    )))
+}
+
+// The queue in Postgres, as the sending asks of a queue. Here, since this is the one place outside
+// the infrastructure that names it.
+#[async_trait]
+impl QueueToSend for PostgresEmailQueue {
+    async fn send_due(&self, at: ReadOnlyDate) -> Result<(), Failure> {
+        Self::send_due(self, at).await
+    }
+}
+
 /// What the site is served with, besides its routes.
 ///
 /// Its `Debug` writes out the proxies it believes and whether search engines are welcome, and
@@ -3631,6 +3662,10 @@ pub struct Serving {
     /// for a site put together without it, such as one a feature of the web tier's own lays it
     /// over itself.
     pub maintenance: Option<Maintenance>,
+    /// How many pages an address may ask for in a minute (`page_limit.rs`), and nothing for a site
+    /// that is not served from a socket, which has no address to count a request by, or one a
+    /// feature of the web tier's own lays the limit over itself.
+    pub page_requests_a_minute: Option<u32>,
 }
 
 impl fmt::Debug for Serving {
@@ -3657,17 +3692,18 @@ pub fn give_the_control_the_build(application: &mut Application, build: Arc<Admi
 /// (`requested_at.rs`), placed on the website it was sent to (site.rs), spoken to in its language
 /// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
 /// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
-/// reader (reader.rs), and refused where it would change something and came from another site
-/// (`cross_site.rs`); every page a reader is sent to is given its canonical link and its preview as
-/// it leaves all of those (`page_preview.rs`); every failure is answered as errors.rs says, over all
-/// of those, since an error page is drawn with them; every page, an error page included, is given
-/// the links to the manifest and to the website's pictures (`web_app_manifest.rs`); every
-/// answer, an error page included, tells search engines what they are asked (`search_engines.rs`);
-/// the security headers are laid over the whole of it (`security_headers.rs`); and every request is
-/// logged as it arrives and once it is answered, over all of that (`request_log.rs`). The robots
-/// file is added to the routes here, since every site served this way has one, as it has the
-/// header, and an address holding a null character is answered as not there before any route is
-/// asked (errors.rs).
+/// reader (reader.rs), counted against the pages its address may ask for in a minute where
+/// `serving` gives an allowance (`page_limit.rs`), and refused where it would change something and
+/// came from another site (`cross_site.rs`); every page a reader is sent to is given its canonical
+/// link and its preview as it leaves all of those (`page_preview.rs`); every failure is answered as
+/// errors.rs says, over all of those, since an error page is drawn with them; every page, an error
+/// page included, is given the links to the manifest and to the website's pictures
+/// (`web_app_manifest.rs`); every answer, an error page included, tells search engines what they
+/// are asked (`search_engines.rs`); the security headers are laid over the whole of it
+/// (`security_headers.rs`); and every request is logged as it arrives and once it is answered, over
+/// all of that (`request_log.rs`). The robots file is added to the routes here, since every site
+/// served this way has one, as it has the header, and an address holding a null character is
+/// answered as not there before any route is asked (errors.rs).
 ///
 /// The test control, where the site has one, is beneath the stamping and over the placing, as the
 /// TypeScript site's hook runs after the one that stamps and before the one that places: so that
@@ -3692,7 +3728,16 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
         .method_not_allowed_fallback(|| async { not_there() });
     let routes = not_there_with_null_characters(routes).with_state(Arc::clone(&serving.mediator));
     let refusing = refuse_cross_site(routes, &serving.trusted_proxies);
-    let known = know_the_reader(refusing, serving.reader);
+    let limited = match serving.page_requests_a_minute {
+        Some(allowance) => limit_pages(
+            refusing,
+            allowance,
+            Arc::clone(&serving.clock),
+            &serving.trusted_proxies,
+        ),
+        None => refusing,
+    };
+    let known = know_the_reader(limited, serving.reader);
     let read = read_themes(match serving.maintenance {
         Some(maintenance) => refuse_while_database_access_is_off(known, maintenance),
         None => known,

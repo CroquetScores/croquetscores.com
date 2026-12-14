@@ -227,6 +227,17 @@ pub fn settings_for_a_site(
     ]
 }
 
+/// How the harness knows that a site it started is up, and is the one it started and not another
+/// run's that took its port.
+#[derive(Clone, Copy, Debug)]
+pub enum Waited {
+    /// By its test control, which only a site given the run's token answers.
+    ByTheControl,
+    /// By its health check, as whatever watches a deployed site asks it, for a site given no
+    /// token and so no control to ask.
+    ByTheHealthCheck,
+}
+
 /// Keeps every line `stream` says in `said`, and hands it to `heard`.
 fn keep_lines(
     stream: impl AsyncRead + Unpin + Send + 'static,
@@ -246,8 +257,8 @@ fn keep_lines(
 }
 
 /// Starts the site `program` from `folder`, told only `environment` and then `settings`, on a
-/// port found free, and waits until its test control answers to the `TEST_CONTROL_TOKEN` it was
-/// told. Each line it says is handed to `heard`. Answers the site and where it listens, with no
+/// port found free, and waits until it is up and known as the one started, as `waited` says.
+/// Each line it says is handed to `heard`. Answers the site and where it listens, with no
 /// slash after.
 ///
 /// The port is found free and then let go of before the site listens on it, so that another
@@ -263,10 +274,12 @@ pub async fn spawn_site<S: BuildHasher>(
     environment: &HashMap<String, String, S>,
     settings: &HashMap<String, String, S>,
     heard: fn(String),
+    waited: Waited,
 ) -> Result<(Child, String), String> {
     let mut attempt = 1;
     loop {
-        match spawn_site_on_a_free_port(program, folder, environment, settings, heard).await {
+        match spawn_site_on_a_free_port(program, folder, environment, settings, heard, waited).await
+        {
             Ok(started) => return Ok(started),
             Err(failure) if failure.contains("in use") && attempt < 5 => attempt += 1,
             Err(failure) => return Err(failure),
@@ -280,12 +293,12 @@ async fn spawn_site_on_a_free_port<S: BuildHasher>(
     environment: &HashMap<String, String, S>,
     settings: &HashMap<String, String, S>,
     heard: fn(String),
+    waited: Waited,
 ) -> Result<(Child, String), String> {
     let token = settings
         .get("TEST_CONTROL_TOKEN")
         .or_else(|| environment.get("TEST_CONTROL_TOKEN"))
-        .ok_or("A site is started here only with a test control, so that it can be known as ours.")?
-        .clone();
+        .cloned();
     let port = free_port().map_err(|failure| format!("No port was free: {failure}"))?;
     let mut child = Command::new(program)
         .current_dir(folder)
@@ -333,28 +346,86 @@ async fn spawn_site_on_a_free_port<S: BuildHasher>(
             tokio::time::sleep(Duration::from_millis(200)).await;
             return Err(format!("The site stopped with {status}. {}", lately()));
         }
-        // Answering is not enough: another site may have taken the port between its being found
-        // free and this site listening on it, and that site answers too. Only ours knows the
-        // token, so only ours says yes to the clock. The other is waited out until this site
-        // stops, saying its address is in use, and is started again on another port.
-        let answered = match client()
-            .get(format!("{base_url}/__test/clock"))
-            .header(TEST_CONTROL_HEADER, &token)
-            .timeout(Duration::from_secs(5))
-            .send()
-            .await
-        {
-            Ok(answer) if answer.status() == 200 => return Ok((child, base_url)),
-            Ok(answer) => format!("status {}", answer.status()),
-            Err(_) => "nothing, as it was not listening or did not answer".to_owned(),
+        let answered = match waited {
+            Waited::ByTheControl => answered_by_the_control(token.as_deref(), &base_url).await,
+            Waited::ByTheHealthCheck => answered_by_the_health_check(&base_url, &said).await,
+        };
+        let answered = match answered {
+            Ok(()) => return Ok((child, base_url)),
+            Err(answered) => answered,
         };
         if Instant::now() > until {
             let _ = child.kill().await;
             return Err(format!(
-                "The site did not start. Its test control answered {answered}. {}",
+                "The site did not start. It answered {answered}. {}",
                 lately()
             ));
         }
         tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+}
+
+/// Whether the site at `base_url` is up and is the one just started, by its test control.
+///
+/// Answering is not enough: another site may have taken the port between its being found free and
+/// this site listening on it, and that site answers too. Only ours knows the token, so only ours
+/// says yes to the clock. The other is waited out until this site stops, saying its address is in
+/// use, and is started again on another port.
+async fn answered_by_the_control(token: Option<&str>, base_url: &str) -> Result<(), String> {
+    let token = token.ok_or(
+        "no test control, as it was told no token, so that it cannot be known as ours by one",
+    )?;
+    match client()
+        .get(format!("{base_url}/__test/clock"))
+        .header(TEST_CONTROL_HEADER, token)
+        .timeout(Duration::from_secs(5))
+        .send()
+        .await
+    {
+        Ok(answer) if answer.status() == 200 => Ok(()),
+        Ok(answer) => Err(format!("its test control status {}", answer.status())),
+        Err(_) => Err("nothing, as it was not listening or did not answer".to_owned()),
+    }
+}
+
+/// Whether the site at `base_url` is up and is the one just started, by its health check, for a
+/// site with no test control.
+///
+/// Answering is not enough here either, for the reason it is not by the control, and a health
+/// check answers every site alike. So it is asked with a mark made up for the asking, and the site
+/// is ours only where what it said, which is what ours alone writes to `said`, logged the request
+/// that carried the mark.
+async fn answered_by_the_health_check(
+    base_url: &str,
+    said: &Mutex<Vec<String>>,
+) -> Result<(), String> {
+    let mark = random_hex(8);
+    let answer = client()
+        .get(format!(
+            "{base_url}/api/site/health?asked-by-the-harness={mark}"
+        ))
+        .timeout(Duration::from_secs(5))
+        .send()
+        .await
+        .map_err(|_| "nothing, as it was not listening or did not answer".to_owned())?;
+    if answer.status() != 200 {
+        return Err(format!("its health check status {}", answer.status()));
+    }
+    // The line is written as the request arrives, before it is answered, but it is read from the
+    // site's output by a task of its own, which may not have reached it yet.
+    let until = Instant::now() + Duration::from_secs(2);
+    loop {
+        if said
+            .lock()
+            .expect("what the site said")
+            .iter()
+            .any(|line| line.contains(&mark))
+        {
+            return Ok(());
+        }
+        if Instant::now() > until {
+            return Err("its health check, but it was another site that did".to_owned());
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
     }
 }

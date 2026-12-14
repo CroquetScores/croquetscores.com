@@ -4,16 +4,17 @@
 //! site's settings are read by, which is where the allowance is refused. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
-//! The composition root does not yet lay the limit, nor the site's files, since both count by the
-//! address a connection came in on, which waits for whatever first serves the site from a socket.
-//! So they are laid here over the example page, as `maintenance.steps.rs` lays the switch, in the
-//! order the TypeScript site lays them: the files and the page, the limit over both, and what
-//! knows the reader over that, since a reader who is signed in is not counted. Each request
-//! carries the address of its connection, as a server listening on a socket puts it there.
+//! The composition root lays the limit only for a site served from a socket, which a router sent
+//! requests in process is not, so its harness is given none (`support/application.rs`); and the
+//! site's files are laid by the site as a command. So both are laid here over the example page, as
+//! `maintenance.steps.rs` lays the switch, in the order the site lays them: the files and the
+//! page, the limit over both, and what knows the reader over that, since a reader who is signed in
+//! is not counted. Each request carries the address of its connection, as a server listening on a
+//! socket puts it there.
 //!
-//! What says who the reader is stands for the sessions, which are not in Rust yet: it reads a
-//! cookie of the scenarios' own (`support/reader.rs`). The TypeScript steps sign a reader in for
-//! real; what is said here is only that somebody is, which is all the limit asks.
+//! What says who the reader is stands for the sessions: it reads a cookie of the scenarios' own
+//! (`support/reader.rs`). The TypeScript steps sign a reader in for real; what is said here is only
+//! that somebody is, which is all the limit asks.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;

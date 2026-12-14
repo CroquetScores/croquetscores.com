@@ -938,6 +938,9 @@ impl<R: EventRegistry> Built<R> {
             search_engines_welcome,
             // Laid by the scenarios of maintenance.feature themselves, over the routes they serve.
             maintenance: None,
+            // Sent in process, with no address of a connection to count a page by: laid by the
+            // scenarios of page_rate_limit.feature themselves, over the routes they serve.
+            page_requests_a_minute: None,
         };
         self.telling.push(telling);
         serving

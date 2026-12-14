@@ -28,8 +28,8 @@ use sqlx::AssertSqlSafe;
 use sqlx::postgres::{PgPool, PgPoolOptions};
 
 use crate::site::{
-    TEST_CONTROL_HEADER, client, environment, migrate, random_hex, server_url, settings_for_a_site,
-    spawn_site, url_of,
+    TEST_CONTROL_HEADER, Waited, client, environment, migrate, random_hex, server_url,
+    settings_for_a_site, spawn_site, url_of,
 };
 use asked::{Asked, asked};
 use walk::{ACCOUNTS, MANAGER, PASSWORD, Walking};
@@ -205,6 +205,7 @@ async fn take(
         &environment,
         &settings,
         not_listened_to,
+        Waited::ByTheControl,
     )
     .await?;
     for (email_address, name) in ACCOUNTS {

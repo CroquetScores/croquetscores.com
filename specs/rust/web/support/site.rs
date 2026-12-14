@@ -15,10 +15,10 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 pub use croquetscores_web_specs::site::random_hex;
-use croquetscores_web_specs::site::{migrate, settings_for_a_site};
+use croquetscores_web_specs::site::{Waited, migrate, settings_for_a_site};
 use sqlx::AssertSqlSafe;
 use sqlx::postgres::{PgPool, PgPoolOptions};
-use tokio::process::Child;
+use tokio::process::{Child, Command};
 use tokio::sync::OnceCell;
 
 use super::google_stand_in;
@@ -63,6 +63,8 @@ struct Another {
     child: Child,
     running: RunningSite,
     settings: HashMap<String, String>,
+    /// Whether it was given the run's token, and so has a test control to call.
+    controlled: bool,
 }
 
 static ANOTHER: tokio::sync::Mutex<Option<Another>> = tokio::sync::Mutex::const_new(None);
@@ -208,7 +210,7 @@ async fn start() -> Started {
     for (name, value) in told {
         environment.insert(name.to_owned(), value);
     }
-    let (child, base_url) = spawn_site(&environment, &HashMap::new()).await;
+    let (child, base_url) = spawn_site(&environment, &HashMap::new(), Waited::ByTheControl).await;
     *CHILD.lock().expect("the run's site") = Some(child);
     Started {
         running: RunningSite { base_url, token },
@@ -224,6 +226,7 @@ async fn start() -> Started {
 async fn spawn_site(
     environment: &HashMap<String, String>,
     settings: &HashMap<String, String>,
+    waited: Waited,
 ) -> (Child, String) {
     croquetscores_web_specs::site::spawn_site(
         &program("croquetscores-site"),
@@ -231,6 +234,7 @@ async fn spawn_site(
         environment,
         settings,
         heard,
+        waited,
     )
     .await
     .unwrap_or_else(|failure| panic!("{failure}"))
@@ -238,8 +242,17 @@ async fn spawn_site(
 
 /// The site, started by the first scenario that asks and the same for the rest, or the one the
 /// scenario started with settings of its own, while it runs.
+///
+/// A site the scenario started with no test control is not it: the control calls that go here are
+/// made of the run's site instead, which is over the same database, so that a scenario can still
+/// set up and read what the site it talks to keeps there.
 pub async fn site() -> RunningSite {
-    if let Some(another) = ANOTHER.lock().await.as_ref() {
+    if let Some(another) = ANOTHER
+        .lock()
+        .await
+        .as_ref()
+        .filter(|another| another.controlled)
+    {
         return another.running.clone();
     }
     STARTED.get_or_init(start).await.running.clone()
@@ -261,7 +274,7 @@ pub async fn site_told(settings: &[(&str, &str)]) -> RunningSite {
         told.insert((*name).to_owned(), (*value).to_owned());
     }
     end_another_site().await;
-    let (child, base_url) = spawn_site(&started.environment, &told).await;
+    let (child, base_url) = spawn_site(&started.environment, &told, Waited::ByTheControl).await;
     let running = RunningSite {
         base_url,
         token: started.running.token.clone(),
@@ -270,8 +283,118 @@ pub async fn site_told(settings: &[(&str, &str)]) -> RunningSite {
         child,
         running: running.clone(),
         settings: told,
+        controlled: true,
     });
     running
+}
+
+/// A site given no token, and so with no test control, over the same database as the run's other
+/// site, as a deployment is started. It is the site the scenario talks to until it ends; the
+/// control calls the scenario makes go to the run's site ([`site`]). Like every site the harness
+/// starts it is given no mail server, so what it sends it writes to files, and since the folder a
+/// site can be told to write them in is read only by a site with the control, it writes them where
+/// a site with no mail server does ([`emails_written_since`]).
+///
+/// Answers where it listens.
+pub async fn site_with_no_test_control() -> String {
+    let started = STARTED.get_or_init(start).await;
+    end_another_site().await;
+    let mut environment = started.environment.clone();
+    environment.remove("TEST_CONTROL_TOKEN");
+    // Said again here, though every site of the run is told it, because the harness knows this
+    // site for its own by the line it logs at information for its health check.
+    environment.insert("LOG_LEVEL".to_owned(), "info".to_owned());
+    let (child, base_url) =
+        spawn_site(&environment, &HashMap::new(), Waited::ByTheHealthCheck).await;
+    *ANOTHER.lock().await = Some(Another {
+        child,
+        running: RunningSite {
+            base_url: base_url.clone(),
+            token: String::new(),
+        },
+        settings: HashMap::new(),
+        controlled: false,
+    });
+    base_url
+}
+
+/// Where a site with no mail server writes what it sends when it has not been told a folder of
+/// the harness's own: `temp/emails` in the repository, the folder of the site's own build, which is
+/// this one's.
+fn the_sites_own_email_folder() -> PathBuf {
+    root().join("temp").join("emails")
+}
+
+/// The files of the emails a site with no test control has written to `address` since `since`,
+/// each read as the text it is.
+///
+/// The folder is the repository's, and so shared with whatever else has written there: what a
+/// developer's site sent, and what another run's site with no control sent. So only a file written
+/// since the scenario's own site was started, and to the address asked about, is counted. Another
+/// run started at the same moment, sending to the same address, would still be counted, which is
+/// accepted: only the scenarios of `site_fit_for_production.feature` send at all.
+///
+/// # Panics
+///
+/// Where the folder is there and cannot be read.
+pub fn emails_written_since(address: &str, since: std::time::SystemTime) -> Vec<String> {
+    let folder = the_sites_own_email_folder();
+    let Ok(entries) = std::fs::read_dir(&folder) else {
+        return Vec::new();
+    };
+    entries
+        .map(|entry| entry.unwrap_or_else(|failure| panic!("{}: {failure}", folder.display())))
+        .filter(|entry| {
+            entry
+                .metadata()
+                .and_then(|metadata| metadata.modified())
+                .is_ok_and(|modified| modified >= since)
+        })
+        .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+        .filter(|written| written.contains(&format!(r#"<dd id="to">{}</dd>"#, as_html(address))))
+        .collect()
+}
+
+/// `text` as a file of an email writes who it is to: as text in HTML, so that an address holding
+/// what HTML reads as markup is found as it was written.
+fn as_html(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
+}
+
+/// Tells the site a scenario started for itself to stop, as a host tells a deployed site to
+/// before it ends it, and waits for it to have stopped. The control calls that follow go to the
+/// run's site, which is over the same database.
+///
+/// # Panics
+///
+/// Where the scenario started no site of its own, or it does not stop within the time a host
+/// commonly allows.
+pub async fn tell_another_site_to_stop() {
+    let mut stopping = ANOTHER
+        .lock()
+        .await
+        .take()
+        .expect("The scenario started no site of its own to stop.");
+    let pid = stopping.child.id().expect("the site still running");
+    // The signal a host sends: the site's own handling of it is what is being held to, and the
+    // runtime ends a child only by killing it. Sent by the system's own `kill`, which every Unix
+    // machine the specs are run on has, rather than by a crate brought in for one signal.
+    let told = Command::new("kill")
+        .arg("-TERM")
+        .arg(pid.to_string())
+        .status()
+        .await
+        .expect("the site told to stop");
+    assert!(told.success(), "The site could not be told to stop.");
+    let stopped = tokio::time::timeout(Duration::from_secs(30), stopping.child.wait()).await;
+    if stopped.is_err() {
+        let _ = stopping.child.kill().await;
+        panic!("The site did not stop within 30 seconds of being told to.");
+    }
 }
 
 /// Stops the site a scenario started for itself, if it did.
