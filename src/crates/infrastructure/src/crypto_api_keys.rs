@@ -1,7 +1,6 @@
 //! Keys of 32 random bytes, 256 bits, written so that they can go in a header unchanged, and hashed
-//! with SHA-256, as the TypeScript site makes and hashes them, so that each finds the keys the other
-//! made. The prefix tells whoever finds one in a log or a repository whose it is, so that it can be
-//! revoked.
+//! with SHA-256, as every key already kept was. The prefix tells whoever finds one in a log or a
+//! repository whose it is, so that it can be revoked.
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;

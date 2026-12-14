@@ -10,7 +10,7 @@ import { useListed } from "../../../../../../useListed.js";
 import { Pencil } from "../../../../../../Pencil.js";
 import { TrashCan } from "../../../../../../TrashCan.js";
 
-// The Notes tab (notes-tab.feature): the notes a tournament's managers wrote
+// The Notes tab (notes_tab.feature): the notes a tournament's managers wrote
 // for its readers, the most recently written first, each by its title and
 // offering Edit and Delete. Add Note, a note's title and Edit show the note
 // panel in place of the list. Delete asks first, since a note deleted is gone

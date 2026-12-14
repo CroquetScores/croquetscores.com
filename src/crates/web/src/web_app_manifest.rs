@@ -1,8 +1,7 @@
-//! What lets a reader put the site on their phone's home screen, as `webAppManifest.ts` is for the
-//! TypeScript site (webAppManifest.feature): the manifest a browser reads, the links to it and to
-//! the website's pictures that go into every page's head, and the offer in the footer, the link to
-//! the help that says how and the button that installs the site, which every page drawn in the
-//! shell has (layout.rs).
+//! What lets a reader put the site on their phone's home screen (`web_app_manifest.feature`): the
+//! manifest a browser reads, the links to it and to the website's pictures that go into every
+//! page's head, and the offer in the footer, the link to the help that says how and the button that
+//! installs the site, which every page drawn in the shell has (layout.rs).
 //!
 //! The manifest is the website's, named for it and drawn with its pictures, and is the same in
 //! every language and for every reader. A try website is somewhere to try the site, not an app to
@@ -57,10 +56,10 @@ fn picture_of(assets: &Assets, site: Site, file: &str) -> String {
     assets.url(&format!("app-icons/{}/{file}", icon_folder(site)))
 }
 
-/// The manifest of `website`, which is called `name`, written in the order `webAppManifest.ts`
-/// writes it. The app is the whole website, opened at its home page and known by it, so that the
-/// address it is opened at can change without a phone taking it for another app, and with no
-/// controls of the browser's own.
+/// The manifest of `website`, which is called `name`, written in a fixed order. The app is the
+/// whole website, opened at its home page and known by it, so that the address it is opened at
+/// can change without a phone taking it for another app, and with no controls of the browser's
+/// own.
 ///
 /// # Panics
 ///
@@ -121,11 +120,10 @@ where
 }
 
 /// The routes given, with the links to the manifest and to the website's pictures put into the head
-/// of every page they answer with, as `webAppManifest.ts` puts them in as a page is sent: every
-/// page, the admin's and one saying something is not there among them, whatever drew it. Laid
-/// outside what answers a failure with a page, so that those pages have them too. Not the API's
-/// answers, which are not pages, and not an answer to a request for no website, which has no
-/// pictures to name.
+/// of every page they answer with, as a page is sent: every page, the admin's and one saying
+/// something is not there among them, whatever drew it. Laid outside what answers a failure with a
+/// page, so that those pages have them too. Not the API's answers, which are not pages, and not an
+/// answer to a request for no website, which has no pictures to name.
 pub fn link_the_manifest<S>(router: Router<S>, assets: Arc<Assets>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -143,9 +141,9 @@ where
     }))
 }
 
-// "/api" and everything beneath it, but not an address that only begins the same way, as
-// `isTheApi` reads it for the TypeScript site. The page that says /api itself is not there is
-// left without the links there, and is here, so that the two sites answer alike.
+// "/api" and everything beneath it, but not an address that only begins the same way. The
+// page that says /api itself is not there is left without the links there, and is here, as
+// it always has been.
 fn is_the_api(path: &str) -> bool {
     path.strip_prefix("/api")
         .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
@@ -197,8 +195,7 @@ async fn linked(assets: &Assets, answer: Response) -> Response {
 // The links that go into the head of a page of `website`, each on a line of its own: the picture
 // for a browser's tab, and but for a try website, the manifest, the picture for an iPhone's home
 // screen, and the colour a browser draws its bars in, light and dark. The colour follows what the
-// reader's machine prefers, as the TypeScript site's does, and not the theme they chose on the
-// site.
+// reader's machine prefers, and not the theme they chose on the site.
 fn head_links(assets: &Assets, website: Website) -> String {
     let picture = |file: &str| escape(&picture_of(assets, website.site(), file));
     let mut tags = vec![format!(
@@ -232,7 +229,7 @@ pub const HOME_SCREEN_HELP_PATH: &str = "/help/readers/home-screen";
 // The link to the help that says how the site is put on the home screen, which every reader is
 // offered and not only one whose browser can install the site: a browser that never says it
 // can, such as Safari on an iPhone, is the one that has most need of being told how
-// (homeScreenLink.feature). It is not worked out from which phone the reader has, which goes
+// (home_screen_link.feature). It is not worked out from which phone the reader has, which goes
 // wrong each time a phone or a browser changes, and misses the reader it matters most to.
 fn home_screen_help(speaking: &Speaking<'_>) -> String {
     format!(
@@ -244,7 +241,7 @@ fn home_screen_help(speaking: &Speaking<'_>) -> String {
 // Shows the button in place of the link once the browser says the site can be installed, and
 // puts the link back where the offer is turned down. Written without arrow functions, const or
 // template strings, like the other scripts on the page, for the older tablets the site is still
-// read on; the TypeScript site's to the letter.
+// read on.
 const INSTALL_SCRIPT: &str = r#"          <script>
             (function () {
               var button = document.currentScript.previousElementSibling;

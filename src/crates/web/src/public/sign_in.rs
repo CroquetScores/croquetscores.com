@@ -1,5 +1,4 @@
-//! Where a reader signs in with their email address and their password, as `signIn.ts` is for the
-//! TypeScript site.
+//! Where a reader signs in with their email address and their password.
 //!
 //! A wrong password and an address nobody registered are refused alike, with one message above the
 //! fields that does not say which it was: which addresses have accounts must not be found out from

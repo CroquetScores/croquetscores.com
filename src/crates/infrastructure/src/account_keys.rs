@@ -5,10 +5,10 @@
 //! when it is registered, and the key is kept in a table of its own, encrypted in turn with the
 //! site's key. Anyone who takes the database without the site's key takes nothing they can read.
 //!
-//! The encryption is AES-256-GCM, written as the TypeScript site writes it: `v1.`, then base64 of the
-//! nonce, the tag and the encrypted text, in that order, bound to the account it is for. The table
-//! keeps a mark of the site's key alongside, a keyed hash of a fixed text, so that a store opened
-//! with another site's key is refused as that rather than finding every account tampered with.
+//! The encryption is AES-256-GCM, written: `v1.`, then base64 of the nonce, the tag and the
+//! encrypted text, in that order, bound to the account it is for. The table keeps a mark of the
+//! site's key alongside, a keyed hash of a fixed text, so that a store opened with another site's
+//! key is refused as that rather than finding every account tampered with.
 
 use std::sync::Arc;
 
@@ -69,7 +69,7 @@ fn seal(key: &Key, plain: &[u8], bound_to: &str) -> Result<Vec<u8>, Failure> {
             },
         )
         .map_err(|_| "the text could not be encrypted")?;
-    // The library puts the tag after the text, where the TypeScript site puts it before.
+    // The library puts the tag after the text.
     let tag = sealed.split_off(sealed.len() - TAG_BYTES);
     Ok([nonce.as_slice(), &tag, &sealed].concat())
 }

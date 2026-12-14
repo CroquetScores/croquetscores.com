@@ -1,5 +1,5 @@
 // How the admin's Preview draws a manager's note, which is written in
-// Markdown, as its page draws it. The pages are the Rust site's, drawn with
+// Markdown, as its page draws it. The pages are drawn with
 // src/crates/web/src/markdown.rs, and the two are kept the same by hand, so
 // that what a manager sees is what a reader will.
 import MarkdownIt, { type MarkdownIt as Markdown } from "markdown-it";
@@ -11,9 +11,8 @@ import MarkdownIt, { type MarkdownIt as Markdown } from "markdown-it";
  * since what is drawn is typed on a phone by somebody who has never heard
  * that Markdown wants two. A web address written out with its scheme, and an
  * email address, are drawn as links without the Markdown a link is otherwise
- * written in, as the old site drew them; a name with no scheme, as
- * "example.com", is left as it is, as it was there, since a word with a full
- * stop in it is not always an address.
+ * written in; a name with no scheme, as "example.com", is left as it is,
+ * since a word with a full stop in it is not always an address.
  *
  * A link is one the site does not vouch for, so that a search engine gives it
  * nothing, which is what a link put there to sell something is after; and the

@@ -8,7 +8,7 @@ import type { Matching } from "./WorldRankingPlayers.js";
 const PAUSE_MILLISECONDS = 150;
 
 // What the server finds nothing for is not asked of it: one letter begins too
-// many to choose from (RepresentingMatching.feature).
+// many to choose from (representing_matching.feature).
 const FEWEST_CHARACTERS = 2;
 
 /**

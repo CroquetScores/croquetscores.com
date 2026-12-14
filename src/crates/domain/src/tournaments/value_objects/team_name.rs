@@ -1,8 +1,8 @@
 //! What a team is called, the whole of it.
 //!
 //! Between 1 and 254 characters, counted as a reader counts them, kept as it was
-//! typed, less the whitespace at its ends as the old site takes it off. As few as one,
-//! as a competition's name: a team can be called by a letter alone as a block can.
+//! typed, less the whitespace at its ends. As few as one, as a competition's name: a
+//! team can be called by a letter alone as a block can.
 
 use std::fmt;
 

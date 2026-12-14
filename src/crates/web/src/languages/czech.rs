@@ -519,8 +519,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("years.earlier", "Dřívější roky"),
 
     // Slova adminu. Admin je kreslí v prohlížeči, a proto je server říká do
-    // své stránky, když ji posílá (adminPage.ts): tato a odmítnutí turnaje
-    // níže.
+    // své stránky, když ji posílá: tato a odmítnutí turnaje níže.
     ("admin.newerBuild.message", "Je k dispozici novější verze tohoto webu."),
     ("admin.newerBuild.reload", "Načíst znovu"),
     ("admin.title", "Admin"),
@@ -677,7 +676,6 @@ const WRITTEN: &[(&str, &str)] = &[
     // Dokumenty, které import ze starých webů odmítl, a stránka jednoho z nich.
     ("admin.countries.title", "Země"),
     ("admin.countries.none", "Žádný turnaj se nehraje v zemi, kterou seznamy nepojmenovávají"),
-    ("admin.countries.oldSite", "Starý web"),
     ("admin.countries.otherwise", "Na webu se něco pokazilo."),
     ("admin.logs.title", "Protokoly"),
     ("admin.logs.severity", "Závažnost"),

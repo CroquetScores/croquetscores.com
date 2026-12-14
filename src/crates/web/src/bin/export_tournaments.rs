@@ -1,8 +1,7 @@
 //! `npm run export:tournaments -- --folder ../croquet-scores-data`: writes the public tournaments
 //! of croquetscores.com and gateballscores.com to the folder, one JSON file each, and stages,
 //! commits and pushes what it changed, then emails `ADMINISTRATOR_EMAIL_ADDRESS` if anything failed
-//! (`export_tournaments_cli.feature`), as `scripts/export-tournaments.mjs` does for the TypeScript
-//! site. Run from cron on the server every hour.
+//! (`export_tournaments_cli.feature`). Run from cron on the server every hour.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.
@@ -117,7 +116,7 @@ async fn tell_of_the_unforeseen(world: &Computer, why: &str) {
 
 async fn export(world: &Computer, settings: &ExportSettings) -> Exit {
     // A query that panics is the one failure the script does not answer itself, as its feature
-    // says, so it is caught here and told as the TypeScript script tells what it throws.
+    // says, so it is caught here and told as any other failure is.
     let args = support::arguments();
     let run = std::panic::AssertUnwindSafe(run_export_tournaments(&args, settings, world));
     match futures_util::FutureExt::catch_unwind(run).await {
@@ -159,7 +158,7 @@ fn main() -> ExitCode {
     // Made within the runtime, since the pool it opens is tokio's.
     let ended = runtime.block_on(async {
         // Once there is a sender and an address to send to, a run that cannot be put together is
-        // told to the administrator as well, as the TypeScript script tells whatever it throws.
+        // told to the administrator as well.
         let mut world = Computer {
             administrator: settings.administrator.clone(),
             sender,

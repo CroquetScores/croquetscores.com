@@ -1,7 +1,7 @@
 //! `GET /api/v1/tournaments/{id}`: a tournament, its competitions, its players and its teams, for
-//! apps (tournament.feature), as `tournament.ts` answers it for the TypeScript site. It follows the
-//! list's conventions (tournaments.rs): the tournament is named by the part of its id after
-//! `tournament/`, and the answer says whether it has changed, by its mark or by its date.
+//! apps (tournament.feature). It follows the list's conventions (tournaments.rs): the tournament is
+//! named by the part of its id after `tournament/`, and the answer says whether it has changed, by
+//! its mark or by its date.
 
 use std::sync::Arc;
 
@@ -91,8 +91,8 @@ pub async fn tournament(
     with_headers(answer, &headers)
 }
 
-// The tournament as the API says it, its fields in the TypeScript site's order, so that its mark is
-// the one that site gives.
+// The tournament as the API says it, its fields in a fixed order, so that its mark is the one apps
+// have been given.
 fn said(read: &TournamentForAppsRead) -> String {
     let competitions: Vec<String> = read
         .competitions

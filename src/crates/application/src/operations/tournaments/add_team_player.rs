@@ -86,8 +86,7 @@ impl Command for AddTeamPlayer {
 
 /// The rule `player` breaks of a team player's own, as the field `field`, or nothing where it
 /// breaks none: asked as making the player asks it, before the tournament says where they come.
-/// Adding a player names the field `player`, and correcting one names it `details`, as the
-/// TypeScript's validators do.
+/// Adding a player names the field `player`, and correcting one names it `details`.
 #[must_use]
 pub fn broken_by_team_player(player: &TeamPlayerRequest, field: &'static str) -> Vec<BrokenRule> {
     match TeamPlayer::ensure_valid(&player.details()) {

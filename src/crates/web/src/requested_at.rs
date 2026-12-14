@@ -8,12 +8,10 @@
 //! commands asked for both at the same moment, however long the first took. And as the request
 //! arrives, rather than when a route gets round to it, because that is when it was asked for.
 //!
-//! What `requestedAt.ts` does with a decoration of Fastify's request and a hook run as each request
-//! arrives is a layer here, which reads the clock and puts what it read among the request's
-//! extensions, where a route takes it from. Axum has no shape declared up front for a request to
-//! keep fast, which is what the decoration is for, so there is nothing to declare: a request that
-//! has not been stamped simply has no moment among its extensions, and a route that asks for one
-//! is refused (below).
+//! A layer reads the clock and puts what it read among the request's extensions, where a route
+//! takes it from. Axum has no shape declared up front for a request to keep fast, which is what the
+//! decoration is for, so there is nothing to declare: a request that has not been stamped simply
+//! has no moment among its extensions, and a route that asks for one is refused (below).
 //!
 //! The clock answers with a reading in the zone the server is in, as a machine's clock does, and
 //! the moment is the instant that reading is, held in UTC. So the zone the server is in has no

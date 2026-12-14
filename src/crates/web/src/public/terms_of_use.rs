@@ -1,6 +1,5 @@
 //! The box a reader ticks to agree to the terms of use for those who write, on the forms where
-//! writing begins, as `termsOfUse.ts` is for the TypeScript site. The pages of the terms are the
-//! help's (help.rs).
+//! writing begins. The pages of the terms are the help's (help.rs).
 //!
 //! Nothing is kept of the agreement. The box is asked about as the form is sent, and a form sent
 //! without it does nothing, so whatever was written was written by somebody who had just agreed.

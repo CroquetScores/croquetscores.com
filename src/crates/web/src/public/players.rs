@@ -1,7 +1,7 @@
-//! A tournament's players' page, as `players.ts` is for the TypeScript site: every player of the
-//! tournament who is not archived, in alphabetical order of their names, each shown as the
-//! tournament's page shows a player and leading to their own page (players.feature). Its sections
-//! are the tournament's, with Players marked.
+//! A tournament's players' page: every player of the tournament who is not archived, in
+//! alphabetical order of their names, each shown as the tournament's page shows a player and
+//! leading to their own page (players.feature). Its sections are the tournament's, with Players
+//! marked.
 //!
 //! A tournament played by teams has no players of its own, only its teams', so it lists them team
 //! by team under each team's name. An address the tournament has moved on from leads to its
@@ -33,7 +33,7 @@ use crate::public::tournament_pages::{
 use crate::site::website_of;
 
 // The page, by the tournament's year, sport and name. The year is not held to being one by the
-// route, as Fastify's pattern holds it, so the page says so itself.
+// route, so the page says so itself.
 const PLAYERS_PATH: &str = "/{year}/{sport}/{slug}/players";
 
 /// The router given, with the page on it.

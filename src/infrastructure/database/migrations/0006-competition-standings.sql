@@ -1,6 +1,6 @@
 -- The standings of a block and a Swiss, kept so that they are worked out when a
 -- competition changes and not each time somebody asks, and so that the site's
--- pages and the API read the same rows (CompetitionStandings.feature).
+-- pages and the API read the same rows (competition_standings.feature).
 --
 -- They are worked out of what the read models already keep of the competition
 -- (0004, 0005) and of the three things they did not: what a block is played as,

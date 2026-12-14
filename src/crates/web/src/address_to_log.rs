@@ -18,10 +18,10 @@ fn hexadecimal(digit: u8) -> Option<u8> {
 }
 
 /// Whether `name`, as it was written in an address, is read as one that lets somebody act as a
-/// reader. An escape is read as the character it spells, as the TypeScript site's parser reads
-/// it, and the parser the Rust site is given is to be held to the same. A name with a percent
-/// sign that is no escape is none of the three however it is then read, since the sign is in
-/// none of them, and neither is the space a plus is read as, so a plus is left as it is.
+/// reader. An escape is read as the character it spells, and the parser the site is given is
+/// to be held to the same. A name with a percent sign that is no escape is none of the three
+/// however it is then read, since the sign is in none of them, and neither is the space a plus
+/// is read as, so a plus is left as it is.
 fn lets_somebody_act_as_a_reader(name: &str) -> bool {
     let mut read = Vec::with_capacity(name.len());
     let mut bytes = name.bytes();

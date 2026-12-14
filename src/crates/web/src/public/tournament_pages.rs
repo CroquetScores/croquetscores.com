@@ -1,7 +1,6 @@
-//! What the pages of a tournament a reader follows share, whichever of its sections they show, as
-//! `tournamentPages.ts` is for the TypeScript site: the shell they are drawn in, with the section
-//! bar, what they answer an address they have moved on from with, how a player is shown, and how a
-//! game is.
+//! What the pages of a tournament a reader follows share, whichever of its sections they show: the
+//! shell they are drawn in, with the section bar, what they answer an address they have moved on
+//! from with, how a player is shown, and how a game is.
 //!
 //! Notes and Commentary are marked as holding something new to the reader while any note or
 //! commentary is one they have not read as it is now, which their browser says (read.rs), on every
@@ -128,8 +127,8 @@ pub fn sections_of(
 }
 
 /// A year is four digits, the first not a nought, as it is in a tournament's address. An address
-/// of a tournament's page with anything else in its place is not one, as it is not the TypeScript
-/// site's, whose routes hold the year to that pattern.
+/// of a tournament's page with anything else in its place is not one: the year is held to that
+/// pattern.
 #[must_use]
 pub fn is_a_year(written: &str) -> bool {
     let digits = written.as_bytes();
@@ -283,9 +282,9 @@ pub fn tournament_page_drawn_at(
 }
 
 /// A group's Summary and tests, in a row of their own above the page's heading on the group's page
-/// and on each of its tests' pages, as the old site offered them: Summary leading to the group's
-/// page, then each test in use, said as the section bar says a test, with the one at `current`
-/// marked as the one being read. Named for the group, for a reader who cannot see it.
+/// and on each of its tests' pages: Summary leading to the group's page, then each test in use,
+/// said as the section bar says a test, with the one at `current` marked as the one being read.
+/// Named for the group, for a reader who cannot see it.
 ///
 /// # Panics
 ///

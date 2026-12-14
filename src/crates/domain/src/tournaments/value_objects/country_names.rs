@@ -4,7 +4,7 @@
 //! time, because what that answers changes with the version of what is asked, and some of
 //! what it answers, such as "Congo - Kinshasa", is not what a reader would look for in a
 //! list. Every flag is a country's, and `countries.feature` holds this list to the flags so
-//! that none is left out by mistake. Made from the old site's own list.
+//! that none is left out by mistake. Written down once, as the list was first kept.
 
 /// Each country's code and name.
 pub const COUNTRY_NAMES: [(&str, &str); 245] = [

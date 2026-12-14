@@ -5,7 +5,7 @@ import { ModalDialog } from "../../ModalDialog.js";
 import { knows, say } from "../../words.js";
 
 // The page where an administrator judges a national or an international
-// tournament (notableTournament.feature), which the email telling them of it
+// tournament (notable_tournament.feature), which the email telling them of it
 // links to. The tournament is named in the address as it is anywhere, by its
 // year, its sport and its slug, after `url=`.
 

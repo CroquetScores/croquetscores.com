@@ -22,8 +22,8 @@ pub trait IdKind {
     const KIND: &'static str;
 }
 
-/// Why a writing is not an id of its kind. Named by a code, as the old site
-/// names the rule a writing breaks.
+/// Why a writing is not an id of its kind. Named by a code, which says the
+/// rule a writing breaks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IdError {
     /// It does not begin with the kind and a slash.
@@ -33,7 +33,7 @@ pub enum IdError {
 }
 
 impl IdError {
-    /// The code of the rule broken, which is the old site's.
+    /// The code of the rule broken.
     #[must_use]
     pub fn code(self) -> &'static str {
         match self {

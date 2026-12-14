@@ -132,7 +132,7 @@ pub struct CompetitionOfPage {
     /// What kind it is: "block", "knockout", "swiss" or "test".
     pub kind: String,
     /// What each match is the best of: a block's and a test's, and nothing for a knockout or a
-    /// Swiss, as the TypeScript keeps it.
+    /// Swiss.
     pub best_of: Option<u32>,
     /// How many matches two of its players play: a block's, nothing for any other.
     pub rounds: Option<u32>,

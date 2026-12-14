@@ -1,7 +1,7 @@
-//! The countries the world rankings' lists name, for a site with the test control, as the
-//! `listedCountries` of `server.ts` is for the TypeScript site: none until a scenario says which,
-//! since what the lists in the repository name changes as they are kept up, and a scenario about a
-//! tournament in a country the lists do not name must not start passing or failing as they change.
+//! The countries the world rankings' lists name, for a site with the test control: none until a
+//! scenario says which, since what the lists in the repository name changes as they are kept up,
+//! and a scenario about a tournament in a country the lists do not name must not start passing or
+//! failing as they change.
 //!
 //! Part of the test control, and guarded as it is: made by the composition root only for a site
 //! given a token (server.rs), and told only by the control's own routes, which answer only to the
@@ -76,8 +76,7 @@ pub(crate) fn routes(listed: &Arc<ListedCountries>) -> Router {
 
 // A list said to name a country, as `{"sport": "ac", "country": "Australia"}` says: the sport by
 // its code, and the country by its name in English, as a scenario names it. A sport the world
-// rankings have no list of, or a country the site does not have, is refused, as the TypeScript
-// control refuses it.
+// rankings have no list of, or a country the site does not have, is refused.
 async fn list(listed: Arc<ListedCountries>, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let sport = said

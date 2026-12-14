@@ -34,7 +34,7 @@ pub enum DatabaseAccessCode {
 }
 
 impl DatabaseAccessCode {
-    /// The code, as the TypeScript site names it.
+    /// The code.
     #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
@@ -115,8 +115,8 @@ impl FromStr for DatabaseAccessState {
     type Err = DatabaseAccessStateError;
 
     /// Access as it is written where it is kept: off, with when it was turned off, when it is
-    /// expected back and any words for readers, as the TypeScript site writes it. What is written
-    /// there only ever says access is off, since access that is on is kept as nothing written.
+    /// expected back and any words for readers. What is written there only ever says access is
+    /// off, since access that is on is kept as nothing written.
     ///
     /// # Errors
     ///

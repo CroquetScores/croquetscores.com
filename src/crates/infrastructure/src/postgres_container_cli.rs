@@ -116,7 +116,7 @@ fn flags_of(args: &[String]) -> Option<BTreeMap<&str, &str>> {
 }
 
 // What an address spells out of a password: everything but letters, digits and the marks that
-// mean nothing in one, as the TypeScript site writes it.
+// mean nothing in one.
 const SPELT_OUT: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'-')
     .remove(b'_')

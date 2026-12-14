@@ -1,11 +1,10 @@
-//! `GET /api/v1/tournaments/{tournament}/competitions/{competition}`: a competition of a tournament,
-//! for apps (competition.feature), as `competition.ts` answers it for the TypeScript site. It
-//! follows the conventions of the others (tournaments.rs): the tournament and the competition are
-//! named by the part of their ids after their kind, and an answer says whether it has changed, by
-//! its mark or by its date.
+//! `GET /api/v1/tournaments/{tournament}/competitions/{competition}`: a competition of a
+//! tournament, for apps (competition.feature). It follows the conventions of the others
+//! (tournaments.rs): the tournament and the competition are named by the part of their ids after
+//! their kind, and an answer says whether it has changed, by its mark or by its date.
 //!
 //! Its games (games.feature) and its standings (standings.feature) are answered at `.../games`
-//! and `.../standings` by the same steps ([`answering`]), as `competition.ts` answers them.
+//! and `.../standings` by the same steps ([`answering`]).
 
 use std::sync::Arc;
 
@@ -85,8 +84,8 @@ fn refused_as(refused: &str) -> Option<Response> {
     Some(refusal(status, code, message, None))
 }
 
-/// The fields every read of a competition begins with, in the TypeScript site's order, so that a
-/// mark made of them is the one that site gives.
+/// The fields every read of a competition begins with, in a fixed order, so that a mark made of
+/// them is the one apps have been given.
 #[must_use]
 pub fn head_of(head: &CompetitionHead, named: &Named) -> Vec<(&'static str, String)> {
     vec![
@@ -101,11 +100,11 @@ pub fn head_of(head: &CompetitionHead, named: &Named) -> Vec<(&'static str, Stri
     ]
 }
 
-/// A read of a competition, by the same steps for each, as `competition.ts` has one for the three:
-/// the request counted and its ids found one segment each, a key that was sent and does not work
-/// refused and having none not, a key made for another tournament refused, then the query `asked`
-/// makes sent and what it read said by `said`, answered not modified by its mark or by the date the
-/// competition last changed. `operation` is the name the application's refusals of it begin with.
+/// A read of a competition, by the same steps for each of the three: the request counted and its
+/// ids found one segment each, a key that was sent and does not work refused and having none not, a
+/// key made for another tournament refused, then the query `asked` makes sent and what it read said
+/// by `said`, answered not modified by its mark or by the date the competition last changed.
+/// `operation` is the name the application's refusals of it begin with.
 ///
 /// # Panics
 ///
@@ -289,7 +288,7 @@ fn list<T>(items: &[T], each: impl Fn(&T) -> String) -> String {
     format!("[{}]", written.join(","))
 }
 
-// A game, in the TypeScript site's order, with a mark of itself.
+// A game, in a fixed order, with a mark of itself.
 fn game_of(game: &GameForApps) -> String {
     marked(&[
         ("id", text(&game.id)),
@@ -358,8 +357,8 @@ fn standings_said(read: &StandingsToTell, named: &Named) -> (String, ReadOnlyDat
     (object(&fields), read.competition.changed_at)
 }
 
-// One player's standing, in the TypeScript site's order. Only a block has matches lost, games won
-// and net games, and a Swiss says nothing of them rather than nothing for them.
+// One player's standing, in a fixed order. Only a block has matches lost, games won and net
+// games, and a Swiss says nothing of them rather than nothing for them.
 fn standing_of(standing: &StandingForApps) -> String {
     let mut fields = vec![
         ("playerId", text(&standing.player_id)),

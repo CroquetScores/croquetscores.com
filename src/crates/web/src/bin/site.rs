@@ -1,19 +1,18 @@
-//! The Rust site, started as `tsx src/web/server.ts` starts the TypeScript one: told its settings
-//! by its environment, read by the same loader as every setting of the Rust site (config.rs), and
-//! listening on every address of the machine at the port they name. It is what a deployment
-//! starts, and what the specs of the website alone start (specs/web/support/site.rs).
+//! The site: told its settings by its environment, read by the same loader as every setting of
+//! the site (config.rs), and listening on every address of the machine at the port they name. It
+//! is what a deployment starts, and what the specs of the website alone start
+//! (specs/web/support/site.rs).
 //!
 //! The site is put together by the composition root (server.rs), and what it is served with is
-//! chosen here, as `server.ts` chooses it when it is started directly: the pages and routes, the
-//! site's files, the admin built into `dist/admin` and the help read from `dist/help`, the sessions
-//! that tell who the reader is, the switch for maintenance, the limit on how many pages an address
-//! may ask for, a mail server where the settings name one and a folder of files where they do not,
-//! the sending of the email queue, the test control where the settings give it a token, and the
-//! log, written to the standard output and copied into the database.
+//! chosen here: the pages and routes, the site's files, the admin built into `dist/admin` and the
+//! help read from `dist/help`, the sessions that tell who the reader is, the switch for
+//! maintenance, the limit on how many pages an address may ask for, a mail server where the
+//! settings name one and a folder of files where they do not, the sending of the email queue, the
+//! test control where the settings give it a token, and the log, written to the standard output and
+//! copied into the database.
 //!
-//! Read from the environment alone, and not from a `.env` beside it as `server.ts` also reads:
-//! whoever starts this tells it its settings, as the specs of the website alone do, and as a
-//! deployment does.
+//! Read from the environment alone, and not from a `.env` beside it: whoever starts this tells
+//! it its settings, as the specs of the website alone do, and as a deployment does.
 
 use std::collections::HashMap;
 use std::io::{ErrorKind, Write};
@@ -87,9 +86,8 @@ use tracing_subscriber::Layer;
 use tracing_subscriber::filter::filter_fn;
 use tracing_subscriber::layer::SubscriberExt;
 
-// Every language the site is written in, English first as the one it falls back to, in the
-// order `server.ts` offers them, and after them the test locale, which is offered only to a
-// site that has the test control, as `server.ts` offers it.
+// Every language the site is written in, English first as the one it falls back to, and
+// after them the test locale, which is offered only to a site that has the test control.
 fn languages_offered(with_test_locale: bool) -> Vec<Language> {
     let languages: Vec<Language> = [
         &ENGLISH,
@@ -149,7 +147,7 @@ fn public_pages_of(
         administrator_email_address: config.administrator_email_address.clone(),
         version,
         // Pages of the scenarios' own, where a site that has the test control is told where they
-        // are, and otherwise the help as the build wrote it, as `server.ts` reads it.
+        // are, and otherwise the help as the build wrote it.
         help: HelpLibrary::in_folder(
             config
                 .test_help_directory
@@ -163,10 +161,10 @@ fn public_pages_of(
     }
 }
 
-// The help made searchable before the site answers anybody, as `server.ts` makes it, from the
-// pages of the scenarios' own where a site that has the test control is told where they are,
-// and otherwise from the help as the build wrote it. A failure is told and goes no further:
-// the help is read from its files, and the site works without being able to search it.
+// The help made searchable before the site answers anybody, from the pages of the scenarios'
+// own where a site that has the test control is told where they are, and otherwise from the
+// help as the build wrote it. A failure is told and goes no further: the help is read from
+// its files, and the site works without being able to search it.
 async fn make_the_help_searchable_or_say(
     application: &Application,
     languages: &[Language],
@@ -207,7 +205,7 @@ fn site_routes(
 ) -> Router<Arc<Mediator>> {
     let config = &application.config;
     // What a caller of the public API is allowed, a day for one with no key being less where a
-    // site that has the test control is told so, as `server.ts` tells it.
+    // site that has the test control is told so.
     let allowances = Arc::new(Allowances::new(
         &config.trusted_proxies,
         config
@@ -319,8 +317,7 @@ async fn serve(site: Router, port: u16, closing: Closing) -> ExitCode {
             return given_up(&closing.log).await;
         }
     };
-    // Once the site is listening, as `server.ts` starts it as the server is ready, so that a site
-    // that could not listen sends nothing.
+    // Once the site is listening, so that a site that could not listen sends nothing.
     let sending = closing
         .queue
         .map(|(queue, clock)| start_sending(queue, clock));
@@ -334,9 +331,9 @@ async fn serve(site: Router, port: u16, closing: Closing) -> ExitCode {
     .await;
     // The sending stopped and waited on while the pool is still open, so that a round going as the
     // site stops can finish what it is sending; then the log's copy kept, after the sending, which
-    // may have logged, and before the pool it is kept through is closed. The pool last, as
-    // `server.ts` ends it after the server, so that a request still being answered as the site
-    // stops has its connection to the end.
+    // may have logged, and before the pool it is kept through is closed. The pool last, after the
+    // server, so that a request still being answered as the site stops has its connection to the
+    // end.
     if let Some(sending) = sending {
         sending.stop().await;
     }
@@ -358,8 +355,8 @@ async fn serve(site: Router, port: u16, closing: Closing) -> ExitCode {
 const LONGEST_WAIT_TO_KEEP_THE_LOG: Duration = Duration::from_secs(5);
 
 // The lines still waiting to be kept in the database kept, before the pool they are kept through
-// is closed, as `server.ts` flushes them as it closes; or let go of, still on the standard output,
-// where the database takes too long, since a site that stopped late would be ended where it stood.
+// is closed; or let go of, still on the standard output, where the database takes too long, since
+// a site that stopped late would be ended where it stood.
 async fn keep_the_log(log: &ServerLogStream) {
     if tokio::time::timeout(LONGEST_WAIT_TO_KEEP_THE_LOG, log.flush())
         .await
@@ -388,9 +385,9 @@ fn emails_of(
             from_name: application.config.administrator_email_from_name.clone(),
         },
     ));
-    // Handed to the mail server where the settings name one, as the TypeScript site does, and
-    // otherwise written to a file: to the folder the specs give a site that has the test control,
-    // and otherwise the repository's own.
+    // Handed to the mail server where the settings name one, and otherwise written to a file: to
+    // the folder the specs give a site that has the test control, and otherwise the repository's
+    // own.
     let sender: Arc<dyn EmailSender> = match &application.config.smtp {
         Some(smtp) => Arc::new(
             SmtpEmailSender::new(smtp.clone())
@@ -489,7 +486,7 @@ async fn main() -> ExitCode {
         return given_up(&log).await;
     }
     let config = &application.config;
-    // What the build wrote down, unless the specs say which, as `server.ts` reads it.
+    // What the build wrote down, unless the specs say which.
     let version = config
         .test_site_version
         .unwrap_or_else(|| read_built_version(&root.join("dist").join("version.json")));
@@ -505,7 +502,7 @@ async fn main() -> ExitCode {
         }
     };
     make_the_help_searchable_or_say(&application, &languages, &root).await;
-    // The admin as Vite built it into `dist/admin`, where it has been built, as `server.ts` reads it.
+    // The admin as Vite built it into `dist/admin`, where it has been built.
     let admin = match read_admin(
         &root.join("dist").join("admin"),
         config.administrator_email_address.clone(),
@@ -535,7 +532,7 @@ async fn main() -> ExitCode {
     let pool = application.pool.clone();
     // Shared with the routes from here on, after which nothing more is registered with it.
     let mediator = Arc::new(application.mediator);
-    // Told by the session cookie, as `server.ts` tells it where it is given no reader of its own.
+    // Told by the session cookie, where the site is given no reader of its own.
     let reader = Arc::new(ReaderFromSessions {
         sessions: Arc::clone(&public_pages.signing_in.sessions),
         transactions: Arc::clone(&public_pages.signing_in.transactions),
@@ -565,7 +562,7 @@ async fn main() -> ExitCode {
         page_requests_a_minute: Some(page_requests_a_minute),
     };
     // Outside everything else, so that every answer of the API names the build, one that failed
-    // as well, as the TypeScript site's hook on every answer names it.
+    // as well.
     let site = name_the_build(router(serving, routes), build);
 
     served_or_listed(site, port, Closing { queue, log, pool }).await
@@ -588,16 +585,15 @@ fn the_drivers(metadata: &Metadata<'_>) -> bool {
 }
 
 // Every line the site logs, at the level its settings name or worse, written to the standard
-// output as the TypeScript site's logger writes it (log_lines.rs), which is where the specs of the
-// website alone read what the site said; and a copy of each at Warn or worse kept in the database
-// the application's pool connects to, for an administrator to read (`server_log_stream.rs`), as
-// `server.ts` keeps one, the entries that are old removed by the application's clock. Answers what
-// keeps the copy, which is flushed before the pool is closed.
+// output (log_lines.rs), which is where the specs of the website alone read what the site said;
+// and a copy of each at Warn or worse kept in the database the application's pool connects to, for
+// an administrator to read (`server_log_stream.rs`), the entries that are old removed by the
+// application's clock. Answers what keeps the copy, which is flushed before the pool is closed.
 //
 // The driver's own lines go to the standard output and are not copied: the copy is kept by
 // statements of the driver's, so a database slow enough for the driver to say so would have every
-// batch kept make another to keep. The TypeScript site's driver says nothing, so the copy has none
-// of the driver's lines in either site.
+// batch kept make another to keep. The driver says nothing, so the copy has none of the driver's
+// lines.
 fn log_to_standard_output_and_the_database(
     least: Severity,
     application: &Application,
@@ -613,8 +609,8 @@ fn log_to_standard_output_and_the_database(
         keep_from: Some(Severity::Warn),
         complain: None,
     });
-    // When each line was written, by the machine's clock, as the TypeScript site's logger stamps
-    // it, and not the clock the test control sets.
+    // When each line was written, by the machine's clock, and not the clock the test control
+    // sets.
     let written: LogClock = Arc::new(|| {
         ReadOnlyDate::from_millis(jiff::Timestamp::now().as_millisecond())
             .expect("Every moment the machine's clock reads is one the site can hold.")

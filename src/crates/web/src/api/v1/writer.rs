@@ -1,7 +1,6 @@
-//! Who a request that changes something is for (writer.feature), as `writer.ts` finds it for the
-//! TypeScript site. Every route of the API that changes something goes by this, so that the
-//! website's own pages and other people's software call the same routes, and neither has a set of
-//! its own to keep as the other's changes.
+//! Who a request that changes something is for (writer.feature). Every route of the API that
+//! changes something goes by this, so that the website's own pages and other people's software
+//! call the same routes, and neither has a set of its own to keep as the other's changes.
 //!
 //! A request that sends a key is judged by the key alone, even where a session came with it. A
 //! caller that sent one meant to be known by it, and a key that does not work mended by whoever
@@ -116,7 +115,7 @@ pub struct Asked<T> {
     pub tournament: String,
     /// The segments of the address, as they were read.
     pub segments: T,
-    /// The body, as the TypeScript site reads it; nothing where none was sent.
+    /// The body; nothing where none was sent.
     pub said: Value,
     /// What the count says of the allowance, which every answer carries.
     pub headers: HeaderMap,
@@ -132,11 +131,10 @@ impl<T> fmt::Debug for Asked<T> {
     }
 }
 
-/// A request to change the tournament its address names, made ready to be sent: in the order the
-/// TypeScript site goes, the request counted and its ids each found one segment, then its body
-/// read, as Fastify reads it before any handler, even where the route reads nothing of it, then
-/// whose it is. An address whose segments could not be read is answered as axum answers one, after
-/// it is counted, as every request is.
+/// A request to change the tournament its address names, made ready to be sent: the request
+/// counted and its ids each found one segment, then its body read, even where the route reads
+/// nothing of it, then whose it is. An address whose segments could not be read is answered as
+/// axum answers one, after it is counted, as every request is.
 ///
 /// # Errors
 ///
@@ -156,7 +154,7 @@ pub async fn asked_to_change<T: AboutATournament>(
 }
 
 /// As [`asked_to_change`], for a route whose body may hold up to `limit` bytes rather than the
-/// API's own limit, as a route of the TypeScript site given a `bodyLimit` of its own reads it.
+/// API's own limit.
 ///
 /// # Errors
 ///
@@ -203,7 +201,7 @@ pub async fn asked_to_change_up_to<T: AboutATournament>(
 pub struct AskedToCreate {
     /// Whose change it is, as the account's id is written.
     pub writer: String,
-    /// The body, as the TypeScript site reads it; nothing where none was sent.
+    /// The body; nothing where none was sent.
     pub said: Value,
     /// What the count says of the allowance, which every answer carries.
     pub headers: HeaderMap,
@@ -261,9 +259,8 @@ pub fn changed(sent: Result<(), Failure>, headers: &HeaderMap) -> Response {
     with_headers(answer, headers)
 }
 
-/// The answer to a change that made something: its id, as `{"id": "…"}`, written as Fastify writes
-/// an object it is given, and kept by nobody; what the tournament refused is answered as the API
-/// answers any refusal.
+/// The answer to a change that made something: its id, as `{"id": "…"}`, and kept by nobody; what
+/// the tournament refused is answered as the API answers any refusal.
 #[must_use]
 pub fn made(sent: Result<String, Failure>, headers: &HeaderMap) -> Response {
     let answer = match sent {

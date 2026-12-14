@@ -1,7 +1,6 @@
 //! Names as the world rankings' own list writes them, for both of the files the site sends the
-//! rankings officers, as `plainRankings.ts` writes them for the TypeScript site
-//! (rankingsTextFile.feature, rankingsWorkbook.feature). It is shared so that what is fixed for one
-//! is fixed for the other.
+//! rankings officers (`rankings_text_file.feature`, `rankings_workbook.feature`). It is shared so
+//! that what is fixed for one is fixed for the other.
 
 use std::sync::LazyLock;
 
@@ -74,8 +73,8 @@ pub fn ascii_of(text: &str) -> String {
             if letter.is_ascii() {
                 letter.to_string()
             } else {
-                // A "?" for each half of a letter written as two, as the TypeScript site, which
-                // counts by those halves, writes it.
+                // A "?" for each half of a letter written as two, counting by those halves as
+                // the files always have.
                 "?".repeat(letter.len_utf16())
             }
         })

@@ -647,7 +647,6 @@ const WRITTEN: &[(&str, &str)] = &[
     ("WorldRankingLists.Unreadable", "Nid yw'r rhestr wedi'i threfnu fel y mae detholion y byd yn trefnu eu rhai hwy: ni ellid darllen llinell ynddi, nid oes neb arni, neu nid yw wedi'i hysgrifennu mewn UTF-8."),
     ("admin.countries.title", "Gwledydd"),
     ("admin.countries.none", "Nid oes twrnamaint yn cael ei chwarae mewn gwlad nad yw'r rhestri'n ei henwi"),
-    ("admin.countries.oldSite", "Hen wefan"),
     ("admin.countries.otherwise", "Aeth rhywbeth o'i le ar y wefan."),
     ("admin.logs.title", "Logiau"),
     ("admin.logs.severity", "Difrifoldeb"),

@@ -1,5 +1,5 @@
-//! The help, read in the language the rest of the site is in, as `help.ts` draws it for the
-//! TypeScript site (helpPages.feature, help.feature). The pages are written once for each language and built by
+//! The help, read in the language the rest of the site is in (`help_pages.feature`,
+//! help.feature). The pages are written once for each language and built by
 //! scripts/build-help.mjs; the address of a page is the same in every language, so which one a
 //! reader is shown is decided by what they chose or their browser asks for, as it is on every
 //! other page, and not by the address. A page its language has not got is shown in the site's
@@ -8,15 +8,16 @@
 //!
 //! Four pages of the help's library have addresses of their own, outside /help, and are not at one
 //! beneath it as well, so that each has one address and not two: the privacy statement, the data
-//! deletion policy and the two sets of terms of use (privacy.feature, dataDeletionPolicy.feature,
-//! termsOfUse.feature), which are linked to from outside the help.
+//! deletion policy and the two sets of terms of use (privacy.feature,
+//! `data_deletion_policy.feature`, `terms_of_use.feature`), which are linked to from outside the
+//! help.
 //!
 //! The pictures are beneath /help/images, by the language that made them (help.feature).
 //!
-//! The first page carries the panel a question is asked in (helpLandingPage.feature), with the
+//! The first page carries the panel a question is asked in (`help_landing_page.feature`), with the
 //! page's title lifted out of the article to stand above it.
 //!
-//! Being shown a page of what's new has the alert that announces it go quiet (whatsNew.feature).
+//! Being shown a page of what's new has the alert that announces it go quiet (`whats_new.feature`).
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -145,8 +146,8 @@ where
                 },
             ),
         )
-        // The address with nothing after the slash is the first page, as Fastify's wildcard reads
-        // it for the TypeScript site, where axum's reads nothing at all.
+        // The address with nothing after the slash is the first page, where axum's wildcard reads
+        // nothing at all.
         .route(
             &format!("{HELP_PATH}/"),
             get(
@@ -167,9 +168,7 @@ where
             &format!("{HELP_PATH}/{{*name}}"),
             // A name that is not text once decoded, such as one holding a lone %FF, is a page the
             // help cannot have, and is answered as one, in the site's own page for it, rather than
-            // with axum's bare refusal. The TypeScript site answers it with Fastify's refusal of
-            // the address, a 400 in JSON sent before any route of the site's is reached, which is
-            // not the site speaking and not worth copying; no feature asks either.
+            // with axum's bare refusal. No feature asks what it is answered with.
             get(
                 move |State(mediator): State<Arc<Mediator>>,
                       name: Result<Path<String>, PathRejection>,
@@ -201,11 +200,11 @@ where
 // library takes the dots out as it reads (help_library.rs), so "readers/../privacy" would be the
 // privacy statement beneath /help, and "../en/readers" an English page said to be in the reader's
 // language. No page is named so, and axum has decoded a slash or a dot written in percents by
-// here, so such a name is refused here, where it is still the name the reader asked for. The
-// TypeScript site does not refuse them, which no feature asks it to; this is the stricter.
+// here, so such a name is refused here, where it is still the name the reader asked for. No
+// feature asks for them to be refused; this is the stricter.
 //
 // The first page answers the question its form sent in the query of the address, `query`, which
-// is asked of `mediator`, as `help.ts` answers it at /help and at /help/ alike.
+// is asked of `mediator`, at /help and at /help/ alike.
 //
 // Being shown a page of what's new is what has the alert go quiet, however the reader came to it,
 // so the release it was is kept for the reader whose request carried `headers`: by the release the
@@ -306,8 +305,8 @@ async fn show_picture(
     };
     // Checked again rather than kept for a day: the pictures are made again under the same names,
     // and a reader should not see old ones beside new words. Named by SHA-256, which the site's
-    // own files are named by (assets.rs), where `help.ts` names them by SHA-1; what the tag is
-    // made of is the site's own business, and only that it changes with the picture matters.
+    // own files are named by (assets.rs); what the tag is made of is the site's own business, and
+    // only that it changes with the picture matters.
     let tag = format!(
         "\"{}\"",
         URL_SAFE_NO_PAD.encode(Sha256::digest(&image).as_slice())
@@ -328,8 +327,8 @@ async fn show_picture(
 
 // Whether what a browser or a cache sent as If-None-Match says it holds the picture tagged `tag`:
 // any of a list of tags, weak or strong, since a weak match is enough for a request that only
-// reads, or "*". `help.ts` matches only the one tag as sent, which a cache that sends a list
-// misses; a 304 that should have been is a picture sent again, and nothing worse.
+// reads, or "*". Only the one tag is matched as sent, which a cache that sends a list misses; a
+// 304 that should have been is a picture sent again, and nothing worse.
 fn still_has(sent: &[u8], tag: &str) -> bool {
     String::from_utf8_lossy(sent).split(',').any(|held| {
         let held = held.trim();
@@ -449,7 +448,7 @@ async fn show(
 }
 
 // What follows the title `html` begins with, and the space after it, where it begins with one: a
-// first level heading's tag, whatever is in it, up to the first that closes, as `help.ts` finds it
+// first level heading's tag, whatever is in it, up to the first that closes
 // (`^<h1[^>]*>[\s\S]*?<\/h1>\s*`).
 fn after_title(html: &str) -> Option<&str> {
     let opened = html.strip_prefix("<h1")?;
@@ -473,7 +472,7 @@ fn pictured(html: &str, tag: &str) -> String {
 
 // The sentence that says who to ask, with the address in it made a link that opens a new message
 // to it. The words are the catalogue's, so the address is found in them after they are escaped,
-// which is how it was put there; only where it is first found, as the TypeScript site replaces it.
+// which is how it was put there; only where it is first found.
 fn asking(said: &str, email_address: &str) -> String {
     let address = escape(email_address);
     escape(said).replacen(

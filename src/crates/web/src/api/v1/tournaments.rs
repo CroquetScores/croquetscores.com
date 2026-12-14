@@ -1,7 +1,6 @@
-//! `GET /api/v1/tournaments`: a year's tournaments, for apps (tournaments.feature), as
-//! `tournaments.ts` answers it for the TypeScript site. The first read of the API, which sets what
-//! the others copy: what is asked for in the address, how a page says where the next is, and how
-//! an answer says whether it has changed.
+//! `GET /api/v1/tournaments`: a year's tournaments, for apps (tournaments.feature). The first read
+//! of the API, which sets what the others copy: what is asked for in the address, how a page says
+//! where the next is, and how an answer says whether it has changed.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -93,9 +92,9 @@ fn refused_asked(code: &str, field: &str, message: &str) -> Response {
     refusal(StatusCode::BAD_REQUEST, code, message, Some(field))
 }
 
-/// What the address asks, by name. A name given more than once is read as Fastify reads it, as a
-/// list, which the TypeScript site reads as its members joined by commas: a list is never a whole
-/// number, a sport or a moment, so it is refused as the text would be.
+/// What the address asks, by name. A name given more than once is read as a list, its members
+/// joined by commas: a list is never a whole number, a sport or a moment, so it is refused as the
+/// text would be.
 #[must_use]
 pub fn asked_in(query: Option<&str>) -> HashMap<String, String> {
     let mut asked: HashMap<String, String> = HashMap::new();
@@ -133,10 +132,10 @@ pub(crate) fn number_of(written: &str) -> f64 {
 /// The moment `written` is, written out whole, with its zone, since one without is read in the
 /// server's own and would mean something different where the site is run elsewhere: the year, the
 /// month and the day, `T`, the hour and the minute, the second and its fraction where they are, and
-/// `Z` or an offset. A day there is not, such as the 30th of February, is not a moment, which a date
-/// that is only parsed would quietly move to March. Read as JavaScript's `Date.parse` reads what
-/// the TypeScript site lets through to it: `T` and `Z` in either case, an hour of 24 where it is the
-/// end of the day, and a fraction cut to the millisecond.
+/// `Z` or an offset. A day there is not, such as the 30th of February, is not a moment, which a
+/// date that is only parsed would quietly move to March. Read as JavaScript's `Date.parse` reads
+/// it, as the API always has: `T` and `Z` in either case, an hour of 24 where it is the end of the
+/// day, and a fraction cut to the millisecond.
 #[must_use]
 pub fn moment_of(written: &str) -> Option<ReadOnlyDate> {
     let bytes = written.as_bytes();
@@ -257,9 +256,8 @@ pub async fn tournaments(
     with_headers(answer, &headers)
 }
 
-// The query `asked` makes of `website`, or the answer that refuses it, each checked in the order
-// the TypeScript site checks them, so that a request wrong in two ways is told the same of it by
-// both.
+// The query `asked` makes of `website`, or the answer that refuses it, each checked in a fixed
+// order, so that a request wrong in two ways is always told the same of it.
 fn asked_of(
     asked: &HashMap<String, String>,
     website: String,

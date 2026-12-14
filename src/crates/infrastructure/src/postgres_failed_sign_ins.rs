@@ -1,5 +1,5 @@
-//! The attempts at signing in that failed, in Postgres, as `PostgresFailedSignIns.ts` keeps them for
-//! the TypeScript site (`failed_sign_ins.feature`).
+//! The attempts at signing in that failed, in
+//! Postgres (`failed_sign_ins.feature`).
 //!
 //! An attempt is written down as it is made, under a lock held by the email address and by the
 //! address it came from, and forgotten again when it turns out to have worked. That is what makes
@@ -80,8 +80,8 @@ impl FailedSignIns for PostgresFailedSignIns {
         {
             return Ok(SignInAttempt::Held);
         }
-        // The id is a bigint, and is handed back as text, as the TypeScript record hands it back,
-        // since it is only ever given back to be forgotten.
+        // The id is a bigint, and is handed back as text, since it is only ever given back to be
+        // forgotten.
         let written: String = sqlx::query_scalar(
             "insert into failed_sign_ins (email_address, ip_address, failed_at)
                values ($1, $2, to_timestamp($3 / 1000.0))

@@ -179,8 +179,8 @@ impl QueryHandler for GamesOfTournamentHandler {
             };
             for game in &kept.games {
                 // A game kept before the moment it was added was recorded has no place in a list
-                // ordered by that moment, so it is left out, as the TypeScript site leaves it out
-                // here, though a player's page lists such a game by when it last changed.
+                // ordered by that moment, so it is left out here, though a player's page lists
+                // such a game by when it last changed.
                 let Some(added_at) = game.added_at else {
                     continue;
                 };

@@ -29,7 +29,7 @@ pub struct CompetitionRules {
     /// Whether its results count towards the world rankings.
     pub world_rankings: bool,
     /// The most hoops a game is played to, or nothing where there is no most. As kept, which
-    /// the old site does not ask to be a whole number of hoops.
+    /// is not asked to be a whole number of hoops.
     pub maximum_hoops: Option<f64>,
     /// Whether it is played as Advantage Golf Croquet, where the two players of a game have
     /// different targets and a game is decided by each one's scoring fraction rather than by

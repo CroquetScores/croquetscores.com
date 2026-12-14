@@ -1,9 +1,8 @@
-//! A group of a tournament's tests has a page of how its teams stand, as `group.ts` draws it for
-//! the TypeScript site (group.feature), at the tournament's address followed by "groups" and the
-//! group's slug, as the old site had a page for each of its groups: a table as the tournament's
-//! summary is (`team_summary.rs`), of the group's teams and tests alone, headed by the group's name,
-//! and above it, in a row of their own, Summary and each of the group's tests. Its sections are the
-//! tournament's, with the group marked.
+//! A group of a tournament's tests has a page of how its teams stand (group.feature), at the
+//! tournament's address followed by "groups" and the group's slug: a table as the tournament's
+//! summary is (`team_summary.rs`), of the group's teams and tests alone, headed by the group's
+//! name, and above it, in a row of their own, Summary and each of the group's tests. Its sections
+//! are the tournament's, with the group marked.
 //!
 //! A slug no group makes is not a page, nor is a group of a Standard tournament or of one a reader
 //! is not sent to. An address the tournament has moved on from leads to the group where it is now.
@@ -32,7 +31,7 @@ use crate::public::tournament_pages::{
 use crate::site::website_of;
 
 // The page, by the tournament's year, sport and name, and the group's slug. The year is not held
-// to being one by the route, as Fastify's pattern holds it, so the page says so itself.
+// to being one by the route, so the page says so itself.
 const GROUP_PATH: &str = "/{year}/{sport}/{slug}/groups/{group}";
 
 // What answers the page as one that is not there.

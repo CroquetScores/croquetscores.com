@@ -164,7 +164,7 @@ impl Tournament {
 
     /// That the player `id` is now as `details` say. An update that changes nothing records
     /// nothing. A player updated to no world ranking name is known by their name as it is then,
-    /// not by the name they had (updatePlayer.feature).
+    /// not by the name they had (`update_player.feature`).
     ///
     /// # Errors
     ///

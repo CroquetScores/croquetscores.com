@@ -9,12 +9,12 @@
 //! It is the site being unavailable as it is when the database cannot be reached, said with what
 //! is known: that it is for maintenance, and about how long. Nobody is emailed, since the
 //! administrator turned it off. What answers the database not being reachable when access is on is
-//! the answer to a failure's (`errors.ts`, being converted beside this), and not this.
+//! the answer to a failure's (`errors.rs`), and not this.
 //!
-//! The TypeScript site does this with a Fastify hook as the request arrives; here it is a layer
-//! over the router, which, like `security_headers.rs`, covers only the routes already on the
-//! router when it is laid, so it is laid once the pages are on it, and outside what knows the
-//! reader (reader.rs), which would otherwise ask the database before this could refuse.
+//! It is a layer over the router, which, like `security_headers.rs`, covers only the routes
+//! already on the router when it is laid, so it is laid once the pages are on it, and outside
+//! what knows the reader (reader.rs), which would otherwise ask the database before this could
+//! refuse.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -48,8 +48,7 @@ pub const DATABASE_MAINTENANCE: &str = "Database.Maintenance";
 // The page where an administrator turns access on again, and what it asks of the site. They are
 // let through while access is off, to an administrator and to nobody else, since otherwise the
 // only way to turn access on would be the script on the machine the site runs on
-// (databaseStatus.feature). Matched by the path, whatever comes after the question mark, as the
-// TypeScript site's patterns match its address.
+// (database_status.feature). Matched by the path, whatever comes after the question mark.
 const STATUS_PAGE: &str = "/admin/administrator/database-status";
 const STATUS_ROUTE: &str = "/api/site/database-access";
 
@@ -61,10 +60,10 @@ const ASK_AGAIN_AFTER_THE_ESTIMATE_SECONDS: u64 = 300;
 // own.
 const ADMINISTRATORS_ASSETS_PATH: &str = "/admin/assets/";
 
-// The health check, which says the process is well and uses no database to say so: a balancer or
-// a monitor told otherwise for the whole of the maintenance would take the site out of service for
-// what was done on purpose. Matched whole, the question mark and what follows it included, as the
-// TypeScript site matches it: a check asked with more is not the check the balancer was given.
+// The health check, which says the process is well and uses no database to say so: a balancer or a
+// monitor told otherwise for the whole of the maintenance would take the site out of service for
+// what was done on purpose. Matched whole, the question mark and what follows it included: a check
+// asked with more is not the check the balancer was given.
 const HEALTH_CHECK: &str = "/api/site/health";
 
 /// What the site is refused with while database access is off, and what it lets by.
@@ -151,8 +150,8 @@ async fn refused_while_off(maintenance: &Maintenance, request: Request, next: Ne
         // reader for the page itself, which asks it again.
         return next.run(request).await;
     }
-    // Sent with the refusal, as the TypeScript site's hook sends what the reader's way of telling
-    // set on the reply, such as a session cookie it cleared.
+    // Sent with the refusal, as what the reader's way of telling set on the reply is, such as a
+    // session cookie it cleared.
     let mut response = refused(maintenance, &request, &address, expected_back_at, words);
     let headers = response.headers_mut();
     let mut name = None;

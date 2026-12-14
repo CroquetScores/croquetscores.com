@@ -85,8 +85,8 @@ where
                 }
                 let path = language.join(&file);
                 // A byte that is not UTF-8 is read as the character that stands for one that
-                // cannot be read, as the TypeScript site reads it, so that one stray byte spoils
-                // a word of one page and not the search of the whole help.
+                // cannot be read, so that one stray byte spoils a word of one page and not the
+                // search of the whole help.
                 let written = fs::read(&path).map_err(|error| unreadable(&path, &error))?;
                 let page: Value = serde_json::from_str(&String::from_utf8_lossy(&written))
                     .map_err(|error| format!("{} is not JSON: {error}", path.display()))?;
@@ -135,8 +135,7 @@ fn unreadable(path: &Path, error: &io::Error) -> Failure {
 // could not name it, and is passed over.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
-    reason = "the build writes the help's pages as .json, and the TypeScript site compares the \
-              name with its case"
+    reason = "the build writes the help's pages as .json, in lower case"
 )]
 fn json_below(directory: &Path, within: &str) -> io::Result<Vec<String>> {
     let mut found = Vec::new();

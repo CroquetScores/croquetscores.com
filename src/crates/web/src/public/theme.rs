@@ -1,7 +1,7 @@
-//! Where the theme choice in the footer posts, as `theme.ts` is for the TypeScript site. It
-//! records a preference and sends the reader back where they were, which is what makes the choice
-//! work with no scripting (theme.feature). Which theme a page is drawn in is read from the cookie
-//! this keeps, by the layer in the site's theme.rs.
+//! Where the theme choice in the footer posts. It records a preference and sends the reader back
+//! where they were, which is what makes the choice work with no scripting (theme.feature). Which
+//! theme a page is drawn in is read from the cookie this keeps, by the layer in the site's
+//! theme.rs.
 
 use axum::Router;
 use axum::body::Body;
@@ -27,7 +27,7 @@ pub(crate) const A_YEAR: u64 = 60 * 60 * 24 * 365;
 /// is plain HTTP, so a cookie set by what the request says would never be Secure where it most
 /// needs to be, and reading X-Forwarded-Proto instead would trust a header any client can send.
 /// Browsers treat localhost as secure, so development over plain HTTP loses nothing. Written in
-/// the order the TypeScript site's cookies are.
+/// the order the site's cookies always have been.
 pub(crate) const KEPT_BY_THE_SERVER: &str = "Path=/; HttpOnly; Secure; SameSite=Lax";
 
 /// The router given, with the choice of theme on it.
@@ -54,8 +54,8 @@ async fn choose(headers: HeaderMap, body: Body) -> Result<Response, Failed> {
     };
     // Choosing System is choosing not to have chosen, so the cookie goes rather than recording
     // the absence of a preference. It goes with the same attributes it was kept with, written
-    // with the date that has gone between the path and the rest, where the TypeScript site's
-    // clearing writes it, rather than with KEPT_BY_THE_SERVER whole.
+    // with the date that has gone between the path and the rest, rather than with
+    // KEPT_BY_THE_SERVER whole.
     let cookie = match theme {
         Theme::System => format!(
             "{THEME_COOKIE}=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; \

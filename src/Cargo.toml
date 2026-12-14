@@ -1,6 +1,6 @@
-# The Rust port of the site, one crate to a layer as the TypeScript one is: the
-# domain depends on nothing of the site, and each layer after it on those before
-# it, which Cargo holds by refusing to build otherwise. `web` is the outermost, and names the
+# The site, one crate to a layer: the domain depends on nothing of the site, and
+# each layer after it on those before it, which Cargo holds by refusing to build
+# otherwise. `web` is the outermost, and names the
 # layers beneath it as something of it first needs them.
 [workspace]
 resolver = "3"

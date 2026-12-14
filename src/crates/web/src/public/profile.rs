@@ -1,7 +1,7 @@
-//! Where a reader signed in sees their own account, as `profile.ts` is for the TypeScript site:
-//! what it is called, the email address it is reached at, and the pages that change either, or the
-//! password, or forget the account. It changes nothing itself, and it is not a form, so it is read
-//! on the panel rather than in a dialog.
+//! Where a reader signed in sees their own account: what it is called, the email address it is
+//! reached at, and the pages that change either, or the password, or forget the account. It
+//! changes nothing itself, and it is not a form, so it is read on the panel rather than in a
+//! dialog.
 //!
 //! A reader who is not signed in is sent to sign in and brought back. So is one whose account has
 //! nothing to show, which is one forgotten since they signed in: the page treats that as nobody
@@ -75,8 +75,7 @@ const CHANGES: [(&str, &str, OfferedTo); 6] = [
     ),
 ];
 
-/// Back to the address `asked` was made to once the reader has signed in, as `toSignIn` sends a
-/// reader of the TypeScript site.
+/// Back to the address `asked` was made to once the reader has signed in.
 #[must_use]
 pub fn to_sign_in(asked: &Parts) -> Response {
     let url = asked

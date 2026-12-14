@@ -227,8 +227,8 @@ path = "../../../specs/infrastructure/manager_notes_by_tournament.steps.rs"
 harness = false
 
 [[test]]
-name = "old_site_password_hasher"
-path = "../../../specs/infrastructure/old_site_password_hasher.steps.rs"
+name = "sha1_password_hasher"
+path = "../../../specs/infrastructure/sha1_password_hasher.steps.rs"
 harness = false
 
 [[test]]
@@ -1130,14 +1130,14 @@ harness = false
 workspace = true
 
 [dependencies]
-# AES-256-GCM, what an account's name and email address are kept encrypted with, laid out as the
-# TypeScript site lays it out, so that either site reads what the other kept.
+# AES-256-GCM, what an account's name and email address are kept encrypted with, laid out as
+# they were first kept, so that what is kept already is read.
 aes-gcm = "0.11"
-# Argon2id, the hash passwords are kept as. It writes and reads the same strings the TypeScript
-# site's library does, so a password set on either site is checked on the other.
+# Argon2id, the hash passwords are kept as. It writes and reads the same strings as were
+# written before, so a password set before is checked now.
 argon2 = "0.6"
 async-trait = "0.1"
-# The old site's salts and hashes, which it kept in base64.
+# The imported passwords' salts and hashes, which it kept in base64.
 base64 = "0.23"
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
@@ -1183,13 +1183,13 @@ tokio = { version = "1", features = ["fs", "io-util", "rt", "sync", "time"] }
 # Only the macros a line is logged with, and no attributes.
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 # What hands each thing logged to whatever writes it as a line. Nothing of its own formatting,
-# since a line is written here as the TypeScript site's logger writes one.
+# since a line is written here.
 tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
 # The ids of queued emails, made afresh for each.
 uuid = { version = "1", features = ["v4"] }
 # A password taken as its reader meant it, however its accents were typed.
 unicode-normalization = "0.1"
-# Reading a database's address for its host, as the TypeScript site reads it.
+# Reading a database's address for its host.
 url = "2"
 
 [dev-dependencies]

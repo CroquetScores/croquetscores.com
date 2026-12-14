@@ -10,7 +10,7 @@ import "../../../../../../listed.css";
 import { Pencil } from "../../../../../../Pencil.js";
 import { sectionsChanged } from "../../../sectionsChanged.js";
 
-// The Tests tab (tests-tab.feature) of a tournament played by teams, which
+// The Tests tab (tests_tab.feature) of a tournament played by teams, which
 // does for its tests what the Competitions tab does for a Standard
 // tournament's competitions: the tests in use in the tournament's order, each
 // with its days, how it is played and its group, offering Edit, View,

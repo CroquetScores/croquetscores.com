@@ -1,10 +1,10 @@
 //! The name a competition is known by.
 //!
 //! Between 1 and 254 characters, counted as a reader counts them, kept as it was typed,
-//! less the whitespace at its ends as the old site takes it off. There is no fewest
-//! beyond one: a block is often called by a letter alone, and "A" is a whole name for
-//! one. A competition is found at a slug made from its name, and a name with no letter
-//! or digit makes none, so it is refused.
+//! less the whitespace at its ends. There is no fewest beyond one: a block is often
+//! called by a letter alone, and "A" is a whole name for one. A competition is found at
+//! a slug made from its name, and a name with no letter or digit makes none, so it is
+//! refused.
 
 use std::fmt;
 
@@ -131,8 +131,8 @@ impl CompetitionName {
         // rules count a name (characters_in.rs), so a name cut to fit is never refused.
         let room = MOST_CHARACTERS.saturating_sub(characters_in(&suffix));
         let kept: String = self.given.graphemes(true).take(room).collect();
-        // Cutting can leave a space before the number that would be doubled.
-        // As the old site's trimEnd, which is not the standard library's (trim.rs).
+        // Cutting can leave a space before the number that would be doubled. As
+        // JavaScript's trimEnd, which is not the standard library's (trim.rs).
         Self::new(&format!("{}{suffix}", kept.trim_end_matches(is_whitespace)))
     }
 }

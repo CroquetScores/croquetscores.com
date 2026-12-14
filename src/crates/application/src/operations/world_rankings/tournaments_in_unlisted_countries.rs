@@ -38,7 +38,7 @@ pub struct TournamentInUnlistedCountry {
     pub country: String,
     /// The country's name, in English.
     pub country_name: String,
-    /// Where it is found, as `2026/ac/spring-open`, which is also the old site's.
+    /// Where it is found, as `2026/ac/spring-open`.
     pub address: String,
 }
 

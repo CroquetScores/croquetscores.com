@@ -8,8 +8,8 @@
 // anything into it, so there each word is shown by its key, which is still a
 // page to look at rather than a page that failed to draw.
 
-// Where the server puts them. Written again here rather than imported from
-// adminPage.ts, which the admin's bundle cannot take in: it is the server's.
+// Where the server puts them. Written again here rather than imported from the
+// server (admin_page.rs), which the admin's bundle cannot take in.
 const wordsId = "admin-words";
 
 const words: Readonly<Record<string, string>> = (() => {

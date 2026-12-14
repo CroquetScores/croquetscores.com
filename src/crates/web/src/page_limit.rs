@@ -7,8 +7,7 @@
 //!
 //! Counted by the site's clock and not the machine's, unlike the site's files (assets.rs), because
 //! what is specified is that the count starts again when a minute is over, which the scenarios can
-//! only say by moving the site's clock. A fixed minute from an address's first page is what it is,
-//! as the TypeScript site's is.
+//! only say by moving the site's clock. A fixed minute from an address's first page is what it is.
 //!
 //! Counted in this process, as the site's other limits are. A second copy of the site would count
 //! for itself, which is accepted while there is one.

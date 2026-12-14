@@ -1,22 +1,21 @@
 //! A moment that cannot be moved once it is known.
 //!
-//! The old site's date can be set to another time by anything holding it, so it
-//! has a class that holds the moment where nothing can reach it. Nothing outside
-//! can move a value that is handed about by copying, so this is the moment and
-//! nothing more: a count of milliseconds since the start of 1970 in UTC.
+//! It holds the moment where nothing can change it. Nothing outside can move a
+//! value that is handed about by copying, so this is the moment and nothing
+//! more: a count of milliseconds since the start of 1970 in UTC.
 //!
 //! It is written in UTC and to the millisecond, as `2026-09-17T09:00:00.000Z`, so
 //! the same moment is written the same way wherever it was made and whatever the
-//! machine's clock is set to. What it writes is read by the old site after a
-//! rollback, so it is written as the old site's date writes it: four digits for a
-//! year from 0 to 9999, and a sign and six for any other.
+//! machine's clock is set to. It is written as JavaScript's `Date` writes it, as
+//! every moment kept so far was: four digits for a year from 0 to 9999, and a
+//! sign and six for any other.
 
 use std::fmt;
 use std::str::FromStr;
 
 use serde::{Serialize, Serializer};
 
-// The most milliseconds from the start of 1970 that the old site's date holds,
+// The most milliseconds from the start of 1970 that JavaScript's `Date` holds,
 // either way: 100,000,000 days. One more is not a moment at all.
 const MOST_MILLISECONDS: i64 = 8_640_000_000_000_000;
 
@@ -30,7 +29,7 @@ pub enum ReadOnlyDateError {
 }
 
 impl ReadOnlyDateError {
-    /// The code of the rule broken, which is the old site's.
+    /// The code of the rule broken.
     #[must_use]
     pub fn code(self) -> &'static str {
         match self {
@@ -62,7 +61,7 @@ impl ReadOnlyDate {
     /// # Errors
     ///
     /// `ReadOnlyDate.Unreadable` where it is more than 8,640,000,000,000,000 away,
-    /// which the old site's date cannot hold either, since a moment nobody can say
+    /// which JavaScript's `Date` cannot hold either, since a moment nobody can say
     /// is not a moment.
     pub fn from_millis(milliseconds: i64) -> Result<Self, ReadOnlyDateError> {
         if milliseconds.unsigned_abs() > MOST_MILLISECONDS.unsigned_abs() {
@@ -79,7 +78,7 @@ impl ReadOnlyDate {
     }
 
     /// The year the moment falls in, as it is written in UTC, which is negative before the
-    /// year 1 in the old site's way of counting years, where 0 is the year before 1.
+    /// year 1 in JavaScript's way of counting years, where 0 is the year before 1.
     #[must_use]
     pub fn utc_year(self) -> i64 {
         civil_from_days(self.milliseconds.div_euclid(MILLISECONDS_IN_A_DAY)).0
@@ -151,9 +150,9 @@ impl FromStr for ReadOnlyDate {
 
     /// The moment written as `written`, which has to be the form it is written in,
     /// `2026-09-17T09:00:00.000Z`, and no other: four digits for a year from 0 to 9999,
-    /// and a sign and six for any other. The old site reads any text its language can make
-    /// a date of, and nothing was ever kept in another form (every event kept in production was read in this form when this was written), so another form is not a
-    /// moment of the site's.
+    /// and a sign and six for any other. Nothing was ever kept in another form (every
+    /// event kept in production was read in this form when this was written), so another
+    /// form is not a moment of the site's.
     ///
     /// # Errors
     ///
@@ -233,8 +232,7 @@ impl FromStr for ReadOnlyDate {
     }
 }
 
-// Written as data it is the moment in UTC, as the old site's date is, and not
-// the count it is held as.
+// Written as data it is the moment in UTC, and not the count it is held as.
 impl Serialize for ReadOnlyDate {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.serialize_str(&self.to_iso_string())

@@ -51,8 +51,8 @@ impl TournamentForAppsHandler {
 
 /// A tournament there is not, one on another website, one archived and what is no id at all are
 /// refused alike, as the read model answers nothing for each, since an app that mistyped an
-/// address has no use for a finer answer. The website is not read as a website first, as the
-/// TypeScript site does not: one there is not has no tournaments, and is refused as having none.
+/// address has no use for a finer answer. The website is not read as a website first: one there
+/// is not has no tournaments, and is refused as having none.
 #[async_trait]
 impl QueryHandler for TournamentForAppsHandler {
     type Query = TournamentForApps;

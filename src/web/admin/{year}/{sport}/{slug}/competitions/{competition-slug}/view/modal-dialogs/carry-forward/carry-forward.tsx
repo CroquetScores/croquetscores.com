@@ -8,7 +8,7 @@ import { idInAddress } from "../../../../../../../../api.js";
 import "./carry-forward.css";
 import { DialogProblems } from "../../../../../../../../DialogProblems.js";
 
-// The carry forward dialog (carry-forward.feature), over a competition's
+// The carry forward dialog (carry_forward.feature), over a competition's
 // Players tab: the six counts a player brings into the competition from play
 // it did not score, two to a row, what was won beside what was lost. It begins
 // as the player's carry forward is, a count they carry nothing forward in

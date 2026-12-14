@@ -3,8 +3,7 @@
 //!
 //! The database is there, and answering: the site has more asked of it than it holds connections
 //! for. It is said apart from `Database.Unreachable` so that the reader is told to try again
-//! shortly and the administrator is not told the database is down, as `DatabaseBusy.ts` says it
-//! apart in the TypeScript site's application. Every refusal in the Rust port is the one
+//! shortly and the administrator is not told the database is down. Every refusal is the one
 //! `Refused`, told apart by its code, so this is the code, kept here where the infrastructure that
 //! refuses with it and the web tier that answers it (errors.rs) can both name it.
 //!

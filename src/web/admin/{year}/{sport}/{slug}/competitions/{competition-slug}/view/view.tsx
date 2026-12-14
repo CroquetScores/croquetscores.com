@@ -26,7 +26,7 @@ import { standardHelp } from "../../../../../../helpAddress.js";
 // that a manager is taken to Scores where a game has been entered, since it is
 // to enter more that they come back (view.feature). Each tab says what it holds
 // in a feature of its own. Above it is its tournament's
-// section bar, with the competition marked (TournamentSections.feature).
+// section bar, with the competition marked (tournament_sections.feature).
 
 interface Props {
   /** Where its tournament was asked for, as "2026/ac/spring-open". */

@@ -147,7 +147,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemovePlayerHandler<E> {
                 .remove_bye(order, &managed.told, managed.by.account(), at)
         } else {
             // A player is named by their own id, which no one else has, so a bye's order sent
-            // with it says nothing of them and is not asked about, as the TypeScript did not.
+            // with it says nothing of them and is not asked about.
             managed
                 .competition
                 .remove_player(&id, &managed.told, managed.by.account(), at)

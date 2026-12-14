@@ -246,8 +246,7 @@ impl<E: EventStore<Event = Event>> ConfirmEmailAddressHandler<E> {
     // names no account to confirm, since no confirmation with it can have been kept, and judging it
     // refuses it. Read from the link rather than from the account it loads, because a retry has to
     // be found before the link is judged: a confirmation kept has confirmed the account, and the
-    // link judged now would be refused as one for an account already confirmed. The TypeScript
-    // site writes it the same way.
+    // link judged now would be refused as one for an account already confirmed.
     fn asked(&self, command: &ConfirmEmailAddress) -> Option<String> {
         self.links
             .read(&command.link)

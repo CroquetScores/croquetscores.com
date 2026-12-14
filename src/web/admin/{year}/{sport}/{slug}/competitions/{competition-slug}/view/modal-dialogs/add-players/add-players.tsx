@@ -7,7 +7,7 @@ import { knows, say } from "../../../../../../../../words.js";
 import { idInAddress } from "../../../../../../../../api.js";
 import "./add-players.css";
 
-// The add players dialog (add-players.feature), over a competition's Players
+// The add players dialog (add_players.feature), over a competition's Players
 // tab: the tournament's players who are not in the competition, each with a
 // box to tick, and one to tick them all. Add Selected enters those ticked in
 // one go and closes it. Where some cannot be entered, a second dialog says

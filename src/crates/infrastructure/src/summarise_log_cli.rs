@@ -6,11 +6,8 @@
 //! world it runs in, as the other scripts are, so that what reads the log, what asks Claude and
 //! what sends the email are whatever runs it says, and the scenarios their own.
 //!
-//! What it asks Claude, what it emails and what it says are the TypeScript site's, so that the
-//! administrator reads the same email whichever site sent it. One thing is not: what else an
-//! entry carried is given to Claude with its names in order, where the TypeScript site gives them
-//! in the order the database keeps them, so that a line long enough to be cut is cut at another
-//! place.
+//! What else an entry carried is given to Claude with its names in order, so that a line long
+//! enough to be cut is always cut at the same place.
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
@@ -63,8 +60,7 @@ pub const MODEL: &str = "claude-sonnet-5-5";
 pub const MOST_ENTRIES: u32 = 300;
 
 // How much of an entry's other details is given, in characters: a line can be very long. Counted in
-// characters, where the TypeScript site counts the units its strings are made of and can cut a
-// character in half.
+// characters, so that a character is never cut in half.
 const MOST_DETAILS: usize = 1000;
 
 // How many messages the email carries where there is no summary.
@@ -89,10 +85,9 @@ fn ends_an_address(character: char) -> bool {
 /// it was typed, and the summary has no need of it.
 ///
 /// An address is what is between the characters that end one, an @ with something before it, and
-/// after it something with a full stop that is neither its first character nor its last: the
-/// TypeScript site's pattern, followed by hand: a pattern of the regex crate would read "space" as
-/// Rust does, which is not quite as JavaScript does, and an address would then end in other
-/// places.
+/// after it something with a full stop that is neither its first character nor its last, followed
+/// by hand: a pattern of the regex crate would read "space" as Rust does, which is not quite as
+/// JavaScript does, and an address would then end in other places.
 #[must_use]
 pub fn without_email_addresses(text: &str) -> String {
     let characters: Vec<(usize, char)> = text.char_indices().collect();
@@ -142,7 +137,7 @@ fn line_of(entry: &LogEntry) -> String {
     } else {
         details
     };
-    // Written out in the order the TypeScript site writes it, which a map would not keep.
+    // Written out in its own order, which a map would not keep.
     without_email_addresses(&format!(
         "{{\"writtenAt\":{},\"severity\":{},\"message\":{},\"details\":{}}}",
         Value::from(entry.written_at.to_iso_string()),
@@ -162,7 +157,7 @@ fn escaped(text: &str) -> String {
 
 // Each paragraph of `text`, where a paragraph ends at a line with nothing but space on it, as a
 // paragraph of the email, its lines kept apart. Read a line at a time, so that what counts as space
-// is what the TypeScript site's pattern counts.
+// is what JavaScript's pattern counts.
 fn paragraphs(text: &str) -> String {
     let mut found: Vec<Vec<&str>> = vec![Vec::new()];
     for line in text.split('\n') {

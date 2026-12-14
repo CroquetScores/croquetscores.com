@@ -19,7 +19,7 @@ impl Field for RoundsField {
 /// Every rule a number of rounds can break.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RoundsCode {
-    /// It is not a whole number the old site's language holds exactly.
+    /// It is not a whole number an `f64` holds exactly.
     NotWhole,
     /// It is less than 1.
     TooSmall,

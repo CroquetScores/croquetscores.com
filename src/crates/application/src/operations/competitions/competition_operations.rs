@@ -1,6 +1,6 @@
-//! What operations on a competition share, as they are ported: the competition found, or begun
-//! where nothing has been done to it yet; what the tournament tells it of itself; and the
-//! knockouts that take a knockout's losers kept in step with it.
+//! What operations on a competition share: the competition found, or begun where nothing has
+//! been done to it yet; what the tournament tells it of itself; and the knockouts that take a
+//! knockout's losers kept in step with it.
 
 use std::future::Future;
 use std::pin::Pin;

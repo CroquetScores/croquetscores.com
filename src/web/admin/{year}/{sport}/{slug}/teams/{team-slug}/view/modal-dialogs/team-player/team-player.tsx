@@ -13,7 +13,7 @@ import { idInAddress } from "../../../../../../../../api.js";
 import { DialogProblems } from "../../../../../../../../DialogProblems.js";
 import { DialogStatus } from "../../../../../../../../DialogStatus.js";
 
-// The team player dialog (team-player.feature), over a team's page: the player
+// The team player dialog (team_player.feature), over a team's page: the player
 // dialog of a Standard tournament without its Representing and its Flag, since
 // a player in a team represents their team and the team flies the flag. It
 // asks for a name the same way, so that a manager who has used one has used

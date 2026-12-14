@@ -1,8 +1,7 @@
 //! `GET /api/v1/tournaments/changed-year`: the tournaments that have come into another year than
-//! the one they were in, for apps (changedYear.feature), as `changedYear.ts` answers it for the
-//! TypeScript site. It follows the list's
-//! conventions (tournaments.rs): what is asked for in the address, how a page says where the next
-//! is, and how an answer says whether it has changed.
+//! the one they were in, for apps (`changed_year.feature`). It follows the list's conventions
+//! (tournaments.rs): what is asked for in the address, how a page says where the next is, and how
+//! an answer says whether it has changed.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -99,8 +98,8 @@ pub async fn changed_year(
     with_headers(answer, &headers)
 }
 
-// The query `asked` makes of `website`, or the answer that refuses it, each checked in the order
-// the TypeScript site checks them.
+// The query `asked` makes of `website`, or the answer that refuses it, each checked in a fixed
+// order.
 fn asked_of(
     asked: &HashMap<String, String>,
     website: String,
@@ -133,8 +132,8 @@ fn asked_of(
     })
 }
 
-// The page as the API says it, each tournament's fields in the TypeScript site's order, so that its
-// mark is the one that site gives.
+// The page as the API says it, each tournament's fields in a fixed order, so that its mark is the
+// one apps have been given.
 fn said(page: &TournamentsForAppsPage<TournamentYearChanged>) -> String {
     let tournaments: Vec<String> = page
         .tournaments

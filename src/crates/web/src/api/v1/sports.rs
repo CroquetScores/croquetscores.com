@@ -1,7 +1,7 @@
-//! `GET /api/v1/tournaments/sports`: the sports the site offers, for apps (sports.feature), as
-//! `sports.ts` answers it for the TypeScript site. It follows the list's conventions
-//! (tournaments.rs): a key that was sent and does not work is refused and having none is not, and
-//! an answer carries a mark so that one the app has is answered not modified.
+//! `GET /api/v1/tournaments/sports`: the sports the site offers, for apps (sports.feature). It
+//! follows the list's conventions (tournaments.rs): a key that was sent and does not work is
+//! refused and having none is not, and an answer carries a mark so that one the app has is
+//! answered not modified.
 
 use std::collections::HashMap;
 use std::sync::Arc;

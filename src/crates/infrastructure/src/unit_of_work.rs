@@ -7,10 +7,10 @@
 //!
 //! The transaction belongs to the request and not to the unit of work, which is shared by every
 //! request the site serves at once. It is held in a task-local slot, set for as long as the request
-//! is being served and nowhere else, as the old site holds it in async local storage: a field would
-//! be one transaction for every request in flight, and each would end up writing inside another's.
-//! Since the request owns it, a request that is dropped part way, timed out or cancelled or
-//! panicking, drops its transaction with it, which rolls it back and gives the connection back.
+//! is being served and nowhere else: a field would be one transaction for every request in flight,
+//! and each would end up writing inside another's. Since the request owns it, a request that is
+//! dropped part way, timed out or cancelled or panicking, drops its transaction with it, which
+//! rolls it back and gives the connection back.
 //!
 //! A piece of work may ask for its writes to be kept back and sent together, which is what makes
 //! a rebuild of every read model something that finishes (`batching_connection.feature`). What is
@@ -214,10 +214,9 @@ impl UnitOfWork {
     // connection is in use gives up waiting for one exactly as one that cannot connect does, and is
     // the site being busy, not the database being gone. It is said as that, with how the pool
     // stood, rather than left to be logged as a fault in the site: a program that scans the public
-    // pages made a hundred of them look like one, on the TypeScript site.
+    // pages once made a hundred of them look like one.
     //
-    // The TypeScript site tells the two apart by whether the pool held as many connections as it
-    // may. That count is not enough here: a pool counts the connections it is still trying to open
+    // That count is not enough here: a pool counts the connections it is still trying to open
     // among those it holds, so one that looks full may be one whose every connection is a try at a
     // database that is not there, and an outage under load would be called a busy site and never
     // told to the administrator; and a pool can let one go between the giving up and the counting.
@@ -568,13 +567,12 @@ impl UnitOfWork {
         // once the request's scope is over, since nothing else keeps one, so the slot is taken back
         // whole, transaction and all, exactly when nothing holds it.
         let Ok(served) = Arc::try_unwrap(slot) else {
-            // Where the request failed, that failure is what went wrong, and the caller is owed it,
-            // as the TypeScript site's unit of work gives it: nothing was going to be committed,
-            // and the connection still being held is a second mistake that would hide the first.
-            // Only a request that answered is refused, since its answer would say the change was
-            // recorded when nothing can be. The failure is given as it is, and not said as the
-            // database being out of reach: that is said only where the connection cannot even roll
-            // back, and here it has not been asked to yet.
+            // Where the request failed, that failure is what went wrong, and the caller is owed it:
+            // nothing was going to be committed, and the connection still being held is a second
+            // mistake that would hide the first. Only a request that answered is refused, since its
+            // answer would say the change was recorded when nothing can be. The failure is given as
+            // it is, and not said as the database being out of reach: that is said only where the
+            // connection cannot even roll back, and here it has not been asked to yet.
             return Err(outcome.err().unwrap_or_else(|| {
                 refused(
                     "UnitOfWork.ConnectionInUse",

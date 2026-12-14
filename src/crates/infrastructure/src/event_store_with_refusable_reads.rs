@@ -32,9 +32,9 @@ tokio::task_local! {
 
 /// What a read by marked work fails with while it is told not to read.
 ///
-/// A failure of its own and not a refusal with a code, as the TypeScript site's is an `Error` and
-/// not a domain error: a refusal is something a reader was told no to, and answered as such, where
-/// this is the site doing what it must not, and answered as the site's own fault.
+/// A failure of its own and not a refusal with a code: a refusal is something a reader was told no
+/// to, and answered as such, where this is the site doing what it must not, and answered as the
+/// site's own fault.
 #[derive(Debug)]
 pub struct EventsReadByMarkedWork {
     stream: String,

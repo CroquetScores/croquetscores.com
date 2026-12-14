@@ -1,8 +1,9 @@
-//! Where somebody asks for an account, as `register.ts` is for the TypeScript site.
+//! Where somebody asks for an account.
 //!
 //! It asks for an email address and nothing else, because registering takes nothing else: whoever
 //! registers has not yet shown the address is theirs, so the name and the password are given by
-//! whoever turns out to read mail at it, on the page the link opens (confirmEmailAddress.feature).
+//! whoever turns out to read mail at it, on the page the link opens
+//! (`confirm_email_address.feature`).
 //!
 //! Every registration ends at the welcome page, whoever the address belongs to. What differs,
 //! whether an account is made and which email is sent, is registering's to decide, and only the
@@ -213,7 +214,7 @@ fn script(site_key: Option<&str>) -> String {
     let Some(site_key) = site_key else {
         return String::new();
     };
-    // Written into the script as JSON writes text, as the TypeScript site writes them.
+    // Written into the script as JSON writes text.
     let quoted = |text: &str| serde_json::Value::from(text).to_string();
     format!(
         r#"

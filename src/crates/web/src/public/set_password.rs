@@ -1,10 +1,10 @@
 //! Where a reader signed in to an account with no password, having only ever signed in with
-//! Google, asks for a link to set one, as `setPassword.ts` is for the TypeScript site.
+//! Google, asks for a link to set one.
 //!
 //! It asks for nothing. It says which address the link will go to, and a button sends it, to the
 //! account's own address: a link rather than a form, because being signed in is not enough, and
-//! whoever asks has to read the account's mail as well (AskToSetPassword.feature). The link opens
-//! the page the forgot password email's link opens, and sets the password there.
+//! whoever asks has to read the account's mail as well (`ask_to_set_password.feature`). The link
+//! opens the page the forgot password email's link opens, and sets the password there.
 //!
 //! A reader whose account has a password finds no page here at all, opened or posted to: what they
 //! want is the change password page.

@@ -27,7 +27,7 @@ pub static AFRIKAANS: LazyLock<Language> = LazyLock::new(|| Language {
 const WRITTEN: &[(&str, &str)] = &[
     // The site's own bars. What the site is called is not among them: a name
     // is not a word of anybody's language, so it is configured and filled into
-    // the plea that names it (site.ts).
+    // the plea that names it.
     ("site.skipToContent", "Slaan oor na die inhoud"),
     ("navigation.menu", "Kieslys"),
     ("navigation.label", "Hoof"),
@@ -388,8 +388,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("tournament.none", "Nog geen spelle is gespeel nie."),
     // A tournament's players' page, when it has none.
     ("players.none", "Nog geen spelers is bygevoeg nie."),
-    // A tournament's commentaries page, in the old site's words: how a
-    // commentary is listed, and the link to start one.
+    // A tournament's commentaries page, in the words it has always
+    // had: how a commentary is listed, and the link to start one.
     ("commentaries.by", "deur"),
     ("commentaries.start", "Begin nuwe kommentaar"),
     // The page that starts a commentary.
@@ -471,8 +471,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("orderOfPlay.none", "Nog geen spelle is gespeel nie."),
     ("orderOfPlay.column.game", "Wedstryd"),
     ("orderOfPlay.column.date", "Datum"),
-    // A knockout's rounds, named as the old site named them, counted back from
-    // the last, and a bye drawn in place of a player.
+    // A knockout's rounds, named, counted back from the last, and a bye drawn
+    // in place of a player.
     ("knockout.round.final", "Eindstryd"),
     ("knockout.round.semis", "Halfeindrondtes"),
     ("knockout.round.quarters", "Kwarteindrondtes"),
@@ -518,8 +518,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("years.earlier", "Vroeëre jare"),
 
     // The admin's words. The admin draws them in the browser, so the server
-    // says them into its page as it sends it (adminPage.ts): these, and the
-    // tournament's refusals below.
+    // says them into its page as it sends it: these, and the tournament's
+    // refusals below.
     ("admin.newerBuild.message", "'n Nuwer weergawe van hierdie webwerf is beskikbaar."),
     ("admin.newerBuild.reload", "Laai weer"),
     ("admin.title", "Admin"),
@@ -676,7 +676,6 @@ const WRITTEN: &[(&str, &str)] = &[
     ("WorldRankingLists.Unreadable", "Die lys is nie opgestel soos die wêreldranglyste hulle s'n opstel nie: 'n reël daarin kon nie gelees word nie, niemand staan daarop nie, of dit is nie in UTF-8 geskryf nie."),
     ("admin.countries.title", "Lande"),
     ("admin.countries.none", "Geen toernooi word gespeel in 'n land wat die lyste nie noem nie"),
-    ("admin.countries.oldSite", "Ou werf"),
     ("admin.countries.otherwise", "Iets het op die webwerf skeefgeloop."),
     ("admin.logs.title", "Logboeke"),
     ("admin.logs.severity", "Erns"),

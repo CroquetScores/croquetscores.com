@@ -186,8 +186,8 @@ impl PublicSwissOfTournamentHandler {
 }
 
 // What follows the points of a score as the scorer wrote it, as "tp" in "26tp". Taken from the
-// writing rather than asked of the score, as the TypeScript takes it, so that the rankings text
-// file, which reads it the same way, and this page agree.
+// writing rather than asked of the score, so that the rankings text file, which reads it the
+// same way, and this page agree.
 fn peeling_of(written: &str) -> &str {
     written
         .trim_start()
@@ -228,9 +228,9 @@ impl QueryHandler for PublicSwissOfTournamentHandler {
         let usual = Sport::from_str(&tournament.sport)
             .map_err(as_refusal)?
             .usual_maximum_hoops();
-        // Worked out of the games as the page is read, as a block's are, where the TypeScript
-        // reads them kept (`competition_standings.rs`): the working out is the same one the kept
-        // standings are made by, so the two say the same.
+        // Worked out of the games as the page is read, as a block's are: the working out is the
+        // same one the kept standings are made by (`competition_standings.rs`), so the two say
+        // the same.
         let standings = stand_swiss(&kept.entries, &kept.games)?;
         let in_use: Vec<&GameKept> = kept.games.iter().filter(|game| !game.archived).collect();
         let withdrawn: HashSet<&str> = kept

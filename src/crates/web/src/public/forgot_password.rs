@@ -1,5 +1,4 @@
-//! Where a reader who cannot sign in asks for a way back in, as `forgotPassword.ts` is for the
-//! TypeScript site.
+//! Where a reader who cannot sign in asks for a way back in.
 //!
 //! It asks for an email address, and answers everybody the same: an email is on its way. What is
 //! sent depends on whom the address belongs to, and only its owner reads it, so nothing here looks

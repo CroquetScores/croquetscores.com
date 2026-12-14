@@ -26,8 +26,7 @@ impl EventRegistry for SiteEvents {
     }
 
     /// Read leniently: a key the domain has no field for is passed over rather than refused, since
-    /// a rollback to the old site may append one this does not know, and refusing it would leave
-    /// its whole stream unreadable.
+    /// refusing it would leave its whole stream unreadable.
     ///
     /// # Panics
     ///

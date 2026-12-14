@@ -1,5 +1,5 @@
 //! What a thing written for a tournament is made of: the names, titles and texts a person
-//! types, each kept as it was typed and refused as the old site refuses it.
+//! types, each kept as it was typed and refused.
 
 pub mod best_of;
 pub mod comment_text;

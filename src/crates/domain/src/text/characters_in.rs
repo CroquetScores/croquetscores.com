@@ -8,17 +8,16 @@
 //! through, for how their keyboard spelled it rather than for what they wrote.
 //!
 //! It is to be counted one way everywhere, so that a rule on one thing's length and
-//! a rule on another's mean the same by a character. Nothing is held to a length
-//! in Rust yet, and what is ported later counts with this and not with the length of
-//! the text or the number of its code points.
+//! a rule on another's mean the same by a character. What is held to a length counts
+//! with this and not with the length of the text or the number of its code points.
 //!
 //! What counts as one character is Unicode's rule for it, which changes between
-//! versions of Unicode, and what the old site counts is by the version its runtime
-//! has. Production's is 17.0, and so is the segmentation crate's: that is what
-//! keeps the two counting alike. A crate older than the runtime counts a newer
-//! sequence as several, and one newer counts what the runtime counts as several as
-//! one, so `UNICODE_VERSION` is said, and a scenario fails when it is not 17.0.
-//! The comparison with the old site is then made again before it is let pass.
+//! versions of Unicode, and what is counted here is by Unicode 17.0. Production's
+//! is 17.0, and so is the segmentation crate's: that is what keeps the two
+//! counting alike. A crate older than the runtime counts a newer sequence as
+//! several, and one newer counts what the runtime counts as several as one, so
+//! `UNICODE_VERSION` is said, and a scenario fails when it is not 17.0. What is
+//! counted is then checked again before it is let pass.
 
 use unicode_segmentation::UnicodeSegmentation;
 

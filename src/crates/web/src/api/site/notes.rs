@@ -1,10 +1,9 @@
 //! A tournament's notes, as its manager lists them, opens one to edit it, edits it and deletes it
-//! (managerNotes.feature). Ported from the routes of `src/web/api/site/index.ts` beneath
-//! `/tournaments/:id/notes`.
+//! (`manager_notes.feature`).
 //!
 //! A note is named in the address by the part of its id after `manager-note/`. Only the
-//! tournament's managers may do any of it, which is the tournament's to decide, as on the
-//! TypeScript site: its scorers are refused as anybody else is.
+//! tournament's managers may do any of it, which is the tournament's to decide: its
+//! scorers are refused as anybody else is.
 
 use std::sync::Arc;
 
@@ -108,7 +107,7 @@ async fn note_to_edit(
 
 // A note edited, as the note dialog sends it: its title and what it says, a description left empty
 // being none. Its body may be as large as a note's (`NOTE_BODY_LIMIT`), and is read before the
-// reader is asked, as Fastify reads it before any handler.
+// reader is asked.
 async fn edit_note(
     State(mediator): State<Arc<Mediator>>,
     Path((id, note)): Path<(String, String)>,
@@ -134,8 +133,8 @@ async fn edit_note(
     Ok(done())
 }
 
-// A note deleted, for good. A body sent with it is read before the reader is asked, as Fastify
-// reads one sent with a deletion, though nothing in it is used.
+// A note deleted, for good. A body sent with it is read before the reader is asked, though
+// nothing in it is used.
 async fn delete_note(
     State(mediator): State<Arc<Mediator>>,
     Path((id, note)): Path<(String, String)>,

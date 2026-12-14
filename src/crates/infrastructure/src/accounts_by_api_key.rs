@@ -43,8 +43,7 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
 }
 
 // A limit as the table keeps one, which is a whole number that fits its column. The account accepts
-// any whole limit above none, and one past what the column holds fails the request here, as it does
-// on the TypeScript site, whose table and rule these are.
+// any whole limit above none, and one past what the column holds fails the request here.
 fn whole(number: &Number) -> Result<i64, Failure> {
     number
         .as_i64()

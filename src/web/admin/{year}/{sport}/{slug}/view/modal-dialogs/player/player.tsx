@@ -28,7 +28,7 @@ import { useFlags } from "../../../../../../useFlags.js";
 // (WorldRankingPlayers.tsx).
 //
 // What the player represents offers what players have been added
-// representing, in every sport (RepresentingMatching.feature).
+// representing, in every sport (representing_matching.feature).
 //
 // Opened by a world ranking officer who does not manage the tournament, it
 // shows everything the player is, but only the world ranking name can be

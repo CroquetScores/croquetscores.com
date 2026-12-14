@@ -26,8 +26,8 @@ pub const MOST_IN_A_PAGE: usize = 100;
 const EARLIEST_YEAR: f64 = 1000.0;
 const LATEST_YEAR: f64 = 9999.0;
 
-// The largest whole number a request's number counts exactly, which is as far as the TypeScript
-// site's check of a whole number goes; one beyond it is refused as not whole, as it is there.
+// The largest whole number a request's number counts exactly, which is as far as a check of a
+// whole number can go; one beyond it is refused as not whole.
 const LARGEST_WHOLE: f64 = 9_007_199_254_740_991.0;
 
 /// The tournaments of the website being read that start in `year`, of `sport` where one is given,
@@ -104,8 +104,7 @@ pub(crate) fn is_whole(number: f64) -> bool {
     number.is_finite() && number.fract() == 0.0 && number.abs() <= LARGEST_WHOLE
 }
 
-// Each refused in the order the TypeScript site checks them, so that a request wrong in two ways is
-// told the same of it by both.
+// Each refused in a fixed order, so that a request wrong in two ways is always told the same of it.
 fn checked(query: &TournamentsForApps) -> Result<(), Failure> {
     if !is_whole(query.year) {
         return Err(refused(
@@ -172,7 +171,7 @@ impl QueryHandler for TournamentsForAppsHandler {
         let website = Website::from_str(&query.website).map_err(as_refusal)?;
         let year = query.year as i64;
         // No country is ever chosen here, so the code for one there is not is never used. It is the
-        // year's page's code, as the TypeScript handler passes it.
+        // year's page's code.
         let filter = filter_for(
             website,
             &FilterChosen {

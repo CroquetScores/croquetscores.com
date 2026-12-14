@@ -152,7 +152,7 @@ impl<E: EventStore<Event = Event>> CompetitionPageHandler<E> {
 /// `Tournament.NoSuchCompetition`, and an archived competition with
 /// `Tournament.CompetitionArchived`, since it can only be restored. An address no tournament has
 /// been found at is refused as `UpdateTournament.NoSuchTournament`, and that is asked first of
-/// all, as the TypeScript site asks it.
+/// all.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for CompetitionPageHandler<E> {
     type Query = CompetitionPage;

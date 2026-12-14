@@ -1,7 +1,6 @@
-//! A player's page, as `websitePlayer.ts` is for the TypeScript site: at `/players` followed by
-//! their slug, the tournaments they have played in, once each, with the days each runs and leading
-//! to their own page in it (websitePlayer.feature). The headings sort the table, from links of the
-//! page's own, so that it needs no scripting.
+//! A player's page: at `/players` followed by their slug, the tournaments they have played in, once
+//! each, with the days each runs and leading to their own page in it (`website_player.feature`).
+//! The headings sort the table, from links of the page's own, so that it needs no scripting.
 
 use std::collections::HashMap;
 use std::convert::Infallible;
@@ -176,7 +175,7 @@ pub fn register_website_player_page(
 }
 
 // How the table was remembered, where it was remembered as a sorting the page has. Read by its
-// first two parts, as the TypeScript site reads it, so that what follows them is let be.
+// first two parts, so that what follows them is let be.
 fn remembered_sorting_of(written: Option<&String>) -> Option<(Column, Order)> {
     let mut parts = written?.split('-');
     let (column, order) = (parts.next()?, parts.next()?);

@@ -1,11 +1,11 @@
-//! The order a reader looks for a name in a list in, as the old site's `Intl.Collator("en")`
-//! puts it: so that the Åland Islands come among the countries beginning with A rather than
-//! after Zimbabwe, as comparing the names character by character would put them.
+//! The order a reader looks for a name in a list in, as an English collation puts it: so
+//! that the Åland Islands come among the countries beginning with A rather than after
+//! Zimbabwe, as comparing the names character by character would put them.
 //!
-//! Done by ICU4X, whose English collation is the one the old site's runtime has: every
-//! pair of the names the site holds, and 60,000 pairs of strings made to be awkward, were
-//! put to both and ordered alike. A later CLDR could differ for a script no name here is
-//! written in.
+//! Done by ICU4X's English collation, which was checked against JavaScript's
+//! `Intl.Collator("en")`, the order the names were first listed in: every pair of the
+//! names the site holds, and 60,000 pairs of strings made to be awkward, were put to both
+//! and ordered alike. A later CLDR could differ for a script no name here is written in.
 
 use std::cmp::Ordering;
 use std::sync::LazyLock;

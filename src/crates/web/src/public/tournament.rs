@@ -1,8 +1,8 @@
-//! A tournament's page, as `tournament.ts` is for the TypeScript site: every game played in it
-//! that is in use, the most recently added first, each as the winner on one line and the loser on
-//! the next, with the competition it was played in and how long ago it was added beside them,
-//! under a heading of "Recent" (tournament.feature). It does not name the tournament, since the
-//! header already does. Its sections are the tournament's (`tournament_pages.rs`).
+//! A tournament's page: every game played in it that is in use, the most recently added first,
+//! each as the winner on one line and the loser on the next, with the competition it was played
+//! in and how long ago it was added beside them, under a heading of "Recent"
+//! (tournament.feature). It does not name the tournament, since the header already does. Its
+//! sections are the tournament's (`tournament_pages.rs`).
 //!
 //! It needs no scripting. How long ago is worked out as the page is drawn, by the server's clock,
 //! so it is as true as the page is fresh.
@@ -42,7 +42,7 @@ use crate::site::website_of;
 use crate::visited_tournaments::visit_remembered;
 
 // The page, by its year, its sport and its name. The year is not held to being one by the route,
-// as Fastify's pattern holds it, so the page says so itself.
+// so the page says so itself.
 const TOURNAMENT_PATH: &str = "/{year}/{sport}/{slug}";
 
 /// The router given, with the page on it.
@@ -195,8 +195,8 @@ const MOST_CHARACTERS_IN_A_DESCRIPTION: usize = 160;
 
 // A description, no longer than a search result shows whole: shortened at a word, with an
 // ellipsis, where it would be longer, so that what is shown is never a word cut in half
-// (pageDescription.feature). Counted in UTF-16 units, as the TypeScript site counts a string, so
-// that the two cut a description in the same place.
+// (page_description.feature). Counted in UTF-16 units, so that a description is cut where it
+// always has been.
 fn shortened(text: &str) -> String {
     let trimmed = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let units: Vec<u16> = trimmed.encode_utf16().collect();

@@ -1,6 +1,5 @@
-//! What every request under `/api/v1` is counted against (rateLimit.feature, and
-//! dayWithNoKey.feature for the day's allowance of a caller with no key), as `rateLimit.ts` counts
-//! for the TypeScript site.
+//! What every request under `/api/v1` is counted against (`rate_limit.feature`, and
+//! `day_with_no_key.feature` for the day's allowance of a caller with no key).
 //!
 //! Two counts are made: a minute's and a day's. Every request counts the same, a list as much as a
 //! read of one tournament: the allowance is the one set on the key, so that raising it for a
@@ -12,23 +11,21 @@
 //!
 //! Counted by the key where the request carries one that works, and by the address otherwise, with
 //! a smaller allowance: a key that does not work is counted by address as well, since making keys
-//! up must not be a way to an allowance. Counts are kept in this process by the machine's clock, as
-//! the TypeScript site's rate limiter keeps them. A second process would count for itself, which
-//! the issue that decided this (#684) accepts while there is one.
+//! up must not be a way to an allowance. Counts are kept in this process by the machine's clock. A
+//! second process would count for itself, which the issue that decided this (#684) accepts while
+//! there is one.
 //!
 //! Past 100,000 callers counted at once, the one whose count began first is forgotten and begins
-//! again, as each of the site's other limits forgets one (assets.rs). The TypeScript site's limiter
-//! forgets the one asked of least lately instead, which over a day can be another caller; either
-//! way a caller pushed out starts its count again, and it is only which caller that differs. It is
-//! kept the same as the site's other limits since forgetting by the moment a count began is what
-//! finds the counts that are over without looking at all of them.
+//! again, as each of the site's other limits forgets one (assets.rs). Either way a caller pushed
+//! out starts its count again. It is kept the same as the site's other limits since forgetting by
+//! the moment a count began is what finds the counts that are over without looking at all of them.
 //!
 //! A reader signed in to the website who sends no key is let through uncounted where they change
-//! something, as the TypeScript site lets them: the website's own pages at work, which `/api/site`
-//! was never counted for, so a route moved here does not start being counted. An address there is
-//! nothing at is counted whoever asks. The lists a form of the website chooses from are let through
-//! the same way ([`Asks::Choices`]), as the TypeScript site lets them, since a form asks for them
-//! each time it is opened, as it asked `/api/site` before; no other read is.
+//! something: the website's own pages at work, which `/api/site` was never counted for, so a route
+//! moved here does not start being counted. An address there is nothing at is counted whoever asks.
+//! The lists a form of the website chooses from are let through the same way ([`Asks::Choices`]),
+//! since a form asks for them each time it is opened, as it asked `/api/site` before; no other read
+//! is.
 
 use std::fmt;
 use std::sync::{Mutex, PoisonError};
@@ -246,8 +243,8 @@ fn used_up(mut headers: HeaderMap, allowed: u64, left: Duration, code: &'static 
     response
 }
 
-// How long to wait, in the largest unit it reaches, rounded, as the TypeScript site's rate limiter
-// says it: "59 seconds", "1 minute", "24 hours", "1 day".
+// How long to wait, in the largest unit it reaches, rounded: "59 seconds", "1 minute", "24 hours",
+// "1 day".
 fn said_long(seconds: u64) -> String {
     let (count, unit) = match seconds {
         0..60 => (seconds, "second"),

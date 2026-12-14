@@ -5,7 +5,7 @@ import { standardHelp, teamsHelp } from "../../../../../../helpAddress.js";
 import { idInAddress } from "../../../../../../api.js";
 
 // The subject of the message the link opens, which is the site's name for the
-// world rankings' mail to a tournament's managers (managers-tab.feature).
+// world rankings' mail to a tournament's managers (managers_tab.feature).
 const SUBJECT = "Croquet Scores";
 
 // A message to every manager at once, which the reader's own email program
@@ -16,7 +16,7 @@ const mailtoOf = (addresses: readonly string[]): string =>
     .map((address) => encodeURIComponent(address).replaceAll("%40", "@"))
     .join(",")}?subject=${encodeURIComponent(SUBJECT)}`;
 
-// The Managers tab (managers-tab.feature). A tournament always has a manager,
+// The Managers tab (managers_tab.feature). A tournament always has a manager,
 // so the last one is not offered Remove. A reader taking themselves off is told
 // what it will mean in words of its own, since nobody on the page can undo it
 // for them, and once they are off they can no longer see the page, so they are

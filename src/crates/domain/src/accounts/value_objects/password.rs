@@ -7,8 +7,8 @@
 //! passwords known to have been breached is asked of an outside service, where the
 //! password is used.
 //!
-//! Whitespace at either end is taken off as the old site takes it off, so that a
-//! password reaching a hasher any way but a form is the same password.
+//! Whitespace at either end is taken off, so that a password reaching a hasher
+//! any way but a form is the same password.
 
 use std::fmt;
 

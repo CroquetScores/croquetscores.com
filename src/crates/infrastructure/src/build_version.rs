@@ -1,7 +1,6 @@
-//! Which version of the website a build is (`build_version.feature`): the number of commits on main,
-//! worked out when the site is built and written down beside the build for the site to read as it
-//! starts. The record is written and read as the TypeScript site writes and reads it, so that
-//! either reads what the other's build wrote down.
+//! Which version of the website a build is (`build_version.feature`): the number of commits on
+//! main, worked out when the site is built and written down beside the build for the site to read
+//! as it starts.
 
 use std::io::{self, Read};
 use std::path::Path;
@@ -129,8 +128,8 @@ pub fn write_built_version(file: &Path, version: Option<u64>) -> io::Result<()> 
     std::fs::rename(&writing, file)
 }
 
-// The largest whole number the TypeScript site reads exactly, past which a number written with a
-// fraction or an exponent may not be the number it says.
+// The largest whole number an `f64` holds exactly, past which a number written with a fraction
+// or an exponent may not be the number it says.
 const LARGEST_READ_EXACTLY: f64 = 9_007_199_254_740_991.0;
 
 /// The version `file` names, or nothing where there is no such file or it does not name one.
@@ -140,8 +139,7 @@ const LARGEST_READ_EXACTLY: f64 = 9_007_199_254_740_991.0;
 pub fn read_built_version(file: &Path) -> Option<u64> {
     let written: Value = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
     let version = written.as_object()?.get("version")?;
-    // A whole number however it is written, 276 or 276.0 or 2.76e2, since the TypeScript site
-    // reads each of them as 276.
+    // A whole number however it is written, 276 or 276.0 or 2.76e2, each of them read as 276.
     let whole = version.as_u64().or_else(|| {
         let number = version.as_f64()?;
         #[allow(

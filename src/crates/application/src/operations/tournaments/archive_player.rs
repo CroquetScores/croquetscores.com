@@ -104,13 +104,12 @@ impl<E: EventStore<Event = Event>> ArchivePlayerHandler<E> {
 ///
 /// Nothing ties a competition the player was not in to what is saved: a player entered in one
 /// while this request is underway is appended to the competition, which this request does not
-/// save, so neither request is refused and the player is archived while entered. The TypeScript's
-/// handler is the same. Closing it would take the request's transaction serializable, or a lock
-/// both requests take, which is a change to every command and not to this one. Nor are a
-/// knockout's losers carried on after a player is taken out of it, as the TypeScript does not
-/// carry them on either: a knockout with a game in use refuses the removal, so what a losers
-/// knockout holds can change only where a player drawn against a bye is taken out, and it is
-/// brought into step at the next change to its source.
+/// save, so neither request is refused and the player is archived while entered. Closing it would
+/// take the request's transaction serializable, or a lock both requests take, which is a change
+/// to every command and not to this one. Nor are a knockout's losers carried on after a player is
+/// taken out of it: a knockout with a game in use refuses the removal, so what a losers knockout
+/// holds can change only where a player drawn against a bye is taken out, and it is brought into
+/// step at the next change to its source.
 #[async_trait]
 impl<E: EventStore<Event = Event>> CommandHandler for ArchivePlayerHandler<E> {
     type Command = ArchivePlayer;

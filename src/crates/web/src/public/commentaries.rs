@@ -1,11 +1,10 @@
-//! A tournament's commentaries page, as `commentaries.ts` is for the TypeScript site and the old
-//! site's was: headed "Commentary", every commentary on it listed as its title by its writer, the
-//! most recently started first, then a button to start a new commentary (commentaries.feature). The
-//! button is a link drawn as one, so it needs no scripting, and it is offered to anybody, since a
-//! reader not signed in is asked to sign in where it leads. A commentary the reader has not read as
-//! it is now is marked with a red asterisk, as the Commentary section is on every page of the
-//! tournament while there is one (`tournament_pages.rs`). Its sections are the tournament's, with
-//! Commentary marked.
+//! A tournament's commentaries page: headed "Commentary", every commentary on it listed as its
+//! title by its writer, the most recently started first, then a button to start a new commentary
+//! (commentaries.feature). The button is a link drawn as one, so it needs no scripting, and it is
+//! offered to anybody, since a reader not signed in is asked to sign in where it leads. A
+//! commentary the reader has not read as it is now is marked with a red asterisk, as the Commentary
+//! section is on every page of the tournament while there is one (`tournament_pages.rs`). Its
+//! sections are the tournament's, with Commentary marked.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -32,7 +31,7 @@ use crate::public::tournament_pages::{
 use crate::site::website_of;
 
 // The page, by the tournament's year, sport and name. The year is not held to being one by the
-// route, as Fastify's pattern holds it, so the page says so itself.
+// route, so the page says so itself.
 const COMMENTARIES_PATH: &str = "/{year}/{sport}/{slug}/commentaries";
 
 /// The router given, with the page on it.
@@ -100,7 +99,7 @@ async fn commentaries_page(
     let nothing = HashMap::new();
     let say = |key: &str| escape(&speaking.say(key, &nothing));
     let read = reads_of(&request.headers).commentaries;
-    // As the old site listed them, a list that is empty where there are none, saying nothing of it.
+    // A list that is empty where there are none, saying nothing of it.
     let listed: Vec<String> = asked
         .commentaries
         .iter()

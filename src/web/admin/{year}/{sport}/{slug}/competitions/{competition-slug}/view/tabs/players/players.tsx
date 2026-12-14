@@ -10,7 +10,7 @@ import { idInAddress } from "../../../../../../../../api.js";
 import { aboutPlayer } from "../../../../../../../../aboutPlayer.js";
 import "../../../../../../../../listed.css";
 
-// A competition's Players tab (competition-players-tab.feature): a drop-down
+// A competition's Players tab (competition_players_tab.feature): a drop-down
 // of the tournament's players not in the competition, with Add Player, above
 // the players playing in the competition's order, each offering Carry
 // Forward, Remove, Withdraw, Up and Down, and after them the withdrawn,

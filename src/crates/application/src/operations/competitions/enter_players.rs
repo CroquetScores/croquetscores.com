@@ -192,8 +192,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayersHandler<E> {
         // What holds for the whole list rather than for one player in it, and so is asked once,
         // before any player is: the players of a losers knockout are put there as the matches they
         // lose are decided, so nobody is entered in one by hand, whoever is listed. Asked of each
-        // player instead, as the TypeScript does, a list of players the tournament does not have
-        // would be refused player by player, as if putting the list right would let it in.
+        // player instead, a list of players the tournament does not have would be refused player
+        // by player, as if putting the list right would let it in.
         if matches!(managed.told, CompetitionType::Knockout { losers: true, .. }) {
             return Err(as_refusal(CompetitionError::PlayersSetAutomatically).into());
         }

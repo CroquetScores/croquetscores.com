@@ -3,8 +3,7 @@
 //!
 //! It is given what it works with, the switch, the rebuild and the world it runs in, rather than
 //! making them, so that a scenario can give it a rebuild that takes as long as it says and a clock
-//! it moves. What it is given and what it says are what the TypeScript site's script is given and
-//! says, so that an administrator who knows one knows the other.
+//! it moves.
 
 use std::time::Duration;
 
@@ -45,14 +44,10 @@ const ENOUGH_TO_GO_BY: u64 = 10;
 const FOR_THE_SITE_TO_NOTICE: Duration = Duration::from_secs(1);
 // Under a twentieth of a minute is not "0.0 minutes", which says nothing was done.
 const UNDER_A_TENTH: i64 = A_MINUTE / 20;
-// How to turn access on, said where the script could not. The TypeScript site's command, since the
-// Rust site's script for the switch has no command of its own yet, and the switch is the one file
-// either site's command writes.
+// How to turn access on, said where the script could not. The switch's own command.
 const TURN_IT_ON: &str = "npm run db:access -- on";
 
-// What is said of how the script is used. It names the TypeScript site's command, for the same
-// reason as turning access on does: the Rust site has no command for this yet, and an
-// administrator who knows one site's command is told the same words by either.
+// What is said of how the script is used. It names its own command.
 const USAGE: &str = "Usage: db:rebuild-read-models --minutes <minutes>";
 
 // Digits in threes, with commas between, as a person reads them.
@@ -80,9 +75,9 @@ fn streams_said(count: u64) -> String {
 }
 
 // `minutes`, which is never less than nothing, to `places` decimal places and with commas. A figure
-// exactly halfway is rounded up, as the TypeScript site's `toFixed` and `toLocaleString` round it:
-// Rust's own formatting rounds it to the even digit, so that 0.25 would be "0.2" here and "0.3"
-// there.
+// exactly halfway is rounded up, as JavaScript's `toFixed` and `toLocaleString` round it, which is
+// what an administrator has always been told: Rust's own formatting rounds it to the even digit, so
+// that 0.25 would be "0.2" and not "0.3".
 #[expect(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -266,10 +261,9 @@ pub async fn run_rebuild_read_models(
     if args.is_empty() {
         return refuse("The minutes are needed: --minutes <minutes>.");
     }
-    // The minutes are the one flag, given once, with a value and nothing else, as the TypeScript
-    // site's script takes them: the flag with nothing after it is told how the script is used.
-    // Words for readers are not taken, since a rebuild that finds access off leaves what they were
-    // told as it was.
+    // The minutes are the one flag, given once, with a value and nothing else: the flag with
+    // nothing after it is told how the script is used. Words for readers are not taken, since a
+    // rebuild that finds access off leaves what they were told as it was.
     let Some(value) = flags_of(args, "--minutes")
         .filter(|flags| flags.text.is_none())
         .and_then(|flags| flags.value)

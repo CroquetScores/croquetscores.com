@@ -1,12 +1,11 @@
 //! An account as it asks for something: who it is, and what it may be known to hold.
 //!
-//! The old site makes it the same id, known to be an administrator's or a world ranking
-//! officer's, by a class that extends the id, so that a tournament lets it through as it would
-//! one of its managers without knowing anything of anybody's roles. An id rather than a flag
-//! beside one, because who asks is already handed to everything that asks, and a flag would be a
-//! second argument to every one of them, and one left off would refuse an administrator without
-//! anything saying why. What is recorded of what it does names it by its id, as any account's
-//! is, and the role goes no further than the request it asks in.
+//! An administrator's or a world ranking officer's id is known as theirs, so that a tournament
+//! lets it through as it would one of its managers without knowing anything of anybody's roles.
+//! An id rather than a flag beside one, because who asks is already handed to everything that
+//! asks, and a flag would be a second argument to every one of them, and one left off would
+//! refuse an administrator without anything saying why. What is recorded of what it does names
+//! it by its id, as any account's is, and the role goes no further than the request it asks in.
 //!
 //! Here it is a kind of its own, since a thing cannot extend an id: one of three, each of which
 //! is an account's id, which is what is recorded.
@@ -53,8 +52,8 @@ impl Asker {
 
     /// Whether it asks as a world ranking officer, and looks after the rankings of the sport
     /// whose code this is. An administrator may do all a world ranking officer may, but it is
-    /// not one, as it is not in the old site: whatever lets an officer through lets an
-    /// administrator through by asking [`Asker::is_administrator`] as well.
+    /// not one: whatever lets an officer through lets an administrator through by asking
+    /// [`Asker::is_administrator`] as well.
     #[must_use]
     pub fn looks_after(&self, sport: &str) -> bool {
         match self {

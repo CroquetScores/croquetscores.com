@@ -16,9 +16,8 @@
 //! readers are on browsers of this decade, that is a risk worth carrying; it is written down
 //! here so it is carried knowingly.
 //!
-//! The judging is [`is_refused`], and [`refuse_cross_site`] lays it over the site as
-//! `crossSite.ts` hooks it into the TypeScript one, reading each request's headers into a
-//! [`Provenance`] and answering a refused one.
+//! The judging is [`is_refused`], and [`refuse_cross_site`] lays it over the site,
+//! reading each request's headers into a [`Provenance`] and answering a refused one.
 
 use std::sync::Arc;
 
@@ -62,8 +61,7 @@ const TRUSTED: [&str; 2] = ["same-origin", "none"];
 
 /// The host an origin names, with its port where the port is not the one its scheme goes to
 /// anyway, or nothing where the origin cannot be read as an address. An origin read as an
-/// address that names no host, as `file://` is, names the empty one, as it does on the
-/// TypeScript site.
+/// address that names no host, as `file://` is, names the empty one.
 fn host_of(origin: &str) -> Option<String> {
     let address = Url::parse(origin).ok()?;
     let host = address.host_str().unwrap_or_default();
@@ -111,12 +109,12 @@ pub fn is_refused(request: &Provenance) -> bool {
 /// [`CROSS_SITE`] before it reaches a route. The host it is judged against is the one the
 /// request was placed by (site.rs), read from one of `trusted_proxies` where it was forwarded.
 ///
-/// Laid as close to the routes as it can be, as `server.ts` hooks it in after every other part
-/// that reads the request and before any route: so that nothing that changes something can be
-/// reached from another site by forgetting to ask, and so that a refusal is answered as any
-/// failure is, a page with the site's shell or the API's shape, which needs the request placed,
-/// spoken to and read for its reader first. Like every layer, it covers only the routes and the
-/// fallback already on the router when it is laid.
+/// Laid as close to the routes as it can be, after every other part that reads the request and
+/// before any route: so that nothing that changes something can be reached from another site by
+/// forgetting to ask, and so that a refusal is answered as any failure is, a page with the
+/// site's shell or the API's shape, which needs the request placed, spoken to and read for its
+/// reader first. Like every layer, it covers only the routes and the fallback already on the
+/// router when it is laid.
 ///
 /// # Panics
 ///
@@ -151,12 +149,12 @@ where
     }))
 }
 
-// Every header of the name, joined as Node joins them for `crossSite.ts`, so that a request
-// saying two things in one is judged as saying neither alone: "same-origin, cross-site" is not
-// trusted, and two origins are no address. Taking the first would let through a change the
-// TypeScript site refuses. A value that is not text is read as near to it as can be, rather than
-// as no header: it is still a browser saying something, and what it says is not this site, where
-// taken for no header a change carrying it would be let through.
+// Every header of the name, joined with commas, so that a request saying two things in one is
+// judged as saying neither alone: "same-origin, cross-site" is not trusted, and two origins are
+// no address. Taking the first would let through a change that ought to be refused. A value that
+// is not text is read as near to it as can be, rather than as no header: it is still a browser
+// saying something, and what it says is not this site, where taken for no header a change
+// carrying it would be let through.
 fn header(headers: &HeaderMap, name: &str) -> Option<String> {
     let written: Vec<String> = headers
         .get_all(name)

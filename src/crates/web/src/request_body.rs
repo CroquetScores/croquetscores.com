@@ -1,21 +1,20 @@
-//! How a route of the API reads what a caller sent in a body, as `requestBody.ts` reads it for the
-//! TypeScript site, and the reading that Fastify does there before any route runs: a body is read
-//! as the type it says it is, and one that cannot be read is refused as the caller's mistake
-//! (errors.feature), answered with the status Fastify answers it with and logged as information,
-//! since a scanner sends dozens of them and a warning is for what somebody should look at.
+//! How a route of the API reads what a caller sent in a body, before the route asks anything
+//! else: a body is read as the type it says it is, and one that cannot be read is refused as the
+//! caller's mistake (errors.feature), answered with the status it has always been answered with
+//! and logged as information, since a scanner sends dozens of them and a warning is for what
+//! somebody should look at.
 //!
 //! A route asks for its body here, first, so that a body it cannot read is refused before the
-//! route asks anything else, as Fastify reads a body before any handler is reached.
+//! route asks anything else.
 //!
-//! A failure is coded as Fastify codes it, since the code is what a caller is told and is the
-//! contract, and a caller should not be told something else for the same request by the other
-//! site.
+//! A failure is coded as it always has been, since the code is what a caller is told and is
+//! the contract.
 //!
-//! Read as Fastify reads it with the parsers the TypeScript site has: JSON, plain text, and a form,
-//! which `@fastify/formbody` reads there. No page sends the API either of the last two: a route sent
-//! a form finds its fields as text and no number among them, and one sent plain text finds no field
-//! at all. They are read all the same, rather than refused as types the API does not read, so that
-//! the two sites answer such a request alike.
+//! Read with the parsers the API has always had: JSON, plain text, and a form. No page sends the
+//! API either of the last two: a route sent a form finds its fields as text and no number among
+//! them, and one sent plain text finds no field at all. They are read all the same, rather than
+//! refused as types the API does not read, so that such a request is answered as it always has
+//! been.
 
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING};
@@ -32,7 +31,7 @@ use url::form_urlencoded;
 
 use crate::errors::{Failed, WithStatus};
 
-/// The most a body may hold: Fastify's own limit, which the TypeScript site keeps for the API.
+/// The most a body may hold: a megabyte, the API's limit.
 pub const BODY_LIMIT: usize = 1024 * 1024;
 
 /// The most a note's body may hold, as `noteBodyLimit` has it: a description may be 750,000
@@ -55,16 +54,15 @@ pub async fn said_in(headers: &HeaderMap, body: Body) -> Result<Value, Failed> {
 }
 
 /// What a caller sent in `body`, as [`said_in`] reads it, where it may hold up to `limit` bytes
-/// rather than the API's own limit, as a route of the TypeScript site given a `bodyLimit` of its
-/// own reads it.
+/// rather than the API's own limit.
 ///
 /// # Errors
 ///
 /// As [`said_in`], a 413 for a body larger than `limit`.
 pub async fn said_in_up_to(headers: &HeaderMap, body: Body, limit: usize) -> Result<Value, Failed> {
-    // Judged by the headers before anything is read, as Fastify judges a body: a type it has no
-    // reader for is refused however large the body, and with no type, a body is only taken to be
-    // none where the headers say it is none.
+    // Judged by the headers before anything is read: a type there is no reader for is refused
+    // however large the body, and with no type, a body is only taken to be none where the
+    // headers say it is none.
     let Some(kind) = headers.get(CONTENT_TYPE) else {
         let declared_none = !headers.contains_key(TRANSFER_ENCODING)
             && headers
@@ -94,10 +92,9 @@ pub async fn said_in_up_to(headers: &HeaderMap, body: Body, limit: usize) -> Res
 }
 
 // The body whole, up to the limit. A length declared past the limit is refused before a byte is
-// read, as Fastify refuses it. Where reading fails with a length declared within the limit, the
-// body ended short of it, which Fastify says as a length that does not match; with none declared,
-// the body was sent in pieces and went past the limit, or the connection failed, where nobody is
-// listening for the answer.
+// read. Where reading fails with a length declared within the limit, the body ended short of it,
+// which is said as a length that does not match; with none declared, the body was sent in pieces
+// and went past the limit, or the connection failed, where nobody is listening for the answer.
 async fn bytes_of(headers: &HeaderMap, body: Body, limit: usize) -> Result<Bytes, Failed> {
     let declared = headers
         .get(CONTENT_LENGTH)
@@ -123,10 +120,10 @@ async fn bytes_of(headers: &HeaderMap, body: Body, limit: usize) -> Result<Bytes
     })
 }
 
-// Read as secure-json-parse reads it for Fastify: a mark at the start saying the text is UTF-8 is
-// passed over, and an object that would change what every object in JavaScript inherits is
-// refused, since the TypeScript site refuses it. Nothing in Rust inherits from it, so it is refused
-// only so that the two sites answer alike.
+// Read as secure-json-parse reads it: a mark at the start saying the text is UTF-8 is passed over,
+// and an object that would change what every object in JavaScript inherits is refused. Nothing in
+// Rust inherits from it, so it is refused only so that such a request is answered as it always has
+// been.
 fn json_in(bytes: &[u8]) -> Result<Value, Failed> {
     if bytes.is_empty() {
         return Err(unreadable(
@@ -170,8 +167,7 @@ fn reaches_the_prototype(said: &Value) -> bool {
     }
 }
 
-// Each field as text, and a field sent more than once as the list of what it was sent, as
-// `@fastify/formbody` reads a form.
+// Each field as text, and a field sent more than once as the list of what it was sent.
 fn form_in(bytes: &[u8]) -> Value {
     let mut fields = Map::new();
     for (name, value) in form_urlencoded::parse(bytes) {
@@ -195,7 +191,8 @@ fn unsupported() -> Failed {
     )
 }
 
-// Coded as Fastify codes it, which is also what the mapping logs it as information by (errors.rs).
+// Coded as it always has been, which is also what the mapping logs it as information by
+// (errors.rs).
 fn unreadable(status: StatusCode, code: &'static str, message: &str) -> Failed {
     Failed(Box::new(WithStatus::new(status, message).coded(code)))
 }

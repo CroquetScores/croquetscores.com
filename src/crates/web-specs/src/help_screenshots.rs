@@ -1,13 +1,13 @@
 //! `croquetscores-help-screenshots`: photographs the screens the help shows, in each language
-//! asked for, into that language's own pictures folders under `docs/help`, as
-//! `scripts/help-screenshots.mjs` does for the TypeScript site (`help_screenshots.feature`).
+//! asked for, into that language's own pictures folders under `docs/help`
+//! (`help_screenshots.feature`).
 //!
-//! It works the way a manager does. A database of its own is made and migrated, the Rust site is
+//! It works the way a manager does. A database of its own is made and migrated, the site is
 //! started over it as a program of its own, and accounts are given to it through the site's test
 //! control, so that nothing of the development database is touched and no development server need
 //! be running. A browser then signs in and walks the guide in order ([`walk`]). The database is
-//! dropped on every way out, a failure or an interruption included, so that a run that went
-//! wrong leaves nothing behind beside the development database.
+//! dropped on every way out, a failure or an interruption included, so that a run that went wrong
+//! leaves nothing behind beside the development database.
 //!
 //! It is run from the root of the repository, whose `docs/help` holds the language folders and
 //! whose `.env` holds the settings, beneath what the environment says. Options: `--out
@@ -245,8 +245,8 @@ async fn take(
                             .into_iter()
                             .map(|name| format!("{}: {name}", language.folder)),
                     ),
-                    // What the rest of a walk stands on failing stops the run, as it stops the
-                    // TypeScript script's: the next language would stand on the same.
+                    // What the rest of a walk stands on failing stops the run: the next
+                    // language would stand on the same.
                     Err(why) => {
                         failure = Some(format!("{}: {why}", language.folder));
                         break;

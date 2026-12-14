@@ -1,7 +1,6 @@
 //! Association Croquet's rankings as a text file of who beat whom, in the format the world
-//! rankings' software reads, as the old site wrote it and `rankingsTextFile.ts` writes it for the
-//! TypeScript site (rankingsTextFile.feature). It is in English whatever language the reader
-//! chose, and plain ASCII, since that is all the software reads.
+//! rankings' software reads (`rankings_text_file.feature`). It is in English whatever language the
+//! reader chose, and plain ASCII, since that is all the software reads.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -76,11 +75,11 @@ fn type_of(results: &[ResultOfRanking]) -> &'static str {
     }
 }
 
-// A guess, as the old site's own code said, which the manager corrects: in a competition of
-// matches the winner of the last, in a block the player it places first, which its competition
-// says, and in any other of single games whoever has won strictly more than anybody else. Nobody
-// in a tournament played by teams, where a test is won by a team and the best of its players is
-// no winner of it (rankingsTextFile.feature).
+// A guess, which the manager corrects: in a competition of matches the winner of the last, in a
+// block the player it places first, which its competition says, and in any other of single games
+// whoever has won strictly more than anybody else. Nobody in a tournament played by teams, where
+// a test is won by a team and the best of its players is no winner of it
+// (rankings_text_file.feature).
 fn winner_of(competition: &CompetitionOfRanking, kind: &str, played_by_teams: bool) -> String {
     if played_by_teams {
         return String::new();

@@ -143,9 +143,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for DeleteTournamentHandler<E>
             self.tournaments.save(&mut tournament).await?;
         }
         for manager in tournament.managers() {
-            // A manager with no events is passed over, as the old site passes one over: one
-            // manager's account being lost is no reason to keep the others from being told, and
-            // what lost it is not this request's to mend.
+            // A manager with no events is passed over: one manager's account being lost is no
+            // reason to keep the others from being told, and what lost it is not this request's
+            // to mend.
             let Some(account) = self.accounts.load(manager).await? else {
                 continue;
             };

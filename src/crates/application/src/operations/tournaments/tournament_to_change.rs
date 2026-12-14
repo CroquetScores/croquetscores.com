@@ -118,10 +118,10 @@ fn day_of(moment: ReadOnlyDate) -> String {
 /// told whether it is archived; and an address no tournament has been found at is refused as
 /// updating one there is not is, with `UpdateTournament.NoSuchTournament`.
 ///
-/// The reader's account is read only to know how it asks, as the TypeScript site reads it: a
-/// forgotten account is not refused, as `asked_by` would refuse it, and asks by its id, so one that
-/// managed the tournament is answered. Its session is ended as it is forgotten, so only a request
-/// that raced the forgetting comes here as one.
+/// The reader's account is read only to know how it asks: a forgotten account is not refused, as
+/// `asked_by` would refuse it, and asks by its id, so one that managed the tournament is answered.
+/// Its session is ended as it is forgotten, so only a request that raced the forgetting comes here
+/// as one.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for TournamentToChangeHandler<E> {
     type Query = TournamentToChange;

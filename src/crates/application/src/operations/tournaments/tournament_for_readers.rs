@@ -47,7 +47,7 @@ pub struct GroupOfTest {
 
 /// One of a tournament's notes as every page of the tournament knows it: enough to tell whether a
 /// reader has read it as it is now, so that the page can mark the Notes section while one is still
-/// to be read (`notes.feature` of the TypeScript site).
+/// to be read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ManagerNoteChanged {
     /// The note's id, as "manager-note/0d1e2f3a-…".
@@ -58,7 +58,7 @@ pub struct ManagerNoteChanged {
 
 /// One of a tournament's commentaries as every page of the tournament knows it: enough to tell
 /// whether a reader has read it as it is now, so that the page can mark the Commentary section
-/// while one is still to be read (`commentaries.feature` of the TypeScript site).
+/// while one is still to be read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommentaryChanged {
     /// The commentary's id, as "commentary/0d1e2f3a-…".

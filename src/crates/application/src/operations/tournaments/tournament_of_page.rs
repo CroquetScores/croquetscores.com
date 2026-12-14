@@ -44,8 +44,8 @@ pub async fn tournament_of_page(
         Some(id) => pages.tournament(id.value()).await?,
         None => None,
     };
-    // The website asked from is read only once a tournament is found, as the TypeScript site reads
-    // it, so that an address no tournament has is refused as that whatever website asked.
+    // The website asked from is read only once a tournament is found, so that an address no
+    // tournament has is refused as that whatever website asked.
     let tournament = found.ok_or_else(refused)?;
     let asked = Website::from_str(website).map_err(as_refusal)?;
     if Website::from_str(&tournament.website).ok() != Some(asked) || tournament.archived {

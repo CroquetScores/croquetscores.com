@@ -1,6 +1,5 @@
 //! The panel at the top of the first page of the help, in which a reader types a question and is
-//! shown the pages that answer it, as `helpSearchPanel.ts` draws it for the TypeScript site
-//! (helpLandingPage.feature, helpSearch.feature).
+//! shown the pages that answer it (`help_landing_page.feature`, `help_search.feature`).
 //!
 //! It works without scripting: the form is sent to the help itself, which answers with the page
 //! and the results in it. With scripting the results appear beneath the field as the typing
@@ -35,7 +34,7 @@ fn result_markup(answer: &HelpAnswer) -> String {
 // Written beside the panel and not in a file of its own, as the header's scripts are (layout.rs):
 // there is nothing to fetch, and the panel works the moment it is shown. The words it needs are on
 // the panel's own attributes, so that they are the catalogue's and not written here a second time.
-// The same, to the character, as `helpSearchPanel.ts` writes it.
+// The same, to the character.
 const SCRIPT: &str = r#"          <script>
             (function () {
               var panel = document.currentScript.parentElement;

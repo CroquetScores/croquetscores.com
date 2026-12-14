@@ -82,8 +82,7 @@ path = "../../../specs/web-units/asset_names.steps.rs"
 harness = false
 
 # The site's key changed by the composition root, built with the site's own events over Postgres.
-# Tagged @browser in TypeScript for the harness it shares, and opens no page, so no browser is
-# started.
+# It opens no page, so no browser is started.
 [[test]]
 name = "changing_the_site_key"
 path = "../../../specs/web-units/changing_the_site_key.steps.rs"
@@ -382,15 +381,15 @@ workspace = true
 # For what the application asks of the web tier that it answers by waiting, as the pages of
 # the built help are listed.
 async-trait = "0.1"
-# The web framework, confined to this crate as Fastify is to src/web/ (SETUP.md section 1). What
-# the TypeScript site does with a Fastify hook is a layer over the router here
-# (security_headers.rs). The router and its middleware, and the server that listens on a socket
-# over HTTP/1.1, which the site as a command is served by (src/bin/site.rs); the extractors of
-# forms and queries and the rest come with the items that use them. Its tokio feature is for the
-# address a connection came in on, which the limit on the site's files counts by (assets.rs).
+# The web framework, confined to this crate (SETUP.md section 1). What happens to every request
+# and answer is a layer over the router (security_headers.rs). The router and its middleware,
+# and the server that listens on a socket over HTTP/1.1, which the site as a command is served
+# by (src/bin/site.rs); the extractors of forms and queries and the rest come with the items
+# that use them. Its tokio feature is for the address a connection came in on, which the limit
+# on the site's files counts by (assets.rs).
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
-# The old site's way of writing a salt, in which the test control writes the salt of an account it
-# brings over from the old site (server.rs). Already in the workspace, by way of the infrastructure.
+# The way an imported salt is written, in which the test control writes the salt of an account it
+# brings over as the import did (server.rs). Already in the workspace, by way of the infrastructure.
 base64 = "0.23"
 croquetscores-application = { path = "../application" }
 croquetscores-domain = { path = "../domain" }
@@ -405,9 +404,9 @@ getrandom = "0.4"
 # cookies, so that a way back carrying one the site did not make is refused (auth/google.rs).
 # Already in the workspace, by way of the infrastructure.
 hmac = "0.13"
-# A number written as the reader's language writes it, with its digits grouped, as the TypeScript
-# site's Intl.NumberFormat writes one (numbers.rs): a test's totals and a team's. Of the same ICU as
-# the domain's collation, with its data compiled in, and the language read as the domain reads it.
+# A number written as the reader's language writes it, with its digits grouped.NumberFormat writes
+# one (numbers.rs): a test's totals and a team's. Of the same ICU as the domain's collation, with
+# its data compiled in, and the language read as the domain reads it.
 icu_decimal = "2.4"
 icu_locale = "2.4.0"
 # What the server's clock answers with (requested_at.rs): the moment it is now, in the zone the
@@ -423,27 +422,25 @@ matchit = "0.8.4"
 # the run of things written in it, a heading opening, a link, some words, a picture, so that a
 # link, a picture and a heading's bookmark can each be changed before the page is written out,
 # and the words can be taken from what was written and not from the HTML made of it, which is
-# what help_pages.feature asks. It reads CommonMark as markdown-it does for the TypeScript
-# site, is the reader rustdoc itself stands on, and brings three small crates and no more.
-# It was chosen over the port of markdown-it to Rust, which reads as the TypeScript site does
-# to the letter and has had no release since 2024, and over comrak and markdown, which build a
-# whole tree where a run is enough. Where it reads differently from markdown-it as the site
-# sets it, help_pages.rs makes it read the same: it has no setting that shows a tag as written,
-# no refusal of an address that would run a script, and it strikes through between single
-# tildes. Every page of docs/help was converted by both and came out the same. Differences
-# are left only in what no page is written with, such as words struck through being written as
-# `del` where markdown-it writes `s`, which a browser shows alike, or a picture's description
-# being searched by its words without the asterisks of its emphasis. Only the writer of HTML is
-# asked for, and not the command line that comes with it by default. What it reads as
-# markdown-it does is in markdown.rs, which the help and what writers write share, and a
-# tournament's subtitle is drawn by it too.
+# what help_pages.feature asks. It reads CommonMark, is the reader rustdoc itself stands on,
+# and brings three small crates and no more. It was chosen over the port of markdown-it to
+# Rust, which reads as markdown-it does to the letter and has had no release since 2024, and over comrak and markdown, which build a whole tree where a run is enough. Where it
+# reads differently from markdown-it as the site sets it, help_pages.rs makes it read the same:
+# it has no setting that shows a tag as written, no refusal of an address that would run a
+# script, and it strikes through between single tildes. Every page of docs/help was converted
+# by both and came out the same. Differences are left only in what no page is written with,
+# such as words struck through being written as `del` where markdown-it writes `s`, which a
+# browser shows alike, or a picture's description being searched by its words without the
+# asterisks of its emphasis. Only the writer of HTML is asked for, and not the command line
+# that comes with it by default. What it reads as markdown-it does is in markdown.rs, which the
+# help and what writers write share, and a tournament's subtitle is drawn by it too.
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 # Asking Claude for the morning summary of the log (src/bin/summarise_log.rs), over TLS, as the
 # infrastructure asks Have I Been Pwned and Google. Already in the workspace, by way of the
 # infrastructure, with some of the features it has there, so nothing more is built.
 reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
-# What a failure of the server's own is given as its reference (errors.rs), made afresh for each,
-# as the TypeScript site's are. Already in the workspace, by way of the infrastructure.
+# What a failure of the server's own is given as its reference (errors.rs), made afresh for each.
+# Already in the workspace, by way of the infrastructure.
 uuid = { version = "1", features = ["v4"] }
 # The escaping pulldown-cmark's writer writes a link's address and title with, which it does not
 # hand on: a link drawn from what a writer wrote is marked as one the site does not vouch for,
@@ -463,8 +460,8 @@ unicode-normalization = "0.1"
 # workspace, by way of what the infrastructure signs in to Postgres with (stringprep).
 unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
 # The pictures a manager puts in a name, as a flag or a ball, which the rankings files leave out
-# (plain_rankings.rs) by the same Unicode properties as the TypeScript site's pattern. Already in
-# the workspace, by way of the domain.
+# (plain_rankings.rs) by the same Unicode properties. Already in the workspace, by way of the
+# domain.
 regex = "1"
 # What the test control's token is compared with (test_control.rs), in a time that does not depend
 # on how much of it is right. Already in the workspace, by way of the TLS the infrastructure
@@ -472,11 +469,10 @@ regex = "1"
 subtle = "2"
 # What hands a call that carried the token to the test control's own routes (test_control.rs), as
 # a router is asked as a service. Already in the workspace, by way of axum. The steps drive a
-# router in process with it too, as `inject` drives Fastify in the TypeScript specs, so that no
-# socket is opened (security_headers.steps.rs).
+# router in process with it too, so that no socket is opened (security_headers.steps.rs).
 tower = { version = "0.5", default-features = false, features = ["util"] }
 # SHA-256, which the code in a file's name is made from the file's contents with, and the salt of
-# an account the test control brings over from the old site from that site's salt (server.rs).
+# an account the test control brings over from the imported passwords' salt (server.rs).
 sha2 = "0.11"
 # For the pool of connections the application shares, which the composition root holds
 # (server.rs). Already in the workspace, by way of the infrastructure, with what it is built with.
@@ -498,15 +494,15 @@ tracing = { version = "0.1", default-features = false, features = ["std"] }
 # the site as a command installs. Already in the workspace, by way of the infrastructure.
 tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
 # The parser a browser's own follows, so that an address a form sends is read as the reader's
-# browser would read it, and an origin for its host as the TypeScript site reads it.
+# browser would read it, and an origin for its host.
 url = "2"
 
 [dev-dependencies]
 cucumber = "0.23.0"
 # What drives a browser from the steps (SETUP.md sections 1 and 8.2): Playwright's own driver, run
-# by the crate, so that a step of the TypeScript specs is written here with the same locators and
-# the same waiting. Its default features bring OpenSSL by way of native-tls, so they are off, and
-# ring is asked for as the TLS its build script downloads the driver with.
+# by the crate, so that a step is written with Playwright's own locators and waiting. Its default
+# features bring OpenSSL by way of native-tls, so they are off, and ring is asked for as the TLS
+# its build script downloads the driver with.
 playwright-rs = { version = "0.21.1", default-features = false, features = ["ring"] }
 # What a page in a browser answers a step with is read into the step's own types.
 serde = { version = "1", features = ["derive"] }

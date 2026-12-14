@@ -62,8 +62,8 @@ pub(super) struct Settled {
     pub(super) country: Country,
     pub(super) region: Option<Region>,
     pub(super) subtitle: Option<TournamentSubtitle>,
-    // As it was kept, which is nothing for a tournament kept before it was said: the old site
-    // then records an update of what has not changed, since it never wrote the field.
+    // As it was kept, which is nothing for a tournament kept before it was said: an update of
+    // what has not changed was then recorded, since the field was never written.
     pub(super) level_tests_drawn: Option<bool>,
     pub(super) national: bool,
     pub(super) international: bool,
@@ -189,8 +189,8 @@ impl TournamentState {
         })
     }
 
-    // The player an event names by the words it has them in, which is how the old site finds
-    // them, so that a name that is no id's is a player there is not.
+    // The player an event names by the words it has them in, so that a name that is no id's
+    // is a player there is not.
     pub(super) fn player_written(&self, written: &str) -> Option<&TournamentPlayer> {
         self.players
             .iter()
@@ -203,8 +203,7 @@ impl TournamentState {
         }
     }
 
-    // The competition an event names by the words it has it in, which is how the old site finds
-    // it.
+    // The competition an event names by the words it has it in.
     pub(super) fn competition_written(&self, written: &str) -> Option<&CompetitionInTournament> {
         self.competitions
             .iter()
@@ -260,8 +259,8 @@ impl TournamentState {
     }
 
     pub(super) fn competition_added(&mut self, competition: CompetitionInTournament) {
-        // Adding under an id the tournament has replaces that competition where it stands, as
-        // the old site's map does, rather than adding another.
+        // Adding under an id the tournament has replaces that competition where it stands,
+        // rather than adding another.
         match self
             .competitions
             .iter_mut()
@@ -321,7 +320,7 @@ impl TournamentState {
     }
 
     // The player `player` of the team `team`, changed by `becoming` where both are there. Where
-    // the team or the player is not, nothing is read or changed, as the old site has it.
+    // the team or the player is not, nothing is read or changed.
     pub(super) fn team_player_becomes(
         &mut self,
         team: &str,
@@ -340,8 +339,7 @@ impl TournamentState {
         Ok(())
     }
 
-    // Made from the teams rather than kept, so that a team's rename reaches its tests, as the old
-    // site names them.
+    // Made from the teams rather than kept, so that a team's rename reaches its tests.
     pub(super) fn test_name(
         &self,
         first: &str,
@@ -440,7 +438,7 @@ impl TournamentState {
             Event::ManagerRemoved(removed) => {
                 moment(&removed.occurred_at)?;
                 // Named by the words the event has it in, and an account that is not one is
-                // taken off nothing, as on the old site.
+                // taken off nothing.
                 self.managers
                     .retain(|manager| manager.value() != removed.account);
             }
@@ -481,7 +479,7 @@ impl TournamentState {
                 .map_err(|why| unreadable("the player", why.code()))?;
                 moment(&added.occurred_at)?;
                 // Adding under an id the tournament has replaces that player where they stand,
-                // as the old site's map does, rather than adding another.
+                // rather than adding another.
                 match self.players.iter_mut().find(|had| had.id() == player.id()) {
                     Some(had) => *had = player,
                     None => self.players.push(player),
@@ -489,8 +487,7 @@ impl TournamentState {
             }
             Event::TournamentPlayerUpdated(updated) => {
                 moment(&updated.occurred_at)?;
-                // What is kept of a player the tournament does not have is passed over unread,
-                // as the old site does.
+                // What is kept of a player the tournament does not have is passed over unread.
                 if let Some(had) = self.player_written(&updated.player_id) {
                     let player = had
                         .update(&TournamentPlayerDetails {
@@ -634,8 +631,8 @@ impl TournamentState {
                 });
             }
             // What an update says of a competition's shape and rules is read whether or not the
-            // tournament has the competition, as the old site does; only its name is passed over
-            // with the rest of an update of one it does not have.
+            // tournament has the competition; only its name is passed over with the rest of an
+            // update of one it does not have.
             _ => {}
         }
         Ok(())
@@ -780,8 +777,8 @@ impl TournamentState {
             Event::CompetitionArchived(archived) => {
                 moment(&archived.occurred_at)?;
                 if let Some(found) = self.competition_written(&archived.competition_id) {
-                    // Each change is made as the old site makes it, one at a time, and each
-                    // asks the reference to be what a reference is.
+                    // Each change is made, one at a time, and each asks the reference to be
+                    // what a reference is.
                     let reference = reference_with(&found.reference, None, Some(true), None)?;
                     let reference =
                         reference_with(&reference, archived.name.as_deref(), None, None)?;
@@ -852,8 +849,7 @@ impl TournamentState {
                 )
                 .map_err(|why| unreadable("the team", why.code()))?;
                 moment(&added.occurred_at)?;
-                // Adding under an id the tournament has replaces that team where it stands, as the
-                // old site's map does.
+                // Adding under an id the tournament has replaces that team where it stands.
                 match self.teams.iter_mut().find(|had| had.id() == team.id()) {
                     Some(had) => *had = team,
                     None => self.teams.push(team),
@@ -926,8 +922,7 @@ impl TournamentState {
     fn apply_to_its_team_players(&mut self, event: &Event) -> Result<(), TournamentError> {
         match event {
             // What is kept of a player of a team the tournament does not have is passed over
-            // without being read, as the old site passes it over: only a team that is there is
-            // asked what its player is.
+            // without being read: only a team that is there is asked what its player is.
             Event::TeamPlayerAdded(added) => {
                 moment(&added.occurred_at)?;
                 if let Some(had) = self.team_written(&added.team_id) {
@@ -1016,8 +1011,8 @@ impl State for TournamentState {
     fn apply(&mut self, event: &Event) -> Result<(), TournamentError> {
         // Read all of what an event says before any of it changes the tournament, so that an
         // event that cannot be applied leaves it as it was. What a tournament holds besides, and
-        // what is done to it, comes with the teams; the old site passes over any other kind of
-        // event without a word.
+        // what is done to it, comes with the teams; any other kind of event is passed over
+        // without a word.
         self.apply_to_the_tournament(event)?;
         self.apply_to_its_players(event)?;
         self.apply_to_competitions_added(event)?;
@@ -1044,8 +1039,8 @@ pub(super) fn draw_of(places: &Number, rounds: &[Number]) -> Result<KnockoutDraw
         .map_err(|why| unreadable("the draw", why.code()))
 }
 
-// A reference as it was, with what it says changed: made again, as the old site makes it, so
-// that it is asked what a reference is asked.
+// A reference as it was, with what it says changed: made again, so that it is asked what a
+// reference is asked.
 pub(super) fn reference_with(
     reference: &CompetitionReference,
     name: Option<&str>,
@@ -1139,8 +1134,7 @@ pub(super) fn day_of(moment: ReadOnlyDate) -> String {
     moment.to_iso_string()[..10].to_owned()
 }
 
-// A number of hoops as an event writes it: a whole number as one, as the old site's language
-// writes it, and nothing as nothing.
+// A number of hoops as an event writes it: a whole number as one, and nothing as nothing.
 pub(super) fn maximum_hoops_written(most: Option<f64>) -> Maybe<Number> {
     #[expect(
         clippy::cast_possible_truncation,
@@ -1155,7 +1149,7 @@ pub(super) fn maximum_hoops_written(most: Option<f64>) -> Maybe<Number> {
     }
 }
 
-// A number as it was kept, which the old site reads as the number it is.
+// A number as it was kept, read as the number it is.
 pub(super) fn written_number(number: &Number) -> f64 {
     number.as_f64().unwrap_or(f64::NAN)
 }
@@ -1260,7 +1254,7 @@ pub(super) fn level_tests_drawn_for(
     Ok(said.unwrap_or_else(|| format.draws_level_tests()))
 }
 
-// The moment the year begins, in milliseconds since the start of 1970. The old site's
+// The moment the year begins, in milliseconds since the start of 1970. JavaScript's
 // `Date.UTC(year, 0, 1)` reads a year from 0 to 99 as one of the twentieth century, which is
 // not reproduced: the year it is asked of is the year of a clock, and no clock says one.
 pub(super) fn start_of_year(year: i64) -> i64 {
@@ -1276,8 +1270,8 @@ pub(super) fn start_of_year(year: i64) -> i64 {
 
 // What `details` make of a tournament on `website`, asked for at `at`, refused on the first
 // thing asked of them together that they do not hold to, and found where `address_in` says for
-// the year and the sport it is in. One `brought_over` from the old sites keeps the finish they
-// gave it.
+// the year and the sport it is in. One `brought_over` by the import keeps the finish it was
+// given.
 pub(super) fn settle(
     website: Website,
     details: &TournamentDetails<'_>,

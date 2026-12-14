@@ -1,6 +1,5 @@
 //! `npm run db:create-container -- --name my-postgres --username sam --password ... --port 5433`:
-//! makes a Postgres container, kept for the long run (`postgres_container_cli.feature`), as
-//! `scripts/create-postgres-container.mjs` does for the TypeScript site.
+//! makes a Postgres container, kept for the long run (`postgres_container_cli.feature`).
 //!
 //! Run on the administrator's own computer, by the npm script, through cargo
 //! (`scripts/rust-program.mjs`).

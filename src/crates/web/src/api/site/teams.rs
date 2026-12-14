@@ -1,10 +1,9 @@
 //! A tournament's teams, their players and their tests, as a manager corrects them, and the name
 //! the world rankings know a team's player by, as a manager or a world ranking officer changes it
-//! (tournamentTeams.feature). Ported from the routes of `src/web/api/site/index.ts` beneath
-//! `/tournaments/:id/teams` and `/tests`. Listing the teams and their players is `api/site.rs`'s.
+//! (`tournament_teams.feature`). Listing the teams and their players is `api/site.rs`'s.
 //!
 //! A tournament, a team, a player and a test are named in the address by the part of their ids
-//! after the slash. Who may change what is the tournament's to decide, as on the TypeScript site.
+//! after the slash. Who may change what is the tournament's to decide.
 //!
 //! A test changed to Advantage where the website does not offer Advantage Golf Croquet is refused
 //! before it is changed, and one already Advantage may still be changed (advantage.feature), as a

@@ -6,7 +6,7 @@ import { useListed } from "../../../../../../../../useListed.js";
 import { LosersDialog } from "../../modal-dialogs/losers/losers.js";
 import "../../../../../../../../listed.css";
 
-// A knockout's Losers tab (losers-tab.feature): the knockouts that take the
+// A knockout's Losers tab (losers_tab.feature): the knockouts that take the
 // losers of this one's rounds, each a link to its page, with Add Losers
 // Knockout above them. The list is the tournament's competitions as the API
 // lists them, of which this one is also the source of how many rounds it has.

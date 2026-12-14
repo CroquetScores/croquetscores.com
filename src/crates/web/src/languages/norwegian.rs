@@ -521,8 +521,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("years.earlier", "Tidligere år"),
 
     // Adminens ord. Admin tegner dem i nettleseren, så tjeneren sier dem inn
-    // på siden når den sender den (adminPage.ts): disse, og turneringens
-    // avslag nedenfor.
+    // på siden når den sender den: disse, og turneringens avslag nedenfor.
     ("admin.newerBuild.message", "En nyere versjon av dette nettstedet er tilgjengelig."),
     ("admin.newerBuild.reload", "Last på nytt"),
     ("admin.title", "Admin"),
@@ -680,7 +679,6 @@ const WRITTEN: &[(&str, &str)] = &[
     // Dokumentene importen fra de gamle nettstedene avviste, og siden til ett.
     ("admin.countries.title", "Land"),
     ("admin.countries.none", "Ingen turnering spilles i et land listene ikke navngir"),
-    ("admin.countries.oldSite", "Gammelt nettsted"),
     ("admin.countries.otherwise", "Noe gikk galt på nettstedet."),
     ("admin.logs.title", "Logger"),
     ("admin.logs.severity", "Alvorlighetsgrad"),

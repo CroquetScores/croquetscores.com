@@ -1,7 +1,6 @@
 //! What the standings of a block and of a Swiss share: which of their games count, and what a
-//! game's scores say of who won it by how much. In one place, as the TypeScript's
-//! `standingsToKeep.ts` has them, so that a change made for one kind of competition is seen to be
-//! made for both.
+//! game's scores say of who won it by how much. In one place, so that a change made for one kind
+//! of competition is seen to be made for both.
 
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 

@@ -1,8 +1,7 @@
-//! How a list was last sorted on a reader's device, which the next visit to its page begins from,
-//! as `rememberedSorting.ts` keeps it for the TypeScript site. It is kept in a cookie and not in
-//! the browser's own storage because the server sorts the page before it sends it: with the order
-//! kept where only a script could read it, a reader would be shown the page's own order first and
-//! watch it change, and the public pages need no scripting.
+//! How a list was last sorted on a reader's device, which the next visit to its page begins from.
+//! It is kept in a cookie and not in the browser's own storage because the server sorts the page
+//! before it sends it: with the order kept where only a script could read it, a reader would be
+//! shown the page's own order first and watch it change, and the public pages need no scripting.
 //!
 //! Pressing a heading is a link, and a link followed from an email or a bookmark looks the same to
 //! the server as one pressed. The two are told apart by what the heading's link says beside the
@@ -102,7 +101,7 @@ fn values_of<'a>(
 }
 
 /// The cookie that keeps `name` as `value` for a year, the way every cookie the site keeps for a
-/// reader is kept, with the value encoded as the TypeScript site's cookies encode theirs.
+/// reader is kept, with the value encoded.
 #[must_use]
 pub fn kept_for_a_year(name: &str, value: &str) -> String {
     format!(
@@ -111,7 +110,7 @@ pub fn kept_for_a_year(name: &str, value: &str) -> String {
     )
 }
 
-/// The cookie that forgets `name`, as the TypeScript site clears one.
+/// The cookie that forgets `name`.
 #[must_use]
 pub fn forgotten(name: &str) -> String {
     format!(

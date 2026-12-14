@@ -2,18 +2,18 @@
 //! recording that it ran (`migrate.feature`). A migration that fails leaves no trace of having been
 //! attempted.
 //!
-//! The files are the TypeScript site's, read from where it keeps them, and never a copy: the tables
-//! are one set, and a second set of files would drift from the first. What has been applied is
-//! recorded as that site records it, in the table it makes, by the name of the file and under the
-//! lock it takes, so that either runner can be run against a database the other has migrated.
+//! The files are read from where the site keeps them, and never a copy: a second set of files would
+//! drift from the first. What has been applied is recorded as that site records it, in the table it
+//! makes, by the name of the file and under the lock it takes, so that either runner can be run
+//! against a database the other has migrated.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
 
 use sqlx::{AssertSqlSafe, Connection, PgConnection, PgPool};
 
-// The TypeScript site's own constant. Postgres advisory locks share a single namespace, and the two
-// runners have to take the same one to wait on each other.
+// Postgres advisory locks share a single namespace, and the two runners have to take the same one
+// to wait on each other.
 const MIGRATION_LOCK: i64 = 8_246_113;
 
 /// Why the migrations were not all applied. What it says of itself names what failed and not why:
@@ -77,10 +77,10 @@ impl From<sqlx::Error> for MigrateError {
     }
 }
 
-/// Where the site's migrations are: in the TypeScript site's source, beside the runner they were
-/// written for. Read from the checkout this was built in, as that runner reads them from source
-/// and not from a build. A program run away from that checkout is told where they are instead,
-/// which is why the runner is handed the folder and does not look for it.
+/// Where the site's migrations are. Read from the checkout this was built in, as that runner
+/// reads them from source and not from a build. A program run away from that checkout is told
+/// where they are instead, which is why the runner is handed the folder and does not look for
+/// it.
 #[must_use]
 pub fn migrations_directory() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../src/infrastructure/database/migrations")
@@ -119,8 +119,8 @@ async fn locked(
         .execute(&mut *connection)
         .await?;
 
-    // As the TypeScript site makes it, word for word, so that whichever runner comes first the
-    // other finds the table it expects.
+    // As every database migrated so far has it, word for word, so that the runner finds the
+    // table it expects.
     sqlx::raw_sql(
         "create table if not exists schema_migrations (
             name       text        primary key,
@@ -158,7 +158,7 @@ async fn locked(
 // The names of the .sql files in `directory`, in the order they are applied in.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
-    reason = "the TypeScript runner takes `.sql` as it is written, and so does this"
+    reason = "a migration is named `.sql` in lower case, and nothing else is one"
 )]
 fn files_of(directory: &Path) -> Result<Vec<String>, MigrateError> {
     let not_read = |cause| MigrateError::NotRead {

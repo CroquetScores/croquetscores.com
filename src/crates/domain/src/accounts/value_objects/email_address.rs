@@ -114,7 +114,7 @@ static ADDRESSES: Validator<String, EmailAddressField, EmailAddressCode> = Valid
         AddressRule {
             field: EmailAddressField::Address,
             code: EmailAddressCode::HasSpaces,
-            // As the old site's \s, which is the whitespace it trims too.
+            // As JavaScript's \s, which is the whitespace it trims too.
             is_broken_by: |given| given.chars().any(is_whitespace),
         },
         AddressRule {

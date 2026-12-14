@@ -150,9 +150,9 @@ impl ScoringFraction {
         self.won
     }
 
-    /// The percentage, a whole number from 0 to 100, worked out as the old site works it
-    /// out, in the old site's numbers, so that a game is never kept with a percentage that
-    /// differs from what it says.
+    /// The percentage, a whole number from 0 to 100, worked out in JavaScript's numbers,
+    /// as it always has been, so that a game is never kept with a percentage that differs
+    /// from what it says.
     #[must_use]
     #[expect(
         clippy::cast_precision_loss,

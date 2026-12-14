@@ -1,8 +1,7 @@
 //! Whether a website offers Advantage Golf Croquet (`advantage_golf_croquet.feature`), and whether
 //! a request would make a competition Advantage where it does not, which is refused
-//! (advantage.feature), as `advantageOffered.ts` holds them for the TypeScript site. Held once for
-//! `/api/site` and `/api/v1`, so that a route moved from the one to the other is refused as it
-//! was. How the refusal is said is each API's own.
+//! (advantage.feature). Held once for `/api/site` and `/api/v1`, so that a route moved from the
+//! one to the other is refused as it was. How the refusal is said is each API's own.
 
 use axum::http::Extensions;
 use croquetscores_application::failure::Failure;

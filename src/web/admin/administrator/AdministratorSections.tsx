@@ -1,11 +1,11 @@
 import { say } from "../words.js";
 
-// The section bar of the administrator's pages (AdministratorSections.feature):
+// The section bar of the administrator's pages (administrator_sections.feature):
 // back to the tournaments, and on to the accounts, to the page where the
-// world ranking players are imported, to the documents the import from
-// the old sites refused, to the server's log, and to the page where database
-// access is seen and set, and to the tournaments played in countries the world
-// rankings do not list. Tournaments is never marked
+// world ranking players are imported, to the documents the import refused,
+// to the server's log, and to the page where database access is seen and set,
+// and to the tournaments played in countries the world rankings do not list.
+// Tournaments is never marked
 // here, since the tournaments are not one of the administrator's pages; and
 // the administrator's pages at /admin/administrator itself are neither
 // section, so nothing is marked there.

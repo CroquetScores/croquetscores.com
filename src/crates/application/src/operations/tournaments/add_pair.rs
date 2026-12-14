@@ -79,9 +79,9 @@ impl Command for AddPair {
 }
 
 /// What a pair must be, asked on the way in: two players, and not the same one twice, which is
-/// named as the field `second`, as the TypeScript names it, so that a page shows it beside the
-/// second player. Whether each is a player the tournament has is the handler's to say, since only it has
-/// the tournament in hand.
+/// named as the field `second`, so that a page shows it beside the second player. Whether each
+/// is a player the tournament has is the handler's to say, since only it has the tournament in
+/// hand.
 #[derive(Debug, Default)]
 pub struct AddPairValidator;
 

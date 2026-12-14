@@ -188,8 +188,8 @@ pub enum CompetitionError {
 }
 
 impl CompetitionError {
-    /// The code of the refusal, which is the old site's where it has one. Every code is written
-    /// into the program, so that one can be held after the refusal is gone, as a rule broken is.
+    /// The code of the refusal. Every code is written into the program, so that one can be held
+    /// after the refusal is gone, as a rule broken is.
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
@@ -254,10 +254,10 @@ fn written_player(written: &str) -> Result<CompetitionPlayerId, CompetitionError
 }
 
 // A game's player: a player entered in the competition, or, in a test, a player of a team by their
-// id in it. Read as either in any competition, as the TypeScript site reads it: a game is only ever
-// added between the players the competition has, so a block's game kept naming a player of a team
-// was never added by either site. One written as a player of a team that is not a team player's id
-// is unreadable for what is wrong with it, and not for being of the wrong kind.
+// id in it. Read as either in any competition: a game is only ever added between the players the
+// competition has, so a block's game kept naming a player of a team was never added. One written as
+// a player of a team that is not a team player's id is unreadable for what is wrong with it, and
+// not for being of the wrong kind.
 fn written_game_player(written: &str) -> Result<CompetitionPlayerId, CompetitionError> {
     match TeamPlayerId::from_str(written) {
         Ok(player) => Ok(CompetitionPlayerId::from(&player)),
@@ -1383,9 +1383,12 @@ impl Competition {
     /// That the player of the archived tournament player `tournament_player` is taken out of the
     /// competition, withdrawn or not. A tournament player not in it records nothing.
     ///
-    /// Unlike removing a player by hand, this is not refused in a losers knockout, since the old site
-    /// does not refuse it: the archiving is the tournament's to have done, and whoever holds the place
-    /// goes with it.
+    /// Unlike removing a player by
+    /// hand, this is not refused in a
+    /// losers knockout: the archiving
+    /// is the tournament's to have
+    /// done, and whoever holds the
+    /// place goes with it.
     ///
     /// # Errors
     ///
@@ -1585,7 +1588,7 @@ impl Competition {
     /// as an id, and a match is decided by its games only once both its sides are players.
     #[expect(
         clippy::too_many_arguments,
-        reason = "each is a thing the change is told, as the old site's method is told it"
+        reason = "each is a thing the change is told"
     )]
     pub fn add_game(
         &mut self,
@@ -1847,10 +1850,14 @@ impl Competition {
         Ok(())
     }
 
-    /// That the test's game `id` is moved a place up or down, swapping with the game in use next to it.
-    /// An archived game is refused as the game refuses it, and moving a game with nowhere to go records
-    /// nothing. A withdrawn game is not in use, so it is passed over silently, as the old site passes it
-    /// over: it records nothing and is not refused.
+    /// That the test's game `id` is moved a place
+    /// up or down, swapping with the game in use
+    /// next to it. An archived game is refused as
+    /// the game refuses it, and moving a game with
+    /// nowhere to go records nothing. A withdrawn
+    /// game is not in use, so it is passed over
+    /// silently: it records nothing and is not
+    /// refused.
     ///
     /// # Errors
     ///
@@ -1941,7 +1948,7 @@ impl Competition {
     /// as an id, and a match is decided by its games only once both its sides are players.
     #[expect(
         clippy::too_many_arguments,
-        reason = "each is a thing the change is told, as the old site's method is told it"
+        reason = "each is a thing the change is told"
     )]
     pub fn correct_game(
         &mut self,

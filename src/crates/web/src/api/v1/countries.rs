@@ -1,7 +1,6 @@
 //! `GET /api/v1/countries`: the countries there are and the regions of each, for apps
-//! (countries.feature), as `countries.ts` answers it for the TypeScript site. It was only at
-//! `/api/site/tournaments/new`, which is for the signed-in reader of the website's own form and
-//! carries much else.
+//! (countries.feature). It was only at `/api/site/tournaments/new`, which is for the signed-in
+//! reader of the website's own form and carries much else.
 
 use std::collections::HashMap;
 use std::sync::Arc;

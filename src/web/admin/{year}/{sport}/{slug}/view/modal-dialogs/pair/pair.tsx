@@ -12,7 +12,7 @@ import { idInAddress } from "../../../../../../api.js";
 // player and a second player, each chosen from the tournament's players in use,
 // the second from those but the first, and Add Pair makes a doubles pair of
 // them. The pair's name is made by the site from the two names
-// (pairName.feature), so it is not asked for here.
+// (pair_name.feature), so it is not asked for here.
 //
 // Adding keeps it open, says which pair was added and empties both choices for
 // the next, as adding a player does. Nothing is sent until both are chosen, as

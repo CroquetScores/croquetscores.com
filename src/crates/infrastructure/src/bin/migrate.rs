@@ -1,13 +1,11 @@
-//! `npm run db:migrate` for the Rust site: applies the migrations the database has not had, as
-//! `src/infrastructure/database/migrate-cli.ts` does, and says the same of what it did. Apart from
-//! `migrate.rs`, as the TypeScript runner is kept apart from its command, so that what runs them is
-//! named by the steps and the scenarios, and only this starts one.
+//! `npm run db:migrate`: applies the migrations the database has not had, and says what it did.
+//! Apart from `migrate.rs`, so that what runs them is named by the steps and the scenarios, and
+//! only this starts one.
 //!
-//! It reads every setting the site does, and refuses to start where the site would, as the
-//! TypeScript command does: it is run with the site's own settings, and settings that would not
-//! start the site are better found out here, before anything is changed. Read from the environment
-//! alone, and not from a `.env` beside it as the TypeScript command also reads: whoever runs this
-//! tells it its settings, as the specs of the website alone and a deployment do.
+//! It reads every setting the site does, and refuses to start where the site would: it is run with
+//! the site's own settings, and settings that would not start the site are better found out here,
+//! before anything is changed. Read from the environment alone, and not from a `.env` beside it:
+//! whoever runs this tells it its settings, as the specs of the website alone and a deployment do.
 
 use std::collections::HashMap;
 use std::process::ExitCode;

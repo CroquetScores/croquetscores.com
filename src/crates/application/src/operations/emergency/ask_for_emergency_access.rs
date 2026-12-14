@@ -85,7 +85,7 @@ pub const EMERGENCY_ACCESS_ASKED: &str = "Email.EmergencyAccessAsked";
 // new, so more precision is not wanted.
 fn age_of(began: Option<ReadOnlyDate>, now: ReadOnlyDate) -> String {
     let Some(began) = began else {
-        return "on the old site, and how long ago is not known".to_owned();
+        return "brought over by the import, and how long ago is not known".to_owned();
     };
     let days = (now.to_millis() - began.to_millis()).div_euclid(A_DAY);
     let counted =

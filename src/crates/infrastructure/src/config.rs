@@ -1,14 +1,13 @@
 //! The settings the site is started with (`config.feature`), read once and handed out typed. A site
 //! whose settings are unusable does not start, and is told every one at fault at once.
 //!
-//! The settings are named and read as the TypeScript site names and reads them, so that one
-//! environment starts either. Only those `config.feature` holds are here, the ones no site starts
-//! without, the proxies the site believes (the web tier's `trusted_proxy.feature`), whether search
-//! engines are welcome (its `search_engines.feature`), whether Advantage Golf Croquet is offered
-//! (its `advantage_golf_croquet.feature`) and how many pages an address may ask for in a minute
-//! (its `page_rate_limit.feature`), reCAPTCHA's keys, which say what judges a reader (its
-//! `test_control_reader_check.feature`), and the old site's salt for its passwords, which the test
-//! control brings an account over from the old site with (its `test_control.feature`): any other
+//! Only those `config.feature` holds are here, the ones no site starts without, the proxies the
+//! site believes (the web tier's `trusted_proxy.feature`), whether search engines are welcome (its
+//! `search_engines.feature`), whether Advantage Golf Croquet is offered (its
+//! `advantage_golf_croquet.feature`) and how many pages an address may ask for in a minute (its
+//! `page_rate_limit.feature`), reCAPTCHA's keys, which say what judges a reader (its
+//! `test_control_reader_check.feature`), and the salt of the imported passwords, which the test
+//! control brings an account over as the import did with (its `test_control.feature`): any other
 //! setting whose checking is specified where it is used, the mail server among them, comes with
 //! the feature that holds it.
 //!
@@ -35,10 +34,10 @@ use crate::pool::DEFAULT_CONNECTION_LIMIT;
 use crate::smtp_email_sender::SmtpSettings;
 use crate::world_ranking_website::{DEFAULT_WAIT, world_ranking_address};
 
-/// What the TypeScript site's specs name every database they make, so that a site can tell one
-/// from a real one by its name alone. It is their prefix and not the one the Rust port's own
-/// scenarios name theirs by, because the specs that start a site and use its test control are the
-/// ones that know the site only by its address, which are held to either site.
+/// What the specs name every database they make, so that a site can tell one from a real one by
+/// its name alone. It is their prefix and not the one the crates' own scenarios name theirs by,
+/// because the specs that start a site and use its test control are the ones that know the site
+/// only by its address.
 pub const SCRATCH_DATABASE_PREFIX: &str = "zzz_delete_me_spec_";
 
 /// Where the world rankings keep each sport's list.
@@ -154,18 +153,18 @@ pub struct Config {
     /// else.
     pub google_endpoints: GoogleEndpoints,
     /// What Google knows the site by, where the site has both its name and its secret. A site
-    /// without them has nothing to send a reader to Google with, and offers no way in by Google
-    /// (the TypeScript site's `google.feature`).
+    /// without them has nothing to send a reader to Google with, and offers no way in by
+    /// Google.
     pub google: Option<GoogleCredentials>,
     /// reCAPTCHA's keys, where the site has both. A site without them has nothing to judge a reader
     /// with, and takes every reader for a person, which is what development has; a deployment
     /// without them has a form for registering that anybody's program can fill in.
     pub recaptcha: Option<RecaptchaKeys>,
-    /// The salt the old site added to every password before hashing it, a secret like the keys
-    /// above. None until whoever runs the site sets it, and the site runs without it: only
-    /// checking a password against a hash brought over from the old site needs it, and without it
-    /// those match nothing and none can be brought over.
-    pub old_site_password_salt: Option<String>,
+    /// The salt the sites the import came from added to every password before hashing it, a
+    /// secret like the keys above. None until whoever runs the site sets it, and the site runs
+    /// without it: only checking a password against a hash brought over by the import needs
+    /// it, and without it those match nothing and none can be brought over.
+    pub imported_password_salt: Option<String>,
     /// The mail server the site's email leaves by, where all four of its settings are set. A site
     /// without one writes its email to files, which is what development has
     /// (`smtp_email_sender.feature`).
@@ -276,7 +275,7 @@ fn quoted(written: &str) -> String {
 
 // A whole number as it is written, in digits and nothing else: a sign, a point, an exponent or a
 // base would each be read by something as a number that was not the one written. One too large
-// to be counted in is no number here, where the TypeScript site would round it.
+// to be counted in is no number here.
 fn whole_number(written: &str) -> Option<u64> {
     if written.is_empty() || !written.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
@@ -285,8 +284,7 @@ fn whole_number(written: &str) -> Option<u64> {
 }
 
 // Whether every percent sign in `written` begins an escape, which is two digits of sixteen. One
-// that does not is an address nothing could have written on purpose, and the TypeScript site
-// refuses it too.
+// that does not is an address nothing could have written on purpose.
 fn is_escaped_whole(written: &str) -> bool {
     let bytes = written.as_bytes();
     bytes.iter().enumerate().all(|(at, byte)| {
@@ -359,8 +357,8 @@ fn read_emergency_contacts<S: BuildHasher>(
 // reach the site, and so from everybody.
 //
 // An IPv6 address that names the interface it is reached by, after a percent sign, is no address
-// here, where the TypeScript site takes one: a proxy is named by where it is, and the forwarded
-// addresses it is looked for among never say an interface.
+// here: a proxy is named by where it is, and the forwarded addresses it is looked for among
+// never say an interface.
 fn is_address_or_range(named: &str) -> bool {
     let mut parts = named.split('/');
     let (Some(address), bits, None) = (parts.next(), parts.next(), parts.next()) else {
@@ -373,8 +371,7 @@ fn is_address_or_range(named: &str) -> bool {
         return true;
     };
     let most = if address.is_ipv4() { 32 } else { 128 };
-    // No more than three digits, as the TypeScript site reads it, so that what one site refuses
-    // the other does.
+    // No more than three digits.
     bits.len() <= 3 && whole_number(bits).is_some_and(|bits| (1..=most).contains(&bits))
 }
 
@@ -413,12 +410,11 @@ fn read_trusted_proxies<S: BuildHasher>(
     named.into_iter().map(str::to_owned).collect()
 }
 
-// Both or neither, as the TypeScript site reads them: a site key with no secret cannot judge
-// anybody, and a secret with no site key has nothing to judge. One without the other is read as
-// neither rather than refused, as it is there.
-// Both or neither, as reCAPTCHA's keys are: a name with no secret cannot exchange a code, and a
-// secret with no name has nobody to be. A blank setting is what .env holds for a key nobody has
-// filled in, so it means none.
+// Both or neither: a site key with no secret cannot judge anybody, and a secret with no site
+// key has nothing to judge. One without the other is read as neither rather than refused, as it
+// is there. Both or neither, as reCAPTCHA's keys are: a name with no secret cannot exchange a
+// code, and a secret with no name has nobody to be. A blank setting is what .env holds for a
+// key nobody has filled in, so it means none.
 fn read_google_credentials<S: BuildHasher>(
     settings: &HashMap<String, String, S>,
 ) -> Option<GoogleCredentials> {
@@ -539,9 +535,8 @@ const DEFAULT_PAGE_REQUESTS_A_MINUTE: u32 = 120;
 
 // A whole number of pages, one or more, and nothing else: nought would turn every reader who is not
 // signed in away, and anything that is not a whole number was meant as something else. More than
-// four thousand million is refused with what is not a number, as the connection limit is, where
-// the TypeScript site would take it, since an allowance so large is no allowance and whoever
-// wrote it meant something else.
+// four thousand million is refused with what is not a number, as the connection limit is, since an
+// allowance so large is no allowance and whoever wrote it meant something else.
 fn read_page_requests_a_minute<S: BuildHasher>(
     settings: &HashMap<String, String, S>,
     problems: &mut Vec<String>,
@@ -650,7 +645,7 @@ fn read_database_connection_limit<S: BuildHasher>(
     }
 }
 
-/// The port a site listens on where nobody has said another, as the TypeScript site's is.
+/// The port a site listens on where nobody has said another.
 pub const DEFAULT_PORT: u16 = 3000;
 
 // A port there is one of, or nothing said. Blank is nothing said, as it is for every setting here,
@@ -676,8 +671,7 @@ fn read_port<S: BuildHasher>(
     }
 }
 
-/// Where the switch for database access is kept where nobody has said, as the TypeScript site
-/// keeps it, so that either site's script throws the switch either site reads.
+/// Where the switch for database access is kept where nobody has said.
 pub const DEFAULT_DATABASE_ACCESS_FILE: &str = ".database-access";
 
 /// How long the site waits between emails saying the database cannot be reached, where nobody has
@@ -809,7 +803,7 @@ fn read_test_folder<S: BuildHasher>(
     problems: &mut Vec<String>,
 ) -> Option<PathBuf> {
     let written = said(settings, key)?;
-    // What cannot be looked at is taken as not there, as the TypeScript site takes it.
+    // What cannot be looked at is taken as not there.
     let found = Path::new(written).metadata().ok();
     let usable = found
         .as_ref()
@@ -1008,7 +1002,7 @@ pub fn load_config<S: BuildHasher>(
         google_endpoints: for_tests.google_endpoints,
         google: read_google_credentials(settings),
         recaptcha: read_recaptcha_keys(settings),
-        old_site_password_salt: said(settings, "OLD_SITE_PASSWORD_SALT").map(str::to_owned),
+        imported_password_salt: said(settings, "OLD_SITE_PASSWORD_SALT").map(str::to_owned),
         smtp,
         website_database_url: said(settings, "WEBSITE_DATABASE_URL").map(str::to_owned),
         database_backup_folder: said(settings, "DATABASE_BACKUP_FOLDER").map(str::to_owned),

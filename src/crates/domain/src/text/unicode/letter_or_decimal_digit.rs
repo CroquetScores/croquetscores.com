@@ -1,15 +1,15 @@
-//! The characters that are a letter or a decimal digit, in any script: those with the
-//! general category of a letter or a decimal number (`\p{L}` and `\p{Nd}`), which is what the
-//! old site asks of a region's code, and what a mark, or a number that is not a digit, is not.
+//! The characters that are a letter or a decimal digit, in any script: those with the general
+//! category of a letter or a decimal number (`\p{L}` and `\p{Nd}`), which is what is asked of
+//! a region's code, and what a mark, or a number that is not a digit, is not.
 //!
-//! Taken from the old site's own runtime, as the other tables are (`letter_or_number.rs`),
-//! since a code the old site refused must be refused here, and one it accepted accepted.
+//! Taken from Unicode 17.0, as the other tables are (`letter_or_number.rs`), since a code
+//! refused before must be refused here, and one accepted accepted.
 //!
 //! Made with Node 22.23.3, whose Unicode is 17.0, which is what production runs, by
 //! listing every code point except the surrogates that matches `/^[\p{L}\p{Nd}]$/u` and
 //! joining the runs. To make it again, do that with the runtime then in use, and keep
 //! every range this has. A character Unicode 17.0 does not know is neither, and is
-//! refused as the old site refuses it only because it is not in this table.
+//! refused only because it is not in this table.
 
 use super::ranges;
 
@@ -758,7 +758,7 @@ const _: () = assert!(
     "the ranges are not in order, or overlap, or end before they begin"
 );
 
-/// Whether `character` is a letter or a decimal digit, to the old site.
+/// Whether `character` is a letter or a decimal digit, in Unicode 17.0.
 #[must_use]
 pub(crate) fn is_letter_or_decimal_digit(character: char) -> bool {
     ranges::contains(RANGES, character)

@@ -144,7 +144,7 @@ impl Countries {
     }
 
     /// The countries there are: one for every flag there is, each divided into the regions
-    /// the old site gave it.
+    /// written down for it.
     ///
     /// # Panics
     ///

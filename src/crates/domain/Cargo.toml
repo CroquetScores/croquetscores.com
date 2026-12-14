@@ -385,31 +385,30 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 # Random uuids for the ids of new things. Nothing in the domain reads a clock, and
 # a uuid of this kind does not. It is a crate for what the language leaves out and
-# not a layer of the site, as the platform's own generator is for the old site's
-# domain, which makes its ids the same way.
+# not a layer of the site, and makes ids the same way as those already kept.
 uuid = { version = "1", features = ["v4"] }
 # What a name is taken apart and put back together by. Which of its characters are
 # letters, marks and numbers is not asked of a crate: see common/slug/word.rs.
 unicode-normalization = "0.1"
-# Where a character ends. The crate's version of Unicode has to be the old site's
-# runtime's, which is 17.0, and a scenario fails when it is not: see characters_in.rs.
-# 1.13 is the last on 17.0 (1.14 is on 18.0), so it is held there until the old site's
-# runtime moves and the counts are compared again.
+# Where a character ends. The crate's version of Unicode has to be 17.0, the one the
+# names already kept were made by, and a scenario fails when it is not: see
+# characters_in.rs. 1.13 is the last on 17.0 (1.14 is on 18.0), so it is held there until
+# the counts are compared again on a later Unicode.
 unicode-segmentation = "~1.13"
-# The order names are listed in, which is the old site's runtime's English collation: see
-# common/unicode/collation.rs. A crate and not a table, since what is ordered is whatever a scenario
-# or a page gives, and not only the names the site holds.
+# The order names are listed in, which is an English collation's: see common/unicode/collation.rs. A
+# crate and not a table, since what is ordered is whatever a scenario or a page gives, and not only
+# the names the site holds.
 icu_collator = "2.4.0"
 icu_locale = "2.4.0"
-# What a subtitle is cleaned of is found by patterns the old site's language has written, which
-# are set down here as they are there: see tournament_subtitle.rs. Written with the letters of
-# each in both cases rather than asked to ignore case, since what the crate ignores is Unicode's
-# idea of case and the old site's is ASCII's.
+# What a subtitle is cleaned of is found by patterns, set down here as they were first written:
+# see tournament_subtitle.rs. Written with the letters of each in both cases rather than asked
+# to ignore case, since what the crate ignores is Unicode's idea of case and the patterns' is
+# ASCII's.
 regex = "1"
 # The day a game was kept on, where its tournament is played, is worked out by the zone database,
 # which is bundled rather than read from the machine, so that a page says the same day wherever
-# it is served from, as the old site's Intl did with the database it carries. A change to a
-# place's rules comes with a newer jiff-tzdb, then, and not with the machine's.
+# it is served from. A change to a place's rules comes with a newer jiff-tzdb, then, and not with
+# the machine's.
 jiff = { version = "1.1", default-features = false, features = ["std", "tzdb-bundle-always"] }
 
 [dev-dependencies]

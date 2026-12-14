@@ -9,9 +9,10 @@ use croquetscores_domain::read_only_date::{ReadOnlyDate, ReadOnlyDateError};
 const A_MINUTE: i64 = 60 * 1000;
 
 /// The moment `written` names, as a request writes one: in the web's standard form of a date, a
-/// day alone, `2026-10-03`, which is its first moment, or a day and a time to the minute, the second
-/// or any fraction of one, read to the millisecond, at `Z` or at an offset such as `+10:00`, with
-/// its `T` and its `Z` in either case. It is read as the old site's language reads that form.
+/// day alone, `2026-10-03`, which is its first moment, or a day and a time to the minute, the
+/// second or any fraction of one, read to the millisecond, at `Z` or at an offset such as
+/// `+10:00`, with its `T` and its `Z` in either case. It is read as JavaScript's `Date` reads
+/// that form, which is the form every moment kept so far was written in.
 ///
 /// That language reads other forms as well, by guesses its engine makes and by the clock of the
 /// server it runs on, for a time with no offset. A request does not mean whatever those make of it,
@@ -51,7 +52,7 @@ pub fn moment_written(written: &str) -> Result<ReadOnlyDate, ReadOnlyDateError> 
     let (minutes, seconds) = match time.len() {
         5 => (time, "00.000".to_owned()),
         8 => (&time[..5], format!("{}.000", &time[6..])),
-        // A fraction to the millisecond, as the old site's language cuts it, and not rounded.
+        // A fraction to the millisecond, and not rounded.
         _ => {
             let (whole, fraction) = time.split_once('.').ok_or(unreadable)?;
             if whole.len() != 8 || fraction.is_empty() {

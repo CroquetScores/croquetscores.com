@@ -1,19 +1,18 @@
-//! How a tournament is dated in a list, as `dates.ts` dates it for the TypeScript site: the days
-//! it runs, with the month said once where both days are in it, so that the dates take as little
-//! of a phone's width as they can. A tournament of one day is dated by that day. Only the dates of
-//! a list of one year are here so far, which the home page's lists and a year's months are; a list
-//! over several years says each year as well, and comes with the list that does. The months' own
-//! names, as a year's page lists them, are here too.
+//! How a tournament is dated in a list: the days it runs, with the month said once where both days
+//! are in it, so that the dates take as little of a phone's width as they can. A tournament of one
+//! day is dated by that day. Only the dates of a list of one year are here so far, which the home
+//! page's lists and a year's months are; a list over several years says each year as well, and
+//! comes with the list that does. The months' own names, as a year's page lists them, are here
+//! too.
 //!
 //! Each day is written as the year, the month and the day, which is how the read models hand it
 //! over, so the day is read off the writing rather than through a moment that a time zone could
 //! move to the day before.
 
-/// The months as the TypeScript site's runtime writes them short (`Intl.DateTimeFormat` with
-/// `month: "short"`), for each language the site is written in, by its tag. Written out rather
-/// than asked of ICU, since the workspace has no formatting of dates of ICU's and these are a
-/// dozen words a language: copied from what Node says, so that both sites date a tournament
-/// alike, which is what a reader comparing them would see.
+/// The months as `Intl.DateTimeFormat` writes them short (with `month: "short"`), for each
+/// language the site is written in, by its tag. Written out rather than asked of ICU, since
+/// the workspace has no formatting of dates of ICU's and these are a dozen words a language:
+/// copied from what Node says, so that a tournament is dated as it always has been.
 const MONTHS: [(&str, [&str; 12]); 12] = [
     (
         "en",
@@ -104,10 +103,9 @@ const MONTHS: [(&str, [&str; 12]); 12] = [
     ),
 ];
 
-/// The months as the TypeScript site's runtime names them whole and on their own
-/// (`Intl.DateTimeFormat` with `month: "long"` and nothing else), which is how a list of them is
-/// read: some languages name a month one way alone and another within a date. Copied from what
-/// Node says, as the short ones are.
+/// The months as `Intl.DateTimeFormat` names them whole and on their own (with `month: "long"`
+/// and nothing else), which is how a list of them is read: some languages name a month one way
+/// alone and another within a date. Copied from what Node says, as the short ones are.
 const MONTHS_LONG: [(&str, [&str; 12]); 12] = [
     (
         "en",

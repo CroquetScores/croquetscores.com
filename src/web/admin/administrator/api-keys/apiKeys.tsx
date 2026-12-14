@@ -7,7 +7,7 @@ import "./apiKeys.css";
 
 // The page where an administrator sees the keys that work, of every account,
 // and changes how many requests one may make a minute and a day
-// (apiKeys.feature). The keys are grouped by the name of their account, each
+// (api_keys.feature). The keys are grouped by the name of their account, each
 // group a table with a row for each key: what it is called, the two limits as
 // fields, and Save. Raising a limit for one partner needs no code to change,
 // which is what the page is for.

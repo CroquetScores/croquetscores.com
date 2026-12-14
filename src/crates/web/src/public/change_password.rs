@@ -1,8 +1,8 @@
 //! Where a reader signed in changes their password, by giving the one they have now and a new one
-//! twice, as `changePassword.ts` is for the TypeScript site. A reader who does not know the one
-//! they have now is pointed to the forgot password page, which sets one by a link instead. A reader
-//! whose account has none, having only ever signed in with Google, finds no page here at all,
-//! opened or posted to: there is nothing to change, and nothing they could give.
+//! twice. A reader who does not know the one they have now is pointed to the forgot password page,
+//! which sets one by a link instead. A reader whose account has none, having only ever signed in
+//! with Google, finds no page here at all, opened or posted to: there is nothing to change, and
+//! nothing they could give.
 //!
 //! Asking for the password makes this page a way to guess it, one guess to a submission, for
 //! whoever holds a browser left signed in; and a password guessed here is one that moves the

@@ -1,7 +1,7 @@
-# The specs of the website alone (specs/web), carried out against the Rust site as a process
-# of its own and known only by its address (SETUP.md section 8.3). A crate apart, and not test targets of the web crate, so that
-# Cargo holds the rule AI.md section 5 sets them: it depends on nothing of the repository, and a
-# step that reached for the site's code would not build.
+# The specs of the website alone (specs/web), carried out against the site as a process of its
+# own and known only by its address (SETUP.md section 8.3). A crate apart, and not test targets
+# of the web crate, so that Cargo holds the rule AI.md section 5 sets them: it depends on
+# nothing of the repository, and a step that reached for the site's code would not build.
 [package]
 name = "croquetscores-web-specs"
 version = "0.0.0"
@@ -13,10 +13,9 @@ publish.workspace = true
 doctest = false
 test = false
 
-# What photographs the screens the help shows, in each language asked for, as
-# scripts/help-screenshots.mjs did for the TypeScript site (help_screenshots.feature). Here and
-# not in the web crate, since it knows the site only by its address, as the specs here do, and
-# starts it as a program of its own.
+# What photographs the screens the help shows, in each language asked for
+# (help_screenshots.feature). Here and not in the web crate, since it knows the site only by
+# its address, as the specs here do, and starts it as a program of its own.
 [[bin]]
 name = "croquetscores-help-screenshots"
 path = "src/bin/help_screenshots.rs"
@@ -48,8 +47,8 @@ playwright-rs = { version = "0.21.1", default-features = false, features = ["rin
 reqwest = { version = "0.13", default-features = false, features = ["form", "rustls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# The run's own databases are made and dropped by a connection to the database the settings name,
-# as the TypeScript harness this was ported from did with pg. Already in the workspace.
+# The run's own databases are made and dropped by a connection to the database the settings name.
+# Already in the workspace.
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
 tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "sync", "signal", "time"] }
 url = "2"

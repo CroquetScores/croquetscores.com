@@ -58,7 +58,7 @@ fn chosen(team: Option<&String>) -> Option<&str> {
 }
 
 // Read as it was sent, not trimmed as whether one was chosen is asked: an id with spaces about it
-// is no id, as the TypeScript has it.
+// is no id.
 fn team_of(team: Option<&String>, missing: &'static str) -> Result<TeamId, Refused> {
     let written = team
         .filter(|_| chosen(team).is_some())

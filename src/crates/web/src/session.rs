@@ -1,5 +1,4 @@
-//! How a reader stays signed in between one page and the next, as `session.ts` keeps them for the
-//! TypeScript site.
+//! How a reader stays signed in between one page and the next.
 //!
 //! Signing in starts a session: a cookie holding an id that means nothing by itself, and a row kept
 //! against the account with a hash of that id (the hashing and the keeping are the session
@@ -71,8 +70,7 @@ pub async fn start_session(
     Ok(kept(&id))
 }
 
-/// The cookie taken away, with the path it was kept with and the date that has gone, as the
-/// TypeScript site's clearing writes it.
+/// The cookie taken away, with the path it was kept with and the date that has gone.
 pub const SESSION_GONE: &str = "session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT";
 
 /// Ends the session the request with `headers` came with, if it came with one, in `sessions`. The
@@ -93,8 +91,7 @@ fn kept(id: &str) -> String {
     format!("{SESSION_COOKIE}={id}; Max-Age={LASTS_SECONDS}; {KEPT_BY_THE_SERVER}")
 }
 
-/// Whoever the session cookie of a request signs in, if anybody, as `readerFromSessions` tells
-/// for the TypeScript site.
+/// Whoever the session cookie of a request signs in, if anybody.
 ///
 /// A request carrying no session costs nothing: there is nothing to look up, so no connection is
 /// taken and no transaction begun. One that does is looked up in a transaction of its own, as

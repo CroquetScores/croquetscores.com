@@ -1,12 +1,12 @@
 //! The characters that are part of a letter or a digit, in any script: those with
 //! the general category of a letter, a mark or a number (`\p{L}`, `\p{M}` and `\p{N}`).
 //!
-//! Taken from the old site's own runtime and not from a crate, because what a slug
-//! keeps has to be what the old site would keep, and a crate's table is of a
-//! Unicode version of its own, which was an older one than the runtime's: a slug
-//! the old site made with a letter that the table did not know would be refused
-//! when it was read back. Characters only ever gain this property between versions,
-//! so a table of a later version reads everything a table of an earlier one does.
+//! Taken from Unicode 17.0 and not from a crate, because what a slug keeps has to
+//! be what was kept before, and a crate's table is of a Unicode version of its own,
+//! which was an older one: a slug made before with a letter that the table did not
+//! know would be refused when it was read back. Characters only ever gain this
+//! property between versions, so a table of a later version reads everything a
+//! table of an earlier one does.
 //!
 //! Made with Node 22, whose Unicode is 17.0, by listing every code point that
 //! matches `/^[\p{L}\p{M}\p{N}]$/u` and joining the runs. To make it again, do that

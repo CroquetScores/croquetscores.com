@@ -1,18 +1,17 @@
 //! The composition root (server.feature): where the application is put together, once, and the
-//! only file outside the infrastructure that names a concrete implementation, as `server.ts` is
-//! for the TypeScript site (SETUP.md section 7.8).
+//! only file outside the infrastructure that names a concrete implementation (SETUP.md section
+//! 7.8).
 //!
 //! A route knows nothing of the application but the mediator. So the mediator's behaviours, the
 //! transactions and the event store are chosen here and nowhere else, and a route is handed the
 //! mediator through the router it is put on.
 //!
-//! What `server.ts` puts together and the Rust site does not yet have is left out until the item
-//! that brings it, rather than stood in for: a handler registered with nothing to send it is
-//! wiring no scenario holds, so a route that is in Rust brings its handler here with it
-//! ([`give_the_api_its_operations`]). The parts every request goes through are applied to the
-//! router in turn, the way the security headers are ([`router`]). The test control is laid over
-//! the router that way too, on a site given a token and on no other. It makes accounts by the
-//! commands the pages of accounts send, which are registered on every site
+//! What is not here yet is left out until the item that brings it, rather than stood in for: a
+//! handler registered with nothing to send it is wiring no scenario holds, so a route brings its
+//! handler here with it ([`give_the_api_its_operations`]). The parts every request goes through are
+//! applied to the router in turn, the way the security headers are ([`router`]). The test control
+//! is laid over the router that way too, on a site given a token and on no other. It makes accounts
+//! by the commands the pages of accounts send, which are registered on every site
 //! ([`give_the_accounts_their_operations`]), and registers only what nothing but the control sends
 //! ([`give_the_control_accounts`]). It makes tournaments, with their commentaries and their
 //! comments and their teams, by the commands the site's own pages and dialogs send, so it registers
@@ -21,9 +20,9 @@
 //! tournament's public pages send them ([`give_the_notes_and_commentaries_their_operations`]).
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
-//! here too, as `server.ts` chooses them: the services themselves on a site given no token, and the
-//! test control's stand-in on a site given one (`test_control_reader_check.rs`), so that a site with
-//! the control never asks Google or Have I Been Pwned. The register page asks the first.
+//! here too: the services themselves on a site given no token, and the test control's stand-in on a
+//! site given one (`test_control_reader_check.rs`), so that a site with the control never asks
+//! Google or Have I Been Pwned. The register page asks the first.
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
 //! a request is for, the language it is spoken to in, its theme and its reader. Who the reader is
@@ -37,7 +36,7 @@
 //!
 //! The switch for maintenance (maintenance.rs) is laid here, beneath the placing of a request, its
 //! language and its theme, and over what knows the reader, where whatever serves the site hands it
-//! in ([`Serving`]). The switch it reads is made here, kept where the TypeScript site keeps it
+//! in ([`Serving`]). The switch it reads is made here, kept where it always has been
 //! (`file_database_access.rs`) or where the settings say, and handed to the test control, which
 //! turns it off and on.
 //!
@@ -52,7 +51,7 @@
 //! process has no address to count by. It is laid over the routes and their fallback, so that an
 //! address nothing answers is counted as a page is, and beneath what knows the reader, since a
 //! reader who is signed in is not counted, with the proxies the settings believe and the
-//! application's clock, as `server.ts` lays it after the reader is known.
+//! application's clock.
 //!
 //! The sending of the email queue (`email_queue_sending.rs`) is not started here: it is started
 //! once the site is listening, and stopped as it stops, which only whatever serves the site knows.
@@ -402,7 +401,6 @@ use croquetscores_infrastructure::have_i_been_pwned_passwords::{
 use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
-use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
 use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
@@ -424,6 +422,7 @@ use croquetscores_infrastructure::recaptcha_reader_check::{
 };
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::server_log_stream::{LogRow, LogTable, PostgresLogTable};
+use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
@@ -479,8 +478,8 @@ use crate::web_app_manifest::link_the_manifest;
 pub type ApplicationEventStore<R> = SiteEventStore<ProjectingEventStore<PostgresEventStore<R>>>;
 
 /// The store a site is handed: on a site given a token, one whose reads the test control can
-/// refuse, and on any other the store itself, as `server.ts` hands them, so that nothing can make a
-/// real site refuse anything (`event_store_with_refusable_reads.rs`).
+/// refuse, and on any other the store itself, so that nothing can make a real site refuse anything
+/// (`event_store_with_refusable_reads.rs`).
 ///
 /// One type for both, rather than the application being made over either, since the application
 /// is made before it is known which the settings ask for and is named by one type everywhere it is
@@ -558,12 +557,12 @@ pub struct Application<R: EventRegistry = SiteEvents> {
     pub database_access: Arc<dyn DatabaseAccess>,
     /// What judges whether whoever is registering is a person: on a site given a token, the test
     /// control's stand-in, which never asks Google; on any other, reCAPTCHA where the settings give
-    /// both its keys, and where they do not, a check that takes every reader for a person, as
-    /// `server.ts` chooses. The register page asks it.
+    /// both its keys, and where they do not, a check that takes every reader for a person. The
+    /// register page asks it.
     pub reader_check: Arc<dyn ReaderCheck>,
     /// What says whether a password has been breached: on a site given a token, the test control's
-    /// stand-in, which never asks Have I Been Pwned, and on any other, Have I Been Pwned, as
-    /// `server.ts` chooses. So far only the control's confirming of an account asks it.
+    /// stand-in, which never asks Have I Been Pwned, and on any other, Have I Been Pwned. So far
+    /// only the control's confirming of an account asks it.
     pub breached_passwords: Arc<dyn BreachedPasswords>,
     // The test control, made with the clock it sets, on a site given a token and on no other.
     test_control: Option<TestControl>,
@@ -584,18 +583,16 @@ impl<R: EventRegistry> Application<R> {
 
     /// Keeps every account's key, and every email waiting with no account, with `new_site_key` in
     /// place of the key the settings give, and rewrites no event (`changing_the_site_key.feature`).
-    /// What the maintenance script that changes the site's key runs, as `changeSiteKey` is for
-    /// the TypeScript site's (scripts/change-site-key.mjs).
+    /// What the maintenance script that changes the site's key runs.
     ///
     /// One transaction, so that a change that fails part of the way leaves every key as it was,
     /// still read with the key the site is using. The application goes on with the key it was
     /// built with: a site started with the old key afterwards is refused every account's key, as
     /// another site's, so the setting is changed to the new key before it is started again.
     ///
-    /// The site is stopped first, as the script says. Nothing here is locked, as nothing is in the
-    /// TypeScript site's: an account registered, or an email queued with no account, by a site
-    /// still serving while this runs would be kept with the old key, and refused once the site is
-    /// started with the new one.
+    /// The site is stopped first, as the script says. Nothing here is locked: an account
+    /// registered, or an email queued with no account, by a site still serving while this runs
+    /// would be kept with the old key, and refused once the site is started with the new one.
     ///
     /// # Errors
     ///
@@ -617,8 +614,7 @@ impl<R: EventRegistry> Application<R> {
 impl Application {
     /// Makes every read model again from the events the site keeps, telling `progress` how far it
     /// has got, and answers how many events it read (`rebuilding_read_models.feature`). What the
-    /// maintenance script that rebuilds the read models runs, as `rebuildReadModels` is for the
-    /// TypeScript site's (scripts/rebuild-read-models.mjs).
+    /// maintenance script that rebuilds the read models runs.
     ///
     /// The events are read as the site reads them, opened with the account keys it seals them
     /// with, and email addresses and Google accounts are hashed with the key its own read models
@@ -667,8 +663,8 @@ impl<R: EventRegistry> fmt::Debug for Application<R> {
     }
 }
 
-/// The application as the site runs it: the site's own events, and every read model the Rust
-/// site has projected from them.
+/// The application as the site runs it: the site's own events, and every read model
+/// projected from them.
 ///
 /// # Errors
 ///
@@ -717,7 +713,7 @@ pub fn build_application_with<R: EventRegistry>(
     // On the unit of work the mediator's transactions use, so that what a command's handler
     // appends, and what every projection writes of it, is kept in the command's transaction or
     // not at all. What is personal in an account's events is sealed with the account's own key
-    // as they are kept, whatever kinds of event the store is given, as server.ts seals them.
+    // as they are kept, whatever kinds of event the store is given.
     let account_keys = Arc::new(AccountKeys::new(
         Arc::clone(&unit_of_work),
         Some(&config.account_encryption_key),
@@ -727,9 +723,9 @@ pub fn build_application_with<R: EventRegistry>(
     let projecting = ProjectingEventStore::new(kept, projections(&unit_of_work));
 
     // A clock anything can move, a store whose reads can be refused, and a stand-in for the
-    // services the site asks, are made only for a site that has the control, as server.ts makes
-    // them, so that no other site has any of them; and that site is served with them, the control
-    // being handed each to tell. Any other site asks the services themselves.
+    // services the site asks, are made only for a site that has the control, so that no other
+    // site has any of them; and that site is served with them, the control being handed each to
+    // tell. Any other site asks the services themselves.
     let (event_store, mut test_control, reader_check, breached_passwords) =
         match config.test_control_token.as_deref() {
             Some(token) => {
@@ -762,7 +758,7 @@ pub fn build_application_with<R: EventRegistry>(
         .map_or_else(machine_clock, TestControl::clock);
 
     // Read by the application's clock, so that on a site with the control a stretch of maintenance
-    // is timed by the clock the control sets, as the TypeScript site times it.
+    // is timed by the clock the control sets.
     let access_clock = Arc::clone(&clock);
     let database_access: Arc<dyn DatabaseAccess> =
         Arc::new(FileDatabaseAccess::new(FileDatabaseAccessOptions {
@@ -791,20 +787,19 @@ pub fn build_application_with<R: EventRegistry>(
     })
 }
 
-/// The root of the checkout the site was built in, where the TypeScript site's own files are, and
-/// what the builds of the admin and the help write: the site's files (`assets`), the switch for
-/// database access where the settings name it from where it is, and `dist`. Read from where it was
-/// built, as the migrations are (migrate.rs), since the Rust site is served from a checkout as the
-/// TypeScript one is, and not installed apart from it.
+/// The root of the checkout the site was built in, where the site's own files are, and what the
+/// builds of the admin and the help write: the site's files (`assets`), the switch for database
+/// access where the settings name it from where it is, and `dist`. Read from where it was built,
+/// as the migrations are (migrate.rs), since the site is served from a checkout, and not installed
+/// apart from it.
 #[must_use]
 pub fn repository_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
 // reCAPTCHA where the settings give its keys. Where they do not, development among them, every
-// reader is taken for a person, as the TypeScript site takes them, which is what its page did
-// before there was a check at all; a deployment without the keys has an open form, so they belong
-// on its checklist.
+// reader is taken for a person, which is what the page did before there was a check at all; a
+// deployment without the keys has an open form, so they belong on its checklist.
 fn judging_readers(keys: Option<&RecaptchaKeys>) -> Result<Arc<dyn ReaderCheck>, Failure> {
     Ok(match keys {
         Some(keys) => Arc::new(Recaptcha {
@@ -819,9 +814,8 @@ fn judging_readers(keys: Option<&RecaptchaKeys>) -> Result<Arc<dyn ReaderCheck>,
     })
 }
 
-// The check the page wants, over the one the infrastructure offers, as `server.ts` puts it: the
-// page asks what a reader is and shows the key, and reCAPTCHA answers the first and the settings
-// hold the second.
+// The check the page wants, over the one the infrastructure offers: the page asks what a reader
+// is and shows the key, and reCAPTCHA answers the first and the settings hold the second.
 struct Recaptcha {
     check: RecaptchaReaderCheck,
     site_key: String,
@@ -884,25 +878,22 @@ fn handled_requests(
     })
 }
 
-/// Gives the pages of accounts what they send, as `server.ts` puts an account's operations
-/// together: signing in, with a password and with Google, and the profile the reader of a session
-/// is asked about, registering and confirming, asking for a way back in and setting a new
-/// password, with their validators, asking
-/// for a link to set a password on an account with none, changing one, changing the name, and
-/// asking to move to another address, each with its validator, moving there and what a link to
-/// move is worth, asking to forget the account, forgetting it and what a link to forget is worth,
-/// what a
-/// confirmation link and a link to set a new password are worth, sending the link again, and
-/// telling the administrator that a service a page needed could not be reached, registered with
-/// the application's mediator over its event store, the links signed with the site's token signing
-/// key, and the email queue, which seals with the
-/// accounts' keys and would write with `writer` and send with `sender`, and with the passwords
-/// hashed as the control's are, and whether one has been breached asked of what the application
-/// was built with ([`Application::breached_passwords`]). On every site, since the pages are on
-/// every site; the test control of a site given a token registers and confirms an account, and
-/// asks for a way back in to one, by sending the same commands ([`give_the_control_accounts`]).
-/// The rest of an account's operations come here from the control's as the pages that send them
-/// arrive (#1178).
+/// Gives the pages of accounts what they send: signing in, with a password and with Google, and
+/// the profile the reader of a session is asked about, registering and confirming, asking for a
+/// way back in and setting a new password, with their validators, asking for a link to set a
+/// password on an account with none, changing one, changing the name, and asking to move to
+/// another address, each with its validator, moving there and what a link to move is worth, asking
+/// to forget the account, forgetting it and what a link to forget is worth, what a confirmation
+/// link and a link to set a new password are worth, sending the link again, and telling the
+/// administrator that a service a page needed could not be reached, registered with the
+/// application's mediator over its event store, the links signed with the site's token signing
+/// key, and the email queue, which seals with the accounts' keys and would write with `writer` and
+/// send with `sender`, and with the passwords hashed as the control's are, and whether one has
+/// been breached asked of what the application was built with
+/// ([`Application::breached_passwords`]). On every site, since the pages are on every site; the
+/// test control of a site given a token registers and confirms an account, and asks for a way back
+/// in to one, by sending the same commands ([`give_the_control_accounts`]). The rest of an
+/// account's operations come here from the control's as the pages that send them arrive (#1178).
 ///
 /// What a registration queues is sent by the sending of the queue, which whatever serves the site
 /// starts on a site given no token ([`the_email_queue_to_send`]).
@@ -1114,7 +1105,7 @@ fn give_signing_in_its_operations(
         Arc::clone(&parts.passwords) as _,
     ))?;
     // The way in by Google sends it, on a site given Google's credentials, and so does the test
-    // control, which makes an account with no password by it, as the TypeScript control does.
+    // control, which makes an account with no password by it.
     application
         .mediator
         .handle_command(SignInWithGoogleHandler::new(SigningInWithGoogleWith {
@@ -1185,10 +1176,10 @@ fn give_signing_in_its_operations(
         ))
 }
 
-/// What the sign in page keeps besides the account, as `server.ts` gives it: the sessions, the
-/// attempts at signing in and the askings for a way back in kept in Postgres, each written in a
-/// transaction of the page's own on the application's unit of work, and the proxies whose word is
-/// taken for where an attempt came from.
+/// What the sign in page keeps besides the account: the sessions, the attempts at signing in and
+/// the askings for a way back in kept in Postgres, each written in a transaction of the page's
+/// own on the application's unit of work, and the proxies whose word is taken for where an
+/// attempt came from.
 ///
 /// # Panics
 ///
@@ -1207,8 +1198,8 @@ pub fn signing_in(application: &Application) -> SigningIn {
 }
 
 // Google's sign-in as the way in by Google wants it, over the OpenID Connect client the
-// infrastructure offers, as `googleAsASignIn` is in `server.ts`. Its refusals are passed on as
-// they are, Google being unreachable among them, which is the one the way in tells a reader of.
+// infrastructure offers. Its refusals are passed on as they are, Google being unreachable among
+// them, which is the one the way in tells a reader of.
 struct GoogleAsASignIn(GoogleOpenIdConnect);
 
 #[async_trait]
@@ -1241,12 +1232,12 @@ impl GoogleSignIn for GoogleAsASignIn {
     }
 }
 
-/// The way in by Google, as `server.ts` puts it together, where the site has been given Google's
-/// credentials, and nothing where it has not: without them there is nothing to send a reader to
-/// Google with. Google is asked where the settings say it answers, which is its own unless the
-/// site has the test control and the specs stand another in its place. A reader signed in by it is
-/// given a session where the sign in page gives one (`signing_in`), and the cookie they are sent
-/// to Google with is signed with the site's secret for its cookies.
+/// The way in by Google, where the site has been given Google's credentials, and nothing where it
+/// has not: without them there is nothing to send a reader to Google with. Google is asked where
+/// the settings say it answers, which is its own unless the site has the test control and the
+/// specs stand another in its place. A reader signed in by it is given a session where the sign in
+/// page gives one (`signing_in`), and the cookie they are sent to Google with is signed with the
+/// site's secret for its cookies.
 ///
 /// # Errors
 ///
@@ -1268,29 +1259,28 @@ pub fn google_routes(
     })))
 }
 
-/// Gives the test control of a site given a token what it makes accounts with, as `server.ts` puts
-/// an account's operations together, over the application's event store, with the email queue,
-/// which seals with the accounts' keys and would write with `writer` and send with `sender`.
-/// Registering, confirming, asking for a way back in, asking to forget and forgetting are the
-/// pages', and are on every site ([`give_the_accounts_their_operations`]), so they are given
-/// first, and so is signing in with Google, the one way an account with no password is made.
-/// The control makes an account, asks one to forget itself, forgets one, and asks for a way back
-/// in to one, by sending those, registering and confirming, as the site's own pages send them,
-/// and finds the link the registering queued, what else is queued, whether an address has an
-/// account, and whether a password is an account's, brings an account over from the old site,
-/// records emails as written to an account, gives an account a role or takes one away, and starts
-/// a session for one in the sessions the site keeps, through what it is handed here. Nothing is
-/// done to a site given no token, whose mediator gets no handler that nothing would send.
+/// Gives the test control of a site given a token what it makes accounts with, over the
+/// application's event store, with the email queue, which seals with the accounts' keys and would
+/// write with `writer` and send with `sender`. Registering, confirming, asking for a way back in,
+/// asking to forget and forgetting are the pages', and are on every site
+/// ([`give_the_accounts_their_operations`]), so they are given first, and so is signing in with
+/// Google, the one way an account with no password is made. The control makes an account, asks one
+/// to forget itself, forgets one, and asks for a way back in to one, by sending those, registering
+/// and confirming, as the site's own pages send them, and finds the link the registering queued,
+/// what else is queued, whether an address has an account, and whether a password is an account's,
+/// brings an account over as the import did, records emails as written to an account, gives an
+/// account a role or takes one away, and starts a session for one in the sessions the site keeps,
+/// through what it is handed here. Nothing is done to a site given no token, whose mediator gets
+/// no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as it
 /// chooses them for the error report ([`report_failures`]). A site given a token never sends the
 /// queue ([`the_email_queue_to_send`]), so a scenario finds what was queued in the queue. Whether a
 /// password has been breached is asked of the control's stand-in, which the application was built
 /// with ([`Application::breached_passwords`]), and which says none is unless Have I Been Pwned has
-/// been taken down. The passwords are hashed and checked as `server.ts` hashes and checks them:
-/// today's way, and the old site's for an account brought over from it, with the old site's salt
-/// from the settings. Without the salt an account brought over matches no password, and none can be
-/// brought over.
+/// been taken down. The passwords are hashed and checked today's way, and as imported for an
+/// account brought over by the import, with the imported passwords' salt from the settings. Without
+/// the salt an account brought over matches no password, and none can be brought over.
 ///
 /// # Errors
 ///
@@ -1321,7 +1311,7 @@ pub fn give_the_control_accounts(
         &config.administrator_email_address,
     ));
     let written = Arc::new(PostgresEmailsWritten::new(Arc::clone(unit_of_work)));
-    let (passwords, old_site) = passwords_of(config);
+    let (passwords, sha1) = passwords_of(config);
 
     control.find_accounts_with(Arc::new(KeptAccounts {
         unit_of_work: Arc::clone(unit_of_work),
@@ -1330,7 +1320,7 @@ pub fn give_the_control_accounts(
         addresses: KeyedEmailAddressHasher::new(&config.account_email_address_hash_key),
         queue,
         passwords,
-        old_site,
+        sha1,
         written,
         sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
         log: PostgresLogTable::new(application.pool.clone()),
@@ -1375,9 +1365,9 @@ pub fn give_the_control_tournaments(application: &mut Application) -> Result<(),
     Ok(())
 }
 
-/// Gives the sitemap (sitemap.rs) what it asks, as `server.ts` puts it together: the addresses of
-/// a website's tournaments, registered with the application's mediator over the read model of the
-/// tournaments of each website. On every site, since the sitemap is on every site that serves it.
+/// Gives the sitemap (sitemap.rs) what it asks: the addresses of a website's tournaments,
+/// registered with the application's mediator over the read model of the tournaments of each
+/// website. On every site, since the sitemap is on every site that serves it.
 ///
 /// # Errors
 ///
@@ -1390,12 +1380,11 @@ pub fn give_the_sitemap_its_operations(application: &mut Application) -> Result<
         )))
 }
 
-/// Gives the admin's first page what it asks of `/api/site` (api/site.rs), as `server.ts` puts it
-/// together: the tournaments and the years of the account the reader is signed in to, registered
-/// with the application's mediator over the read model of the tournaments of each account, as that
-/// account loaded from the event store asks them, and the names of a website's tournaments, over
-/// the read model of the tournaments of each website (myTournaments.feature). On every site, since
-/// the routes are on every site.
+/// Gives the admin's first page what it asks of `/api/site` (api/site.rs): the tournaments and the
+/// years of the account the reader is signed in to, registered with the application's mediator over
+/// the read model of the tournaments of each account, as that account loaded from the event store
+/// asks them, and the names of a website's tournaments, over the read model of the tournaments of
+/// each website (`my_tournaments.feature`). On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -1423,11 +1412,11 @@ pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Ref
 }
 
 /// Gives the admin what it changes of a tournament's teams and tests (api/site/teams.rs) and the
-/// list of its competitions (api/site/competitions.rs), as `server.ts` puts them together: a team,
-/// a team's player and the name the world rankings know that player by, each with its validator,
-/// and a test, with its validator, whose teams are not changed once it has games, which are asked
-/// of the games its competitions keep, as is whether a test listed has any
-/// (tournamentTeams.feature). On every site, since the routes are on every site.
+/// list of its competitions (api/site/competitions.rs): a team, a team's player and the name the
+/// world rankings know that player by, each with its validator, and a test, with its validator,
+/// whose teams are not changed once it has games, which are asked of the games its competitions
+/// keep, as is whether a test listed has any (`tournament_teams.feature`). On every site, since the
+/// routes are on every site.
 ///
 /// # Errors
 ///
@@ -1487,14 +1476,13 @@ pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Ref
 }
 
 /// Gives the admin what it asks and changes of a tournament's competitions
-/// (api/site/competitions.rs), as `server.ts` puts it together: the names the website's
-/// competitions go by, over the read model the website is searched by; a block, a knockout and a
-/// Swiss changed, each with its validator, over the games their competitions keep, since whether
-/// one may stop or start being Advantage turns on whether it has any; a competition's players and
-/// its games listed, several players entered at once and what a player carries forward changed,
-/// each with its validator, over the competitions of the event store (competitions.feature,
-/// competitionPlayers.feature); and a test's teams with their players. On every site, since the
-/// routes are on every site.
+/// (api/site/competitions.rs): the names the website's competitions go by, over the read model
+/// the website is searched by; a block, a knockout and a Swiss changed, each with its validator,
+/// over the games their competitions keep, since whether one may stop or start being Advantage
+/// turns on whether it has any; a competition's players and its games listed, several players
+/// entered at once and what a player carries forward changed, each with its validator, over the
+/// competitions of the event store (competitions.feature, `competition_players.feature`); and a
+/// test's teams with their players. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -1586,13 +1574,13 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
         .handle_query(PlayersOfTestHandler::new(tournaments, accounts))
 }
 
-/// Gives the admin what it asks and changes of a tournament's notes (api/site/notes.rs), and the API
-/// what it adds (`api/v1/manager_notes.rs`), as `server.ts` puts it together: the notes listed, over
-/// the read model of each tournament's notes; one added, with its validator, over the notes of the
-/// event store and that read model, which says the titles taken; and one opened to edit it, edited,
-/// with its validator, and deleted, over the notes of the event store (managerNotes.feature). On
-/// every site, since the routes are on every site; the test control of a site given a token adds,
-/// edits and deletes notes through them too.
+/// Gives the admin what it asks and changes of a tournament's notes (api/site/notes.rs), and the
+/// API what it adds (`api/v1/manager_notes.rs`): the notes listed, over the read model of each
+/// tournament's notes; one added, with its validator, over the notes of the event store and that
+/// read model, which says the titles taken; and one opened to edit it, edited, with its validator,
+/// and deleted, over the notes of the event store (`manager_notes.feature`). On every site, since
+/// the routes are on every site; the test control of a site given a token adds, edits and deletes
+/// notes through them too.
 ///
 /// # Errors
 ///
@@ -1650,13 +1638,12 @@ pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Ref
         .handle_command(DeleteManagerNoteHandler::new(tournaments, accounts, notes))
 }
 
-/// Gives the admin what an administrator reads and clears (api/site/administrator.rs), as
-/// `server.ts` puts it together: every key that works, over the keys of the read model; the
-/// server's log read and pruned, over the copy of it kept in Postgres; and the tournaments played in
-/// countries the world rankings' lists do not name (administrator.feature). The lists are the test
-/// control's on a site given a token, which name none until a scenario says which, and on any other
-/// those the repository keeps, read once as the site starts. On every site, since the routes are on
-/// every site.
+/// Gives the admin what an administrator reads and clears (api/site/administrator.rs): every key
+/// that works, over the keys of the read model; the server's log read and pruned, over the copy of
+/// it kept in Postgres; and the tournaments played in countries the world rankings' lists do not
+/// name (administrator.feature). The lists are the test control's on a site given a token, which
+/// name none until a scenario says which, and on any other those the repository keeps, read once as
+/// the site starts. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -1731,8 +1718,7 @@ pub fn give_the_site_its_operations(application: &mut Application) -> Result<(),
 
 /// What the export of the tournaments asks besides what the site does: the marks of each
 /// tournament of a website, which say which tournaments have changed since the last run
-/// (`export_tournaments_cli.feature`), as `server.ts` registers them for the TypeScript site's
-/// export. No page asks for them, so the site is not given them.
+/// (`export_tournaments_cli.feature`). No page asks for them, so the site is not given them.
 ///
 /// # Errors
 ///
@@ -1746,14 +1732,13 @@ pub fn give_the_export_its_operations(application: &mut Application) -> Result<(
         .handle_query(TournamentFingerprintsHandler::new(by_website))
 }
 
-/// Gives the admin what its pages of accounts send, as `server.ts` puts it together among an
-/// account's operations: the accounts holding a role listed, a role given by an email address with
-/// its validator, and a role taken away (accounts.feature), over the accounts of the event store
-/// and the read models that find them by role and by address; and when an account may next ask for
-/// emergency access, and the asking itself (inCaseOfEmergency.feature), over what the site has
-/// written and the email queue, which seals with the accounts' keys and would write with `writer`
-/// and send with `sender`, to the emergency contacts the settings name. On every site, since the
-/// routes are on every site.
+/// Gives the admin what its pages of accounts send: the accounts holding a role listed, a role
+/// given by an email address with its validator, and a role taken away (accounts.feature), over the
+/// accounts of the event store and the read models that find them by role and by address; and when
+/// an account may next ask for emergency access, and the asking itself
+/// (`in_case_of_emergency.feature`), over what the site has written and the email queue, which
+/// seals with the accounts' keys and would write with `writer` and send with `sender`, to the
+/// emergency contacts the settings name. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -1817,8 +1802,8 @@ pub fn give_the_admin_its_accounts(
 // read at all, as against a row of one that cannot (`UNREADABLE_ROW`).
 const UNREADABLE_LISTS: &str = "WorldRankingCountries.Unreadable";
 
-// The countries the world rankings' lists name, read from where the repository keeps the lists, as
-// `server.ts` reads them, since a deploy builds in the repository.
+// The countries the world rankings' lists name, read from where the repository keeps the lists,
+// since a deploy builds in the repository.
 fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> {
     let folder = repository_root()
         .join("src")
@@ -1839,20 +1824,20 @@ fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> 
     })
 }
 
-/// Gives the admin what it asks of a tournament found by its address (`api/site/at_address.rs`), and
-/// the API the tournament it creates (`api/v1/create_tournament.rs`), as `server.ts` puts it together:
-/// a tournament created, with its validator; the tournament to change and changing it, with the
-/// update's validator; the tournament, a competition of it and a team of it as their pages show
-/// them; and every event kept of it, registered with the application's mediator over its event
-/// store and the read model of addresses (tournamentAtAddress.feature, createTournament.feature). A
-/// tournament is created at the first address nobody has had, and an update moves one there when
-/// it changes its year or its sport; the administrator is told of one that is notable or looks like
-/// a test, in the email queue, which seals with the accounts' keys and would write with `writer`
-/// and send with `sender`, as for the accounts. An administrator's judgements of a tournament are
-/// given here too, since they change it and email its managers through the same queue: its notable
-/// status removed, and a test tournament deleted (administratorActions.feature). On every site,
-/// since the routes are on every site; the test control of a site given a token creates and updates
-/// tournaments through them too.
+/// Gives the admin what it asks of a tournament found by its address (`api/site/at_address.rs`),
+/// and the API the tournament it creates (`api/v1/create_tournament.rs`): a tournament created,
+/// with its validator; the tournament to change and changing it, with the update's validator; the
+/// tournament, a competition of it and a team of it as their pages show them; and every event kept
+/// of it, registered with the application's mediator over its event store and the read model of
+/// addresses (`tournament_at_address.feature`, `create_tournament.feature`). A tournament is
+/// created at the first address nobody has had, and an update moves one there when it changes its
+/// year or its sport; the administrator is told of one that is notable or looks like a test, in the
+/// email queue, which seals with the accounts' keys and would write with `writer` and send with
+/// `sender`, as for the accounts. An administrator's judgements of a tournament are given here too,
+/// since they change it and email its managers through the same queue: its notable status removed,
+/// and a test tournament deleted (`administrator_actions.feature`). On every site, since the routes
+/// are on every site; the test control of a site given a token creates and updates tournaments
+/// through them too.
 ///
 /// # Errors
 ///
@@ -1956,12 +1941,12 @@ pub fn give_the_admin_its_tournaments(
         .handle_query(TeamPageHandler::new(tournaments, addresses, accounts))
 }
 
-/// Gives the admin what it asks to change of a tournament's players (api/site/players.rs), as
-/// `server.ts` puts it together: adding several at once, pairing two, correcting one and changing
-/// their world ranking name alone, each with its validator, registered with the application's
-/// mediator over its event store (tournamentPlayers.feature). Listing them, and archiving one,
-/// which the test control sends, are the API's ([`give_the_api_its_operations`]). On every site,
-/// since the routes are on every site.
+/// Gives the admin what it asks to change of a tournament's players (api/site/players.rs): adding
+/// several at once, pairing two, correcting one and changing their world ranking name alone, each
+/// with its validator, registered with the application's mediator over its event store
+/// (`tournament_players.feature`). Listing them, and archiving one, which the test control sends,
+/// are the API's ([`give_the_api_its_operations`]). On every site, since the routes are on every
+/// site.
 ///
 /// # Errors
 ///
@@ -2006,15 +1991,15 @@ pub fn give_the_admin_its_players(application: &mut Application) -> Result<(), R
         .register_command(ChangePlayerWorldRankingNameValidator)
 }
 
-/// Gives the home page (public/home.rs) what it asks, as `server.ts` puts it together: the recent
-/// results and the upcoming tournaments, the tournaments at the addresses the reader's device
-/// visited lately, and the tournaments from one day to another that its filter's days lead to
-/// (`public/tournaments_in_days.rs`), registered with the application's
-/// mediator over the read model of the tournaments of each website. On every site, since the
-/// home page is on every site. The years there are tournaments in, which the home page asks too,
-/// and the tournaments of a year's month, which a year's page asks (public/year.rs), are
-/// registered once, with the API keys page's operations, since a query takes one handler and the
-/// API keys page asks them as well.
+/// Gives the home page (public/home.rs) what it asks: the recent results and the upcoming
+/// tournaments, the tournaments at the addresses the reader's device visited lately, and the
+/// tournaments from one day to another that its filter's days lead to
+/// (`public/tournaments_in_days.rs`), registered with the application's mediator over the read
+/// model of the tournaments of each website. On every site, since the home page is on every site.
+/// The years there are tournaments in, which the home page asks too, and the tournaments of a
+/// year's month, which a year's page asks (public/year.rs), are registered once, with the API
+/// keys page's operations, since a query takes one handler and the API keys page asks them as
+/// well.
 ///
 /// # Errors
 ///
@@ -2040,13 +2025,13 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
         .handle_query(TournamentsInDaysHandler::new(by_website))
 }
 
-/// Gives the searches of the website what they ask, as `server.ts` puts them together: the
-/// tournaments, players and competitions found by their names (public/search.rs), the players
-/// alone (`public/website_players.rs`), and a player with the tournaments they are in
-/// (`public/website_player.rs`), and what players already added represent, as the admin's player
-/// dialog offers it as it is typed (api/site/offered.rs), registered with the application's
-/// mediator over the read model kept for searching. On every site, since the search box is in the
-/// header of every page and the navigation leads to the players on every site.
+/// Gives the searches of the website what they ask: the tournaments, players and competitions
+/// found by their names (public/search.rs), the players alone (`public/website_players.rs`), and
+/// a player with the tournaments they are in (`public/website_player.rs`), and what players
+/// already added represent, as the admin's player dialog offers it as it is typed
+/// (api/site/offered.rs), registered with the application's mediator over the read model kept for
+/// searching. On every site, since the search box is in the header of every page and the
+/// navigation leads to the players on every site.
 ///
 /// # Errors
 ///
@@ -2071,13 +2056,12 @@ pub fn give_the_search_its_operations(application: &mut Application) -> Result<(
 }
 
 /// Gives the pages of a tournament a reader follows (public/tournament.rs, public/players.rs,
-/// public/player.rs, `public/competition_pages.rs`) what they ask, as `server.ts` puts it together:
-/// a tournament's games, its players, each player's own page, each block's, knockout's, Swiss's
-/// and test's, its teams' summary and each group's,
-/// registered with the application's mediator over the read models of the tournaments by address,
-/// of their pages, of their competitions' games, and of their notes and commentaries, which the
-/// section bar is drawn from. On every site, since a tournament's pages are on every site. The
-/// other sections' pages add theirs here as they arrive.
+/// public/player.rs, `public/competition_pages.rs`) what they ask: a tournament's games, its
+/// players, each player's own page, each block's, knockout's, Swiss's and test's, its teams'
+/// summary and each group's, registered with the application's mediator over the read models of the
+/// tournaments by address, of their pages, of their competitions' games, and of their notes and
+/// commentaries, which the section bar is drawn from. On every site, since a tournament's pages are
+/// on every site. The other sections' pages add theirs here as they arrive.
 ///
 /// # Errors
 ///
@@ -2182,12 +2166,12 @@ pub fn give_the_tournament_pages_their_operations(
 }
 
 /// Gives a tournament's pages of its notes and commentaries what they read (public/notes.rs,
-/// public/note.rs, public/commentaries.rs), as `server.ts` puts it together: a tournament's notes,
-/// one of them, its commentaries and one of them, by the names of their writers, for a reader,
-/// registered with the application's mediator over the read models of the tournaments by address,
-/// of what each tournament's pages show, of its notes and commentaries, and of the accounts' names;
-/// and starting a commentary, changing its title, and adding, editing and deleting a comment, with
-/// their validators. On every site, since the pages are on every site.
+/// public/note.rs, public/commentaries.rs): a tournament's notes, one of them, its commentaries and
+/// one of them, by the names of their writers, for a reader, registered with the application's
+/// mediator over the read models of the tournaments by address, of what each tournament's pages
+/// show, of its notes and commentaries, and of the accounts' names; and starting a commentary,
+/// changing its title, and adding, editing and deleting a comment, with their validators. On every
+/// site, since the pages are on every site.
 ///
 /// # Errors
 ///
@@ -2308,10 +2292,9 @@ fn give_the_commentaries_their_commands(
         ))
 }
 
-/// Gives the help its search, as `server.ts` puts it together: searching the help, registered
-/// with the application's mediator over the index kept in Postgres, which the panel at the top of
-/// the help asks by the API and by its form (helpSearch.feature). On every site, since the help is
-/// on every site.
+/// Gives the help its search: searching the help, registered with the application's mediator over
+/// the index kept in Postgres, which the panel at the top of the help asks by the API and by its
+/// form (`help_search.feature`). On every site, since the help is on every site.
 ///
 /// # Errors
 ///
@@ -2384,9 +2367,9 @@ fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> 
 }
 
 /// Makes the help searchable from the pages of the languages `tags` that the build wrote under
-/// `directory`, as `server.ts` makes it as the site starts: again only where the help is not the
-/// one it was last made from, and in a transaction, so that a reader searching meanwhile finds the
-/// old pages or the new ones and never some of each. Answers whether it was made again.
+/// `directory`, as the site starts: again only where the help is not the one it was last made
+/// from, and in a transaction, so that a reader searching meanwhile finds the old pages or the new
+/// ones and never some of each. Answers whether it was made again.
 ///
 /// A failure is the caller's to tell and to go no further with: the help is read from its files,
 /// and the site works without being able to search it.
@@ -2408,19 +2391,19 @@ pub async fn make_the_help_searchable(
         .await
 }
 
-/// Gives the routes of `/api/site` (api/site.rs) and `/api/v1` (api/v1.rs) what they send, as
-/// `server.ts` puts it together: changing a key's limits, registered with the application's
-/// mediator over its event store and the keys that work, with its validator; knowing who a key an
-/// app sends belongs to, over the keys that work, by the hash the site makes of a key; and a year's
-/// tournaments for an app, over the tournaments of each website; a tournament archived and
-/// restored, and its competitions added, moved, archived and restored, with the validators of
-/// adding a block, a Swiss and a knockout and of moving one; its scorers and managers made, taken
-/// off and listed, with the validators of the two that are made; its players, its teams and their
-/// players added, moved, archived, restored and listed, with the validators of adding and moving
-/// each; its tests added, with the validator of adding one; its competitions' players entered,
-/// moved, withdrawn, taken back and removed, with the validator of moving one; and their games
-/// added, corrected, moved, archived, restored, withdrawn and taken back, with the validators of
-/// adding, correcting and moving one. On every site, since the routes are on every site.
+/// Gives the routes of `/api/site` (api/site.rs) and `/api/v1` (api/v1.rs) what they send: changing
+/// a key's limits, registered with the application's mediator over its event store and the keys
+/// that work, with its validator; knowing who a key an app sends belongs to, over the keys that
+/// work, by the hash the site makes of a key; and a year's tournaments for an app, over the
+/// tournaments of each website; a tournament archived and restored, and its competitions added,
+/// moved, archived and restored, with the validators of adding a block, a Swiss and a knockout and
+/// of moving one; its scorers and managers made, taken off and listed, with the validators of the
+/// two that are made; its players, its teams and their players added, moved, archived, restored and
+/// listed, with the validators of adding and moving each; its tests added, with the validator of
+/// adding one; its competitions' players entered, moved, withdrawn, taken back and removed, with
+/// the validator of moving one; and their games added, corrected, moved, archived, restored,
+/// withdrawn and taken back, with the validators of adding, correcting and moving one. On every
+/// site, since the routes are on every site.
 ///
 /// # Errors
 ///
@@ -2463,14 +2446,14 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
 
 /// Gives `/api/v1` its world ranking players and their games (`api/v1/world_ranking_players.rs`,
 /// `api/v1/world_ranking_player_games.rs`), and the admin the import of both sports' players an
-/// administrator asks for (`api/site/world_ranking_import.rs`), as `server.ts` puts them together:
-/// the import, over the same lists and tables as the refresh, emailing the administrator of a list
-/// refused for its names; a sport's players for an app, over the tables the rankings' players are
-/// kept in; refreshing a sport's names before the list is read from the start, over the rankings'
-/// own site where the settings say it is, with a list refused for its names said to the server's
-/// log; and a player's games for an app, over the read models of the competitions and the
-/// tournaments; and the players of a sport a name typed may be, as the admin's player dialogs offer
-/// them as it is typed (api/site/offered.rs). On every site, since the routes are on every site.
+/// administrator asks for (`api/site/world_ranking_import.rs`): the import, over the same lists and
+/// tables as the refresh, emailing the administrator of a list refused for its names; a sport's
+/// players for an app, over the tables the rankings' players are kept in; refreshing a sport's
+/// names before the list is read from the start, over the rankings' own site where the settings say
+/// it is, with a list refused for its names said to the server's log; and a player's games for an
+/// app, over the read models of the competitions and the tournaments; and the players of a sport a
+/// name typed may be, as the admin's player dialogs offer them as it is typed
+/// (api/site/offered.rs). On every site, since the routes are on every site.
 /// Given the email writer and sender for the email queue, which the refresh never writes to: only
 /// the administrator's import emails.
 ///
@@ -2531,7 +2514,7 @@ pub fn give_the_api_its_world_rankings(
 }
 
 // Where the world rankings' refresh says what somebody has to put right: the server's log, at
-// error, where the administrator who reads it will look, as `server.ts` writes it.
+// error, where the administrator who reads it will look.
 struct ServerErrorLog;
 
 impl ErrorLog for ServerErrorLog {
@@ -2736,10 +2719,9 @@ fn give_the_api_its_entrants(application: &mut Application) -> Result<(), Refuse
         ))
 }
 
-// A tournament's players, added, moved, archived and restored through `/api/v1` and listed
-// through `/api/site`, over the tournaments, the accounts and the competitions of the event store,
-// and whether a player has played asked of the games its competitions keep, as `server.ts` asks
-// them.
+// A tournament's players, added, moved, archived and restored through `/api/v1` and listed through
+// `/api/site`, over the tournaments, the accounts and the competitions of the event store, and
+// whether a player has played asked of the games its competitions keep.
 fn give_the_api_its_players(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -2788,8 +2770,7 @@ fn give_the_api_its_players(application: &mut Application) -> Result<(), Refused
 
 // A tournament's teams, their players and their tests, added, moved, archived and restored through
 // `/api/v1` and listed through `/api/site`, over the tournaments and the accounts of the event
-// store, and whether a team's player has played asked of the games its tests keep, as `server.ts`
-// asks them.
+// store, and whether a team's player has played asked of the games its tests keep.
 fn give_the_api_its_teams(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -2955,12 +2936,12 @@ fn tournaments_of(
     ))
 }
 
-/// Gives the API keys page (`public/api_keys.rs`) what it sends, as `server.ts` puts it together: a
-/// reader's own keys, making one and revoking one, registered with the application's mediator over
-/// the accounts' event store, with the validators of the two commands; the years and the tournaments
-/// of a year that a key can be limited to one of, over the tournaments of each website; and the
-/// names of the tournaments the keys are limited to, read from their own streams. On every site,
-/// since the page is on every site.
+/// Gives the API keys page (`public/api_keys.rs`) what it sends: a reader's own keys, making one
+/// and revoking one, registered with the application's mediator over the accounts' event store,
+/// with the validators of the two commands; the years and the tournaments of a year that a key can
+/// be limited to one of, over the tournaments of each website; and the names of the tournaments the
+/// keys are limited to, read from their own streams. On every site, since the page is on every
+/// site.
 ///
 /// # Errors
 ///
@@ -3018,24 +2999,23 @@ fn accounts_of(
     ))
 }
 
-// The salt of an account the test control brings over from the old site, made from the old site's
-// salt for its passwords, which the settings hold: the first sixteen bytes of its SHA-256, in base64,
-// as the old site wrote an account's sixteen bytes. Made rather than written here, so that no salt
-// is written in the code, and the same for every account, as the TypeScript control's fixed one is,
-// so that the same account made twice has the same hash. Sixteen bytes of a hash say nothing anyone
-// could use of the salt they are made from, and an account brought over is kept only on a site
-// given the token, over a database the specs made and drop.
+// The salt of an account the test control brings over as the import did, made from the salt of the
+// imported passwords, which the settings hold: the first sixteen bytes of its SHA-256, in base64,
+// as an imported account's sixteen bytes are written. Made rather than written here, so that no
+// salt is written in the code, and the same for every account, so that the same account made twice
+// has the same hash. Sixteen bytes of a hash say nothing anyone could use of the salt they are
+// made from, and an account brought over is kept only on a site given the token, over a database
+// the specs made and drop.
 fn account_salt_from(site_salt: &str) -> String {
     STANDARD.encode(&Sha256::digest(site_salt.as_bytes())[..16])
 }
 
 // What the test control finds of accounts, read from where the site keeps them, each in a
 // read-only transaction of its own, since the control's call is no request of the application's,
-// and an account changed in a transaction of its own that can write, for the same reason.
-// What the test control says a tournament holds by: the tournament as its events make it, found
-// by its id, or by its name in the read model of tournaments, as the TypeScript control finds it,
-// and a competition and a note as theirs make them, the notes found by the read model of each
-// tournament's.
+// and an account changed in a transaction of its own that can write, for the same reason. What
+// the test control says a tournament holds by: the tournament as its events make it, found by its
+// id, or by its name in the read model of tournaments, and a competition and a note as theirs
+// make them, the notes found by the read model of each tournament's.
 struct KeptTournaments {
     unit_of_work: Arc<UnitOfWork>,
     tournaments: Arc<AggregateRepository<TournamentState, Arc<ApplicationEventStore<SiteEvents>>>>,
@@ -3127,46 +3107,44 @@ struct KeptAccounts {
     addresses: KeyedEmailAddressHasher,
     queue: Arc<PostgresEmailQueue>,
     passwords: Arc<ImportedPasswordHasher>,
-    old_site: Option<OldSite>,
+    sha1: Option<Sha1Passwords>,
     written: Arc<PostgresEmailsWritten>,
     sessions: Arc<PostgresSessions>,
     log: PostgresLogTable,
 }
 
-/// The links the site emails, signed and read with the token signing key the settings give, as
-/// `server.ts` makes them: what the pages a link opens read the account it is for out of, and what
-/// the operations that send one make it with.
+/// The links the site emails, signed and read with the token signing key the settings give: what
+/// the pages a link opens read the account it is for out of, and what the operations that send one
+/// make it with.
 #[must_use]
 pub fn signed_links(config: &Config) -> Arc<SignedLinks> {
     Arc::new(SignedLinks::new(&config.token_signing_key))
 }
 
-// The passwords, hashed and checked as `server.ts` hashes and checks them: today's way, and the
-// old site's for an account brought over from it, with the old site's salt from the settings, and
-// the old site's own, for the control to bring an account over with. Without the salt an account
-// brought over matches no password.
-fn passwords_of(config: &Config) -> (Arc<ImportedPasswordHasher>, Option<OldSite>) {
-    // The settings never hold a blank salt, which is the one the old site's hasher refuses.
-    let old_site = config.old_site_password_salt.as_deref().and_then(|salt| {
-        let hasher = OldSitePasswordHasher::new(Some(salt)).ok()?;
-        Some(OldSite {
+// The passwords, hashed and checked today's way, and as imported for an account brought over by
+// the import, with the imported passwords' salt from the settings, and the SHA-1 hasher's own,
+// for the control to bring an account over with. Without the salt an account brought over
+// matches no password.
+fn passwords_of(config: &Config) -> (Arc<ImportedPasswordHasher>, Option<Sha1Passwords>) {
+    // The settings never hold a blank salt, which is the one the SHA-1 hasher refuses.
+    let sha1 = config.imported_password_salt.as_deref().and_then(|salt| {
+        let hasher = Sha1PasswordHasher::new(Some(salt)).ok()?;
+        Some(Sha1Passwords {
             hasher: Arc::new(hasher),
             account_salt: account_salt_from(salt),
         })
     });
     let passwords = Arc::new(ImportedPasswordHasher::new(
         Arc::new(Argon2id::default()),
-        old_site
-            .as_ref()
-            .map(|old_site| Arc::clone(&old_site.hasher)),
+        sha1.as_ref().map(|sha1| Arc::clone(&sha1.hasher)),
     ));
-    (passwords, old_site)
+    (passwords, sha1)
 }
 
-// The old site's hasher, and the salt the control gives an account it brings over, both made from
-// the old site's salt in the settings, so that a site with none has neither.
-struct OldSite {
-    hasher: Arc<OldSitePasswordHasher>,
+// The SHA-1 hasher, and the salt the control gives an account it brings over, both made from
+// the imported passwords' salt in the settings, so that a site with none has neither.
+struct Sha1Passwords {
+    hasher: Arc<Sha1PasswordHasher>,
     account_salt: String,
 }
 
@@ -3178,11 +3156,11 @@ impl AccountsToControl for KeptAccounts {
             .await
     }
 
-    // The newest email waiting for the address, as the TypeScript control reads it, and its link
-    // where it carries one: an email with none, such as word that somebody tried to register with
-    // a confirmed account, is the newest all the same, and an older link is not followed in its
-    // place. The address is compared as addresses are, since an account registered again with its
-    // address written otherwise is sent its link at the address as it was first written.
+    // The newest email waiting for the address, and its link where it carries one: an email with
+    // none, such as word that somebody tried to register with a confirmed account, is the newest
+    // all the same, and an older link is not followed in its place. The address is compared as
+    // addresses are, since an account registered again with its address written otherwise is sent
+    // its link at the address as it was first written.
     async fn newest_link_to(
         &self,
         address: &EmailAddress,
@@ -3205,9 +3183,8 @@ impl AccountsToControl for KeptAccounts {
             .and_then(|email| email.link))
     }
 
-    // Found by its address and started in one transaction, as the TypeScript control starts it, so
-    // that an account forgotten between the two is not given a session by an address it no longer
-    // has.
+    // Found by its address and started in one transaction, so that an account forgotten between
+    // the two is not given a session by an address it no longer has.
     async fn start_session(
         &self,
         address: &EmailAddress,
@@ -3223,10 +3200,9 @@ impl AccountsToControl for KeptAccounts {
             .await
     }
 
-    // Read from the table itself, as the TypeScript control reads it, and not through the store,
-    // which answers only for a session used within its 90 days: the control says whose a session
-    // is, used or not. The cookie is hashed as the store hashes it, since the table keeps no
-    // cookie.
+    // Read from the table itself, and not through the store, which answers only for a session
+    // used within its 90 days: the control says whose a session is, used or not. The cookie is
+    // hashed as the store hashes it, since the table keeps no cookie.
     async fn account_of_session(&self, cookie: &str) -> Result<Option<AccountId>, Failure> {
         let hash = hash_of(cookie);
         let found: Option<String> = self
@@ -3248,8 +3224,8 @@ impl AccountsToControl for KeptAccounts {
             .transpose()
     }
 
-    // Counted in the table itself, as the TypeScript control counts them, and not through the
-    // store, which answers only for a session used within its 90 days.
+    // Counted in the table itself, and not through the store, which answers only for a
+    // session used within its 90 days.
     async fn sessions_of(&self, account: &AccountId) -> Result<u64, Failure> {
         let counted: i64 = self
             .unit_of_work
@@ -3266,9 +3242,9 @@ impl AccountsToControl for KeptAccounts {
         Ok(u64::try_from(counted)?)
     }
 
-    // Every row as a whole, read as text, as the TypeScript control reads it, so that the cookie is
-    // looked for in whatever the table keeps, its columns as they are now and any added later,
-    // and not in the one column it is meant to be hashed into.
+    // Every row as a whole, read as text, so that the cookie is looked for in whatever the table
+    // keeps, its columns as they are now and any added later, and not in the one column it is meant
+    // to be hashed into.
     async fn sessions_hold(&self, cookie: &str) -> Result<bool, Failure> {
         self.unit_of_work
             .in_read_only_transaction(|| async {
@@ -3284,9 +3260,8 @@ impl AccountsToControl for KeptAccounts {
             .await
     }
 
-    // Found by its address and read from its events in one transaction, as the TypeScript control
-    // reads it, so that an account forgotten between the two is not told of by an address it no
-    // longer has.
+    // Found by its address and read from its events in one transaction, so that an account
+    // forgotten between the two is not told of by an address it no longer has.
     async fn kept_at(&self, address: &EmailAddress) -> Result<Option<AccountAsKept>, Failure> {
         self.unit_of_work
             .in_read_only_transaction(|| async {
@@ -3302,8 +3277,8 @@ impl AccountsToControl for KeptAccounts {
             .await
     }
 
-    /// Recorded as given or taken away by an account minted for it, which no account is, as the
-    /// TypeScript control records it, since the control is not an administrator of the site's.
+    /// Recorded as given or taken away by an account minted for it, which no account is, since
+    /// the control is not an administrator of the site's.
     ///
     /// # Panics
     ///
@@ -3344,14 +3319,12 @@ impl AccountsToControl for KeptAccounts {
         .await
     }
 
-    /// The password hashed as the old site would have kept it, with a salt of the account's own
-    /// that is sixteen bytes as the old site made them, made from the old site's salt
-    /// ([`account_salt_from`]); then
-    /// imported as the import of the old site's accounts imports one, before the transaction,
-    /// since hashing it again takes as long as a hash is made to take. Saved through the store as
-    /// every account is, so that the read models are told of it. An address that has an account
-    /// already is not looked for, as the TypeScript control does not look: a scenario brings over
-    /// an account at an address nothing else has.
+    /// The password hashed as the import would have kept it, with a salt of the account's own
+    /// that is sixteen bytes, made from the imported passwords' salt ([`account_salt_from`]);
+    /// then imported as the import imports one, before the transaction, since hashing it again
+    /// takes as long as a hash is made to take. Saved through the store as every account is, so
+    /// that the read models are told of it. An address that has an account already is not looked
+    /// for: a scenario brings over an account at an address nothing else has.
     ///
     /// # Panics
     ///
@@ -3366,14 +3339,15 @@ impl AccountsToControl for KeptAccounts {
         password: &str,
         at: ReadOnlyDate,
     ) -> Result<(), Failure> {
-        let old_site = self.old_site.as_ref().ok_or_else(|| {
-            Refused::new("OldSitePassword.SaltMissing", "OldSitePassword.SaltMissing")
-        })?;
-        let salt = &old_site.account_salt;
+        let sha1 = self
+            .sha1
+            .as_ref()
+            .ok_or_else(|| Refused::new("Sha1Password.SaltMissing", "Sha1Password.SaltMissing"))?;
+        let salt = &sha1.account_salt;
         let kept = format!(
             "{}{}{}",
             &salt[..4],
-            old_site.hasher.hash_of(password, salt),
+            sha1.hasher.hash_of(password, salt),
             &salt[4..]
         );
         let mut account = Account::bring_over(
@@ -3391,8 +3365,7 @@ impl AccountsToControl for KeptAccounts {
 
     // The hash read in a read-only transaction, and checked once it is let go, since a check takes
     // as long as a hash is made to take and the connection is not held for it. An account the
-    // address is found for and whose events say nothing has no hash, and is checked against none,
-    // as the TypeScript control checks it.
+    // address is found for and whose events say nothing has no hash, and is checked against none.
     async fn check_password(
         &self,
         address: &EmailAddress,
@@ -3452,9 +3425,9 @@ impl AccountsToControl for KeptAccounts {
             .collect())
     }
 
-    // Kept as the server's log keeps a line it wrote, as `server.ts` keeps one for the TypeScript
-    // control: the line is what the logger would have written, its severity in the log's number,
-    // what it said, and the reference a reader was given where there is one.
+    // Kept as the server's log keeps a line it wrote: the line is what the logger would have
+    // written, its severity in the log's number, what it said, and the reference a reader was
+    // given where there is one.
     async fn add_log_entry(&self, entry: &LogEntryToAdd) -> Result<(), Failure> {
         let level = level_of(entry.severity);
         let mut line = serde_json::json!({ "level": level, "msg": entry.message });
@@ -3473,10 +3446,10 @@ impl AccountsToControl for KeptAccounts {
 }
 
 impl KeptAccounts {
-    // Found, changed as `change` changes it, and saved, in one transaction, as the TypeScript
-    // control changes an account, so that the account changed is the one the address belongs to as
-    // it is saved. Saved through the store as every change to an account is, so that the read
-    // models are told of it. A refusal of the account's is said to be one of `what`.
+    // Found, changed as `change` changes it, and saved, in one transaction, so that the account
+    // changed is the one the address belongs to as it is saved. Saved through the store as every
+    // change to an account is, so that the read models are told of it. A refusal of the account's
+    // is said to be one of `what`.
     async fn change(
         &self,
         address: &EmailAddress,
@@ -3533,9 +3506,8 @@ fn put_together(unit_of_work: &Arc<UnitOfWork>) -> (Mediator, ValidationBehaviou
 
 // Every read model, each given every event as it is appended. The same list the rebuild makes
 // again (rebuild_read_models.rs), written out twice because the rebuild's is of what it can make
-// again and this is of what is projected, and the two traits are not one. server.ts keeps them in
-// one list so that a read model is never projected and left out of a rebuild; here nothing holds
-// that yet, so a read model added to either is added to both. The rebuild through the site
+// again and this is of what is projected, and the two traits are not one; nothing holds them
+// together yet, so a read model added to either is added to both. The rebuild through the site
 // (`Application::rebuild_read_models`, rebuilding_read_models.feature) empties every table a
 // rebuild fills before it makes them again, so one left out of the rebuild is left empty there,
 // though only a scenario that reads it would say so.
@@ -3561,11 +3533,11 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
     ]
 }
 
-/// What tells the administrator of a failure of the server's own (`error_report.rs`), as `server.ts`
-/// makes it: the administrator the settings name is told, from that same address, as the database
-/// outage tells them, in an email written by `writer` and handed straight to `sender`, which is
-/// whatever sends the site's email, without the queue. What serves the site hands it to the error
-/// mapping ([`ErrorMapping`]) with the rest of what a failure is answered with.
+/// What tells the administrator of a failure of the server's own (`error_report.rs`): the
+/// administrator the settings name is told, from that same address, as the database outage tells
+/// them, in an email written by `writer` and handed straight to `sender`, which is whatever sends
+/// the site's email, without the queue. What serves the site hands it to the error mapping
+/// ([`ErrorMapping`]) with the rest of what a failure is answered with.
 #[must_use]
 pub fn report_failures(
     config: &Config,
@@ -3580,11 +3552,11 @@ pub fn report_failures(
     })
 }
 
-/// What tells the administrator that the database cannot be reached (`database_outage.rs`), as
-/// `server.ts` makes it: the administrator the settings name is told, from that same address, at
-/// most once in each interval the settings say, in an email written by `writer` and handed
-/// straight to `sender`, without the queue, which is in the database and so is down with it. What
-/// serves the site hands it to the error mapping ([`ErrorMapping`]) beside the error report.
+/// What tells the administrator that the database cannot be reached (`database_outage.rs`): the
+/// administrator the settings name is told, from that same address, at most once in each interval
+/// the settings say, in an email written by `writer` and handed straight to `sender`, without the
+/// queue, which is in the database and so is down with it. What serves the site hands it to the
+/// error mapping ([`ErrorMapping`]) beside the error report.
 #[must_use]
 pub fn tell_of_outages(
     config: &Config,
@@ -3603,12 +3575,11 @@ pub fn tell_of_outages(
 /// What the sending of the email queue sends (`email_queue_sending.rs`), on a site given no token:
 /// the queue every operation queues to, writing with `writer` and sending with `sender`, and
 /// sealing and opening with the accounts' keys. Whatever serves the site starts the sending once
-/// it is listening, and stops it before it closes the pool, as `server.ts` sends it while the
-/// server is listening.
+/// it is listening, and stops it before it closes the pool.
 ///
-/// Nothing on a site given a token, as `server.ts` sends nothing there: what such a site has
-/// queued is what a scenario reads from the queue through the control, and an email sent is an
-/// email taken out of the queue before the scenario read it.
+/// Nothing on a site given a token: what such a site has queued is what a scenario reads from
+/// the queue through the control, and an email sent is an email taken out of the queue before
+/// the scenario read it.
 #[must_use]
 pub fn the_email_queue_to_send(
     application: &Application,
@@ -3679,7 +3650,7 @@ impl fmt::Debug for Serving {
 }
 
 /// The test control, where the site has one, able from now on to say the site has been deployed
-/// again, by `build`, the one the site names: the admin's (newerBuild.feature).
+/// again, by `build`, the one the site names: the admin's (`newer_build.feature`).
 pub fn give_the_control_the_build(application: &mut Application, build: Arc<AdminBuild>) {
     if let Some(control) = application.test_control.as_mut() {
         control.name_the_build_with(build);
@@ -3705,13 +3676,12 @@ pub fn give_the_control_the_build(application: &mut Application, build: Arc<Admi
 /// served this way has one, as it has the header, and an address holding a null character is
 /// answered as not there before any route is asked (errors.rs).
 ///
-/// The test control, where the site has one, is beneath the stamping and over the placing, as the
-/// TypeScript site's hook runs after the one that stamps and before the one that places: so that
-/// a call to it is stamped as any request is, and what the control sends the application, as it
-/// will when it is given tournaments and accounts, is sent with the moment its call arrived, as a
-/// page's is. Its failures are answered as any other's. Being over the placing, it is over the
-/// refusal of changes from another site too, which the TypeScript site's hook is not: a call to
-/// it carries its token in a header, which no page on another site can make a browser send.
+/// The test control, where the site has one, is beneath the stamping and over the placing: so
+/// that a call to it is stamped as any request is, and what the control sends the application, as
+/// it will when it is given tournaments and accounts, is sent with the moment its call arrived,
+/// as a page's is. Its failures are answered as any other's. Being over the placing, it is over
+/// the refusal of changes from another site too: a call to it carries its token in a header,
+/// which no page on another site can make a browser send.
 ///
 /// # Panics
 ///
@@ -3721,8 +3691,8 @@ pub fn give_the_control_the_build(application: &mut Application, build: Arc<Admi
 /// where a route it adds is at an address already on the router, as `Router::route` says, and no
 /// two of the site's routes share one.
 pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
-    // An address asked in a way nothing there answers is not there, as it is to Fastify: a
-    // method an address does not take says nothing to a reader that "not found" does not.
+    // An address asked in a way nothing there answers is not there: a method an address
+    // does not take says nothing to a reader that "not found" does not.
     let routes = register_robots_file(routes, serving.search_engines_welcome)
         .fallback(|| async { not_there() })
         .method_not_allowed_fallback(|| async { not_there() });

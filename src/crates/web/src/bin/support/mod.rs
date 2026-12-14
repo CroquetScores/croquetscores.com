@@ -89,8 +89,7 @@ pub fn email_sender(config: &Config) -> Result<Arc<dyn EmailSender>, Failure> {
     })
 }
 
-/// Sends a script's email, from the administrator's address, as the TypeScript scripts send theirs,
-/// dated now.
+/// Sends a script's email, from the administrator's address, dated now.
 ///
 /// # Errors
 ///

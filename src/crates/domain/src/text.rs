@@ -1,7 +1,6 @@
 //! Text as the site makes it, the same way wherever it is made: what was typed, trimmed, and
 //! counted as a reader counts it, a slug made of a name, and Markdown without its HTML. Each
-//! behaves as the old site's runtime does, Unicode 17.0 and all, since what it makes is read by
-//! the old site.
+//! behaves by Unicode 17.0, the version the text already kept was made by.
 
 mod characters_in;
 mod slug;

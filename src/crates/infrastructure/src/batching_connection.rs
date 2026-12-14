@@ -266,8 +266,7 @@ pub fn with_values_written(text: &str, values: &[Value]) -> Result<String, Failu
                 }
                 // A dollar quote: a tag between two dollar signs, and everything up to the same
                 // tag again. A tag is read as Postgres reads one, with digits after its first
-                // character, where the TypeScript site reads letters alone and would write a value
-                // into a quotation tagged with a digit.
+                // character.
                 let tag = bytes[at + 1..]
                     .iter()
                     .take_while(|byte| byte.is_ascii_alphanumeric() || **byte == b'_')
@@ -302,9 +301,9 @@ fn start_of(text: &str, most: usize) -> &str {
 }
 
 /// Whether `text` is a statement that changes something, which is what may be kept back. One that
-/// answers with rows is kept back as any other is, where the TypeScript site sends it at once:
-/// a write made here is handed no rows, so there is nothing for it to wait for, and whoever wants
-/// the rows asks on the connection, which sends what was kept back first.
+/// answers with rows is kept back as any other is: a write made here is handed no rows, so there
+/// is nothing for it to wait for, and whoever wants the rows asks on the connection, which sends
+/// what was kept back first.
 #[must_use]
 pub fn is_kept_back(text: &str) -> bool {
     let start = text.trim_start();

@@ -1,7 +1,7 @@
 //! The build of the help: the Markdown of docs/help turned into what the site reads
-//! (`help_build.feature`), in place of `scripts/build-help.mjs` for the TypeScript site. For each
-//! language folder, a JSON file of every page beneath the language's tag, and each language's
-//! pictures beneath images/, in a folder for that tag, laid out as `help_library.rs` reads them.
+//! (`help_build.feature`). For each language folder, a JSON file of every page beneath the
+//! language's tag, and each language's pictures beneath images/, in a folder for that tag, laid
+//! out as `help_library.rs` reads them.
 //!
 //! Each folder is named for its language's file in `languages/`, and the tag is read from that
 //! language rather than written down a second time, so that the help is built under the tag the
@@ -221,9 +221,8 @@ fn write_help(source: &Path, built: &Path) -> Result<usize, HelpNotBuilt> {
                 fs::copy(&from, &picture).map_err(at(&from))?;
                 continue;
             }
-            // Bytes that are not UTF-8 are shown as the character that says so, as the TypeScript
-            // build read them, rather than stopping the build: the page is there to be seen and
-            // mended.
+            // Bytes that are not UTF-8 are shown as the character that says so, rather than
+            // stopping the build: the page is there to be seen and mended.
             let written = fs::read(&from).map_err(at(&from))?;
             let page = convert_help_page(&String::from_utf8_lossy(&written), &file);
 

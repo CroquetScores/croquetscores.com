@@ -43,13 +43,12 @@ pub enum CommentaryError {
     NoSuchComment,
     /// A comment, deleted or not, has the id already.
     CommentAlreadyAdded,
-    /// A stream that did not begin by starting the commentary is not a commentary's. The
-    /// old site finds this out when something asks the commentary who wrote it, and
-    /// throws. Not a code of the old site's.
+    /// A stream that did not begin by starting the commentary is not a commentary's. Not
+    /// a code of its own.
     NotStarted,
     /// A kept event says something a commentary cannot be made from: an id, a title, a
-    /// slug, an account or a moment that is not one. Not a code of the old site's, which
-    /// throws a type error.
+    /// slug, an account or a moment that is not one. Not a code of its own: nothing else
+    /// refuses it.
     Unreadable {
         /// What was wrong with it, for whoever reads a log.
         reason: String,
@@ -57,7 +56,7 @@ pub enum CommentaryError {
 }
 
 impl CommentaryError {
-    /// The code of the refusal, which is the old site's where it has one.
+    /// The code of the refusal.
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
@@ -198,7 +197,7 @@ impl State for CommentaryState {
                     last_edited_at: None,
                 };
                 // Adding under an id the commentary has replaces that comment where it
-                // stands, as the old site's map does, rather than adding another.
+                // stands, rather than adding another.
                 match self.comments.iter_mut().find(|had| had.id == comment.id) {
                     Some(had) => *had = comment,
                     None => self.comments.push(comment),
@@ -206,9 +205,9 @@ impl State for CommentaryState {
             }
             Event::CommentaryCommentEdited(edited) => {
                 let edited_at = moment(&edited.occurred_at)?;
-                // The old site names the comment by the words the event has it in, and
-                // reads what it says only when it has the comment: an edit of one it does
-                // not have is passed over unread, whatever it says.
+                // The comment is named by the words the event has it in, and what it says
+                // is read only when the commentary has the comment: an edit of one it
+                // does not have is passed over unread, whatever it says.
                 if let Some(had) = self
                     .comments
                     .iter_mut()
@@ -228,8 +227,8 @@ impl State for CommentaryState {
                     self.deleted.push(deleted.comment_id.clone());
                 }
             }
-            // The events of a commentary's stream are these five, and the old site passes
-            // over any other without a word.
+            // The events of a commentary's stream are these five, and any other is passed
+            // over without a word.
             _ => {}
         }
         Ok(())

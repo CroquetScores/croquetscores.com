@@ -1,4 +1,4 @@
-// Offering to reload when the site has been deployed again (newerBuild.feature).
+// Offering to reload when the site has been deployed again (newer_build.feature).
 //
 // The admin is one page that draws whichever screen its address names, so a
 // tab left open across a deploy keeps the build it loaded while talking to an
@@ -11,8 +11,8 @@ import { useEffect, useState } from "react";
 import "./newerBuild.css";
 import { say } from "./words.js";
 
-// Written again here rather than imported from adminPage.ts, which the admin's
-// bundle cannot take in: it is the server's.
+// Written again here rather than imported from the server (admin_page.rs),
+// which the admin's bundle cannot take in.
 const buildId = "admin-build";
 const buildHeader = "x-admin-build";
 

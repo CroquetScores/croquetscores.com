@@ -285,8 +285,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ResetPasswordHandler<E> {
         // lost sends one email rather than two. Remembered as an asking for a way back in, so that
         // an id another kind of request claimed is not taken for one: the id is whatever the
         // address the form was sent to says. The address is not in it, because nothing has asked
-        // yet whether it is an address, and what is remembered is to stay short. The TypeScript
-        // site writes it the same way.
+        // yet whether it is an address, and what is remembered is to stay short.
         let at = command.stamp().requested_at();
         let asked = format!("reset-password:{}", command.request_id());
         if !self.handled.claim(&asked, at).await? {

@@ -1,6 +1,6 @@
 //! `GET /api/v1/tournaments/formats`: the formats a tournament may be played in, for apps
-//! (formats.feature), as `formats.ts` answers it for the TypeScript site. It says what the site's
-//! own page for a new tournament says of them, so that an app and the page offer the same choices.
+//! (formats.feature). It says what the site's own page for a new tournament says of them, so that
+//! an app and the page offer the same choices.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -66,7 +66,7 @@ pub async fn formats(
     }
     let nothing = HashMap::new();
 
-    // The code is the name a format is made by (createTournament.feature), so that what an app
+    // The code is the name a format is made by (create_tournament.feature), so that what an app
     // reads here is what it sends there. Only the name a person is shown is in their language.
     let formats: Vec<String> = formats_offered(website_of(&parts.extensions).site())
         .iter()

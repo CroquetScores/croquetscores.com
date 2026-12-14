@@ -1,9 +1,9 @@
-//! How a competition's order of play is sorted, as `gamesSorting.ts` sorts it for the TypeScript
-//! site: by its games, the winner's name and then the loser's, or by when they were added, which
-//! is the order they were played in and the one the page begins with. The headings are links of
-//! the page's own, so the page needs no scripting, and the sorting is remembered on the reader's
-//! device as every sortable list's is (`remembered_sorting.rs`). It is one sorting for every
-//! competition rather than one a competition, as the view chosen is (`competition_pages.rs`).
+//! How a competition's order of play is sorted: by its games, the winner's name and then the
+//! loser's, or by when they were added, which is the order they were played in and the one the
+//! page begins with. The headings are links of the page's own, so the page needs no scripting,
+//! and the sorting is remembered on the reader's device as every sortable list's is
+//! (`remembered_sorting.rs`). It is one sorting for every competition rather than one a
+//! competition, as the view chosen is (`competition_pages.rs`).
 
 use std::convert::Infallible;
 use std::fmt;
@@ -140,7 +140,7 @@ fn order_in(fields: &[(String, String)]) -> Order {
 }
 
 // How the games were remembered, where it was remembered as a sorting the page has. Read by its
-// first two parts, as the TypeScript site reads it.
+// first two parts.
 fn remembered_sorting_of(written: Option<&String>) -> Option<(Column, Order)> {
     let mut parts = written?.split('-');
     let column = parts.next()?.parse::<Column>().ok()?;

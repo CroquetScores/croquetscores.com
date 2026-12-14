@@ -1,18 +1,18 @@
 //! What a comment says.
 //!
-//! A comment in a commentary is written in Markdown, so that a writer can make a
-//! word bold, start a list or link to a result without knowing anything of HTML. It
-//! is kept as it was typed, HTML and all: a comment is drawn with HTML turned off, so
+//! A comment in a commentary is written in Markdown, so that a writer can make a word
+//! bold, start a list or link to a result without knowing anything of HTML. It is
+//! kept as it was typed, HTML and all: a comment is drawn with HTML turned off, so
 //! HTML typed in it is shown as the characters it is and runs nothing, whoever reads
-//! it. Taking the tags out as it was kept was tried by the old site, and given up.
+//! it. Taking the tags out as it was kept was tried once, and given up.
 //!
 //! A comment is between 1 and 100,000 characters, counted as a reader counts them.
-//! Most are a few lines, but the old sites kept whole reports of a day's play, and
-//! they are brought over as they were written.
+//! Most are a few lines, but the sites the import came from kept whole reports of
+//! a day's play, and they are brought over as they were written.
 //!
-//! Whitespace at either end is taken off as the old site takes it off, so that a
-//! comment of nothing but spaces is missing. Whitespace within it is kept as it was
-//! written, since a line break or an indent can be Markdown.
+//! Whitespace at either end is taken off, so that a comment of nothing but spaces
+//! is missing. Whitespace within it is kept as it was written, since a line break
+//! or an indent can be Markdown.
 
 use std::fmt;
 

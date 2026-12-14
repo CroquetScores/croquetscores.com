@@ -1,17 +1,16 @@
-//! A tournament played by teams has a summary of how its teams stand, as `teamSummary.ts` draws
-//! it for the TypeScript site (teamSummary.feature), at the tournament's address followed by
-//! "summary", as the old site's was: one table, a row for each team ranked, said by its name, since
-//! the summary is where a reader looks for each team as a whole, and beside it, grouped under
-//! Tests, Games and Hoops, the tests it has won, lost and drawn, the games it has won and lost,
-//! and its hoops for, against and net; and, where any test has matches the best of more than 1,
-//! under Matches after the tests, the matches it has won and lost. A tournament in the Interstate
-//! Shield format also shows its net matches and net games, which its rules rank its teams by. Its
-//! sections are the tournament's, with Summary marked.
+//! A tournament played by teams has a summary of how its teams stand (`team_summary.feature`), at
+//! the tournament's address followed by "summary": one table, a row for each team ranked, said by
+//! its name, since the summary is where a reader looks for each team as a whole, and beside it,
+//! grouped under Tests, Games and Hoops, the tests it has won, lost and drawn, the games it has won
+//! and lost, and its hoops for, against and net; and, where any test has matches the best of more
+//! than 1, under Matches after the tests, the matches it has won and lost. A tournament in the
+//! Interstate Shield format also shows its net matches and net games, which its rules rank its
+//! teams by. Its sections are the tournament's, with Summary marked.
 //!
 //! A Standard tournament has no summary, any more than a tournament a reader is not sent to has,
-//! and nor has one with a test in a group, as the old site's had none: each group's page shows
-//! how the teams of that group stand (group.rs). An address the tournament has moved on from leads
-//! to the summary where it is now.
+//! and nor has one with a test in a group: each group's page shows how the teams of that group
+//! stand (group.rs). An address the tournament has moved on from leads to the summary where it is
+//! now.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -40,7 +39,7 @@ use crate::public::tournament_pages::{
 use crate::site::website_of;
 
 // The page, by the tournament's year, sport and name. The year is not held to being one by the
-// route, as Fastify's pattern holds it, so the page says so itself.
+// route, so the page says so itself.
 const SUMMARY_PATH: &str = "/{year}/{sport}/{slug}/summary";
 
 // What answers the page as one that is not there.
@@ -151,11 +150,10 @@ fn start_class(starts: bool) -> &'static str {
     if starts { " team-summary-starts" } else { "" }
 }
 
-/// How the teams of `asked` stand, as a table whose first heading, above the teams, is `heading`,
-/// as the old site's was: the tournament's name on its summary, a group's on the group's page
-/// (group.rs). The page is headed by it too, for whatever reads the page aloud, without showing it
-/// twice. Each number is written as the reader's language writes one, grouped as the old site
-/// grouped a thousand or more, as "1,970".
+/// How the teams of `asked` stand, as a table whose first heading, above the teams, is `heading`:
+/// the tournament's name on its summary, a group's on the group's page (group.rs). The page is
+/// headed by it too, for whatever reads the page aloud, without showing it twice. Each number is
+/// written as the reader's language writes one, a thousand or more grouped, as "1,970".
 ///
 /// # Panics
 ///
@@ -303,8 +301,8 @@ async fn team_summary_page(
         Err(failure) => return Err(Failed(failure)),
     };
     let tournament = &asked.tournament;
-    // A tournament with a test in a group has no summary, as the old site's had none: each group's
-    // page shows how the teams of that group stand.
+    // A tournament with a test in a group has no summary: each group's page shows how the teams of
+    // that group stand.
     if tournament
         .competitions
         .iter()

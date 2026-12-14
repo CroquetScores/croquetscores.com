@@ -1,7 +1,6 @@
 //! The help as it is searched, kept in Postgres (`postgres_help_search_index.feature`).
 //!
-//! It is the table the TypeScript site keeps it in, made the same way, so that either site finds
-//! the help the other made and does not make it again.
+//! It is kept in a table, so that the help is not made again where it has been made already.
 
 use std::sync::Arc;
 
@@ -15,8 +14,8 @@ use sqlx::Row;
 use crate::unit_of_work::UnitOfWork;
 
 // Held while the index is replaced, so that two replacings take turns. A number as unlikely to be
-// anybody else's as the migrations' lock is, since advisory locks share one namespace; the
-// TypeScript site's, so that a replacing by either site waits for the other's.
+// anybody else's as the migrations' lock is, since advisory locks share one namespace, so that
+// one replacing waits for another.
 const REPLACING_LOCK: i64 = 8_246_114;
 
 /// The index, on the connection of the request being served.
@@ -101,12 +100,12 @@ impl HelpSearchIndex for PostgresHelpSearchIndex {
         if query.is_empty() {
             return Ok(Vec::new());
         }
-        // Normalised so that a score is between 0 and 1: rank / (rank + 1), which is flag 32. Ranked
-        // by the weights of the document, so that a title outranks a heading and a heading a
+        // Normalised so that a score is between 0 and 1: rank / (rank + 1), which is flag 32.
+        // Ranked by the weights of the document, so that a title outranks a heading and a heading a
         // paragraph. Ranked and cut to the most first, and only then given a snippet: making one is
         // the dear part, and a broad question matches many pages of which only the best are shown.
-        // The score is a real in Postgres and read as a double, which only Rust's reading takes; it
-        // differs from the TypeScript site's in its last digits, and nothing compares across them.
+        // The score is a real in Postgres and read as a double, which only Rust's reading takes;
+        // nothing compares it with another reading's.
         let rows = sqlx::query(
             "with asked as (select to_tsquery($2::regconfig, $3) as query),
                   best as (

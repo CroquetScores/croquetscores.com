@@ -12,7 +12,7 @@ import "./score.css";
 import { DialogProblems } from "../../../../../../../../DialogProblems.js";
 import { DialogStatus } from "../../../../../../../../DialogStatus.js";
 
-// The score dialog (score-modal-dialog.feature), over a competition's Scores
+// The score dialog (score_modal_dialog.feature), over a competition's Scores
 // tab: the winner and their score, "beat", the loser and theirs, as the result
 // is said aloud. Scores come in a batch, so adding a game keeps it open, says
 // which game was added and empties it for the next. Opened on a game, it
@@ -25,7 +25,7 @@ import { DialogStatus } from "../../../../../../../../DialogStatus.js";
 // In a test, whose players are its two teams', the players are offered under
 // their teams' names, and once the winner is chosen the loser is offered from
 // the other team alone, since nobody plays their own team
-// (test-score.feature).
+// (test_score.feature).
 //
 // A new score that says walkover, as "w/o", "wo", "walkover" or "walk over" in
 // any case, is not added at once:

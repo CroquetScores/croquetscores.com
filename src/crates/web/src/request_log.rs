@@ -1,5 +1,4 @@
-//! Every request logged as it arrives and once it is answered, as Fastify logs each request of
-//! the TypeScript site (`address_to_log.feature`).
+//! Every request logged as it arrives and once it is answered (`address_to_log.feature`).
 //!
 //! Two lines a request, at Info: `incoming request`, with what it asked under `req`, and
 //! `request completed`, with the status it was answered with under `res` and how long that took
@@ -9,7 +8,7 @@
 //! The address is written without what lets somebody act as a reader (`address_to_log.rs`): the log
 //! is kept for longer than a link is good for, and read by whoever looks after the site, none of
 //! whom need it. The address the request came from is the one it is counted as coming from
-//! (`trusted_proxy.rs`), as Fastify writes the address it believes.
+//! (`trusted_proxy.rs`).
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -25,8 +24,8 @@ use crate::address_to_log::address_to_log;
 use crate::site::host_of;
 use crate::trusted_proxy::{Believed, counted_from, forwarded_for};
 
-/// The name the lines a request writes call it by, as Fastify's `reqId` is: `req-` and how many
-/// requests had arrived by then, this one with them.
+/// The name the lines a request writes call it by: `req-` and how many requests had arrived by
+/// then, this one with them.
 #[derive(Debug, Clone)]
 pub struct RequestId(pub String);
 
@@ -34,8 +33,8 @@ pub struct RequestId(pub String);
 /// named for the rest of its lines by a [`RequestId`] in its extensions. A forwarded address is
 /// believed only from one of `trusted_proxies`.
 ///
-/// Laid over everything else, so that a request is logged whatever answers it, as Fastify logs a
-/// request before any hook is run, and so that the time it took is the whole of it.
+/// Laid over everything else, so that a request is logged whatever answers it, and so that the
+/// time it took is the whole of it.
 ///
 /// # Panics
 ///

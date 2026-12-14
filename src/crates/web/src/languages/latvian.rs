@@ -520,7 +520,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("years.earlier", "Agrākie gadi"),
 
     // Administrēšanas vārdi. Administrēšanu zīmē pārlūkā, tāpēc serveris tos
-    // ieliek lapā, to sūtot (adminPage.ts): šie un turnīra atteikumi zemāk.
+    // ieliek lapā, to sūtot: šie un turnīra atteikumi zemāk.
     ("admin.newerBuild.message", "Ir pieejama jaunāka šīs vietnes versija."),
     ("admin.newerBuild.reload", "Ielādēt vēlreiz"),
     ("admin.title", "Administrēšana"),
@@ -675,7 +675,6 @@ const WRITTEN: &[(&str, &str)] = &[
     // Dokumenti, ko imports no vecajām vietnēm noraidīja, un viena lapa.
     ("admin.countries.title", "Valstis"),
     ("admin.countries.none", "Neviens turnīrs netiek spēlēts valstī, ko saraksti nenosauc"),
-    ("admin.countries.oldSite", "Vecā vietne"),
     ("admin.countries.otherwise", "Vietnē kaut kas nogāja greizi."),
     ("admin.logs.title", "Žurnāli"),
     ("admin.logs.severity", "Svarīgums"),

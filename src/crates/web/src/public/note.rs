@@ -1,9 +1,8 @@
-//! One of a tournament's notes, on a page of its own, as `note.ts` is for the TypeScript site:
-//! headed by the tournament's name, as a commentary's page is, with the note's title beneath it as
-//! a heading of the second level, its description drawn from its Markdown beneath that, and how
-//! long ago it was written, and edited where it has been (note.feature). The admin's Preview draws
-//! a note as this page does, by the same drawing (markdown.rs), so that what a manager sees is what
-//! a reader will.
+//! One of a tournament's notes, on a page of its own: headed by the tournament's name, as a
+//! commentary's page is, with the note's title beneath it as a heading of the second level, its
+//! description drawn from its Markdown beneath that, and how long ago it was written, and edited
+//! where it has been (note.feature). The admin's Preview draws a note as this page does, by the
+//! same drawing (markdown.rs), so that what a manager sees is what a reader will.
 //!
 //! Opening the page is reading the note: the reader's browser is told they have read it as it is
 //! now (read.rs), and the section bar is drawn as what they have read is after it. It needs no
@@ -37,7 +36,7 @@ use crate::requested_at::RequestedAt;
 use crate::site::website_of;
 
 // The page, by the tournament's year, sport and name, and the note's slug. The year is not held
-// to being one by the route, as Fastify's pattern holds it, so the page says so itself.
+// to being one by the route, so the page says so itself.
 const NOTE_PATH: &str = "/{year}/{sport}/{slug}/notes/{note}";
 
 // What answers the page as one that is not there.

@@ -309,8 +309,8 @@ impl<E: EventStore<Event = croquetscores_domain::events::Event>> CommandHandler
         // A registration sent again is answered as the first was: by doing nothing more. Remembered
         // as a registration's, so that an id another kind of request claimed is not taken for one:
         // the id is whatever the address the form was sent to says. The address is not in it,
-        // because nothing has asked yet whether it is an address, and what is remembered is to
-        // stay short. The TypeScript site writes it the same way.
+        // because nothing has asked yet whether it is an address, and what is remembered is to stay
+        // short.
         let asked = format!("register-account:{}", command.request_id());
         if !self
             .handled

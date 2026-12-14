@@ -1,12 +1,12 @@
-//! A tournament's tests, added by asking (tournamentTests.feature), as `tournamentTests.ts` answers
-//! it for the TypeScript site: `POST /api/v1/tournaments/{id}/tests`, with the tournament named by
-//! the part of its id after `tournament/`, so that the id is one segment of the address. It was at
+//! A tournament's tests, added by asking (`tournament_tests.feature`): `POST
+//! /api/v1/tournaments/{id}/tests`, with the tournament named by the part of its id after
+//! `tournament/`, so that the id is one segment of the address. It was at
 //! `/api/site/tournaments/{id}/tests`, and is only here now.
 //!
 //! A test is a competition of its own, and is moved, archived and restored as any competition is.
 //! One made Advantage where the website does not offer Advantage Golf Croquet is refused, and
-//! nothing is kept (advantage.feature), as `tournamentTests.ts` refuses it, once it is known whose
-//! request it is, as a competition is (`add_competition.rs`).
+//! nothing is kept (advantage.feature), once it is known whose request it is, as a competition is
+//! (`add_competition.rs`).
 
 use std::sync::Arc;
 

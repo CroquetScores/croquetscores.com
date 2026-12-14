@@ -55,7 +55,7 @@ fn millis_of(occurred_at: &str) -> Result<i64, Failure> {
 }
 
 // A name with no letter or digit makes no address. A slug that reading back refuses is a fault in
-// the site, as the TypeScript site's `canMakeASlug` holds, and is not passed over as none.
+// the site, and is not passed over as none.
 fn slug_of(name: &str) -> Result<Option<String>, Failure> {
     match Slug::from_name(name) {
         Ok(slug) => Ok(Some(slug.as_str().to_owned())),
@@ -77,8 +77,8 @@ fn slug_of(name: &str) -> Result<Option<String>, Failure> {
 // written, with two hyphens between them. A slug never has two hyphens together, so no player's
 // address can be a pair's.
 //
-// The order is the TypeScript site's, which compares UTF-16 code units, so that both sites make
-// the one person of a pair whose letters lie on either side of the surrogates.
+// The order compares UTF-16 code units, as it always has, so that the one person of a pair
+// whose letters lie on either side of the surrogates is the one it always was.
 fn person_of(world_ranking_name: &str, name: &str) -> Result<String, Failure> {
     let known = if slug_of(world_ranking_name)?.is_some() {
         world_ranking_name

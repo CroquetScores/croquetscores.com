@@ -2,8 +2,8 @@
 //! signed in to.
 //!
 //! It is a command rather than a query because signing in is recorded on the account, and because
-//! an account whose password is still the old site's has its hash made again today's way the first
-//! time it signs in, the first moment the password is to hand.
+//! an account whose password is still an imported hash has its hash made again today's way the
+//! first time it signs in, the first moment the password is to hand.
 //!
 //! It has no rules of its own, and no validator. A password too short for the site's rules is still
 //! somebody's guess at somebody's password, and answering "that is not long enough" rather than
@@ -168,8 +168,8 @@ fn refusal() -> Failure {
 /// changes an account does not hold it, so a change kept between the holding and the keeping
 /// refuses the signing in for concurrency, as it would any command racing it.
 ///
-/// An account whose hash is still the old site's has it made again today's way as it signs in. The
-/// hasher says when that is wanted; nothing here knows how a hash is made.
+/// An account whose hash is still an imported one has it made again today's way as it signs in.
+/// The hasher says when that is wanted; nothing here knows how a hash is made.
 #[async_trait]
 impl<E: EventStore<Event = Event>> CommandHandler for SignInHandler<E> {
     type Command = SignIn;

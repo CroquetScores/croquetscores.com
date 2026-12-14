@@ -6,7 +6,7 @@ import { ModalDialog } from "../ModalDialog.js";
 import { knows, say } from "../words.js";
 
 // The page where somebody who has come to take the site over asks the people
-// who hold its passwords for them (inCaseOfEmergency.feature). Any signed-in
+// who hold its passwords for them (in_case_of_emergency.feature). Any signed-in
 // account may use it, so it is not one of the administrator's pages.
 
 // The refusals that are about what was typed, and so are said beside it. Any

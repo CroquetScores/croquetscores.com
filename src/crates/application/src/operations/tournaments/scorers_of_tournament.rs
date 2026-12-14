@@ -71,7 +71,7 @@ impl<E: EventStore<Event = Event>> ScorersOfTournamentHandler<E> {
 /// and an administrator list them: the list is for managing its scorers. A forgotten account is not
 /// answered, though the tournament still counts it among its scorers until somebody takes it off,
 /// and nor is one never confirmed, which has no name to answer it by: only a confirmed account can
-/// be made a scorer, so only one brought over from the old site could be one.
+/// be made a scorer, so only one brought over by the import could be one.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for ScorersOfTournamentHandler<E> {
     type Query = ScorersOfTournament;

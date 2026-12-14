@@ -178,9 +178,8 @@ pub struct Shell<'a> {
     /// Where to send a reader whose browser has scripting switched off, for a page that cannot
     /// be used without it. None for every page that can.
     pub without_scripting: Option<&'a str>,
-    /// Who administers the site, which a bug is reported to. The TypeScript site's assets carry
-    /// it, and this site's do not, since they are only the files: it is the site's setting, and
-    /// is handed in with the rest.
+    /// Who administers the site, which a bug is reported to. The site's assets do not carry it,
+    /// since they are only the files: it is the site's setting, and is handed in with the rest.
     pub administrator_email_address: &'a str,
     /// Which version of the website this is, where it is known. Handed in for the reason the
     /// administrator's email address is.
@@ -251,7 +250,7 @@ pub fn navigation(signed_in: bool) -> Vec<NavigationLink> {
 const COPYRIGHT_YEARS: &str = "2012 – 2026";
 const COPYRIGHT_OWNER: &str = "Tim Murphy";
 
-// The button from the old site, so that donations arrive where they always have.
+// The button donations have always been made by, so that they arrive where they always have.
 const PAYPAL_BUTTON: &str = "AQ432ABTXDPYU";
 
 // Where the navigation is behind its button the header has room for nothing else, so the
@@ -700,8 +699,8 @@ pub struct SiteFooter<'a> {
     pub version: Option<u64>,
 }
 
-/// `text` as JavaScript's encodeURIComponent writes it, which the TypeScript site writes the
-/// subject of a report with, and the path a page sends a reader back to: every byte of it
+/// `text` as JavaScript's encodeURIComponent writes it, which the subject of a report is
+/// written with, and the path a page sends a reader back to: every byte of it
 /// percent-encoded but the letters, the digits and the few marks that are never anything but
 /// themselves in an address.
 pub(crate) fn encoded_component(text: &str) -> String {
@@ -787,12 +786,10 @@ pub fn site_footer(footer: &SiteFooter<'_>) -> String {
         "footer.plea",
         &HashMap::from([("siteName", footer.site_name)]),
     );
-    // The TypeScript site's footer says the number alone, so while both are run, this says which
-    // of the two drew the page.
     let version = footer.version.map_or_else(String::new, |version| {
         format!(
             r#"
-          <p class="site-version">v{version}-rust</p>"#
+          <p class="site-version">v{version}</p>"#
         )
     });
     // A try website offers none of putting itself on a home screen.

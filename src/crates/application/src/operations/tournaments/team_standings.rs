@@ -212,12 +212,11 @@ fn matches_of(games: &[GameKept], best_of: u32) -> Vec<Option<&str>> {
         .collect()
 }
 
-// The teams ranked as the old site's summary ranked them: the more tests won first, then the more
-// matches won, then the more net games, then the more net hoops, and otherwise as they were, since
-// a sort that keeps the order of equals leaves them in the tournament's. By net matches in place
-// of matches won where `shield`, since a lost match is then worse than a drawn one, which matches
-// won cannot tell apart; and there, as rule 29.13 goes on to, by the tests won among the teams
-// still level.
+// The teams ranked: the more tests won first, then the more matches won, then the more net games,
+// then the more net hoops, and otherwise as they were, since a sort that keeps the order of equals
+// leaves them in the tournament's. By net matches in place of matches won where `shield`, since a
+// lost match is then worse than a drawn one, which matches won cannot tell apart; and there, as
+// rule 29.13 goes on to, by the tests won among the teams still level.
 fn ranking_of(
     teams: &[TeamStanding],
     shield: bool,

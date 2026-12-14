@@ -140,11 +140,10 @@ fn change_of(event: &Event) -> Option<Change<'_>> {
             PartInTournament::Manager,
             &added.occurred_at,
         )),
-        // Written over whatever part the account had, a manager's too, as the TypeScript site writes
-        // it, though the tournament keeps an account that manages it as a manager whatever it is
-        // made besides: the table is one, which either site may make again, so both write the same
-        // rows. Neither site records making a manager a scorer, which each refuses, so only an event
-        // kept before that refusal, or brought over, could say it; mending it is for both at once.
+        // Written over whatever part the account had, a manager's too, though the tournament keeps
+        // an account that manages it as a manager whatever it is made besides, so that the rows
+        // are those already kept. The site does not record making a manager a scorer, which it
+        // refuses, so only an event kept before that refusal, or brought over, could say it.
         Event::ScorerAdded(added) => Some(Change::TakesPart(
             &added.account,
             PartInTournament::Scorer,
@@ -371,8 +370,8 @@ impl Asked for TournamentsByAccount {
     }
 
     // From the tournaments, as every tournament is, joined to the account's own row where it has
-    // one. The sport is the second part of the address, as the TypeScript site asks it, since the
-    // two sites answer the same lists from the same tables.
+    // one. The sport is the second part of the address, since the lists of each sport are
+    // answered from the same tables.
     /// For a world ranking officer: those on `website` starting in `year` that `account` manages or
     /// scores, as `tournaments_of` answers them, and every one of a sport whose code is among
     /// `sports`, as a world ranking officer holds them, besides, as one whose rankings it looks

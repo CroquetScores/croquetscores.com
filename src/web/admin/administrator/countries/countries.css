@@ -1,7 +1,7 @@
 /* The tournaments played in a country the world rankings do not list
    (countries.feature). A row is the country above the tournament on a phone,
-   and side by side where there is room, with the link to the old site as tall
-   as a thumb. Long names wrap rather than being cut short. */
+   and side by side where there is room, with the tournament's link as tall as
+   a thumb. Long names wrap rather than being cut short. */
 
 .countries {
   display: grid;
@@ -25,7 +25,7 @@
   font-weight: 600;
 }
 
-.country-old-site {
+.country-tournament {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -33,6 +33,6 @@
 
 @media (min-width: 40rem) {
   .country-tournament-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }

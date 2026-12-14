@@ -1,9 +1,8 @@
-//! Where registering ends, as `welcome.ts` is for the TypeScript site. It says an email is on its
-//! way, and to follow it, and it says so to everyone alike: a page that read differently for an
-//! address already registered would tell anyone who tried which addresses have accounts. So it
-//! knows nothing of who arrives and shows nothing of them, not even the address they gave, which
-//! could only reach it in its own address, where it would end up in logs and in the browser's
-//! history (welcome.feature).
+//! Where registering ends. It says an email is on its way, and to follow it, and it says so to
+//! everyone alike: a page that read differently for an address already registered would tell
+//! anyone who tried which addresses have accounts. So it knows nothing of who arrives and shows
+//! nothing of them, not even the address they gave, which could only reach it in its own address,
+//! where it would end up in logs and in the browser's history (welcome.feature).
 //!
 //! It needs nobody signed in, and no scripting.
 

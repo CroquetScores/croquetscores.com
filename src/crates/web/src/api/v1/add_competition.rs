@@ -1,12 +1,12 @@
 //! `POST /api/v1/tournaments/{id}/competitions`: a competition added to a tournament
-//! (addCompetition.feature), as `addCompetition.ts` answers it for the TypeScript site, as the
-//! competition dialog sends it: its kind, its name, and the shape its kind has. Answered with its
-//! id. It was at `/api/site/tournaments/{id}/competitions`, and is only here now.
+//! (`add_competition.feature`), as the competition dialog sends it: its kind, its name, and the
+//! shape its kind has. Answered with its id. It was at `/api/site/tournaments/{id}/competitions`,
+//! and is only here now.
 //!
 //! One made Advantage where the website does not offer Advantage Golf Croquet is refused, and
-//! nothing is kept (advantage.feature), as `addCompetition.ts` refuses it, once it is known whose
-//! request it is, as a test is (`tournament_tests.rs`). A losers knockout is not asked, since it
-//! takes its rules from the knockout whose losers it takes.
+//! nothing is kept (advantage.feature), once it is known whose request it is, as a test is
+//! (`tournament_tests.rs`). A losers knockout is not asked, since it takes its rules from the
+//! knockout whose losers it takes.
 
 use std::sync::Arc;
 

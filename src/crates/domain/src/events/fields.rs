@@ -1,6 +1,7 @@
 //! The readers of an event's fields, one for each way a field can be kept: a text, a list, a
-//! moment, an account, a role, and so on. Each reads what the old site's registry reads, and
-//! refuses what that would refuse, so that an event is read back as what it was kept as.
+//! moment, an account, a role, and so on. Each reads what the events kept were written with,
+//! and refuses what they could not hold, so that an event is read back as what it was kept
+//! as.
 
 use std::str::FromStr;
 
@@ -62,8 +63,8 @@ pub(crate) const TIE_BREAKS: &[&str] =
     &["net-games-net-hoops-who-beat-who", "who-beat-who", "other"];
 pub(crate) const DIRECTIONS: &[&str] = &["up", "down"];
 
-/// Reads a text that has to be one of the words the old site knows, as it
-/// refuses any other.
+/// Reads a text that has to be one of the words its kind of field knows,
+/// and refuses any other.
 pub(crate) fn one_of<'de, D: Deserializer<'de>>(
     deserializer: D,
     what: &str,
@@ -89,8 +90,7 @@ pub(crate) fn direction<'de, D: Deserializer<'de>>(deserializer: D) -> Result<St
     one_of(deserializer, "a direction", DIRECTIONS)
 }
 
-/// Reads who caused an event, which is an account, as the old site refuses any
-/// other.
+/// Reads who caused an event, which is an account, and refuses any other.
 pub(crate) fn account<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
     let written = String::deserialize(deserializer)?;
     // The id is read to be checked and the writing is kept as it was: an event
@@ -112,10 +112,9 @@ pub(crate) fn days_in(year: u32, month: u32) -> u32 {
     }
 }
 
-// A moment as the old site writes one, in UTC to the millisecond, such as
-// `2026-09-17T09:00:00.000Z`. Every one kept is written so. The old site would
-// also read others that a date can be made of, and the port does not: nothing
-// was ever kept in another form, so another form is not an event of the site's.
+// A moment, in UTC to the millisecond, such as `2026-09-17T09:00:00.000Z`.
+// Every one kept is written so, and nothing was ever kept in another form, so
+// another form is not an event of the site's.
 pub(crate) fn is_moment(written: &str) -> bool {
     let bytes = written.as_bytes();
     if bytes.len() != 24 {

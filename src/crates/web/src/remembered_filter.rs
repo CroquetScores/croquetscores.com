@@ -1,8 +1,8 @@
 //! What a reader narrowed the lists of tournaments by, which the next visit to a page of them
-//! begins from: the country, a region of it and a sport, as `rememberedFilter.ts` keeps it for the
-//! TypeScript site. It is kept as the sorting is (`remembered_sorting.rs`), in a cookie the server
-//! reads before it draws the page, and for the same reason: with it kept where only a script could
-//! read it, the reader would be shown everything first and watch it narrow.
+//! begins from: the country, a region of it and a sport. It is kept as the sorting is
+//! (`remembered_sorting.rs`), in a cookie the server reads before it draws the page, and for the
+//! same reason: with it kept where only a script could read it, the reader would be shown
+//! everything first and watch it narrow.
 //!
 //! It differs from the sorting in who may set it. A link from another site can set a reader's
 //! sorting, since all that changes is an order they put back with one press. A filter changes

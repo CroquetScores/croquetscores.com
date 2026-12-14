@@ -1,9 +1,9 @@
-//! A commentary's page, as `commentary.ts` is for the TypeScript site (commentary.feature): its
-//! title as the heading of its content, its writer's name beneath it, and its comments the first
-//! written first, each drawn from its Markdown with how long ago it was written, and saying so
-//! where it has been edited. Its writer, and only its writer, is offered a box beneath the last
-//! comment to write the next one in, a way to edit each comment and to delete it, and a pencil
-//! beside the title that changes it. Its sections are the tournament's, with Commentary marked.
+//! A commentary's page (commentary.feature): its title as the heading of its content, its
+//! writer's name beneath it, and its comments the first written first, each drawn from its
+//! Markdown with how long ago it was written, and saying so where it has been edited. Its
+//! writer, and only its writer, is offered a box beneath the last comment to write the next one
+//! in, a way to edit each comment and to delete it, and a pencil beside the title that changes
+//! it. Its sections are the tournament's, with Commentary marked.
 //!
 //! A comment written in the box is added, and the page shown again with the box empty; one refused
 //! is said beneath the box with what was typed put back. Opening the page is reading the
@@ -66,17 +66,16 @@ const NOT_THERE: [&str; 2] = [
     "PublicCommentaryOfTournament.NoSuchCommentary",
 ];
 
-// The pencil and the trash can, drawn here rather than fetched, as `iconPaths.ts` draws them, so
-// that they cost no request and take the colour of the link they are in. Hidden from anyone
-// reading the page aloud, since each link says in words what it is for.
+// The pencil and the trash can, drawn here rather than fetched, so that they cost no request and
+// take the colour of the link they are in. Hidden from anyone reading the page aloud, since each
+// link says in words what it is for.
 pub(crate) const PENCIL: &str = r#"<svg class="icon icon-pencil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25Zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83Z" /></svg>"#;
 const TRASH_CAN: &str = r#"<svg class="icon icon-trash-can" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z" /></svg>"#;
 
-/// What scripting adds to a commentary's pages, where there is scripting, word for word as
-/// `commentary.ts` has it, which says what each part is for: a comment written in the box added in
-/// place, Ctrl and Enter, or Command and Enter, sending what is in a comment box, the comments asked
-/// for again every quarter of a minute while the page can be seen, and the trash can asking in the
-/// modal dialog before deleting a comment.
+/// What scripting adds to a commentary's pages, where there is scripting, which says what each
+/// part is for: a comment written in the box added in place, Ctrl and Enter, or Command and Enter,
+/// sending what is in a comment box, the comments asked for again every quarter of a minute while
+/// the page can be seen, and the trash can asking in the modal dialog before deleting a comment.
 pub(crate) const COMMENT_SCRIPT: &str = r#"
     <script>
       (function () {

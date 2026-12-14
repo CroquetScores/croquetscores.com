@@ -11,7 +11,7 @@ import "./people.css";
 // Somebody given a part by their email address, in a field beside the list,
 // and the part taken by Remove, which asks first, since what it does is gone
 // rather than set aside. A tournament's Managers and Scorers tabs
-// (managers-tab.feature, scorers-tab.feature) and each role's section of the
+// (managers_tab.feature, scorers_tab.feature) and each role's section of the
 // accounts page (accounts.feature) are all this, so it is written once for the
 // four, and they cannot come to differ except where one part differs from
 // another.
@@ -24,7 +24,7 @@ export interface Person {
   readonly isReader?: boolean;
   /**
    * Their email address, where the reader is one who writes to them and so is
-   * told it (managers-tab.feature).
+   * told it (managers_tab.feature).
    */
   readonly emailAddress?: string;
 }
@@ -98,7 +98,7 @@ export const People = ({
   // would show them to a reader who may not, such as a world ranking officer
   // reading a tournament's managers. After it they are drawn unless it said
   // the reader may not: a list that failed has said nothing, and the reader
-  // can still try (managers-tab.feature), and the API says it only of a list
+  // can still try (managers_tab.feature), and the API says it only of a list
   // read by somebody who may not.
   const [changeable, setChangeable] = useState<boolean | undefined>();
   // Counted up to ask again, once somebody is given the part or has it taken.

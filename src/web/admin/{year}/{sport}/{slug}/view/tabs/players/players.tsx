@@ -15,7 +15,7 @@ import { idInAddress } from "../../../../../../api.js";
 import "../../../../../../listed.css";
 import { useListed } from "../../../../../../useListed.js";
 
-// The Players tab (players-tab.feature): the players in use in the
+// The Players tab (players_tab.feature): the players in use in the
 // tournament's order, each with what they represent and the flag they fly,
 // offering Edit, Archive, Up and Down, and after them the archived ones, struck
 // through. Add Players opens the dialog to add a list of them at once

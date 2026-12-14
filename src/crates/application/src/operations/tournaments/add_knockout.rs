@@ -105,8 +105,7 @@ pub(crate) fn draw_of(places: f64, rounds: &[f64]) -> Result<KnockoutDraw, &'sta
 
 /// What a knockout to be added must carry, asked on the way in: a competition's name, a draw's
 /// shape, and a competition's name for each losers knockout. Every rule broken is named, in that
-/// order. Every losers knockout's name is on the one field, as the TypeScript's are, since the page
-/// shows them together.
+/// order. Every losers knockout's name is on the one field, since the page shows them together.
 #[derive(Debug, Default)]
 pub struct AddKnockoutValidator;
 

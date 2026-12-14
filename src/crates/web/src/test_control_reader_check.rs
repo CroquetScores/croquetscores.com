@@ -1,7 +1,6 @@
 //! What judges whoever is registering, and says whether a password has been breached, for a site
-//! with the test control (`test_control_reader_check.feature`), as `testControlReaderCheck.ts` is for
-//! the TypeScript site: never Google, and never Have I Been Pwned, which a spec run has no business
-//! asking, but whatever the scenario says.
+//! with the test control (`test_control_reader_check.feature`): never Google, and never Have I Been
+//! Pwned, which a spec run has no business asking, but whatever the scenario says.
 //!
 //! Part of the test control, and guarded as it is: made by the composition root only for a site
 //! given a token (server.rs), and told only by the control's own routes, which answer only to the
@@ -75,8 +74,7 @@ struct Told {
 }
 
 impl Default for Told {
-    // A person, and both services up, until a scenario says otherwise, as the TypeScript stand-in
-    // starts.
+    // A person, and both services up, until a scenario says otherwise.
     fn default() -> Self {
         Self {
             judgement: Judgement::APerson,
@@ -131,11 +129,11 @@ impl StandInReaderCheck {
 
 #[async_trait]
 impl ReaderCheck for StandInReaderCheck {
-    // Every token is kept, a blank one and one asked while reCAPTCHA is down included, as the
-    // TypeScript stand-in keeps them, since a scenario asks what the page sent and not what was
-    // judged. A form carrying no token, or a blank one, is not judged here exactly as it is not by
-    // reCAPTCHA. Taken down, it is refused with reCAPTCHA's own code, so that the page tells it from
-    // a judgement as it tells reCAPTCHA's.
+    // Every token is kept, a blank one and one asked while reCAPTCHA is down included, since a
+    // scenario asks what the page sent and not what was judged. A form carrying no token, or a
+    // blank one, is not judged here exactly as it is not by reCAPTCHA. Taken down, it is refused
+    // with reCAPTCHA's own code, so that the page tells it from a judgement as it tells
+    // reCAPTCHA's.
     async fn judge(&self, token: Option<&str>) -> Result<Judgement, Refused> {
         let mut told = self.lock();
         if let Some(token) = token {
@@ -205,12 +203,10 @@ pub(crate) fn routes(stand_in: &Arc<StandInReaderCheck>) -> Router {
 }
 
 // reCAPTCHA told how to judge, as `{"judgement": "not a person"}` says: a person or not a person,
-// and nothing else, which is refused, as the TypeScript control refuses it. A body that says no
-// judgement at all is answered as done and changes nothing, as the TypeScript control answers it.
-// A body not sent as JSON is refused, as taking a service down refuses one, so that a caller who
-// meant to say a judgement is not told it was heard; the TypeScript site refuses it too, with a
-// failure of Fastify's own. That includes a call with no body at all, which the TypeScript control
-// answers as done: nothing it could have meant is lost by refusing it.
+// and nothing else, which is refused. A body that says no judgement at all is answered as done and
+// changes nothing. A body not sent as JSON is refused, as taking a service down refuses one, so
+// that a caller who meant to say a judgement is not told it was heard. That includes a call with
+// no body at all: nothing it could have meant is lost by refusing it.
 async fn tell(stand_in: Arc<StandInReaderCheck>, request: Request) -> Response {
     let Some(said) = body_of(request).await else {
         return refused("TestControl.NotAJudgement");
@@ -239,9 +235,8 @@ fn tokens(stand_in: &StandInReaderCheck) -> Response {
 
 // A service taken down, or brought back, as `{"service": "reCAPTCHA", "down": true}` says, as a
 // scenario about the site being unable to reach it says. A service the site does not ask, or a
-// body that does not say whether it is down, is refused, as the TypeScript control refuses them;
-// so is a body not sent as JSON, which the TypeScript site refuses with a failure of Fastify's
-// own: either way nothing is taken down.
+// body that does not say whether it is down, is refused; so is a body not sent as JSON: either
+// way nothing is taken down.
 async fn take_down(stand_in: Arc<StandInReaderCheck>, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let service = said

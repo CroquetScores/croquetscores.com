@@ -1,5 +1,4 @@
-//! Where the link a reader was emailed to get back in opens, and where they choose a new password,
-//! as `setNewPassword.ts` is for the TypeScript site.
+//! Where the link a reader was emailed to get back in opens, and where they choose a new password.
 //!
 //! What the link is worth is asked before the form is shown, so that a reader whose link has
 //! expired, or has already been used, is told so on arrival rather than after choosing a password

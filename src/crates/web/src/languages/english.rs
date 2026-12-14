@@ -49,7 +49,7 @@ fn named_by_the_domain() -> impl Iterator<Item = (String, String)> {
 const WRITTEN: &[(&str, &str)] = &[
     // The site's own bars. What the site is called is not among them: a name
     // is not a word of anybody's language, so it is configured and filled into
-    // the plea that names it (site.ts).
+    // the plea that names it.
     ("site.skipToContent", "Skip to content"),
     ("navigation.menu", "Menu"),
     ("navigation.label", "Primary"),
@@ -494,7 +494,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults", "Recent Results"),
     ("home.recentResults.none", "No games have been added in the last seven days."),
     // The tournaments this device has visited lately, listed above the recent
-    // results once there is one (visitedTournaments.feature).
+    // results once there is one (visited_tournaments.feature).
     ("home.visitedTournaments", "Your Recent Tournaments"),
     ("home.visitedTournaments.note", "Filter does not apply to Your Recent Tournaments"),
     ("home.upcomingTournaments", "Upcoming Tournaments"),
@@ -560,8 +560,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("tournament.none", "No games have been played yet."),
     // A tournament's players' page, when it has none.
     ("players.none", "No players have been added yet."),
-    // A tournament's commentaries page, in the old site's words: how a
-    // commentary is listed, and the link to start one.
+    // A tournament's commentaries page, in the words it has always
+    // had: how a commentary is listed, and the link to start one.
     ("commentaries.by", "by"),
     ("commentaries.start", "Start new commentary"),
     // The page that starts a commentary.
@@ -657,8 +657,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("orderOfPlay.none", "No games have been played yet."),
     ("orderOfPlay.column.game", "Game"),
     ("orderOfPlay.column.date", "Date"),
-    // A knockout's rounds, named as the old site named them, counted back from
-    // the last, and a bye drawn in place of a player.
+    // A knockout's rounds, named, counted back from the last, and a bye drawn
+    // in place of a player.
     ("knockout.round.final", "Final"),
     ("knockout.round.semis", "Semi Finals"),
     ("knockout.round.quarters", "Quarter Finals"),
@@ -707,8 +707,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("years.earlier", "Earlier years"),
 
     // The admin's words. The admin draws them in the browser, so the server
-    // says them into its page as it sends it (adminPage.ts): these, and the
-    // tournament's refusals below.
+    // says them into its page as it sends it: these, and the tournament's
+    // refusals below.
     ("admin.newerBuild.message", "A newer version of this site is available."),
     ("admin.newerBuild.reload", "Reload"),
     ("admin.title", "Admin"),
@@ -795,7 +795,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // Said in place of the tabs, for a refusal with no words of its own.
     ("admin.view.otherwise", "This tournament cannot be run from here."),
     // The administrator's, to delete a tournament that was only a test and tell
-    // its managers (DeleteTournament.feature). In English alone, as the email
+    // its managers (delete_tournament.feature). In English alone, as the email
     // it sends is (written_in_english_only.rs).
     ("admin.deleteTournament.open", "Delete"),
     ("admin.deleteTournament.title", "Delete this tournament?"),
@@ -983,7 +983,6 @@ Regards,
     ),
     ("admin.countries.title", "Countries"),
     ("admin.countries.none", "No tournament is played in a country the lists do not name"),
-    ("admin.countries.oldSite", "Old site"),
     ("admin.countries.otherwise", "Something went wrong on the site."),
     // The page for taking the site over, and what it refuses with.
     ("admin.emergency.title", "In case of emergency"),

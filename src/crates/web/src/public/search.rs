@@ -1,7 +1,7 @@
-//! The results of searching the website, as `search.ts` is for the TypeScript site: the
-//! tournaments, the players and the competitions whose names the words typed are found in
-//! (search.feature). The search box is in the header of every page (layout.rs), a form that is sent
-//! as any is, so the page needs no scripting and what was asked is in its address.
+//! The results of searching the website: the tournaments, the players and the competitions whose
+//! names the words typed are found in (search.feature). The search box is in the header of every
+//! page (layout.rs), a form that is sent as any is, so the page needs no scripting and what was
+//! asked is in its address.
 
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -76,7 +76,7 @@ pub fn register_search_page(
 }
 
 // What the address gives `name`, as one piece of text, or nothing where it gives none. Given
-// twice, it is no text at all, as the TypeScript site reads a field the address gives as a list.
+// twice, it is no text at all.
 pub(crate) fn typed_in(fields: &[(String, String)], name: &str) -> String {
     let mut given = fields.iter().filter(|(field, _)| field == name);
     match (given.next(), given.next()) {

@@ -241,13 +241,12 @@ struct Kept {
 
 /// What each file was last found to hold, by where it is. The site reads its files once, as it
 /// starts, so in life this is never asked twice; a spec run builds the site for each scenario
-/// that needs one of its own, and in the TypeScript site this is converted from, reading every
-/// file each time was about a third of what a build took. A file is read again when its size or
-/// the time it was last changed is not what it was, which is what a deploy moves. One changed
-/// to the same size without its time moving is missed, which a deploy does not do, since it
-/// puts files down long after the ones they replace (`asset_names.feature`). Kept for the life
-/// of the process, which is as long as the answer could be wanted, and no longer than the files
-/// could be.
+/// that needs one of its own, and reading every file each time was once about a third of what a
+/// build took. A file is read again when its size or the time it was last changed is not what
+/// it was, which is what a deploy moves. One changed to the same size without its time moving
+/// is missed, which a deploy does not do, since it puts files down long after the ones they
+/// replace (`asset_names.feature`). Kept for the life of the process, which is as long as the
+/// answer could be wanted, and no longer than the files could be.
 static KEPT: Mutex<BTreeMap<PathBuf, Kept>> = Mutex::new(BTreeMap::new());
 
 fn code_of(path: &Path) -> io::Result<String> {
@@ -306,11 +305,10 @@ pub const ASSET_REQUESTS_A_MINUTE: u32 = 3000;
 /// How long an address's count is kept before it begins again.
 const A_MINUTE: Duration = Duration::from_secs(60);
 
-/// How many addresses are counted at once. The five thousand of the TypeScript site's rate
-/// limiter by default is few enough that a run of requests from many addresses, which a range of
-/// IPv6 addresses makes cheap, pushes an address out and so begins its count again; this many
-/// takes twenty times the run. It is no defence against one who has the range, each address of
-/// which is counted by itself, as it is in the TypeScript site. An address costs a few dozen
+/// How many addresses are counted at once. Five thousand is few enough that a run of requests
+/// from many addresses, which a range of IPv6 addresses makes cheap, pushes an address out and
+/// so begins its count again; this many takes twenty times the run. It is no defence against one
+/// who has the range, each address of which is counted by itself. An address costs a few dozen
 /// bytes.
 const ADDRESSES_COUNTED: usize = 100_000;
 
@@ -444,10 +442,10 @@ fn told_to_wait(wait: Duration) -> Response {
 }
 
 /// Each address's count, which begins with the address's first request and is forgotten a minute
-/// after, or after the window it was made with, as the TypeScript site's rate limiter counts.
-/// Shared with the limit on questions to the help (`help_search.rs`), which counts by the machine's
-/// clock as this does, and with the allowances of the public API (`api/v1/rate_limit.rs`), which
-/// count a day as well as a minute and by a key as well as by an address.
+/// after, or after the window it was made with. Shared with the limit on questions to the help
+/// (`help_search.rs`), which counts by the machine's clock as this does, and with the allowances of
+/// the public API (`api/v1/rate_limit.rs`), which count a day as well as a minute and by a key as
+/// well as by an address.
 pub(crate) struct Counts {
     window: Duration,
     by_address: HashMap<String, Count>,

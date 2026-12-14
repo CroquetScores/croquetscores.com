@@ -1,8 +1,7 @@
-//! The help as the site reads it: the pages of every language that scripts/build-help.mjs wrote,
-//! read from disk when one is asked for, as `helpLibrary.ts` reads them for the TypeScript site
-//! (`help_library.feature`). The help is rarely read and there are a few hundred pages, so keeping
-//! them in memory would cost every site time to start and room to run for the sake of a few
-//! milliseconds on a page few readers open.
+//! The help as the site reads it: the pages of every language that the build of the help wrote,
+//! read from disk when one is asked for (`help_library.feature`). The help is rarely read and
+//! there are a few hundred pages, so keeping them in memory would cost every site time to start
+//! and room to run for the sake of a few milliseconds on a page few readers open.
 //!
 //! The build writes a page "a/b" as a/b.json, and the page of a folder "a" as a/index.json, which
 //! is how they sit among the files they were written from. A site that has not been built has no
@@ -109,10 +108,9 @@ impl HelpLibrary {
     }
 }
 
-// The file `parts` name beneath `folder`, with their dots taken out as `resolve` takes them out
-// for the TypeScript site: from the parts as written and not from the disk, so that what is
-// judged is what was asked for, and a folder that is not there can be climbed back out of as it
-// can there. Nothing where what is left is not beneath the folder.
+// The file `parts` name beneath `folder`, with their dots taken out: from the parts as written
+// and not from the disk, so that what is judged is what was asked for, and a folder that is not
+// there can be climbed back out of. Nothing where what is left is not beneath the folder.
 fn resolved_beneath(folder: &Path, parts: &[&str]) -> Option<PathBuf> {
     let mut beneath: Vec<&OsStr> = Vec::new();
     for part in parts {

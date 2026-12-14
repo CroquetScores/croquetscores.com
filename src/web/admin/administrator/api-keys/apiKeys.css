@@ -1,4 +1,4 @@
-/* The keys of each account (apiKeys.feature): a table with a row for each key,
+/* The keys of each account (api_keys.feature): a table with a row for each key,
    its name, the two limits as fields and Save. A key's name wraps rather than
    being cut short. */
 .api-key-limits {

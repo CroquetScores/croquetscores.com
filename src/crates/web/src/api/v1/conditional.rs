@@ -1,11 +1,11 @@
 //! How a read of the API says whether an answer has changed, which every read does alike
-//! (tournaments.feature), as `conditional.ts` says it for the TypeScript site: a mark of what it
-//! said, the date it last changed, and nothing but a 304 where the app already has it.
+//! (tournaments.feature): a mark of what it said, the date it last changed, and nothing but a
+//! 304 where the app already has it.
 //!
 //! An answer is written here as JSON text, its fields in the order they are given, and not as a
 //! `serde_json` value, which keeps an object's fields in the order of their names: a mark is made
-//! of the words, and made of them in the TypeScript site's order it is the mark that site gives,
-//! so that an app moved from one site to the other is not told everything has changed.
+//! of the words, and made of them in a fixed order it is the mark apps have been given, so that
+//! an app is not told everything has changed.
 
 use axum::http::header::{
     CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_MODIFIED_SINCE, IF_NONE_MATCH, LAST_MODIFIED,
@@ -117,7 +117,7 @@ pub fn send_conditionally(
 /// by its mark: where the app sends no mark, an answer that has not changed since the date it sends
 /// is answered not modified. Dates are said to the second, so a change within the second the app
 /// was told of is not seen by comparing more finely than it was told. A mark, where one is sent,
-/// decides alone, as the TypeScript site has it.
+/// decides alone.
 #[must_use]
 pub fn send_conditionally_by_date(
     headers: &HeaderMap,

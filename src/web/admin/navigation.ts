@@ -1,5 +1,5 @@
 // Moving between the admin's pages without the browser loading the page again
-// (App.feature). The address is changed in place and App draws whichever page
+// (app.feature). The address is changed in place and App draws whichever page
 // it names, as it does when the browser's back button changes it.
 
 /** Where the admin is, as its pages' links write it. */

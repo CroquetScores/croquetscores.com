@@ -1,8 +1,7 @@
 //! `npm run db:rebuild-read-models -- --minutes 20`: makes every read model again from every event
 //! kept, in one transaction, so that a rebuild that fails leaves them as they were
-//! (`rebuild_read_models_cli.feature`), as `scripts/rebuild-read-models.mjs` does for the
-//! TypeScript site. Database access is turned off while it runs, and on again when it is done.
-//! Whatever `DATABASE_URL` names is rebuilt, and nothing is asked first.
+//! (`rebuild_read_models_cli.feature`). Database access is turned off while it runs, and on again
+//! when it is done. Whatever `DATABASE_URL` names is rebuilt, and nothing is asked first.
 //!
 //! It goes through the application the site is put together as, rather than putting the read
 //! models together a second time here: a list kept in two places is a read model one of them

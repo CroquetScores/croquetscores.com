@@ -1,8 +1,7 @@
-//! The two forms of a tournament's commentaries, drawn alike, as `startCommentary.ts` and
-//! `changeCommentaryTitle.ts` are for the TypeScript site: the page that starts a commentary, at
-//! the tournament's commentaries page followed by "create" (startCommentary.feature), and the page
-//! that changes a commentary's title, at its address followed by "edit", reached from the pencil
-//! beside its title (changeCommentaryTitle.feature).
+//! The two forms of a tournament's commentaries, drawn alike: the page that starts a commentary, at
+//! the tournament's commentaries page followed by "create" (`start_commentary.feature`), and the
+//! page that changes a commentary's title, at its address followed by "edit", reached from the
+//! pencil beside its title (`change_commentary_title.feature`).
 //!
 //! Starting one asks for a title and nothing else: what the commentary says is written on its own
 //! page, which the reader is taken to once it is started. It is where a reader begins to write, so

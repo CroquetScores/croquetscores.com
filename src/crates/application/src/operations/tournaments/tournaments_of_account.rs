@@ -2,8 +2,7 @@
 //! lists them, and the part each account has in each tournament, as a read model keeps them, so
 //! that nothing asked on every request replays a tournament's events to find out (#699). The
 //! application names what it asks; the infrastructure keeps the answer. Asking for the tournaments
-//! of the account the reader is signed in to is here too (`tournaments_of_account.feature`), as
-//! `TournamentsOfAccount.ts` holds both for the TypeScript site.
+//! of the account the reader is signed in to is here too (`tournaments_of_account.feature`).
 
 use std::str::FromStr;
 use std::sync::Arc;
@@ -34,7 +33,7 @@ pub enum PartInTournament {
 }
 
 impl PartInTournament {
-    /// The part as the API writes it, and as the TypeScript site names it.
+    /// The part as the API writes it, and.
     #[must_use]
     pub const fn code(self) -> &'static str {
         match self {
@@ -69,7 +68,7 @@ pub enum PartInList {
 }
 
 impl PartInList {
-    /// The part as the TypeScript site names it.
+    /// The part.
     #[must_use]
     pub const fn code(self) -> &'static str {
         match self {
@@ -209,9 +208,7 @@ pub struct TournamentsOfAccount {
     pub account: String,
     /// The website being read, by its host.
     pub website: String,
-    /// The year they start in. The TypeScript site refuses one that is not a whole number as
-    /// `TournamentsOfAccount.YearNotWhole`; here it is whole by its type, so there is nothing to
-    /// refuse.
+    /// The year they start in.
     pub year: i32,
 }
 
@@ -269,8 +266,8 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentsOfAccountHandler<
             .load(&id)
             .await?
             .map_or(Asker::Account(id), |account| account.asker());
-        // After the account, as the TypeScript site does, so that a request wrong in both is
-        // refused for the account in both.
+        // After the account, so that a request wrong in both is refused for the account in
+        // both.
         let website = Website::from_str(&query.website).map_err(as_refusal)?;
         match asker {
             Asker::Administrator(_) => self.by_account.every_tournament(website, query.year).await,

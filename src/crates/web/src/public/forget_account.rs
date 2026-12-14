@@ -1,5 +1,5 @@
 //! Where a reader signed in has their account forgotten, asked for twice over because it cannot be
-//! undone, as `forgetAccount.ts` is for the TypeScript site.
+//! undone.
 //!
 //! The first asking is this page without a link: it emails a link to the account's own address,
 //! so that whoever asks has to be able to read the account's email as well as be signed in to it.

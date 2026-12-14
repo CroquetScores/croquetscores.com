@@ -133,15 +133,15 @@ impl Said {
         text.map_or(Self::Nothing, Self::text)
     }
 
-    // Two spaces for each step in, and a line to each thing, as the TypeScript site writes it, so
-    // that a folder written by either site is the same, byte for byte.
+    // Two spaces for each step in, and a line to each thing, so that a folder written by one run
+    // is the same, byte for byte, as one written by another.
     fn written(&self, depth: usize, into: &mut String) {
         match self {
             Self::Nothing => into.push_str("null"),
             Self::Flag(flag) => into.push_str(if *flag { "true" } else { "false" }),
             Self::Number(number) => into.push_str(&number.to_string()),
             Self::Text(text) => into.push_str(&serde_json::Value::from(text.as_str()).to_string()),
-            // A list of nothing is closed on the line it opens, as the TypeScript site writes it.
+            // A list of nothing is closed on the line it opens.
             Self::List(said) if said.is_empty() => into.push_str("[]"),
             Self::List(said) => {
                 into.push('[');
@@ -357,9 +357,9 @@ fn is_not_of_kind(failure: &Failure, code: &str) -> bool {
         .is_some_and(|refused| refused.code() == code)
 }
 
-// A competition is asked for as each kind in turn, as the TypeScript site asks, and any refusal
-// but that it is of another kind fails the run: a competition left out of a file would be lost
-// from the folder's history without anyone being told.
+// A competition is asked for as each kind in turn, and any refusal but that it is of another
+// kind fails the run: a competition left out of a file would be lost from the folder's history
+// without anyone being told.
 async fn competition_of(
     world: &dyn ExportWorld,
     website: &str,
@@ -729,7 +729,7 @@ fn write_file(world: &dyn ExportWorld, path: &Path, text: &str) -> std::io::Resu
 // script wrote. Whether it did is asked of each file before it is taken away.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
-    reason = "the TypeScript site's script takes `.json` as it is written, and so does this"
+    reason = "the script writes `.json` in lower case, and takes only what it wrote"
 )]
 fn tournament_files_in(folder: &Path) -> std::io::Result<Vec<String>> {
     fn folders_in(folder: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
@@ -752,8 +752,8 @@ fn tournament_files_in(folder: &Path) -> std::io::Result<Vec<String>> {
             for entry in std::fs::read_dir(sport_folder)? {
                 let entry = entry?;
                 let name = entry.file_name().to_string_lossy().into_owned();
-                // Anything but a folder, as the TypeScript site has it, so that a link to a file is
-                // taken away as the file would be.
+                // Anything but a folder, so that a link to a file is taken away as the file would
+                // be.
                 if !entry.file_type()?.is_dir() && name.ends_with(".json") {
                     found.push(format!("{year}/{sport}/{name}"));
                 }
@@ -798,8 +798,8 @@ fn remove_files_not_wanted(
 }
 
 // A count said as a person would say it, "1 tournament was" and "2 tournaments were", since the
-// lines are read by whoever ran the script. The TypeScript site groups thousands with commas; no
-// run has had a thousand of anything to say.
+// lines are read by whoever ran the script. Thousands are grouped with commas; no run has had a
+// thousand of anything to say.
 fn counted(count: usize, one: &str, many: &str) -> String {
     if count == 1 {
         format!("1 {one} was")
@@ -878,7 +878,7 @@ async fn pull(world: &dyn ExportWorld, folder: &Path, remote: &str) -> Result<Pu
 // name of JSON.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
-    reason = "the TypeScript site's script takes `.json` as it is written, and so does this"
+    reason = "the script writes `.json` in lower case, and takes only what it wrote"
 )]
 fn is_a_tournaments_name(name: &str) -> bool {
     let parts: Vec<&str> = name.split('/').collect();
@@ -959,7 +959,7 @@ fn listed(names: &[String]) -> String {
 }
 
 // The paths from the input, read literally, so that a name holding a character Git would read as
-// a pattern is never taken for others; the TypeScript site's Git is told the same by its world.
+// a pattern is never taken for others.
 const FROM_INPUT: [&str; 3] = [
     "--literal-pathspecs",
     "--pathspec-from-file=-",
@@ -1055,8 +1055,8 @@ const THE_REMOTE: &str = "(the remote)";
 
 // Each place in `text` where `found` finds what is to be hidden is replaced by what it answers
 // with, trying each place in turn as a pattern replaced throughout would. Written out here, and not
-// as patterns as the TypeScript site has them, since a library of patterns is a dependency this
-// crate does not otherwise need for two of them.
+// as patterns, since a library of patterns is a dependency this crate does not otherwise need for
+// two of them.
 fn hidden_where(text: &str, found: impl Fn(&[char]) -> Option<(usize, &'static str)>) -> String {
     let chars: Vec<char> = text.chars().collect();
     let mut said = String::new();
@@ -1073,8 +1073,8 @@ fn hidden_where(text: &str, found: impl Fn(&[char]) -> Option<(usize, &'static s
     said
 }
 
-// What the TypeScript site's patterns count as a space, which is not quite what Rust counts as
-// whitespace, so that the two hide the same text.
+// What JavaScript's patterns count as a space, which is not quite what Rust counts as
+// whitespace, so that the text hidden is the text hidden before.
 fn is_a_space(each: char) -> bool {
     each == '\u{feff}' || (each.is_whitespace() && each != '\u{85}')
 }
@@ -1088,13 +1088,13 @@ fn none_of(chars: &[char], not: &[char]) -> usize {
 }
 
 // `text` with the remote's address, and any password in any address, left out: Git says where it
-// could not reach, and an address may hold a password. The password and the host, with its port
-// and without, are hidden on their own as well as the whole address, the longest first, since a
-// failure may say the host without the rest. That is a little more than the TypeScript site hides,
-// which leaves a host without its port said. The name before the password is not hidden, since one
-// such as "git" is a word Git's own failures say; and so this is not `without_address`, which hides
-// it. What is hidden after that is whatever an address said that this was not told
-// of: who is signed in, after "//" and before "@", and an address written as "who@host:".
+// could not reach, and an address may hold a password. The password and the host, with its port and
+// without, are hidden on their own as well as the whole address, the longest first, since a failure
+// may say the host without the rest. That is a little more than was hidden before, which left a
+// host without its port said. The name before the password is not hidden, since one such as "git"
+// is a word Git's own failures say; and so this is not `without_address`, which hides it. What is
+// hidden after that is whatever an address said that this was not told of: who is signed in, after
+// "//" and before "@", and an address written as "who@host:".
 fn without_remote(text: &str, address: Option<&str>) -> String {
     let mut said = text.to_owned();
     if let Some(address) = address.filter(|address| !address.is_empty()) {

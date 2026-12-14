@@ -160,10 +160,9 @@ pub struct GoogleOpenIdConnect {
     // that sign-ins arriving together wait on the one fetch rather than each making its own.
     //
     // Nothing limits how often they are fetched again, and nothing fetches them again for their
-    // age, as the TypeScript site's library did both. A token reaches here only from Google
-    // itself, over the back channel, so a token naming a key that is not among them is Google
-    // having changed its keys and not somebody making Google be asked; and a key Google has stopped
-    // publishing signs nothing that arrives that way.
+    // age. A token reaches here only from Google itself, over the back channel, so a token naming a
+    // key that is not among them is Google having changed its keys and not somebody making Google
+    // be asked; and a key Google has stopped publishing signs nothing that arrives that way.
     keys: Mutex<Option<Vec<Jwk>>>,
 }
 
@@ -259,8 +258,7 @@ impl GoogleOpenIdConnect {
         checks.set_issuer(&self.endpoints.issuers);
         checks.set_audience(&[&self.credentials.client_id]);
         checks.set_required_spec_claims(&["exp", "iss", "aud"]);
-        // An expired token is expired: nothing is allowed for a clock that is out, as the
-        // TypeScript site allows nothing.
+        // An expired token is expired: nothing is allowed for a clock that is out.
         checks.leeway = 0;
         checks.validate_nbf = true;
         let payload = jsonwebtoken::decode::<Value>(&id_token, &key, &checks)
