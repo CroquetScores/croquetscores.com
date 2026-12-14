@@ -1,43 +1,68 @@
-//! The steps of `deploy_cli.feature`: the script's function with git, the settings and the
-//! connection to the server stood in for. What is under test is which commit is chosen and when
-//! the script refuses, and not git or ssh: nothing here reaches GitHub or a server, and nothing is
-//! deployed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
-//! tests besides (AI.md section 1).
+//! The steps of `deploy_cli.feature`: the script's function with git and GitHub stood in for.
+//! What is under test is which commit is chosen, when the script refuses, what the workflow is
+//! told and how the script ends, and not git or GitHub's command line: nothing here reaches GitHub
+//! or a server, and nothing is deployed. Not a harness of cargo's: cucumber reads the feature and
+//! calls them, and there are no tests besides (AI.md section 1).
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
-use croquetscores_infrastructure::deploy_cli::{DeployOptions, DeployWorld, run_deploy};
+use croquetscores_infrastructure::deploy_cli::{
+    DeployOptions, DeployWorld, GitHubCli, RunEnd, WorkflowRun, run_deploy,
+};
 use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 
-/// An address kept for writing about computers, which is nobody's.
-const ADDRESS: &str = "203.0.113.7";
+/// The page of the run the stand-in for GitHub starts. On an example repository, so that it is
+/// not taken for the address of a real run.
+const RUN_ADDRESS: &str = "https://github.com/example/example/actions/runs/123456789";
 
-/// What the server was given to deploy.
+/// A run of the Deploy workflow that was started, with what it was started from and told.
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Given {
-    host: String,
+struct Started {
+    from: String,
     commit: String,
     left_database_alone: bool,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct Scene {
     /// The commit each reference names, keyed by the full reference, as `refs/heads/trial`.
     references: BTreeMap<String, String>,
     on_github: BTreeSet<String>,
     github_out_of_reach: bool,
-    server_status: i32,
+    github_cli: GitHubCli,
+    run_end: RunEnd,
     /// What was asked of git, in the order it was: "fetch", or the reference looked up.
     asked: Mutex<Vec<String>>,
-    given: Mutex<Vec<Given>>,
+    started: Mutex<Vec<Started>>,
     said: Mutex<Vec<String>>,
+}
+
+// GitHub's command line ready and the run working, unless a scenario says otherwise, so that a
+// scenario about the commit does not have to set up the rest of the world to reach it.
+impl Default for Scene {
+    fn default() -> Self {
+        Self {
+            references: BTreeMap::new(),
+            on_github: BTreeSet::new(),
+            github_out_of_reach: false,
+            github_cli: GitHubCli::Ready,
+            run_end: RunEnd::Success,
+            asked: Mutex::default(),
+            started: Mutex::default(),
+            said: Mutex::default(),
+        }
+    }
 }
 
 #[async_trait]
 impl DeployWorld for Scene {
+    async fn github_cli(&self) -> GitHubCli {
+        self.github_cli
+    }
+
     /// Asks GitHub for what is new.
     ///
     /// # Panics
@@ -71,18 +96,33 @@ impl DeployWorld for Scene {
         self.on_github.contains(commit)
     }
 
-    /// Has the server deploy the commit, and gives the status it ended with.
+    /// Keeps what the run was started from and told, and gives the one run there is.
     ///
     /// # Panics
     ///
-    /// Where a lock on what was given has been poisoned by a panic while it was held.
-    async fn deploy(&self, host: &str, commit: &str, options: DeployOptions) -> i32 {
-        self.given.lock().expect("what was given").push(Given {
-            host: host.to_owned(),
-            commit: commit.to_owned(),
-            left_database_alone: options.skip_database_update,
-        });
-        self.server_status
+    /// Where a lock on what was started has been poisoned by a panic while it was held.
+    async fn start_workflow(
+        &self,
+        from: &str,
+        commit: &str,
+        options: DeployOptions,
+    ) -> Result<WorkflowRun, Failure> {
+        self.started
+            .lock()
+            .expect("what was started")
+            .push(Started {
+                from: from.to_owned(),
+                commit: commit.to_owned(),
+                left_database_alone: options.skip_database_update,
+            });
+        Ok(WorkflowRun {
+            id: 123_456_789,
+            address: RUN_ADDRESS.to_owned(),
+        })
+    }
+
+    async fn follow(&self, _run: &WorkflowRun) -> RunEnd {
+        self.run_end
     }
 
     /// Says `line` to whoever ran the script.
@@ -100,7 +140,6 @@ impl DeployWorld for Scene {
 
 #[derive(Debug, Default, World)]
 struct Deploying {
-    host: Option<String>,
     scene: Scene,
     exit: Option<Exit>,
 }
@@ -110,10 +149,10 @@ impl Deploying {
     ///
     /// # Panics
     ///
-    /// Where a lock on what was asked, given or said has been poisoned by a panic while it was
+    /// Where a lock on what was asked, started or said has been poisoned by a panic while it was
     /// held.
     async fn run(&mut self, args: &[String]) {
-        self.exit = Some(run_deploy(args, self.host.as_deref(), &self.scene).await);
+        self.exit = Some(run_deploy(args, &self.scene).await);
     }
 
     /// How the script ended.
@@ -143,43 +182,33 @@ impl Deploying {
         self.scene.asked.lock().expect("what was asked").clone()
     }
 
-    /// Every deploy the server was given, in the order it was given them.
+    /// Every run of the Deploy workflow that was started, in the order they were.
     ///
     /// # Panics
     ///
-    /// Where the script has not been run yet, or where a lock on what was given has been poisoned
-    /// by a panic while it was held.
-    fn given(&self) -> Vec<Given> {
+    /// Where the script has not been run yet, or where a lock on what was started has been
+    /// poisoned by a panic while it was held.
+    fn started(&self) -> Vec<Started> {
         let _ = self.exit();
-        self.scene.given.lock().expect("what was given").clone()
+        self.scene.started.lock().expect("what was started").clone()
     }
 
-    /// The one deploy the server was given.
+    /// The one run of the Deploy workflow that was started.
     ///
     /// # Panics
     ///
-    /// Where the server was given no deploy or more than one, or as `given` does: where the script
-    /// has not been run yet.
-    fn the_one_given(&self) -> Given {
-        let given = self.given();
-        assert_eq!(given.len(), 1, "The server was not given one commit.");
-        given[0].clone()
+    /// Where no run was started or more than one, or as `started` does: where the script has not
+    /// been run yet.
+    fn the_one_started(&self) -> Started {
+        let started = self.started();
+        assert_eq!(
+            started.len(),
+            1,
+            "Not one run of the Deploy workflow was started. It said: {}",
+            self.said()
+        );
+        started[0].clone()
     }
-}
-
-#[given(expr = "a server address")]
-fn a_server_address(world: &mut Deploying) {
-    world.host = Some(ADDRESS.to_owned());
-}
-
-#[given(expr = "no server address")]
-fn no_server_address(world: &mut Deploying) {
-    world.host = None;
-}
-
-#[given(expr = "the server address {string}")]
-fn the_server_address(world: &mut Deploying, address: String) {
-    world.host = Some(address);
 }
 
 // A commit on GitHub's copy of a branch is on GitHub by being there.
@@ -218,26 +247,31 @@ fn github_cannot_be_reached(world: &mut Deploying) {
     world.scene.github_out_of_reach = true;
 }
 
-#[given(expr = "the server's deploy ends with success")]
-fn the_servers_deploy_ends_with_success(world: &mut Deploying) {
-    world.scene.server_status = 0;
+#[given(expr = "GitHub's command line is not signed in")]
+fn github_cli_is_not_signed_in(world: &mut Deploying) {
+    world.scene.github_cli = GitHubCli::NotSignedIn;
 }
 
-#[given(expr = "the server's deploy ends with failure")]
-fn the_servers_deploy_ends_with_failure(world: &mut Deploying) {
-    world.scene.server_status = 1;
+#[given(expr = "GitHub's command line is not installed")]
+fn github_cli_is_not_installed(world: &mut Deploying) {
+    world.scene.github_cli = GitHubCli::NotInstalled;
 }
 
-#[given(expr = "the server's deploy ends with status {int}")]
-fn the_servers_deploy_ends_with_status(world: &mut Deploying, status: i32) {
-    world.scene.server_status = status;
+#[given(expr = "the Deploy workflow's run ends with success")]
+fn the_run_ends_with_success(world: &mut Deploying) {
+    world.scene.run_end = RunEnd::Success;
+}
+
+#[given(expr = "the Deploy workflow's run ends with failure")]
+fn the_run_ends_with_failure(world: &mut Deploying) {
+    world.scene.run_end = RunEnd::Failure;
 }
 
 /// Runs the script with no branch.
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, given or said has been poisoned by a panic while it was held, as
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
 /// `Deploying::run` says.
 #[when(expr = "the script is run with no branch")]
 async fn run_with_no_branch(world: &mut Deploying) {
@@ -248,7 +282,7 @@ async fn run_with_no_branch(world: &mut Deploying) {
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, given or said has been poisoned by a panic while it was held, as
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
 /// `Deploying::run` says.
 #[when(expr = "the script is run with the branch {string}")]
 async fn run_with_the_branch(world: &mut Deploying, name: String) {
@@ -259,7 +293,7 @@ async fn run_with_the_branch(world: &mut Deploying, name: String) {
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, given or said has been poisoned by a panic while it was held, as
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
 /// `Deploying::run` says.
 #[when(expr = "the script is run with the branches {string} and {string}")]
 async fn run_with_the_branches(world: &mut Deploying, first: String, second: String) {
@@ -270,7 +304,7 @@ async fn run_with_the_branches(world: &mut Deploying, first: String, second: Str
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, given or said has been poisoned by a panic while it was held, as
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
 /// `Deploying::run` says.
 #[when(expr = "the script is run with no branch and the flag {string}")]
 async fn run_with_the_flag(world: &mut Deploying, flag: String) {
@@ -281,7 +315,7 @@ async fn run_with_the_flag(world: &mut Deploying, flag: String) {
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, given or said has been poisoned by a panic while it was held, as
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
 /// `Deploying::run` says.
 #[when(expr = "the script is run with the branch {string} and the flag {string}")]
 async fn run_with_the_branch_and_the_flag(world: &mut Deploying, name: String, flag: String) {
@@ -292,79 +326,79 @@ async fn run_with_the_branch_and_the_flag(world: &mut Deploying, name: String, f
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, given or said has been poisoned by a panic while it was held, as
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
 /// `Deploying::run` says.
 #[when(expr = "the script is run with the flag {string} and the branch {string}")]
 async fn run_with_the_flag_and_the_branch(world: &mut Deploying, flag: String, name: String) {
     world.run(&[flag, name]).await;
 }
 
-/// Checks the server was given the one deploy, of the commit `commit`.
+/// Checks one run of the Deploy workflow was started, told to deploy the commit `commit`.
 ///
 /// # Panics
 ///
-/// Where the script has not been run yet, where the server was given no deploy, more than one, or
-/// one of another commit, or where a lock on what was given or said has been poisoned by a panic
-/// while it was held.
+/// Where the script has not been run yet, where no run was started, more than one, or one told
+/// another commit, or where a lock on what was started or said has been poisoned by a panic while
+/// it was held.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the server is given the commit {string}")]
-fn the_server_is_given_the_commit(world: &mut Deploying, commit: String) {
-    assert_eq!(
-        world.the_one_given().commit,
-        commit,
-        "It said: {}",
-        world.said()
-    );
+#[then(expr = "the Deploy workflow is started for the commit {string}")]
+fn started_for_the_commit(world: &mut Deploying, commit: String) {
+    assert_eq!(world.the_one_started().commit, commit);
 }
 
-/// Checks the one deploy the server was given went to the scenario's server address.
+/// Checks one run of the Deploy workflow was started, from the branch `branch`.
 ///
 /// # Panics
 ///
-/// Where the script has not been run yet, where the server was given no deploy, more than one, or
-/// one for another host, or where a lock on what was given has been poisoned by a panic while it
-/// was held.
-#[then(expr = "the commit is given to the server address")]
-fn the_commit_is_given_to_the_server_address(world: &mut Deploying) {
-    assert_eq!(world.the_one_given().host, ADDRESS);
+/// Where the script has not been run yet, where no run was started, more than one, or one from
+/// another branch, or where a lock on what was started or said has been poisoned by a panic while
+/// it was held.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the Deploy workflow is started from {string}")]
+fn started_from(world: &mut Deploying, branch: String) {
+    assert_eq!(world.the_one_started().from, branch);
 }
 
-/// Checks the script ran and the server was given no deploy.
+/// Checks the script ran and started no run of the Deploy workflow.
 ///
 /// # Panics
 ///
-/// Where the script has not been run yet, where the server was given a deploy, or where a lock on
-/// what was given has been poisoned by a panic while it was held.
-#[then(expr = "the server is given no commit")]
-fn the_server_is_given_no_commit(world: &mut Deploying) {
-    assert_eq!(world.given(), []);
+/// Where the script has not been run yet, where a run was started, or where a lock on what was
+/// started has been poisoned by a panic while it was held.
+#[then(expr = "the Deploy workflow is not started")]
+fn not_started(world: &mut Deploying) {
+    assert_eq!(world.started(), []);
 }
 
-/// Checks the one deploy the server was given leaves the database alone.
+/// Checks the one run of the Deploy workflow that was started was told to leave the database alone.
 ///
 /// # Panics
 ///
-/// Where the script has not been run yet, where the server was given no deploy, more than one, or
-/// one that updates the database, or where a lock on what was given has been poisoned by a panic
+/// Where the script has not been run yet, where no run was started, more than one, or one told to
+/// update the database, or where a lock on what was started or said has been poisoned by a panic
 /// while it was held.
-#[then(expr = "the server is told to leave the database alone")]
-fn the_server_is_told_to_leave_the_database_alone(world: &mut Deploying) {
-    assert!(world.the_one_given().left_database_alone);
+#[then(expr = "the Deploy workflow is told to leave the database alone")]
+fn told_to_leave_the_database_alone(world: &mut Deploying) {
+    assert!(world.the_one_started().left_database_alone);
 }
 
-/// Checks the one deploy the server was given updates the database.
+/// Checks the one run of the Deploy workflow that was started was not told to leave the database
+/// alone.
 ///
 /// # Panics
 ///
-/// Where the script has not been run yet, where the server was given no deploy, more than one, or
-/// one that leaves the database alone, or where a lock on what was given has been poisoned by a
+/// Where the script has not been run yet, where no run was started, more than one, or one told to
+/// leave the database alone, or where a lock on what was started or said has been poisoned by a
 /// panic while it was held.
-#[then(expr = "the server is not told to leave the database alone")]
-fn the_server_is_not_told_to_leave_the_database_alone(world: &mut Deploying) {
-    assert!(!world.the_one_given().left_database_alone);
+#[then(expr = "the Deploy workflow is not told to leave the database alone")]
+fn not_told_to_leave_the_database_alone(world: &mut Deploying) {
+    assert!(!world.the_one_started().left_database_alone);
 }
 
 /// Checks git was asked to fetch what is new from GitHub.
@@ -379,18 +413,6 @@ fn github_was_asked(world: &mut Deploying) {
         world.asked().contains(&"fetch".to_owned()),
         "GitHub was not asked."
     );
-}
-
-/// Checks the script ran and asked nothing of git.
-///
-/// # Panics
-///
-/// Where the script has not been run yet, where git was asked anything, or where a lock on what was
-/// asked has been poisoned by a panic while it was held.
-#[then(expr = "GitHub was not asked for what is new")]
-fn github_was_not_asked(world: &mut Deploying) {
-    let _ = world.exit();
-    assert_eq!(world.asked(), Vec::<String>::new());
 }
 
 /// Checks git was asked to fetch first, and a branch was looked up after.
@@ -442,6 +464,18 @@ fn exits_with_failure(world: &mut Deploying) {
 fn says(world: &mut Deploying, words: String) {
     let said = world.said();
     assert!(said.contains(&words), "It said: {said}");
+}
+
+/// Checks the deploy script said the address of the run it started.
+///
+/// # Panics
+///
+/// Where it did not, or where a lock on what was said has been poisoned by a panic while it was
+/// held.
+#[then(expr = "the deploy script says the address of the run")]
+fn says_the_address_of_the_run(world: &mut Deploying) {
+    let said = world.said();
+    assert!(said.contains(RUN_ADDRESS), "It said: {said}");
 }
 
 fn main() {

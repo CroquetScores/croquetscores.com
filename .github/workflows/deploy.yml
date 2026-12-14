@@ -1,14 +1,26 @@
 name: Deploy
 
-# Started by hand, from the Actions page or `gh workflow run deploy.yml`, and
-# not by a merge: a deploy is a decision, and the migration it runs cannot be
-# undone. It deploys the branch it is run on, which is main unless another is
-# chosen in "Use workflow from". The production environment below only lets
-# main read the key (deploying.md §8), so another branch is refused there and
-# not here; a branch is put up from the administrator's computer instead
-# (`npm run deploy`).
+# Started by hand, from the Actions page or by `npm run deploy`, and not by a
+# merge: a deploy is a decision, and the migration it runs cannot be undone. It
+# is always run from main, since the production environment below only lets
+# main read the key (deploying.md §8), and is told which commit to deploy, so
+# that a branch can be put up without its own copy of this workflow being
+# trusted with the key. With no commit it deploys the head of the branch it is
+# run from, which is what the Actions page's Run workflow does unless a commit
+# is typed in.
 on:
   workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to deploy, as 40 hexadecimal digits. Blank is the head of the branch the workflow is run from.
+        type: string
+        required: false
+        default: ""
+      skip-database-update:
+        description: Leave the database alone, with no copy of the data first and no migration after.
+        type: boolean
+        required: false
+        default: false
 
 # One deploy at a time, and the one running is never cancelled for a newer
 # run: a deploy stopped half way is the state deploying.md §5 is about. GitHub
@@ -37,8 +49,29 @@ jobs:
     permissions:
       contents: read
 
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+
     steps:
+      # Checked before it goes anywhere, and read from the environment rather
+      # than written into the script, so that what is typed as the commit is
+      # only ever a commit: anything but 40 hexadecimal digits is refused here,
+      # and the server's script refuses it again.
+      - name: Choose the commit
+        id: commit
+        env:
+          REQUESTED: ${{ inputs.commit }}
+        run: |
+          commit=${REQUESTED:-$GITHUB_SHA}
+          if ! [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The commit to deploy is not 40 hexadecimal digits."
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.commit.outputs.commit }}
 
       - name: Put the checkout where the server keeps it
         run: |
@@ -49,26 +82,42 @@ jobs:
       - run: rustup show active-toolchain
         working-directory: /srv/croquetscores/site/rust
 
-      # What was built for the last deploy, so that a deploy of a few changes builds only those.
-      - uses: actions/cache@v4
+      # What was built for the last deploy of main, so that a deploy of a few changes builds only
+      # those. Restored for any commit and saved only from a build of main's own head: every run is
+      # started from main, so a cache saved by a build of a branch's commit would be in main's
+      # scope and restored by the next deploy of main, with whatever that branch's build scripts
+      # had left in the registry or the target folder.
+      - uses: actions/cache/restore@v4
+        id: cache
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             /srv/croquetscores/site/rust/target
-          key: deploy-release-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}-${{ github.sha }}
+          key: deploy-release-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}-${{ steps.commit.outputs.commit }}
           restore-keys: |
             deploy-release-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}-
 
       - run: cargo build --release --locked --bins
         working-directory: /srv/croquetscores/site/rust
 
+      - if: steps.commit.outputs.commit == github.sha && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            /srv/croquetscores/site/rust/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
       # The programs the server runs, and the commit they were built from, which the server checks
       # against the commit it is told to put up (scripts/deploy.sh).
       - name: Pack the programs
         working-directory: /srv/croquetscores/site/rust/target/release
+        env:
+          COMMIT: ${{ steps.commit.outputs.commit }}
         run: |
-          echo "$GITHUB_SHA" > commit
+          echo "$COMMIT" > commit
           tar -czf "$RUNNER_TEMP/programs.tar.gz" commit \
             croquetscores-site \
             croquetscores-migrate \
@@ -132,21 +181,28 @@ jobs:
 
       # The programs go to the server on the standard input of the same connection, so that the
       # key still runs the deploy script and nothing else: there is no copy by scp to allow it.
-      - name: Deploy ${{ github.sha }}
+      # The commit and the flag are what the server's script is given as its command (sshd keeps
+      # it in SSH_ORIGINAL_COMMAND), and it checks both again before using either.
+      - name: Deploy ${{ needs.build.outputs.commit }}
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
-          COMMIT: ${{ github.sha }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          SKIP_DATABASE_UPDATE: ${{ inputs.skip-database-update }}
         # Named, because a step without a shell is run by `bash -e`, which has no
         # pipefail: the pipe to tee would then end with tee's status and a deploy
         # that failed would show as green.
         shell: bash
         run: |
+          command=("$COMMIT")
+          if [ "$SKIP_DATABASE_UPDATE" = true ]; then
+            command+=(--skip-database-update)
+          fi
           ssh -i ~/.ssh/deploy \
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             -o ServerAliveInterval=30 \
-            "deploy@$DEPLOY_HOST" "$COMMIT" <"$RUNNER_TEMP/programs.tar.gz" 2>&1 \
+            "deploy@$DEPLOY_HOST" "${command[@]}" <"$RUNNER_TEMP/programs.tar.gz" 2>&1 \
             | tee "$RUNNER_TEMP/deploy.log"
 
       # The script on the server is the one installed by hand, so a commit that

@@ -19,7 +19,7 @@
     "db:up": "docker compose up -d --wait && npm run dev:setup",
     "export:tournaments": "tsx scripts/export-tournaments.mjs",
     "summarise:log": "tsx scripts/summarise-log.mjs",
-    "deploy": "tsx scripts/deploy.mjs",
+    "deploy": "cargo run --locked --manifest-path rust/Cargo.toml --bin croquetscores-request-deploy --",
     "dev": "tsx watch src/web/server.ts",
     "dev:admin": "vite",
     "dev:rust": "node --env-file=.env scripts/dev-rust.mjs",
