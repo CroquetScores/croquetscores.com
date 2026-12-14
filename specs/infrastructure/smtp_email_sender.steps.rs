@@ -493,7 +493,7 @@ fn the_email_is_to(sending: &mut Sending, to: String) {
     let addresses: Vec<&str> = email
         .to()
         .into_iter()
-        .flat_map(|to| to.iter())
+        .flat_map(|to| to.mailboxes())
         .filter_map(|to| to.address())
         .collect();
     assert_eq!(addresses, [to.as_str()]);
@@ -509,7 +509,7 @@ fn the_email_is_from(sending: &mut Sending, from: String) {
     let addresses: Vec<&str> = email
         .from()
         .into_iter()
-        .flat_map(|from| from.iter())
+        .flat_map(|from| from.mailboxes())
         .filter_map(|from| from.address())
         .collect();
     assert_eq!(addresses, [from.as_str()]);

@@ -1198,7 +1198,7 @@ aws-lc-rs = { version = "1", features = ["ring-io"] }
 cucumber = "0.23.0"
 # Reading an email the scenarios' mail server was handed as a mail reader reads it, its encoded
 # subject and its body among it (smtp_email_sender.feature).
-mail-parser = "0.11"
+mail-parser = "1.0"
 # The certificate and key of the scenarios' mail server, read from PEM, and its side of the
 # encrypted connection, on aws-lc-rs as the sender's side is.
 rustls-pki-types = "1"
