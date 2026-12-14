@@ -65,7 +65,10 @@ const outcome = await runDeploy(process.argv.slice(2), {
           commit,
           ...(options.skipDatabaseUpdate ? ["--skip-database-update"] : []),
         ],
-        { stdio: "inherit" },
+        // Nothing on stdin: the server's script reads the programs built for the commit from
+        // there (deploying.md section 9), which only the Deploy workflow sends, so a deploy from
+        // here is told so at once rather than left waiting on the keyboard.
+        { stdio: ["ignore", "inherit", "inherit"] },
       );
       child.on("error", (failure) => {
         console.error(`ssh could not be run: ${failure.message}`);
