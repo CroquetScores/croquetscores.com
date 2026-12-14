@@ -1,10 +1,11 @@
 Feature: A script signs in to the server from the administrator's own computer
 
   An administrator who has to look at the server by hand, such as to run a
-  step of the server setup, signs in to it with a script. It is the same
-  sign-in the deploy script makes, to the same address in the same setting,
-  so the address is written once and the two cannot come to name different
-  servers. It is a shortcut and nothing more: it uses the
+  step of the server setup, signs in to it with a script. It signs in as the
+  account the server is deployed by, to the address in the server address
+  setting. The deploy script does not sign in to the server: it starts the
+  Deploy workflow in GitHub, which signs in with an address and a key of its
+  own, kept in GitHub. It is a shortcut and nothing more: it uses the
   administrator's own key, as signing in by hand does, and does not choose or
   change anything on the server.
 

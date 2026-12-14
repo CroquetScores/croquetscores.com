@@ -172,6 +172,21 @@ Feature: A script deploys from the administrator's own computer
       Then the deploy script exits with failure
       And the deploy script says "cli.github.com"
 
+    Scenario: GitHub refusing to start the Deploy workflow is a failure
+      Given GitHub refuses to start the Deploy workflow
+      When the script is run with no branch
+      Then the deploy script exits with failure
+
+    Scenario: GitHub refusing to start the Deploy workflow is said, with why
+      Given GitHub refuses to start the Deploy workflow
+      When the script is run with no branch
+      Then the deploy script says the reason GitHub gave
+
+    Scenario: A run GitHub refused to start is not followed
+      Given GitHub refuses to start the Deploy workflow
+      When the script is run with no branch
+      Then the Deploy workflow's run is not followed
+
   Rule: The script ends the way the run did
 
     The server's script refuses a commit that does not come after the one
@@ -179,6 +194,12 @@ Feature: A script deploys from the administrator's own computer
     the build in the workflow can fail before that. Either way the
     administrator needs to know, so the script's own exit follows the run and
     does not say all is well because the run was started.
+
+    A run that could not be followed to its end is a failure too, since it is
+    not known to have worked, but it is not said to have failed: it may still
+    be deploying, and an administrator told it failed might start putting the
+    old build back under it. The script ends by saying where it can be
+    watched, so that how it ends can be seen there.
 
     Scenario: A run that worked is a success
       Given the Deploy workflow's run ends with success
@@ -195,6 +216,21 @@ Feature: A script deploys from the administrator's own computer
       When the script is run with no branch
       Then the deploy script says "failed"
       And the deploy script says the address of the run
+
+    Scenario: A run that could not be followed to its end is a failure
+      Given the Deploy workflow's run cannot be followed to its end
+      When the script is run with no branch
+      Then the deploy script exits with failure
+
+    Scenario: A run that could not be followed to its end is not said as failed
+      Given the Deploy workflow's run cannot be followed to its end
+      When the script is run with no branch
+      Then the deploy script does not say "failed"
+
+    Scenario: A run that could not be followed to its end ends with where to watch it
+      Given the Deploy workflow's run cannot be followed to its end
+      When the script is run with no branch
+      Then the deploy script ends by saying the address of the run
 
   Rule: The database can be left alone
 

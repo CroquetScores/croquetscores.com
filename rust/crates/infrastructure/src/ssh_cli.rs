@@ -15,7 +15,7 @@ pub trait SshWorld: Send + Sync {
     fn say(&self, line: &str);
 }
 
-/// The account the deploy script signs in as, and the one the administrator uses on the server
+/// The account the Deploy workflow signs in as, and the one the administrator uses on the server
 /// (server-setup.md).
 pub const ACCOUNT: &str = "deploy";
 

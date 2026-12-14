@@ -1,5 +1,5 @@
 // "npm run ssh". Signs in to the server from the administrator's own computer,
-// at the address the deploy script uses (sshCli.feature).
+// at the address DEPLOY_SSH_HOST sets (sshCli.feature).
 import { spawn } from "node:child_process";
 
 import { loadEnvFile } from "../src/infrastructure/config/Config.js";
@@ -9,7 +9,7 @@ loadEnvFile();
 const outcome = await runSsh({
   host: process.env["DEPLOY_SSH_HOST"],
   // The administrator's own key, as they sign in by hand. The stay-alive is
-  // the deploy script's too, so that a long quiet session is not dropped.
+  // there so that a long quiet session is not dropped.
   signIn: (account, host) =>
     new Promise((done) => {
       const child = spawn(

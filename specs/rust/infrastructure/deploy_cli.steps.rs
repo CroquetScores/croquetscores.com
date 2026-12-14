@@ -5,6 +5,7 @@
 //! calls them, and there are no tests besides (AI.md section 1).
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
@@ -17,6 +18,10 @@ use cucumber::{World, given, then, when};
 /// The page of the run the stand-in for GitHub starts. On an example repository, so that it is
 /// not taken for the address of a real run.
 const RUN_ADDRESS: &str = "https://github.com/example/example/actions/runs/123456789";
+
+/// What the stand-in for GitHub says when it refuses to start the workflow. Written as GitHub's
+/// command line says it, so that the reason is one the administrator would recognise.
+const REFUSAL: &str = "HTTP 422: Workflow does not have 'workflow_dispatch' trigger";
 
 /// A run of the Deploy workflow that was started, with what it was started from and told.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,11 +38,13 @@ struct Scene {
     on_github: BTreeSet<String>,
     github_out_of_reach: bool,
     github_cli: GitHubCli,
+    refuses_to_start: bool,
     run_end: RunEnd,
     /// What was asked of git, in the order it was: "fetch", or the reference looked up.
     asked: Mutex<Vec<String>>,
     started: Mutex<Vec<Started>>,
     said: Mutex<Vec<String>>,
+    followed: AtomicBool,
 }
 
 // GitHub's command line ready and the run working, unless a scenario says otherwise, so that a
@@ -49,10 +56,12 @@ impl Default for Scene {
             on_github: BTreeSet::new(),
             github_out_of_reach: false,
             github_cli: GitHubCli::Ready,
+            refuses_to_start: false,
             run_end: RunEnd::Success,
             asked: Mutex::default(),
             started: Mutex::default(),
             said: Mutex::default(),
+            followed: AtomicBool::new(false),
         }
     }
 }
@@ -96,7 +105,8 @@ impl DeployWorld for Scene {
         self.on_github.contains(commit)
     }
 
-    /// Keeps what the run was started from and told, and gives the one run there is.
+    /// Keeps what the run was started from and told, and gives the one run there is. A refusal
+    /// keeps nothing, since GitHub started nothing.
     ///
     /// # Panics
     ///
@@ -107,6 +117,9 @@ impl DeployWorld for Scene {
         commit: &str,
         options: DeployOptions,
     ) -> Result<WorkflowRun, Failure> {
+        if self.refuses_to_start {
+            return Err(REFUSAL.into());
+        }
         self.started
             .lock()
             .expect("what was started")
@@ -122,6 +135,7 @@ impl DeployWorld for Scene {
     }
 
     async fn follow(&self, _run: &WorkflowRun) -> RunEnd {
+        self.followed.store(true, Ordering::SeqCst);
         self.run_end
     }
 
@@ -267,6 +281,16 @@ fn the_run_ends_with_failure(world: &mut Deploying) {
     world.scene.run_end = RunEnd::Failure;
 }
 
+#[given(expr = "the Deploy workflow's run cannot be followed to its end")]
+fn the_run_cannot_be_followed(world: &mut Deploying) {
+    world.scene.run_end = RunEnd::NotFollowed;
+}
+
+#[given(expr = "GitHub refuses to start the Deploy workflow")]
+fn github_refuses_to_start(world: &mut Deploying) {
+    world.scene.refuses_to_start = true;
+}
+
 /// Runs the script with no branch.
 ///
 /// # Panics
@@ -401,6 +425,22 @@ fn not_told_to_leave_the_database_alone(world: &mut Deploying) {
     assert!(!world.the_one_started().left_database_alone);
 }
 
+/// Checks the script ran and did not follow a run of the Deploy workflow.
+///
+/// # Panics
+///
+/// Where the script has not been run yet, where a run was followed, or where a lock on what was
+/// said has been poisoned by a panic while it was held.
+#[then(expr = "the Deploy workflow's run is not followed")]
+fn not_followed(world: &mut Deploying) {
+    let _ = world.exit();
+    assert!(
+        !world.scene.followed.load(Ordering::SeqCst),
+        "A run was followed. It said: {}",
+        world.said()
+    );
+}
+
 /// Checks git was asked to fetch what is new from GitHub.
 ///
 /// # Panics
@@ -476,6 +516,48 @@ fn says(world: &mut Deploying, words: String) {
 fn says_the_address_of_the_run(world: &mut Deploying) {
     let said = world.said();
     assert!(said.contains(RUN_ADDRESS), "It said: {said}");
+}
+
+/// Checks the deploy script did not say `words`.
+///
+/// # Panics
+///
+/// Where it did, or where a lock on what was said has been poisoned by a panic while it was held.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the deploy script does not say {string}")]
+fn does_not_say(world: &mut Deploying, words: String) {
+    let said = world.said();
+    assert!(!said.contains(&words), "It said: {said}");
+}
+
+/// Checks the deploy script said the reason the stand-in for GitHub gave for refusing.
+///
+/// # Panics
+///
+/// Where it did not, or where a lock on what was said has been poisoned by a panic while it was
+/// held.
+#[then(expr = "the deploy script says the reason GitHub gave")]
+fn says_the_reason_github_gave(world: &mut Deploying) {
+    let said = world.said();
+    assert!(said.contains(REFUSAL), "It said: {said}");
+}
+
+/// Checks the last thing the deploy script said has the address of the run it started. The last,
+/// because the address is also said as the run starts, and it is the closing line that an
+/// administrator reads to know what to do next.
+///
+/// # Panics
+///
+/// Where it did not, where it said nothing, or where a lock on what was said has been poisoned by
+/// a panic while it was held.
+#[then(expr = "the deploy script ends by saying the address of the run")]
+fn ends_by_saying_the_address_of_the_run(world: &mut Deploying) {
+    let said = world.scene.said.lock().expect("what was said").clone();
+    let last = said.last().expect("The script said nothing.");
+    assert!(last.contains(RUN_ADDRESS), "It ended: {last}");
 }
 
 fn main() {
