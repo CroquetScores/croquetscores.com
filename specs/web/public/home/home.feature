@@ -1196,6 +1196,10 @@ Feature: The home page lists recent results and upcoming tournaments
       When "Filter" is pressed
       Then "Seville" is not offered as a region
 
+    Scenario: A link that says one of Spain's provinces has the province's community chosen
+      When the page at "/?country=es&region=sev" is opened
+      Then the region chosen is "Andalusia"
+
     Scenario: A country not divided into regions offers no region
       Given the home page is open
       And "Malta" is chosen as the country

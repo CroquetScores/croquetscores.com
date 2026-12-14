@@ -168,9 +168,9 @@ Feature: The countries there are
   Rule: A code a region was once known by finds the region it is part of now
 
     A code once given is refused where it is still one of the country's
-    regions, since there would be no saying which of the two it means, and
-    where the region it is given for is not one of the country's, since it
-    would find nothing.
+    regions, or is given twice, since there would be no saying which of the
+    two it means, and where the region it is given for is not one of the
+    country's, since it would find nothing.
 
     Scenario: A code once given finds the region it is part of now
       Given the name "Spain" for "es"
@@ -205,6 +205,15 @@ Feature: The countries there are
       And the code "and" once given in "es" for the region "and"
       When the countries are made
       Then it is refused for breaking "Countries.FormerCodeStillARegion"
+
+    Scenario: A code once given twice for one country is refused
+      Given the name "Spain" for "es"
+      And the region "and" called "Andalusia" in "es"
+      And the region "ara" called "Aragon" in "es"
+      And the code "hue" once given in "es" for the region "and"
+      And the code "hue" once given in "es" for the region "ara"
+      When the countries are made
+      Then it is refused for breaking "Countries.FormerCodeGivenTwice"
 
     Scenario: A code once given for a region the country does not have is refused
       Given the name "Spain" for "es"
