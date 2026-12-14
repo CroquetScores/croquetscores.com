@@ -15,7 +15,8 @@ Feature: A player's page lists the tournaments they have played in
   "Tournament", with a row for each tournament, once, however many of its
   competitions they are in. The date is the days the tournament runs, written
   as the home page's lists write them with the year after, as "03-05 Oct 2026",
-  since a player's tournaments are of several years. The tournament's name
+  since a player's tournaments are of several years; on a phone they are
+  shorter, as the other lists' are (below). The tournament's name
   leads to the player's own page in that tournament, at the tournament's
   address followed by "players" and the player's slug there, as
   "/2026/ac/spring-open/players/sam-someone".
@@ -169,6 +170,53 @@ Feature: A player's page lists the tournaments they have played in
       And "organiser@example.com" has added the player "Sam Someone" to "New Year Open"
       When the page at "/players/sam-someone" is opened
       Then the first row is dated "30 Dec 2026-02 Jan 2027"
+
+  Rule: On a phone the dates are as short as the other lists', and a tournament of this year says no year
+
+    A player's tournaments are of several years, so their dates are written as
+    the tournaments a reader visited are (`visited_tournaments.feature`): on a
+    phone, a year that is this year by the server's clock is left out, any
+    other is put on a line of its own beneath the dates, and dates that run
+    into another month may break before their hyphen, so that the column is as
+    narrow as the other lists' and the names have the rest. From a tablet's
+    width every year is said beside the dates.
+
+    A tournament over a new year is "30 Dec", with this year left out, and then
+    "-02 Jan" with "2027" beneath it. How the second end and its year fall into
+    lines is the browser's, so only the first line and the other year are
+    held.
+
+    Background:
+      Given a viewport 375 pixels wide
+
+    Scenario: A tournament of this year says no year on a phone
+      When the page at "/players/sam-someone" is opened
+      Then the dates of the first row are on 1 line
+      And the first line of the dates of the first row is "03-05 Oct"
+
+    Scenario: A tournament of another year says its year on a second line
+      Given the tournament is to start at "2027-03-20T00:00:00Z"
+      And the tournament is to finish at "2027-03-21T00:00:00Z"
+      And "organiser@example.com" has created the tournament "Next Year Open"
+      And "organiser@example.com" has added the player "Sam Someone" to "Next Year Open"
+      When the page at "/players/sam-someone" is opened
+      Then the dates of the first row are on 2 lines
+      And the second line of the dates of the first row is "2027"
+
+    Scenario: A tournament over a new year says each year beneath its end
+      Given the tournament is to start at "2026-12-30T00:00:00Z"
+      And the tournament is to finish at "2027-01-02T00:00:00Z"
+      And "organiser@example.com" has created the tournament "New Year Open"
+      And "organiser@example.com" has added the player "Sam Someone" to "New Year Open"
+      When the page at "/players/sam-someone" is opened
+      Then the first line of the dates of the first row is "30 Dec"
+      And the dates of the first row say "2027"
+
+    Scenario: From a tablet's width the dates and their year are on one line
+      Given a viewport 768 pixels wide
+      When the page at "/players/sam-someone" is opened
+      Then the dates of the first row are on 1 line
+      And the first row is dated "03-05 Oct 2026"
 
   Rule: The tournament leads to the player's page in it
 
@@ -353,13 +401,6 @@ Feature: A player's page lists the tournaments they have played in
       And "organiser@example.com" has added the player "Sam Someone" to "Bartholomew Montgomery-Fitzwilliam Memorial Open"
       When the page at "/players/sam-someone" is opened
       Then the page is no wider than the window
-
-    Scenario: On a phone the dates of a tournament stay on one line
-      Given a viewport 375 pixels wide
-      And "organiser@example.com" has created the tournament "Bartholomew Montgomery-Fitzwilliam Memorial Open"
-      And "organiser@example.com" has added the player "Sam Someone" to "Bartholomew Montgomery-Fitzwilliam Memorial Open"
-      When the page at "/players/sam-someone" is opened
-      Then the dates of the first row are on one line
 
   Rule: Every word the page says is in the reader's language
 

@@ -546,8 +546,7 @@ fn dates_broken(written: &str) -> String {
 }
 
 // The dates of `tournament` as `listing` says them: with their year where it is a list over more
-// than one, each year marked where it is this year, so that a phone can leave out the year a
-// reader is in and put any other on a line of its own.
+// than one, each year marked where it is this year.
 fn dates_of(listing: &Listing<'_>, tournament: &TournamentOfWebsite, language: &str) -> String {
     let (starts, finishes) = (&tournament.starts, &tournament.finishes);
     if !listing.with_year {
@@ -556,6 +555,17 @@ fn dates_of(listing: &Listing<'_>, tournament: &TournamentOfWebsite, language: &
     let Some(this_year) = listing.this_year else {
         return dates_broken(&dated_with_year(starts, finishes, language));
     };
+    dates_of_any_year(starts, finishes, language, this_year)
+}
+
+/// The dates from `starts` to `finishes`, each written as the year, the month and the day, as the
+/// lists of tournaments of any year write them, already escaped: each year marked where it is
+/// `this_year`, so that a phone can leave out the year a reader is in and put any other on a line
+/// of its own, and dates that run into another month broken before their hyphen
+/// (assets/site.css). The tournaments a reader visited, those a search finds and a player's are
+/// all of any year, and are written by this alone so that they cannot come to differ.
+#[must_use]
+pub fn dates_of_any_year(starts: &str, finishes: &str, language: &str, this_year: &str) -> String {
     let year = |said: &str| {
         format!(
             r#"<span class="date-year{}"> {}</span>"#,

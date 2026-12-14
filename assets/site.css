@@ -1011,12 +1011,11 @@ body > .site-footer {
 
 /* The dates take the width of the widest and no more, in the lists found and on
    a player's page: a cell as narrow as a percentage can make it is stretched by
-   what is in it, which does not wrap, so that on a phone it is the
-   tournament's name that wraps. */
+   what is in it, which breaks only where the dates are written to (below), so
+   that on a phone it is the tournament's name that wraps. */
 .search-list .tournament-dates,
 .player-tournaments .tournament-dates {
   width: 1%;
-  white-space: nowrap;
 }
 
 .tournament-list .search-of {
@@ -2246,33 +2245,52 @@ main {
 /* On a phone the dates that run from one month into the next, "29 Oct-03 Dec",
    may break before their hyphen, so that the column can be as wide as dates in
    one month, "19-21 Nov", and no wider. Each end is kept whole, and from a
-   tablet's width there is room for them on one line again. */
-.tournament-list .tournament-dates:has(.date-part) {
+   tablet's width there is room for them on one line again. A player's
+   tournaments are a table of their own and not a list of tournaments, and are
+   dated as one is. */
+.tournament-list .tournament-dates:has(.date-part),
+.player-tournaments .tournament-dates:has(.date-part) {
   white-space: normal;
 }
 
-.tournament-list .date-part {
+.tournament-list .date-part,
+.player-tournaments .date-part {
   white-space: nowrap;
 }
 
-/* The year of a tournament in the list of those visited: on a phone it is left
-   out where it is this year's, and otherwise is beneath the dates, so that it
-   does not widen their column. From a tablet's width it is beside them. */
-.tournament-list .date-year {
+/* The year of a tournament in a list of any year, those visited, those found
+   and a player's: on a phone it is left out where it is this year's, and
+   otherwise is beneath the dates, so that it does not widen their column. From
+   a tablet's width it is beside them. */
+.tournament-list .date-year,
+.player-tournaments .date-year {
   display: block;
 }
 
-.tournament-list .date-year-current {
+.tournament-list .date-year-current,
+.player-tournaments .date-year-current {
   display: none;
 }
 
 @media (min-width: 40rem) {
-  .tournament-list .tournament-dates:has(.date-part) {
+  .tournament-list .tournament-dates:has(.date-part),
+  .player-tournaments .tournament-dates:has(.date-part) {
     white-space: nowrap;
   }
 
+  /* Chromium still breaks at a <wbr> in a cell that is nowrap where the cell
+     is squeezed to its narrowest, as the search's and a player's dates are by
+     their width of 1%, so the break is taken away here and not only
+     forbidden. */
+  .tournament-list .tournament-dates wbr,
+  .player-tournaments .tournament-dates wbr {
+    display: none;
+  }
+
   .tournament-list .date-year,
-  .tournament-list .date-year-current {
+  .tournament-list .date-year-current,
+  .player-tournaments .date-year,
+  .player-tournaments .date-year-current {
     display: inline;
   }
 }

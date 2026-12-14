@@ -5,6 +5,7 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use url::Url;
 
+use crate::support::drawn_lines::lines_drawn;
 use crate::support::marks::{is_marked, unmarked_within};
 use crate::support::matching::exactly;
 use crate::support::menu_link::menu_link;
@@ -497,23 +498,51 @@ async fn the_competitions_found_are_before_the_players_found(world: &mut WebWorl
     assert!(competitions < players, "{}", headings.join(", "));
 }
 
-#[then(regex = r"^the dates of the (found tournaments|found competitions) are on one line$")]
-async fn the_dates_of_the_found_are_on_one_line(world: &mut WebWorld, which: String) {
-    let cell = world
+// The dates of the row of `name` in a table of what was found, "found tournaments" or "found
+// competitions".
+fn dates_found(world: &WebWorld, which: &str, name: &str) -> Locator {
+    world
         .page()
         .locator(format!(
-            r#"main section[data-list="{}"] .tournament-dates"#,
+            r#"main section[data-list="{}"] tbody tr"#,
             &which[6..]
         ))
-        .first();
-    let lines = cell
-        .evaluate::<f64, ()>(
-            "(element) => element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)",
-            None,
+        .filter(
+            FilterOptions::default().has(
+                world
+                    .page()
+                    .locator(format!("a.search-name >> {}", exactly(name))),
+            ),
         )
-        .await
-        .unwrap_or_else(|failure| panic!("The dates could not be measured: {failure}"));
-    assert!(lines < 2.0, "The dates are on more than one line.");
+        .locator(".tournament-dates")
+}
+
+#[then(
+    regex = r#"^the dates of "(.*)" in the (found tournaments|found competitions) are on (\d+) lines?$"#
+)]
+async fn the_dates_of_in_the_found_are_on_lines(
+    world: &mut WebWorld,
+    name: String,
+    which: String,
+    count: usize,
+) {
+    let lines = lines_drawn(&dates_found(world, &which, &name)).await;
+    assert_eq!(lines.len(), count, "They are {}.", lines.join(" / "));
+}
+
+#[then(
+    regex = r#"^the (first|second) line of the dates of "(.*)" in the (found tournaments|found competitions) is "(.*)"$"#
+)]
+async fn the_line_of_the_dates_of_in_the_found_is(
+    world: &mut WebWorld,
+    place: String,
+    name: String,
+    which: String,
+    expected: String,
+) {
+    let lines = lines_drawn(&dates_found(world, &which, &name)).await;
+    let line = lines.get(usize::from(place != "first"));
+    assert_eq!(line, Some(&expected), "They are {}.", lines.join(" / "));
 }
 
 #[then(regex = r#"^the (first|second|third) player found is "(.*)"$"#)]

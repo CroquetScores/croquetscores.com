@@ -5,6 +5,7 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use regex::Regex;
 
+use crate::support::drawn_lines::lines_drawn;
 use crate::support::marks::unmarked_within;
 use crate::support::matching::{escaped, exactly};
 use crate::support::modal_dialog::pattern_in_selector;
@@ -102,32 +103,28 @@ async fn the_first_row_is_dated(world: &mut WebWorld, dates: String) {
     assert_eq!(inner_text_of(&dates_of(&rows(world).first())).await, dates);
 }
 
-// The lines the words of a cell are drawn on. A range is drawn as a box for each piece of what is
-// in it, so the boxes are not the lines, and the boxes of one line are counted as one: a box
-// begins another line when it begins beneath the bottom of the line so far.
-#[then("the dates of the first row are on one line")]
-async fn the_dates_of_the_first_row_are_on_one_line(world: &mut WebWorld) {
-    let lines: u32 = dates_of(&rows(world).first())
-        .evaluate::<u32, ()>(
-            r"(cell) => {
-              const words = cell.ownerDocument.createRange();
-              words.selectNodeContents(cell);
-              const boxes = Array.from(words.getClientRects()).sort(
-                (one, other) => one.top - other.top,
-              );
-              let count = 0;
-              let bottom = -Infinity;
-              for (const box of boxes) {
-                if (box.top >= bottom - 1) count++;
-                bottom = Math.max(bottom, box.bottom);
-              }
-              return count;
-            }",
-            None,
-        )
-        .await
-        .unwrap_or_else(|failure| panic!("The dates could not be measured: {failure}"));
-    assert_eq!(lines, 1);
+#[then(regex = r"^the dates of the first row are on (\d+) lines?$")]
+async fn the_dates_of_the_first_row_are_on_lines(world: &mut WebWorld, count: usize) {
+    let lines = lines_drawn(&dates_of(&rows(world).first())).await;
+    assert_eq!(lines.len(), count, "They are {}.", lines.join(" / "));
+}
+
+#[then(regex = r#"^the (first|second) line of the dates of the first row is "(.*)"$"#)]
+async fn the_line_of_the_dates_of_the_first_row_is(
+    world: &mut WebWorld,
+    place: String,
+    expected: String,
+) {
+    let lines = lines_drawn(&dates_of(&rows(world).first())).await;
+    let line = lines.get(usize::from(place != "first"));
+    assert_eq!(line, Some(&expected), "They are {}.", lines.join(" / "));
+}
+
+// Said as it is drawn, so that a year a phone leaves out is not said.
+#[then(regex = r#"^the dates of the first row say "(.*)"$"#)]
+async fn the_dates_of_the_first_row_say(world: &mut WebWorld, words: String) {
+    let said = inner_text_of(&dates_of(&rows(world).first())).await;
+    assert!(said.contains(&words), "They say {said}.");
 }
 
 #[then(regex = r#"^there (is|is not) a row of "(.*)"$"#)]
