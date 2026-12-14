@@ -5,7 +5,10 @@
 //! (`tournament_lists.rs`).
 //!
 //! Above the filter are the tournaments the reader's device visited lately, which the filter does
-//! not narrow (`visited_tournaments.feature`, `visited_tournaments.rs`), and above them the alert
+//! not narrow (`visited_tournaments.feature`, `visited_tournaments.rs`). Each can be removed from
+//! that list by a form posted to the page's own address, which sends the reader back to it, so
+//! that removing one works with no scripting and leaves the reader where they were, filter and
+//! sorting alike. Above them is the alert
 //! that there is something new in the help for everybody, where the reader is to be told of it
 //! (`whats_new.feature`, `whats_new.rs`).
 //!
@@ -18,9 +21,12 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
+use axum::body::Body;
 use axum::extract::{Request, State};
+use axum::http::header::{LOCATION, SET_COOKIE};
 use axum::http::request::Parts;
-use axum::response::Response;
+use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri};
+use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
@@ -31,6 +37,8 @@ use croquetscores_application::operations::tournaments::tournaments_of_website::
 use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournaments;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::Website;
+use serde_json::Value;
+use url::form_urlencoded;
 
 use crate::assets::Assets;
 use crate::errors::Failed;
@@ -43,9 +51,10 @@ use crate::public::tournament_lists::{
 };
 use crate::public::tournament_lists::{Column, Order};
 use crate::public::{PublicPages, fields_of};
+use crate::request_body::said_in;
 use crate::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
-use crate::visited_tournaments::visited_of;
+use crate::visited_tournaments::{visit_forgotten, visited_of};
 use crate::whats_new::{AlertKind, release_of, whats_new_alert};
 
 /// Where the page is.
@@ -73,8 +82,47 @@ pub fn register_home_page(
                 let (parts, _) = request.into_parts();
                 home_page(&pages, &mediator, requested_at, &parts).await
             },
-        ),
+        )
+        .post(remove_visited),
     )
+}
+
+// Removes the tournament the form names from those the device visited, and sends the reader back
+// to the page with GET, so that the back button does not offer to post it again. A post from
+// another site is refused before it gets here, by the guard over every route (`cross_site.rs`),
+// since otherwise a page elsewhere could empty a reader's list. A form whose fields say anything
+// but one address is taken as naming none, and changes nothing, but is not refused: the list is the
+// reader's own. A body that is no form the site reads is refused as every route refuses one
+// (`request_body.rs`), since no page of the site sends it.
+async fn remove_visited(address: Uri, headers: HeaderMap, body: Body) -> Result<Response, Failed> {
+    let said = said_in(&headers, body).await?;
+    let removed = said
+        .get("remove")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let cookie = HeaderValue::from_str(&visit_forgotten(&headers, removed))
+        .expect("The cookie's value is encoded, which a header can hold.");
+    let back = HeaderValue::from_str(&home_with_query_of(&address))
+        .unwrap_or(HeaderValue::from_static(HOME_PATH));
+    Ok((
+        StatusCode::SEE_OTHER,
+        [(LOCATION, back), (SET_COOKIE, cookie)],
+    )
+        .into_response())
+}
+
+// The home page, with the query `address` was posted with: the filter and the sorting the reader
+// had. Made again from the fields rather than echoing what was asked, so that nothing but the home
+// page can come of it, whatever the address says.
+fn home_with_query_of(address: &Uri) -> String {
+    let fields = fields_of(address);
+    if fields.is_empty() {
+        return HOME_PATH.to_owned();
+    }
+    let query = form_urlencoded::Serializer::new(String::new())
+        .extend_pairs(&fields)
+        .finish();
+    format!("{HOME_PATH}?{query}")
 }
 
 async fn home_page(
@@ -147,7 +195,7 @@ async fn home_page(
     });
 
     let every = every_shown(&asked, &speaking, &this_year);
-    let visited = visited_shown(&visited, &asked, &speaking, &pages.assets, &this_year);
+    let visited = visited_shown(&visited, &asked, &speaking, &pages.assets, &this_year, path);
     // The alert of what's new for everybody, which the home page is where readers start from.
     let first = speaking.offered.first().map(|first| first.tag);
     let released = release_of(&pages.help, first, AlertKind::Public)
@@ -219,6 +267,7 @@ fn visited_shown(
     speaking: &Speaking<'_>,
     assets: &Assets,
     this_year: &str,
+    path: &str,
 ) -> String {
     if visited.is_empty() {
         String::new()
@@ -242,6 +291,9 @@ fn visited_shown(
                     with_year: true,
                     this_year: Some(this_year),
                     unsorted: true,
+                    // Posted to the page itself, as it was asked for, so that the reader is sent
+                    // back to the filter and the sorting they had.
+                    removed_at: Some(path),
                     after: "",
                 },
                 asked,
@@ -279,6 +331,7 @@ fn lists_shown(
                 with_year: false,
                 this_year: None,
                 unsorted: false,
+                removed_at: None,
                 after: "",
             },
             asked,
@@ -299,6 +352,7 @@ fn lists_shown(
                 with_year: false,
                 this_year: None,
                 unsorted: false,
+                removed_at: None,
                 // The way to every tournament this year, for a reader after one further off or
                 // long finished.
                 after: every,

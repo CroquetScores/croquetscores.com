@@ -325,6 +325,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults.none", "Inga partier har lagts till de senaste sju dagarna."),
     ("home.visitedTournaments", "Dina senaste turneringar"),
     ("home.visitedTournaments.note", "Filtret gäller inte dina senaste turneringar"),
+    ("home.visitedTournaments.remove", "Ta bort {name} från dina senaste turneringar"),
     ("home.upcomingTournaments", "Kommande turneringar"),
     ("home.upcomingTournaments.none", "Inga turneringar startar de närmaste sextio dagarna."),
     ("home.allTournaments", "Alla turneringar {year}"),

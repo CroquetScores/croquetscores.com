@@ -3,12 +3,13 @@
 //! `support/tournament_lists.rs`'s.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
-use playwright_rs::protocol::{Cookie, FilterOptions};
+use playwright_rs::protocol::{Cookie, FilterOptions, FulfillOptions};
 
 use crate::common_remembered_sorting_remembered_sorting::decoded;
 use crate::support::modal_dialog::pattern_in_selector;
 use crate::support::ordinals::ordinal;
-use crate::support::page_reads::{count_of, nth};
+use crate::support::page_reads::{attribute_of, count_of, nth};
+use crate::support::pages::loaded;
 use crate::support::tournament_lists::{box_of, list, rows};
 use crate::support::world::WebWorld;
 
@@ -138,4 +139,107 @@ async fn the_cookie_that_remembers_the_visited_tournaments_is_set_to(
         .add_cookies(&[cookie])
         .await
         .expect("the cookie set");
+}
+
+// Removing one ----------------------------------------------------------------------------------
+
+// The button in the row of the tournament named `name`, found by the row and not by what the
+// button is called, so that a step that asks what it is called is not answered by having found it.
+fn remove_button(world: &WebWorld, name: &str) -> Locator {
+    rows(world, "visited tournaments")
+        .filter(FilterOptions::default().has(world.page().locator(named_exactly(name))))
+        .locator(".tournament-remove button")
+}
+
+#[given(expr = "{string} is removed from the visited tournaments")]
+#[when(expr = "{string} is removed from the visited tournaments")]
+async fn is_removed_from_the_visited_tournaments(world: &mut WebWorld, name: String) {
+    remove_button(world, &name)
+        .click(None)
+        .await
+        .unwrap_or_else(|failure| panic!("{name} could not be removed: {failure}"));
+    loaded(world).await;
+}
+
+#[then(expr = "the button that removes {string} from the visited tournaments is named {string}")]
+async fn the_button_that_removes_is_named(world: &mut WebWorld, name: String, named: String) {
+    assert_eq!(
+        attribute_of(&remove_button(world, &name), "aria-label").await,
+        Some(named)
+    );
+}
+
+#[then(
+    regex = r#"^the button that removes "(.*)" from the visited tournaments is at least (\d+) pixels (tall|wide)$"#
+)]
+async fn the_button_that_removes_is_at_least(
+    world: &mut WebWorld,
+    name: String,
+    pixels: u32,
+    which: String,
+) {
+    let drawn = box_of(&remove_button(world, &name)).await;
+    let measured = if which == "tall" {
+        drawn.height
+    } else {
+        drawn.width
+    };
+    assert!(
+        measured >= f64::from(pixels),
+        "The button that removes {name} is {} pixels {which}, and wanted {pixels}.",
+        measured.round()
+    );
+}
+
+// Read from the browser, as the cookie's other steps are: a cookie the server sent to be forgotten
+// is one the browser no longer has.
+#[then("no cookie remembers the visited tournaments")]
+async fn no_cookie_remembers_the_visited_tournaments(world: &mut WebWorld) {
+    let cookies = world
+        .context()
+        .cookies(None)
+        .await
+        .expect("the browser's cookies");
+    assert!(
+        cookies.iter().all(|cookie| cookie.name != "visited"),
+        "A cookie still remembers the visited tournaments."
+    );
+}
+
+/// Served into the browser by the scenario rather than by a second server, as the theme's is: the
+/// address is made up, and the browser treats it as the separate site it names.
+const ELSEWHERE: &str = "http://elsewhere.example/";
+
+#[given(expr = "a page on another site with a button that removes {string} here")]
+async fn a_page_on_another_site_with_a_button_that_removes_here(
+    world: &mut WebWorld,
+    address: String,
+) {
+    let target = format!("{}/", world.base_url);
+    let body = format!(
+        r#"<!doctype html>
+<title>Something else entirely</title>
+<form method="post" action="{target}">
+  <input type="hidden" name="remove" value="{address}" />
+  <button type="submit">Claim your prize</button>
+</form>"#
+    );
+    world
+        .page()
+        .route(ELSEWHERE, move |route| {
+            let body = body.clone();
+            async move {
+                route
+                    .fulfill(
+                        FulfillOptions::builder()
+                            .content_type("text/html")
+                            .body_string(body)
+                            .build(),
+                    )
+                    .await
+            }
+        })
+        .await
+        .unwrap_or_else(|failure| panic!("The page could not be routed: {failure}"));
+    world.elsewhere = Some(ELSEWHERE.to_owned());
 }

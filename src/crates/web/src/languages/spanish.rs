@@ -332,6 +332,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults.none", "No se ha añadido ninguna partida en los últimos siete días."),
     ("home.visitedTournaments", "Tus torneos recientes"),
     ("home.visitedTournaments.note", "El filtro no se aplica a tus torneos recientes"),
+    ("home.visitedTournaments.remove", "Quitar {name} de tus torneos recientes"),
     ("home.upcomingTournaments", "Próximos torneos"),
     ("home.upcomingTournaments.none", "Ningún torneo empieza en los próximos sesenta días."),
     ("home.allTournaments", "Todos los torneos de {year}"),

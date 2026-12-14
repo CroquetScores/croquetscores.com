@@ -316,6 +316,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults.none", "ما اتضافتش أي لعبة في آخر سبعة أيام."),
     ("home.visitedTournaments", "بطولاتك الأخيرة"),
     ("home.visitedTournaments.note", "الفلتر مش بينطبق على بطولاتك الأخيرة"),
+    ("home.visitedTournaments.remove", "شيل {name} من بطولاتك الأخيرة"),
     ("home.upcomingTournaments", "البطولات الجاية"),
     ("home.upcomingTournaments.none", "مفيش بطولات بتبدأ في الستين يوم الجايين."),
     ("home.allTournaments", "كل البطولات في {year}"),
