@@ -1,5 +1,29 @@
 # Hva som er nytt
 
+## Utgitt 2026-12-14
+
+- **Nettstedet er gjort om fra TypeScript til Rust, for bedre ytelse.**
+
+- **Du kan skrive til administratoren fra bunnteksten.** Navnet i opphavsrettslinjen åpner en ny e-post til den som driver nettstedet, for et spørsmål som ikke er en feil. **Rapporter en feil** er der fortsatt for feil.
+
+- **Dine nylige turneringer står over filteret på forsiden.** En merknad under overskriften sier at filteret ikke endrer den.
+
+- **En Fra uten Til viser alle turneringer fra den dagen av.** Før ble den tatt som bare den ene dagen. En Til som er før Fra, stoppes av skjemaet, som sier det ved siden av Til, i stedet for å sende deg til en side som avviser den.
+
+- **Et lands regioner tilbys så snart du velger landet** i filteret, uten å trykke **Filtrer** først. Sidene for 2026 og 2027 sier, når en region er valgt, at turneringer lagt til før november 2026 kanskje ikke har en.
+
+- **En spillers navn og det som er kjent om dem holdes hver for seg samlet.** Handicapet, hva de representerer og flagget deres brytes aldri over linjer, og heller ikke navnet. På en telefon står de på en rad under navnet; på alt bredere står de ved siden av det der det er plass. En spiller som har trukket seg, har alt sammen gjennomstreket.
+
+- **En utslagsturnering på en telefon viser pilene bare over og under rutenettet**, og ikke også halvveis ned langs kantene.
+
+- **Der begge spillerne i en utslagskamp har trukket seg, sender siden videre den som trakk seg sist,** slik konkurransen gjør. Den sendte videre den som var trukket som nummer to.
+
+- **Hjelpen sier hvordan du finner en annen turnering, og hvor du spør om verdensrankingen.** Begge er blant de populære spørsmålene på hjelpens første side. Spørsmål om hvordan rankingen regnes ut, går til World Croquet Federation.
+
+### For apputviklere
+
+- **En app kan lese Golf Croquet-verdensrankingens spillere og kampene deres,** på `/api/v1/gc/world-ranking-players`, slik den kan lese Association Croquet-spillerne på `/api/v1/ac/world-ranking-players`.
+
 ## Utgitt 2026-11-25
 
 - **På en telefon har siden mer plass.** Det hvite panelet som holder en side går fra den ene kanten av skjermen til den andre, og teksten og linjene over og under det står 10 piksler fra kanten der de sto 41. Et skjema på den grønne siden beholder marginen sin. Bredere skjermer er som de var.

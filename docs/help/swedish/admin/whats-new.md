@@ -1,5 +1,23 @@
 # Nytt för arrangörer
 
+## Släppt 2026-12-14
+
+- **Webbplatsen har gjorts om från TypeScript till Rust, för bättre prestanda.**
+
+### Tävlingar
+
+- **Det frågas om walkover hur det än skrivs.** "wo", "walkover", "walk over" och "walk-over" i ett resultat öppnar nu dialogen som frågar om motståndaren ska dras ur, som "w/o" gjorde. Det är de engelska orden som webbplatsen letar efter. Ord som bara innehåller bokstäverna, som "two" eller "won", gör det inte.
+
+- **Fliken Resultat visar pennan för Redigera och papperskorgen för Arkivera på en telefon.** Knapparna ritades som tomma rutor.
+
+### Vad allmänheten ser
+
+- **En spelares namn och det som är känt om dem hålls var för sig samman.** Handicap, vad de representerar och deras flagga bryts aldrig över rader. På en telefon står de på en rad under namnet; på allt bredare står de bredvid det där det finns plats. En spelare som har dragit sig ur har allt överstruket.
+
+- **Där båda spelarna i en utslagsmatch har dragit sig ur, skickar den offentliga sidan vidare den som drog sig ur senare,** som tävlingen gör.
+
+- **Läsare kan skriva till administratören från sidfoten,** via namnet i upphovsrättsraden, för en fråga som inte är ett fel.
+
 ## Släppt 2026-11-25
 
 ### Turneringen

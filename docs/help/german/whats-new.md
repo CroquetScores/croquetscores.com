@@ -1,5 +1,29 @@
 # Was ist neu
 
+## Veröffentlicht am 14.12.2026
+
+- **Die Website wurde von TypeScript auf Rust umgestellt, für eine bessere Leistung.**
+
+- **Sie können dem Administrator aus der Fußzeile schreiben.** Der Name in der Copyright-Zeile öffnet eine neue E-Mail an die Person, die die Website betreibt, für eine Frage, die kein Fehler ist. **Fehler melden** ist für Fehler weiterhin da.
+
+- **Zuletzt besuchte Turniere steht auf der Startseite über dem Filter.** Ein Hinweis unter der Überschrift sagt, dass der Filter diese Liste nicht ändert.
+
+- **Ein Von ohne Bis listet jedes Turnier ab diesem Tag.** Bisher wurde es als dieser eine Tag genommen. Ein Bis vor dem Von hält das Formular selbst an und sagt es neben Bis, statt Sie auf eine Seite zu schicken, die es ablehnt.
+
+- **Die Regionen eines Landes werden angeboten, sobald Sie das Land wählen**, im Filter, ohne zuerst **Filtern** zu drücken. Die Seiten von 2026 und 2027 sagen, wenn eine Region gewählt ist, dass Turniere, die vor November 2026 hinzugefügt wurden, vielleicht keine haben.
+
+- **Der Name eines Spielers und das, was über ihn bekannt ist, bleiben jeweils zusammen.** Handicap, was er vertritt, und seine Flagge werden nie über Zeilen getrennt, und sein Name auch nicht. Auf dem Handy stehen sie in einer Zeile unter dem Namen; auf allem Breiteren neben ihm, wo Platz ist. Bei einem Spieler, der zurückgezogen hat, ist alles durchgestrichen.
+
+- **Ein K.-o.-Wettbewerb zeigt auf dem Handy seine Pfeile nur über und unter dem Raster**, und nicht zusätzlich auf halber Höhe an den Rändern.
+
+- **Haben beide Spieler eines K.-o.-Spiels zurückgezogen, lässt die Seite den weiterkommen, der später zurückgezogen hat,** wie der Wettbewerb es tut. Bisher kam weiter, wer als Zweiter gelost war.
+
+- **Die Hilfe sagt, wie Sie ein anderes Turnier finden und wo Sie nach der Weltrangliste fragen.** Beides gehört zu den häufigen Fragen auf der ersten Seite der Hilfe. Fragen dazu, wie die Rangliste berechnet wird, gehen an die World Croquet Federation.
+
+### Für App-Entwickler
+
+- **Eine App kann die Spieler der Golf-Croquet-Weltrangliste und ihre Spiele lesen,** unter `/api/v1/gc/world-ranking-players`, so wie die des Association Croquet unter `/api/v1/ac/world-ranking-players`.
+
 ## Veröffentlicht am 25.11.2026
 
 - **Auf dem Handy hat die Seite mehr Platz.** Die weiße Fläche, die eine Seite trägt, reicht von einem Rand des Bildschirms zum anderen, und der Text sowie die Leisten darüber und darunter sitzen 10 statt 41 Pixel vom Rand entfernt. Ein Formular auf der grünen Seite behält seinen Rand. Breitere Bildschirme sind wie zuvor.

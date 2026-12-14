@@ -1,5 +1,23 @@
 # What's new for Tournament Managers
 
+## Released 2026-12-14
+
+- **The site has been converted from TypeScript to Rust, for better performance.**
+
+### Competitions
+
+- **A walkover is asked about however it is written.** "wo", "walkover", "walk over" and "walk-over" in a score now open the dialog that asks whether to withdraw the opponent, as "w/o" did. Words that only contain the letters, such as "two" or "won", do not.
+
+- **The Scores tab shows Edit's pencil and Archive's trash can on a phone.** The buttons were drawn as empty boxes.
+
+### What the public sees
+
+- **A player's name and what is known of them are each kept whole.** Their handicap, what they represent and their flag are never broken across lines. On a phone they go on a row beneath the name; on anything wider they are beside it where there is room. A player who has withdrawn has all of it struck through.
+
+- **Where both players of a knockout match withdrew, the public page sends through the one who withdrew later,** as the competition does.
+
+- **Readers can write to the administrator from the footer,** by the name in its copyright line, for a question that is not a bug.
+
 ## Released 2026-11-25
 
 ### The tournament

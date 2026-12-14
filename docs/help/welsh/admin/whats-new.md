@@ -1,5 +1,23 @@
 # Beth sy'n newydd i Reolwyr Twrnameintiau
 
+## Rhyddhawyd 2026-12-14
+
+- **Mae'r wefan wedi'i throsi o TypeScript i Rust, er mwyn perfformio'n well.**
+
+### Cystadlaethau
+
+- **Gofynnir am walkover sut bynnag y'i hysgrifennir.** Mae "wo", "walkover", "walk over" a "walk-over" mewn sgôr bellach yn agor y ddeialog sy'n gofyn a ddylid tynnu'r gwrthwynebydd yn ôl, fel y gwnâi "w/o". Dyma'r geiriau Saesneg y mae'r wefan yn chwilio amdanynt. Nid yw geiriau sydd ond yn cynnwys y llythrennau, fel "two" neu "won", yn gwneud hynny.
+
+- **Mae'r tab Sgorau yn dangos pensil Golygu a bin Archifo ar ffôn.** Roedd y botymau'n cael eu tynnu fel blychau gwag.
+
+### Beth mae'r cyhoedd yn ei weld
+
+- **Cedwir enw chwaraewr a'r hyn sy'n hysbys amdanynt yn gyfan, pob un.** Nid yw eu handicap, yr hyn y maent yn ei gynrychioli na'u baner byth yn cael eu torri ar draws llinellau. Ar ffôn maent ar res o dan yr enw; ar unrhyw beth lletach maent wrth ei ymyl lle mae lle. Mae gan chwaraewr sydd wedi tynnu'n ôl y cyfan wedi'i groesi allan.
+
+- **Lle tynnodd dau chwaraewr gêm fwrw allan yn ôl, mae'r dudalen gyhoeddus yn anfon ymlaen yr un a dynnodd yn ôl yn ddiweddarach,** fel y mae'r gystadleuaeth yn ei wneud.
+
+- **Gall darllenwyr ysgrifennu at y gweinyddwr o'r troedyn,** drwy'r enw yn y llinell hawlfraint, ar gyfer cwestiwn nad yw'n nam.
+
 ## Rhyddhawyd 2026-11-25
 
 ### Y twrnamaint

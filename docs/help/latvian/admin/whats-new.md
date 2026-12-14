@@ -1,5 +1,23 @@
 # Kas jauns turnīru pārvaldniekiem
 
+## Izdots 2026-12-14
+
+- **Vietne ir pārveidota no TypeScript uz Rust, lai tā darbotos labāk.**
+
+### Sacensības
+
+- **Par walkover tiek jautāts, lai kā tas būtu uzrakstīts.** "wo", "walkover", "walk over" un "walk-over" rezultātā tagad atver dialogu, kas jautā, vai izstāt pretinieku, tāpat kā "w/o". Tie ir angļu vārdi, ko vietne meklē. Vārdi, kas šos burtus tikai satur, piemēram, "two" vai "won", to nedara.
+
+- **Cilne Rezultāti tālrunī rāda Labot zīmuli un Arhivēt atkritumu tvertni.** Pogas tika zīmētas kā tukši lodziņi.
+
+### Ko redz sabiedrība
+
+- **Spēlētāja vārds un tas, kas par viņu zināms, katrs paliek vesels.** Handikaps, ko spēlētājs pārstāv, un karogs nekad netiek dalīti pa rindām. Tālrunī tie ir rindā zem vārda; uz jebkā platāka tie ir blakus vārdam, kur ir vieta. Spēlētājam, kurš izstājies, tas viss ir pārsvītrots.
+
+- **Ja abi izslēgšanas mača spēlētāji izstājušies, publiskā lapa virza tālāk to, kurš izstājās vēlāk,** tāpat kā sacensības.
+
+- **Lasītāji var rakstīt administratoram no kājenes,** ar vārdu autortiesību rindā, jautājumam, kas nav kļūda.
+
 ## Izdots 2026-11-25
 
 ### Turnīrs

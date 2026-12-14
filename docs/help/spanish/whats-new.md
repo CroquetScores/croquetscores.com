@@ -1,5 +1,29 @@
 # Novedades
 
+## Publicado el 2026-12-14
+
+- **El sitio se ha convertido de TypeScript a Rust, para un mejor rendimiento.**
+
+- **Puedes escribir al administrador desde el pie de página.** El nombre en la línea de derechos de autor abre un correo nuevo a la persona que lleva el sitio, para una pregunta que no sea un error. **Informar de un error** sigue ahí para los errores.
+
+- **Tus torneos recientes está encima del filtro en la página de inicio.** Una nota bajo su título dice que el filtro no lo cambia.
+
+- **Un Desde sin Hasta muestra todos los torneos desde ese día en adelante.** Antes se tomaba como ese único día. Un Hasta anterior al Desde lo detiene el propio formulario, que lo dice junto a Hasta, en lugar de enviarte a una página que lo rechaza.
+
+- **Las regiones de un país se ofrecen en cuanto eliges el país** en el filtro, sin pulsar antes **Filtrar**. Las páginas de 2026 y 2027 dicen, cuando hay una región elegida, que los torneos añadidos antes de noviembre de 2026 pueden no tenerla.
+
+- **El nombre de un jugador y lo que se sabe de él se mantienen enteros cada uno.** Su hándicap, lo que representa y su bandera nunca se parten entre líneas, ni tampoco su nombre. En un teléfono van en una fila bajo el nombre; en cualquier pantalla más ancha van a su lado donde hay sitio. Un jugador que se ha retirado lo tiene todo tachado.
+
+- **Una eliminatoria en un teléfono muestra sus flechas solo encima y debajo del cuadro**, y ya no también a media altura en sus bordes.
+
+- **Cuando los dos jugadores de un partido de eliminatoria se retiraron, la página hace pasar al que se retiró más tarde,** como hace la competición. Hacía pasar a quien había salido segundo en el sorteo.
+
+- **La ayuda dice cómo encontrar otro torneo y dónde preguntar por la clasificación mundial.** Las dos están entre las preguntas frecuentes de la primera página de la ayuda. Las preguntas sobre cómo se calcula la clasificación van a la World Croquet Federation.
+
+### Para desarrolladores de aplicaciones
+
+- **Una aplicación puede leer los jugadores de la clasificación mundial de Golf Croquet y sus partidas,** en `/api/v1/gc/world-ranking-players`, igual que los de Association Croquet en `/api/v1/ac/world-ranking-players`.
+
 ## Publicado el 2026-11-25
 
 - **En un teléfono la página tiene más espacio.** El panel blanco que contiene una página va de un borde de la pantalla al otro, y el texto y las barras por encima y por debajo quedan a 10 píxeles del borde, donde antes quedaban a 41. Un formulario en la página verde conserva su margen. Las pantallas más anchas siguen como estaban.

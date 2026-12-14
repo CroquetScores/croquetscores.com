@@ -1,5 +1,23 @@
 # Novinky pro organizátory turnajů
 
+## Vydáno 2026-12-14
+
+- **Web byl převeden z TypeScriptu do Rustu kvůli lepšímu výkonu.**
+
+### Soutěže
+
+- **Na kontumaci se zeptá, ať je zapsaná jakkoli.** „wo“, „walkover“, „walk over“ a „walk-over“ ve skóre teď otevřou dialog s dotazem, zda soupeře odhlásit, stejně jako „w/o“. Jsou to anglická slova, která web hledá. Slova, která ta písmena jen obsahují, jako „two“ nebo „won“, to nedělají.
+
+- **Karta Skóre ukazuje na telefonu tužku u Upravit a koš u Archivovat.** Tlačítka se kreslila jako prázdné rámečky.
+
+### Co vidí veřejnost
+
+- **Jméno hráče a to, co se o něm ví, zůstává vždy celé.** Hendikep, koho hráč zastupuje, ani jeho vlajka se nikdy nerozdělí na více řádků. Na telefonu jsou na řádku pod jménem; na čemkoli širším jsou vedle něj, kde je místo. Hráč, který odstoupil, má vše přeškrtnuté.
+
+- **Kde z vyřazovacího zápasu odstoupili oba hráči, veřejná stránka posune dál toho, kdo odstoupil později,** stejně jako soutěž.
+
+- **Čtenáři mohou správci webu napsat z patičky,** přes jméno v řádku s autorskými právy, s dotazem, který není chybou.
+
 ## Vydáno 2026-11-25
 
 ### Turnaj
