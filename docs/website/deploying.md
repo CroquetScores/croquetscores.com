@@ -262,7 +262,7 @@ Until this is done the server runs the TypeScript site, and the Rust programs a 
 
 **1. Install the deploy script again** (§8, step 2), so that the server takes the programs the workflow sends. Until it is, a deploy from GitHub sends them and the old script ignores them.
 
-**2. Deploy from GitHub** (Actions, Deploy) a commit that has this section. Then `ls /srv/croquetscores/site/rust/target/release/` lists the programs, and `cat /srv/croquetscores/site/rust/target/release/commit` is the commit running.
+**2. Deploy from GitHub** (Actions, Deploy) a commit that has this section, and is from before the TypeScript site was taken out. Then `ls /srv/croquetscores/site/rust/target/release/` lists the programs, and `cat /srv/croquetscores/site/rust/target/release/commit` is the commit running.
 
 **3. Point the service at the Rust site.** `sudo systemctl edit --full croquetscores`, and change the one line:
 
@@ -288,6 +288,15 @@ It reads the same settings file and listens on the same port. Look at it as afte
 ```
 
 They take the same options as the npm scripts did, and write the same log files. Look at the export's log after the next hour, and at the summary the next morning.
+
+**5. Install the deploy script of the commit that took the TypeScript site out, before deploying it.** The installed script runs `npm run build` and `npm run db:migrate`, which from that commit on build the programs with cargo, which the server does not have, so a deploy by it fails at the build and puts the old build back (§8). The script of that commit builds the admin with npm and runs the programs that were sent, and does the same for any commit since the programs were first sent, so it can be installed before the deploy, from the commit, without checking it out:
+
+```bash
+cd /srv/croquetscores/site && git fetch origin &&
+git show <the commit>:scripts/deploy.sh | sudo install -m 755 /dev/stdin /usr/local/bin/croquetscores-deploy
+```
+
+Then deploy that commit from GitHub as usual.
 
 ### Not yet done
 

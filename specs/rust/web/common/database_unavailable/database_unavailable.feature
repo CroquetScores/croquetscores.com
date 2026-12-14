@@ -46,7 +46,7 @@ Feature: The site says so when it cannot reach its database
   site holds are ended. What the administrator is sent is read where the site
   is told to write its emails, as a site that has the test control may be told
   (`Config.feature`). Where a scenario needs a failure only a route of its own
-  can make, it is in `specs/web-units/common/database-unavailable`.
+  can make, it is in `specs/rust/web-units/database_unavailable.feature`.
 
   Rule: A page is answered as the site being unavailable, not as the server failing
 

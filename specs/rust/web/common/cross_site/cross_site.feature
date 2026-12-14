@@ -14,7 +14,7 @@ Feature: Refusing changes asked for by another site
   These scenarios send the running site a request carrying what a browser
   would, and a request is refused where the site answers it with
   `Request.CrossSite`. A request that is not addressed to any host at all is
-  in `specs/web-units/common/cross-site`, since a request cannot be sent
+  in `specs/rust/web-units/cross_site.feature`, since a request cannot be sent
   without one.
 
   Rule: Reading is never refused

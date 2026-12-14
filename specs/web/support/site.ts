@@ -138,9 +138,11 @@ interface Command {
 // and its arguments, separated by spaces, so a program whose path has a space
 // in it cannot be named. A program named by a path is found from the root of
 // the repository, where the site is run, and one named alone is found as a
-// shell finds it. Told nothing, it is the program of that name that
-// `cargo build --bins` last built in rust/. It is built before a run and not
-// here, where every worker would start the same build at once.
+// shell finds it. Told nothing, it is the program of that name that cargo last
+// built in rust/, in its debug folder of the target CARGO_TARGET_DIR names
+// where it names one, read from rust/ as cargo reads it. It is built before a
+// run (npm run build:site) and not here, where every worker would start the
+// same build at once.
 // Read as it is wanted and not as this is loaded, so that what .env says is
 // read first (`serverUrl`).
 const commandTold = (setting: string, built: string): Command => {
@@ -153,7 +155,7 @@ const commandTold = (setting: string, built: string): Command => {
       program: resolve(
         root,
         "rust",
-        "target",
+        process.env["CARGO_TARGET_DIR"] ?? "target",
         "debug",
         process.platform === "win32" ? `${built}.exe` : built,
       ),

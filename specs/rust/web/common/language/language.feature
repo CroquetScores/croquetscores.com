@@ -30,7 +30,7 @@ Feature: A reader is spoken to in their own language
   is offered it.
 
   What is asked of the running site is here; what needs a form or a failure of
-  its own to look at is in `specs/web-units/common/language`.
+  its own to look at is in `specs/rust/web-units/language.feature`.
 
   Forms, pages saying something went wrong, and the site's own bars are all
   in the reader's language. What is left in English on a page is what that page

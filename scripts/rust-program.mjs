@@ -31,6 +31,12 @@ if (program === undefined) {
   process.exit(2);
 }
 
+// Ctrl+C reaches the program and this alike, and the program may have work to
+// finish when it is stopped, as the rebuild of the read models turns database
+// access on again. So this does not end on it, as node would, but waits for the
+// program and ends with whatever it ended with.
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => {});
+
 // The status a shell gives a program ended by a signal, 128 and the signal's
 // number, so that one that crashed or was killed is not read as success.
 const statusOf = (result) =>

@@ -48,3 +48,11 @@ Feature: Running the scenarios of the feature files a branch has changed
       Then test:changed fails
       And test:changed says "No feature file has changed"
       And test:changed says "src/thing.ts"
+
+    Scenario: A file of the site changed and no feature file did
+      Given a repository with a main branch
+      And the branch has a source file "rust/crates/web/src/home.rs"
+      When the changed scenarios are asked for
+      Then test:changed fails
+      And test:changed says "No feature file has changed"
+      And test:changed says "rust/crates/web/src/home.rs"

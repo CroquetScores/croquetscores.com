@@ -438,7 +438,7 @@ The browser itself is installed by hand, once, with the driver's own command, in
 
 `specs/web/` holds the scenarios that are about the website as a reader meets it, and nothing else. They import nothing of the repository. The site is **started as a process of its own** (`croquetscores-site`, on a port that is free and never 3000) over **a database of its own**, and a scenario knows it only by its address: a browser, or a plain request. What is started is a command, and what it is told is settings, as whoever deploys it would tell it.
 
-Which command is a setting too: `WEB_SPECS_SITE_COMMAND` starts the site and `WEB_SPECS_MIGRATE_COMMAND` makes its database's tables, each a program and its arguments separated by spaces, a program named by a path being found from the root of the repository. Told nothing, they are `croquetscores-site` and `croquetscores-migrate` as cargo last built them in `rust/target/debug`, which `npm run build:site` does and every `test:*` script does first (§8). CI names the programs it built once and handed to every shard (§13).
+Which command is a setting too: `WEB_SPECS_SITE_COMMAND` starts the site and `WEB_SPECS_MIGRATE_COMMAND` makes its database's tables, each a program and its arguments separated by spaces, a program named by a path being found from the root of the repository. Told nothing, they are `croquetscores-site` and `croquetscores-migrate` as cargo last built them in `rust/target/debug`, or in the target `CARGO_TARGET_DIR` names, which `npm run build:site` does and every `test:*` script does first (§8). CI names the programs it built once and handed to every shard (§13).
 
 ```bash
 npm run test:changed -- specs/web/common/security-headers/securityHeaders.feature
