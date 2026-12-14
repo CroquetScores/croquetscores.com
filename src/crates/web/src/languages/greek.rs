@@ -461,6 +461,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("block.games", "Παιχνίδια"),
     ("block.netHoops", "Καθαρά τόξα"),
     ("block.netSf", "Καθαρό SF%"),
+    ("block.carryForward", "Μεταφορά"),
+    ("block.carried", "Μεταφορά: {total}"),
     ("block.won", "νίκη"),
     ("block.lost", "ήττα"),
     ("block.drawn", "ισοπαλία"),

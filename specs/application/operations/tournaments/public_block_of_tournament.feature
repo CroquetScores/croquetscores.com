@@ -53,6 +53,13 @@ Feature: A block of a tournament, for anybody to read
   nothing, as the games they played do (`withdraw_player.feature`): they have
   left the block, and what they brought into it goes with them.
 
+  Each player is answered with what they carry forward as well, each of the
+  six counts as it was given, since the grid shows it beside the totals
+  (`block.feature`). A count never given is answered as nothing, and not as 0,
+  since the grid shows the one and not the other. A withdrawn player's is
+  answered as it was given too, though it counts for nothing, since the grid
+  shows it struck through as their games are.
+
   The players are ranked and placed as the block's tie break says
   (`placings_of_block.feature`): by the share of their decided matches they
   have won, highest first, and those level on that told apart by the tie break
@@ -752,6 +759,33 @@ Feature: A block of a tournament, for anybody to read
       And the withdrawal of "Sam Someone" from the competition has been reversed
       When the block "block-a" of the tournament at "2026/ac/spring-open" is asked for
       Then the player of the block "Sam Someone" is answered with 2 games won
+
+  Rule: Each player is answered with what they carry forward, as it was given
+
+    Scenario: A player is answered with the match wins they carry forward
+      Given "Sam Someone" has been given a carry forward of match wins of 2
+      When the block "block-a" of the tournament at "2026/ac/spring-open" is asked for
+      Then the player of the block "Sam Someone" is answered as carrying forward 2 match wins
+
+    Scenario: A count carried as 0 is answered as 0
+      Given "Sam Someone" has been given a carry forward of match wins of 0
+      When the block "block-a" of the tournament at "2026/ac/spring-open" is asked for
+      Then the player of the block "Sam Someone" is answered as carrying forward 0 match wins
+
+    Scenario: A count not carried is answered as nothing
+      Given "Sam Someone" has been given a carry forward of match wins of 2
+      When the block "block-a" of the tournament at "2026/ac/spring-open" is asked for
+      Then the player of the block "Sam Someone" is answered as carrying forward no game wins
+
+    Scenario: A player who carries nothing forward is answered as carrying nothing
+      When the block "block-a" of the tournament at "2026/ac/spring-open" is asked for
+      Then the player of the block "Sam Someone" is answered as carrying forward no match wins
+
+    Scenario: A withdrawn player is answered with what they carry forward
+      Given "Sam Someone" has been given a carry forward of match wins of 2
+      And "Sam Someone" has withdrawn from the competition
+      When the block "block-a" of the tournament at "2026/ac/spring-open" is asked for
+      Then the player of the block "Sam Someone" is answered as carrying forward 2 match wins
 
   Rule: The players are ranked by the share of their matches they have won, then by net hoops where the block goes by net games then net hoops then who beat who
 

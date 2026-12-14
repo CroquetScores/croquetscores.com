@@ -50,9 +50,28 @@ pub struct EntryKept {
 }
 
 /// What a player brings into a competition from play not scored in it, each count nothing where
-/// none was carried.
+/// none was carried. Nothing is kept apart from 0, as the domain keeps it, since a block's grid
+/// shows a count carried as 0 and leaves blank one never carried (`block.feature`); the totals
+/// count both as 0.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Carried {
+    /// Matches won.
+    pub match_wins: Option<i64>,
+    /// Matches lost.
+    pub match_losses: Option<i64>,
+    /// Games won.
+    pub game_wins: Option<i64>,
+    /// Games lost.
+    pub game_losses: Option<i64>,
+    /// Hoops scored.
+    pub hoops_for: Option<i64>,
+    /// Hoops scored against them.
+    pub hoops_against: Option<i64>,
+}
+
+/// What a player carries forward as the totals count it, 0 in a count never carried.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Counted {
     /// Matches won.
     pub match_wins: i64,
     /// Matches lost.
@@ -65,6 +84,36 @@ pub struct Carried {
     pub hoops_for: i64,
     /// Hoops scored against them.
     pub hoops_against: i64,
+}
+
+impl Carried {
+    /// Whether anything is carried, a count of 0 among it.
+    #[must_use]
+    pub fn carries_anything(&self) -> bool {
+        [
+            self.match_wins,
+            self.match_losses,
+            self.game_wins,
+            self.game_losses,
+            self.hoops_for,
+            self.hoops_against,
+        ]
+        .iter()
+        .any(Option::is_some)
+    }
+
+    /// Each count as the totals count it.
+    #[must_use]
+    pub fn counted(&self) -> Counted {
+        Counted {
+            match_wins: self.match_wins.unwrap_or(0),
+            match_losses: self.match_losses.unwrap_or(0),
+            game_wins: self.game_wins.unwrap_or(0),
+            game_losses: self.game_losses.unwrap_or(0),
+            hoops_for: self.hoops_for.unwrap_or(0),
+            hoops_against: self.hoops_against.unwrap_or(0),
+        }
+    }
 }
 
 /// What is kept of a competition's games, and of who plays them.
