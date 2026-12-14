@@ -82,6 +82,37 @@ async fn the_upcoming_tournaments_are_followed_by(world: &mut WebWorld, words: S
     assert_eq!(links, 1);
 }
 
+// The ways to a year's tournaments, and not the way back to the usual order, which is also a link
+// beneath the table, but only where the reader sorted it.
+fn ways_beneath_the_upcoming_tournaments(world: &WebWorld) -> Locator {
+    list(world, "upcoming tournaments").locator(":scope > .home-every")
+}
+
+#[then(regex = r#"^the (first|second) way beneath the upcoming tournaments is "(.*)"$"#)]
+async fn the_way_beneath_the_upcoming_tournaments_is(
+    world: &mut WebWorld,
+    ordinal: String,
+    words: String,
+) {
+    let way = ways_beneath_the_upcoming_tournaments(world).nth(i32::from(ordinal != "first"));
+    let said = way
+        .text_content()
+        .await
+        .unwrap_or_else(|failure| panic!("The {ordinal} way could not be read: {failure}"));
+    assert_eq!(said, Some(words));
+    let links = way.locator("a").count().await.expect("the links counted");
+    assert_eq!(links, 1);
+}
+
+#[then(regex = r"^(\d+) ways? (?:is|are) beneath the upcoming tournaments$")]
+async fn ways_are_beneath_the_upcoming_tournaments(world: &mut WebWorld, count: usize) {
+    let found = ways_beneath_the_upcoming_tournaments(world)
+        .count()
+        .await
+        .expect("the ways counted");
+    assert_eq!(found, count);
+}
+
 #[then("the upcoming tournaments are below the recent results")]
 async fn the_upcoming_tournaments_are_below_the_recent_results(world: &mut WebWorld) {
     let recent = box_of(&list(world, "recent results")).await;
