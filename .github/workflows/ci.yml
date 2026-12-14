@@ -1,9 +1,9 @@
-name: Rust
+name: CI
 
-# Every check a pull request is held to, since the site is the Rust one: rustfmt and Clippy, every
-# feature of the site's under specs/, those of specs/web against the running site, the @browser
-# scenarios included, and the routes no scenario asked. The lint, the typecheck and the scenarios
-# of the repository's own tooling are a job of their own (tooling, below). It is run on a pull request and on nothing
+# Every check a pull request is held to: rustfmt and Clippy, every feature of the site's under
+# specs/, those of specs/web against the running site, the @browser scenarios included, and the
+# routes no scenario asked. The lint, the typecheck and the scenarios of the repository's own
+# tooling are a job of their own (tooling, below). It is run on a pull request and on nothing
 # else: main is only reached by squash-merging one whose run passed.
 #
 # The Rust code is not analysed by CodeQL: it was taken out of GitHub's default setup for the
@@ -49,8 +49,8 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
         working-directory: src
 
-  # The TypeScript and JavaScript: the admin, which the site serves as it is built
-  # here, and the scripts that run the scenarios. Linted, typechecked, the admin built, and the
+  # The TypeScript and JavaScript: the admin, which the site serves as it is built here, and the
+  # scripts that run the scenarios. Linted, typechecked, the admin built, and the
   # scenarios of the repository's own tooling run, none of which wants a database, a browser or
   # the site.
   tooling:
@@ -271,7 +271,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rust-site
+          name: site
           path: |
             src/target/debug/croquetscores-site
             src/target/debug/croquetscores-check-routes
@@ -297,7 +297,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: rust-site
+          name: site
           path: src/target/debug
 
       - run: chmod +x src/target/debug/croquetscores-site src/target/debug/croquetscores-check-routes

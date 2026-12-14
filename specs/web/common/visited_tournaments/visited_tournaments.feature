@@ -11,7 +11,8 @@ Feature: The home page lists the tournaments a reader visited lately
   What is remembered is the five tournaments visited most lately, the latest
   first. Visiting a tournament puts it first, and if it was already in the
   list it is moved there and not listed twice. A sixth visit pushes the one
-  visited longest ago out.
+  visited longest ago out. The reader can also remove one from the list,
+  which is the only other way a tournament leaves it.
 
   A tournament is visited by opening its own page, at its year, its sport and
   its name (`tournament.feature`). The page of one of its players or
@@ -220,6 +221,118 @@ Feature: The home page lists the tournaments a reader visited lately
       And "organiser@example.com" has archived the tournament "Spring Open"
       When the home page is opened
       Then the home page has no list of visited tournaments
+
+  Rule: A reader can remove a tournament from the list, one at a time
+
+    A tournament opened by mistake, or out of passing interest, would
+    otherwise stay until five others pushed it off. Each row has a button of
+    its own that removes it. There is no button to clear the whole list. The
+    button is a form posted to the home page, so it works with no scripting,
+    and the reader is sent back to the page they were reading. Nothing is
+    asked before removing, since visiting the tournament again puts it back.
+
+    Scenario: A removed tournament is not listed
+      Given the page at "/2026/ac/spring-open" is open
+      And the page at "/2026/ac/autumn-open" is open
+      And the home page is open
+      When "Spring Open" is removed from the visited tournaments
+      Then "Spring Open" is not among the visited tournaments
+
+    Scenario: The others are still listed
+      Given the page at "/2026/ac/spring-open" is open
+      And the page at "/2026/ac/autumn-open" is open
+      And the home page is open
+      When "Spring Open" is removed from the visited tournaments
+      Then 1 visited tournament is listed
+
+    Scenario: The others keep their order
+      Given the page at "/2026/ac/spring-open" is open
+      And the page at "/2026/ac/autumn-open" is open
+      And the page at "/2026/ac/winter-open" is open
+      And the home page is open
+      When "Autumn Open" is removed from the visited tournaments
+      Then the second of the visited tournaments is "Spring Open"
+
+    Scenario: The reader is left on the home page
+      Given the page at "/2026/ac/spring-open" is open
+      And the home page is open
+      When "Spring Open" is removed from the visited tournaments
+      Then the address is "/"
+
+    Scenario: The filter is kept
+      Given the page at "/2026/ac/spring-open" is open
+      And the home page is opened for the country "au"
+      When "Spring Open" is removed from the visited tournaments
+      Then the address is "/?country=au"
+
+    Scenario: With scripting, a press beside the button does not open the tournament
+      Given "organiser@example.com" has created the tournament "The Northern Counties Invitation Golf Croquet Championship"
+      And a viewport 375 pixels wide
+      And the page at "/2026/ac/the-northern-counties-invitation-golf-croquet-championship" is open
+      And scripting is switched on
+      And the home page is open
+      When the cell of the button that removes "The Northern Counties Invitation Golf Croquet Championship" is pressed beside the button
+      Then the address is "/"
+
+    Scenario: The list is not shown once the last is removed
+      Given the page at "/2026/ac/spring-open" is open
+      And the home page is open
+      When "Spring Open" is removed from the visited tournaments
+      Then the home page has no list of visited tournaments
+
+    Scenario: Removing the last leaves no cookie
+      Given the page at "/2026/ac/spring-open" is open
+      And the home page is open
+      When "Spring Open" is removed from the visited tournaments
+      Then no cookie remembers the visited tournaments
+
+    Scenario: A tournament removed is listed first when visited again
+      Given the page at "/2026/ac/spring-open" is open
+      And the page at "/2026/ac/autumn-open" is open
+      And the home page is open
+      And "Spring Open" is removed from the visited tournaments
+      And the page at "/2026/ac/spring-open" is open
+      When the home page is opened
+      Then the first of the visited tournaments is "Spring Open"
+
+    Scenario: A tournament pushed out does not come back when one is removed
+      Given "organiser@example.com" has created the tournament "Summer Open"
+      And "organiser@example.com" has created the tournament "Cup Open"
+      And "organiser@example.com" has created the tournament "Plate Open"
+      And the page at "/2026/ac/spring-open" is open
+      And the page at "/2026/ac/autumn-open" is open
+      And the page at "/2026/ac/winter-open" is open
+      And the page at "/2026/ac/summer-open" is open
+      And the page at "/2026/ac/cup-open" is open
+      And the page at "/2026/ac/plate-open" is open
+      And the home page is open
+      When "Plate Open" is removed from the visited tournaments
+      Then "Spring Open" is not among the visited tournaments
+
+    Scenario: The button is named for a screen reader by its tournament
+      Given the page at "/2026/ac/spring-open" is open
+      When the home page is opened
+      Then the button that removes "Spring Open" from the visited tournaments is named "Remove Spring Open from Your Recent Tournaments"
+
+    Scenario: The button is named in the reader's language
+      Given a browser that asks for "es"
+      And the page at "/2026/ac/spring-open" is open
+      When the home page is opened
+      Then the button that removes "Spring Open" from the visited tournaments is named "Quitar Spring Open de tus torneos recientes"
+
+    Scenario: The button can be pressed with a thumb
+      Given a viewport 375 pixels wide
+      And the page at "/2026/ac/spring-open" is open
+      When the home page is opened
+      Then the button that removes "Spring Open" from the visited tournaments is at least 44 pixels tall
+      And the button that removes "Spring Open" from the visited tournaments is at least 44 pixels wide
+
+    Scenario: A button on another site does not remove a tournament
+      Given the page at "/2026/ac/spring-open" is open
+      And a page on another site with a button that removes "2026/ac/spring-open" here
+      When the reader presses the button on that page
+      And the home page is opened
+      Then the first of the visited tournaments is "Spring Open"
 
   Rule: What is remembered stays on the device
 

@@ -497,6 +497,8 @@ pub struct CompetitionUpdateSaid {
     // have.
     pub test: TestSaid,
     pub expected_matches: Option<f64>,
+    // The kind a change of kind makes the competition: block, knockout or Swiss, as typed.
+    pub kind: Option<String>,
 }
 
 /// What the next update of a team's player is to say of them, where the scenario said: their name,

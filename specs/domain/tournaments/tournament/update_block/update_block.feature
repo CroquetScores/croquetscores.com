@@ -12,7 +12,9 @@ Feature: Changing what a tournament's block is
   The block is found by its id. An id that is no competition's in the
   tournament is refused, and so is one that is a competition of another kind:
   a knockout is not a block, and is updated as a knockout
-  (`update_knockout.feature`).
+  (`update_knockout.feature`). A competition of the wrong kind is made the
+  right one by changing its kind, which is asked for as such and not as an
+  update (`change_competition_kind.feature`).
 
   An archived competition can only be restored (`restore_competition.feature`)
   and an archived tournament only restored (`restore.feature`), so updating

@@ -6,6 +6,8 @@
 
 ### Sacensības
 
+- **Sacensību veidu var mainīt, kamēr tajās nav saglabāta partija.** **Labot** tagad prasa veidu, tāpēc grupu, izslēgšanas turnīru vai Šveices sistēmu var padarīt par jebkuru no pārējiem ar jauno formu, nevis arhivēt un pievienot no jauna. Tiklīdz tajās ir saglabāta partija, izmaiņa tiek atteikta. Zaudētāju izslēgšanas turnīra veids netiek piedāvāts.
+
 - **Par walkover tiek jautāts, lai kā tas būtu uzrakstīts.** "wo", "walkover", "walk over" un "walk-over" rezultātā tagad atver dialogu, kas jautā, vai izstāt pretinieku, tāpat kā "w/o". Tie ir angļu vārdi, ko vietne meklē. Vārdi, kas šos burtus tikai satur, piemēram, "two" vai "won", to nedara.
 
 - **Cilne Rezultāti tālrunī rāda Labot zīmuli un Arhivēt atkritumu tvertni.** Pogas tika zīmētas kā tukši lodziņi.

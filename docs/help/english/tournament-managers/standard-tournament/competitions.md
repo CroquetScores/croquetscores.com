@@ -66,7 +66,7 @@ Press **Add**. The competition is added, the dialog says so, and the name is emp
 
 ## Changing a competition {#changing-a-competition}
 
-**Edit** opens the same dialog on the competition, titled Edit Competition, with its name, its shape and how it is played and counted as they are. Its kind is not asked, since a block is not made a knockout by changing it: a competition of the wrong kind is archived and added again. Press **Save** to keep the change and close the dialog.
+**Edit** opens the same dialog on the competition, titled Edit Competition, with its name, its shape and how it is played and counted as they are. Its kind is asked too, beginning on its own: a block, a knockout or a Swiss can be made either of the others by choosing it and giving the new shape, as when adding, until a game is kept in it, archived and withdrawn ones included. After that the change is refused. A losers knockout takes its players and places from another knockout, so its kind is not asked, and a knockout whose losers another takes keeps its kind, even once that losers knockout is archived, since it could be restored. Press **Save** to keep the change and close the dialog.
 
 A knockout that has a game has players placed in its draw, and a change to its places would move them, so it is refused once a game has been entered. Its rounds' best-ofs can still be changed.
 

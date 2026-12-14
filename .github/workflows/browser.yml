@@ -2,18 +2,17 @@ name: Browser scenarios
 
 # Every @browser scenario of specs/web, against the site, when asked and not
 # otherwise. A pull request runs all of them already, in shards (the web job
-# of rust.yml), and nothing is run on a merge to
-# main, so this is not on a schedule either: it was, each Australian night, to
-# catch two pull requests that each passed alone and do not together, and a
-# scenario that fails only now and then. That is what is given up. Run it from
-# here on main to see how main stands, or on a branch for all of them in one
-# job.
+# of ci.yml), and nothing is run on a merge to main, so this is not on a
+# schedule either: it was, each Australian night, to catch two pull requests
+# that each passed alone and do not together, and a scenario that fails only
+# now and then. That is what is given up. Run it from here on main to see how
+# main stands, or on a branch for all of them in one job.
 on:
   # From the Actions page or `gh workflow run browser.yml`, on whichever branch
   # is chosen.
   workflow_dispatch:
 
-# A run builds the workspace from nothing and once, as rust.yml's do.
+# A run builds the workspace from nothing and once, as ci.yml's do.
 env:
   CARGO_INCREMENTAL: 0
 
@@ -22,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
 
     # In one job and not in shards, because it is run for a look at main and not
-    # to unblock a merge, which rust.yml's shards are for. The suite took two
+    # to unblock a merge, which ci.yml's shards are for. The suite took two
     # hours and three minutes on a runner of two cores when it was run by
     # Cucumber for JavaScript, two scenarios at a time; the runner of specs/web
     # runs one at a time, and has not been timed alone, so it is given GitHub's
@@ -36,12 +35,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The toolchain src/rust-toolchain.toml names, as rust.yml has it.
+      # The toolchain src/rust-toolchain.toml names, as ci.yml has it.
       - run: rustup show active-toolchain
         working-directory: src
 
       # playwright-rs's driver and the Chromium it drives, kept between runs,
-      # as rust.yml keeps them and under the same key.
+      # as ci.yml keeps them and under the same key.
       - uses: actions/cache@v4
         with:
           path: |
@@ -50,7 +49,7 @@ jobs:
           key: playwright-rust-${{ hashFiles('src/Cargo.lock') }}
 
       # Built before the browser is installed, since playwright-rs's build
-      # script is what fetches the driver that installs it, as in rust.yml.
+      # script is what fetches the driver that installs it, as in ci.yml.
       - run: cargo test --locked --no-run --test web
         working-directory: src
 
