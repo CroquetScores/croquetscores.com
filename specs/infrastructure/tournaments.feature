@@ -58,6 +58,14 @@ Feature: The tournaments and competitions that every read model of tournaments i
       Then "Spring Open" is held as played in the country "nz"
       And "Spring Open" is held as played in the region "can"
 
+    Scenario: A tournament kept in one of Spain's provinces is held as played in the province's community
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be played in the country "es"
+      And "Spring Open" to be played in the region "sev"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the tournaments are read back
+      Then "Spring Open" is held as played in the region "and"
+
     Scenario: A tournament played in no region is held as played in none
       Given a tournament "Spring Open" to start on "2026-10-03"
       And "Spring Open" to be played in no region
@@ -350,6 +358,21 @@ Feature: The tournaments and competitions that every read model of tournaments i
     Every scenario here says the rebuild did not fail as well as what the
     tables hold afterwards, because a rebuild that fails is rolled back with
     the transaction it ran in, which leaves the tables exactly as they were.
+
+    A rebuild is also what brings what is held up to date when what an event
+    is read as changes, as it did when Spain's provinces became its
+    communities: the events are left as they were kept, and the tournaments
+    held from them are held as they are read now.
+
+    Scenario: A tournament kept in one of Spain's provinces is rebuilt as played in the province's community
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be played in the country "es"
+      And "Spring Open" to be played in the region "sev"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the read model is rebuilt from the events
+      And the tournaments are read back
+      Then it is rebuilt without failing
+      And "Spring Open" is held as played in the region "and"
 
     Scenario: A tournament rebuilt keeps what it is now
       Given a tournament "Spring Open" to start on "2026-10-03"

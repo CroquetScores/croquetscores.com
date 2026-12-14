@@ -788,6 +788,18 @@ Feature: The home page lists recent results and upcoming tournaments
       When "Filter" is pressed
       Then "Spring Open" is in the upcoming tournaments
 
+    Scenario: A community chosen lists a tournament recorded in one of its provinces
+      Given "organiser@example.com" has created the tournament "Winter Open"
+      And the tournament "Winter Open" starts on "2026-10-31"
+      And the tournament "Winter Open" is played in the country "es"
+      And the tournament "Winter Open" is played in the region "sev"
+      And the home page is open
+      And "Spain" is chosen as the country
+      And "Filter" is pressed
+      And "Andalusia" is chosen as the region
+      When "Filter" is pressed
+      Then "Winter Open" is in the upcoming tournaments
+
     Scenario: A sport chosen does not list another sport's tournaments
       Given the home page is open
       And "Golf Croquet" is chosen as the sport
@@ -1171,6 +1183,18 @@ Feature: The home page lists recent results and upcoming tournaments
       And "New Zealand" is chosen as the country
       When "Filter" is pressed
       Then "Victoria" is not offered as a region
+
+    Scenario: Spain offers its autonomous communities
+      Given the home page is open
+      And "Spain" is chosen as the country
+      When "Filter" is pressed
+      Then "Andalusia" is offered as a region
+
+    Scenario: Spain does not offer its provinces
+      Given the home page is open
+      And "Spain" is chosen as the country
+      When "Filter" is pressed
+      Then "Seville" is not offered as a region
 
     Scenario: A country not divided into regions offers no region
       Given the home page is open

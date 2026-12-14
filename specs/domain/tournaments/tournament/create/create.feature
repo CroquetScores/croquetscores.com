@@ -271,6 +271,11 @@ Feature: Creating a tournament
 
   Rule: A tournament's region is one of its country's
 
+    A region is found by a code it was once known by as well as by its own
+    (`countries.feature`), and is the region it is part of now. What was kept
+    is left as it was kept, and is read as that region, so a tournament
+    recorded in one of Spain's provinces is in the province's community.
+
     Scenario: A region of another country is refused
       Given the country "au"
       And the region "can"
@@ -282,6 +287,18 @@ Feature: Creating a tournament
       And the region "VIC"
       When a tournament is created
       Then the tournament is played in the region "vic"
+
+    Scenario: A region given by a code it was once known by is the region it is part of now
+      Given the country "es"
+      And the region "sev"
+      When a tournament is created
+      Then the tournament is played in the region "and"
+
+    Scenario: A tournament rebuilt from its creation in one of Spain's provinces is in the province's community
+      Given a stream where a tournament was created in the country "es"
+      And it was created in the region "sev"
+      When the tournament is rebuilt from the stream
+      Then the tournament is played in the region "and"
 
   Rule: A tournament need be in no region
 

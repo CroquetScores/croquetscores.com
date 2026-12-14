@@ -23,17 +23,24 @@ Feature: The countries there are
   Two names given for one code are refused: a country is known by its code,
   and there is no saying which of the two it is called.
 
+  A country's regions can be written down again, as Spain's were, and a
+  tournament recorded with one of the codes they had before still has to find
+  a region. So a code a region was once known by is kept, given for the
+  region it is now part of, and finds that region. It is not one of the
+  country's regions, so it is never offered to choose.
+
   Each country's regions are given with it, by its code, and a country whose
   regions are not given is its own one region, as every country is that is
   not divided. Regions given for a code that no country has are refused, since
   there would be no country to find them in.
 
   The regions there are are written down once in the code, so that what was
-  recorded with one still finds its region. Regions are listed for 29
-  countries, and every other country is its own one region. Three of its
-  codes are not the codes here: it called England "en", Scotland "sc" and
-  Wales "wa", where their flags are named "england", "scotland" and "wales",
-  and "sc" is the Seychelles. Those three are given under the codes here, so
+  recorded with one still finds its region. They are the old site's list,
+  but for Spain's (the rule about Spain says why). Regions are listed for 29
+  countries, and every other country is its own one region. Three of the old
+  site's codes are not the codes here: it called England "en", Scotland "sc"
+  and Wales "wa", where their flags are named "england", "scotland" and
+  "wales", and "sc" is the Seychelles. Those three are given under the codes here, so
   the Seychelles do not have Scotland's regions.
 
   A country is found by its code as a flag is found by its name, so "AU"
@@ -155,6 +162,61 @@ Feature: The countries there are
     Scenario: Regions given for a code no country has are refused
       Given the name "Australia" for "au"
       And the region "auc" called "Auckland" in "nz"
+      When the countries are made
+      Then it is refused for breaking "Countries.RegionsForNoCountry"
+
+  Rule: A code a region was once known by finds the region it is part of now
+
+    A code once given is refused where it is still one of the country's
+    regions, since there would be no saying which of the two it means, and
+    where the region it is given for is not one of the country's, since it
+    would find nothing.
+
+    Scenario: A code once given finds the region it is part of now
+      Given the name "Spain" for "es"
+      And the region "and" called "Andalusia" in "es"
+      And the code "sev" once given in "es" for the region "and"
+      When the countries are made
+      And the country "es" is found
+      And the region "sev" is found
+      Then the region's code is "and"
+
+    Scenario: A code once given is not one of the country's regions
+      Given the name "Spain" for "es"
+      And the region "and" called "Andalusia" in "es"
+      And the code "sev" once given in "es" for the region "and"
+      When the countries are made
+      And the country "es" is found
+      Then the first region is "and"
+      And there are no more regions
+
+    Scenario: A code once given in capitals finds the region it is part of now
+      Given the name "Spain" for "es"
+      And the region "and" called "Andalusia" in "es"
+      And the code "sev" once given in "es" for the region "and"
+      When the countries are made
+      And the country "es" is found
+      And the region "SEV" is found
+      Then the region's code is "and"
+
+    Scenario: A code once given that is still one of the country's regions is refused
+      Given the name "Spain" for "es"
+      And the region "and" called "Andalusia" in "es"
+      And the code "and" once given in "es" for the region "and"
+      When the countries are made
+      Then it is refused for breaking "Countries.FormerCodeStillARegion"
+
+    Scenario: A code once given for a region the country does not have is refused
+      Given the name "Spain" for "es"
+      And the region "and" called "Andalusia" in "es"
+      And the code "bar" once given in "es" for the region "cat"
+      When the countries are made
+      Then it is refused for breaking "Countries.FormerCodeForNoRegion"
+
+    Scenario: A code once given in a country there is not is refused
+      Given the name "Spain" for "es"
+      And the region "and" called "Andalusia" in "es"
+      And the code "sev" once given in "zz" for the region "and"
       When the countries are made
       Then it is refused for breaking "Countries.RegionsForNoCountry"
 
@@ -443,7 +505,7 @@ Feature: The countries there are
         pt: ave, azo, bej, bra, bra01, cb, coi, évo, far, gua, lei, lis, mad, por, por01, san, set, vdc, vr, vis
         scotland: ac, abe, ang, aab, coe, cla, dag, dc, ea, ed, el, er, fal, fif, gc, hig, inv, mid, mor, nhswi, na, nl, oi, pak, ren, sb, si, sa, sl, sti, wd, wl
         za: ec, fs, gau, kwa, lim, mpu, nw, nc, wc
-        es: ac, ála, alb, ali, alm, ast, ávi, bad, bi, bar, bis, bur, các, cád, can, cas, cr, cór, cue, gip, gir, gra, gua, hue, hue01, jaé, lr, lp, leó, lle, lug, mad, mál, mur, nav, our, pal, pon, sal, scdt, seg, sev, sor, tar, ter, tol, val, val01, zam, zar
+        es: and, ara, ast, bi, bc, ci, can, cal, clm, cat, ceu, ext, gal, lr, mad, mel, mur, nav, val
         se: ble, dal, gäv, got, hal, jäm, jön, kal, kro, nor, öre, öst, skå, söd, sto, upp, vär, väs, väs01, väs02, vg
         ch: aar, aa, ai, bas, bas01, ber, fri, gen, gla, gra, jur, luc, neu, nid, obw, sch, sch01, sol, sg, thu, tic, uri, val, vau, zug, zür
         us: ala, ala01, ari, ark, cal, col, con, del, flo, geo, haw, ida, ill, ind, iow, kan, ken, lou, mai, mar, mas, mic, min, mis, mis01, mon, neb, nev, nh, nj, nm, ny, nc, nd, ohi, okl, ore, pen, ri, sc, sd, ten, tex, uta, ver, vir, was, wv, wis, wyo
@@ -545,3 +607,126 @@ Feature: The countries there are
       Given the countries there are
       When the country "nz" is found
       Then the country has one region named "Northland"
+
+  Rule: Spain's regions are its autonomous communities
+
+    Spain was listed by its fifty provinces, as the old site listed it. Its
+    croquet is organised by its autonomous communities, and the Spanish clubs
+    are listed by them, so Spain's regions are its seventeen communities and
+    its two autonomous cities, Ceuta and Melilla, in place of the provinces.
+    New Zealand's provinces were kept beside its croquet regions, but Spain's
+    are not: a tournament in Seville would then be in another region from one
+    in Andalusia, and a list narrowed to Andalusia would leave it out.
+
+    Every province is wholly in one community, so a tournament recorded in a
+    province is in its community, and each province's code is kept as a code
+    once given for its community. A community that is one province keeps that
+    province's code, as Madrid keeps "mad", and so does Valencia, named for the
+    province of Valencia that is in it; the others are given codes as the old
+    site made them, from their names, and none is a code a province had.
+
+    The names are English, as every region's is where there is an English
+    name (`region.feature`), and short, as Spanish players call them: Madrid
+    for the Community of Madrid. Catalonia is a region of Spain as well as a
+    country here, since a Catalan team still plays under its own flag.
+
+    Scenario Outline: Spain has the autonomous community
+      Given the countries there are
+      When the country "es" is found
+      And the region "<region>" is found
+      Then the region's name is "<name>"
+
+      Examples:
+        | region | name               |
+        | and    | Andalusia          |
+        | ara    | Aragon             |
+        | ast    | Asturias           |
+        | bi     | Balearic Islands   |
+        | bc     | Basque Country     |
+        | ci     | Canary Islands     |
+        | can    | Cantabria          |
+        | cal    | Castile and Leon   |
+        | clm    | Castilla–La Mancha |
+        | cat    | Catalonia          |
+        | ceu    | Ceuta              |
+        | ext    | Extremadura        |
+        | gal    | Galicia            |
+        | lr     | La Rioja           |
+        | mad    | Madrid             |
+        | mel    | Melilla            |
+        | mur    | Murcia             |
+        | nav    | Navarre            |
+        | val    | Valencia           |
+
+    Scenario Outline: A province of Spain finds the community it is in
+      Given the countries there are
+      When the country "es" is found
+      And the region "<province>" is found
+      Then the region's code is "<community>"
+
+      Examples:
+        | province | community |
+        | ac       | gal       |
+        | ála      | bc        |
+        | alb      | clm       |
+        | ali      | val       |
+        | alm      | and       |
+        | ast      | ast       |
+        | ávi      | cal       |
+        | bad      | ext       |
+        | bi       | bi        |
+        | bar      | cat       |
+        | bis      | bc        |
+        | bur      | cal       |
+        | các      | ext       |
+        | cád      | and       |
+        | can      | can       |
+        | cas      | val       |
+        | cr       | clm       |
+        | cór      | and       |
+        | cue      | clm       |
+        | gip      | bc        |
+        | gir      | cat       |
+        | gra      | and       |
+        | gua      | clm       |
+        | hue      | and       |
+        | hue01    | ara       |
+        | jaé      | and       |
+        | lr       | lr        |
+        | lp       | ci        |
+        | leó      | cal       |
+        | lle      | cat       |
+        | lug      | gal       |
+        | mad      | mad       |
+        | mál      | and       |
+        | mur      | mur       |
+        | nav      | nav       |
+        | our      | gal       |
+        | pal      | cal       |
+        | pon      | gal       |
+        | sal      | cal       |
+        | scdt     | ci        |
+        | seg      | cal       |
+        | sev      | and       |
+        | sor      | cal       |
+        | tar      | cat       |
+        | ter      | ara       |
+        | tol      | clm       |
+        | val      | val       |
+        | val01    | cal       |
+        | zam      | cal       |
+        | zar      | ara       |
+
+    Scenario: A province of Spain is not one of its regions
+      Given the countries there are
+      When the country "es" is found
+      Then the country has no region named "Seville"
+
+    Scenario: A community named as a province was is one of Spain's regions once
+      Given the countries there are
+      When the country "es" is found
+      Then the country has one region named "Valencia"
+
+    Scenario: Catalonia is still a country
+      Given the countries there are
+      Then there is a country "catalonia"

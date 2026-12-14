@@ -302,6 +302,21 @@ Feature: A new tournament is created in the admin
       When the country "Australia" is chosen
       Then the region "Victoria" is offered
 
+    Scenario: The regions offered for Spain are its autonomous communities
+      Given the new tournament page is open
+      When the country "Spain" is chosen
+      Then the region "Andalusia" is offered
+
+    Scenario: The provinces of Spain are not offered
+      Given the new tournament page is open
+      When the country "Spain" is chosen
+      Then the region "Seville" is not offered
+
+    Scenario: Catalonia is offered as a region of Spain
+      Given the new tournament page is open
+      When the country "Spain" is chosen
+      Then the region "Catalonia" is offered
+
     Scenario: A country that is its own one region asks for none
       Given the new tournament page is open
       When the country "Fiji" is chosen
