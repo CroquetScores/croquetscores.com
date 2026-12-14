@@ -423,6 +423,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("block.games", "Gemau unigol"),
     ("block.netHoops", "Cylchau net"),
     ("block.netSf", "SF% net"),
+    ("block.carryForward", "Wedi'i gario ymlaen"),
+    ("block.carried", "Wedi'i gario ymlaen: {total}"),
     ("block.won", "wedi ennill"),
     ("block.lost", "wedi colli"),
     ("block.drawn", "cyfartal"),

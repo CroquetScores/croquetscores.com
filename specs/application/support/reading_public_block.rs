@@ -382,6 +382,36 @@ fn net_hoops(world: &mut Accounts, name: String, count: i64) {
     assert_eq!(world.player_of_the_block(&name).net_hoops, count);
 }
 
+// What is carried forward -------------------------------------------------------------------------
+
+/// Checks what the player of the block `name` is answered as carrying forward in the count called
+/// `count`: the number `carried`, or nothing where it is "no".
+///
+/// # Panics
+///
+/// Where another number is answered, or a number where nothing is wanted or nothing where one is;
+/// no player called `name` is answered; or no block's page was answered.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(
+    regex = r#"^the player of the block "([^"]*)" is answered as carrying forward (\d+|no) (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
+)]
+fn carrying_forward(world: &mut Accounts, name: String, carried: String, count: String) {
+    let given = world.player_of_the_block(&name).carried;
+    let answered = match count.as_str() {
+        "match wins" => given.match_wins,
+        "match losses" => given.match_losses,
+        "game wins" => given.game_wins,
+        "game losses" => given.game_losses,
+        "hoops for" => given.hoops_for,
+        _ => given.hoops_against,
+    };
+    let wanted = (carried != "no").then(|| carried.parse::<i64>().expect("a whole number"));
+    assert_eq!(answered, wanted);
+}
+
 // Ranked and placed -------------------------------------------------------------------------------
 
 /// Checks the player of the block ranked at the place `ordinal`.

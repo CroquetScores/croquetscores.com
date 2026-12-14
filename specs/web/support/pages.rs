@@ -255,12 +255,14 @@ async fn the_second_level_heading_is(world: &mut WebWorld, heading: String) {
     assert_eq!(said.trim(), heading);
 }
 
+// Anywhere on the page, and not only where the name is drawn, so that this does not pass because
+// the name was moved.
 #[then("the header names no tournament")]
 async fn the_header_names_no_tournament(world: &mut WebWorld) {
     assert_eq!(
         world
             .page()
-            .locator("header.site-bar .site-tournament")
+            .locator(".site-tournament")
             .count()
             .await
             .expect("the tournaments named counted"),

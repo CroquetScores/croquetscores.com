@@ -1,10 +1,12 @@
 //! A block's grid, at the block's own address: its results. A row for each player in the block's
 //! order, and a column for each in the same order, so that where a player's row meets their
-//! opponent's column are the games between them; then each player's totals and their place
-//! (block.feature). What every view of a competition shares is `competition_pages.rs`'s.
+//! opponent's column are the games between them; then, where anybody carries something forward,
+//! what each carries; then each player's totals and their place (block.feature). What every view
+//! of a competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 
+use croquetscores_application::operations::tournaments::competition_games::Carried;
 use croquetscores_application::operations::tournaments::placings_of_block::TellsApartBy;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::{
     BlockToRead, GameOfBlock, PlayerOfBlock,
@@ -42,10 +44,23 @@ pub fn initials_of(name: &str) -> String {
     )
 }
 
-// A total of a player's, with the words it is headed by.
+// A total of a player's, with the words it is headed by, and what a carry forward adds to it.
+// The two are one list so that the carried columns cannot come to be headed, or ordered, other
+// than the totals they are read beside.
 struct Total {
     word: &'static str,
     of: fn(&PlayerOfBlock) -> i64,
+    carried: fn(&Carried) -> Option<i64>,
+}
+
+// One count less another, as a carry forward counts them: nothing where neither was carried, and
+// otherwise one not carried as 0, so that hoops for of 3 alone are net hoops of 3.
+fn net(more: Option<i64>, less: Option<i64>) -> Option<i64> {
+    if more.is_none() && less.is_none() {
+        None
+    } else {
+        Some(more.unwrap_or(0) - less.unwrap_or(0))
+    }
 }
 
 // A player's totals. Where each match is a single game a game won is a match won, so the old
@@ -60,12 +75,15 @@ fn totals_of(best_of: u32, advantage: bool) -> Vec<Total> {
             "block.netHoops"
         },
         of: |player| player.net_hoops,
+        carried: |carried| net(carried.hoops_for, carried.hoops_against),
     };
     if best_of == 1 {
         vec![
+            // The total is the games won, so what is carried into it is the game wins.
             Total {
                 word: "block.wins",
                 of: |player| player.games_won,
+                carried: |carried| carried.game_wins,
             },
             net_hoops,
         ]
@@ -74,14 +92,17 @@ fn totals_of(best_of: u32, advantage: bool) -> Vec<Total> {
             Total {
                 word: "block.matches",
                 of: |player| player.matches_won,
+                carried: |carried| carried.match_wins,
             },
             Total {
                 word: "block.netGames",
                 of: |player| player.net_games,
+                carried: |carried| net(carried.game_wins, carried.game_losses),
             },
             Total {
                 word: "block.games",
                 of: |player| player.games_won,
+                carried: |carried| carried.game_wins,
             },
             net_hoops,
         ]
@@ -189,6 +210,12 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
     let nothing = HashMap::new();
     let say = |key: &str| speaking.say(key, &nothing);
     let totals = totals_of(asked.block.best_of, asked.block.advantage);
+    // A withdrawn player's carry forward counts for nothing, but it was given, and is shown struck
+    // through, so it is enough to show the group.
+    let anybody_carries = asked
+        .players
+        .iter()
+        .any(|player| player.carried.carries_anything());
     let heading: Vec<String> = asked
         .players
         .iter()
@@ -203,8 +230,45 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
     let rows: Vec<String> = asked
         .players
         .iter()
-        .map(|player| row(asked, player, &totals, speaking, assets))
+        .map(|player| row(asked, player, &totals, anybody_carries, speaking, assets))
         .collect();
+    let carried_headings: Vec<String> = if anybody_carries {
+        totals
+            .iter()
+            .map(|total| {
+                let word = say(total.word);
+                format!(
+                    r#"                <th scope="col" class="block-grid-carried-heading"><span aria-hidden="true">{}</span><span class="visually-hidden">{}</span></th>"#,
+                    a_word_to_a_line(&escape(&word)),
+                    escape(&speaking.say("block.carried", &HashMap::from([("total", word.as_str())])))
+                )
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    // The group is headed on a row of its own above its columns, as the old site had it. The row
+    // has a cell above every other column, rather than one stretched down over two rows, so that
+    // what cuts the grid for the printer (print_pieces.rs) finds every column in every row.
+    let group_row = if anybody_carries {
+        let above = |count: usize| {
+            vec![r#"                <td class="block-grid-above"></td>"#; count].join("\n")
+        };
+        format!(
+            r#"              <tr class="block-grid-group-row">
+{}
+                <th scope="colgroup" colspan="{}" class="block-grid-carried-group">{}</th>
+{}
+              </tr>
+"#,
+            above(1 + asked.players.len()),
+            totals.len(),
+            escape(&say("block.carryForward")),
+            above(totals.len() + 1)
+        )
+    } else {
+        String::new()
+    };
     let total_headings: Vec<String> = totals
         .iter()
         .map(|total| {
@@ -218,9 +282,9 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
         r#"          <div class="block-grid-scroll" role="region" aria-labelledby="competition-heading" tabindex="0">
             <table class="block-grid">
               <thead>
-              <tr>
+{}              <tr>
                 <td class="block-grid-corner"></td>
-{}
+{}{}
 {}
                 <th scope="col" class="block-grid-placing-heading">{}</th>
               </tr>
@@ -230,7 +294,9 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
               </tbody>
             </table>
           </div>{}"#,
+        group_row,
         heading.join("\n"),
+        lines_before(&carried_headings),
         total_headings.join("\n"),
         escape(&say("block.placing")),
         rows.join("\n"),
@@ -238,12 +304,23 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
     )
 }
 
+// Each of `lines` on a line of its own after whatever comes before them, or nothing where there
+// are none, so that a grid with no carry forward is drawn as it was.
+fn lines_before(lines: &[String]) -> String {
+    lines
+        .iter()
+        .flat_map(|line| ["\n", line.as_str()])
+        .collect()
+}
+
 // A player's row: the player, headed as the tournament's pages show one and leading to their own
-// page, the games against each opponent in that opponent's column, their totals and their place.
+// page, the games against each opponent in that opponent's column, what they carry forward where
+// anybody does, their totals and their place.
 fn row(
     asked: &BlockToRead,
     player: &PlayerOfBlock,
     totals: &[Total],
+    anybody_carries: bool,
     speaking: &Speaking<'_>,
     assets: &Assets,
 ) -> String {
@@ -291,6 +368,26 @@ fn row(
             after: &withdrawn,
         },
     );
+    // Struck through as a withdrawn player's games are: it was given, but counts for nothing.
+    let struck = if player.withdrawn {
+        " data-withdrawn"
+    } else {
+        ""
+    };
+    let carried: Vec<String> = if anybody_carries {
+        totals
+            .iter()
+            .map(|total| {
+                format!(
+                    r#"                <td class="block-grid-carried"{struck}>{}</td>"#,
+                    (total.carried)(&player.carried)
+                        .map_or_else(String::new, |count| count.to_string())
+                )
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     let totals: Vec<String> = totals
         .iter()
         .map(|total| {
@@ -303,11 +400,12 @@ fn row(
     format!(
         r#"              <tr class="block-grid-row">
                 <th scope="row" class="block-grid-player">{shown}</th>
-{}
+{}{}
 {}
                 <td class="block-grid-placing">{}</td>
               </tr>"#,
         cells.join("\n"),
+        lines_before(&carried),
         totals.join("\n"),
         escape(&place_shown(player))
     )

@@ -45,8 +45,8 @@ Feature: A tournament's commentaries page
   remembered by their browser, in a cookie, as their notes are; the asterisk
   is said to a screen reader as the word "new".
 
-  The tournament is named in the bar beneath the site's name, as on any of
-  its pages, and its sections are the tournament's, with Commentary marked as
+  The tournament is named in the header beneath the site's name, as on any
+  of its pages (`layout.feature`), and its sections are the tournament's, with Commentary marked as
   the section being read. An archived tournament has no commentaries page,
   nor one the website has never had. An address the tournament has moved on
   from leads to its commentaries page where it is found now, so that a link

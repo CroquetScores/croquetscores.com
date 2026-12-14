@@ -33,7 +33,7 @@ Measured from the live site, rather than taken from a screenshot by eye. Recorde
 - **Secondary navigation height**: `62px`
 - **Footer height**: `87px`
 - **Content width**: Full width. No centred column, and a gutter of about `20px`
-- **The top bar**: `position: fixed; top: 0` — pinned. The page title and the section bar below it scroll away
+- **The top bar**: `position: fixed; top: 0` — pinned. The name strip and the section bar below it scroll away
 
 ---
 
@@ -43,8 +43,9 @@ Measured from the live site, rather than taken from a screenshot by eye. Recorde
 ┌─────────────────────────────────────────────┐
 │  Croquet Scores      Home  Help …   Account │  pinned bar, green, white
 ├─────────────────────────────────────────────┤  stays as the page scrolls
-│  19th Spanish Championship…                 │  title strip, when a page
-├─────────────────────────────────────────────┤  has a title. Scrolls away
+│  19th Spanish Championship…                 │  name strip, on a page of a
+│  Lunch is at noon                           │  tournament or with a name
+├─────────────────────────────────────────────┤  of its own. Scrolls away
 │  [Recent]  Commentary  Block A  Block B     │  sections, dark green, only
 ├─────────────────────────────────────────────┤  when there are any
 │    ┌─────────────────────────────────────┐  │
@@ -58,15 +59,15 @@ Measured from the live site, rather than taken from a screenshot by eye. Recorde
 
 **The bars run the full width of the window**, at every size, and nothing is centred in a column.
 
-**The top bar is pinned to the top of the window** and stays there as the page scrolls, as the current site's does. Everything below it — the title strip, the section bar — scrolls away. That is what keeps a three-line tournament name off a phone screen once reading has started, while the site name and the way out remain in reach.
+**The top bar is pinned to the top of the window** and stays there as the page scrolls, as the current site's does. It holds the site's name, the search, the navigation and the account, and nothing else, so it is the same one row on every page. Everything below it — the name strip, the section bar — scrolls away. That is what keeps a three-line tournament name off a phone screen once reading has started, while the site name and the way out remain in reach.
 
 The last thing in the pinned bar is the account menu, drawn as a filled person: pressed, it opens on what a reader can do with their account — registering, signing in and asking for a way back in, or, once they are signed in, their own pages and the way out (`account_menu.feature`). It opens with no scripting, as a summary and the details beneath it, and its items are a panel hanging under the bar, in the dialog's surfaces (`STYLE.md` §5b) rather than the bar's green, so that what is read against them is read against white. The person is drawn inline rather than fetched or set in a font: it is one shape, it costs no request, and it takes the colour of the words beside it. It is named in words as well, for a reader who cannot see it. Whichever of its pages is being read is marked inside the menu, as the section bar marks its own, because the pages an account has are in here rather than in the navigation beside it.
 
-That pinning decides the markup. A sticky element only sticks within its own container, so a bar nested inside a header would scroll away the moment the header did. The pinned bar is therefore a `<header>` in its own right, and the page's title is a separate green strip beneath it rather than a second line of the same block.
+That pinning decides the markup. A sticky element only sticks within its own container, so a bar nested inside a header would scroll away the moment the header did. The pinned bar is therefore a `<header>` in its own right, and the name strip is a separate green strip beneath it rather than a second line of the same block.
 
 On a try website a strip sits at the very top of the page, above the pinned bar, saying in bold that this is a safe place to learn the site and that anything entered may be removed at any time (`layout.feature`). It is centred, black on bright yellow (17:1), as a warning is. It scrolls away with the rest, since once read it has said what it has to say. Nowhere else carries it, development included, so that a page worked on there looks as it will where it is served.
 
-On a tournament's pages, its subtitle, where it has one, is on a strip of the header's green beneath the pinned bar, and so beneath the tournament's name in it (`layout.feature`). It scrolls away with the rest, so that a subtitle of several lines does not keep a phone's screen from what the page says.
+On a tournament's pages, its name is on a strip of the header's green beneath the pinned bar, set as the site's name is and on the same green with no line between, so that at the top of the page the two read as one title. The bar keeps its own padding beneath the site's name, since once the page has scrolled it stands alone, and it leads to the tournament's page. Its subtitle, where it has one, is beneath the name on the same strip (`layout.feature`). The pages of the search and of the players name themselves on that strip in the same way (`search.feature`, `website_players.feature`). It scrolls away with the rest, at every width, so that a name or a subtitle of several lines does not keep a phone's screen from what the page says. What is given up is the tournament's name in sight once a player's or a block's page has been scrolled; the page's own heading still says what is being read.
 
 The section bar appears only on pages with sections to move between, and is absent everywhere else rather than present and empty. A tournament's **competitions are tiles only as wide as their names**, with no minimum width: a short name does not stand in a tile wider than it needs, and a name too long for the bar, such as "Championship Singles Block A", wraps within its tile onto tight lines of its own. The tournament's own sections, Recent, Players, Notes and Commentary, are only as wide as their words too. While the tournament has a note its managers wrote that the reader has not read as it is now, Notes is marked with a red asterisk beside it, in the middle of a small pale circle, since red alone is lost on the bar's dark green (`notes.feature`); and Commentary likewise while it has a commentary the reader has not read as it is now (`commentaries.feature`). In such a bar the section being read is a **black tile as tall as its own words**, not as its row: a tile reaching the bar's edges beside a name of three lines was a tall block of black. A team tournament's tests in a group are not tiles of their own but the group's one tile, and the group's page and each of its tests' pages offer Summary and the group's tests in a row of their own above the heading, drawn as a competition's views are, the one being read filled (`group.feature`). A bar of no competitions, such as the years', has the same 8px of green above and below its tiles, with the black of the one being read filling its tab between them.
 

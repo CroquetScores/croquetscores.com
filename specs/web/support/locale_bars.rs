@@ -13,12 +13,7 @@ use super::world::WebWorld;
 // (`account_menu.feature`).
 #[then("every word in the header is in the test locale")]
 async fn every_word_in_the_header_is_in_the_test_locale(world: &mut WebWorld) {
-    let stray = unmarked_within(
-        world,
-        "header.site-bar",
-        &[".site-name", ".site-tournament", "script"],
-    )
-    .await;
+    let stray = unmarked_within(world, "header.site-bar", &[".site-name", "script"]).await;
     assert!(
         stray.is_empty(),
         "Words in the header came from elsewhere: {stray:?}"
