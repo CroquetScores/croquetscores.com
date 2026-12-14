@@ -5,6 +5,7 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use url::Url;
 
+use crate::common_layout_layout::out_of_sight;
 use crate::support::drawn_lines::lines_drawn;
 use crate::support::marks::{is_marked, unmarked_within};
 use crate::support::matching::exactly;
@@ -94,10 +95,22 @@ async fn the_header_has_a_search_box(world: &mut WebWorld) {
     );
 }
 
+// On the strip beneath the pinned bar rather than in it, so that it scrolls away with the page.
+fn page_named_in_header(world: &WebWorld) -> Locator {
+    world.page().locator(".site-names-bar .site-page")
+}
+
 #[then(expr = "the header names the page {string}")]
 async fn the_header_names_the_page(world: &mut WebWorld, name: String) {
-    let named = world.page().locator("header.site-bar .site-page");
-    assert_eq!(inner_text_of(&named).await.trim(), name);
+    assert_eq!(
+        inner_text_of(&page_named_in_header(world)).await.trim(),
+        name
+    );
+}
+
+#[then("the page named in the header is out of sight")]
+async fn the_page_named_in_the_header_is_out_of_sight(world: &mut WebWorld) {
+    out_of_sight(&page_named_in_header(world)).await;
 }
 
 #[then(expr = "the header's search box is called {string}")]

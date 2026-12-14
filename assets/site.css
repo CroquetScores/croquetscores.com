@@ -396,9 +396,9 @@ a:hover {
   color: var(--accent-ink);
 }
 
-/* Centred in the height of the bar, so that where it is taller for a
-   tournament's name beneath the site's, the search, the menu and the account
-   stand level with the middle of the names rather than at the top of them. */
+/* Centred in the height of the bar, so that where the site's name wraps on a
+   narrow window, the search, the menu and the account stand level with the
+   middle of it rather than at the top. */
 .site-bar-inner {
   display: flex;
   flex-wrap: wrap;
@@ -648,40 +648,46 @@ a:hover {
 }
 
 /* The page's own title, on a green strip below the pinned bar. It scrolls away
-   with the page, which is what the current site does and what keeps a
-   three-line tournament name off a phone screen once reading has started. */
+   with the page, as the strip of names does. */
 .site-title-bar {
   background: var(--accent);
   color: var(--accent-ink);
 }
 
-/* A tournament's notes, on a green strip below the pinned bar, so that they
-   read as said beneath the tournament's name. They scroll away with the page,
-   as the title strip does, so that notes of several lines do not keep a phone's
-   screen from what the page says. Set in from the edge as the tournament's name
-   is, so that the two line up. */
-.tournament-subtitle {
+/* The tournament's name, or the page's, and beneath it the tournament's
+   subtitle, on a green strip below the pinned bar, so that at the top of the
+   page they read as one block with the site's name. They scroll away with the
+   page rather than being pinned with the bar, so that a name or a subtitle of
+   several lines does not keep a phone's screen from what the page says once
+   reading has started. Set in from the edge as the site's name is, so that
+   they line up, and with the bar's own padding beneath them. Each is only as
+   wide as its words, so that the name's link is not the width of the window. */
+.site-names-bar {
   background: var(--accent);
   color: var(--accent-ink);
 }
 
-.tournament-subtitle-text {
+.site-names-bar-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   padding-inline: var(--panel-inset);
-  padding-bottom: var(--space-2);
+  padding-bottom: 10px;
 }
 
-.tournament-subtitle-text > * {
+.tournament-subtitle > * {
   margin: 0;
   max-width: none;
 }
 
-.tournament-subtitle-text > * + * {
+.tournament-subtitle > * + * {
   margin-top: var(--space-2);
 }
 
 /* In the strip's own colour, and underlined to say they are links, since the
    site's link colour is measured against the panel rather than the green. */
-.tournament-subtitle-text a {
+.tournament-subtitle a {
   color: inherit;
   text-decoration: underline;
 }
@@ -794,13 +800,8 @@ body > .site-footer {
   order: 3;
 }
 
-/* The site's name, and beneath it, on a tournament's pages, the tournament's,
-   set alike so that the two read as one title. */
-.site-names {
-  display: flex;
-  flex-direction: column;
-}
-
+/* The site's name, and beneath it, on the strip below the bar, the
+   tournament's or the page's, set alike so that the two read as one title. */
 .site-name,
 .site-tournament,
 .site-page {
@@ -808,23 +809,16 @@ body > .site-footer {
   font-size: var(--text-lg);
   font-weight: 700;
   text-decoration: none;
+}
+
+.site-name {
   padding-block: var(--space-1);
 }
 
-/* Close beneath the site's name, so that the two read as one title rather
-   than as two things in the bar: nothing between them but the lines
-   themselves, set tight. */
-.site-names:has(.site-tournament, .site-page) .site-name {
-  padding-bottom: 0;
-}
-
-.site-names:has(.site-tournament, .site-page) {
-  line-height: var(--leading-tight);
-}
-
+/* Set tight, so that a name of several lines reads as one name. */
 .site-tournament,
 .site-page {
-  padding-top: 0;
+  line-height: var(--leading-tight);
 }
 
 /* Long tournament names wrap onto as many lines as they need: the name is the
@@ -852,8 +846,8 @@ body > .site-footer {
 .site-search {
   display: flex;
   align-items: center;
-  /* Centred in the height of the bar, which is taller where a tournament's
-     name is beneath the site's, rather than left at the top with the menu. */
+  /* Centred in the height of the bar, which is taller where the site's name
+     wraps, rather than left at the top with the menu. */
   align-self: center;
   gap: var(--space-1);
   min-width: 0;
@@ -1176,8 +1170,8 @@ body > .site-footer {
   border: 1px solid var(--accent-ink);
   border-radius: var(--radius-2);
   /* The window less the bar it hangs under, with room to spare for a bar made
-     taller by a tournament's name beneath the site's, which is not measured
-     because there is no script to measure it. On a short phone the search, the
+     taller where the site's name wraps, which is not measured because there is
+     no script to measure it. On a short phone the search, the
      links and the account together are taller than what is left, and without
      a limit the lower ones fell off the bottom with no way to reach them.
      contain keeps a scroll that reaches the end of the panel from going on
@@ -4161,7 +4155,7 @@ a.player-name[data-withdrawn] {
 
 /* The page's first-level heading, said on paper, where the site's bars are
    not, so that a printed page says whose results they are. On the screen the
-   tournament's name is already in the bar above, so it is only said aloud
+   tournament's name is already on the strip above, so it is only said aloud
    there (visually-hidden). The competition's name beneath it is the second
    level and drawn as large as a first, as it was. */
 .competition-heading h2 {
@@ -4220,7 +4214,7 @@ a.player-name[data-withdrawn] {
   .site-bar,
   .site-sections,
   .site-title-bar,
-  .tournament-subtitle,
+  .site-names-bar,
   .site-footer,
   .group-links,
   .competition-actions,
