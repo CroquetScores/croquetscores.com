@@ -50,7 +50,7 @@ async fn the_browser_goes_back(world: &mut WebWorld) {
 async fn the_header_names_the_tournament(world: &mut WebWorld, name: String) {
     let named = world
         .page()
-        .locator("header.site-bar .site-tournament")
+        .locator(".site-names-bar .site-tournament")
         .inner_text()
         .await
         .unwrap_or_else(|failure| panic!("The header names no tournament: {failure}"));
