@@ -77,9 +77,20 @@ Feature: A reader searches the website's players by name
 
   Rule: The page names itself in the header, beneath the site's name
 
+    As the search's page does (`search.feature`), and as a tournament's name
+    does (`layout.feature`), the page's name scrolls away with the page,
+    beneath the pinned bar rather than in it, so that the pinned bar is the
+    same one row on every page.
+
     Scenario: The header names the page
       When the page at "/players" is opened
       Then the header names the page "Players"
+
+    Scenario: The page named in the header scrolls away with the page
+      Given a viewport 1200 pixels wide and 400 pixels high
+      And the page at "/players?search=someone" is open
+      When the page is scrolled to its bottom
+      Then the page named in the header is out of sight
 
   Rule: The players whose names the words are found in are listed
 

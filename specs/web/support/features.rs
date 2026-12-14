@@ -13,6 +13,7 @@
 //! quotes are escaped as Gherkin escapes them, and the step is handed them back as they are
 //! written, as Cucumber hands them over. Nothing else in a feature is touched, and no line is
 //! added or taken away, so every line is reported at the number it has in the file.
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use cucumber::feature::Ext as _;
@@ -35,9 +36,10 @@ pub struct Cli {
     )]
     pub features: Option<String>,
 
-    /// One share of the features, as `2/8` for the second of eight: every eighth feature, in the
-    /// order of their paths, from the second on. So that several runners, each on a machine of
-    /// its own, run every feature between them and none twice, as CI's shards do.
+    /// One share of the features, as `2/16` for the second of sixteen, shared out by how long
+    /// each took when last timed ([`shares`]). So that several runners, each on a machine of its
+    /// own, run every feature between them and none twice, and finish at much the same time, as
+    /// CI's shards do.
     #[arg(long = "shard", value_name = "share", value_parser = share, global = true)]
     pub shard: Option<Share>,
 }
@@ -52,7 +54,7 @@ pub struct Share {
 /// A share as `--shard` is told it: two whole numbers with a slash between, the first from one
 /// to the second.
 fn share(told: &str) -> Result<Share, String> {
-    let refused = || format!("{told} is not a share such as 2/8");
+    let refused = || format!("{told} is not a share such as 2/16");
     let (index, count) = told.split_once('/').ok_or_else(refused)?;
     let index: usize = index.parse().map_err(|_| refused())?;
     let count: usize = count.parse().map_err(|_| refused())?;
@@ -148,6 +150,69 @@ fn parse_file(path: &Path) -> Result<gherkin::Feature, cucumber::parser::Error> 
         .map_err(cucumber::parser::Error::from)
 }
 
+/// Where the seconds each feature took are kept: a line to a feature, the seconds and then its
+/// path from the root of the repository, and lines beginning with `#` said for whoever reads it.
+const DURATIONS: &str = "specs/web/durations.txt";
+
+/// A path as [`DURATIONS`] writes it, with forward slashes whatever the computer's own are.
+fn written(path: &Path) -> String {
+    path.to_string_lossy().replace('\\', "/")
+}
+
+/// The seconds each feature took when last timed, by its path as [`written`]. Nothing where the
+/// file is not there, which shares the features out by their number alone.
+fn durations() -> HashMap<String, u64> {
+    let Ok(text) = std::fs::read_to_string(DURATIONS) else {
+        return HashMap::new();
+    };
+    text.lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .map(|line| {
+            let (seconds, path) = line.split_once(' ').unwrap_or_else(|| {
+                panic!("{DURATIONS} has a line that is not seconds and a path: {line}")
+            });
+            let seconds = seconds.parse().unwrap_or_else(|_| {
+                panic!("{DURATIONS} has a line whose seconds are not a whole number: {line}")
+            });
+            (path.trim().to_owned(), seconds)
+        })
+        .collect()
+}
+
+/// Which share, counted from nought, each of `files` is run in: the longest first, each to the
+/// share with least to do so far, and the first of those where several have the same. A feature
+/// not yet timed, being new, is taken to be as long as the average of those that were, so that
+/// it neither crowds a share nor is left out of the reckoning.
+///
+/// Shared out by time rather than by turns, since a few features take minutes and most take
+/// seconds, and a share given several of the long ones by the order of their paths took three
+/// times as long as another. Every runner works the same answer out from the same files, so
+/// between them they run each feature once.
+fn shares(files: &[PathBuf], count: usize, durations: &HashMap<String, u64>) -> Vec<usize> {
+    let average = if durations.is_empty() {
+        1
+    } else {
+        (durations.values().sum::<u64>() / durations.len() as u64).max(1)
+    };
+    let seconds: Vec<u64> = files
+        .iter()
+        .map(|file| durations.get(&written(file)).copied().unwrap_or(average))
+        .collect();
+    let mut longest_first: Vec<usize> = (0..files.len()).collect();
+    longest_first.sort_by(|&a, &b| seconds[b].cmp(&seconds[a]).then(files[a].cmp(&files[b])));
+    let mut loads = vec![0_u64; count];
+    let mut given = vec![0; files.len()];
+    for at in longest_first {
+        let least = (0..count)
+            .min_by_key(|&share| (loads[share], share))
+            .expect("at least one share");
+        loads[least] += seconds[at];
+        given[at] = least;
+    }
+    given
+}
+
 /// Every feature file `walker` finds, in the order of their paths, as cucumber-rs reads them.
 fn walked(walker: globwalk::GlobWalker) -> Vec<PathBuf> {
     let mut found: Vec<PathBuf> = walker
@@ -176,12 +241,15 @@ impl<I: AsRef<Path>> cucumber::Parser<I> for Features {
             )
         };
         let files = match cli.shard {
-            Some(Share { index, count }) => files
-                .into_iter()
-                .enumerate()
-                .filter(|(at, _)| at % count == index - 1)
-                .map(|(_, file)| file)
-                .collect(),
+            Some(share) => {
+                let shared = shares(&files, share.count, &durations());
+                files
+                    .into_iter()
+                    .zip(shared)
+                    .filter(|(_, given)| *given == share.index - 1)
+                    .map(|(file, _)| file)
+                    .collect()
+            }
             None => files,
         };
         stream::iter(

@@ -2,8 +2,8 @@
 //! that the standings are worked out of and the one that reads them, with the world of the
 //! tournaments read models, in `infrastructure/support/held_tournaments.rs`. What a competition's
 //! players and games are, and what is done to them, is said in the words the games' read model
-//! shares, in `infrastructure/support/kept_games.rs`. What is here is what a block is played as,
-//! what a player carries forward, and what is read back of the standings. Not a harness of cargo's:
+//! shares, in `infrastructure/support/kept_games.rs`, what a player carries forward among them.
+//! What is here is what a block is played as, and what is read back of the standings. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 #[path = "support/database.rs"]
 #[allow(dead_code)]
@@ -16,7 +16,6 @@ mod kept_games;
 use croquetscores_application::operations::tournaments::competition_standings::{
     CompetitionStandings as _, StandingRead, StandingsKept,
 };
-use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCounts;
 use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
 use croquetscores_domain::tournaments::value_objects::rounds::Rounds;
@@ -86,34 +85,6 @@ async fn tie_break_changed(world: &mut HeldTournaments, competition: String, tou
                 by,
                 at,
             )
-        })
-        .await;
-}
-
-/// Has the player `player` in `competition` of `tournament` carry forward `wins` match wins.
-///
-/// # Panics
-///
-/// Where `player` was not entered in `competition` of `tournament`, either cannot be read from what
-/// it recorded, the competition refuses the change, or the read models do not take what it records.
-/// Otherwise never in practice: only where `Competition::change_carry_forward` does, and it says
-/// why it does not.
-#[given(expr = "the player {string} in {string} of {string} carries forward {int} match wins")]
-async fn carries_forward(
-    world: &mut HeldTournaments,
-    player: String,
-    competition: String,
-    tournament: String,
-    wins: u32,
-) {
-    let id = world.the_entry(&player, &competition, &tournament);
-    world
-        .done_to_competition(&competition, &tournament, |each, with| {
-            let counts = CarryForwardCounts {
-                match_wins: Some(f64::from(wins)),
-                ..CarryForwardCounts::default()
-            };
-            each.change_carry_forward(&id, counts, with.told, with.by, with.at)
         })
         .await;
 }
