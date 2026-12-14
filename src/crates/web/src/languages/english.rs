@@ -497,6 +497,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // results once there is one (visited_tournaments.feature).
     ("home.visitedTournaments", "Your Recent Tournaments"),
     ("home.visitedTournaments.note", "Filter does not apply to Your Recent Tournaments"),
+    ("home.visitedTournaments.remove", "Remove {name} from Your Recent Tournaments"),
     ("home.upcomingTournaments", "Upcoming Tournaments"),
     ("home.upcomingTournaments.none", "No tournaments start in the next sixty days."),
     ("home.allTournaments", "All tournaments in {year}"),

@@ -329,6 +329,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("home.recentResults.none", "Geen wedstryde is in die afgelope sewe dae bygevoeg nie."),
     ("home.visitedTournaments", "Jou onlangse toernooie"),
     ("home.visitedTournaments.note", "Die filter is nie van toepassing op jou onlangse toernooie nie"),
+    ("home.visitedTournaments.remove", "Verwyder {name} uit jou onlangse toernooie"),
     ("home.upcomingTournaments", "Komende toernooie"),
     ("home.upcomingTournaments.none", "Geen toernooie begin in die volgende sestig dae nie."),
     ("home.allTournaments", "Alle toernooie in {year}"),
