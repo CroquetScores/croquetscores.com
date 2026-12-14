@@ -6,6 +6,9 @@
 //! is refused, since the workflow deploys only main. Not to be confused with `scripts/deploy.sh`,
 //! which is the server's script, and is why this is not called `croquetscores-deploy`, the name
 //! that script is installed under on the server.
+//!
+//! Run on the administrator's own computer, by the npm script, through cargo
+//! (`scripts/rust-program.mjs`).
 
 use std::io::ErrorKind;
 use std::process::{Command, ExitCode};

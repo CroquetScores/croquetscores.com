@@ -6,7 +6,7 @@ import { boxOf, list, rows, type List } from "../../support/tournamentLists.js";
 import { evaluateWith } from "../../support/evaluateWith.js";
 
 // What is the home page's own. What its lists share with a year's is said in
-// specs/web-units/support/tournamentLists.ts.
+// specs/web/support/tournamentLists.ts.
 
 When(
   /^the home page is opened for the (country|sport) "(.*)"$/,

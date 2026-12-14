@@ -203,20 +203,19 @@ const listed = (files) => {
 
 // Code that changed with no feature file beside it is the one case where
 // running nothing must not read as passing: the scenarios covering it exist,
-// and the run simply did not find them by looking at what changed. Step
-// definitions count as much as /src does — a branch can rewrite a steps file
-// without touching the feature it belongs to, and that is a change to how the
-// scenarios are carried out with nothing run to show for it. A branch that
-// touched neither, such as one that only changed documents or settings, has
-// genuinely nothing to run.
-const code = changedIn("src/*", "specs/*.ts");
+// and the run simply did not find them by looking at what changed. The site is
+// in rust/ and the admin in src/, and step definitions count as much as either
+// does — a branch can rewrite a steps file without touching the feature it
+// belongs to, and that is a change to how the scenarios are carried out with
+// nothing run to show for it. A branch that touched none of them, such as one
+// that only changed documents or settings, has genuinely nothing to run.
+const code = changedIn("src/*", "rust/*", "specs/*.ts");
 
 // AI.md asks for the whole suite by hand where a change reaches further than
 // its own feature, and names a spec's support as exactly that: scripts/cucumber.mjs
 // imports every support folder on every run, so there is no one feature to
-// name. All three are counted, not specs/support alone — specs/web-units/support and
-// specs/infrastructure/support are loaded just as widely, and a change to one
-// of them is under no single feature either.
+// name. Both are counted, specs/support and specs/web/support, since each is
+// loaded by every scenario of its family.
 const reaching = [...code].filter((file) =>
   /^specs\/(.*\/)?support\//.test(file),
 );

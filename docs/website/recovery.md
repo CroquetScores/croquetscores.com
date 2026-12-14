@@ -41,6 +41,7 @@ On a new computer, in this order.
 
 1. **Install what is needed.**
    - Git, and Node 22.13 or later (the repository's `engines`).
+   - Rust, with [rustup](https://rustup.rs), which installs the version `rust/rust-toolchain.toml` names the first time a program is built: the npm scripts build the programs they run.
    - An SSH client (built into Windows 10 and later, and into WSL).
    - `pg_dump` and `pg_restore` of the server's Postgres version or later, which is 18 or later (backup-and-restore.md §3).
    - Docker, only to run the specifications.

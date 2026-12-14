@@ -212,7 +212,7 @@ on_exit() {
   esac
 }
 # bash runs a trap only when the command in front of it has ended, so a signal
-# that arrives during npm ci or the build is acted on when that command ends, not
+# that arrives during npm ci or a build is acted on when that command ends, not
 # at once. The script then goes back from a folder that was finished being
 # written, which is the safer of the two.
 trap on_exit EXIT
@@ -267,12 +267,17 @@ rm -rf rust/target/release
 mkdir -p rust/target
 mv "$programs" rust/target/release
 
+# npm only for the admin, which Vite builds from its TypeScript into
+# dist/admin. The help and the version are built by the programs sent, which
+# need no settings, the version from the history of the server's clone.
 nolock npm ci
-nolock npm run build
+nolock npm run build:admin
+nolock rust/target/release/croquetscores-build-help
+nolock rust/target/release/croquetscores-build-version
 
 if [ "$skip_database_update" = no ]; then
   stage="in the migration"
-  nolock withsettings npm run db:migrate
+  nolock withsettings rust/target/release/croquetscores-migrate
 fi
 
 stage="in the restart"

@@ -21,7 +21,7 @@ The repository's other documents say what the code is rather than how it is run:
 
 ## 1. What is being run
 
-One Node process, one Postgres, and a proxy in front.
+One process, the site, one Postgres, and a proxy in front.
 
 ```
    reader's browser
@@ -35,12 +35,12 @@ One Node process, one Postgres, and a proxy in front.
           ▼
    ┌─────────────┐         ┌────────────┐     ┌───────────────┐
    │ the site    │───────> │ Postgres   │     │ Brevo         │
-   │ node        │         │ 18         │     │ (SMTP relay)  │
-   │ dist/web/   │──────────────────────────> |  sends email  │
+   │ croquet-    │         │ 18         │     │ (SMTP relay)  │
+   │ scores-site │──────────────────────────> |  sends email  │
    └─────────────┘         └────────────┘     └───────────────┘
 ```
 
-- **The site** is Node 22.13 or later, started with `node dist/web/server.js` from the repository's folder. It serves the public pages, the admin application, the API and the help, all from the one process. It listens on `PORT` (3000 unless told otherwise) on every address, so the server's firewall, not the site, is what keeps it from being reached directly.
+- **The site** is a Rust program, `rust/target/release/croquetscores-site` in the repository's folder, built by GitHub and brought by each deploy (deploying.md §8). It serves the public pages, the admin application, the API and the help, all from the one process. It listens on `PORT` (3000 unless told otherwise) on every address, so the server's firewall, not the site, is what keeps it from being reached directly.
 - **Postgres** is version 18, preinstalled by Kamatera's PostgreSQL image, and `pg_dump` for the backup must be at least that. The site keeps everything it knows as events in it, and makes its lists and pages (the read models) from them.
 - **The proxy** is Caddy in these documents, because it gets and renews certificates by itself. Anything that does the same is as good. What matters is in [server-setup.md](server-setup.md) §5: that it passes the reader's own address along, that it forwards the host the reader typed as `X-Forwarded-Host`, and that `TRUSTED_PROXY` says the site may believe it.
 - **Brevo** sends the site's emails, over SMTP, always encrypted. Without it set, an email is written to a file in `temp/emails/` and goes nowhere.
@@ -63,7 +63,7 @@ For somebody who wants the order and not the reasons:
 1. Make the server, the firewall and the database ([server-setup.md](server-setup.md) §1–3).
 2. Point the domain at it ([server-setup.md](server-setup.md) §4).
 3. Check out the repository, make the settings, keep the keys somewhere else ([configuration.md](configuration.md) §2–3).
-4. `npm ci`, `npm run build`, `npm run db:migrate` ([deploying.md](deploying.md) §2).
+4. Bring the programs, build the admin and the help, and migrate ([server-setup.md](server-setup.md) §6, step 5).
 5. Start the service and the proxy ([server-setup.md](server-setup.md) §5–6).
 6. Look at `/api/site/health` from outside, then the home page ([operations.md](operations.md) §1).
 7. Keep a copy of the keys and `.env.production` away from this computer ([recovery.md](recovery.md) §2).

@@ -6,14 +6,17 @@ follow along with the action as events unfold.
 
 ## Running it
 
+The site is Rust, in `rust/`, and needs the toolchain `rust/rust-toolchain.toml`
+names, which rustup installs itself. Node is for the admin SPA, the scenarios of
+the website, and the scripts.
+
 ```bash
 npm ci
 npx playwright install chromium # the browser some scenarios drive
 npm run db:up                   # Postgres in Docker, and a .env if there is not one
                                 # (or use a Postgres you have: SETUP.md §6)
-npm run dev                     # the server on http://localhost:3000
+npm run dev                     # the site on http://localhost:3000
 npm run dev:admin               # the admin SPA, proxying to it
-npm run dev:rust                # the Rust site in its place, on the same address
 ```
 
 ## The specifications
@@ -22,17 +25,18 @@ Behaviour is specified in Gherkin under `/specs`, and those specifications are
 the tests. A feature and its step definitions share a folder.
 
 ```bash
-npm test          # everything, so a database and a browser are both needed
-npm run test:nodb # everything that needs no database
+npm run test:rust # the features of specs/rust, which cargo carries out
+npm test          # the website's, run against the site, and the tooling's
+npm run test:nodb # those of them that need no database
 ```
 
-Four things pass before anything here is called done: `npm run typecheck`,
-`npm run lint`, `npx prettier --check .` and `npm test`.
+`AI.md` §6 says what passes before anything here is called done.
 
 ## How it is put together
 
-Four layers — web, infrastructure, application, domain — with a mediator, CQRS
-and an event store written here rather than installed.
+Four layers — web, infrastructure, application, domain — a crate each in
+`rust/crates`, with a mediator, CQRS and an event store written here rather than
+installed.
 
 - `AI.md`: How work is done here, for people and for agents. Read this first
 - `SETUP.md`: How the repository is built, and why it was built that way

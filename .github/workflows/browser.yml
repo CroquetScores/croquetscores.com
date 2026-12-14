@@ -1,7 +1,8 @@
 name: Browser scenarios
 
-# Every @browser scenario, when asked and not otherwise. A pull request runs
-# all of them already, in shards (ci.yml), and nothing is run on a merge to
+# Every @browser scenario of specs/web, against the site, when asked and not
+# otherwise. A pull request runs all of them already, in shards (the site job
+# of rust.yml), and nothing is run on a merge to
 # main, so this is not on a schedule either: it was, each Australian night, to
 # catch two pull requests that each passed alone and do not together, and a
 # scenario that fails only now and then. That is what is given up. Run it from
@@ -19,7 +20,7 @@ jobs:
     # A run that hangs would hold a runner for GitHub's default six hours. The
     # whole suite took two hours and three minutes the first time, on a runner
     # of two cores, in one job and not in shards because it is run for a look at
-    # main and not to unblock a merge, which ci.yml's shards are for. Four hours
+    # main and not to unblock a merge, which rust.yml's shards are for. Four hours
     # leaves room for the suite to double, and for a slow runner, without a run
     # that has hung holding one all night.
     timeout-minutes: 240
@@ -35,12 +36,18 @@ jobs:
           node-version: 22.13.0
           cache: npm
 
+      # The toolchain rust/rust-toolchain.toml names, as rust.yml has it.
+      - run: rustup show active-toolchain
+        working-directory: rust
+
       - run: npm ci
 
       - run: npx playwright install --with-deps chromium
 
       - run: npm run db:up
 
+      # Its pretest script builds the admin, the help and the site's programs
+      # before the scenarios start, which find the site where cargo built it.
       - run: npm run test:browser -- --parallel 2
 
       - if: always()

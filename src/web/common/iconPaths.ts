@@ -1,6 +1,7 @@
-// The outlines of the pictures drawn as buttons and links, written once for the
-// public pages (commentary.ts), which draw them as markup, and the admin
-// (Pencil.tsx, TrashCan.tsx), which draws them as elements. Only the outline,
+// The outlines of the pictures drawn as buttons and links in the admin
+// (Pencil.tsx, TrashCan.tsx), which draws them as elements. The public pages
+// draw the same outlines as markup, from their own copy in
+// rust/crates/web/src/public/commentary.rs, which is kept the same by hand. Only the outline,
 // on a 24 by 24 square, so that this file names nothing of either and either
 // can take it in; each draws it in the colour of the link or button it is in.
 

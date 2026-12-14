@@ -1,5 +1,5 @@
 // What a scenario says to hold the API to the read models: that it may not read
-// the events, told to the site through its control (src/web/testControlEventStore.ts).
+// the events, told to the site through its control (rust/crates/web/src/test_control_event_store.rs).
 // What the API is then asked is said by the steps of each endpoint's own feature.
 import { Given } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";

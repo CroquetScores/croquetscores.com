@@ -2,8 +2,8 @@
 //! (`help_build.feature`), in place of `scripts/build-help.mjs` for the TypeScript site. Says what
 //! is wrong with the help, every problem a line, and ends in failure where anything is.
 //!
-//! `npm run build:help` still runs the TypeScript script; it is pointed here when the TypeScript
-//! site is taken away, and until then this is run by its own name.
+//! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
+//! by its own name from `rust/target/release`, where a deploy puts it.
 
 use std::process::ExitCode;
 

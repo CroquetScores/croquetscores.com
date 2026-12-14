@@ -10,29 +10,29 @@ publish.workspace = true
 # behaviour, in specs/rust/web-units, and carried out by the targets below.
 doctest = false
 
-# The site as a command, which the specs of the website alone start in place of
-# `tsx src/web/server.ts` when they are told to (specs/web/support/site.ts). Named for the site,
-# since it is put where every program cargo builds is put.
+# The site as a command, which the service on the server runs and the specs of the website alone
+# start (specs/web/support/site.ts). Named for the site, since it is put where every program cargo
+# builds is put.
 [[bin]]
 name = "croquetscores-site"
 path = "src/bin/site.rs"
 
-# The check of which routes no scenario asked, in place of `scripts/check-route-hits.mjs`, run
-# after the site's scenarios. Here since it asks the site program beside it for the site's routes
+# The check of which routes no scenario asked (npm run test:routes), run after the site's
+# scenarios. Here since it asks the site program beside it for the site's routes
 # (route_check.rs).
 [[bin]]
 name = "croquetscores-check-routes"
 path = "src/bin/check_routes.rs"
 
-# The build of the help, in place of `scripts/build-help.mjs`. Here and not in the infrastructure,
+# The build of the help (npm run build:help). Here and not in the infrastructure,
 # since what it builds is the site's: its pages are written as the site shows them, beneath the
 # tags of the site's languages (help_build.rs).
 [[bin]]
 name = "croquetscores-build-help"
 path = "src/bin/build_help.rs"
 
-# The programs the administrator runs that need the site's settings or its application, each in
-# place of one of `scripts/` for the TypeScript site. Each only hands one of the infrastructure's
+# The programs the administrator runs that need the site's settings or its application, each run
+# by an npm script of its own. Each only hands one of the infrastructure's
 # scripts (backup_cli.rs and the rest) the computer it runs on and the application it asks, so what
 # it does is specified by that script's feature. The programs that need neither are the
 # infrastructure crate's.

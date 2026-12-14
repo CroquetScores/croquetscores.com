@@ -6,11 +6,13 @@ Putting a new build of the website up, and taking it down again. The server is a
 
 ## 1. Running a script on the server
 
-The site's scripts (`npm run db:migrate` and the others) read their settings from the environment, as the site does, and there is no `.env` on the server. So they are run with the service's settings loaded **for that one command**. Use a helper for it, `withsettings`, which the server setup makes (server-setup.md §6, step 5, "Install, build and migrate"; the command is there and only there, so that two copies cannot differ). It is a small script on the path and not a function in `~/.bashrc`, so that it is found by every shell, including the one `ssh deploy@server 'command'` starts. If you made the first version of it, a `withsettings()` line in `~/.bashrc`, delete that line: it does the same, but would be used in place of the script.
+The site and the administrator's programs are Rust programs, built by GitHub for each commit and brought by the deploy into `rust/target/release/` (§8). The server has no Rust, so on the server a program is run by its own name, as `rust/target/release/croquetscores-migrate`, and not by its npm script, which builds it with cargo first and is for a computer that has Rust.
 
-Put `withsettings` in front of a script, as `withsettings npm run db:migrate`. The command, **and whatever it starts**, has the settings: for `npm run db:migrate` that is npm, `tsx` and any script a package runs with them. Nothing else you type has them, `git` and the install scripts of `npm ci` among them, and they are not left in your shell afterwards. That is the whole of what it does: it is less exposure than putting the settings in the shell, and more than none. Commands that do not need the settings, `npm ci` and `npm run build`, are run without them. The packages are the ones the lockfile names, since `npm ci` installs exactly those.
+The programs read their settings from the environment, as the site does, and there is no `.env` on the server. So they are run with the service's settings loaded **for that one command**. Use a helper for it, `withsettings`, which the server setup makes (server-setup.md §6, step 5; the command is there and only there, so that two copies cannot differ). It is a small script on the path and not a function in `~/.bashrc`, so that it is found by every shell, including the one `ssh deploy@server 'command'` starts. If you made the first version of it, a `withsettings()` line in `~/.bashrc`, delete that line: it does the same, but would be used in place of the script.
 
-It needs `deploy` to be in the site's group, which is step 4 of server-setup.md §6, and to have signed in again since. The scripts run from source through `tsx`, a development dependency, so **the server keeps a full `npm ci`, development dependencies and all**, and not `--omit=dev`. That is also why `NODE_ENV` is not put in the settings file (configuration.md §1).
+Put `withsettings` in front of a program, as `withsettings rust/target/release/croquetscores-migrate`, from `/srv/croquetscores/site`. The command, **and whatever it starts**, has the settings. Nothing else you type has them, `git` and the install scripts of `npm ci` among them, and they are not left in your shell afterwards. That is the whole of what it does: it is less exposure than putting the settings in the shell, and more than none. Commands that do not need the settings, `npm ci`, `npm run build:admin` and the builds of the help and the version, are run without them.
+
+It needs `deploy` to be in the site's group, which is step 4 of server-setup.md §6, and to have signed in again since. npm is on the server only to build the admin, with Vite, which is a development dependency, so **the server keeps a full `npm ci`, development dependencies and all**, and not `--omit=dev`. The packages are the ones the lockfile names, since `npm ci` installs exactly those.
 
 ## 2. Putting up a build
 
@@ -22,7 +24,7 @@ npm run db:backup
 
 Look at what it says on the screen. **Do not go on unless it says the backup worked.** It says so on the screen, and exits with failure if it did not, so the screen is the gate, and the email (whose subject says `worked`, and a failure's begins `WARNING:`) is a second copy of the same words that may arrive late. The migration below cannot be undone (§5), and a restore from an old copy loses whatever was entered since it was made.
 
-Then, on the server. This keeps a copy of the whole folder as it is running, and builds the new version in the folder itself:
+Then, on the server. This keeps a copy of the whole folder as it is running, and builds the new version in the folder itself. The programs are the ones the Deploy workflow built for the commit (§8): download the `programs` artifact from the page of a run of it for that commit, unzip it, and copy the `programs.tar.gz` in it to the server's home folder (`scp programs.tar.gz deploy@<the server's address>:`). The line after the checkout refuses programs built from any other commit:
 
 ```bash
 cd /srv/croquetscores &&
@@ -35,25 +37,30 @@ cd site &&
 git fetch --tags &&
 git checkout <the tag or commit> &&
 rm ../deploy-finished &&
+rm -rf rust/target/release && mkdir -p rust/target/release &&
+tar -xzf ~/programs.tar.gz -C rust/target/release &&
+[ "$(cat rust/target/release/commit)" = "$(git rev-parse HEAD)" ] &&
 npm ci &&
-npm run build &&
-withsettings npm run db:migrate &&
+npm run build:admin &&
+rust/target/release/croquetscores-build-help &&
+rust/target/release/croquetscores-build-version &&
+withsettings rust/target/release/croquetscores-migrate &&
 sudo systemctl restart croquetscores &&
 touch ../deploy-finished
 ```
 
 The lines are joined with `&&` so that if one fails the rest do not run, and in particular the site is not restarted after a failed build. Use the tag or commit, not "whatever is on main" (§3). `site.previous` is the code, the packages and the build as they were running, about 350 MB, and only the last one is kept. It is copied under another name and renamed into place only when the copy has finished, so a copy that fails (a full disk) leaves the old `site.previous` as it was.
 
-**The file `deploy-finished` says that the last deploy ran to its end.** It is removed just before `npm ci`, the first step that changes what the running site is running from, and made again when the restart has succeeded, so a deploy that failed from there on leaves no file. The first line of the sequence refuses to go on without it, and says why: otherwise a second run after a failed build would copy the failed folder over `site.previous`, the one good copy. A failure before that point, such as a mistyped tag, has changed nothing, leaves the file, and the sequence can be run again as it is. The file is made once at the end of the server setup (server-setup.md §6, step 8), and again by going back (§5). **Do not make it by hand to get past the first line:** a folder that failed looks the same as a good one, and going back is the one way of making the file honestly.
+**The file `deploy-finished` says that the last deploy ran to its end.** It is removed just after the checkout, the first step that changes what the running site is running from, and made again when the restart has succeeded, so a deploy that failed from there on leaves no file. The first line of the sequence refuses to go on without it, and says why: otherwise a second run after a failed build would copy the failed folder over `site.previous`, the one good copy. A failure before that point, such as a mistyped tag, has changed nothing, leaves the file, and the sequence can be run again as it is. The file is made once at the end of the server setup (server-setup.md §6, step 8), and again by going back (§5). **Do not make it by hand to get past the first line:** a folder that failed looks the same as a good one, and going back is the one way of making the file honestly.
 
-Then look (operations.md §1): `curl -s https://<the site's name>/api/site/health`, the home page, and a page of a tournament. The footer of any page says which version is running, as `v233`: the number of times `main` has moved, worked out by `npm run build` from the history on the server. It should be one more than it was before a deploy of one merge, and it is the quickest way to see that the new build is the one being served. A server whose clone is cut short (`git clone --depth`) builds with no version and shows none.
+Then look (operations.md §1): `curl -s https://<the site's name>/api/site/health`, the home page, and a page of a tournament. The footer of any page says which version is running, as `v233`: the number of times `main` has moved, worked out by `croquetscores-build-version` from the history on the server. It should be one more than it was before a deploy of one merge, and it is the quickest way to see that the new build is the one being served. A server whose clone is cut short (`git clone --depth`) builds with no version and shows none.
 
 What each step does, and what can go wrong:
 
 - **`cp -a site site.previous`** is what makes going back a rename (§5). If `site.previous` is not there, the way back is to build the old version again, which is slower and can fail.
-- **`npm ci` and `npm run build`** replace `node_modules` and rewrite `dist/` **while the site is running from them.** The site has its code in memory, so most requests go on being answered, but a file it loads late (an admin or help page, say) can be missing for the minutes this takes, and a request for it fails. Building into a separate folder and switching to it at the restart would remove this, and is not done: it is more to set up and more to keep, for a beta of a few people. At the size of a beta that is accepted: do it at a quiet time. If you would rather not take the risk, or the release needs the site off anyway, stop the site first and use the sequence in §4.
+- **`npm ci` and the builds** replace `node_modules` and rewrite `dist/` **while the site is running from them.** The site has its code in memory, so most requests go on being answered, but a file it loads late (an admin or help page, say) can be missing for the minutes this takes, and a request for it fails. Building into a separate folder and switching to it at the restart would remove this, and is not done: it is more to set up and more to keep, for a beta of a few people. At the size of a beta that is accepted: do it at a quiet time. If you would rather not take the risk, or the release needs the site off anyway, stop the site first and use the sequence in §4.
 - **An `npm ci` or a build that fails** leaves `node_modules` or `dist/` half written, and **the next time the site starts it starts from that**, whether you restart it, or the server reboots, or the site crashes and systemd starts it again. The `&&` stops the restart, but it does not make the running site safe. If either fails, put `site.previous` back before anything else (§5), then find out why it failed. **The sequence will not run again until you have:** `deploy-finished` is missing after a failure, and its first line stops.
-- **`withsettings npm run db:migrate`** applies the numbered SQL files in `src/infrastructure/database/migrations/` that have not been applied, each in a transaction with its record in `schema_migrations`. It is safe to run when there is nothing to do, and says `Applied: …` or `Database is up to date.` It reads the SQL from the source folder, which is why the source is on the server.
+- **`croquetscores-migrate`** applies the numbered SQL files in `src/infrastructure/database/migrations/` that have not been applied, each in a transaction with its record in `schema_migrations`. It is safe to run when there is nothing to do, and says `Applied: …` or `Database is up to date.` It reads the SQL from the checkout, which is why the source is on the server.
 - **`systemctl restart`** stops the site with SIGTERM, which lets the email being sent finish, and starts it again. Readers are told nothing for the few seconds it takes; a request in that time fails and a reader's browser retries on a reload. At the size of a beta, that is accepted.
 
 **The old process runs against the new schema between migrating and restarting.** A migration that the old code cannot live with makes those few seconds errors. Migrations in this repository add; if one removes or renames, its pull request says so and the release is put up with the site stopped (§4).
@@ -82,14 +89,14 @@ Only a commit that has passed CI on its pull request and been squash-merged to `
 
 ```bash
 cd /srv/croquetscores/site
-withsettings npm run db:rebuild-read-models -- --minutes 30
+withsettings rust/target/release/croquetscores-rebuild-read-models --minutes 30
 ```
 
 It turns the site's database access off itself, for the minutes given, so that the site says it is down for maintenance rather than answer from read models that are about to change. It turns access on again when it is done, reports every ten seconds how many streams it has made, and says how long it took. It makes them all in one transaction, so a failure leaves them as they were, turns access on, and says what failed. The site does not have to be stopped.
 
 **Give it more minutes than you expect,** since it is the number readers are told. A rebuild has been timed at 3.8 minutes. How long it takes follows the number of events, since every one is replayed, so time it again when there are many more, and write the new time here.
 
-**You may turn access off first with `db:access`,** when the site should be down for longer than the rebuild, as when a database is loaded before its read models are made. The rebuild then says `Database access is already off, so it is not turned off again.`, goes on, and leaves access off at the end, with the return and the words as you set them. Turn it on yourself afterwards with `npm run db:access -- on` (operations.md §3). It is the same where somebody else turned it off, so make sure the site is meant to be down before you run it.
+**You may turn access off first with `db:access`,** when the site should be down for longer than the rebuild, as when a database is loaded before its read models are made. The rebuild then says `Database access is already off, so it is not turned off again.`, goes on, and leaves access off at the end, with the return and the words as you set them. Turn it on yourself afterwards with `withsettings rust/target/release/croquetscores-database-access on` (operations.md §3). It is the same where somebody else turned it off, so make sure the site is meant to be down before you run it.
 
 **When a migration cannot be lived with by the running site,** or the release is better put up with the site off, stop the site first and put the new version up while nothing is using it. Readers get the proxy's "bad gateway" for the minutes this takes, since the site that would show a maintenance page is the one that is stopped. The same steps as §2, with the stop first, the rebuild before the start where the release needs one, and the start last:
 
@@ -105,10 +112,15 @@ cd site &&
 git fetch --tags &&
 git checkout <the tag or commit> &&
 rm ../deploy-finished &&
+rm -rf rust/target/release && mkdir -p rust/target/release &&
+tar -xzf ~/programs.tar.gz -C rust/target/release &&
+[ "$(cat rust/target/release/commit)" = "$(git rev-parse HEAD)" ] &&
 npm ci &&
-npm run build &&
-withsettings npm run db:migrate &&
-withsettings npm run db:rebuild-read-models -- --minutes 30 &&
+npm run build:admin &&
+rust/target/release/croquetscores-build-help &&
+rust/target/release/croquetscores-build-version &&
+withsettings rust/target/release/croquetscores-migrate &&
+withsettings rust/target/release/croquetscores-rebuild-read-models --minutes 30 &&
 sudo systemctl start croquetscores &&
 touch ../deploy-finished
 ```
@@ -119,7 +131,7 @@ Leave the rebuild line out where the release does not need it. **After a failure
 
 Two kinds of thing are put up, and they go back differently.
 
-**The code: a rename.** `site.previous` is the code, packages and build as they were running before the last deploy (§2), so going back is putting it where `site` is:
+**The code: a rename.** `site.previous` is the code, packages, programs and build as they were running before the last deploy (§2), so going back is putting it where `site` is:
 
 ```bash
 cd /srv/croquetscores &&
@@ -136,9 +148,9 @@ The second line stops the sequence before anything is stopped or moved if there 
 
 Look at the site (operations.md §1).
 
-Only one version back is kept, and `site.previous` is gone once it has been used. If it was never made, or is gone, the way back is slower: check out the previous tag in `site`, run `npm ci` and `npm run build`, and start the site. Do not start it if the build fails.
+Only one version back is kept, and `site.previous` is gone once it has been used. If it was never made, or is gone, the way back is slower: put the previous commit up by §2, with the programs a run of the Deploy workflow built for it, and start the site. Do not start it if a build fails.
 
-Do not run `db:migrate` going back. It has nothing to undo, and it would apply nothing; the database stays as the newer build left it.
+Do not run the migrations going back. It has nothing to undo, and it would apply nothing; the database stays as the newer build left it.
 
 **The database: not by a migration.** There is no "down". Migrations are only ever applied forward, and once the site holds real data a migration is never rewritten or merged (SETUP.md §6.2). What can follow a bad migration:
 
@@ -160,7 +172,7 @@ Which migrations cannot be lived with by the older code is for the pull request 
    cd /srv/croquetscores/site
    read -rsp "New key: " NEW_ACCOUNT_ENCRYPTION_KEY; echo
    read -rsp "Again: " again; echo
-   if [ "$NEW_ACCOUNT_ENCRYPTION_KEY" = "$again" ]; then export NEW_ACCOUNT_ENCRYPTION_KEY; withsettings npm run db:change-site-key; else echo "The two do not match. Nothing was changed."; fi
+   if [ "$NEW_ACCOUNT_ENCRYPTION_KEY" = "$again" ]; then export NEW_ACCOUNT_ENCRYPTION_KEY; withsettings rust/target/release/croquetscores-change-site-key; else echo "The two do not match. Nothing was changed."; fi
    unset NEW_ACCOUNT_ENCRYPTION_KEY again
    ```
 
@@ -193,7 +205,7 @@ The manual sequences in §2 and §4 still work, and are what to use for a releas
 
 - **The copy of the data is taken on the server,** with the same `pg_dump` of the same four tables as `npm run db:backup`, into `/srv/croquetscores/before-deploy/`, and the last five are kept. A deploy does not go on if it fails. It is not the off-site backup (backup-and-restore.md): that is still the daily one from the operator's computer, and a copy on the server is lost with the server. It is there so that a migration that goes wrong can be restored from without anybody having remembered to run the backup first. Restore it as backup-and-restore.md §7 says.
 - **A failure before the migration puts the old build back by itself** (§5, the rename), because the database has not been touched. That includes the run being stopped (the workflow's twenty-minute limit, a cancelled run, a dropped connection). It marks the deploy finished only when the old build answers its health address. It leaves the failed folder as `site.failed`. A failure in or after the migration does not: the old code may not live with the new schema, so the site is left for a person, and `deploy-finished` is not made, so the next deploy refuses to run until §5 has been followed.
-- **The Rust programs come from GitHub, built for the commit.** The workflow builds them (`cargo build --release`) on Ubuntu 24.04, as the server is, in `/srv/croquetscores/site`, where the server keeps its checkout, because a Rust program finds the repository's files from where it was built. It sends them on the same connection, so the key still runs the script and nothing else. The script refuses a deploy that brings none, or brings programs built from another commit, before it has changed anything, and moves them into `rust/target/release/` with the checkout, so `site.previous` keeps the programs of the build it is a copy of. The server needs no Rust. The manual sequences in §2 and §4 bring no programs: after one of them, the programs are still those of the last deploy from GitHub.
+- **The Rust programs come from GitHub, built for the commit.** The workflow builds them (`cargo build --release`) on Ubuntu 24.04, as the server is, in `/srv/croquetscores/site`, where the server keeps its checkout, because a Rust program finds the repository's files from where it was built. It sends them on the same connection, so the key still runs the script and nothing else. The script refuses a deploy that brings none, or brings programs built from another commit, before it has changed anything, and moves them into `rust/target/release/` with the checkout, so `site.previous` keeps the programs of the build it is a copy of. The server needs no Rust. The manual sequences in §2 and §4 take the same programs, downloaded from a run of the workflow.
 - **It looks at the site after the restart:** the health address on the server for up to a minute, and then from the workflow through the proxy.
 - **It only puts up a commit that comes after the one running,** so that a run started again from GitHub's Actions page after a later merge does no harm, and does nothing where the commit is already running. Where what is running is not on `main`'s line (a branch put up by hand, with §2, or by an older version of the workflow that could deploy one), it refuses, and the way back onto the line is a deploy by hand (§2).
 
@@ -246,11 +258,11 @@ Disable the workflow in GitHub (Actions, Deploy, the three dots, Disable workflo
 
 ## 9. Running the Rust site
 
-Until this is done the server runs the TypeScript site, and the Rust programs a deploy brings (§8) sit beside it unused. Do it once, at a quiet time, at the server.
+Until this is done the server runs the TypeScript site, and the Rust programs a deploy brings (§8) sit beside it unused. Do it once, at a quiet time, at the server, **before deploying a commit that has taken the TypeScript site out of the repository:** from that commit on, a deploy builds no TypeScript site, and a service still pointed at one would start from what is left of the last build, or not at all.
 
 **1. Install the deploy script again** (§8, step 2), so that the server takes the programs the workflow sends. Until it is, a deploy from GitHub sends them and the old script ignores them.
 
-**2. Deploy from GitHub** (Actions, Deploy) a commit that has this section. Then `ls /srv/croquetscores/site/rust/target/release/` lists the programs, and `cat /srv/croquetscores/site/rust/target/release/commit` is the commit running.
+**2. Deploy from GitHub** (Actions, Deploy) a commit that has this section, and is from before the TypeScript site was taken out. Then `ls /srv/croquetscores/site/rust/target/release/` lists the programs, and `cat /srv/croquetscores/site/rust/target/release/commit` is the commit running.
 
 **3. Point the service at the Rust site.** `sudo systemctl edit --full croquetscores`, and change the one line:
 
@@ -266,9 +278,9 @@ sudo systemctl daemon-reload && sudo systemctl restart croquetscores && curl -fs
 
 It reads the same settings file and listens on the same port. Look at it as after any deploy (operations.md §1): the home page, a tournament, signing in, the admin. Register an account with an email address of your own and see the email to confirm it arrive, which is the Rust site sending its queue.
 
-**Going back** is the same line put back as it was, `ExecStart=/usr/bin/node dist/web/server.js`, and the same two commands. The TypeScript site is still built by every deploy until it is taken out of the repository, so it is there to go back to.
+**Going back** is the same line put back as it was, `ExecStart=/usr/bin/node dist/web/server.js`, and the same two commands. It is there to go back to only while the commit running is from before the TypeScript site was taken out of the repository, since only those build it.
 
-**4. Point cron at the Rust programs,** once the site has run for a day without trouble. `crontab -e`, and change the two lines (exporting-tournaments.md, summarising-the-log.md) to:
+**4. Point cron at the Rust programs,** once the site has run for a day without trouble, and before deploying a commit that has taken the TypeScript site out of the repository: from that commit on, the npm scripts the old lines run build the programs with cargo, which the server does not have. `crontab -e`, and change the two lines (exporting-tournaments.md, summarising-the-log.md) to:
 
 ```
 0 * * * * cd /srv/croquetscores/site && flock -n /tmp/export-tournaments.lock withsettings rust/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data > /home/deploy/export-tournaments.log 2>&1
@@ -276,6 +288,15 @@ It reads the same settings file and listens on the same port. Look at it as afte
 ```
 
 They take the same options as the npm scripts did, and write the same log files. Look at the export's log after the next hour, and at the summary the next morning.
+
+**5. Install the deploy script of the commit that took the TypeScript site out, before deploying it.** The installed script runs `npm run build` and `npm run db:migrate`, which from that commit on build the programs with cargo, which the server does not have, so a deploy by it fails at the build and puts the old build back (§8). The script of that commit builds the admin with npm and runs the programs that were sent, and does the same for any commit since the programs were first sent, so it can be installed before the deploy, from the commit, without checking it out:
+
+```bash
+cd /srv/croquetscores/site && git fetch origin &&
+git show <the commit>:scripts/deploy.sh | sudo install -m 755 /dev/stdin /usr/local/bin/croquetscores-deploy
+```
+
+Then deploy that commit from GitHub as usual.
 
 ### Not yet done
 

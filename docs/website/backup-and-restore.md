@@ -53,6 +53,8 @@ On Tim's computer, in `.env`:
 - **`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER_NAME`, `SMTP_PASSWORD`** — The mail server the emails are handed to: Brevo's, the same four values as the website's (`.env.production`). All four or none (see Email, below)
 - **The rest** — As the site needs them (`.env.example`): the script is started as the site is
 
+**Rust has to be installed on that computer** ([rustup](https://rustup.rs)), for the account the scheduled task runs as: `npm run db:backup` builds the backup program, `croquetscores-backup`, with cargo before it runs it, and only what changed since the last run is built again. The first run after a change to the program takes some minutes longer.
+
 **pg_dump has to be installed on that computer, and be at least the version of the website's Postgres: 18 or later**, which is the version Kamatera's PostgreSQL image came with (server-setup.md §3). A computer with 17 will refuse. The same goes for `pg_restore`, which restores the file into the new Postgres. pg_dump refuses to dump a server newer than itself and says so. `pg_dump --version` says which one is found.
 
 ### Reaching the website's database
@@ -248,7 +250,7 @@ The steps above are for any new website. This is the same restore done on the se
 
    ```bash
    cd /srv/croquetscores/site
-   withsettings npm run db:restore -- croquetscores_restored ~/<file name>.dump
+   withsettings rust/target/release/croquetscores-restore croquetscores_restored ~/<file name>.dump
    ```
 
    It says each step as it goes. If it fails it drops the database it made, so the same name can be tried again.
@@ -263,7 +265,7 @@ The steps above are for any new website. This is the same restore done on the se
 6. **Make the read models,** which a restore never carries. Import the world ranking players first if the file has none (§7, step 5). The number is the minutes visitors are told the site is down, so give more than you expect:
 
    ```bash
-   withsettings npm run db:rebuild-read-models -- --minutes 30
+   withsettings rust/target/release/croquetscores-rebuild-read-models --minutes 30
    ```
 
 7. **Start the site and look at it:**

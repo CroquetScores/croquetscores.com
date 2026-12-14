@@ -2,15 +2,15 @@
 // database of its own, and known only by its address. Nothing of the site's
 // code is loaded here: what is started is a command, and what it is told is
 // settings, as a person deploying it would tell it. Which command, and which
-// makes its database, are settings too (`commandTold`), so that the Rust site
-// is held to the same scenarios as the TypeScript one.
+// makes its database, are settings too (`commandTold`), so that a site built
+// elsewhere, as CI's is, can be named.
 //
 // One site and one database serve every scenario of a worker, and each
 // scenario begins by telling the site to forget what the last one left
 // (`forget`), since starting a site takes longer than most scenarios do. The
 // control that does it exists only for a site over a database named as these
 // are, and answers only to the token this makes up for the run
-// (src/web/testControl.ts).
+// (rust/crates/web/src/test_control.rs).
 import { strict as assert } from "node:assert";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -18,14 +18,12 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createRequire } from "node:module";
 import pg from "pg";
 
 import { startStandInGoogle, stopStandInGoogle } from "./googleStandIn.js";
 
 // The root of the repository, where the site's command is run from.
 const root = resolve(import.meta.dirname, "..", "..", "..");
-const require = createRequire(import.meta.url);
 
 // What every database made here begins with, so that whoever finds one left
 // behind knows what it was for, and so that the site will accept the control
@@ -140,18 +138,28 @@ interface Command {
 // and its arguments, separated by spaces, so a program whose path has a space
 // in it cannot be named. A program named by a path is found from the root of
 // the repository, where the site is run, and one named alone is found as a
-// shell finds it. Told nothing, it is the TypeScript site's, which is what
-// these scenarios were written against. Read as it is wanted and not as this is
-// loaded, so that what .env says is read first (`serverUrl`).
-const commandTold = (setting: string, typeScripts: string): Command => {
+// shell finds it. Told nothing, it is the program of that name that cargo last
+// built in rust/, in its debug folder of the target CARGO_TARGET_DIR names
+// where it names one, read from rust/ as cargo reads it. It is built before a
+// run (npm run build:site) and not here, where every worker would start the
+// same build at once.
+// Read as it is wanted and not as this is loaded, so that what .env says is
+// read first (`serverUrl`).
+const commandTold = (setting: string, built: string): Command => {
   const [program, ...given] = (process.env[setting] ?? "")
     .trim()
     .split(/\s+/)
     .filter((word) => word !== "");
   if (program === undefined) {
     return {
-      program: process.execPath,
-      arguments: [require.resolve("tsx/cli"), typeScripts],
+      program: resolve(
+        root,
+        "rust",
+        process.env["CARGO_TARGET_DIR"] ?? "target",
+        "debug",
+        process.platform === "win32" ? `${built}.exe` : built,
+      ),
+      arguments: [],
     };
   }
   return {
@@ -161,13 +169,10 @@ const commandTold = (setting: string, typeScripts: string): Command => {
 };
 
 const siteCommand = (): Command =>
-  commandTold("WEB_SPECS_SITE_COMMAND", "src/web/server.ts");
+  commandTold("WEB_SPECS_SITE_COMMAND", "croquetscores-site");
 
 const migrateCommand = (): Command =>
-  commandTold(
-    "WEB_SPECS_MIGRATE_COMMAND",
-    "src/infrastructure/database/migrate-cli.ts",
-  );
+  commandTold("WEB_SPECS_MIGRATE_COMMAND", "croquetscores-migrate");
 
 // A command run to the end, whose failure says what it printed.
 const run = (name: string, command: Command, env: NodeJS.ProcessEnv): void => {

@@ -30,7 +30,7 @@ import {
 } from "../../support/googleStandIn.js";
 import { wordsFor } from "../../support/words.js";
 
-// What the site keeps the way back for, as it says so itself (src/web/auth/google.ts).
+// What the site keeps the way back for, as it says so itself (rust/crates/web/src/auth/google.rs).
 const PENDING_SECONDS = 10 * 60;
 // The numbers the log writes information and a warning as.
 const INFORMATION = 30;

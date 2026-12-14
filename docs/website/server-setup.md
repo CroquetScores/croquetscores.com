@@ -157,7 +157,7 @@ Kamatera also has a firewall in its console; use it the same way if you want a s
 
 ## 3. Node and Postgres
 
-**Node 22.13 or later** (`package.json` engines, and CI's version). From NodeSource:
+**Node 22.13 or later** (`package.json` engines, and CI's version), which builds the admin; the site itself is a Rust program and needs nothing installed to run. From NodeSource:
 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
@@ -347,7 +347,7 @@ The key has no passphrase, because nobody is there to type one, so anyone who ca
 
 ### Step 3. Make the folder for the maintenance switch
 
-The switch that turns the site's database access off for maintenance is a small file (operations.md §3). **Only the scripts you run as `deploy` write it** (`npm run db:access`, and `npm run db:rebuild-read-models`, which turns it off while it runs and on again). The running site only reads it, at each request. So `deploy` must be able to write in its folder, and the site must be able to read what it writes. The folder belongs to the site's account and to its group, which `deploy` joins in step 4, and the `2775` makes the folder writable by that group and the files made there belong to it. **`deploy` cannot write there until it has signed out and in again after step 4**, so do not run `db:access` or `db:rebuild-read-models` before then; they would fail on the first write, with nothing changed:
+The switch that turns the site's database access off for maintenance is a small file (operations.md §3). **Only the programs you run as `deploy` write it** (`croquetscores-database-access`, and `croquetscores-rebuild-read-models`, which turns it off while it runs and on again). The running site only reads it, at each request. So `deploy` must be able to write in its folder, and the site must be able to read what it writes. The folder belongs to the site's account and to its group, which `deploy` joins in step 4, and the `2775` makes the folder writable by that group and the files made there belong to it. **`deploy` cannot write there until it has signed out and in again after step 4**, so do not run either before then; they would fail on the first write, with nothing changed:
 
 ```bash
 sudo mkdir -p /srv/croquetscores/state
@@ -380,7 +380,7 @@ If the first prints nothing, the shell has not picked the group up: sign out and
 
 ### Step 5. Install, build and migrate
 
-The scripts need the settings, but only while each one runs, so make a small helper that loads the settings file for one command and then forgets it. The command, and what it starts, has the settings, and nothing else you type does, `git` and the install scripts of `npm ci` among them. It is a script on the path and not a function in `~/.bashrc`, so that every shell finds it, including the one `ssh deploy@server 'command'` starts. This is the one place the command is written; deploying.md §1 refers to it. Once:
+The programs need the settings, but only while each one runs, so make a small helper that loads the settings file for one command and then forgets it. The command, and what it starts, has the settings, and nothing else you type does, `git` and the install scripts of `npm ci` among them. It is a script on the path and not a function in `~/.bashrc`, so that every shell finds it, including the one `ssh deploy@server 'command'` starts. This is the one place the command is written; deploying.md §1 refers to it. Once:
 
 ```bash
 sudo tee /usr/local/bin/withsettings >/dev/null <<'EOF'
@@ -400,16 +400,23 @@ grep -nvE -e "^[A-Z][A-Z0-9_]*=('[^']*'|[A-Za-z0-9_./:@%+=,-]*)$" -e '^#' -e '^$
 grep -n '\\' /etc/croquetscores/environment | cut -d: -f1
 ```
 
-If it prints a number, open the file (`sudo nano /etc/croquetscores/environment`) at that line and put the value in single quotes. Then:
+If it prints a number, open the file (`sudo nano /etc/croquetscores/environment`) at that line and put the value in single quotes.
+
+The site and its programs are Rust, built by GitHub and not on the server, which has no Rust (deploying.md §8). The first ones come from a run of the Deploy workflow: start it in GitHub (Actions, Deploy, Run workflow). Its deploy fails, since nothing here is ready to take it yet, but its build is what is wanted: on the run's page, download the artifact `programs`, unzip it, and copy the `programs.tar.gz` in it to the server's home folder (`scp programs.tar.gz deploy@<the server's address>:`). Then put the checkout on the commit they were built from, and build and migrate:
 
 ```bash
 cd /srv/croquetscores/site &&
+mkdir -p rust/target/release &&
+tar -xzf ~/programs.tar.gz -C rust/target/release &&
+git checkout "$(cat rust/target/release/commit)" &&
 npm ci &&
-npm run build &&
-withsettings npm run db:migrate
+npm run build:admin &&
+rust/target/release/croquetscores-build-help &&
+rust/target/release/croquetscores-build-version &&
+withsettings rust/target/release/croquetscores-migrate
 ```
 
-`withsettings` loads the settings file for the `db:migrate` that follows it, so that it can find the database. `npm ci` and `npm run build` take a few minutes and do not need the settings. `db:migrate` should print `Applied: …` the first time, and `Database is up to date.` afterwards. If it prints an error about a missing setting or a password, fix the settings file (step 4) and run it again. More on what each command does is in deploying.md §2.
+`withsettings` loads the settings file for the migration that follows it, so that it can find the database. `npm ci` and the builds take a few minutes and do not need the settings. The migration should print `Applied: …` the first time, and `Database is up to date.` afterwards. If it prints an error about a missing setting or a password, fix the settings file (step 4) and run it again. More on what each command does is in deploying.md §2.
 
 ### Step 6. Write the service file
 
@@ -432,7 +439,7 @@ User=croquetscores
 Group=croquetscores
 WorkingDirectory=/srv/croquetscores/site
 EnvironmentFile=/etc/croquetscores/environment
-ExecStart=/usr/bin/node dist/web/server.js
+ExecStart=/srv/croquetscores/site/rust/target/release/croquetscores-site
 # Stopping sends SIGTERM, and the site finishes the email it is sending before
 # it ends. Ten seconds is more than that takes.
 TimeoutStopSec=10

@@ -41,7 +41,7 @@ The name is taken from the email, as the sender signs it or as the From line giv
 **Notes for implementing it** follow, under the heading `## Implementation notes`. They are for whoever takes up the issue later, most likely Claude in another session, who will have the issue but not the email or this conversation. Find them out from the repository rather than guessing, and write down only what was found:
 
 - what the request means for the site, in a sentence or two: the page, the tab or the download it is about, and what would change there;
-- how the site behaves now, with the files that do it, given as repository paths (`src/web/...`, `rust/crates/web/src/...`), both sites where both have it;
+- how the site behaves now, with the files that do it, given as repository paths (`rust/crates/web/src/...`, and `src/web/admin/...` for the admin);
 - the feature files under `specs/` that already describe the behaviour, or where a new scenario would go, since behaviour is specified before it is written (`AI.md`);
 - what is not yet known and has to be settled before the work starts, such as a question for the sender or a choice for the maintainer, each as a question.
 

@@ -1,6 +1,6 @@
 // What each worker's sites were asked, kept in a file when the worker ends, so
-// that scripts/check-route-hits.mjs can say which of the site's routes no
-// scenario reached. The requests are read from the site's log, which already
+// that croquetscores-check-routes (npm run test:routes) can say which of the
+// site's routes no scenario reached. The requests are read from the site's log, which already
 // says each one, so that nothing is added to the site for it and a site written
 // another way need only log each request as this one does.
 //

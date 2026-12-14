@@ -47,26 +47,11 @@ fn catalogue_named(entry: &fs::DirEntry, extension: &str) -> Option<String> {
 ///
 /// # Panics
 ///
-/// As `named` does: where one of the folders of catalogues, or an entry in it, cannot be read.
+/// As `named` does: where the folder of catalogues, or an entry in it, cannot be read.
 fn language_files() -> BTreeSet<String> {
-    let mut written = named("rust/crates/web/src/languages", |entry| {
+    named("rust/crates/web/src/languages", |entry| {
         catalogue_named(entry, ".rs")
-    });
-    // The catalogues are converted one language at a time (issue #1176), and until a language's
-    // own is, the TypeScript catalogue it will be converted from stands for it here, so that
-    // this feature says of the port what it says of the site while the port is part written.
-    // Only for a language still waiting, though: English came with this feature, and a language
-    // with a feature of its own in the port has been converted, so each of those is counted by
-    // its Rust catalogue or not at all. This goes when the last of them has been converted.
-    let converted = named("specs/rust/web-units/languages", |entry| {
-        catalogue_named(entry, ".feature")
-    });
-    written.extend(
-        named("src/web/languages", |entry| catalogue_named(entry, ".ts"))
-            .into_iter()
-            .filter(|language| language != "english" && !converted.contains(language)),
-    );
-    written
+    })
 }
 
 /// The folders of the help, one for each language it is written in.

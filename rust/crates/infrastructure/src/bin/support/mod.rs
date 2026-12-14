@@ -34,10 +34,8 @@ pub fn repository_root() -> PathBuf {
 /// A setting as the environment gives it, trimmed as the site's settings are (config.rs), or
 /// nothing where it is not set, is not text, or is only space, as the TypeScript site takes it.
 /// Read from the environment alone, as the site's own programs read theirs (`site.rs`,
-/// `migrate.rs`): no `.env` is read here. The npm scripts that need a setting still run the
-/// TypeScript scripts, which read it themselves; when they are pointed at these programs they will
-/// read it for them, with `node --env-file-if-exists=.env`, as `npm run dev:rust` does for the site.
-/// `npm run deploy` runs its program straight from cargo, since it needs no setting.
+/// `migrate.rs`): no `.env` is read here. The npm scripts that run these programs read it for
+/// them, with `node --env-file-if-exists=.env` (`scripts/rust-program.mjs`).
 pub fn setting(name: &str) -> Option<String> {
     let value = std::env::var(name).ok()?;
     let value = trim(&value);
