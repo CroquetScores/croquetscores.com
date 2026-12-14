@@ -66,7 +66,7 @@ Pressione **Adicionar**. A competição é adicionada, o diálogo diz isso, e o 
 
 ## Alterar uma competição {#changing-a-competition}
 
-**Editar** abre o mesmo diálogo na competição, com o título Editar competição, com o seu nome, a sua forma e o modo como é jogada e contada como estão. O tipo não é perguntado, porque um grupo não vira um mata-mata por alteração: uma competição do tipo errado é arquivada e adicionada de novo. Pressione **Salvar** para guardar a alteração e fechar o diálogo.
+**Editar** abre o mesmo diálogo na competição, com o título Editar competição, com o seu nome, a sua forma e o modo como é jogada e contada como estão. O tipo também é perguntado, começando pelo seu: um grupo, um mata-mata ou um suíço pode ser transformado em qualquer um dos outros escolhendo-o e indicando a nova forma, como ao adicionar, até que um jogo seja guardado nela, incluindo os arquivados e os de desistência. Depois disso a alteração é recusada. Um mata-mata de perdedores recebe os jogadores e os lugares de outro mata-mata, por isso o seu tipo não é perguntado, e um mata-mata cujos perdedores outro recebe mantém o seu tipo, mesmo depois de o mata-mata de perdedores ser arquivado, porque pode ser restaurado. Pressione **Salvar** para guardar a alteração e fechar o diálogo.
 
 Um mata-mata que tem um jogo tem jogadores colocados na sua chave, e uma alteração das suas vagas os moveria, então ela é recusada depois que um jogo foi inserido. O melhor de das suas rodadas ainda pode ser alterado.
 

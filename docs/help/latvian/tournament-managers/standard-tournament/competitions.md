@@ -66,7 +66,7 @@ Nospiediet **Pievienot**. Sacensības tiek pievienotas, dialogs to saka, un nosa
 
 ## Sacensību maiņa {#changing-a-competition}
 
-**Labot** atver to pašu dialogu par sacensībām ar nosaukumu Labot sacensības, ar to nosaukumu, formu un to, kā tās tiek spēlētas un skaitītas, tādiem, kādi tie ir. To veids netiek prasīts, jo grupu nepadara par izslēgšanas turnīru, to mainot: nepareiza veida sacensības tiek arhivētas un pievienotas no jauna. Nospiediet **Saglabāt**, lai saglabātu izmaiņu un aizvērtu dialogu.
+**Labot** atver to pašu dialogu par sacensībām ar nosaukumu Labot sacensības, ar to nosaukumu, formu un to, kā tās tiek spēlētas un skaitītas, tādiem, kādi tie ir. Tiek prasīts arī to veids, sākot ar to pašu veidu: grupu, izslēgšanas turnīru vai Šveices sistēmu var padarīt par jebkuru no pārējiem, to izvēloties un norādot jauno formu, tāpat kā pievienojot, kamēr tajās nav saglabāta neviena partija, arī arhivēta vai izstāšanās dēļ. Pēc tam izmaiņa tiek atteikta. Zaudētāju izslēgšanas turnīrs ņem spēlētājus un vietas no cita izslēgšanas turnīra, tāpēc tā veids netiek prasīts, un izslēgšanas turnīrs, kura zaudētājus ņem cits, patur savu veidu arī tad, kad zaudētāju izslēgšanas turnīrs ir arhivēts, jo to var atjaunot. Nospiediet **Saglabāt**, lai saglabātu izmaiņu un aizvērtu dialogu.
 
 Izslēgšanas turnīram, kuram ir partija, izlozē ir ievietoti spēlētāji, un vietu maiņa tos pārvietotu, tāpēc tā tiek noraidīta, tiklīdz partija ir ievadīta. Tā kārtu labākais no joprojām var mainīt.
 

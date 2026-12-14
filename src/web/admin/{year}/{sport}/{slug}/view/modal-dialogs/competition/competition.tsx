@@ -269,6 +269,47 @@ export const CompetitionDialog = ({
     });
   };
 
+  // A losers knockout keeps its kind: its players come from another knockout
+  // and its places from the round they lose in, so no other kind is offered.
+  const kindOffered =
+    competition === undefined ||
+    competition.kind !== "knockout" ||
+    competition.losersOf === undefined;
+  // Saving with another kind chosen than the competition's own makes it that
+  // kind, which is asked for apart from a change, so that a change can never
+  // make a competition another kind by mistake.
+  const kindChanged = competition !== undefined && kind !== competition.kind;
+
+  // Choosing a kind shows its fields beginning as they begin when adding, and
+  // choosing the competition's own kind again shows them as they are.
+  const chooseKind = (chosen: Kind): void => {
+    setKind(chosen);
+    if (competition === undefined) return;
+    const own = chosen === competition.kind;
+    if (chosen === "knockout") {
+      setPlaces(competition.kind === "knockout" ? competition.places : 8);
+      setRounds(
+        competition.kind === "knockout"
+          ? competition.rounds.map(String)
+          : ["1", "1", "1"],
+      );
+      return;
+    }
+    setBestOf(
+      own && competition.kind !== "knockout" ? String(competition.bestOf) : "1",
+    );
+    if (chosen === "block") {
+      setPlayedIn(
+        competition.kind === "block" ? String(competition.rounds) : "1",
+      );
+      setTieBreak(
+        competition.kind === "block"
+          ? competition.tieBreak
+          : TieBreak.unlessTold.code,
+      );
+    }
+  };
+
   const send = async (): Promise<void> => {
     if (sending) return;
     setSending(true);
@@ -276,7 +317,7 @@ export const CompetitionDialog = ({
       const response = await fetch(
         competition === undefined
           ? `/api/v1/tournaments/${idInAddress(tournament)}/competitions`
-          : `${at}/${idInAddress(competition.id)}`,
+          : `${at}/${idInAddress(competition.id)}${kindChanged ? "/kind" : ""}`,
         {
           method: competition === undefined ? "POST" : "PUT",
           headers: {
@@ -404,9 +445,7 @@ export const CompetitionDialog = ({
             </>
           )}
         </Field>
-        {/* Not asked of a competition being changed: no change makes a block a
-          knockout, so a choice here could only be refused. */}
-        {competition === undefined ? (
+        {kindOffered ? (
           <fieldset className="field-kinds">
             <legend>{say("admin.competition.kind")}</legend>
             {kinds.map((each) => (
@@ -418,7 +457,7 @@ export const CompetitionDialog = ({
                   value={each}
                   checked={kind === each}
                   onChange={() => {
-                    setKind(each);
+                    chooseKind(each);
                   }}
                 />
                 <span>{say(`admin.competitions.${each}`)}</span>
@@ -495,8 +534,10 @@ export const CompetitionDialog = ({
               </div>
             </fieldset>
             {/* Of a knockout that exists, since it is its losers that play on,
-              and of one with a round besides the final to take them from. */}
-            {rounds.length > 1 ? (
+              and of one with a round besides the final to take them from. Not
+              of a competition being made a knockout, which is not one until
+              it is saved. */}
+            {rounds.length > 1 && !kindChanged ? (
               <p>
                 <button
                   type="button"
