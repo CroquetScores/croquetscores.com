@@ -5,8 +5,9 @@ Feature: A tournament's page, as those who run it read it
   what they do to it, so the application answers the tournament as the page
   shows it: its id, where it is found now, its name, its sport, whether it is
   played by teams, the most hoops a game of its sport is played to unless a
-  competition says otherwise, and whether it counts towards the world
-  rankings. Where its players are asked the name the world rankings know them
+  competition says otherwise, whether it counts towards the world rankings,
+  and which of its competitions are left out of its rankings file, and why.
+  Where its players are asked the name the world rankings know them
   by, which only a sport with world rankings does, it is answered with that
   sport, and otherwise with none.
 
@@ -225,3 +226,130 @@ Feature: A tournament's page, as those who run it read it
       And "admin@example.com" has been given the role "Administrator"
       When the reader signed in to the account for "admin@example.com" asks for the page of "Spring Open"
       Then the reader is answered as able to delete it
+
+  Rule: The competitions left out of the rankings file are answered, each with why
+
+    A world ranking officer takes a tournament's games from its rankings file,
+    which holds only the competitions that count towards the world rankings
+    (`public_rankings_of_tournament.feature`). One its manager said was not to
+    count is left out of it without a word, so an officer, who is not shown
+    the Competitions tab, could not tell a mistake from a choice. The page is
+    therefore answered with each competition in use that does not count, in
+    the tournament's order, and why it does not, for the Rankings tab to say.
+
+    A competition is left out because it is played under handicap, because it
+    allows drawn results, because it is played as Advantage, or because it was
+    said not to count, and it is given the first of those that is true of it.
+    One that cannot count is given the reason it cannot, rather than that it
+    was said not to, since a manager is not asked whether it counts at all.
+    Whether it has a game yet makes no difference to whether it is left out;
+    one that counts and has no game is not left out, since it is in the file as
+    soon as it has one. An archived competition is not in use, so it is not
+    answered. A tournament of a sport with no world rankings has no file to
+    leave anything out of, so it is answered leaving out none.
+
+    Scenario: A tournament whose competitions all count leaves out none
+      Given "organiser@example.com" has added the block "Block A"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the tournament answered leaves out no competition
+
+    Scenario: A tournament with no competition leaves out none
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the tournament answered leaves out no competition
+
+    Scenario: A competition said not to count is left out
+      Given the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the tournament answered leaves out the competition "Block B"
+
+    Scenario: A competition said not to count is left out for that reason
+      Given the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the reason the competition "Block B" is left out is "said not to count"
+
+    Scenario: A competition played under handicap is left out for that reason
+      Given the competition is to be played under handicap
+      And "organiser@example.com" has added the block "Block B"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the reason the competition "Block B" is left out is "played under handicap"
+
+    Scenario: A competition that allows drawn results is left out for that reason
+      Given the competition is to allow drawn results
+      And "organiser@example.com" has added the block "Block B"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the reason the competition "Block B" is left out is "allows drawn results"
+
+    Scenario: A competition played as Advantage is left out for that reason
+      Given the tournament has been moved to the sport "gc"
+      And the competition is to be Advantage
+      And "organiser@example.com" has added the block "Block B"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the reason the competition "Block B" is left out is "played as Advantage"
+
+    Scenario: A competition played under handicap that allows drawn results is left out for the handicap
+      Given the competition is to be played under handicap
+      And the competition is to allow drawn results
+      And "organiser@example.com" has added the block "Block B"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the reason the competition "Block B" is left out is "played under handicap"
+
+    Scenario: A competition that counts is not left out beside one that does not
+      Given "organiser@example.com" has added the block "Block A"
+      And the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the tournament answered does not leave out the competition "Block A"
+
+    Scenario: A competition that counts and has a game is not left out
+      Given "organiser@example.com" has added the player "Sam Someone"
+      And "organiser@example.com" has added the player "Alex Another"
+      And "organiser@example.com" has added the block "Block A"
+      And the competition looked at is "Block A"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the tournament answered leaves out no competition
+
+    Scenario: A competition left out is answered whether or not it has a game
+      Given "organiser@example.com" has added the player "Sam Someone"
+      And "organiser@example.com" has added the player "Alex Another"
+      And the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B"
+      And the competition looked at is "Block B"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the tournament answered leaves out the competition "Block B"
+
+    Scenario: An archived competition is not answered as left out
+      Given the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B"
+      And "organiser@example.com" has archived the competition "Block B"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the tournament answered leaves out no competition
+
+    Scenario: The competitions left out are in the tournament's order
+      Given the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B"
+      And "organiser@example.com" has added the block "Block C"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the first competition the tournament answered leaves out is "Block B"
+      And the second competition the tournament answered leaves out is "Block C"
+
+    Scenario: A world ranking officer of its sport is answered with the competitions left out
+      Given the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B"
+      And "ranker@example.com" has an account, confirmed, called "Rae Ranker"
+      And "ranker@example.com" has been given the role "AC World Ranking Officer"
+      When the reader signed in to the account for "ranker@example.com" asks for the page of "Spring Open"
+      Then the tournament answered leaves out the competition "Block B"
+
+    Scenario: A tournament of a sport with no world rankings leaves out none
+      Given the tournament has been moved to the sport "rc"
+      And "organiser@example.com" has added the block "Block A"
+      When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
+      Then the tournament answered leaves out no competition
