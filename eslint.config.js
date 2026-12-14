@@ -20,8 +20,8 @@ export default tseslint.config(
       "reports",
       "node_modules",
       "assets",
-      // Cargo's build output, which takes in the JavaScript of the Rust
-      // site's generated documentation whenever `cargo doc` has been run, and
+      // Cargo's build output, which takes in the JavaScript of the site's
+      // generated documentation whenever `cargo doc` has been run, and
       // where it was built when the workspace was rust/, which a checkout from
       // before the move still has (.gitignore says more).
       "src/target",

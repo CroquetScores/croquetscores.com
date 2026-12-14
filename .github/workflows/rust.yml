@@ -49,7 +49,7 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
         working-directory: src
 
-  # What is left of the TypeScript and JavaScript: the admin, which the site serves as it is built
+  # The TypeScript and JavaScript: the admin, which the site serves as it is built
   # here, and the scripts that run the scenarios. Linted, typechecked, the admin built, and the
   # scenarios of the repository's own tooling run, none of which wants a database, a browser or
   # the site.

@@ -58,8 +58,8 @@ if (/(?:^|\/)migrations\/0001-initial\.sql$/.test(path)) {
   );
 }
 
-// A table whose name begins with import, or imported, is what the import from
-// the old sites keeps. The underscore is what tells it from a word that only
+// A table whose name begins with import, or imported, is what the import
+// keeps. The underscore is what tells it from a word that only
 // begins the same way, such as important_note.
 //
 // A statement that changes one is refused, and a mention of one is not: a
@@ -85,7 +85,7 @@ if (/(?:^|\/)migrations\/[^/]+\.sql$/.test(path)) {
     .replace(/--[^\n]*/g, " ");
   if (changesAnImportTable.some((pattern) => pattern.test(statements))) {
     refuse(
-      "A migration does not alter, rename, empty or drop a table whose name begins with import, nor write to one: those are what the import from the old sites keeps, and nothing but the import writes to one (AI.md §9). Where one looks wrong, say so and leave it.",
+      "A migration does not alter, rename, empty or drop a table whose name begins with import, nor write to one: those are what the import keeps, and nothing but the import writes to one (AI.md §9). Where one looks wrong, say so and leave it.",
     );
   }
 }

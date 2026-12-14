@@ -1,8 +1,6 @@
 # SETUP.md — Repository Setup Specification
 
-How this repository is built, and why. The site is Rust, in `src/`: a workspace of crates for the domain, the application, the infrastructure and the web, served by axum over Postgres in Docker, with Gherkin as the only tests, carried out by Cucumber for Rust, and a mediator, CQRS and event store written here rather than installed. What is left of TypeScript is the admin SPA, which Vite builds and the site serves, and the scripts of the repository's own tooling and their specs.
-
-The site was first written in TypeScript and then ported to Rust a feature at a time, and the TypeScript site has been taken out. Much of what is below was decided for the TypeScript site and kept by the port; where a section names a TypeScript file that is no longer here, it is in the history, and the Rust file of the same name in Rust's casing is the one that does it now.
+How this repository is built, and why. The site is Rust, in `src/`: a workspace of crates for the domain, the application, the infrastructure and the web, served by axum over Postgres in Docker, with Gherkin as the only tests, carried out by Cucumber for Rust, and a mediator, CQRS and event store written here rather than installed. TypeScript is kept for the admin SPA, which Vite builds and the site serves, and for the scripts of the repository's own tooling and their specs.
 
 This document specifies the **setup**. It does not specify behaviour: behaviour belongs in `.feature` files under `/specs`, and this says how those come to run.
 
@@ -11,7 +9,7 @@ This document specifies the **setup**. It does not specify behaviour: behaviour 
 ## 1. Requirements, and the decisions they force
 
 - **Rust**: the toolchain `src/rust-toolchain.toml` names, Cargo, a workspace in `src/` with a crate to each layer
-- **Node for what is left of TypeScript**: Node 22 LTS, npm, ESM, `strict`; the admin, and the scripts and their specs
+- **Node for the TypeScript**: Node 22 LTS, npm, ESM, `strict`; the admin, and the scripts and their specs
 - **Postgres in Docker**: `compose.yaml`, Postgres 18, port 5432, one definition used by developers and CI
 - **Auth: email address + password**: argon2id hashing, opaque session cookie for browsers
 - **Auth: Google**: Google over OIDC
@@ -74,14 +72,14 @@ One trait is implemented by `web` instead: writing an email's words. The email q
     /web-specs             the runner of specs/web, and the help's
                            screenshots, taken of the site
   /target                  what cargo builds, not kept
-  and what the Rust site reads that is not Rust:
+  and what the site reads that is not Rust:
   /infrastructure/database/migrations
                            numbered SQL files, applied in order
   /infrastructure/world-rankings/events
                            the world rankings' lists of events
   /web/admin               the React SPA, its own tsconfig, built by Vite
-  /web/common, /domain     the few files the admin shares with what was the
-                           TypeScript site
+  /web/common, /domain     the few TypeScript files the admin imports from
+                           outside its own folder
 /specs
   /domain, /application    the specs of the crates, each beside its steps
   /infrastructure          the infrastructure's, and beside them, in claude/
@@ -97,13 +95,13 @@ One trait is implemented by `web` instead: writing an email's words. The email q
 /docs/help                 the help, in Markdown, one folder for each language
 ```
 
-The workspace was `rust/` beside a `src/` that held the TypeScript site, and moved into `src/` once that site was gone. What else is in `src/` kept its paths, because the Rust code finds the migrations and the lists there (`migrate.rs`, `server.rs`), and the admin is built from there by `vite.config.ts`. A crate finds the root of the repository three folders above its own (`src/crates/<crate>`), as it did from `rust/crates/<crate>`.
+The Rust code finds the migrations and the lists in `src/` (`migrate.rs`, `server.rs`), and the admin is built from there by `vite.config.ts`. A crate finds the root of the repository three folders above its own (`src/crates/<crate>`).
 
 Rules across the tree:
 
 - A feature and its step definitions share a folder. Under `specs/` the names are Rust's: files and folders are snake case, as the module and its folder are in `src/crates/domain/src`, so the path of a spec is the path of its source — `specs/domain/read_only_date.feature` for `src/crates/domain/src/read_only_date.rs` — and a folder of a method's features is named as the method is, and a folder of features that span several methods for the behaviour they share. Each feature is a test target of its crate's `Cargo.toml`, but those of `specs/web`, which are one target. The specs in TypeScript, the tooling's, keep the names they had: a feature named as the file it describes, casing and all, in a folder in lower case, hyphenated where it runs to more than one word.
 - The specs obey the import rule of the layer they describe, and since Cargo cannot hold it for them, `specs/application/layers.feature` does. The application's steps, in `specs/application/support/`, name nothing of the infrastructure: their world holds what the application asks for, as the application's own traits, and the infrastructure's steps in `specs/infrastructure/support/` stand it up, Postgres and all. An application feature carried out against Postgres has a runner in the infrastructure's crate that includes the two halves and puts them together, and defines no steps of its own. The web tier's steps are under `specs/web-units/` and run by its crate, and no file of the steps beneath it names the web tier's crate or includes a file of its steps.
-- `specs/web/` imports **nothing** of the repository: not `src/`, not `specs/support/`, and not another spec folder. It starts the site as a process of its own and knows it by its address, so a scenario there is a statement about the website and not about how it is built (§8.3). Cargo holds it as far as dependencies go: its runner, `cargo test --test web`, is a test target of a crate of its own, `src/crates/web-specs`, which depends on no crate of the repository, so a step cannot `use` the site's code. A file brought in by its path (`#[path]`, `include!`) is not a dependency, and nothing checks for one, as `layers.feature` checks the layers' specs; that is left to review. Its features were first written in TypeScript against the TypeScript site, and held the Rust port to the same behaviour, each ported to Rust under the same name in Rust's casing, until the TypeScript copies were taken out with that site.
+- `specs/web/` imports **nothing** of the repository: not `src/`, not `specs/support/`, and not another spec folder. It starts the site as a process of its own and knows it by its address, so a scenario there is a statement about the website and not about how it is built (§8.3). Cargo holds it as far as dependencies go: its runner, `cargo test --test web`, is a test target of a crate of its own, `src/crates/web-specs`, which depends on no crate of the repository, so a step cannot `use` the site's code. A file brought in by its path (`#[path]`, `include!`) is not a dependency, and nothing checks for one, as `layers.feature` checks the layers' specs; that is left to review.
 - Where a feature describes an interface, the fake that satisfies it sits beside that feature, so the fake and the scenarios defining it stay together.
 - **There is no `/tests` folder.** Anything worth testing is worth stating as behaviour in a `.feature` file.
 
@@ -113,7 +111,7 @@ Rules across the tree:
 
 The Rust dependencies are in the crates' `Cargo.toml`, each with why it was chosen beside it, and locked in `src/Cargo.lock`. Every cargo command is run with `--locked`, so that a build is of what the lockfile says.
 
-The npm packages are those that what is left of TypeScript needs:
+The npm packages are those the TypeScript needs:
 
 - `react`, `react-dom`, `vite`, `@vitejs/plugin-react` and `markdown-it`: the admin, and its Preview of a note, drawn as its page draws it.
 - `@cucumber/cucumber` and `tsx`: the steps of the tooling, run as TypeScript with no build step.
@@ -214,13 +212,11 @@ TOKEN_SIGNING_KEY=
 TRUSTED_PROXY=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-FACEBOOK_APP_ID=
-FACEBOOK_APP_SECRET=
 ```
 
 A database named `localhost` is connected to as `127.0.0.1` (`pool.rs`, `pool.feature`), and no other host is changed. Where `localhost` is looked up as `::1` before `127.0.0.1`, as it is on Windows with Docker Desktop, nothing answers on `::1`, and a client waits a quarter of a second before it tries the other, on every new connection. It is left alone where the connection is encrypted, since a certificate made out to `localhost` does not match `127.0.0.1`, and it is done for the name and not for production alone, because nothing says which is which and it is the same computer either way.
 
-Which website a request is for is not a setting. One server answers for `croquetscores.com`, `try.croquetscores.com`, `gateballscores.com` and `try.gateballscores.com`, and reads which from the host each request was addressed to (`website.feature`, `unknownHost.feature`). That says which of the two sites is served, which the sports and formats on offer follow, whether it is a try website, which puts a banner on every page saying that anything entered may be removed at any time (`layout.feature`), and which tournaments are listed, since a tournament belongs to the website it was made on. `localhost` and `127.0.0.1` on any port are development, which keeps and reads `croquetscores.com`'s tournaments and accounts, and is Croquet Scores and not a try website; that is what `npm run dev`, `npm run dev:admin` and the `@browser` scenarios (§8.2) are reached as, none of which can be given a fixed port. Any other host is answered `421 Misdirected Request` before anything else is done, because a Gateball Scores that fell back to development would quietly offer croquet.
+Which website a request is for is not a setting. One server answers for `croquetscores.com`, `try.croquetscores.com`, `gateballscores.com` and `try.gateballscores.com`, and reads which from the host each request was addressed to (`website.feature`, `unknown_host.feature`). That says which of the two sites is served, which the sports and formats on offer follow, whether it is a try website, which puts a banner on every page saying that anything entered may be removed at any time (`layout.feature`), and which tournaments are listed, since a tournament belongs to the website it was made on. `localhost` and `127.0.0.1` on any port are development, which keeps and reads `croquetscores.com`'s tournaments and accounts, and is Croquet Scores and not a try website; that is what `npm run dev`, `npm run dev:admin` and the `@browser` scenarios (§8.2) are reached as, none of which can be given a fixed port. Any other host is answered `421 Misdirected Request` before anything else is done, because a Gateball Scores that fell back to development would quietly offer croquet.
 
 What the site is called follows the same way and is not a setting either: Croquet Scores on `croquetscores.com`, `try.croquetscores.com` and development, Gateball Scores on `gateballscores.com` and `try.gateballscores.com`. It is where every page a reader is served and every email sent takes the name from (`language.feature`, `email_writer.feature`). It was `SITE_NAME`, and the address emails link to was `CANONICAL_HOST`; both went when the site began answering for more than one website, and an environment still setting them, or `WEBSITE`, is setting something nothing reads.
 
@@ -246,7 +242,7 @@ The site is in production and holds real data, so `0001-initial.sql` is never re
 
 Each step is finished when its `.feature` files pass. Write the feature first, have it accepted, then the steps, then the code under `src/crates/`.
 
-This is the order the site was first built in, in TypeScript, and the design the Rust port kept. The names below are the TypeScript ones, which are the Rust ones in Rust's casing: `AggregateRoot` is `aggregate_root.rs` in the domain's crate, `Mediator` is `mediator.rs` in the application's, `PostgresEventStore` is `postgres_event_store.rs` in the infrastructure's, and a feature under `specs/application/` is still there, in Rust's casing. The sketch of the mediator in §7.3 is TypeScript, and is the shape of the traits of `src/crates/application/src` rather than their code. Facebook (§7.6) was never ported, and the public API's tokens (§7.7) are not built.
+This is the order the site was built in. A type is named as Rust names it, and its file is the type's name in snake case in its crate: `AggregateRoot` is `aggregate_root.rs` in the domain's crate, `Mediator` is `mediator.rs` in the application's, and `PostgresEventStore` is `postgres_event_store.rs` in the infrastructure's. The public API's tokens (§7.7) are not built.
 
 ### 7.1 Domain foundations
 
@@ -258,60 +254,64 @@ This is the order the site was first built in, in TypeScript, and the design the
 
 ### 7.3 The mediator
 
-In `src/application/common/`, and small:
+In the application's crate, a file to each, and small:
 
-```ts
-export abstract class Command<TResult> {
-  get requestedAt(): ReadOnlyDate;
-  get requestedBy(): AccountId | undefined;
+```rust
+pub trait Command: Send + Sync + 'static {
+    type Answer: Send + 'static;
+    fn stamp(&self) -> &Stamp; // when it was asked for, and by whom
+    fn runs_its_own_transactions(&self) -> bool { false }
 }
 
-export abstract class Query<TResult> {}
-
-export abstract class CommandHandler<
-  TCommand extends Command<TResult>,
-  TResult,
-> {
-  abstract readonly handles: RequestType<TCommand>;
-  abstract handle(command: TCommand): Promise<TResult>;
+pub trait Query: Send + Sync + 'static {
+    type Answer: Send + 'static;
 }
 
-export abstract class CommandValidator<TCommand extends Command<unknown>> {
-  abstract readonly validates: RequestType<TCommand>;
-  abstract validate(command: TCommand): readonly string[];
+#[async_trait]
+pub trait CommandHandler: Send + Sync + 'static {
+    type Command: Command;
+    async fn handle(&self, command: &Self::Command)
+        -> Result<<Self::Command as Command>::Answer, Failure>;
 }
 
-export abstract class QueryHandler<TQuery extends Query<TResult>, TResult> {
-  abstract readonly handles: RequestType<TQuery>;
-  abstract handle(query: TQuery): Promise<TResult>;
+pub trait CommandValidator: Send + Sync + 'static {
+    type Command: Command;
+    fn validate(&self, command: &Self::Command) -> Vec<BrokenRule>;
 }
 
-export abstract class QueryValidator<TQuery extends Query<unknown>> {
-  abstract readonly validates: RequestType<TQuery>;
-  abstract validate(query: TQuery): readonly string[];
+#[async_trait]
+pub trait QueryHandler: Send + Sync + 'static {
+    type Query: Query;
+    async fn handle(&self, query: &Self::Query) -> Result<<Self::Query as Query>::Answer, Failure>;
 }
 
-export interface Behaviour {
-  invoke<T>(request: Command<T> | Query<T>, next: () => Promise<T>): Promise<T>;
+pub trait QueryValidator: Send + Sync + 'static {
+    type Query: Query;
+    fn validate(&self, query: &Self::Query) -> Vec<BrokenRule>;
 }
 
-export class Mediator {
-  handleCommand(handler: CommandHandler<TCommand, TResult>): void;
-  handleQuery(handler: QueryHandler<TQuery, TResult>): void;
-  send<TResult>(command: Command<TResult>): Promise<TResult>;
-  query<TResult>(query: Query<TResult>): Promise<TResult>;
+#[async_trait]
+pub trait Behaviour: Send + Sync + 'static {
+    async fn invoke<'a>(&self, request: &'a Request, about: About, next: Next<'a>) -> Outcome;
+}
+
+impl Mediator {
+    pub fn handle_command<H: CommandHandler>(&mut self, handler: H) -> Result<(), Refused>;
+    pub fn handle_query<H: QueryHandler>(&mut self, handler: H) -> Result<(), Refused>;
+    pub async fn send<C: Command>(&self, command: C) -> Result<C::Answer, Failure>;
+    pub async fn query<Q: Query>(&self, query: Q) -> Result<Q::Answer, Failure>;
 }
 ```
 
-A command says when it was asked for, and who asked if anybody signed in did; it is refused where it is made if it cannot say when. A query says nothing about itself, and is a class so that it can be told from a command: asking a command as a query does not compile, as sending a query as a command does not. Every handler and validator names the request it is for, so registering one takes nothing else, and a handler naming the other side's request is refused as the wrong door. `send` and `query` each find the one handler registered for what they were given, wrap it in that side's behaviour pipeline and run it. What every command, handler and validator shares is specified in `specs/application/common/`: `command/`, `command-handler/`, `command-validator/`, `query-handler/` and `query-validator/`.
+The signatures are abridged; the files are the code. A command says when it was asked for, and who asked if anybody signed in did; it is refused where it is made if it cannot say when. A query says nothing about itself, and is a trait of its own so that it can be told from a command: asking a command as a query does not compile, as sending a query as a command does not. Every handler and validator names the request it is for, so registering one takes nothing else. `send` and `query` each find the one handler registered for what they were given, wrap it in that side's behaviour pipeline and run it. What every command, handler and validator shares is specified in `specs/application/`: `command.feature`, `command_handler.feature`, `command_validator.feature`, `query_handler.feature` and `query_validator.feature`.
 
 A second handler for a request is refused when it is registered. A request with **no** handler cannot be caught the same way: the mediator learns that a request exists only when something registers a handler for it, so it has no way to know about one nobody registered. That is refused when the request is sent instead. Catching it at startup would take the composition root declaring every request the web layer can send and checking each against the registrations — which is not built, and would be its own feature.
 
-Which door a request came through is settled before anything else is asked of it, so a query handed to `send` is refused as the wrong door rather than anything else about it. A command that does not say when it was asked for never gets as far as the mediator, because every event it records is stamped with that time (§7.4) and it is refused where it is made. Behaviours wrap the handler like layers: the first registered is the outermost, the first to see a request going in and the last to see its answer, or its failure, coming out. The codes each refusal carries, and the rest of this as scenarios, are in `specs/application/common/mediator/Mediator.feature`.
+Which door a request came through is settled before anything else is asked of it, so a query handed to `send` is refused as the wrong door rather than anything else about it. A command that does not say when it was asked for never gets as far as the mediator, because every event it records is stamped with that time (§7.4) and it is refused where it is made. Behaviours wrap the handler like layers: the first registered is the outermost, the first to see a request going in and the last to see its answer, or its failure, coming out. The codes each refusal carries, and the rest of this as scenarios, are in `specs/application/mediator.feature`.
 
-There are two pipelines because the two sides need different things of them. A command runs **validation → transaction → handler**: validation rejects it before a transaction is opened, and the transaction behaviour commits the unit of work, appends the events the aggregates recorded together with the projections those events drive, and publishes only after the commit succeeds. A command may say that it runs its own transactions, and one that does is passed straight through and given none. That is for the few commands with slow work to do partway through — a request to Have I Been Pwned over the network, which takes as long as another site takes — where a transaction held open across it would hold a pooled connection doing nothing, and enough of those at once leaves the site with no connections at all. Such a handler reads what it needs, lets go of it, does the slow work with nothing held, and opens the transaction it writes in only then; it takes on for itself everything the transaction behaviour otherwise guarantees. Confirming an email address and setting a new password are the two, and each says so on its command (`RunsItsOwnTransactions`). A query runs **validation → read-only transaction → handler**: a transaction so that everything answering one query reads the database as of one moment, and read-only so that a write on the read side is refused by Postgres rather than by a rule somebody has to remember. One moment takes repeatable read rather than the read committed a transaction gets by default, because read committed takes a fresh snapshot for every statement: a query reading twice inside one of those still reads two moments, and the transaction would be buying nothing a query wants. A command keeps read committed, because repeatable read would have it fail over anything another command touched while it ran. Both pipelines are specified in `specs/infrastructure/database/`, against Postgres, because what is worth knowing about a commit is whether anything was written.
+There are two pipelines because the two sides need different things of them. A command runs **validation → transaction → handler**: validation rejects it before a transaction is opened, and the transaction behaviour commits the unit of work, appends the events the aggregates recorded together with the projections those events drive, and publishes only after the commit succeeds. A command may say that it runs its own transactions, and one that does is passed straight through and given none. That is for the few commands with slow work to do partway through — a request to Have I Been Pwned over the network, which takes as long as another site takes — where a transaction held open across it would hold a pooled connection doing nothing, and enough of those at once leaves the site with no connections at all. Such a handler reads what it needs, lets go of it, does the slow work with nothing held, and opens the transaction it writes in only then; it takes on for itself everything the transaction behaviour otherwise guarantees. Changing a password, importing the world ranking players and bringing their names up to date are among them, and each says so on its command (`runs_its_own_transactions`). A query runs **validation → read-only transaction → handler**: a transaction so that everything answering one query reads the database as of one moment, and read-only so that a write on the read side is refused by Postgres rather than by a rule somebody has to remember. One moment takes repeatable read rather than the read committed a transaction gets by default, because read committed takes a fresh snapshot for every statement: a query reading twice inside one of those still reads two moments, and the transaction would be buying nothing a query wants. A command keeps read committed, because repeatable read would have it fail over anything another command touched while it ran. Both pipelines are specified in `specs/infrastructure/` (`transaction_behaviour.feature`, `read_only_transaction_behaviour.feature`), against Postgres, because what is worth knowing about a commit is whether anything was written.
 
-The unit of work holding the connection a request is running on, and the two behaviours that open and finish its transaction, are in `src/infrastructure/database/`. An earlier draft of this document had the unit of work among the interfaces the application names, and it does not belong there: everything that asks for a connection is an adapter, and what it gets back is a Postgres client. An interface in the application would either name a Postgres type, which is the layering broken, or hide it behind an opaque one that every adapter casts its way back out of.
+The unit of work holding the connection a request is running on, and the two behaviours that open and finish its transaction, are in the infrastructure's crate (`unit_of_work.rs`, `transaction_behaviour.rs`, `read_only_transaction_behaviour.rs`). An earlier draft of this document had the unit of work among the interfaces the application names, and it does not belong there: everything that asks for a connection is an adapter, and what it gets back is a Postgres client. An interface in the application would either name a Postgres type, which is the layering broken, or hide it behind an opaque one that every adapter casts its way back out of.
 
 Keeping both on one mediator is what lets the web layer hold a single dependency and lets a behaviour be written once. Keeping them as two methods is what stops a caller writing through the read side by accident.
 
@@ -319,31 +319,30 @@ Keeping both on one mediator is what lets the web layer hold a single dependency
 
 A **command** changes something and returns a result carrying either error codes or a small success type. A **query** changes nothing and returns a shape built for its caller. They share the mediator and nothing else: a command works through aggregates rebuilt from the event store, and a query reads a read-model table directly. Nothing answers a query by replaying events, and nothing writes to a read model except a projection.
 
-**Which handlers may read the event store.** The commands, and the admin's queries, which have yet to be moved: a command's handler is given the aggregate repositories (`AggregateRepository`) and loads the aggregates it changes. Every public query reads a read model, through an interface the application names and the infrastructure keeps (`TournamentPages`, `CompetitionGames`, `AccountNames` and the rest). That holds for the public pages of a tournament (`Public*`, and `GamesOfTournament`, which is its own page) and for the answers made for apps (`*ForApps*`), and the TypeScript site's ESLint held it for those, failing a handler so named that imported `AggregateRepository` or `EventStore`. Nothing holds it for the Rust code but review. It does not yet hold for the queries behind the admin's pages, such as `ManagersOfTournament`, which still load aggregates. The rule is on the public names because those are the queries every reader's request reaches, and one built on aggregates would rebuild a tournament from its events each time. Where a query needs something no read model keeps yet, the thing to add is the read model, with its feature, as `AccountNames` was for the name of a commentary's writer, and not the aggregate to load for it.
+**Which handlers may read the event store.** The commands, and the admin's queries, which have yet to be moved: a command's handler is given the aggregate repositories (`AggregateRepository`) and loads the aggregates it changes. Every public query reads a read model, through an interface the application names and the infrastructure keeps (`TournamentPages`, `CompetitionGames`, `AccountNames` and the rest). That holds for the public pages of a tournament (`public_*`, and `games_of_tournament`, which is its own page) and for the answers made for apps (`*_for_apps`). Nothing holds it but review. It does not yet hold for the queries behind the admin's pages, such as `managers_of_tournament`, which still load aggregates. The rule is on the public names because those are the queries every reader's request reaches, and one built on aggregates would rebuild a tournament from its events each time. Where a query needs something no read model keeps yet, the thing to add is the read model, with its feature, as `AccountNames` was for the name of a commentary's writer, and not the aggregate to load for it.
 
 Every command carries `requestedAt`: the moment the request was made, decided once at the edge in the web layer and passed down. Aggregates are given it, events are stamped with it, and validators can compare against it. Nothing below the web layer reads a clock, so a scenario can set the time to whatever it needs and get the same answer every run, and a command replayed for diagnosis behaves exactly as it did the first time.
 
-`src/application/operations/<area>/` keeps a command, its validator, its handler and its result type together, so one thing the application can be asked to do is one directory listing.
+`src/crates/application/src/operations/<area>/` keeps a command, its validator, its handler and its answer together in a file of its own, so one thing the application can be asked to do is one file.
 
 ### 7.5 The event store
 
-`EventStore` is an interface in `src/application/services/`, saying what the application wants of the place events are kept: append to a stream, and read one back. It cannot read across streams, because no command or query has any business doing so. `PostgresEventStore` in `src/infrastructure/event-store/` implements it.
+`EventStore` is a trait of the application's crate (`event_store.rs`), saying what the application wants of the place events are kept: append to a stream, and read one back. It cannot read across streams, because no command or query has any business doing so. `PostgresEventStore` in the infrastructure's crate implements it.
 
-What the store must do is specified in `specs/application/services/event-store/`, and both the interface and every implementation are held to those scenarios. So those scenarios run against Postgres, and need a database, because that is the store the application keeps its events in. What keeping them in Postgres adds is specified beside the store, in `specs/infrastructure/event-store/`. Nothing about either — the shape of a call, what is refused and when, or what any of it looks like in a table — is written down here, because a second description is a second thing to keep true and this one cannot go red when it stops being.
+What the store must do is specified in `specs/application/event_store.feature`, and both the trait and every implementation are held to those scenarios. So those scenarios run against Postgres, and need a database, because that is the store the application keeps its events in. What keeping them in Postgres adds is specified beside the store, in `specs/infrastructure/postgres_event_store.feature`. Nothing about either — the shape of a call, what is refused and when, or what any of it looks like in a table — is written down here, because a second description is a second thing to keep true and this one cannot go red when it stops being.
 
 Projections are not checkpointed and do not chase the log. A projection runs **in the same transaction as the append that produced the events**, so a command either records what happened and updates every read model it touches, or does neither. That trades throughput for two things worth more here: a read model is never stale, and there is no half-applied middle state to reason about, no catch-up worker to supervise, and no checkpoint to drift.
 
-Rebuilding a read model is therefore a deliberate act rather than a background one, and an infrastructure task rather than an application one: `npm run db:rebuild-read-models` (`croquetscores-rebuild-read-models`) empties every read model and replays what has been stored through all of them, in one transaction, so that a rebuild that fails leaves them as they were. It goes through `buildApplication`, which keeps the list of read models that can be rebuilt beside the list of projections, so the script cannot rebuild a different set from the one the site keeps; `readAll` is on the Postgres store and not on the `EventStore` the application hands out, so only `Application.rebuildReadModels` can ask for every event, and no route calls it. Each stream is replayed in the order it was stored, and a read model works whichever stream comes first, since the table records no order across streams. Projections stay idempotent so a rebuild can be run twice without harm. The site is stopped first, since an event appended while the rebuild is reading is missing from what it reads.
+Rebuilding a read model is therefore a deliberate act rather than a background one, and an infrastructure task rather than an application one: `npm run db:rebuild-read-models` (`croquetscores-rebuild-read-models`) empties every read model and replays what has been stored through all of them, in one transaction, so that a rebuild that fails leaves them as they were. It goes through `build_application`, which keeps the list of read models that can be rebuilt beside the list of projections, so the program cannot rebuild a different set from the one the site keeps; reading every stream is on the Postgres store and not on the `EventStore` the application hands out, so only `Application::rebuild_read_models` can ask for every event, and no route calls it. Each stream is replayed in the order it was stored, and a read model works whichever stream comes first, since the table records no order across streams. Projections stay idempotent so a rebuild can be run twice without harm. The site is stopped first, since an event appended while the rebuild is reading is missing from what it reads.
 
-The read models of tournaments are not each a copy of the tournament. The `tournaments` and `competitions` tables are held once, by the `Tournaments` projection (`src/infrastructure/read-models/Tournaments.ts`), with what is true of a tournament whoever asks. The home page's list, the admin's and the search keep only what is theirs beside them (who has a part, when a game was added, a name folded for searching) and join to those when they are asked. So a tournament changed is one row changed, and `Tournaments` is listed before them, so that it is projected and rebuilt first. The folded names stay as columns, since a search compares them rather than folding every name there is.
+The read models of tournaments are not each a copy of the tournament. The `tournaments` and `competitions` tables are held once, by the tournaments projection (`tournaments.rs` in the infrastructure's crate), with what is true of a tournament whoever asks. The home page's list, the admin's and the search keep only what is theirs beside them (who has a part, when a game was added, a name folded for searching) and join to those when they are asked. So a tournament changed is one row changed, and the tournaments projection is listed before them, so that it is projected and rebuilt first. The folded names stay as columns, since a search compares them rather than folding every name there is.
 
-### 7.6 Accounts and the three ways in
+### 7.6 Accounts and the two ways in
 
-An `Account` aggregate holding an email address, an optional password credential, and external logins keyed by `(provider, subject)`. Its events: registered, password set, email address confirmed, external login linked, signed in, closed.
+An `Account` aggregate holding an email address, an optional password credential, and a Google account keyed by its subject. Its events: registered, password set, email address confirmed, external login linked, signed in, closed.
 
 1. **Email address and password.** argon2id, one hash per account, never logged and never returned. A wrong password and an unknown email address report the same failure and take the same time.
 2. **Google.** OIDC. Browsers go through a redirect with PKCE and `state`; mobile apps post the `id_token` their native SDK obtained. Both verify against Google's JWKS and match on the `sub` claim — never on the email address, which can change hands where a subject cannot.
-3. **Facebook.** OAuth 2.0, then a Graph `/me` call for the id and, where granted, the email address. Facebook may withhold it entirely, so nothing may require an account to have one.
 
 **The two keys an account depends on, and which can be changed.** `ACCOUNT_ENCRYPTION_KEY` encrypts each account's own key, and each of those encrypts what is personal in that account's events; changing it re-encrypts the account keys and the emails waiting with no account, and no event. `npm run db:change-site-key` (`croquetscores-change-site-key`) does so in one transaction, with the key the site is using in `ACCOUNT_ENCRYPTION_KEY` and the new one in `NEW_ACCOUNT_ENCRYPTION_KEY`, and afterwards the setting is changed to the new key; the site is stopped meanwhile. `ACCOUNT_EMAIL_ADDRESS_HASH_KEY` is never changed. The hash it makes of an email address is kept in the event that registered the account, and events are never rewritten, so a new key would find no account by its address, and rebuilding would not help since the rebuild reads the same events. The alternative, keeping every key the hash has been made with and finding an address by each, was not taken: it would make every lookup as many lookups as there have been keys, for a key nobody has a reason to change. If it is ever lost or leaked, the way forward is a decision to be made then, with accounts being asked for their address again, and not a script made now.
 
@@ -422,7 +421,7 @@ The help is searched from Postgres (`help_search_pages`), which holds a copy of 
 
 The pictures are made by `npm run help:screenshots -- <language folder>…` (`croquetscores-help-screenshots`), which is run by hand and not by any of the scripts above. It walks the guide in a browser against the site, creating the example tournaments through the admin's own forms and dialogs, and photographing each screen as the guide describes it, in the language asked for. It needs Postgres up (`npm run db:up`) and a font for each script it draws: Arabic and Greek draw as empty boxes without `fonts-noto-core`. Each language's pictures sit in `docs/help/<language>/…/images/`, beside the pages that show them.
 
-The `@browser` scenarios drive Chromium, and only Chromium, since a second engine is a second download on every run and wants a reason, with [playwright-rs](https://github.com/padamson/playwright-rust) (`playwright-rs` 0.21, a dev-dependency of `src/crates/web` and a dependency of `src/crates/web-specs`, with its default features off and `ring` on, since the default brings OpenSSL by way of native-tls). It runs Playwright's own driver, so a step of the TypeScript specs converted almost line for line, with the same locators and the same waiting; the support the browser features share is `specs/web-units/support/browser.rs` and `specs/web/support/browser.rs`, and a site the first opens is served on a socket of its own there, on a port the machine chooses. What it costs: it is before 1.0 and a community project rather than Playwright's own, and it brings Playwright's Node driver and a browser of its own. Its build script fetches the driver, Node and `playwright-core`, into `~/.cache/playwright-rust/<version>/`, and its version rides `Cargo.lock`: 0.21.1 wants driver 1.65.1, which wants Chromium revision 1255, and nothing else pairs. The support refuses to launch a browser unless the driver it finds says it is the version the crate was built for, since behind it in the order the crate looks in is any Playwright installed globally by npm, which would drive a browser of another revision.
+The `@browser` scenarios drive Chromium, and only Chromium, since a second engine is a second download on every run and wants a reason, with [playwright-rs](https://github.com/padamson/playwright-rust) (`playwright-rs` 0.21, a dev-dependency of `src/crates/web` and a dependency of `src/crates/web-specs`, with its default features off and `ring` on, since the default brings OpenSSL by way of native-tls). It runs Playwright's own driver, so a step is written with Playwright's own locators and waiting; the support the browser features share is `specs/web-units/support/browser.rs` and `specs/web/support/browser.rs`, and a site the first opens is served on a socket of its own there, on a port the machine chooses. What it costs: it is before 1.0 and a community project rather than Playwright's own, and it brings Playwright's Node driver and a browser of its own. Its build script fetches the driver, Node and `playwright-core`, into `~/.cache/playwright-rust/<version>/`, and its version rides `Cargo.lock`: 0.21.1 wants driver 1.65.1, which wants Chromium revision 1255, and nothing else pairs. The support refuses to launch a browser unless the driver it finds says it is the version the crate was built for, since behind it in the order the crate looks in is any Playwright installed globally by npm, which would drive a browser of another revision.
 
 The browser itself is installed by hand, once, with the driver's own command, into `~/.cache/ms-playwright`: `~/.cache/playwright-rust/1.65.1/playwright-1.65.1-linux-node26.13.1/node ~/.cache/playwright-rust/1.65.1/playwright-1.65.1-linux-node26.13.1/package/cli.js install chromium`. Where `PLAYWRIGHT_BROWSERS_PATH` is set, as it is in a container that has a browser of its own for another Playwright, it is unset for the install and for the run, or the scenarios look for revision 1255 beside one that is not it. Behind a proxy that signs TLS again, the build script's own download fails, since it trusts only the certificates it bundles: the cache is then filled by hand from `registry.npmjs.org` and `nodejs.org`, checking `playwright-core`'s digest against npm's and Node's against its `SHASUMS256.txt`, and the install is given the proxy's certificates with `NODE_EXTRA_CA_CERTS`. The Rust workflow's `specs` and `web` jobs, and `browser.yml`, install Chromium with the driver's `cli.js` as above, after a build has fetched the driver, and caches `~/.cache/playwright-rust` and `~/.cache/ms-playwright` between runs, keyed on `Cargo.lock`. Had another crate been chosen, such as one speaking to Chromium directly over its DevTools protocol, only the browser steps of the web crate would change: the specs, the site and what it serves would not.
 
@@ -437,11 +436,11 @@ cargo test --locked --test web -- --input specs/web/common/security_headers/secu
 cargo test --locked --test web -- --input 'specs/web/common/**/*.feature' --name 'its name'
 ```
 
-`-- --shard 2/8` runs an eighth of the features, as CI's shards each do, and `-- --tags @browser` the `@browser` scenarios, as `browser.yml` does. These scenarios were written against the TypeScript site, and held the Rust port to the same behaviour until it could take that site's place. The Rust workflow runs them all on every pull request, `@browser` scenarios included (§13).
+`-- --shard 2/8` runs an eighth of the features, as CI's shards each do, and `-- --tags @browser` the `@browser` scenarios, as `browser.yml` does. The Rust workflow runs them all on every pull request, `@browser` scenarios included (§13).
 
 Starting a site takes longer than most scenarios do, so a run starts one site and one database, and runs its scenarios one at a time, each beginning by telling the site to forget what the last one left. The database is named `zzz_delete_me_spec_w…`, made from a template that was migrated once, and dropped with the site when the run ends (`specs/web/support/site.rs`).
 
-What a scenario needs that no page lets it do is done through the site's **test control** (`test_control.rs` in the web crate, and the files beside it whose names begin `test_control`): setting the clock, forgetting what was kept, making and forgetting an account, handing back a session to be held as the cookie, and adding what a tournament is made of through the commands the site's own pages send (tournaments, blocks, knockouts, Swiss draws, players, teams, tests, entries, scores, manager notes, commentaries and comments, with moving, withdrawing and archiving them). A scenario names a thing by what it called it and the control answers with its id, which the world of `specs/web/support` keeps. What a scenario sets up is stamped at the moment it last had the clock read, or a usual one, so that what a page says of how long ago it was does not depend on how long the scenario took; an account and its links are stamped by the machine's clock, so that a clock set into the past does not make them stale. For the account pages it also tells what email is queued for an address (and what filled it in), what an account is called and whether it is confirmed, how many accounts, sessions and failed sign ins there are, whose session a cookie is, sends a way back in or the asking to forget, brings an account over from the old site, gives and takes away a role, and says how many emails, askings and failed sign ins were written before. Never Google: reCAPTCHA judges as the scenario says and keeps the tokens it was asked about, and reCAPTCHA and Have I Been Pwned can each be taken down and brought back. The harness reads the site's log as it is written. The site is given the control by one setting, `TEST_CONTROL_TOKEN`, and guarded twice, each guard enough alone:
+What a scenario needs that no page lets it do is done through the site's **test control** (`test_control.rs` in the web crate, and the files beside it whose names begin `test_control`): setting the clock, forgetting what was kept, making and forgetting an account, handing back a session to be held as the cookie, and adding what a tournament is made of through the commands the site's own pages send (tournaments, blocks, knockouts, Swiss draws, players, teams, tests, entries, scores, manager notes, commentaries and comments, with moving, withdrawing and archiving them). A scenario names a thing by what it called it and the control answers with its id, which the world of `specs/web/support` keeps. What a scenario sets up is stamped at the moment it last had the clock read, or a usual one, so that what a page says of how long ago it was does not depend on how long the scenario took; an account and its links are stamped by the machine's clock, so that a clock set into the past does not make them stale. For the account pages it also tells what email is queued for an address (and what filled it in), what an account is called and whether it is confirmed, how many accounts, sessions and failed sign ins there are, whose session a cookie is, sends a way back in or the asking to forget, makes an imported account, gives and takes away a role, and says how many emails, askings and failed sign ins were written before. Never Google: reCAPTCHA judges as the scenario says and keeps the tokens it was asked about, and reCAPTCHA and Have I Been Pwned can each be taken down and brought back. The harness reads the site's log as it is written. The site is given the control by one setting, `TEST_CONTROL_TOKEN`, and guarded twice, each guard enough alone:
 
 - The site **refuses to start** with a token unless its database is named as the specs name theirs, which no real database is. A token left in a real site's settings stops it starting instead of opening it.
 - Every call carries the token in `x-test-control`, or is answered exactly as a page that is not there would be, so that nobody without the token learns the routes exist.
