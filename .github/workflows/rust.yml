@@ -1,24 +1,14 @@
 name: Rust
 
-# Apart from CI, so that a change to the Rust workspace is checked without the
-# eight shards of scenarios for the TypeScript site.
+# Every check a pull request is held to, since the site is the Rust one: rustfmt and Clippy, every
+# feature under specs/rust (those of specs/rust/web by the Rust of specs/web's steps), every feature
+# of specs/web run against the site, the @browser scenarios of all of them included, and the
+# routes no scenario asked. The lint, the typecheck and the scenarios of the repository's own
+# tooling are a job of their own (tooling, below). It is run on a pull request and on nothing
+# else: main is only reached by squash-merging one whose run passed.
 #
-# Which of them a pull request waits on is .github/ci-target's to say. While it says rust, this
-# runs on every pull request and CI's jobs are skipped. While it says typescript, this runs only
-# on a pull request that changes the Rust workspace (rust/, this workflow, and
-# .github/scripts/ci-target.sh, which names them). That cannot be a filter on the trigger below,
-# since which it is depends on the file, so the first job reads the file and says, and the others
-# run or are skipped.
-#
-# What AI.md §6 asks of a change under rust/ is done here: rustfmt and Clippy, every feature under
-# specs/rust (those of specs/rust/web by the Rust of specs/web's steps), and every feature of
-# specs/web, run against the Rust site, the @browser scenarios of all of them included. Nor is the Rust code analysed by CodeQL: it was taken out of GitHub's default
-# setup for the repository, which analyses only the TypeScript and the workflows, until the port
-# is done.
-#
-# This is not one of the checks a pull request must pass. It could be made one now: what skips
-# it is a condition on its jobs and not a filter on the trigger, and a job that is skipped by a
-# condition reports as passed, where a workflow that is not started at all is waited on for ever.
+# The Rust code is not analysed by CodeQL: it was taken out of GitHub's default setup for the
+# repository, which analyses only the admin's TypeScript and the workflows.
 on:
   pull_request:
 
@@ -28,31 +18,12 @@ env:
   CARGO_INCREMENTAL: 0
 
 jobs:
-  target:
-    runs-on: ubuntu-24.04
-
-    permissions:
-      contents: read
-
-    outputs:
-      target: ${{ steps.target.outputs.target }}
-      rust_changed: ${{ steps.target.outputs.rust_changed }}
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - id: target
-        env:
-          BASE: ${{ github.base_ref }}
-        run: .github/scripts/ci-target.sh
-
   # The workspace on its own: how it is written and what Clippy says of it. Beside the jobs for
   # the features, so that it says so without waiting on them.
   check:
-    needs: target
-    if: needs.target.outputs.rust_changed == 'true'
-
-    # Pinned for the same reason CI's runner is.
+    # Pinned rather than ubuntu-latest, which moves to Ubuntu 26 from 19 October 2026: the runner a
+    # run happens on is then a decision made here, and changed deliberately, rather than one that
+    # changes under the build on a date.
     runs-on: ubuntu-24.04
 
     # A build of the workspace from nothing, for Clippy, is most of it. A run that hangs would
@@ -79,6 +50,38 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
         working-directory: rust
 
+  # What is left of the TypeScript: the admin, which the site serves as it is built here, the
+  # steps of specs/web, and the scripts that run the scenarios. Linted, typechecked, the admin
+  # built, and the scenarios of the repository's own tooling run, none of which wants a database,
+  # a browser or the site.
+  tooling:
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.13.0
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build:admin
+
+      # The in-process family only, by naming its features, since a run of every kind would run
+      # specs/web's as well, which the site job runs against the site. Two workers, as below.
+      - run: |
+          shopt -s globstar
+          node scripts/run-cucumber.mjs changed --parallel 2 specs/infrastructure/**/*.feature
+
   # Every feature under specs/rust but the web's, in eight shards side by side. Each feature is a test target,
   # a program of its own linked with all it uses, and building and running them is nearly all of
   # the time it takes, so each shard builds only its own and runs them: every eighth target in
@@ -86,9 +89,6 @@ jobs:
   # infrastructure's features over Postgres and of the web's in a browser. A shard that fails
   # does not stop the others, so that a run names every feature that failed.
   specs:
-    needs: target
-    if: needs.target.outputs.rust_changed == 'true'
-
     runs-on: ubuntu-24.04
 
     # A build of the workspace's dependencies from nothing is most of it.
@@ -164,7 +164,7 @@ jobs:
 
       - run: npm ci
 
-      # Postgres, from the same compose.yaml a developer uses, as CI's is.
+      # Postgres, from the same compose.yaml a developer uses.
       - run: npm run db:up
 
       # As npm run test:rust runs them, but only the shard's.
@@ -182,9 +182,6 @@ jobs:
   # targets: each runs every eighth, as the runner's --shard says. The runner builds the site's
   # programs itself when cargo runs it.
   web:
-    needs: target
-    if: needs.target.outputs.rust_changed == 'true'
-
     runs-on: ubuntu-24.04
 
     timeout-minutes: 60
@@ -250,9 +247,6 @@ jobs:
 
   # The Rust site's programs, built once for every shard below rather than once by each.
   site-build:
-    needs: target
-    if: needs.target.outputs.rust_changed == 'true'
-
     runs-on: ubuntu-24.04
 
     timeout-minutes: 45
@@ -266,8 +260,9 @@ jobs:
       - run: rustup show active-toolchain
         working-directory: rust
 
-      # The programs only, the site and what makes its database, which are what the scenarios
-      # are told to run.
+      # The programs only: the site and what makes its database, which are what the scenarios are
+      # told to run, the check of the routes, and the build of the help, which each shard would
+      # otherwise build for itself.
       - run: cargo build --locked --bins
         working-directory: rust
 
@@ -278,13 +273,13 @@ jobs:
             rust/target/debug/croquetscores-site
             rust/target/debug/croquetscores-migrate
             rust/target/debug/croquetscores-check-routes
+            rust/target/debug/croquetscores-build-help
           if-no-files-found: error
           retention-days: 1
 
-  # The Rust site against every feature of specs/web it has been brought to pass, @browser
-  # scenarios included, in eight shards side by side, as CI splits the TypeScript site's: the
-  # browser scenarios are nearly all of the time it takes. A shard that fails does not stop the
-  # others, so that a run names every scenario that failed.
+  # The site against every feature of specs/web, @browser scenarios included, in eight shards side
+  # by side: the browser scenarios are nearly all of the time it takes. A shard that fails does not
+  # stop the others, so that a run names every scenario that failed.
   site:
     needs: site-build
 
@@ -309,7 +304,9 @@ jobs:
           name: rust-site
           path: rust/target/debug
 
-      - run: chmod +x rust/target/debug/croquetscores-site rust/target/debug/croquetscores-migrate
+      - run: |
+          chmod +x rust/target/debug/croquetscores-site rust/target/debug/croquetscores-migrate \
+            rust/target/debug/croquetscores-build-help
 
       - uses: actions/setup-node@v7
         with:
@@ -318,19 +315,21 @@ jobs:
 
       - run: npm ci
 
-      # Chromium and only Chromium, as CI's shards install it (SETUP.md §8.2).
+      # Chromium and only Chromium: a second engine is a second download on every run, and wants
+      # a reason (SETUP.md §8.2).
       - run: npx playwright install --with-deps chromium
 
       # What the Rust site serves and does not build itself: the admin, which the @browser
       # scenarios drive, and the help. Not the version, which a checkout of one commit has no
       # history to work out, so that build:version would write none.
       - run: npm run build:admin
-      - run: npm run build:help
+      - run: rust/target/debug/croquetscores-build-help
 
       - run: npm run db:up
 
       # Every feature of specs/web, run as AI.md §6 runs them by hand, and an eighth of their
-      # scenarios to a shard. Two workers, as CI's shards have.
+      # scenarios to a shard. Two workers, since the runner has two cores and
+      # workers beyond them only wait their turn for one.
       - env:
           WEB_SPECS_SITE_COMMAND: rust/target/debug/croquetscores-site
           WEB_SPECS_MIGRATE_COMMAND: rust/target/debug/croquetscores-migrate

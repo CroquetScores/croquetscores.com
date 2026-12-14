@@ -22,12 +22,10 @@ use croquetscores_infrastructure::smtp_email_sender::SmtpEmailSender;
 use croquetscores_web::server::repository_root;
 
 /// The settings the site would be started with, read from the environment alone, as the site
-/// reads them (`site.rs`). No `.env` is read here: the npm scripts still run the TypeScript
-/// scripts, which read it themselves, and when they are pointed at these programs they will read
-/// it for them with `node --env-file-if-exists=.env`, as `npm run dev:rust` does for the site, so
-/// cron and the scheduled task run them through npm and not by their own names. A program
-/// is refused where the site would be, as the TypeScript scripts are, since they are run with the
-/// site's own settings.
+/// reads them (`site.rs`). No `.env` is read here: the npm scripts that run these programs read
+/// it for them, with `node --env-file-if-exists=.env` (`scripts/rust-program.mjs`), and on the
+/// server they are run with the service's settings by `withsettings`. A program is refused where
+/// the site would be, since they are run with the site's own settings.
 ///
 /// # Errors
 ///

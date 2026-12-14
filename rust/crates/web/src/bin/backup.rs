@@ -4,8 +4,8 @@
 //! `ADMINISTRATOR_EMAIL_ADDRESS` how it went (`backup_cli.feature`), as `scripts/backup.mjs` does
 //! for the TypeScript site. Run from a scheduled task on the administrator's own computer.
 //!
-//! The npm script still runs the TypeScript script; it is pointed here when the TypeScript site is
-//! taken away, and until then this is run by its own name.
+//! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
+//! by its own name from `rust/target/release`, where a deploy puts it.
 
 use std::process::ExitCode;
 use std::sync::Arc;

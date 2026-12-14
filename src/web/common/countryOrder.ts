@@ -2,6 +2,9 @@
 // the admin's filter and the form that makes a tournament, so that the three
 // agree. Most tournaments are played in a few countries, and a list that began
 // at Afghanistan made nearly every reader scroll past a hundred to find theirs.
+// The site's own pages read the Rust copy, rust/crates/web/src/country_order.rs,
+// since the TypeScript site was taken out, and the two are kept the same by
+// hand.
 
 // In this order and not alphabetically, as the countries were asked for.
 export const mostPlayedIn = ["au", "eg", "england", "nz", "es", "us"];

@@ -9,20 +9,17 @@
 // would fail in one script for a reason nowhere in the code.
 //
 // There are two families of profiles, because there are two kinds of spec and
-// they must not meet. One is the in-process specs, which build the application
-// and reach into the layers they describe; the other is `specs/web`, which
-// starts the site as a process of its own and knows it only by its address.
+// they must not meet. One is the in-process specs, which since the TypeScript
+// site was taken out are those of the repository's own tooling, the scripts
+// that run the scenarios and the guard Claude Code runs before an edit; the
+// other is `specs/web`, which starts the Rust site as a process of its own and
+// knows it only by its address.
 // Both define steps in the same words, so loading both into one run would make
 // each ambiguous. A profile `x` is the first kind and `webX` the second, and
 // scripts/run-cucumber.mjs runs the two in turn.
 
 const units = {
-  import: [
-    "specs/{application,domain,infrastructure,web-units}/**/*.steps.ts",
-    "specs/support/**/*.ts",
-    "specs/infrastructure/support/**/*.ts",
-    "specs/web-units/support/**/*.ts",
-  ],
+  import: ["specs/infrastructure/**/*.steps.ts", "specs/support/**/*.ts"],
   // Registered in each worker thread, which does not inherit the tsx the main
   // thread was started with. scripts/cucumber-loader.mjs says why it is needed.
   loader: ["./scripts/cucumber-loader.mjs"],
@@ -60,9 +57,7 @@ const reports = (name) => [
   `./scripts/stallWatch.mjs:"${folder}/stall-watch.txt"`,
 ];
 
-const unitFeatures = [
-  "specs/{application,domain,infrastructure,web-units}/**/*.feature",
-];
+const unitFeatures = ["specs/infrastructure/**/*.feature"];
 const webFeatures = ["specs/web/**/*.feature"];
 
 // What differs between the profiles is the same for both families.

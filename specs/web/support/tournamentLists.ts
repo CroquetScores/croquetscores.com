@@ -2,7 +2,7 @@
 // say it: the home page's two lists (home.feature) and a year's
 // (year.feature), each a table, narrowed together by a filter, with the years
 // there are tournaments in as the secondary navigation
-// (src/web/public/tournamentLists.ts). Here rather than beside either
+// (rust/crates/web/src/public/tournament_lists.rs). Here rather than beside either
 // feature's steps because both say the same words, and two definitions of the
 // same words leave Cucumber unable to choose between them.
 import { evaluateWith } from "./evaluateWith.js";

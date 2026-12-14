@@ -132,139 +132,20 @@ export default tseslint.config(
   },
   // specs/web runs the site as a process and knows it by its address. Loading
   // anything of the repository's would make a scenario here a statement about
-  // how the site is built, which is what specs/web-units is for.
+  // how the site is built rather than about what it does.
   {
     files: ["specs/web/**/*.ts"],
     plugins: { "black-box": { rules: { "only-the-site": blackBox } } },
     rules: { "black-box/only-the-site": "error" },
   },
+  // What is left of src/domain is the tie-breaks the admin offers and the
+  // validation they are written with. It still names nothing outside itself, as
+  // the domain never did, so that it cannot come to lean on the admin's pages.
   {
-    files: ["src/domain/**/*.ts", "specs/domain/**/*.ts"],
+    files: ["src/domain/**/*.ts"],
     rules: forbid(
-      "domain does not know that application, infrastructure or web exist.",
-      "**/application/**",
-      "**/infrastructure/**",
+      "domain does not know that the admin or anything else exists.",
       "**/web/**",
     ),
-  },
-  // What every aggregate shares names no aggregate, or it stops being shared.
-  // The one exception is who did it: every event says which account caused it,
-  // so the account's id is named here by everything. It is excepted by name so
-  // that a second such import fails the build rather than following the first.
-  // A later block replaces an earlier one's rule outright, so the domain's own
-  // restrictions are said again.
-  {
-    files: ["src/domain/common/**/*.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            ...["**/application/**", "**/infrastructure/**", "**/web/**"].map(
-              (group) => ({
-                group: [group],
-                message:
-                  "domain does not know that application, infrastructure or web exist.",
-              }),
-            ),
-            {
-              // A regex rather than a group: a group is read as gitignore
-              // would read it, and a file cannot be let back in from under a
-              // directory that has been shut out.
-              regex: "/aggregates/(?!accounts/AccountId\\.js$)",
-              message:
-                "domain/common is shared by every aggregate and names none of them, except the id of the account that caused an event.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: [
-      "src/application/**/*.ts",
-      "specs/application/**/*.ts",
-      "specs/support/**/*.ts",
-    ],
-    rules: forbid(
-      "application names the interface; infrastructure implements it.",
-      "**/infrastructure/**",
-      "**/web/**",
-    ),
-  },
-  // A query reads a read model and nothing else (SETUP.md §7.4): the public pages
-  // of a tournament and the answers made for apps were once built on the
-  // aggregates, which a page then rebuilt from the events on every request.
-  // The aggregate stores are for the commands. Only an import of one is
-  // caught, not a helper that is handed one by a caller. This block says what the one
-  // above says as well, since a later block's `no-restricted-imports` replaces
-  // an earlier one's rather than adding to it.
-  {
-    files: [
-      "src/application/operations/tournaments/Public*.ts",
-      "src/application/operations/tournaments/*ForApps*.ts",
-      // The tournament's own page, which reads as the others do though its
-      // name does not say so.
-      "src/application/operations/tournaments/GamesOfTournament*.ts",
-    ],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["**/infrastructure/**", "**/web/**"],
-              message:
-                "application names the interface; infrastructure implements it.",
-            },
-            {
-              group: [
-                "**/AggregateRepository",
-                "**/AggregateRepository.js",
-                "**/application/services/EventStore",
-                "**/application/services/EventStore.js",
-              ],
-              message:
-                "a query reads a read model and never the event store: ask for what the page shows by a read model's interface (SETUP.md §7.4).",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  // A page asks the mediator for what it reads and sends the mediator what it
-  // writes. The event store, and the stores that load and save aggregates
-  // from it, are handed by the composition root to the handlers alone: a page
-  // that reached them would read past the read models and write past the
-  // rules a command is held to. They are in the application layer, which the
-  // web may otherwise name, so they are shut out by name.
-  {
-    files: ["src/web/**/*.ts", "src/web/**/*.tsx"],
-    ignores: ["src/web/server.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["**/infrastructure/**"],
-              message:
-                "only the composition root, src/web/server.ts, may name infrastructure.",
-            },
-            // Each with and without its extension, either of which a
-            // bundler would find.
-            ...[
-              "**/application/services/EventStore",
-              "**/application/common/ProjectingEventStore",
-              "**/application/common/AggregateRepository",
-            ].map((group) => ({
-              group: [group, `${group}.js`],
-              message:
-                "the web reads and writes through the mediator; only src/web/server.ts hands out the event store and the aggregate repositories.",
-            })),
-          ],
-        },
-      ],
-    },
   },
 );

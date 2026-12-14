@@ -1,7 +1,7 @@
-// How the site draws what its writers write in Markdown: a commentary's
-// comments (commentary.ts) and a tournament's subtitle (layout.ts). Each is
-// drawn by a Markdown of its own made here, so that what one adds to it, as a
-// comment's turns that begin no list, is not the other's.
+// How the admin's Preview draws a manager's note, which is written in
+// Markdown, as its page draws it. The pages are the Rust site's, drawn with
+// rust/crates/web/src/markdown.rs, and the two are kept the same by hand, so
+// that what a manager sees is what a reader will.
 import MarkdownIt, { type MarkdownIt as Markdown } from "markdown-it";
 
 /**

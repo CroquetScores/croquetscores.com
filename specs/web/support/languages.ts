@@ -1,6 +1,6 @@
 // The test locale, as a reader of a page sees it: English with every phrase
-// marked where it begins and ends (src/web/testLocale.ts makes it, for a site
-// that has the test control). The marks are written here again rather than
+// marked where it begins and ends (rust/crates/web/src/test_locale.rs makes
+// it, for a site that has the test control). The marks are written here again rather than
 // read from the site, since a site that changed them should fail these
 // scenarios and not follow them.
 export const testLocaleTag = "en-XA";

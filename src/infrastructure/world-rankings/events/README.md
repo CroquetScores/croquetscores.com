@@ -3,8 +3,10 @@
 The events the world rankings have ranked, each with the country it was played
 in, as they were given on 24 October 2026. The site reads which countries each
 names for the administrator's page of the tournaments played in countries the
-lists do not name (`../FileWorldRankingCountries.ts`,
-`FileWorldRankingCountries.feature`, `countries.feature`).
+lists do not name (`rust/crates/infrastructure/src/file_world_ranking_countries.rs`,
+`file_world_ranking_countries.feature`, `countries.feature`). It reads them
+here, where they were kept for the TypeScript site, and the path is written in
+`rust/crates/web/src/server.rs`.
 
 - `ac-world-ranking-events.csv`: Association Croquet. Column 4 the name, column
   5 the days it was played as text, column 10 the country, as a number into

@@ -1,7 +1,7 @@
 // What a scenario asks of the site that no page lets it ask: accounts to be
 // there, a reader to be signed in, the time to be something. Spoken to the
 // site's test control by address, with the token the run made up
-// (src/web/testControl.ts), so that nothing of the site's code is loaded here.
+// (rust/crates/web/src/test_control.rs), so that nothing of the site's code is loaded here.
 import { site } from "./site.js";
 
 // The moment what a scenario sets up is said to have been done, so that what a

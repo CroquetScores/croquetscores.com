@@ -4,8 +4,8 @@
 //! (`export_tournaments_cli.feature`), as `scripts/export-tournaments.mjs` does for the TypeScript
 //! site. Run from cron on the server every hour.
 //!
-//! The npm script still runs the TypeScript script; it is pointed here when the TypeScript site is
-//! taken away, and until then this is run by its own name.
+//! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
+//! by its own name from `rust/target/release`, where a deploy puts it.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
