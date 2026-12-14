@@ -98,7 +98,7 @@ Das sind die wichtigsten Änderungen für alle, die Turniere leiten. Die [Hilfe 
 
 ### Spieler
 
-- **Spieler werden einmal eingetragen, im Turnier.** Auf der alten Seite wurden Spieler in jedem Wettbewerb hinzugefügt. Jetzt ist der Reiter **Spieler** des Turniers der Ort, an dem Sie sie hinzufügen, korrigieren, ordnen und archivieren, und ein Spieler, der dort korrigiert wird, ist in jedem Wettbewerb, in dem er spielt, und auf jeder öffentlichen Seite korrigiert. Siehe [Spieler](../tournament-managers/standard-tournament/players.md).
+- **Spieler werden einmal eingetragen, im Turnier.** Bisher wurden Spieler in jedem Wettbewerb hinzugefügt. Jetzt ist der Reiter **Spieler** des Turniers der Ort, an dem Sie sie hinzufügen, korrigieren, ordnen und archivieren, und ein Spieler, der dort korrigiert wird, ist in jedem Wettbewerb, in dem er spielt, und auf jeder öffentlichen Seite korrigiert. Siehe [Spieler](../tournament-managers/standard-tournament/players.md).
 
 - **Viele Spieler lassen sich auf einmal hinzufügen.** Drücken Sie auf dem Reiter **Spieler** neben **Spieler hinzufügen** auf **Mehrere Spieler hinzufügen** und fügen Sie eine Liste mit einer Zeile je Spieler ein. Jeder Spieler der Liste wird hinzugefügt. Die erste Zeile der Liste benennt die Felder.
 
@@ -138,7 +138,7 @@ Das sind die wichtigsten Änderungen für alle, die Turniere leiten. Die [Hilfe 
 
 - **Notizen der Verantwortlichen: Nutzen Sie sie statt eines Kommentars, um Spielern zu sagen, was sie wissen müssen.** Das Format, eine Änderung der Spielreihenfolge, die Uhrzeit des Mittagessens. Eine Notiz wird auf dem Reiter **Notizen** des Turniers geschrieben, mit einem Titel und einer Beschreibung in Markdown, und Sie können sie vor dem Hinzufügen in der Vorschau ansehen. Spieler finden Notizen auf der öffentlichen Seite Notizen des Turniers. Eine Notiz, die sie nicht gelesen haben, ist mit einem Sternchen markiert, und der Bereich Notizen auf jeder Seite des Turniers ebenfalls, bis sie sie öffnen. Eine Notiz, die Sie bearbeiten, wird für alle, die sie gelesen hatten, erneut markiert. Siehe [Notizen](../tournament-managers/standard-tournament/notes.md).
 
-- **Die Turnier-Notizen der alten Seite sind jetzt der Untertitel.** Was Sie dort geschrieben haben, bleibt als Untertitel des Turniers erhalten und steht weiterhin unter dem Namen des Turniers auf jeder öffentlichen Seite. Er wird in Markdown geschrieben und darf bis zu 2000 Zeichen lang sein. Er ist für das, was Leser wissen sollten, auf welcher Seite sie auch sind. Nutzen Sie eine Notiz für Neuigkeiten, die sich im Lauf des Turniers ändern.
+- **Was bisher die Notizen eines Turniers waren, ist jetzt sein Untertitel.** Was Sie dort geschrieben haben, bleibt als Untertitel des Turniers erhalten und steht weiterhin unter dem Namen des Turniers auf jeder öffentlichen Seite. Er wird in Markdown geschrieben und darf bis zu 2000 Zeichen lang sein. Er ist für das, was Leser wissen sollten, auf welcher Seite sie auch sind. Nutzen Sie eine Notiz für Neuigkeiten, die sich im Lauf des Turniers ändern.
 
 ### Was die Öffentlichkeit sieht
 

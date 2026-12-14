@@ -134,7 +134,7 @@ Croquet Scores ir pilnībā uzrakstīts no jauna. Ceru, ka jaunā versija jums p
 
 - **Zvaigznīte (\*) atzīmē nelasīto.** Piezīmei tā ir, kamēr to neatverat, un atkal, ja piezīme mainīta pēc tam, kad to izlasījāt. Kamēr kāda piezīme ir nelasīta, arī sadaļai Piezīmes tā ir, katrā turnīra lapā, tāpēc redzat, ka ir jaunumi, un nav jāiet skatīties. Reportāžu atzīmē tāpat. Jūsu pārlūks atceras, ko esat izlasījis, tāpēc nav jāpierakstās. Citā tālrunī vai datorā nekas nav atzīmēts kā izlasīts.
 
-- **Reportāžu ir vieglāk sekot.** Vecajā vietnē katrs jauns komentārs aizsvieda lapu līdz pašai apakšai, tāpēc tas, kurš pārlasīja agrākos komentārus, pazaudēja vietu. Tagad lapa uz jaunu komentāru noritina tikai tad, ja jau esat apakšā un lasāt jaunāko. Ja esat atritinājis atpakaļ, lai lasītu agrākos komentārus, lapa paliek tur, kur esat.
+- **Reportāžu ir vieglāk sekot.** Agrāk katrs jauns komentārs aizsvieda lapu līdz pašai apakšai, tāpēc tas, kurš pārlasīja agrākos komentārus, pazaudēja vietu. Tagad lapa uz jaunu komentāru noritina tikai tad, ja jau esat apakšā un lasāt jaunāko. Ja esat atritinājis atpakaļ, lai lasītu agrākos komentārus, lapa paliek tur, kur esat.
 
 - **Grupā redzams, kurā vietā katrs spēlētājs.** Pēdējā kolonnā ir katra spēlētāja vieta: 1 vai =2, ja spēlētājus nevar nošķirt un viņi dala otro vietu. Ja spēlētājiem ir vienāds uzvarēto maču skaits, zemāk esošā rindiņa saka, kā viņi tika nošķirti.
 

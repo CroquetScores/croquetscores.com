@@ -98,7 +98,7 @@ Toto jsou hlavní změny pro lidi, kteří vedou turnaje. [Nápověda pro organi
 
 ### Hráči
 
-- **Hráči se zadávají jednou, do turnaje.** Na starém webu se hráči přidávali uvnitř každé soutěže. Nyní je karta **Hráči** turnaje místem, kde je přidáváte, opravujete, řadíte a archivujete, a hráč opravený tam je opraven v každé soutěži, v níž je, i na každé veřejné stránce. Viz [Hráči](../tournament-managers/standard-tournament/players.md).
+- **Hráči se zadávají jednou, do turnaje.** Dříve se hráči přidávali uvnitř každé soutěže. Nyní je karta **Hráči** turnaje místem, kde je přidáváte, opravujete, řadíte a archivujete, a hráč opravený tam je opraven v každé soutěži, v níž je, i na každé veřejné stránce. Viz [Hráči](../tournament-managers/standard-tournament/players.md).
 
 - **Více hráčů lze přidat najednou.** Na kartě **Hráči** stiskněte **Přidat více hráčů**, vedle **Přidat hráče**, a vložte seznam s jedním řádkem pro každého hráče. Přidají se všichni hráči ze seznamu. První řádek seznamu pojmenovává pole.
 
@@ -138,7 +138,7 @@ Toto jsou hlavní změny pro lidi, kteří vedou turnaje. [Nápověda pro organi
 
 - **Poznámky organizátora: používejte je místo komentáře, abyste hráčům řekli, co potřebují vědět.** Formát, změna pořadí her, čas oběda. Poznámka se píše na kartě **Poznámky** turnaje, s názvem a popisem v Markdownu, a před přidáním si ji můžete prohlédnout. Hráči najdou poznámky na veřejné stránce Poznámky turnaje. Poznámka, kterou nečetli, je označena hvězdičkou, stejně tak oddíl Poznámky na každé stránce turnaje, dokud ji neotevřou. Poznámka, kterou upravíte, je znovu označena každému, kdo ji četl. Viz [Poznámky](../tournament-managers/standard-tournament/notes.md).
 
-- **Poznámky turnaje ze starého webu jsou nyní Podtitul.** Co jste tam napsali, se uchovává jako podtitul turnaje a stále se ukazuje pod názvem turnaje na každé veřejné stránce. Píše se v Markdownu a může mít až 2000 znaků. Je pro to, co by čtenáři měli vědět na jakékoli stránce. Pro novinky, které se mění v průběhu turnaje, použijte poznámku.
+- **Co dříve bylo Poznámkami turnaje, je nyní jeho Podtitul.** Co jste tam napsali, se uchovává jako podtitul turnaje a stále se ukazuje pod názvem turnaje na každé veřejné stránce. Píše se v Markdownu a může mít až 2000 znaků. Je pro to, co by čtenáři měli vědět na jakékoli stránce. Pro novinky, které se mění v průběhu turnaje, použijte poznámku.
 
 ### Co vidí veřejnost
 

@@ -98,7 +98,7 @@ Dyma'r prif newidiadau i bobl sy'n cynnal twrnameintiau. Mae'r [cymorth i reolwy
 
 ### Chwaraewyr
 
-- **Rhoddir chwaraewyr i mewn unwaith, i'r twrnamaint.** Ar yr hen wefan, ychwanegid chwaraewyr y tu mewn i bob cystadleuaeth. Nawr tab **Chwaraewyr** y twrnamaint yw'r lle i'w hychwanegu, eu cywiro, eu trefnu a'u harchifo, a chywirir chwaraewr a gywirwyd yno ym mhob cystadleuaeth y mae ynddi ac ar bob tudalen gyhoeddus. Gweler [Chwaraewyr](../tournament-managers/standard-tournament/players.md).
+- **Rhoddir chwaraewyr i mewn unwaith, i'r twrnamaint.** Cyn hyn, ychwanegid chwaraewyr y tu mewn i bob cystadleuaeth. Nawr tab **Chwaraewyr** y twrnamaint yw'r lle i'w hychwanegu, eu cywiro, eu trefnu a'u harchifo, a chywirir chwaraewr a gywirwyd yno ym mhob cystadleuaeth y mae ynddi ac ar bob tudalen gyhoeddus. Gweler [Chwaraewyr](../tournament-managers/standard-tournament/players.md).
 
 - **Gellir ychwanegu llawer o chwaraewyr ar unwaith.** Ar y tab **Chwaraewyr**, pwyswch **Ychwanegu chwaraewyr**, wrth ymyl **Ychwanegu chwaraewr**, a gludwch restr gyda llinell ar gyfer pob chwaraewr. Ychwanegir pob chwaraewr ar y rhestr. Mae rhes gyntaf y rhestr yn enwi'r meysydd.
 
@@ -138,7 +138,7 @@ Dyma'r prif newidiadau i bobl sy'n cynnal twrnameintiau. Mae'r [cymorth i reolwy
 
 - **Nodiadau rheolwr: defnyddiwch nhw yn lle sylwebaeth i ddweud wrth chwaraewyr yr hyn y mae angen iddynt ei wybod.** Y fformat, newid i drefn y chwarae, amser cinio. Ysgrifennir nodyn ar dab **Nodiadau** y twrnamaint, gyda theitl a disgrifiad mewn Markdown, a gallwch ei ragolygu cyn ei ychwanegu. Mae chwaraewyr yn dod o hyd i nodiadau ar dudalen Nodiadau gyhoeddus y twrnamaint. Marciir nodyn nad ydynt wedi'i ddarllen ag asterisg, a'r un modd yr adran Nodiadau ar bob tudalen o'r twrnamaint, nes iddynt ei agor. Marciir nodyn rydych yn ei olygu eto i bawb a'i darllenodd. Gweler [Nodiadau](../tournament-managers/standard-tournament/notes.md).
 
-- **Nodiadau twrnamaint yr hen wefan yw'r Is-deitl nawr.** Cedwir yr hyn a ysgrifennoch yno fel is-deitl y twrnamaint, ac fe'i dangosir o hyd o dan enw'r twrnamaint ar bob tudalen gyhoeddus. Fe'i hysgrifennir mewn Markdown a gall fod hyd at 2000 o nodau. Mae ar gyfer yr hyn y dylai darllenwyr ei wybod ar ba dudalen bynnag y maent. Defnyddiwch nodyn ar gyfer newyddion sy'n newid wrth i'r twrnamaint fynd rhagddo.
+- **Yr hyn a fu gynt yn Nodiadau twrnamaint yw ei Is-deitl nawr.** Cedwir yr hyn a ysgrifennoch yno fel is-deitl y twrnamaint, ac fe'i dangosir o hyd o dan enw'r twrnamaint ar bob tudalen gyhoeddus. Fe'i hysgrifennir mewn Markdown a gall fod hyd at 2000 o nodau. Mae ar gyfer yr hyn y dylai darllenwyr ei wybod ar ba dudalen bynnag y maent. Defnyddiwch nodyn ar gyfer newyddion sy'n newid wrth i'r twrnamaint fynd rhagddo.
 
 ### Yr hyn y mae'r cyhoedd yn ei weld
 

@@ -134,7 +134,7 @@ Croquet Scores se ha reescrito por completo. Espero que te guste la nueva versi�
 
 - **Un asterisco (\*) marca lo que no has leído.** Una nota lo lleva hasta que la abres, y de nuevo si se modifica después de que la leas. Mientras haya alguna nota sin leer, la sección Notas también lo lleva, en todas las páginas del torneo, así puedes ver que hay novedades sin ir a mirar. Las crónicas se marcan de la misma manera. Tu navegador recuerda lo que has leído, así que no necesitas iniciar sesión. Otro teléfono u ordenador empieza sin nada leído.
 
-- **La crónica es más fácil de seguir.** En el sitio anterior, cada comentario nuevo llevaba la página hasta el final, y quien estaba repasando comentarios anteriores perdía el lugar. Ahora la página solo baja hasta un comentario nuevo si ya estás al final, leyendo lo último. Si has subido para leer comentarios anteriores, te deja donde estás.
+- **La crónica es más fácil de seguir.** Antes, cada comentario nuevo llevaba la página hasta el final, y quien estaba repasando comentarios anteriores perdía el lugar. Ahora la página solo baja hasta un comentario nuevo si ya estás al final, leyendo lo último. Si has subido para leer comentarios anteriores, te deja donde estás.
 
 - **Un bloque muestra el puesto de cada jugador.** La última columna da el puesto de cada jugador: 1, o =2 cuando no se puede desempatar a los jugadores y comparten el segundo. Cuando los jugadores empatan en los partidos ganados, una línea debajo explica cómo se desempató.
 

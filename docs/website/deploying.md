@@ -256,55 +256,6 @@ Under "Deployment branches", choose **Selected branches** and name `main`, so th
 
 Disable the workflow in GitHub (Actions, Deploy, the three dots, Disable workflow), which stops `npm run deploy` too, since it only starts the workflow, and leaves the manual sequences in §2 and §4; or remove the key's line from `~/.ssh/authorized_keys` on the server, which is the one that works even if GitHub has been got into.
 
-## 9. Running the Rust site
-
-Until this is done the server runs the TypeScript site, with Node, and it is done once, at a quiet time, by a deploy of `main`. `main` no longer has the TypeScript site, and keeps the Rust workspace in `src/`, and the Deploy workflow deploys only `main`'s head (§8), so the server goes from the Node site to the Rust one in a single deploy, and not by way of a commit that has both. Be at the server for it.
-
-**1. See where the server is.** As `deploy`:
-
-```bash
-cd /srv/croquetscores/site && git log -1 --oneline && systemctl show -p ExecStart croquetscores && ls ../deploy-finished && grep croquetscores-deploy ~/.ssh/authorized_keys
-```
-
-The commit has to be one of `main`'s, since the script puts up only a commit that comes after the one running (§8); one that is not is got back onto `main`'s line by a deploy by hand (§2). `deploy-finished` has to be there (§2). If `grep` prints nothing, the key the workflow signs in with is not allowed yet: add its line as §8, step 2 says.
-
-**2. Install `main`'s deploy script.** The one installed runs `npm run build`, which now builds the Rust programs with cargo, which the server does not have, so a deploy by it fails at the build and puts the old build back. `main`'s takes the programs the workflow sends, and it can be installed without checking `main` out:
-
-```bash
-git fetch origin && git show origin/main:scripts/deploy.sh | sudo install -m 755 /dev/stdin /usr/local/bin/croquetscores-deploy
-```
-
-**3. Point the service at the Rust site, and do not restart it.** The script refuses to deploy, before it has changed anything, until the service runs the site from where the deploy puts it, so that a service left pointing somewhere else is never restarted over the new commit's migrations. `sudo systemctl edit --full croquetscores`, and change the one line:
-
-```ini
-ExecStart=/srv/croquetscores/site/src/target/release/croquetscores-site
-```
-
-Then `sudo systemctl daemon-reload`, and nothing more. The Node site goes on running, from memory, but the service now starts a program that is not there yet, so if the site crashes or the server reboots before the deploy, it does not come back. Go straight on to step 4.
-
-**4. Deploy from GitHub,** with `npm run deploy` or from Actions, Deploy (§8). It copies the data on the server, keeps the Node build as `site.previous`, checks `main` out with the Rust programs built for it, builds the admin and the help, migrates, and restarts the service, which now starts the Rust site, and then asks its health address. The Rust site reads the same settings file and listens on the same port.
-
-A failure before the migration puts the old build back by itself (§8), **but starts it with the line of step 3,** which runs a program the old build has not got, so the site stays down and the script says that going back failed. Put the line back as it was, `ExecStart=/usr/bin/node dist/web/server.js`, and start it:
-
-```bash
-sudo systemctl daemon-reload && sudo systemctl start croquetscores && curl -fsS http://127.0.0.1:3000/api/site/health
-```
-
-A failure in or after the migration is left for a person, as for any deploy (§5).
-
-**5. Point cron at the Rust programs, straight after the deploy.** The two lines (exporting-tournaments.md, summarising-the-log.md) run npm scripts, which in a checkout of `main` build the programs with cargo first. `crontab -e`, and change them to:
-
-```
-0 * * * * cd /srv/croquetscores/site && flock -n /tmp/export-tournaments.lock withsettings src/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data > /home/deploy/export-tournaments.log 2>&1
-0 17 * * * cd /srv/croquetscores/site && withsettings src/target/release/croquetscores-summarise-log > /home/deploy/summarise-log.log 2>&1
-```
-
-They take the same options as the npm scripts did, and write the same log files.
-
-**6. Look at it** as after any deploy (operations.md §1): the home page, a tournament, signing in, the admin, and the version in the footer. Register an account with an email address of your own and see the email to confirm it arrive, which is the Rust site sending its queue. Look at the export's log after the next hour, and at the summary the next morning.
-
-**Going back** to the Node site is the line of step 3 put back as it was, `ExecStart=/usr/bin/node dist/web/server.js`, and `sudo systemctl daemon-reload`, then the rename of §5, which puts the Node build back from `site.previous` and restarts it. It is there only until the next deploy, which makes `site.previous` again from the Rust build.
-
 ### Not yet done
 
-The Deploy workflow has run for real once, on 2026-12-14, started by `npm run deploy`, when it took the server from the Node site to the Rust one (§9). Its first attempt was refused by the script before anything was changed, since the service was not yet pointed at `src/target` (§9, step 3). Run again once it was, it copied the data, put `main` up and migrated, and the site answered on the server. The look from outside failed only because `SITE_ADDRESS` still named the beta site's address, and passed once it named the site's. Starting a deploy from Actions, Deploy, Run workflow has not been done, nor has a deploy that fails on the server and puts the old build back: be at the server for the first of each, and watch. The same goes for §7: once it has run, say so there.
+The Deploy workflow has run for real, on 2026-12-14, started by `npm run deploy`. Its first attempt was refused by the script before anything was changed, since the service did not yet run the site from `src/target`. Run again once it did, it copied the data, put `main` up and migrated, and the site answered on the server. The look from outside failed only because `SITE_ADDRESS` still named the beta site's address, and passed once it named the site's. Starting a deploy from Actions, Deploy, Run workflow has not been done, nor has a deploy that fails on the server and puts the old build back: be at the server for the first of each, and watch. The same goes for §7: once it has run, say so there.

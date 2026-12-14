@@ -98,7 +98,7 @@ Estos son los cambios principales para quienes organizan torneos. La [ayuda para
 
 ### Jugadores
 
-- **Los jugadores se introducen una sola vez, en el torneo.** En el sitio antiguo, los jugadores se añadían dentro de cada competición. Ahora la pestaña **Jugadores** del torneo es donde los añades, corriges, ordenas y archivas, y un jugador corregido ahí queda corregido en todas las competiciones en las que está y en todas las páginas públicas. Consulta [Jugadores](../tournament-managers/standard-tournament/players.md).
+- **Los jugadores se introducen una sola vez, en el torneo.** Antes, los jugadores se añadían dentro de cada competición. Ahora la pestaña **Jugadores** del torneo es donde los añades, corriges, ordenas y archivas, y un jugador corregido ahí queda corregido en todas las competiciones en las que está y en todas las páginas públicas. Consulta [Jugadores](../tournament-managers/standard-tournament/players.md).
 
 - **Se pueden añadir muchos jugadores a la vez.** En la pestaña **Jugadores**, pulsa **Añadir jugadores**, junto a **Añadir jugador**, y pega una lista con una línea por jugador. Se añaden todos los jugadores de la lista. La primera fila de la lista nombra los campos.
 
@@ -138,7 +138,7 @@ Estos son los cambios principales para quienes organizan torneos. La [ayuda para
 
 - **Notas de los gestores: úsalas en lugar de una crónica para decir a los jugadores lo que necesitan saber.** El formato, un cambio en el orden de juego, la hora de la comida. Una nota se escribe en la pestaña **Notas** del torneo, con un título y una descripción en Markdown, y puedes verla en vista previa antes de añadirla. Los jugadores encuentran las notas en la página pública Notas del torneo. Una nota que no han leído se marca con un asterisco, y también la sección Notas en todas las páginas del torneo, hasta que la abran. Una nota que edites se marca de nuevo para todos los que ya la habían leído. Consulta [Notas](../tournament-managers/standard-tournament/notes.md).
 
-- **Las notas del torneo del sitio antiguo ahora son el Subtítulo.** Lo que escribiste ahí se conserva como subtítulo del torneo, y se sigue mostrando bajo el nombre del torneo en todas las páginas públicas. Se escribe en Markdown y puede tener hasta 2000 caracteres. Sirve para lo que los lectores deben saber en cualquier página en la que estén. Usa una nota para las novedades que cambian a medida que avanza el torneo.
+- **Lo que antes eran las notas de un torneo ahora es su Subtítulo.** Lo que escribiste ahí se conserva como subtítulo del torneo, y se sigue mostrando bajo el nombre del torneo en todas las páginas públicas. Se escribe en Markdown y puede tener hasta 2000 caracteres. Sirve para lo que los lectores deben saber en cualquier página en la que estén. Usa una nota para las novedades que cambian a medida que avanza el torneo.
 
 ### Lo que ve el público
 

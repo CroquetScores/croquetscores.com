@@ -134,7 +134,7 @@ Croquet Scores is heeltemal herskryf. Ek hoop jy hou van die nuwe weergawe.
 
 - **'n Asterisk (\*) merk wat jy nog nie gelees het nie.** 'n Nota het een totdat jy dit oopmaak, en weer as dit verander word nadat jy dit gelees het. Solank enige nota ongelees is, het die Notas-afdeling ook een, op elke bladsy van die toernooi, sodat jy kan sien daar is nuus sonder om te gaan kyk. Kommentaar word op dieselfde manier gemerk. Jou blaaier onthou wat jy gelees het, so jy hoef nie in te teken nie. 'n Ander foon of rekenaar begin met niks gelees nie.
 
-- **Kommentaar is makliker om te volg.** Op die ou webwerf het elke nuwe opmerking die bladsy heeltemal onderaan toe gegooi, sodat enigeen wat deur vroeëre opmerkings terug gelees het, sy plek verloor het. Nou beweeg die bladsy net af na 'n nuwe opmerking as jy reeds heel onder is en die nuutste lees. As jy teruggeblaai het om vroeëre opmerkings te lees, los dit jou waar jy is.
+- **Kommentaar is makliker om te volg.** Voorheen het elke nuwe opmerking die bladsy heeltemal onderaan toe gegooi, sodat enigeen wat deur vroeëre opmerkings terug gelees het, sy plek verloor het. Nou beweeg die bladsy net af na 'n nuwe opmerking as jy reeds heel onder is en die nuutste lees. As jy teruggeblaai het om vroeëre opmerkings te lees, los dit jou waar jy is.
 
 - **'n Blok wys waar elke speler geplaas is.** Die laaste kolom gee elke speler se plek: 1, of =2 waar spelers nie van mekaar onderskei kan word nie en tweede deel. Waar spelers gelyk is op die wedstryde wat hulle gewen het, sê 'n reël daaronder hoe hulle van mekaar onderskei is.
 
