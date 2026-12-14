@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import type { SpecWorld } from "../../support/world.js";
 
 // The script is run over a repository of the scenario's own, made with git and
-// holding a copy of the script, because it finds the repository it is in from
+// holding a copy of the script, and of what it imports, because it finds the repository it is in from
 // where it is and asks git what the branch changed: run over this one it would
 // be answering about whatever this checkout had changed that day. Its state is
 // kept here and not in the shared world, since no other feature has a use for
@@ -46,10 +46,12 @@ const git = (folder: string, ...args: string[]): void => {
 Given("a repository with a main branch", function (this: SpecWorld) {
   const folder = mkdtempSync(join(tmpdir(), "test-changed-"));
   mkdirSync(join(folder, "scripts"));
-  copyFileSync(
-    join(process.cwd(), "scripts", "test-changed.mjs"),
-    join(folder, "scripts", "test-changed.mjs"),
-  );
+  for (const script of ["test-changed.mjs", "toolingSpecs.mjs"]) {
+    copyFileSync(
+      join(process.cwd(), "scripts", script),
+      join(folder, "scripts", script),
+    );
+  }
   git(folder, "init", "--quiet", "--initial-branch", "main");
   git(folder, "commit", "--quiet", "--allow-empty", "--message", "The start");
   git(folder, "switch", "--quiet", "--create", "work");

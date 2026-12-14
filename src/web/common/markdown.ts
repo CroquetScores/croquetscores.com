@@ -1,6 +1,6 @@
 // How the admin's Preview draws a manager's note, which is written in
 // Markdown, as its page draws it. The pages are the Rust site's, drawn with
-// rust/crates/web/src/markdown.rs, and the two are kept the same by hand, so
+// src/crates/web/src/markdown.rs, and the two are kept the same by hand, so
 // that what a manager sees is what a reader will.
 import MarkdownIt, { type MarkdownIt as Markdown } from "markdown-it";
 

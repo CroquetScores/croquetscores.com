@@ -4,7 +4,7 @@
 # first scenario. Every binary built for Windows is given Linux's 8 MB instead, so that a run of
 # the scenarios on Windows is the run CI makes on Linux.
 #
-# Here and not in rust/, because Cargo reads its settings from the folder it is run in and the
-# ones above it, and `npm run test:rust` runs it from here.
+# Here and not in src/, because Cargo reads its settings from the folder it is run in and the
+# ones above it, so that it is read wherever in the repository cargo is run.
 [target.'cfg(all(windows, target_env = "msvc"))']
 rustflags = ["-C", "link-arg=/STACK:8388608"]

@@ -6,7 +6,7 @@ Feature: The site can be read in Norwegian
   This is about Norwegian itself: that the site offers it, and that what it says
   in it is the whole of what it says in English.
 
-  What the catalogue holds is in `specs/rust/web-units/languages`, since it is
+  What the catalogue holds is in `specs/web-units/languages`, since it is
   read as a file; what the site does with it is asked of the running site,
   which offers every language it has.
 

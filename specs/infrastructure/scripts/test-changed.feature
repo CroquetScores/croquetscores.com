@@ -4,8 +4,8 @@ Feature: Running the scenarios of the feature files a branch has changed
   touched, and none of the others. A run of nothing must never read as passing,
   since a green run that ran nothing says something is covered when it is not.
 
-  The Rust port is held to feature files of its own, under specs/rust, which
-  cargo carries out (`npm run test:rust`) and Cucumber for JavaScript has no
+  Every feature file under specs/ but those of the repository's own tooling is
+  the Rust site's, which cargo carries out and Cucumber for JavaScript has no
   steps for. This is what is done about them. Where there are feature files
   for Cucumber to run it is started, which is not specified here.
 
@@ -13,18 +13,26 @@ Feature: Running the scenarios of the feature files a branch has changed
 
     Scenario: A branch that changed only a Rust feature runs nothing and fails
       Given a repository with a main branch
-      And the branch has a feature file "specs/rust/domain/events.feature"
+      And the branch has a feature file "specs/domain/events.feature"
       When the changed scenarios are asked for
       Then test:changed fails
       And test:changed says "Every feature file that changed is a Rust one, so nothing was run here."
-      And test:changed says "specs/rust/domain/events.feature"
-      And test:changed says "npm run test:rust"
+      And test:changed says "specs/domain/events.feature"
+      And test:changed says "cargo test --locked --test"
       And test:changed does not say "Running"
 
     Scenario: A Rust feature named with a leading dot is left to cargo as well
       Given a repository with a main branch
-      And the branch has a feature file "specs/rust/domain/events.feature"
-      When the changed scenarios are asked for by naming "./specs/rust/domain/events.feature"
+      And the branch has a feature file "specs/domain/events.feature"
+      When the changed scenarios are asked for by naming "./specs/domain/events.feature"
+      Then test:changed fails
+      And test:changed says "Every feature file that changed is a Rust one, so nothing was run here."
+      And test:changed does not say "Running"
+
+    Scenario: A Rust feature beside the tooling's is left to cargo as well
+      Given a repository with a main branch
+      And the branch has a feature file "specs/infrastructure/migrate.feature"
+      When the changed scenarios are asked for
       Then test:changed fails
       And test:changed says "Every feature file that changed is a Rust one, so nothing was run here."
       And test:changed does not say "Running"
@@ -33,7 +41,7 @@ Feature: Running the scenarios of the feature files a branch has changed
 
     Scenario: A Rust feature and a source file changed
       Given a repository with a main branch
-      And the branch has a feature file "specs/rust/domain/events.feature"
+      And the branch has a feature file "specs/domain/events.feature"
       And the branch has a source file "src/thing.ts"
       When the changed scenarios are asked for
       Then test:changed fails
@@ -51,8 +59,31 @@ Feature: Running the scenarios of the feature files a branch has changed
 
     Scenario: A file of the site changed and no feature file did
       Given a repository with a main branch
-      And the branch has a source file "rust/crates/web/src/home.rs"
+      And the branch has a source file "src/crates/web/src/home.rs"
       When the changed scenarios are asked for
       Then test:changed fails
       And test:changed says "No feature file has changed"
-      And test:changed says "rust/crates/web/src/home.rs"
+      And test:changed says "src/crates/web/src/home.rs"
+
+  Rule: Code that changed is pointed at the runner that covers it
+
+    What is under src/ is the site's and the admin's, which only the site's
+    features cover, and cargo carries those out, so naming one here would run
+    nothing. A steps file in TypeScript is the tooling's, whose feature is run
+    here.
+
+    Scenario: A file of the site changed, and cargo is named
+      Given a repository with a main branch
+      And the branch has a source file "src/crates/web/src/home.rs"
+      When the changed scenarios are asked for
+      Then test:changed fails
+      And test:changed says "cargo test --locked --test"
+      And test:changed does not say "npm run test:changed --"
+
+    Scenario: A file of the tooling's steps changed, and test:changed is named
+      Given a repository with a main branch
+      And the branch has a source file "specs/infrastructure/scripts/thing.steps.ts"
+      When the changed scenarios are asked for
+      Then test:changed fails
+      And test:changed says "npm run test:changed --"
+      And test:changed does not say "cargo test"

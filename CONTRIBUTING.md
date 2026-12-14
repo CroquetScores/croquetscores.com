@@ -57,9 +57,9 @@ npx prettier --check .
 npm run test:changed
 ```
 
-and, for a change under `rust/`, `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `rust/`, and the features under `specs/rust/` it touches, with `npm run test:rust` or `cargo test --locked --test <name>` there.
+and, for a change under `src/crates/`, `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `src/`, and the features under `specs/` it touches, with `npm run test:rust` or `cargo test --locked --test <name>` there.
 
-`npm run test:changed` runs the scenarios in the features your branch has touched. Where you changed something under `rust/` with no feature changed beside it, name the feature to run, as `AI.md` section 6 shows. Where a change reaches further, as anything under a spec's `support` does, say so, and CI runs the rest.
+`npm run test:changed` runs the scenarios in the features your branch has touched. Where you changed something under `src/crates/` with no feature changed beside it, name the feature to run, as `AI.md` section 6 shows. Where a change reaches further, as anything under a spec's `support` does, say so, and CI runs the rest.
 
 Check that a new scenario can fail: break the code it describes, watch it go red, and put the code back. Say in the pull request what you ran, and what you did not. If you could not run the scenarios that need a database, say so, and CI will.
 
@@ -74,7 +74,7 @@ CI runs every scenario on your pull request, the `@browser` ones included. Nothi
 
 ## Translations
 
-The help is in [`docs/help`](docs/help), a folder for each language the site speaks. The words the screen shows are in `rust/crates/web/src/languages`, and the help must use the same ones for a button or a tab. [`docs/help/translate-prompt.md`](docs/help/translate-prompt.md) says how. A native speaker reading a translation and saying where it reads wrongly is one of the most useful contributions there is. To ask for a language to be added, email <croquetscores@gmail.com>, or open an issue.
+The help is in [`docs/help`](docs/help), a folder for each language the site speaks. The words the screen shows are in `src/crates/web/src/languages`, and the help must use the same ones for a button or a tab. [`docs/help/translate-prompt.md`](docs/help/translate-prompt.md) says how. A native speaker reading a translation and saying where it reads wrongly is one of the most useful contributions there is. To ask for a language to be added, email <croquetscores@gmail.com>, or open an issue.
 
 ## Reporting a security problem
 

@@ -15,4 +15,8 @@ temp/
 .database-access*
 
 # What cargo builds, in the Rust workspace.
-rust/target/
+src/target/
+# And what it built when the workspace was rust/, which a checkout from before
+# the move still has: gigabytes nobody wants listed as new. Delete rust/ by hand
+# once it is not wanted, and this line with it once nobody's checkout has it.
+/rust/

@@ -1,6 +1,6 @@
 # SETUP.md — Repository Setup Specification
 
-How this repository is built, and why. The site is Rust, in `rust/`: a workspace of crates for the domain, the application, the infrastructure and the web, served by axum over Postgres in Docker, with Gherkin as the only tests, carried out by Cucumber for Rust, and a mediator, CQRS and event store written here rather than installed. What is left of TypeScript is the admin SPA, which Vite builds and the site serves, the steps of `specs/web`, which run against the site by its address, and the scripts that run the scenarios.
+How this repository is built, and why. The site is Rust, in `src/`: a workspace of crates for the domain, the application, the infrastructure and the web, served by axum over Postgres in Docker, with Gherkin as the only tests, carried out by Cucumber for Rust, and a mediator, CQRS and event store written here rather than installed. What is left of TypeScript is the admin SPA, which Vite builds and the site serves, and the scripts of the repository's own tooling and their specs.
 
 The site was first written in TypeScript and then ported to Rust a feature at a time, and the TypeScript site has been taken out. Much of what is below was decided for the TypeScript site and kept by the port; where a section names a TypeScript file that is no longer here, it is in the history, and the Rust file of the same name in Rust's casing is the one that does it now.
 
@@ -10,27 +10,27 @@ This document specifies the **setup**. It does not specify behaviour: behaviour 
 
 ## 1. Requirements, and the decisions they force
 
-- **Rust**: the toolchain `rust/rust-toolchain.toml` names, Cargo, a workspace in `rust/` with a crate to each layer
-- **Node for what is left of TypeScript**: Node 22 LTS, npm, ESM, `strict`; the admin, the steps of `specs/web`, and the scripts
+- **Rust**: the toolchain `src/rust-toolchain.toml` names, Cargo, a workspace in `src/` with a crate to each layer
+- **Node for what is left of TypeScript**: Node 22 LTS, npm, ESM, `strict`; the admin, and the scripts and their specs
 - **Postgres in Docker**: `compose.yaml`, Postgres 18, port 5432, one definition used by developers and CI
 - **Auth: email address + password**: argon2id hashing, opaque session cookie for browsers
 - **Auth: Google**: Google over OIDC
 - **Web: an API for the site's own pages**: `/api/site`, JSON, for the admin SPA. The public API, for apps and other people's software, is apart from it
 - **Web: static pages for the public side**: Server-rendered HTML, no client framework, works without JavaScript
 - **Web: a SPA at `/admin`**: React built by Vite into `dist/admin`, served as static files with a history fallback
-- **Gherkin**: Cucumber for Rust for `specs/rust`, and Cucumber.js for `specs/web` and the tooling, the only test runners
+- **Gherkin**: Cucumber for Rust for the site's specs, and Cucumber.js for the tooling's, the only test runners
 - **CI via GitHub**: Actions: rustfmt, Clippy, the lint and typecheck of the TypeScript, then every scenario, the `@browser` ones too, against the compose database, in shards, on a pull request and on nothing else
 - **Roll its own mediator, CQRS, event store**: Written in the application and infrastructure crates; no framework decides their shape
 - **Layers: web, infrastructure, application, domain**: A crate each, enforced by Cargo, not by good intentions
 - **`/specs` for `.feature` files**: Steps live beside their feature
 - **No `/tests` folder**: Stated as a rule below so nobody adds one back
 - **No ambient clock**: Every command carries `requestedAt`; the domain is told the time, never asks for it
-- **A real browser for what only a browser can answer**: Playwright drives Chromium from Cucumber steps, a driver under the runner and not a second one: playwright-rs for `specs/rust` (§8.2), and Playwright for Node for `specs/web`
+- **A real browser for what only a browser can answer**: Playwright drives Chromium from Cucumber steps, a driver under the runner and not a second one: playwright-rs (§8.2)
 
 **Two decisions confirmed, and recorded here so they are not reopened by accident:**
 
 1. "Static pages for the public side" means _not a SPA_: HTML rendered on the server, cacheable and indexable, rather than a build-time export of files to a CDN.
-2. HTTP itself is not rolled. axum handles parsing, routing and cookies, confined to `rust/crates/web`: no other crate depends on it. Rolling a mediator is a modelling decision about this application; rolling an HTTP stack is not, and it buys nothing. The site already runs on tokio (sqlx, reqwest), and axum is tokio's own framework, so there is no second runtime; a hook in front of every route is a tower layer over the router, which can be specified alone; and a router is driven in process with `tower::ServiceExt::oneshot`, so no socket is opened. actix-web brings a runtime of its own, Rocket shapes the code with its macros, and the smaller frameworks have smaller communities. Had it gone another way, only the web crate would change.
+2. HTTP itself is not rolled. axum handles parsing, routing and cookies, confined to `src/crates/web`: no other crate depends on it. Rolling a mediator is a modelling decision about this application; rolling an HTTP stack is not, and it buys nothing. The site already runs on tokio (sqlx, reqwest), and axum is tokio's own framework, so there is no second runtime; a hook in front of every route is a tower layer over the router, which can be specified alone; and a router is driven in process with `tower::ServiceExt::oneshot`, so no socket is opened. actix-web brings a runtime of its own, Rocket shapes the code with its macros, and the smaller frameworks have smaller communities. Had it gone another way, only the web crate would change.
 
 ---
 
@@ -46,7 +46,7 @@ This document specifies the **setup**. It does not specify behaviour: behaviour 
         domain               aggregates, events, value objects, rules
 ```
 
-Each is a crate of `rust/crates/`, and dependencies point inwards and never outwards:
+Each is a crate of `src/crates/`, and dependencies point inwards and never outwards:
 
 - **domain** depends on no crate of the workspace. It does not know the other layers exist.
 - **application** depends on `domain`.
@@ -62,7 +62,7 @@ One trait is implemented by `web` instead: writing an email's words. The email q
 ## 3. Layout
 
 ```
-/rust                      the Cargo workspace, and rust-toolchain.toml
+/src                       the Cargo workspace, and rust-toolchain.toml
   /crates
     /domain                aggregates, events, value objects, rules
     /application           mediator, commands, queries, handlers, projections,
@@ -71,8 +71,10 @@ One trait is implemented by `web` instead: writing an email's words. The email q
                            email, and the administrator's programs (src/bin)
     /web                   axum: the site, the API, the public pages, the
                            languages, and the site's programs (src/bin)
-    /web-specs             the help's screenshots, taken of the site
-/src                       what the Rust site reads that is not Rust:
+    /web-specs             the runner of specs/web, and the help's
+                           screenshots, taken of the site
+  /target                  what cargo builds, not kept
+  and what the Rust site reads that is not Rust:
   /infrastructure/database/migrations
                            numbered SQL files, applied in order
   /infrastructure/world-rankings/events
@@ -81,25 +83,27 @@ One trait is implemented by `web` instead: writing an email's words. The email q
   /web/common, /domain     the few files the admin shares with what was the
                            TypeScript site
 /specs
-  /rust                    the specs of the crates, each beside its steps
-  /web                     the website by its address alone: black-box specs,
-                           in TypeScript
-  /infrastructure          the specs of the repository's own tooling (the
-                           scripts that run the scenarios, Claude Code's guard)
-  /support                 the World those share
+  /domain, /application    the specs of the crates, each beside its steps
+  /infrastructure          the infrastructure's, and beside them, in claude/
+                           and scripts/, the specs of the repository's own
+                           tooling, in TypeScript (the scripts that run the
+                           scenarios, Claude Code's guard)
+  /web-units               the web crate's
+  /web                     the website by its address alone: black-box specs
+  /support                 the World the tooling's specs share
 /scripts                   the repository's own tooling: running the scenarios
                            and the Rust programs, and deploying
 /assets                    css and images served as static files
 /docs/help                 the help, in Markdown, one folder for each language
 ```
 
-`src/` keeps its name and its paths because the Rust code finds the migrations and the lists there (`migrate.rs`, `server.rs`), and the admin is built from there by `vite.config.ts`.
+The workspace was `rust/` beside a `src/` that held the TypeScript site, and moved into `src/` once that site was gone. What else is in `src/` kept its paths, because the Rust code finds the migrations and the lists there (`migrate.rs`, `server.rs`), and the admin is built from there by `vite.config.ts`. A crate finds the root of the repository three folders above its own (`src/crates/<crate>`), as it did from `rust/crates/<crate>`.
 
 Rules across the tree:
 
-- A feature and its step definitions share a folder. Under `specs/rust/` the names are Rust's: files and folders are snake case, as the module and its folder are in `rust/crates/domain/src`, so the path of a spec is the path of its source — `specs/rust/domain/read_only_date.feature` for `src/read_only_date.rs` — and a folder of a method's features is named as the method is, and a folder of features that span several methods for the behaviour they share. Each feature is a test target of its crate's `Cargo.toml`. The specs in TypeScript keep the names they had: a feature named as the file it describes, casing and all, in a folder in lower case, hyphenated where it runs to more than one word.
-- The specs obey the import rule of the layer they describe, and since Cargo cannot hold it for them, `specs/rust/application/layers.feature` does. The application's steps, in `specs/rust/application/support/`, name nothing of the infrastructure: their world holds what the application asks for, as the application's own traits, and the infrastructure's steps in `specs/rust/infrastructure/support/` stand it up, Postgres and all. An application feature carried out against Postgres has a runner in the infrastructure's crate that includes the two halves and puts them together, and defines no steps of its own. The web tier's steps are under `specs/rust/web-units/` and run by its crate, and no file of the steps beneath it names the web tier's crate or includes a file of its steps.
-- `specs/web/` imports **nothing** of the repository: not `src/`, not `specs/support/`, and not another spec folder. It starts the site as a process of its own and knows it by its address, so a scenario there is a statement about the website and not about how it is built (§8.3). ESLint enforces it (`black-box/only-the-site` in `eslint.config.js`), and so does the way Cucumber is run (§8.3). `specs/rust/web/` is its copy in Rust, a feature for each of its features, run against the same site by `cargo test --test web`.
+- A feature and its step definitions share a folder. Under `specs/` the names are Rust's: files and folders are snake case, as the module and its folder are in `src/crates/domain/src`, so the path of a spec is the path of its source — `specs/domain/read_only_date.feature` for `src/crates/domain/src/read_only_date.rs` — and a folder of a method's features is named as the method is, and a folder of features that span several methods for the behaviour they share. Each feature is a test target of its crate's `Cargo.toml`, but those of `specs/web`, which are one target. The specs in TypeScript, the tooling's, keep the names they had: a feature named as the file it describes, casing and all, in a folder in lower case, hyphenated where it runs to more than one word.
+- The specs obey the import rule of the layer they describe, and since Cargo cannot hold it for them, `specs/application/layers.feature` does. The application's steps, in `specs/application/support/`, name nothing of the infrastructure: their world holds what the application asks for, as the application's own traits, and the infrastructure's steps in `specs/infrastructure/support/` stand it up, Postgres and all. An application feature carried out against Postgres has a runner in the infrastructure's crate that includes the two halves and puts them together, and defines no steps of its own. The web tier's steps are under `specs/web-units/` and run by its crate, and no file of the steps beneath it names the web tier's crate or includes a file of its steps.
+- `specs/web/` imports **nothing** of the repository: not `src/`, not `specs/support/`, and not another spec folder. It starts the site as a process of its own and knows it by its address, so a scenario there is a statement about the website and not about how it is built (§8.3). Cargo holds it as far as dependencies go: its runner, `cargo test --test web`, is a test target of a crate of its own, `src/crates/web-specs`, which depends on no crate of the repository, so a step cannot `use` the site's code. A file brought in by its path (`#[path]`, `include!`) is not a dependency, and nothing checks for one, as `layers.feature` checks the layers' specs; that is left to review. Its features were first written in TypeScript against the TypeScript site, and held the Rust port to the same behaviour, each ported to Rust under the same name in Rust's casing, until the TypeScript copies were taken out with that site.
 - Where a feature describes an interface, the fake that satisfies it sits beside that feature, so the fake and the scenarios defining it stay together.
 - **There is no `/tests` folder.** Anything worth testing is worth stating as behaviour in a `.feature` file.
 
@@ -107,22 +111,17 @@ Rules across the tree:
 
 ## 4. Package and dependencies
 
-The Rust dependencies are in the crates' `Cargo.toml`, each with why it was chosen beside it, and locked in `rust/Cargo.lock`. Every cargo command is run with `--locked`, so that a build is of what the lockfile says.
+The Rust dependencies are in the crates' `Cargo.toml`, each with why it was chosen beside it, and locked in `src/Cargo.lock`. Every cargo command is run with `--locked`, so that a build is of what the lockfile says.
 
 The npm packages are those that what is left of TypeScript needs:
 
 - `react`, `react-dom`, `vite`, `@vitejs/plugin-react` and `markdown-it`: the admin, and its Preview of a note, drawn as its page draws it.
-- `@cucumber/cucumber`, `playwright`, `pg` and `tsx`: the steps of `specs/web` and the tooling, run as TypeScript with no build step, a browser for the `@browser` ones, and the database a run of `specs/web` makes for its site.
-- `typescript`, `eslint`, `typescript-eslint`, `@eslint/js` and `prettier`, with the types of Node, React and `pg`.
+- `@cucumber/cucumber` and `tsx`: the steps of the tooling, run as TypeScript with no build step.
+- `typescript`, `eslint`, `typescript-eslint`, `@eslint/js` and `prettier`, with the types of Node and React.
 
-The browser binaries for `specs/web` are not in the package, and are fetched once:
+The browser the site's `@browser` scenarios drive is not an npm package: it is playwright-rs's (§8.2).
 
-```bash
-npx playwright install chromium
-```
-
-- `playwright` is the library, not `@playwright/test`. The runner here is Cucumber and stays Cucumber; what Playwright adds is a browser for step definitions to drive.
-- `markdown-it` is set with HTML turned off, so that it draws Markdown and nothing else, as the site's own Markdown does (`rust/crates/web/src/markdown.rs`).
+- `markdown-it` is set with HTML turned off, so that it draws Markdown and nothing else, as the site's own Markdown does (`src/crates/web/src/markdown.rs`).
 
 ---
 
@@ -202,7 +201,7 @@ Postgres is told not to wait for the disk: `fsync`, `synchronous_commit` and `fu
 networkingMode=mirrored
 ```
 
-and then `wsl --shutdown` in PowerShell, and WSL is started again. `wslinfo --networking-mode` says `mirrored` when it has taken. `localhost` in WSL is then `localhost` in Windows, the connection arrives from `127.0.0.1`, and neither Postgres nor the firewall is changed. It applies to everything run in WSL, not just this repository, and removing the file and shutting WSL down again puts it back. The `psql` that WSL has is only a wrapper until a `postgresql-client` package is installed; the specs do not use it, and use the `pg` package the specs of the website do.
+and then `wsl --shutdown` in PowerShell, and WSL is started again. `wslinfo --networking-mode` says `mirrored` when it has taken. `localhost` in WSL is then `localhost` in Windows, the connection arrives from `127.0.0.1`, and neither Postgres nor the firewall is changed. It applies to everything run in WSL, not just this repository, and removing the file and shutting WSL down again puts it back. The `psql` that WSL has is only a wrapper until a `postgresql-client` package is installed; the specs do not use it, and connect with sqlx, as the site does.
 
 ### 6.1 Configuration
 
@@ -245,9 +244,9 @@ The site is in production and holds real data, so `0001-initial.sql` is never re
 
 ## 7. What gets built, in order
 
-Each step is finished when its `.feature` files pass. Write the feature first, have it accepted, then the steps, then the code under `rust/`.
+Each step is finished when its `.feature` files pass. Write the feature first, have it accepted, then the steps, then the code under `src/crates/`.
 
-This is the order the site was first built in, in TypeScript, and the design the Rust port kept. The names below are the TypeScript ones, which are the Rust ones in Rust's casing: `AggregateRoot` is `aggregate_root.rs` in the domain's crate, `Mediator` is `mediator.rs` in the application's, `PostgresEventStore` is `postgres_event_store.rs` in the infrastructure's, and a feature under `specs/application/` is under `specs/rust/application/`. The sketch of the mediator in §7.3 is TypeScript, and is the shape of the traits of `rust/crates/application/src` rather than their code. Facebook (§7.6) was never ported, and the public API's tokens (§7.7) are not built.
+This is the order the site was first built in, in TypeScript, and the design the Rust port kept. The names below are the TypeScript ones, which are the Rust ones in Rust's casing: `AggregateRoot` is `aggregate_root.rs` in the domain's crate, `Mediator` is `mediator.rs` in the application's, `PostgresEventStore` is `postgres_event_store.rs` in the infrastructure's, and a feature under `specs/application/` is still there, in Rust's casing. The sketch of the mediator in §7.3 is TypeScript, and is the shape of the traits of `src/crates/application/src` rather than their code. Facebook (§7.6) was never ported, and the public API's tokens (§7.7) are not built.
 
 ### 7.1 Domain foundations
 
@@ -386,31 +385,26 @@ The log is written where it always was, to standard output, and a copy of each l
 
 ## 8. Cucumber
 
-The specs are carried out by two runners. The features under `specs/rust/` are Cucumber for Rust's: each is a test target of its crate, a program of its own that reads the feature and calls the steps beside it, and `npm run test:rust` (`cargo test --locked` in `rust/`) runs them all, or `cargo test --locked --test <name>` one. The features of `specs/web` and of the repository's own tooling are Cucumber.js's, run through `scripts/run-cucumber.mjs` by every `npm run test:*` script.
+The specs are carried out by two runners. The site's features, every feature under `specs/` but the tooling's, are Cucumber for Rust's: each is a test target of its crate, a program of its own that reads the feature and calls the steps beside it, but for those of `specs/web`, which are one target (§8.3), and `npm run test:rust` (`cargo test --locked` in `src/`) runs them all, or `cargo test --locked --test <name>` one. The features of the repository's own tooling, in `specs/infrastructure/claude/` and `specs/infrastructure/scripts/`, are Cucumber.js's, run through `scripts/run-cucumber.mjs` by `npm test` and `npm run test:changed`. Which folders are the tooling's is said once, in `scripts/toolingSpecs.mjs`, for Cucumber.js's settings and both scripts.
 
-`scripts/cucumber.mjs` holds a profile for each npm script that runs Cucumber.js. It is in `scripts/` and not in the root, where Cucumber looks for its configuration unless it is told otherwise, so every script that runs Cucumber says `--config scripts/cucumber.mjs`, and a person running it by hand, or an editor's Cucumber extension, has to as well. The paths and the loader in it are still read from the root, which is where it is run from. What they share is written once and spread into each; what tells them apart is which features they run and where they report:
+`scripts/cucumber.mjs` holds a profile for each kind of run of Cucumber.js. It is in `scripts/` and not in the root, where Cucumber looks for its configuration unless it is told otherwise, so every script that runs Cucumber says `--config scripts/cucumber.mjs`, and a person running it by hand, or an editor's Cucumber extension, has to as well. The paths and the loader in it are still read from the root, which is where it is run from. What they share is written once and spread into each; what tells them apart is which features they run and where they report:
 
-- `default`, from `npm test` and `npm run test:features`: every feature. Reports under `reports/cucumber`.
-- `nodb`, from `npm run test:nodb`: every feature, less `@postgres`. Reports under `reports/cucumber-nodb`.
-- `db`, from `npm run test:db`: every feature, only `@postgres`. Reports under `reports/cucumber-db`.
-- `browser`, from `npm run test:browser`: every feature, only `@browser`. Reports under `reports/cucumber-browser`.
-- `nobrowser`, from `npm run test:nobrowser`: every feature, less `@browser`. Reports under `reports/cucumber-nobrowser`.
-- `changed`, from `npm run test:changed`, and from `npm run test:browser:changed`, which adds `--tags @browser` and takes the features on the command line, for running only the browser scenarios of those a change touched: the features `scripts/test-changed.mjs` names. Reports under `reports/cucumber-changed`. Feature files under `specs/rust/` are left out of it, since cargo carries them out and Cucumber.js has no steps for them.
+- `default`, from `npm test`: every feature of the tooling. Reports under `reports/cucumber`.
+- `changed`, from `npm run test:changed`, which takes the features on the command line: the features `scripts/test-changed.mjs` names. Reports under `reports/cucumber-changed`. The site's feature files are left out of it, since cargo carries them out and Cucumber.js has no steps for them. Both scripts say so, and a run that was asked for nothing else fails with that said, since a run that left out everything it was given has run nothing (`specs/infrastructure/scripts/`).
 
 - JavaScript rather than JSON, so the import list, the loader and the number of workers are said once, and the reasons can sit beside the settings as comments, which JSON has no room for.
 - Every profile writes two reports, each named after the profile, so running one script does not overwrite what another last reported: `.html`, the whole run to be read in a browser; and `-summary.txt`, the count of scenarios and steps and the time the run took as a whole.
-- A tag given on the command line is added to the profile's rather than replacing it: `npm run test:nodb -- --tags @browser` runs the scenarios that are both.
 - Undefined and pending steps fail the run, so an unimplemented feature file cannot report green.
-- Scenarios run six at a time, each on a worker thread of its own. Six is the cores of the machine it is worked on; a runner in CI has two, and is asked for two with `--parallel 2`, which overrides the file. Not `npm test -- --parallel 2`: `test` runs `test:features` through a second `npm run`, and what follows the `--` never reaches Cucumber.
+- Scenarios run six at a time, each on a worker thread of its own. Six is the cores of the machine it is worked on; a runner in CI has two, and is asked for two with `npm test -- --parallel 2`, which overrides the file.
 - tsx is applied twice over, once to each kind of thread. The runner starts Cucumber's bin through tsx, which is what the main thread loads the steps with. A worker thread does not inherit that, so `loader` names `scripts/cucumber-loader.mjs`, which Cucumber registers in each worker before loading anything: tsx's own hooks, handed the empty options that Cucumber does not give them and without which tsx takes itself to have been started with Node's deprecated `--loader` flag and refuses to run.
 
-Every `test:*` script has a `pre` script that builds the admin, the help and the site's programs first (`build:admin:alongside`, `build:help`, `build:site`), which npm runs on its own, since the scenarios of `specs/web` are run against what was built and not against the source: a run against a stale build tests yesterday's site and fails, or worse passes, for reasons that are nowhere in the code. `build:admin:alongside` writes the new build of the admin beside the old one rather than emptying `dist/admin/` first, as `build:admin` does, so that a run starting while another is under way does not delete the admin the first one's sites are serving; an asset's name changes with its content, so the new build only adds files. What it costs is that old assets pile up in `dist/admin/` until the next `npm run build`, which empties it.
+The scenarios of `specs/web` are run against what was built and not against the source, so the admin and the help are built before they are run (`npm run build:admin:alongside`, `npm run build:help`), and the runner builds the site's programs itself when cargo starts it: a run against a stale build tests yesterday's site and fails, or worse passes, for reasons that are nowhere in the code. `build:admin:alongside` writes the new build of the admin beside the old one rather than emptying `dist/admin/` first, as `build:admin` does, so that a build made while a run or `npm run dev` is under way does not delete the admin its site is serving; an asset's name changes with its content, so the new build only adds files. What it costs is that old assets pile up in `dist/admin/` until the next `npm run build`, which empties it.
 
 ### 8.1 Scenarios that need a database
 
 Most scenarios reach nothing outside the process and run on a machine with no Postgres anywhere near them. Those that do are tagged `@postgres`.
 
-Each `@postgres` scenario of `specs/rust` runs in isolation, over a database of its own, made from a template the run migrated once and dropped when the scenario is over (`specs/rust/infrastructure/support/database.rs`). Scenarios cannot share one: two of them writing the same tables would pass or fail according to the order they ran in. Every database made there is named for the `zzz_delete_me_spec_` prefix, which sorts them after every real database in a list and says what they are to whoever finds one there, and for the process that made it, so that one left behind by a run that was killed is dropped by the next, and a run still going is not touched. A run of `specs/web` makes one database for each worker's site instead (§8.3).
+Each `@postgres` scenario of the crates' features runs in isolation, over a database of its own, made from a template the run migrated once and dropped when the scenario is over (`specs/infrastructure/support/database.rs`). Scenarios cannot share one: two of them writing the same tables would pass or fail according to the order they ran in. Every database made there is named for the `zzz_delete_me_spec_` prefix, which sorts them after every real database in a list and says what they are to whoever finds one there, and for the process that made it, so that one left behind by a run that was killed is dropped by the next, and a run still going is not touched. A run of `specs/web` makes one database for its site instead (§8.3).
 
 A database that is not running is the ordinary way for these to fail, and it is not a fault in any of this. The harness says so in those words and names `npm run db:up`, rather than letting a connection refusal surface as a trace that reads like a bug in the harness and never mentions that a container is involved.
 
@@ -420,7 +414,7 @@ Some claims cannot be checked by reading the thing that makes them. Whether a me
 
 A `@browser` scenario gets a browser context of its own and a page in it, and **scripting is switched off** unless the scenario asks for it back. That is not caution, it is the subject: the public pages are required to work without JavaScript, and a browser that has been given none is what turns that requirement into a test rather than an intention. Each scenario gets a context of its own, so no cookie is carried from one scenario to the next.
 
-The admin a `@browser` scenario drives is the one built into `dist/admin/`, not its source, which is why every script that runs scenarios builds it first (§8).
+The admin a `@browser` scenario drives is the one built into `dist/admin/`, not its source, which is why it is built before they are run (§8).
 
 The help is built the same way and for the same reason: `npm run build:help` runs `croquetscores-build-help`, which turns `docs/help` into `dist/help/` (a JSON file of title and HTML for each page of each language, and each language's pictures), and fails where a page links to a page or shows a picture that is not there. The site reads a page or a picture from `dist/help/` when it is asked for, in the reader's language and in English where that language has none, so a page edited while `npm run dev` runs needs only `npm run build:help` and a reload.
 
@@ -428,27 +422,26 @@ The help is searched from Postgres (`help_search_pages`), which holds a copy of 
 
 The pictures are made by `npm run help:screenshots -- <language folder>…` (`croquetscores-help-screenshots`), which is run by hand and not by any of the scripts above. It walks the guide in a browser against the site, creating the example tournaments through the admin's own forms and dialogs, and photographing each screen as the guide describes it, in the language asked for. It needs Postgres up (`npm run db:up`) and a font for each script it draws: Arabic and Greek draw as empty boxes without `fonts-noto-core`. Each language's pictures sit in `docs/help/<language>/…/images/`, beside the pages that show them.
 
-The `@browser` scenarios of `specs/web` drive Chromium with Playwright for Node, and the site job of the Rust workflow installs it with `npx playwright install --with-deps chromium`. `browser.yml` runs every one of them again on request and on no schedule, in one job, on whichever branch is chosen. Chromium and only Chromium: a second engine is a second download on every run, and wants a reason.
+The `@browser` scenarios drive Chromium, and only Chromium, since a second engine is a second download on every run and wants a reason, with [playwright-rs](https://github.com/padamson/playwright-rust) (`playwright-rs` 0.21, a dev-dependency of `src/crates/web` and a dependency of `src/crates/web-specs`, with its default features off and `ring` on, since the default brings OpenSSL by way of native-tls). It runs Playwright's own driver, so a step of the TypeScript specs converted almost line for line, with the same locators and the same waiting; the support the browser features share is `specs/web-units/support/browser.rs` and `specs/web/support/browser.rs`, and a site the first opens is served on a socket of its own there, on a port the machine chooses. What it costs: it is before 1.0 and a community project rather than Playwright's own, and it brings Playwright's Node driver and a browser of its own. Its build script fetches the driver, Node and `playwright-core`, into `~/.cache/playwright-rust/<version>/`, and its version rides `Cargo.lock`: 0.21.1 wants driver 1.65.1, which wants Chromium revision 1255, and nothing else pairs. The support refuses to launch a browser unless the driver it finds says it is the version the crate was built for, since behind it in the order the crate looks in is any Playwright installed globally by npm, which would drive a browser of another revision.
 
-The browser scenarios of `specs/rust` drive Chromium with [playwright-rs](https://github.com/padamson/playwright-rust) (`playwright-rs` 0.21, a dev-dependency of `rust/crates/web`, with its default features off and `ring` on, since the default brings OpenSSL by way of native-tls). It runs Playwright's own driver, so a step of the TypeScript specs converts almost line for line, with the same locators and the same waiting; the support the browser features share is `specs/rust/web-units/support/browser.rs`, and a site the browser opens is served on a socket of its own there, on a port the machine chooses. What it costs: it is before 1.0 and a community project rather than Playwright's own, and it brings Playwright's Node driver and a browser of its own. Its build script fetches the driver, Node and `playwright-core`, into `~/.cache/playwright-rust/<version>/`, and its version rides `Cargo.lock`: 0.21.1 wants driver 1.65.1, which wants Chromium revision 1255, and nothing else pairs. The support refuses to launch a browser unless the driver it finds says it is the version the crate was built for, since behind it in the order the crate looks in is any Playwright installed globally by npm, which would drive a browser of another revision.
-
-The browser itself is installed by hand, once, with the driver's own command, into `~/.cache/ms-playwright`: `~/.cache/playwright-rust/1.65.1/playwright-1.65.1-linux-node26.13.1/node ~/.cache/playwright-rust/1.65.1/playwright-1.65.1-linux-node26.13.1/package/cli.js install chromium`. Where `PLAYWRIGHT_BROWSERS_PATH` is set, as it is in a container that has a browser of its own for another Playwright, it is unset for the install and for the run, or the scenarios look for revision 1255 beside one that is not it. Behind a proxy that signs TLS again, the build script's own download fails, since it trusts only the certificates it bundles: the cache is then filled by hand from `registry.npmjs.org` and `nodejs.org`, checking `playwright-core`'s digest against npm's and Node's against its `SHASUMS256.txt`, and the install is given the proxy's certificates with `NODE_EXTRA_CA_CERTS`. The Rust workflow's `specs` job installs Chromium with the driver's `cli.js` as above, after a build has fetched the driver, and caches `~/.cache/playwright-rust` and `~/.cache/ms-playwright` between runs, keyed on `Cargo.lock`. Had another crate been chosen, such as one speaking to Chromium directly over its DevTools protocol, only the browser steps of the web crate would change: the specs, the site and what it serves would not.
+The browser itself is installed by hand, once, with the driver's own command, into `~/.cache/ms-playwright`: `~/.cache/playwright-rust/1.65.1/playwright-1.65.1-linux-node26.13.1/node ~/.cache/playwright-rust/1.65.1/playwright-1.65.1-linux-node26.13.1/package/cli.js install chromium`. Where `PLAYWRIGHT_BROWSERS_PATH` is set, as it is in a container that has a browser of its own for another Playwright, it is unset for the install and for the run, or the scenarios look for revision 1255 beside one that is not it. Behind a proxy that signs TLS again, the build script's own download fails, since it trusts only the certificates it bundles: the cache is then filled by hand from `registry.npmjs.org` and `nodejs.org`, checking `playwright-core`'s digest against npm's and Node's against its `SHASUMS256.txt`, and the install is given the proxy's certificates with `NODE_EXTRA_CA_CERTS`. The Rust workflow's `specs` and `web` jobs, and `browser.yml`, install Chromium with the driver's `cli.js` as above, after a build has fetched the driver, and caches `~/.cache/playwright-rust` and `~/.cache/ms-playwright` between runs, keyed on `Cargo.lock`. Had another crate been chosen, such as one speaking to Chromium directly over its DevTools protocol, only the browser steps of the web crate would change: the specs, the site and what it serves would not.
 
 ### 8.3 Specs of the website alone
 
 `specs/web/` holds the scenarios that are about the website as a reader meets it, and nothing else. They import nothing of the repository. The site is **started as a process of its own** (`croquetscores-site`, on a port that is free and never 3000) over **a database of its own**, and a scenario knows it only by its address: a browser, or a plain request. What is started is a command, and what it is told is settings, as whoever deploys it would tell it.
 
-Which command is a setting too: `WEB_SPECS_SITE_COMMAND` starts the site and `WEB_SPECS_MIGRATE_COMMAND` makes its database's tables, each a program and its arguments separated by spaces, a program named by a path being found from the root of the repository. Told nothing, they are `croquetscores-site` and `croquetscores-migrate` as cargo last built them in `rust/target/debug`, or in the target `CARGO_TARGET_DIR` names, which `npm run build:site` does and every `test:*` script does first (§8). CI names the programs it built once and handed to every shard (§13).
+The programs are `croquetscores-site` and `croquetscores-migrate` of the same build as the runner, found beside it in `src/target/debug`, or in the target `CARGO_TARGET_DIR` names, and built first when cargo starts the runner, so that the site a run holds to these scenarios is the one in the working tree. Every feature is carried out by one runner, `cargo test --locked --test web` in `src/`, with every step loaded together, since a feature uses steps defined beside others. It is told which features by a path or a glob from the root of the repository, and which scenarios by name:
 
 ```bash
-npm run test:changed -- specs/web/common/security-headers/securityHeaders.feature
+cargo test --locked --test web -- --input specs/web/common/security_headers/security_headers.feature
+cargo test --locked --test web -- --input 'specs/web/common/**/*.feature' --name 'its name'
 ```
 
-These scenarios were written against the TypeScript site, and held the Rust port to the same behaviour until it could take that site's place. The Rust workflow runs them all on every pull request, `@browser` scenarios included (§13).
+`-- --shard 2/8` runs an eighth of the features, as CI's shards each do, and `-- --tags @browser` the `@browser` scenarios, as `browser.yml` does. These scenarios were written against the TypeScript site, and held the Rust port to the same behaviour until it could take that site's place. The Rust workflow runs them all on every pull request, `@browser` scenarios included (§13).
 
-Starting a site takes longer than most scenarios do, so each Cucumber worker starts one site and one database, on its first scenario, and each scenario begins by telling the site to forget what the last one left. The database is named `zzz_delete_me_spec_w…`, made from a template that was migrated once, and dropped with the site when the worker ends (`specs/web/support/site.ts`).
+Starting a site takes longer than most scenarios do, so a run starts one site and one database, and runs its scenarios one at a time, each beginning by telling the site to forget what the last one left. The database is named `zzz_delete_me_spec_w…`, made from a template that was migrated once, and dropped with the site when the run ends (`specs/web/support/site.rs`).
 
-What a scenario needs that no page lets it do is done through the site's **test control** (`test_control.rs` in the web crate, and the files beside it whose names begin `test_control`): setting the clock, forgetting what was kept, making and forgetting an account, handing back a session to be held as the cookie, and adding what a tournament is made of through the commands the site's own pages send (tournaments, blocks, knockouts, Swiss draws, players, teams, tests, entries, scores, manager notes, commentaries and comments, with moving, withdrawing and archiving them). A scenario names a thing by what it called it and the control answers with its id, which `specs/web/support` keeps. What a scenario sets up is stamped at the moment it last had the clock read, or a usual one, so that what a page says of how long ago it was does not depend on how long the scenario took; an account and its links are stamped by the machine's clock, so that a clock set into the past does not make them stale. For the account pages it also tells what email is queued for an address (and what filled it in), what an account is called and whether it is confirmed, how many accounts, sessions and failed sign ins there are, whose session a cookie is, sends a way back in or the asking to forget, brings an account over from the old site, gives and takes away a role, and says how many emails, askings and failed sign ins were written before. Never Google: reCAPTCHA judges as the scenario says and keeps the tokens it was asked about, and reCAPTCHA and Have I Been Pwned can each be taken down and brought back. The harness reads the site's log as it is written. The site is given the control by one setting, `TEST_CONTROL_TOKEN`, and guarded twice, each guard enough alone:
+What a scenario needs that no page lets it do is done through the site's **test control** (`test_control.rs` in the web crate, and the files beside it whose names begin `test_control`): setting the clock, forgetting what was kept, making and forgetting an account, handing back a session to be held as the cookie, and adding what a tournament is made of through the commands the site's own pages send (tournaments, blocks, knockouts, Swiss draws, players, teams, tests, entries, scores, manager notes, commentaries and comments, with moving, withdrawing and archiving them). A scenario names a thing by what it called it and the control answers with its id, which the world of `specs/web/support` keeps. What a scenario sets up is stamped at the moment it last had the clock read, or a usual one, so that what a page says of how long ago it was does not depend on how long the scenario took; an account and its links are stamped by the machine's clock, so that a clock set into the past does not make them stale. For the account pages it also tells what email is queued for an address (and what filled it in), what an account is called and whether it is confirmed, how many accounts, sessions and failed sign ins there are, whose session a cookie is, sends a way back in or the asking to forget, brings an account over from the old site, gives and takes away a role, and says how many emails, askings and failed sign ins were written before. Never Google: reCAPTCHA judges as the scenario says and keeps the tokens it was asked about, and reCAPTCHA and Have I Been Pwned can each be taken down and brought back. The harness reads the site's log as it is written. The site is given the control by one setting, `TEST_CONTROL_TOKEN`, and guarded twice, each guard enough alone:
 
 - The site **refuses to start** with a token unless its database is named as the specs name theirs, which no real database is. A token left in a real site's settings stops it starting instead of opening it.
 - Every call carries the token in `x-test-control`, or is answered exactly as a page that is not there would be, so that nobody without the token learns the routes exist.
@@ -457,17 +450,15 @@ A site that has the control also has what a spec run must not do without it: it 
 
 The words a reader sees are written in the features and steps **literally**, in English. They are not read from the site's catalogues, so that a changed wording fails the scenarios that say it, which is what they are for.
 
-Cucumber.js is run in two families, because the two kinds of spec define steps in the same words and cannot be loaded together. `scripts/cucumber.mjs` defines each profile twice, `x` for the in-process specs, which are those of the repository's own tooling, and `webX` for `specs/web`, and `scripts/run-cucumber.mjs` runs them in turn and exits with the worse status. Every `test:*` script goes through it, and so does `test:changed`, which sends each feature to the family it is in. A third kind belongs to neither family: the features under `specs/rust/`, which cargo carries out with Cucumber for Rust (`npm run test:rust`). Both scripts leave them out and say so, and a run that was asked for nothing else fails with that said, since a run that left out everything it was given has run nothing (`specs/infrastructure/scripts/`).
+A scenario that needs a site told settings of its own, such as no proxy believed, search engines welcome, the emergency contacts, the administrator or the version, starts a second site over the same database with them in its environment (`site_told`, `specs/web/support/site.rs`), as a deployment is told them; settings told one after another are told together. The version and the countries the world rankings list are settable only on a site that has the test control. What stands outside the site is stood in for by servers of the run's own: the world rankings' lists and Google (`specs/web/support/fake_world_rankings.rs`, `google_stand_in.rs`), which the site is told where to find as a deployment is told where the real ones are (`WORLD_RANKING_AC_ADDRESS`, `WORLD_RANKING_GC_ADDRESS`, `WORLD_RANKING_WAIT_MILLISECONDS`; and, for a site that has the test control only, `TEST_GOOGLE_ADDRESS`). What a scenario reads of what the site kept, it reads from the test control as plain data (`specs/web/support/kept.rs`).
 
-A scenario that needs a site told settings of its own, such as no proxy believed, search engines welcome, the emergency contacts, the administrator or the version, starts a second site over the same database with them in its environment (`siteTold`, `specs/web/support/site.ts`), as a deployment is told them; settings told one after another are told together. The version and the countries the world rankings list are settable only on a site that has the test control. What stands outside the site is stood in for by servers of the run's own: the world rankings' lists and Google (`specs/web/support/fakeWorldRankings.ts`, `googleStandIn.ts`), which the site is told where to find as a deployment is told where the real ones are (`WORLD_RANKING_AC_ADDRESS`, `WORLD_RANKING_GC_ADDRESS`, `WORLD_RANKING_WAIT_MILLISECONDS`; and, for a site that has the test control only, `TEST_GOOGLE_ADDRESS`). What a scenario reads of what the site kept, it reads from the test control as plain data (`specs/web/support/kept.ts`).
+A statement about how the site is built rather than what it does, such as a function of the web crate or a router put together for the purpose, is a feature of `specs/web-units/` instead.
 
-A statement about how the site is built rather than what it does, such as a function of the web crate or a router put together for the purpose, is a feature of `specs/rust/web-units/` instead.
-
-Every route the site registers is asked by some scenario, and a pull request that adds one nobody asks fails for it. Each worker keeps what its sites were asked, read from the site's log, in `reports/route-hits/` (`specs/web/support/routeHits.ts`, and `specs/rust/web/support/route_hits.rs` for the runner of `specs/rust/web`); `npm run test:routes` runs `croquetscores-check-routes` (`route_check.feature`), which asks the site program for its routes (`croquetscores-site --list-routes`), and names the routes no request reached. The site reads them from axum's router as it is written out for debugging, since axum has no other way to be asked; a version of axum that writes it otherwise makes the site list none, which the feature's own scenarios fail on. CI runs it after every shard of both runs of the site's scenarios has passed, over what all sixteen kept. A route asked is not a route asserted, which is for the feature to say; what this finds is the route no scenario reached. A route knowingly left unasked is written in `scripts/routes-not-asked.txt` with its reason, and is reported once it is asked after all. A run of some of the features reaches some of the routes, so locally the check is only meaningful after the whole of `specs/web` and `specs/rust/web`, and the folder is emptied first so that an earlier run is not counted.
+Every route the site registers is asked by some scenario, and a pull request that adds one nobody asks fails for it. A run keeps what its sites were asked, read from the site's log, in `reports/route-hits/` (`specs/web/support/route_hits.rs`); `npm run test:routes` runs `croquetscores-check-routes` (`route_check.feature`), which asks the site program for its routes (`croquetscores-site --list-routes`), and names the routes no request reached. The site reads them from axum's router as it is written out for debugging, since axum has no other way to be asked; a version of axum that writes it otherwise makes the site list none, which the feature's own scenarios fail on. CI runs it after every shard of the site's scenarios has passed, over what all eight kept. A route asked is not a route asserted, which is for the feature to say; what this finds is the route no scenario reached. A route knowingly left unasked is written in `scripts/routes-not-asked.txt` with its reason, and is reported once it is asked after all. A run of some of the features reaches some of the routes, so locally the check is only meaningful after the whole of `specs/web`, with `reports/route-hits/` emptied first by hand, since the runner adds to what is there and an earlier run would be counted.
 
 ### 8.4 Gherkin conventions
 
-- A `.feature` file describes behaviour. Method names, signatures and encodings belong in the step definitions and in the types of `rust/`, where a reviewer sees them.
+- A `.feature` file describes behaviour. Method names, signatures and encodings belong in the step definitions and in the types of `src/crates/`, where a reviewer sees them.
 - Steps are written to be reused: one value to a step, and a set asserted by naming each member.
 - Land a large feature one `Rule:` block at a time, so review stays tractable.
 - Shared state between steps is declared on the World of the runner the feature is in.
@@ -478,12 +469,9 @@ Every route the site registers is asked by some scenario, and a pull request tha
 
 ## 9. Lint, format, and enforcing the layers
 
-The Rust is held by rustfmt and by Clippy, with every warning an error (`cargo clippy --all-targets --locked -- -D warnings` in `rust/`), and with the lints the workspace turns on in `rust/Cargo.toml` and `rust/clippy.toml`. The layers are held by the crates' dependencies (§2), and the specs' layers by `layers.feature` (§3).
+The Rust is held by rustfmt and by Clippy, with every warning an error (`cargo clippy --all-targets --locked -- -D warnings` in `src/`), and with the lints the workspace turns on in `src/Cargo.toml` and `src/clippy.toml`. The layers are held by the crates' dependencies (§2), and the specs' layers by `layers.feature` (§3).
 
-The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-checked rules, and by Prettier (`.prettierrc.json`: `{ "semi": true, "singleQuote": false, "trailingComma": "all" }`). Beyond the recommended rules it holds two things:
-
-- `specs/web/` imports nothing outside its own folder, and no package but Cucumber, Playwright and `pg` (`black-box/only-the-site`), which is what keeps a scenario there a statement about the website and not about how it is built.
-- What is left of `src/domain/` names nothing of `web`.
+The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-checked rules, and by Prettier (`.prettierrc.json`: `{ "semi": true, "singleQuote": false, "trailingComma": "all" }`). Beyond the recommended rules it holds one thing: what is left of `src/domain/` names nothing of `web`. It lints no Rust, and is told to leave alone what cargo builds, in `src/target`, which has JavaScript in it once `cargo doc` has run.
 
 `disableTypeChecked` covers the plain JavaScript — the configuration and the scripts — because there is no `tsconfig.json` that includes them and so no types to check them against; the handful of Node globals they use are named there rather than pulled in from a `globals` package, on the grounds that a short list that is true beats a long one. The admin gets a block naming its own `tsconfig.json`, since the root one excludes it.
 
@@ -494,13 +482,13 @@ The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-ch
 `package.json` is where the scripts are; what each family of them does:
 
 - `build:admin`, `build:admin:alongside` and `dev:admin`: Vite, for the admin.
-- `build:help`, `build:version`, `db:*` (but `db:up` and `db:down`, which are Docker's), `export:tournaments`, `summarise:log`, `help:screenshots`, `deploy` and `ssh`: a Rust program each, run by `scripts/rust-program.mjs`, which reads `.env` for it where there is one, builds it with cargo in `rust/`, where rustup finds the toolchain `rust-toolchain.toml` names, and runs it from where it was asked, so that a file named on the command line is found. Run from the root with `--manifest-path`, cargo would build with whatever toolchain the computer has by default. What follows `--` is the program's: `npm run db:access -- on`.
-- `build:site`: the site and its migrations as programs, for the scenarios of `specs/web` to start. `build`: the admin, the help and the version.
+- `build:help`, `build:version`, `db:*` (but `db:up` and `db:down`, which are Docker's), `export:tournaments`, `summarise:log`, `help:screenshots`, `deploy` and `ssh`: a Rust program each, run by `scripts/rust-program.mjs`, which reads `.env` for it where there is one, builds it with cargo in `src/`, where rustup finds the toolchain `rust-toolchain.toml` names, and runs it from where it was asked, so that a file named on the command line is found. Run from the root with `--manifest-path`, cargo would build with whatever toolchain the computer has by default. What follows `--` is the program's: `npm run db:access -- on`.
+- `build:site`: the site and its migrations as programs, for `test:routes` and `help:screenshots`. `build`: the admin, the help and the version.
 - `dev`: migrates the development database and serves the site, with `.env` (`scripts/dev.mjs`). It does not watch for changes: stop it and run it again, which builds only what changed.
-- `test:*`: the scenarios (§8), and `test:routes`, the check that every route was asked (§8.3). `test:rust`: every feature of `specs/rust`.
+- `test` and `test:changed`: the scenarios of the tooling (§8). `test:rust`: every feature of the site's. `test:routes`: the check that every route was asked (§8.3).
 - `typecheck`, `lint` and `format`: §9.
 
-On the server there is no Rust, and the programs a deploy brought are run by their own names from `rust/target/release` (`docs/website/deploying.md` §1).
+On the server there is no Rust, and the programs a deploy brought are run by their own names from `src/target/release` (`docs/website/deploying.md` §1).
 
 ---
 
@@ -562,16 +550,15 @@ GitHub blocks `pull_request_target` in a public repository unless an Actions pol
 `.github/workflows/rust.yml` is CI. It runs on every pull request and on nothing else, since `main` is only reached by squash-merging a pull request whose run passed on its own branch, and the file itself is where what each job does is said, with why beside it:
 
 - `check` runs `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings`.
-- `tooling` lints and typechecks the TypeScript, builds the admin, and runs the scenarios of the repository's own tooling.
-- `specs` runs every feature under `specs/rust/` but those of `specs/rust/web`, as `npm run test:rust` does, in eight shards side by side. Each shard takes every eighth of the workspace's test targets in the order of their names, as `cargo metadata` lists them, and builds and runs only those, since building them is most of the time, and a feature added to a crate's `Cargo.toml` is taken up without the workflow being told. Each shard installs Chromium with playwright-rs's driver (§8.2) and brings up a Postgres of its own.
-- `web` runs the features of `specs/rust/web` against the site, an eighth of them to each of eight shards.
-- `site-build` builds the site's programs (`cargo build --locked --bins`), once, and hands on those the next jobs run as an artifact.
-- `site` waits on it, and runs every feature of `specs/web` against the site, `@browser` scenarios included, in eight shards side by side, each with a Postgres of its own and Chromium, and the admin and the help built, since the site serves them and does not build them.
-- `routes` waits on `web` and `site`, and names any route that no scenario of either asked (§8.3).
+- `tooling` lints and typechecks the TypeScript, builds the admin, and runs the scenarios of the repository's own tooling (`npm test`).
+- `specs` runs every feature under `specs/` but those of `specs/web`, as `npm run test:rust` does, in eight shards side by side. Each shard takes every eighth of the workspace's test targets in the order of their names, as `cargo metadata` lists them, and builds and runs only those, since building them is most of the time, and a feature added to a crate's `Cargo.toml` is taken up without the workflow being told. Each shard installs Chromium with playwright-rs's driver (§8.2) and brings up a Postgres of its own.
+- `web` runs the features of `specs/web` against the site, `@browser` scenarios included, an eighth of them to each of eight shards, each with a Postgres of its own and Chromium, and the admin and the help built, since the site serves them and does not build them.
+- `site-build` builds the site and the check of its routes, beside them, and hands them on as an artifact.
+- `routes` waits on both, and names any route that no scenario of any shard of `web` asked (§8.3).
 
 A shard that fails does not stop the others, so that a run names every scenario that failed. The Rust code is not analysed by CodeQL: it was taken out of GitHub's default setup for the repository, which analyses the admin's TypeScript and the workflows, weekly and on every pull request.
 
-`.github/workflows/browser.yml` runs every `@browser` scenario of `specs/web` on request, and `.github/workflows/deploy.yml` builds the programs the server runs and deploys them (`docs/website/deploying.md` §8). Both are started by hand.
+`.github/workflows/browser.yml` runs every `@browser` scenario of `specs/web` on request, in one job, and `.github/workflows/deploy.yml` builds the programs the server runs and deploys them (`docs/website/deploying.md` §8). Both are started by hand.
 
 `.github/workflows/delete-closed-pr-caches.yml` runs when a pull request is closed, merged or not, and on request. It deletes the caches of every closed pull request, which no other run can read.
 
@@ -584,13 +571,14 @@ CI brings up the same `compose.yaml` a developer does, rather than declaring a `
 ## 14. Done when
 
 ```bash
-cd rust && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cd ..
+cd src && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cd ..
 npm run lint        # clean
 npm run typecheck   # clean, the specs and the admin
 npm run build       # dist/admin/, dist/help/ and, with whole history, dist/version.json
 npm run db:up
-npm run test:rust   # every feature under specs/rust passes
-npm test            # every feature of specs/web and of the tooling passes
+npm run build:admin:alongside && npm run build:help
+npm run test:rust   # every feature of the site's passes
+npm test            # every feature of the tooling passes
 npm run test:routes # every route was asked
 npm run db:down
 ```
@@ -602,4 +590,4 @@ and, by inspection:
 - The domain's crate depends on no other crate of the workspace.
 - `server.rs` and the programs of `src/bin` are the only files of the web crate that name the infrastructure's.
 - The public side renders with JavaScript switched off, and `/admin` loads the SPA on a deep link.
-- With Rust and Node installed, a fresh clone reaches green with `npm ci`, `npx playwright install chromium`, `npm run db:up` and `npm test` — and nothing else, and nobody had to be asked anything.
+- With Rust and Node installed, a fresh clone reaches green with `npm ci`, the browser installed as §8.2 says, `npm run db:up`, `npm run build:admin`, `npm run build:help`, `npm run test:rust` and `npm test` — and nothing else, and nobody had to be asked anything.

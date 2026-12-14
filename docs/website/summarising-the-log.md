@@ -31,7 +31,7 @@ In the Anthropic Console, make a key for this and nothing else, so that it can b
 
 ```bash
 cd /srv/croquetscores/site &&
-withsettings rust/target/release/croquetscores-summarise-log
+withsettings src/target/release/croquetscores-summarise-log
 ```
 
 It prints a line only where something went wrong. Look in the inbox of `ADMINISTRATOR_EMAIL_ADDRESS`: an email headed `Croquet Scores log for` and today's date should be there. If the key is missing, the email says the summary could not be written, and the line above it says `ANTHROPIC_API_KEY is not set.`
@@ -45,7 +45,7 @@ crontab -e
 Add the line at the bottom, under the `PATH` line the export already needs. The server's time is UTC, and cron knows nothing of daylight saving, so `0 17` is four o'clock in the morning in Sydney from the first Sunday in October to the first Sunday in April (AEDT, UTC+11) and three o'clock for the rest of the year (AEST, UTC+10). It is left as it is, so the summary comes an hour earlier in the Australian winter. The log is the last run's only, as the export's is:
 
 ```
-0 17 * * * cd /srv/croquetscores/site && withsettings rust/target/release/croquetscores-summarise-log > /home/deploy/summarise-log.log 2>&1
+0 17 * * * cd /srv/croquetscores/site && withsettings src/target/release/croquetscores-summarise-log > /home/deploy/summarise-log.log 2>&1
 ```
 
 ## 4. Knowing it is working

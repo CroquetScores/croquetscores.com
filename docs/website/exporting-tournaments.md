@@ -79,14 +79,14 @@ The last command must print `main`. The commits are made as the name and address
 
 ```bash
 cd /srv/croquetscores/site &&
-withsettings rust/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data --test
+withsettings src/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data --test
 ```
 
 It says how many tournaments there are and how many it has read, and ends with `This was a test run: no Git command was run.` Open a file or two in `/srv/croquetscores/data/` and check them against the site. Then take the test's files away and run it for real, by hand, so that the first long run is one you are watching:
 
 ```bash
 git -C /srv/croquetscores/data clean -fdq -e .git &&
-withsettings rust/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data
+withsettings src/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data
 ```
 
 It ends with `The files were pushed.`, and the files are in the data repository on GitHub. Run it again straight away: it should read none or almost none of the tournaments, and say `There was nothing to commit.`
@@ -103,7 +103,7 @@ Add these lines at the bottom. Cron's own `PATH` is too short to find `withsetti
 
 ```
 PATH=/usr/local/bin:/usr/bin:/bin
-0 * * * * cd /srv/croquetscores/site && flock -n /tmp/export-tournaments.lock withsettings rust/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data > /home/deploy/export-tournaments.log 2>&1
+0 * * * * cd /srv/croquetscores/site && flock -n /tmp/export-tournaments.lock withsettings src/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data > /home/deploy/export-tournaments.log 2>&1
 ```
 
 `0 * * * *` is minute 0 of every hour. Check that cron has it, and wait for the next hour:
@@ -146,7 +146,7 @@ Run with `--all` after the script has been changed to write something different,
 
 ```bash
 cd /srv/croquetscores/site &&
-withsettings rust/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data --all
+withsettings src/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data --all
 ```
 
 Do it by hand, not under cron, and when no run is going: `flock` is the cron line's, and a second run started by hand does not know of it. Wait for the hour's run to finish, or take its line out of the crontab for the time it takes.

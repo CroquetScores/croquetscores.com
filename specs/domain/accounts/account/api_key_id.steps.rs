@@ -1,0 +1,26 @@
+//! The steps of `api_key_id.feature`, carried out against
+//! `src/crates/domain/src/accounts/account/api_key_id.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+#[path = "../../support/id_steps.rs"]
+mod id_steps;
+
+use croquetscores_domain::accounts::account::ApiKeyId;
+use cucumber::{World, given};
+
+id_steps::id_steps!(ApiKeyId);
+
+// There is one kind here, so there is nothing for this to choose. It says in the
+// scenario what the ids in it are of.
+/// Names the kind of id the scenario is about.
+#[given("the api key kind of id")]
+fn the_kind_of_id(_world: &mut Ids) {}
+
+fn main() {
+    // Run to the end and say what happened, and fail when a step has no
+    // definition, since a scenario that quietly did nothing would read as one
+    // that passed.
+    futures::executor::block_on(Ids::cucumber().fail_on_skipped().run_and_exit(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../specs/domain/accounts/account/api_key_id.feature"
+    )));
+}

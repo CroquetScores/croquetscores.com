@@ -1,5 +1,4 @@
 import js from "@eslint/js";
-import { dirname, relative, resolve, sep } from "node:path";
 import tseslint from "typescript-eslint";
 
 /**
@@ -14,61 +13,6 @@ const forbid = (message, ...groups) => ({
   ],
 });
 
-// The black-box specs know the site by its address and nothing else, so what
-// one of them may import is decided by where the import leads, which a pattern
-// cannot say: ../support/world.js is its own support from one folder and the
-// repository's from another. Packages are an allow list, and anything outside
-// specs/web fails, whatever it is called.
-const blackBoxPackages = new Set(["@cucumber/cucumber", "playwright", "pg"]);
-const blackBox = {
-  meta: {
-    type: "problem",
-    messages: {
-      outside:
-        "specs/web knows the site by its address alone (AI.md §5). {{ what }} is not in specs/web.",
-      package:
-        "specs/web may use only {{ allowed }} and Node's own modules, not {{ what }}.",
-    },
-    schema: [],
-  },
-  create(context) {
-    const web = resolve(import.meta.dirname, "specs", "web");
-    const check = (node) => {
-      const what = node.source?.value;
-      if (typeof what !== "string") return;
-      if (what.startsWith(".")) {
-        const target = resolve(dirname(context.filename), what);
-        const inside = relative(web, target);
-        if (inside === ".." || inside.startsWith(`..${sep}`)) {
-          context.report({ node, messageId: "outside", data: { what } });
-        }
-        return;
-      }
-      if (what.startsWith("node:") || blackBoxPackages.has(what)) return;
-      context.report({
-        node,
-        messageId: "package",
-        data: { what, allowed: [...blackBoxPackages].join(", ") },
-      });
-    };
-    return {
-      ImportDeclaration: check,
-      ExportAllDeclaration: check,
-      ExportNamedDeclaration: check,
-      ImportExpression: (node) => {
-        const what = node.source;
-        if (what.type !== "Literal") {
-          context.report({
-            node,
-            messageId: "package",
-            data: { what: "a computed import", allowed: "its own files" },
-          });
-        } else check({ ...node, source: what });
-      },
-    };
-  },
-};
-
 export default tseslint.config(
   {
     ignores: [
@@ -76,9 +20,12 @@ export default tseslint.config(
       "reports",
       "node_modules",
       "assets",
-      // Cargo's build output, which takes in the JavaScript of the Rust port's
-      // generated documentation whenever `cargo doc` has been run.
-      "rust/target",
+      // Cargo's build output, which takes in the JavaScript of the Rust
+      // site's generated documentation whenever `cargo doc` has been run, and
+      // where it was built when the workspace was rust/, which a checkout from
+      // before the move still has (.gitignore says more).
+      "src/target",
+      "rust",
       // Scratch scripts for one-off jobs, kept out of the project's tsconfig,
       // so the linter has nothing to check them against.
       "temp",
@@ -129,14 +76,6 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
-  },
-  // specs/web runs the site as a process and knows it by its address. Loading
-  // anything of the repository's would make a scenario here a statement about
-  // how the site is built rather than about what it does.
-  {
-    files: ["specs/web/**/*.ts"],
-    plugins: { "black-box": { rules: { "only-the-site": blackBox } } },
-    rules: { "black-box/only-the-site": "error" },
   },
   // What is left of src/domain is the tie-breaks the admin offers and the
   // validation they are written with. It still names nothing outside itself, as

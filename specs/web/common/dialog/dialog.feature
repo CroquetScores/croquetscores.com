@@ -29,7 +29,7 @@ Feature: Forms are shown in a dialog
   could refuse it.
 
   What needs the example form, which only a scenario can open, is in
-  `specs/rust/web-units/dialog.feature`.
+  `specs/web-units/dialog.feature`.
 
   Rule: A form takes the place of the panel
 
@@ -292,7 +292,7 @@ Feature: Forms are shown in a dialog
     A message is shown only when its field needs attention. Where a message sits,
     how it looks and how it is announced is checked on the example form, once it
     has been sent a start below zero, no end and no passphrase, so that several
-    fields have a message to look at, in `specs/rust/web-units/dialog.feature`: the
+    fields have a message to look at, in `specs/web-units/dialog.feature`: the
     pages of the site have nothing that could refuse them.
 
     A field nobody has typed in is not in error, and a screen reader should not

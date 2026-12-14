@@ -1,6 +1,6 @@
 # Configuration
 
-Every setting the website reads, which it must have, and what happens when one is wrong or lost. The settings are read once, at startup, by `config.rs` in the infrastructure's crate (`rust/crates/infrastructure/src/config.rs`), and nothing else in the site reads the environment. `.env.example` is the list with no values.
+Every setting the website reads, which it must have, and what happens when one is wrong or lost. The settings are read once, at startup, by `config.rs` in the infrastructure's crate (`src/crates/infrastructure/src/config.rs`), and nothing else in the site reads the environment. `.env.example` is the list with no values.
 
 **A setting that is wrong stops the site starting, and says every problem at once** rather than the first. That is deliberate: it is better to find a part-set mail server at deploy than after a week of emails written to files.
 

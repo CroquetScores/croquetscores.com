@@ -6,11 +6,11 @@ Putting a new build of the website up, and taking it down again. The server is a
 
 ## 1. Running a script on the server
 
-The site and the administrator's programs are Rust programs, built by GitHub for each commit and brought by the deploy into `rust/target/release/` (§8). The server has no Rust, so on the server a program is run by its own name, as `rust/target/release/croquetscores-migrate`, and not by its npm script, which builds it with cargo first and is for a computer that has Rust.
+The site and the administrator's programs are Rust programs, built by GitHub for each commit and brought by the deploy into `src/target/release/` (§8). The server has no Rust, so on the server a program is run by its own name, as `src/target/release/croquetscores-migrate`, and not by its npm script, which builds it with cargo first and is for a computer that has Rust.
 
 The programs read their settings from the environment, as the site does, and there is no `.env` on the server. So they are run with the service's settings loaded **for that one command**. Use a helper for it, `withsettings`, which the server setup makes (server-setup.md §6, step 5; the command is there and only there, so that two copies cannot differ). It is a small script on the path and not a function in `~/.bashrc`, so that it is found by every shell, including the one `ssh deploy@server 'command'` starts. If you made the first version of it, a `withsettings()` line in `~/.bashrc`, delete that line: it does the same, but would be used in place of the script.
 
-Put `withsettings` in front of a program, as `withsettings rust/target/release/croquetscores-migrate`, from `/srv/croquetscores/site`. The command, **and whatever it starts**, has the settings. Nothing else you type has them, `git` and the install scripts of `npm ci` among them, and they are not left in your shell afterwards. That is the whole of what it does: it is less exposure than putting the settings in the shell, and more than none. Commands that do not need the settings, `npm ci`, `npm run build:admin` and the builds of the help and the version, are run without them.
+Put `withsettings` in front of a program, as `withsettings src/target/release/croquetscores-migrate`, from `/srv/croquetscores/site`. The command, **and whatever it starts**, has the settings. Nothing else you type has them, `git` and the install scripts of `npm ci` among them, and they are not left in your shell afterwards. That is the whole of what it does: it is less exposure than putting the settings in the shell, and more than none. Commands that do not need the settings, `npm ci`, `npm run build:admin` and the builds of the help and the version, are run without them.
 
 It needs `deploy` to be in the site's group, which is step 4 of server-setup.md §6, and to have signed in again since. npm is on the server only to build the admin, with Vite, which is a development dependency, so **the server keeps a full `npm ci`, development dependencies and all**, and not `--omit=dev`. The packages are the ones the lockfile names, since `npm ci` installs exactly those.
 
@@ -37,14 +37,14 @@ cd site &&
 git fetch --tags &&
 git checkout <the tag or commit> &&
 rm ../deploy-finished &&
-rm -rf rust/target/release && mkdir -p rust/target/release &&
-tar -xzf ~/programs.tar.gz -C rust/target/release &&
-[ "$(cat rust/target/release/commit)" = "$(git rev-parse HEAD)" ] &&
+rm -rf src/target/release && mkdir -p src/target/release &&
+tar -xzf ~/programs.tar.gz -C src/target/release &&
+[ "$(cat src/target/release/commit)" = "$(git rev-parse HEAD)" ] &&
 npm ci &&
 npm run build:admin &&
-rust/target/release/croquetscores-build-help &&
-rust/target/release/croquetscores-build-version &&
-withsettings rust/target/release/croquetscores-migrate &&
+src/target/release/croquetscores-build-help &&
+src/target/release/croquetscores-build-version &&
+withsettings src/target/release/croquetscores-migrate &&
 sudo systemctl restart croquetscores &&
 touch ../deploy-finished
 ```
@@ -89,14 +89,14 @@ Only a commit that has passed CI on its pull request and been squash-merged to `
 
 ```bash
 cd /srv/croquetscores/site
-withsettings rust/target/release/croquetscores-rebuild-read-models --minutes 30
+withsettings src/target/release/croquetscores-rebuild-read-models --minutes 30
 ```
 
 It turns the site's database access off itself, for the minutes given, so that the site says it is down for maintenance rather than answer from read models that are about to change. It turns access on again when it is done, reports every ten seconds how many streams it has made, and says how long it took. It makes them all in one transaction, so a failure leaves them as they were, turns access on, and says what failed. The site does not have to be stopped.
 
 **Give it more minutes than you expect,** since it is the number readers are told. A rebuild has been timed at 3.8 minutes. How long it takes follows the number of events, since every one is replayed, so time it again when there are many more, and write the new time here.
 
-**You may turn access off first with `db:access`,** when the site should be down for longer than the rebuild, as when a database is loaded before its read models are made. The rebuild then says `Database access is already off, so it is not turned off again.`, goes on, and leaves access off at the end, with the return and the words as you set them. Turn it on yourself afterwards with `withsettings rust/target/release/croquetscores-database-access on` (operations.md §3). It is the same where somebody else turned it off, so make sure the site is meant to be down before you run it.
+**You may turn access off first with `db:access`,** when the site should be down for longer than the rebuild, as when a database is loaded before its read models are made. The rebuild then says `Database access is already off, so it is not turned off again.`, goes on, and leaves access off at the end, with the return and the words as you set them. Turn it on yourself afterwards with `withsettings src/target/release/croquetscores-database-access on` (operations.md §3). It is the same where somebody else turned it off, so make sure the site is meant to be down before you run it.
 
 **When a migration cannot be lived with by the running site,** or the release is better put up with the site off, stop the site first and put the new version up while nothing is using it. Readers get the proxy's "bad gateway" for the minutes this takes, since the site that would show a maintenance page is the one that is stopped. The same steps as §2, with the stop first, the rebuild before the start where the release needs one, and the start last:
 
@@ -112,15 +112,15 @@ cd site &&
 git fetch --tags &&
 git checkout <the tag or commit> &&
 rm ../deploy-finished &&
-rm -rf rust/target/release && mkdir -p rust/target/release &&
-tar -xzf ~/programs.tar.gz -C rust/target/release &&
-[ "$(cat rust/target/release/commit)" = "$(git rev-parse HEAD)" ] &&
+rm -rf src/target/release && mkdir -p src/target/release &&
+tar -xzf ~/programs.tar.gz -C src/target/release &&
+[ "$(cat src/target/release/commit)" = "$(git rev-parse HEAD)" ] &&
 npm ci &&
 npm run build:admin &&
-rust/target/release/croquetscores-build-help &&
-rust/target/release/croquetscores-build-version &&
-withsettings rust/target/release/croquetscores-migrate &&
-withsettings rust/target/release/croquetscores-rebuild-read-models --minutes 30 &&
+src/target/release/croquetscores-build-help &&
+src/target/release/croquetscores-build-version &&
+withsettings src/target/release/croquetscores-migrate &&
+withsettings src/target/release/croquetscores-rebuild-read-models --minutes 30 &&
 sudo systemctl start croquetscores &&
 touch ../deploy-finished
 ```
@@ -172,7 +172,7 @@ Which migrations cannot be lived with by the older code is for the pull request 
    cd /srv/croquetscores/site
    read -rsp "New key: " NEW_ACCOUNT_ENCRYPTION_KEY; echo
    read -rsp "Again: " again; echo
-   if [ "$NEW_ACCOUNT_ENCRYPTION_KEY" = "$again" ]; then export NEW_ACCOUNT_ENCRYPTION_KEY; withsettings rust/target/release/croquetscores-change-site-key; else echo "The two do not match. Nothing was changed."; fi
+   if [ "$NEW_ACCOUNT_ENCRYPTION_KEY" = "$again" ]; then export NEW_ACCOUNT_ENCRYPTION_KEY; withsettings src/target/release/croquetscores-change-site-key; else echo "The two do not match. Nothing was changed."; fi
    unset NEW_ACCOUNT_ENCRYPTION_KEY again
    ```
 
@@ -205,7 +205,7 @@ The manual sequences in §2 and §4 still work, and are what to use for a releas
 
 - **The copy of the data is taken on the server,** with the same `pg_dump` of the same four tables as `npm run db:backup`, into `/srv/croquetscores/before-deploy/`, and the last five are kept. A deploy does not go on if it fails. It is not the off-site backup (backup-and-restore.md): that is still the daily one from the operator's computer, and a copy on the server is lost with the server. It is there so that a migration that goes wrong can be restored from without anybody having remembered to run the backup first. Restore it as backup-and-restore.md §7 says.
 - **A failure before the migration puts the old build back by itself** (§5, the rename), because the database has not been touched. That includes the run being stopped (the workflow's twenty-minute limit, a cancelled run, a dropped connection). It marks the deploy finished only when the old build answers its health address. It leaves the failed folder as `site.failed`. A failure in or after the migration does not: the old code may not live with the new schema, so the site is left for a person, and `deploy-finished` is not made, so the next deploy refuses to run until §5 has been followed.
-- **The Rust programs come from GitHub, built for the commit.** The workflow builds them (`cargo build --release`) on Ubuntu 24.04, as the server is, in `/srv/croquetscores/site`, where the server keeps its checkout, because a Rust program finds the repository's files from where it was built. It sends them on the same connection, so the key still runs the script and nothing else. The script refuses a deploy that brings none, or brings programs built from another commit, before it has changed anything, and moves them into `rust/target/release/` with the checkout, so `site.previous` keeps the programs of the build it is a copy of. The server needs no Rust. The manual sequences in §2 and §4 take the same programs, downloaded from a run of the workflow.
+- **The Rust programs come from GitHub, built for the commit.** The workflow builds them (`cargo build --release`) on Ubuntu 24.04, as the server is, in `/srv/croquetscores/site`, where the server keeps its checkout, because a Rust program finds the repository's files from where it was built. It sends them on the same connection, so the key still runs the script and nothing else. The script refuses a deploy that brings none, or brings programs built from another commit, before it has changed anything, and moves them into `src/target/release/` with the checkout, so `site.previous` keeps the programs of the build it is a copy of. The server needs no Rust. The manual sequences in §2 and §4 take the same programs, downloaded from a run of the workflow.
 - **It looks at the site after the restart:** the health address on the server for up to a minute, and then from the workflow through the proxy.
 - **It only puts up a commit that comes after the one running,** so that a run started again from GitHub's Actions page after a later merge does no harm, and does nothing where the commit is already running. Where what is running is not on `main`'s line (a branch put up by hand, with §2, or by an older version of the workflow that could deploy one), it refuses, and the way back onto the line is a deploy by hand (§2).
 
@@ -297,6 +297,26 @@ git show <the commit>:scripts/deploy.sh | sudo install -m 755 /dev/stdin /usr/lo
 ```
 
 Then deploy that commit from GitHub as usual.
+
+**6. Move the service and cron to `src/target`, before deploying a commit that moved the Rust workspace from `rust/` to `src/`** (one that has `src/Cargo.toml`). Where the commit of step 5 is also one of those, do this in place of step 5: it ends by installing that commit's script and deploying it. A deploy of such a commit puts the programs in `src/target/release/` and not `rust/target/release/`, and a service still pointed at the old place would restart the old programs over the new commit's migrations and still answer its health address. So that script refuses to deploy, before it has changed anything, until the service is pointed at `src/target`. In `/srv/croquetscores/site`, first give the programs running now their new name as well, so that the service can be moved without stopping it:
+
+```bash
+cd /srv/croquetscores/site && mkdir -p src/target && ln -s ../../rust/target/release src/target/release && ls src/target/release/
+```
+
+`ls` lists the programs. Then `sudo systemctl edit --full croquetscores`, and change the one line to:
+
+```ini
+ExecStart=/srv/croquetscores/site/src/target/release/croquetscores-site
+```
+
+and restart it on the same programs, by their new name:
+
+```bash
+sudo systemctl daemon-reload && sudo systemctl restart croquetscores && curl -fsS http://127.0.0.1:3000/api/site/health
+```
+
+`crontab -e`, and change `rust/target` to `src/target` in the two lines of step 4. Then install that commit's deploy script, as in step 5, and deploy it from GitHub. The deploy replaces the link with the programs it brings, and `site.previous` keeps the link, which still leads to the old programs, so going back (§5) works as before. Once the new commit has run for a day, `rm -rf /srv/croquetscores/site/rust` takes away the old programs, which nothing runs any more; `site.previous` goes on working until the next deploy makes it again, since it has its own copy.
 
 ### Not yet done
 

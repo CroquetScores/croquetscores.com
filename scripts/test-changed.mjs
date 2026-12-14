@@ -7,6 +7,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { howToRunRustFeatures, isToolingFeature } from "./toolingSpecs.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -69,7 +70,7 @@ const changedIn = (...pathspec) =>
   ]);
 
 // A feature said as run-cucumber.mjs says it, from the root of the repository
-// whatever way it was written, so that "./specs/rust/..." and a path with
+// whatever way it was written, so that "./specs/domain/..." and a path with
 // backslashes are the same feature here as they are there, and the lines on
 // the end are let go.
 const fromRoot = (feature) =>
@@ -175,9 +176,9 @@ const changed = new Set([
 // Rust features are carried out by cargo and not by Cucumber for JavaScript,
 // which has no steps for them and would fail on every scenario. They are left
 // out of what is sent on, and said so, with the one command that does run them:
-// this script does not start cargo, so each kind of run stays one tool's.
-//
-const isRust = (feature) => fromRoot(feature).startsWith("specs/rust/");
+// this script does not start cargo, so each kind of run stays one tool's. Every
+// feature is Rust's but the tooling's (scripts/toolingSpecs.mjs).
+const isRust = (feature) => !isToolingFeature(fromRoot(feature));
 const rustFeatures = [...changed].filter(isRust);
 for (const feature of rustFeatures) changed.delete(feature);
 if (rustFeatures.length > 0) {
@@ -185,7 +186,7 @@ if (rustFeatures.length > 0) {
     `Skipped ${rustFeatures.length} Rust feature file${rustFeatures.length === 1 ? "" : "s"}, which Cucumber for JavaScript does not run:`,
   );
   for (const feature of rustFeatures.sort()) console.log(`  ${feature}`);
-  console.log("Run them with: npm run test:rust");
+  console.log(howToRunRustFeatures);
   console.log("");
 }
 
@@ -203,19 +204,26 @@ const listed = (files) => {
 
 // Code that changed with no feature file beside it is the one case where
 // running nothing must not read as passing: the scenarios covering it exist,
-// and the run simply did not find them by looking at what changed. The site is
-// in rust/ and the admin in src/, and step definitions count as much as either
+// and the run simply did not find them by looking at what changed. The site and
+// the admin are both in src/, and step definitions count as much as either
 // does — a branch can rewrite a steps file without touching the feature it
 // belongs to, and that is a change to how the scenarios are carried out with
 // nothing run to show for it. A branch that touched none of them, such as one
 // that only changed documents or settings, has genuinely nothing to run.
-const code = changedIn("src/*", "rust/*", "specs/*.ts");
+//
+// What is under src/ is the site's and the admin's, which only Rust features
+// cover, so no feature named here can cover it: what is said of it points to
+// cargo instead. A steps file in TypeScript is the tooling's, which one named
+// here can.
+const siteCode = changedIn("src/*");
+const toolingCode = changedIn("specs/*.ts");
+const code = new Set([...siteCode, ...toolingCode]);
 
 // AI.md asks for the whole suite by hand where a change reaches further than
 // its own feature, and names a spec's support as exactly that: scripts/cucumber.mjs
 // imports every support folder on every run, so there is no one feature to
-// name. Both are counted, specs/support and specs/web/support, since each is
-// loaded by every scenario of its family.
+// name. Only the TypeScript support is counted, specs/support, since only the
+// tooling's scenarios are run here, and every one of them loads it.
 const reaching = [...code].filter((file) =>
   /^specs\/(.*\/)?support\//.test(file),
 );
@@ -246,9 +254,16 @@ if (changed.size === 0) {
       `${noFeatureChanged} against ${base}, but ${code.size} file${code.size === 1 ? " has" : "s have"}:`,
     );
     listed(code);
-    console.error(
-      "Name the feature that covers the change: npm run test:changed -- specs/.../Thing.feature",
-    );
+    if (toolingCode.size > 0) {
+      console.error(
+        "Name the feature that covers the change: npm run test:changed -- specs/.../Thing.feature",
+      );
+    }
+    if (siteCode.size > 0) {
+      console.error(
+        `What is under src/ is covered by the site's features, which cargo carries out and not this. ${howToRunRustFeatures}`,
+      );
+    }
     process.exit(1);
   }
 
@@ -281,8 +296,6 @@ console.log(
 for (const feature of features) console.log(`  ${feature}`);
 console.log("");
 
-// The runner sends each feature to the family of specs it belongs to, since
-// the in-process specs and the black-box ones cannot be loaded together.
 const { status, error } = spawnSync(
   process.execPath,
   [join(root, "scripts", "run-cucumber.mjs"), "changed", ...features],

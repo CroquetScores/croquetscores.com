@@ -159,4 +159,4 @@ The admin SPA's page is built by Vite ahead of time, and the server says the cho
 - Nothing outside the token block names a colour.
 - A reader whose machine is set to dark gets dark, and every measured pairing in it meets WCAG AA.
 - A reader can choose Light, Dark or System in the footer with JavaScript switched off, is taken at their word on every other page, and is still taken at their word on the next visit.
-- `npm run lint`, `npm run typecheck`, `npm run build` and `npm test` are clean, and the browser scenarios covering the navigation still pass.
+- `npm run lint`, `npm run typecheck` and `npm run build` are clean, and the scenarios of the pages and the layout pass, the browser ones covering the navigation among them (`cargo test --locked --test web` and the web crate's layout and theme targets, in `src/`).

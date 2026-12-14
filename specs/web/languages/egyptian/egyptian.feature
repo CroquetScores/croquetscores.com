@@ -7,7 +7,7 @@ Feature: The site can be read in Egyptian Arabic
   says in it is the whole of what it says in English, and that a page in it is
   laid out the way Arabic is read.
 
-  What the catalogue holds is in `specs/rust/web-units/languages`, since it is
+  What the catalogue holds is in `specs/web-units/languages`, since it is
   read as a file; what the site does with it is asked of the running site,
   which offers every language it has.
 

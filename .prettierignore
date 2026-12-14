@@ -3,7 +3,9 @@ reports/
 node_modules/
 package-lock.json
 
-# The Rust workspace is formatted by rustfmt, and what cargo builds is not ours.
-# Written from the root, since without the slash it would also ignore specs/rust,
-# whose JSON and Markdown prettier is meant to check.
+# What cargo builds is not ours. The Rust itself is formatted by rustfmt, and
+# prettier has no parser for it, so src/crates needs no line here.
+/src/target/
+# What cargo built when the workspace was rust/, which a checkout from before
+# the move still has (.gitignore says more).
 /rust/

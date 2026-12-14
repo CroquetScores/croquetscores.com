@@ -27,5 +27,5 @@
     "sourceMap": true
   },
   "include": ["src/**/*.ts", "specs/**/*.ts"],
-  "exclude": ["dist", "node_modules", "src/web/admin"]
+  "exclude": ["dist", "node_modules", "src/web/admin", "src/target"]
 }
