@@ -20,8 +20,7 @@ Feature: Changing a player's world ranking name alone
   being updated, as changing a player is, so that what the player is reads
   back the same whichever way it was changed. A world ranking name left
   blank is none, and one that breaks a rule is refused as it is anywhere.
-  Changing it to what it already is, tied to the world ranking player it is
-  already tied to, records nothing.
+  Changing it to what it already is records nothing.
 
   The player is found by their id, and one the tournament does not have is
   refused for breaking `Tournament.NoSuchPlayer`. An archived player and an archived
@@ -190,95 +189,3 @@ Feature: Changing a player's world ranking name alone
       And the tournament is rebuilt from the stream
       When the world ranking name of the player "Sam Someone" is changed to "Samuel Someone"
       Then it is refused for breaking "Tournament.NoWorldRankings"
-
-  Rule: A world ranking name changed alone is tied to the world ranking player the change gives, or to nobody
-
-    A world ranking name changed alone is tied as one given with everything
-    else is (`update_player.feature`): to the world ranking player it was
-    chosen as, where the change gives one, and to nobody where it does not.
-
-    Scenario: A change with a world ranking player ties the player to them
-      Given the tournament is rebuilt from the stream
-      And the change ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      When the world ranking name of the player "Sam Someone" is changed to "Samuel Someone"
-      Then the tournament's player "Sam Someone" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-
-    Scenario: A change with no world ranking player leaves the player tied to nobody
-      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      And the player "Alex Another" was added to it
-      And the tournament is rebuilt from the stream
-      When the world ranking name of the player "Alex Another" is changed to "Alexander Another"
-      Then the tournament's player "Alex Another" is tied to no world ranking player
-
-    Scenario: A change that only ties the player records it
-      Given the player "Sam Someone" was updated to be known in the world rankings as "Samuel Someone"
-      And the tournament is rebuilt from the stream
-      And the change ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      When the world ranking name of the player "Sam Someone" is changed to "Samuel Someone"
-      Then it has recorded 1 event
-
-  Rule: The site follows the rankings' rename of the world ranking player a player is tied to
-
-    When the rankings rename a world ranking player, every player tied to
-    them takes the new name as their world ranking name
-    (`import_world_ranking_players.feature`). Nobody asks for that: the site
-    does it, so the site asks, as neither an account nor the holder of any
-    role, and what it records is caused by the site, so that what happened to
-    the tournament says the rankings changed the name and not a person. The
-    site may change the world ranking name of a player who is tied to a world
-    ranking player, and that alone, keeping the tie, since it is the same
-    player under a new name. It changes nothing else about the player, as a
-    world ranking officer does not. It may not change the world ranking name
-    of a player tied to nobody, since it has no rename of theirs to follow,
-    and may do nothing else to a tournament; either is refused as anybody
-    else is.
-
-    Scenario: The site changes the world ranking name of a player tied to a world ranking player
-      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      And the player "K. Aiton" was added to it
-      And the tournament is rebuilt from the stream
-      And it is asked for by the site
-      And the change ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      When the world ranking name of the player "K. Aiton" is changed to "Keith Aitken"
-      Then the tournament's player "K. Aiton" has the world ranking name "Keith Aitken"
-
-    Scenario: What the site changes is recorded as the site's
-      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      And the player "K. Aiton" was added to it
-      And the tournament is rebuilt from the stream
-      And it is asked for by the site
-      And the change ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      When the world ranking name of the player "K. Aiton" is changed to "Keith Aitken"
-      Then what it recorded was caused by the site
-
-    Scenario: The player the site changes stays tied
-      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      And the player "K. Aiton" was added to it
-      And the tournament is rebuilt from the stream
-      And it is asked for by the site
-      And the change ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-      When the world ranking name of the player "K. Aiton" is changed to "Keith Aitken"
-      Then the tournament's player "K. Aiton" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
-
-    Scenario: The site changes it in Golf Croquet
-      Given it was updated with the sport "gc"
-      And the player is to be tied to the world ranking player "gc-world-ranking-id/7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b"
-      And the player "Bill Arliss" was added to it
-      And the tournament is rebuilt from the stream
-      And it is asked for by the site
-      And the change ties the player to the world ranking player "gc-world-ranking-id/7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b"
-      When the world ranking name of the player "Bill Arliss" is changed to "Bill Arlis"
-      Then the tournament's player "Bill Arliss" has the world ranking name "Bill Arlis"
-
-    Scenario: The site is refused for a player tied to nobody
-      Given the tournament is rebuilt from the stream
-      And it is asked for by the site
-      When the world ranking name of the player "Sam Someone" is changed to "Samuel Someone"
-      Then it is refused for breaking "Tournament.NotAManagerOrRankingOfficer"
-
-    Scenario: The site may do nothing else to the tournament
-      Given the tournament is rebuilt from the stream
-      And it is asked for by the site
-      And the update calls the player "Samantha Someone"
-      When the player "Sam Someone" is updated
-      Then it is refused for breaking "Tournament.NotAManager"

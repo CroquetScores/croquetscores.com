@@ -274,12 +274,10 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-player-added                  | handicap              |
         | tournament-player-added                  | flag                  |
         | tournament-player-added                  | worldRankingName      |
-        | tournament-player-added                  | worldRankingPlayerId  |
         | tournament-player-updated                | representing          |
         | tournament-player-updated                | handicap              |
         | tournament-player-updated                | flag                  |
         | tournament-player-updated                | worldRankingName      |
-        | tournament-player-updated                | worldRankingPlayerId  |
         | tournament-block-added                   | maximumHoops          |
         | tournament-block-added                   | advantage             |
         | tournament-block-updated                 | maximumHoops          |
@@ -298,9 +296,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-team-added                    | flag                  |
         | tournament-team-updated                  | flag                  |
         | tournament-team-player-added             | worldRankingName      |
-        | tournament-team-player-added             | worldRankingPlayerId  |
         | tournament-team-player-updated           | worldRankingName      |
-        | tournament-team-player-updated           | worldRankingPlayerId  |
         | tournament-test-added                    | group                 |
         | tournament-test-added                    | maximumHoops          |
         | tournament-test-added                    | advantage             |
@@ -354,12 +350,10 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-player-added                  | handicap              |
         | tournament-player-added                  | flag                  |
         | tournament-player-added                  | worldRankingName      |
-        | tournament-player-added                  | worldRankingPlayerId  |
         | tournament-player-updated                | representing          |
         | tournament-player-updated                | handicap              |
         | tournament-player-updated                | flag                  |
         | tournament-player-updated                | worldRankingName      |
-        | tournament-player-updated                | worldRankingPlayerId  |
         | tournament-block-added                   | advantage             |
         | tournament-block-updated                 | advantage             |
         | tournament-knockout-added                | losersOfCompetitionId |
@@ -372,9 +366,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-team-added                    | flag                  |
         | tournament-team-updated                  | flag                  |
         | tournament-team-player-added             | worldRankingName      |
-        | tournament-team-player-added             | worldRankingPlayerId  |
         | tournament-team-player-updated           | worldRankingName      |
-        | tournament-team-player-updated           | worldRankingPlayerId  |
         | tournament-test-added                    | group                 |
         | tournament-test-added                    | advantage             |
         | tournament-test-updated                  | group                 |
@@ -605,30 +597,11 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | yesterday-ish                 | it is not a moment |
         |                               | it is nothing |
 
-  Rule: Who caused an event is an account, or the site
+  Rule: Who caused an event is an account
 
     An account is written as the word account, a slash, and a uuid in its plain
     form, which is lower case. Another kind of thing, or a uuid in capitals, is
     not an account and is not quietly made into one.
-
-    The site causes what nobody asked for: a player's world ranking name
-    following the rankings when they rename the world ranking player the
-    player is tied to (`change_world_ranking_name.feature`). It is written as
-    the word site, in lower case, and nothing else, so that it can never be
-    taken for an account. Every event kept before the site caused any was
-    caused by an account, and reads as it did.
-
-    Scenario Outline: An event the site caused is written back as it was kept
-      Given the kept event "<name>" as in its example
-      And its "createdBy" is the text "site"
-      When the event is read
-      And the event is written
-      Then what was written is what was kept
-
-      Examples:
-        | name                           |
-        | tournament-player-updated      |
-        | tournament-team-player-updated |
 
     Scenario Outline: Who caused it is not an account
       Given the kept event "account-signed-in" as in its example
@@ -645,8 +618,6 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | account/00000000-0000-4000-8000-0000000001      | the uuid is short |
         | account/not-a-uuid                              | it is no uuid |
         | account/                                        | there is nothing after the slash |
-        | Site                                            | the site is written in lower case |
-        | site/                                           | the site is the word alone |
         | account                                         | there is no slash |
         |                                                 | it is nothing |
 
