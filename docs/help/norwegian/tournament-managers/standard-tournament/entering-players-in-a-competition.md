@@ -52,6 +52,8 @@ Spillerne står i konkurransens rekkefølge, som er rekkefølgen en utslagning t
 
 Dialogen spør om seks tall: kamper vunnet og tapt, partier vunnet og tapt, og buer for og mot. Hvert tall er valgfritt. Et tall som står tomt, fører ingenting videre, som ikke er det samme som å føre videre 0, slik at den som endrer det senere, ser det som det ble stående. Trykk på **Lagre** for å beholde alle seks.
 
+I blokkens rutenett vises det hver spiller fører videre i en egen gruppe kolonner med overskriften **Overført**, ved siden av totalene det telles inn i, når noen i blokken fører noe videre, slik at det som ble spilt i blokken kan leses for seg. Et tall ført videre som 0 vises som 0, og et som er latt stå tomt, står tomt. Det en trukket spiller fører videre, er strøket over, som partiene deres, siden det ikke teller.
+
 ## Å fjerne en spiller {#removing-a-player}
 
 **Fjern** tar ut en spiller som er lagt inn ved en feil. De er fortsatt en av turneringens spillere, og tilbys igjen i nedtrekkslisten, men ingenting beholdes av plassen deres i konkurransen, så Fjern spør først.

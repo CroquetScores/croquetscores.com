@@ -2,7 +2,7 @@
 //! entry and the games played.
 
 use crate::failure::Failure;
-use crate::operations::tournaments::competition_games::{Carried, EntryKept, GameKept};
+use crate::operations::tournaments::competition_games::{Counted, EntryKept, GameKept};
 use crate::operations::tournaments::games_that_count::{counting_games, margin_of};
 
 /// One player's line of a Swiss's standings.
@@ -42,9 +42,9 @@ pub fn stand_swiss(
     let mut totals = Vec::with_capacity(entries.len());
     for entry in entries {
         let carried = if entry.withdrawn {
-            Carried::default()
+            Counted::default()
         } else {
-            entry.carried
+            entry.carried.counted()
         };
         let theirs: Vec<&&GameKept> = counting
             .iter()

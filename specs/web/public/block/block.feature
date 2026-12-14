@@ -457,6 +457,11 @@ Feature: A block's page shows its results as a grid
       When the page at "/2026/ac/spring-open/competitions/block-a" is opened
       Then the carry forward columns of the grid are headed "Carry Forward"
 
+    Scenario: The carry forward's heading spans its columns
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block A" of "Spring Open" a carry forward of match wins of 2
+      When the page at "/2026/ac/spring-open/competitions/block-a" is opened
+      Then the heading of the carry forward spans every carry forward column of the grid
+
     Scenario: The carry forward columns are headed in order
       Given "organiser@example.com" has given the player "Sam Someone" in "Block A" of "Spring Open" a carry forward of match wins of 2
       When the page at "/2026/ac/spring-open/competitions/block-a" is opened
