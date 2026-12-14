@@ -82,6 +82,38 @@ Feature: Keeping events in Postgres
       Then the first event is "earlier"
       And the second event is "later"
 
+  Rule: A null character is left out of what is kept
+
+    Postgres keeps a null character neither in text nor in what an event
+    says, and refuses the whole append instead, so the command that made the
+    event fails as the server failing and what it recorded is lost. The site
+    leaves them out of what it is sent before any route reads it
+    (`errors.feature`), and the store leaves them out as well, so that one the
+    site let in some other way, from what it reads elsewhere or a way in
+    nobody has thought of, never stands between an event and being kept.
+    Left out and not refused, for the same reason as there: nobody means one,
+    and nobody could find one to take it out.
+
+    It keeps the store's own record clean and no more. The read models are
+    given each event as the command made it, and one that writes the same
+    text is refused all the same, failing the command; what keeps a command
+    from being lost is that the site never lets one in.
+
+    Scenario: An event saying something with a null character in it is appended
+      Given an event store in Postgres
+      And a stream nobody has written to
+      And an event called "opened" with a null character in what it says
+      When the events are appended expecting version 0
+      Then appending is accepted
+
+    Scenario: An event saying something with a null character in it is read back without it
+      Given an event store in Postgres
+      And a stream nobody has written to
+      And an event called "opened" with a null character in what it says
+      And the events are appended expecting version 0
+      When the stream is read back
+      Then the first event is "opened"
+
   Rule: An event the store cannot read back is refused, before it is written and when it is read
 
     An event is kept for good, so one the store would not know how to read back

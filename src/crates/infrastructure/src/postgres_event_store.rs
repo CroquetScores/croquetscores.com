@@ -15,6 +15,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_domain::refused::Refused;
 use sqlx::Row;
 
+use crate::batching_connection::without_null_characters;
 use crate::event_registry::{EventRegistry, KeptEvent};
 use crate::unit_of_work::UnitOfWork;
 
@@ -227,6 +228,18 @@ impl<R: EventRegistry> PostgresEventStore<R> {
         expected_version: u64,
         written: Vec<KeptEvent>,
     ) -> Result<(), Appending> {
+        // What an event says is kept without a null character, which Postgres keeps in no text
+        // and refuses the append for, failing the command with it (`postgres_event_store.feature`).
+        // The site leaves them out of what it is sent; this is for one that came in another way.
+        // Left out before sealing, since a personal field is kept encrypted, where it cannot be
+        // seen, and would come back holding the character when it is read.
+        let written = written
+            .into_iter()
+            .map(|kept| KeptEvent {
+                data: without_null_characters(kept.data),
+                ..kept
+            })
+            .collect();
         let sealed = self
             .sealing
             .seal_all(stream, written)

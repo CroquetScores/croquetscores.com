@@ -386,6 +386,27 @@ fn an_event_of_the_other_kind(world: &mut Stores, called: String) {
     });
 }
 
+/// Adds an event of the example kind called `called` to those waiting to be appended, with a null
+/// character after its first letter, which is where what it says holds its name.
+///
+/// # Panics
+///
+/// Never in practice: who caused it and when are written as an id and a moment are.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "an event called {string} with a null character in what it says")]
+fn an_event_with_a_null_character(world: &mut Stores, called: String) {
+    let mut letters = called.chars();
+    let first: String = letters.next().into_iter().collect();
+    world.pending_events.push(ExampleEvent::Example {
+        called: format!("{first}\0{}", letters.as_str()),
+        by: caused_by(),
+        at: happened_at(),
+    });
+}
+
 /// Kept by writing to the table directly, around the store, so that the order the rows are held in
 /// is not the order of their versions.
 ///

@@ -508,6 +508,77 @@ fn the_object_is_written(world: &mut Batching, part: String, value: i64) {
     world.inserts("parts", json!({ part: value }).into());
 }
 
+// A null character, which Postgres keeps in no text, put between `before` and `after`.
+fn with_a_null_character_between(before: &str, after: &str) -> String {
+    format!("{before}\0{after}")
+}
+
+/// Adds a write of a text with a null character between `before` and `after` to the work, which
+/// batches or not as the step says.
+///
+/// # Panics
+///
+/// Where the scenario has already said the other of whether the work batches.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(
+    regex = r#"^text with a null character between "([^"]*)" and "([^"]*)" is written (while batching|without batching)$"#
+)]
+fn text_with_a_null_character(world: &mut Batching, before: String, after: String, how: String) {
+    world.does(
+        how == "while batching",
+        Doing::Write(
+            "insert into batched_values (name, text_value) values ('v', $1)".to_owned(),
+            vec![with_a_null_character_between(&before, &after).into()],
+        ),
+    );
+}
+
+/// Adds a write of an object with `part` being a text with a null character between `before` and
+/// `after` to the work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(
+    expr = "the object with the part {string} being text with a null character between {string} and {string} is written while batching"
+)]
+fn an_object_with_a_null_character(
+    world: &mut Batching,
+    part: String,
+    before: String,
+    after: String,
+) {
+    let text = with_a_null_character_between(&before, &after);
+    world.inserts("parts", json!({ part: text }).into());
+}
+
+/// Adds a write of a list of one text, with a null character between `before` and `after`, to the
+/// work, which batches.
+///
+/// # Panics
+///
+/// Where the scenario has already said the work does not batch.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(
+    expr = "a list of text with a null character between {string} and {string} is written while batching"
+)]
+fn a_list_with_a_null_character(world: &mut Batching, before: String, after: String) {
+    world.inserts(
+        "words",
+        vec![with_a_null_character_between(&before, &after)].into(),
+    );
+}
+
 /// Adds a write of `ten` less `less`, the minus against the place for the value, to the work, which
 /// batches.
 ///
@@ -832,6 +903,31 @@ async fn the_list_kept_is(world: &mut Batching, one: i32, two: i32, three: i32) 
 #[then(regex = r#"^the list of text kept is "(.*)" and "(.*)"$"#)]
 async fn the_list_of_text_kept_is(world: &mut Batching, one: String, two: String) {
     assert_eq!(world.kept::<Vec<String>>("words").await, vec![one, two]);
+}
+
+/// Does the work, and checks the list of text kept is `text` alone.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another list is kept.
+#[then(regex = r#"^the list of text kept is "([^"]*)"$"#)]
+async fn the_list_of_one_text_kept_is(world: &mut Batching, text: String) {
+    assert_eq!(world.kept::<Vec<String>>("words").await, vec![text]);
+}
+
+/// Does the work, and checks the object kept has only `part`, being the text `text`.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database or it cannot be read, or
+/// where another object is kept.
+#[then(expr = "the object kept has the part {string} being {string}")]
+async fn the_object_kept_has_the_text(world: &mut Batching, part: String, text: String) {
+    assert_eq!(
+        world.kept::<serde_json::Value>("parts").await,
+        json!({ part: text })
+    );
 }
 
 /// Does the work, and checks the object kept has only `part`, being `value`.
