@@ -1,5 +1,5 @@
 //! The steps of `help_search_configurations.feature`, carried out against
-//! `rust/crates/web/src/help_search_configurations.rs`, and the help as it is on disk in
+//! `src/crates/web/src/help_search_configurations.rs`, and the help as it is on disk in
 //! `docs/help`. Not a harness of cargo's: cucumber reads the feature and calls these, and there
 //! are no tests besides (`AI.md` section 1).
 // Under a name the steps beneath never use themselves, since the check that nothing beneath names
@@ -137,7 +137,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/web-units/help_search_configurations.feature"
+                "/../../../specs/web-units/help_search_configurations.feature"
             )),
     );
 }

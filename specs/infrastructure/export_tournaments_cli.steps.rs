@@ -3342,7 +3342,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/export_tournaments_cli.feature"
+            "/../../../specs/infrastructure/export_tournaments_cli.feature"
         ))
         .await;
     database::finish().await;

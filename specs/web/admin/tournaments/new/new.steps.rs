@@ -1,5 +1,5 @@
 //! The new tournament page (`new.feature`), and the steps that read and fill in any of the admin's
-//! forms, which the features of the other forms say in the same words. The TypeScript is
+//! forms, which the features of the other forms say in the same words. The TypeScript was
 //! `specs/web/admin/tournaments/new/new.steps.ts`.
 //!
 //! The admin draws the form itself, after asking the API what the website offers, so a step reads

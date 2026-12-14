@@ -1,6 +1,6 @@
 //! What a commentary has kept, as a reader of its pages reads it: its comments on the commentary's
 //! page, and its writer, and the tournament's commentaries on their list. The commentary is found
-//! by pressing its title on that list. The TypeScript harness's is
+//! by pressing its title on that list. The TypeScript harness's was
 //! `specs/web/support/commentaryPages.ts`.
 use cucumber::then;
 use playwright_rs::Locator;

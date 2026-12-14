@@ -1,6 +1,6 @@
 //! Several players entered in a competition through the website's own interface
 //! (`competition_players.feature`), asked as the Add Players dialog asks: a plain request with the
-//! session the manager holds. The TypeScript is
+//! session the manager holds. The TypeScript was
 //! `specs/web/api/site/competition-players/competitionPlayers.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
@@ -12,7 +12,7 @@ use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
 
 /// The players the scenario has chosen so far, kept beside the world rather than on it, which
-/// every scenario in `specs/rust/web` shares.
+/// every scenario in `specs/web` shares.
 #[derive(Debug, Default)]
 struct Chosen(Vec<String>);
 

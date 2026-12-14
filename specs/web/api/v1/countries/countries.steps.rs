@@ -1,5 +1,5 @@
 //! The public API's list of countries and their regions (`countries.feature`), asked as an app asks:
-//! plain requests, with the key as a bearer token when it has one. The TypeScript is
+//! plain requests, with the key as a bearer token when it has one. The TypeScript was
 //! `specs/web/api/v1/countries/countries.steps.ts`.
 use std::sync::LazyLock;
 

@@ -3,7 +3,7 @@
 //! a bar looked at too soon is not yet there, and would read as one with nothing in it.
 //!
 //! Whether a section is marked as the page being read is asked as the public side's section bar
-//! is (`navigation.steps.rs`), since it is the same bar. The TypeScript is
+//! is (`navigation.steps.rs`), since it is the same bar. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/TournamentSections.steps.ts`.
 use cucumber::then;
 use playwright_rs::BoundingBox;

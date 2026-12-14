@@ -26,7 +26,7 @@ async fn main() {
         .max_concurrent_scenarios(1)
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/password_hasher.feature"
+            "/../../../specs/application/password_hasher.feature"
         ))
         .await;
 }

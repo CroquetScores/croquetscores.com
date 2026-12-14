@@ -1,4 +1,4 @@
-//! The steps of `help_pages.feature`, carried out against `rust/crates/web/src/help_pages.rs`.
+//! The steps of `help_pages.feature`, carried out against `src/crates/web/src/help_pages.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 use croquetscores_web::help_pages::{ConvertedHelpPage, convert_help_page};
@@ -388,6 +388,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Help::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/help_pages.feature"
+        "/../../../specs/web-units/help_pages.feature"
     )));
 }

@@ -1,6 +1,6 @@
 //! A tournament's teams added and changed through the API (`tournament_teams.feature`), asked as the
 //! website's page or an app asks: a plain request, signed in by a session, a key or neither, as
-//! the scenario chose. The TypeScript is
+//! the scenario chose. The TypeScript was
 //! `specs/web/api/v1/tournament-teams/tournamentTeams.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;

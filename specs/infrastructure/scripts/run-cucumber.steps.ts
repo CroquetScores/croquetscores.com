@@ -129,8 +129,7 @@ Then("the runner passes", function (this: SpecWorld) {
   assert.equal(answer(this).status, 0, answer(this).said);
 });
 
-// Cucumber's own count, "1 scenario (1 skipped)" or "7 scenarios (7 skipped)",
-// summed over the runs, since a feature of each family is a run of its own.
+// Cucumber's own count, "1 scenario (1 skipped)" or "7 scenarios (7 skipped)".
 const scenariosRun = (said: string): number =>
   [...said.matchAll(/^(\d+) scenarios? \(/gm)].reduce(
     (total, [, count]) => total + Number(count),

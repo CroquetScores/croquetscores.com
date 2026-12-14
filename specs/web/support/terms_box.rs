@@ -1,6 +1,6 @@
 //! The box on the forms that ask a reader to agree to the terms for those who write: ticked as a
 //! reader ticks it, and asked of what it is labelled and where its link leads. The TypeScript
-//! harness's is `specs/web/support/termsBox.ts`.
+//! harness's was `specs/web/support/termsBox.ts`.
 use cucumber::{given, then, when};
 use serde::Deserialize;
 

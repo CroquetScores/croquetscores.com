@@ -1,6 +1,6 @@
 //! Where one thing on a page is drawn against another: on one line, beside it or on a row beneath
 //! it. Here rather than in any one page's steps, because every view that shows a player is held
-//! to the same rules. A pixel either way is a rounding, not a place. The TypeScript harness's is
+//! to the same rules. A pixel either way is a rounding, not a place. The TypeScript harness's was
 //! `specs/web/support/placed.ts`.
 use playwright_rs::Locator;
 use playwright_rs::protocol::BoundingBox;

@@ -123,6 +123,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Starting::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/trusted_proxy.feature"
+        "/../../../specs/web-units/trusted_proxy.feature"
     )));
 }

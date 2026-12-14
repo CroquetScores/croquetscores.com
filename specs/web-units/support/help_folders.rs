@@ -65,7 +65,7 @@ pub fn tag_of(folder: &str) -> String {
         "swedish" => SWEDISH.tag,
         "welsh" => WELSH.tag,
         _ => panic!(
-            "There is no language called {folder} in specs/rust/web-units/support/help_folders.rs."
+            "There is no language called {folder} in specs/web-units/support/help_folders.rs."
         ),
     }
     .to_owned()

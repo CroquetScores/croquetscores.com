@@ -1,5 +1,5 @@
 //! The steps of `help_library.feature`, carried out against
-//! `rust/crates/web/src/help_library.rs`, over a folder of pages and pictures written for each
+//! `src/crates/web/src/help_library.rs`, over a folder of pages and pictures written for each
 //! scenario as the build writes them. Not a harness of cargo's: cucumber reads the feature and
 //! calls these, and there are no tests besides (`AI.md` section 1).
 #[path = "support/scenario_folders.rs"]
@@ -304,7 +304,7 @@ fn main() {
                 })
                 .run_and_exit(concat!(
                     env!("CARGO_MANIFEST_DIR"),
-                    "/../../../specs/rust/web-units/help_library.feature"
+                    "/../../../specs/web-units/help_library.feature"
                 )),
         );
 }

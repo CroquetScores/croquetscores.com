@@ -517,7 +517,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/migrate.feature"
+            "/../../../specs/infrastructure/migrate.feature"
         ))
         .await;
     database::finish().await;

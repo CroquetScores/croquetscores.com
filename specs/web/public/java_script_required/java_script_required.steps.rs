@@ -1,5 +1,5 @@
 //! The page a reader without scripting is sent to from the register page, which says why. The
-//! TypeScript steps are `specs/web/public/java-script-required/javaScriptRequired.steps.ts`.
+//! TypeScript steps were `specs/web/public/java-script-required/javaScriptRequired.steps.ts`.
 use cucumber::{then, when};
 use url::Url;
 

@@ -2,7 +2,7 @@
 //! features about accounts: what the stand-in for the rankings' site holds and how it answers, and
 //! the players kept, read back from where anybody would read them through `KeepsWorldRankings`.
 //! What the stand-in is and what keeps the players are for the infrastructure's steps to say
-//! (`specs/rust/infrastructure/support/world_ranking_site.rs`). Included by the steps of every
+//! (`specs/infrastructure/support/world_ranking_site.rs`). Included by the steps of every
 //! feature about the world rankings.
 use std::sync::Arc;
 use std::sync::atomic::Ordering;

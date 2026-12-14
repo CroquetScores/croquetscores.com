@@ -1,5 +1,5 @@
 //! The page that starts a commentary, in a real browser. The title is typed as a reader types it,
-//! and the dialog submitted by its button. The TypeScript steps are
+//! and the dialog submitted by its button. The TypeScript steps were
 //! `specs/web/public/start-commentary/startCommentary.steps.ts`.
 use cucumber::{given, then};
 

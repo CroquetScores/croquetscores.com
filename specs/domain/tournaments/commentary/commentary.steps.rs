@@ -1,5 +1,5 @@
 //! The steps of the commentary's five features, start, change the title, add, edit and delete a
-//! comment, carried out against `rust/crates/domain/src/tournaments/commentary.rs`. Not a harness
+//! comment, carried out against `src/crates/domain/src/tournaments/commentary.rs`. Not a harness
 //! of cargo's: cucumber reads the features and calls these, and there are no tests besides (`AI.md`
 //! section 1).
 #[path = "../../support/aggregate_features.rs"]
@@ -1060,7 +1060,7 @@ fn main() {
     // aggregate's, as `aggregate_features` chooses them.
     let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/commentary"
+        "/../../../specs/domain/tournaments/commentary"
     );
     futures::executor::block_on(
         Commentaries::cucumber()

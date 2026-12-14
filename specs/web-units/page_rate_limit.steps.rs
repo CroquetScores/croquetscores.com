@@ -1,5 +1,5 @@
-//! The steps of `page_rate_limit.feature`, carried out against `rust/crates/web/src/page_limit.rs`
-//! laid over the application as the composition root builds it (`rust/crates/web/src/server.rs`),
+//! The steps of `page_rate_limit.feature`, carried out against `src/crates/web/src/page_limit.rs`
+//! laid over the application as the composition root builds it (`src/crates/web/src/server.rs`),
 //! with the site's own events, over Postgres, and asked in process; and against the loader the
 //! site's settings are read by, which is where the allowance is refused. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
@@ -447,7 +447,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/page_rate_limit.feature"
+            "/../../../specs/web-units/page_rate_limit.feature"
         ))
         .await;
     scenario_database::finish().await;

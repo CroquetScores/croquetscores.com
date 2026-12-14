@@ -1,7 +1,7 @@
 //! The world and the steps of the projecting store's feature. What stands behind "an event store
 //! with projections", the store the projecting store stands in front of, and where a projection
 //! keeps its notes, are for the infrastructure's steps to say
-//! (`specs/rust/infrastructure/support/postgres_projecting.rs`), since the feature is written for
+//! (`specs/infrastructure/support/postgres_projecting.rs`), since the feature is written for
 //! any store and these steps may name none. Included by the steps of the feature.
 use std::collections::HashMap;
 use std::fmt;

@@ -1,6 +1,6 @@
 //! What is done to a competition's player by asking (`competition_player_actions.feature`), asked as
 //! the website's page or an app asks: a plain request with no body, signed in by a session, a key
-//! or neither, as the scenario chose. The TypeScript is
+//! or neither, as the scenario chose. The TypeScript was
 //! `specs/web/api/v1/competition-player-actions/competitionPlayerActions.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;

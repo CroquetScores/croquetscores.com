@@ -1,5 +1,5 @@
 //! The steps of `scoring_fraction.feature`, carried out against
-//! `rust/crates/domain/src/tournaments/competition/value_objects/scoring_fraction.rs`. Not a
+//! `src/crates/domain/src/tournaments/competition/value_objects/scoring_fraction.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
 use std::str::FromStr;
@@ -188,6 +188,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Worlds::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/competition/value_objects/scoring_fraction.feature"
+        "/../../../specs/domain/tournaments/competition/value_objects/scoring_fraction.feature"
     )));
 }

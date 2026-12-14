@@ -1,5 +1,5 @@
 //! The steps of `carry_forward.feature`, carried out against
-//! `rust/crates/domain/src/tournaments/competition/value_objects/carry_forward.rs`. Not a harness
+//! `src/crates/domain/src/tournaments/competition/value_objects/carry_forward.rs`. Not a harness
 //! of cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::{
@@ -256,6 +256,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Worlds::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/competition/value_objects/carry_forward.feature"
+        "/../../../specs/domain/tournaments/competition/value_objects/carry_forward.feature"
     )));
 }

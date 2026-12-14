@@ -1,6 +1,6 @@
 //! What is the page of the tournaments between two days' own. What its list shares with the home
-//! page's and a year's is said in `specs/rust/web/support/tournament_lists.rs`. The TypeScript
-//! steps are `specs/web/public/tournaments-in-days/tournamentsInDays.steps.ts`.
+//! page's and a year's is said in `specs/web/support/tournament_lists.rs`. The TypeScript
+//! steps were `specs/web/public/tournaments-in-days/tournamentsInDays.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 

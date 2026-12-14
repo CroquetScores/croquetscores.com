@@ -1,5 +1,5 @@
 //! What stands in for Google in a scenario: a server of the run's own that plays Google's part in
-//! OpenID Connect, saying whatever the scenario has Google say. The TypeScript harness's is
+//! OpenID Connect, saying whatever the scenario has Google say. The TypeScript harness's was
 //! `specs/web/support/googleStandIn.ts`.
 //!
 //! It answers where Google answers — the page a reader is sent to, the endpoint a code is

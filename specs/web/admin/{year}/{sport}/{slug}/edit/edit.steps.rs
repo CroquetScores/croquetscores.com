@@ -1,7 +1,7 @@
 //! The edit page is the new tournament form begun as the tournament is, so the steps that read
 //! and fill the form are the form's own (`new.steps.rs`). These are what changing a tournament adds:
 //! opening it where the tournament is, the tournament being something the form should begin as,
-//! and what is kept. The TypeScript is `specs/web/admin/{year}/{sport}/{slug}/edit/edit.steps.ts`.
+//! and what is kept. The TypeScript was `specs/web/admin/{year}/{sport}/{slug}/edit/edit.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
 use serde_json::{Map, Value, json};

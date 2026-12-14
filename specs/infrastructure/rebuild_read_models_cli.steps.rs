@@ -995,7 +995,7 @@ async fn main() {
         })
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/rebuild_read_models_cli.feature"
+            "/../../../specs/infrastructure/rebuild_read_models_cli.feature"
         ))
         .await;
 }

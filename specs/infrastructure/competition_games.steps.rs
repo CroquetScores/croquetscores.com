@@ -34,7 +34,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/competition_games.feature"
+            "/../../../specs/infrastructure/competition_games.feature"
         ))
         .await;
     database::finish().await;

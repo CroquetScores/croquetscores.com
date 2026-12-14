@@ -1,5 +1,5 @@
 //! The steps of `errors.feature`, carried out against the site as the composition root serves it
-//! (`rust/crates/web/src/server.rs`), over Postgres. Not a harness of cargo's: cucumber reads the
+//! (`src/crates/web/src/server.rs`), over Postgres. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
 //! The example requests and the example range are the application's own examples, so that "the
@@ -872,7 +872,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/errors.feature"
+            "/../../../specs/web-units/errors.feature"
         ))
         .await;
     scenario_database::finish().await;

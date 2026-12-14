@@ -2,15 +2,15 @@
 // and then serves the site, with the settings in .env.
 //
 // The Rust programs read their settings from the environment alone, and not
-// from a .env beside them (rust/crates/web/src/bin/site.rs), so node is
+// from a .env beside them (src/crates/web/src/bin/site.rs), so node is
 // started with --env-file=.env, and whatever it starts is given what that put
 // in its environment.
 //
-// Run through cargo rather than from rust/target/debug, so that a change to
+// Run through cargo rather than from src/target/debug, so that a change to
 // the Rust code is built before it is served, and so that the program is found
 // by its name on Windows, where it ends in .exe, as well as everywhere else.
-// cargo is run in rust/, since rustup chooses the toolchain by the folder it is
-// run in and finds rust/rust-toolchain.toml only there.
+// cargo is run in src/, since rustup chooses the toolchain by the folder it is
+// run in and finds src/rust-toolchain.toml only there.
 // The migrations are applied first, as the specs of the website alone apply
 // them before they start the site (SETUP.md §8.3), since the site does not
 // apply them itself.
@@ -23,7 +23,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const workspace = join(root, "rust");
+const workspace = join(root, "src");
 
 // What the site is stopped with by whoever started it: Ctrl+C, or a terminal
 // or an editor closing it.

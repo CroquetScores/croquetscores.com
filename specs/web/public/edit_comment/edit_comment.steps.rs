@@ -1,6 +1,6 @@
 //! A comment's own page, where the commentary's writer edits it or deletes it, in a real browser.
 //! What is typed into its box, and sent, is the commentary page's (`commentary.steps.rs`). The
-//! TypeScript steps are `specs/web/public/edit-comment/editComment.steps.ts`.
+//! TypeScript steps were `specs/web/public/edit-comment/editComment.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::{AriaRole, Locator};
 use regex::Regex;

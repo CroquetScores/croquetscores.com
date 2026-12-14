@@ -1,6 +1,6 @@
 //! A tournament's Players tab (`players_tab.feature`), and the lists drawn as its own is: a
 //! tournament's teams, a team's players, and a competition's players, which it lists as those
-//! playing and the withdrawn rather than those in use and the archived. The TypeScript is
+//! playing and the withdrawn rather than those in use and the archived. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/players/players-tab.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::FilterOptions;

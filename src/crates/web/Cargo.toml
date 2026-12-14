@@ -7,11 +7,11 @@ publish.workspace = true
 
 [lib]
 # Nothing here is tested by a doctest or a unit test: what is worth testing is stated as
-# behaviour, in specs/rust/web-units, and carried out by the targets below.
+# behaviour, in specs/web-units, and carried out by the targets below.
 doctest = false
 
 # The site as a command, which the service on the server runs and the specs of the website alone
-# start (specs/web/support/site.ts). Named for the site, since it is put where every program cargo
+# start (specs/web/support/site.rs). Named for the site, since it is put where every program cargo
 # builds is put.
 [[bin]]
 name = "croquetscores-site"
@@ -58,27 +58,27 @@ path = "src/bin/summarise_log.rs"
 
 [[test]]
 name = "address_to_log"
-path = "../../../specs/rust/web-units/address_to_log.steps.rs"
+path = "../../../specs/web-units/address_to_log.steps.rs"
 harness = false
 
 [[test]]
 name = "advantage_golf_croquet"
-path = "../../../specs/rust/web-units/advantage_golf_croquet.steps.rs"
+path = "../../../specs/web-units/advantage_golf_croquet.steps.rs"
 harness = false
 
 [[test]]
 name = "afrikaans"
-path = "../../../specs/rust/web-units/languages/afrikaans.steps.rs"
+path = "../../../specs/web-units/languages/afrikaans.steps.rs"
 harness = false
 
 [[test]]
 name = "assets"
-path = "../../../specs/rust/web-units/assets.steps.rs"
+path = "../../../specs/web-units/assets.steps.rs"
 harness = false
 
 [[test]]
 name = "asset_names"
-path = "../../../specs/rust/web-units/asset_names.steps.rs"
+path = "../../../specs/web-units/asset_names.steps.rs"
 harness = false
 
 # The site's key changed by the composition root, built with the site's own events over Postgres.
@@ -86,256 +86,256 @@ harness = false
 # started.
 [[test]]
 name = "changing_the_site_key"
-path = "../../../specs/rust/web-units/changing_the_site_key.steps.rs"
+path = "../../../specs/web-units/changing_the_site_key.steps.rs"
 harness = false
 
 [[test]]
 name = "country_order"
-path = "../../../specs/rust/web-units/country_order.steps.rs"
+path = "../../../specs/web-units/country_order.steps.rs"
 harness = false
 
 [[test]]
 name = "cross_site"
-path = "../../../specs/rust/web-units/cross_site.steps.rs"
+path = "../../../specs/web-units/cross_site.steps.rs"
 harness = false
 
 [[test]]
 name = "czech"
-path = "../../../specs/rust/web-units/languages/czech.steps.rs"
+path = "../../../specs/web-units/languages/czech.steps.rs"
 harness = false
 
 [[test]]
 name = "egyptian"
-path = "../../../specs/rust/web-units/languages/egyptian.steps.rs"
+path = "../../../specs/web-units/languages/egyptian.steps.rs"
 harness = false
 
 [[test]]
 name = "database_outage"
-path = "../../../specs/rust/web-units/database_outage.steps.rs"
+path = "../../../specs/web-units/database_outage.steps.rs"
 harness = false
 
 # What the site answers when its database cannot be reached, or every connection to it is in use,
 # laid over the application as the composition root builds it, with the site's own events.
 [[test]]
 name = "database_unavailable"
-path = "../../../specs/rust/web-units/database_unavailable.steps.rs"
+path = "../../../specs/web-units/database_unavailable.steps.rs"
 harness = false
 
 # How a form is drawn as a dialog, opened in a browser on the example form form.feature has.
 [[test]]
 name = "dialog"
-path = "../../../specs/rust/web-units/dialog.steps.rs"
+path = "../../../specs/web-units/dialog.steps.rs"
 harness = false
 
 [[test]]
 name = "email_queue_sending"
-path = "../../../specs/rust/web-units/email_queue_sending.steps.rs"
+path = "../../../specs/web-units/email_queue_sending.steps.rs"
 harness = false
 
 [[test]]
 name = "email_writer"
-path = "../../../specs/rust/web-units/email_writer.steps.rs"
+path = "../../../specs/web-units/email_writer.steps.rs"
 harness = false
 
 # The error report, as the site the composition root serves tells it of its failures.
 [[test]]
 name = "error_report"
-path = "../../../specs/rust/web-units/error_report.steps.rs"
+path = "../../../specs/web-units/error_report.steps.rs"
 harness = false
 
 [[test]]
 name = "errors"
-path = "../../../specs/rust/web-units/errors.steps.rs"
+path = "../../../specs/web-units/errors.steps.rs"
 harness = false
 
 # The first of the features that open a page in a browser, with the support they share in
-# specs/rust/web-units/support/browser.rs.
+# specs/web-units/support/browser.rs.
 [[test]]
 name = "form"
-path = "../../../specs/rust/web-units/form.steps.rs"
+path = "../../../specs/web-units/form.steps.rs"
 harness = false
 
 [[test]]
 name = "german"
-path = "../../../specs/rust/web-units/languages/german.steps.rs"
+path = "../../../specs/web-units/languages/german.steps.rs"
 harness = false
 
 [[test]]
 name = "greek"
-path = "../../../specs/rust/web-units/languages/greek.steps.rs"
+path = "../../../specs/web-units/languages/greek.steps.rs"
 harness = false
 
 [[test]]
 name = "handicap_shown"
-path = "../../../specs/rust/web-units/handicap_shown.steps.rs"
+path = "../../../specs/web-units/handicap_shown.steps.rs"
 harness = false
 
 [[test]]
 name = "help_build"
-path = "../../../specs/rust/web-units/help_build.steps.rs"
+path = "../../../specs/web-units/help_build.steps.rs"
 harness = false
 
 [[test]]
 name = "help_library"
-path = "../../../specs/rust/web-units/help_library.steps.rs"
+path = "../../../specs/web-units/help_library.steps.rs"
 harness = false
 
 [[test]]
 name = "help_pages"
-path = "../../../specs/rust/web-units/help_pages.steps.rs"
+path = "../../../specs/web-units/help_pages.steps.rs"
 harness = false
 
 [[test]]
 name = "help_pages_to_search"
-path = "../../../specs/rust/web-units/help_pages_to_search.steps.rs"
+path = "../../../specs/web-units/help_pages_to_search.steps.rs"
 harness = false
 
 [[test]]
 name = "help_search_configurations"
-path = "../../../specs/rust/web-units/help_search_configurations.steps.rs"
+path = "../../../specs/web-units/help_search_configurations.steps.rs"
 harness = false
 
 [[test]]
 name = "help_synonyms"
-path = "../../../specs/rust/web-units/help_synonyms.steps.rs"
+path = "../../../specs/web-units/help_synonyms.steps.rs"
 harness = false
 
 [[test]]
 name = "help_search"
-path = "../../../specs/rust/web-units/help_search.steps.rs"
+path = "../../../specs/web-units/help_search.steps.rs"
 harness = false
 
 # Every word a form and a page saying something went wrong show is in the reader's language,
 # opened in a browser on the example form form.feature has and two example pages that fail.
 [[test]]
 name = "language"
-path = "../../../specs/rust/web-units/language.steps.rs"
+path = "../../../specs/web-units/language.steps.rs"
 harness = false
 
 # The language and the theme a request is read as, which language.rs and theme.rs each decide.
 [[test]]
 name = "language_and_theme"
-path = "../../../specs/rust/web-units/language_and_theme.steps.rs"
+path = "../../../specs/web-units/language_and_theme.steps.rs"
 harness = false
 
 [[test]]
 name = "languages"
-path = "../../../specs/rust/web-units/languages.steps.rs"
+path = "../../../specs/web-units/languages.steps.rs"
 harness = false
 
 # The layout, with the account menu, the text size script and the offer to install the site,
 # which are drawn only as parts of it.
 [[test]]
 name = "layout"
-path = "../../../specs/rust/web-units/layout.steps.rs"
+path = "../../../specs/web-units/layout.steps.rs"
 harness = false
 
 [[test]]
 name = "latvian"
-path = "../../../specs/rust/web-units/languages/latvian.steps.rs"
+path = "../../../specs/web-units/languages/latvian.steps.rs"
 harness = false
 
 # The switch for maintenance, laid over the application as the composition root builds it, with the
 # site's own events, so that a reader's account can be looked up as a session's is.
 [[test]]
 name = "maintenance"
-path = "../../../specs/rust/web-units/maintenance.steps.rs"
+path = "../../../specs/web-units/maintenance.steps.rs"
 harness = false
 
 # Apart from the layout, since what writers write in Markdown is drawn for more than the
 # layout's subtitle: a commentary's comments are drawn the same way.
 [[test]]
 name = "markdown"
-path = "../../../specs/rust/web-units/markdown.steps.rs"
+path = "../../../specs/web-units/markdown.steps.rs"
 harness = false
 
 [[test]]
 name = "norwegian"
-path = "../../../specs/rust/web-units/languages/norwegian.steps.rs"
+path = "../../../specs/web-units/languages/norwegian.steps.rs"
 harness = false
 
 [[test]]
 name = "portuguese"
-path = "../../../specs/rust/web-units/languages/portuguese.steps.rs"
+path = "../../../specs/web-units/languages/portuguese.steps.rs"
 harness = false
 
 # The limit on pages, laid over the application as the composition root builds it, with the
 # site's own events, as the maintenance switch is.
 [[test]]
 name = "page_rate_limit"
-path = "../../../specs/rust/web-units/page_rate_limit.steps.rs"
+path = "../../../specs/web-units/page_rate_limit.steps.rs"
 harness = false
 
 [[test]]
 name = "reader"
-path = "../../../specs/rust/web-units/reader.steps.rs"
+path = "../../../specs/web-units/reader.steps.rs"
 harness = false
 
 # The read models made again through the site, from the events a site of the scenario's own
 # keeps, with its pages opened in a browser on a socket of the scenario's own.
 [[test]]
 name = "rebuilding_read_models"
-path = "../../../specs/rust/web-units/rebuilding_read_models.steps.rs"
+path = "../../../specs/web-units/rebuilding_read_models.steps.rs"
 harness = false
 
 [[test]]
 name = "request_log"
-path = "../../../specs/rust/web-units/request_log.steps.rs"
+path = "../../../specs/web-units/request_log.steps.rs"
 harness = false
 
 [[test]]
 name = "requested_at"
-path = "../../../specs/rust/web-units/requested_at.steps.rs"
+path = "../../../specs/web-units/requested_at.steps.rs"
 harness = false
 
 [[test]]
 name = "route_check"
-path = "../../../specs/rust/web-units/route_check.steps.rs"
+path = "../../../specs/web-units/route_check.steps.rs"
 harness = false
 
 [[test]]
 name = "search_engines"
-path = "../../../specs/rust/web-units/search_engines.steps.rs"
+path = "../../../specs/web-units/search_engines.steps.rs"
 harness = false
 
 [[test]]
 name = "security_headers"
-path = "../../../specs/rust/web-units/security_headers.steps.rs"
+path = "../../../specs/web-units/security_headers.steps.rs"
 harness = false
 
 [[test]]
 name = "server"
-path = "../../../specs/rust/web-units/server.steps.rs"
+path = "../../../specs/web-units/server.steps.rs"
 harness = false
 
 [[test]]
 name = "site"
-path = "../../../specs/rust/web-units/site.steps.rs"
+path = "../../../specs/web-units/site.steps.rs"
 harness = false
 
 [[test]]
 name = "sitemap"
-path = "../../../specs/rust/web-units/sitemap.steps.rs"
+path = "../../../specs/web-units/sitemap.steps.rs"
 harness = false
 
 [[test]]
 name = "spanish"
-path = "../../../specs/rust/web-units/languages/spanish.steps.rs"
+path = "../../../specs/web-units/languages/spanish.steps.rs"
 harness = false
 
 [[test]]
 name = "swedish"
-path = "../../../specs/rust/web-units/languages/swedish.steps.rs"
+path = "../../../specs/web-units/languages/swedish.steps.rs"
 harness = false
 
 [[test]]
 name = "test_control"
-path = "../../../specs/rust/web-units/test_control.steps.rs"
+path = "../../../specs/web-units/test_control.steps.rs"
 harness = false
 
 [[test]]
 name = "test_control_event_store"
-path = "../../../specs/rust/web-units/test_control_event_store.steps.rs"
+path = "../../../specs/web-units/test_control_event_store.steps.rs"
 harness = false
 
 # The test control's stand-in for reCAPTCHA and Have I Been Pwned, asked alone, and which of it
@@ -343,27 +343,27 @@ harness = false
 # given a token forgets what it kept by emptying its database.
 [[test]]
 name = "test_control_reader_check"
-path = "../../../specs/rust/web-units/test_control_reader_check.steps.rs"
+path = "../../../specs/web-units/test_control_reader_check.steps.rs"
 harness = false
 
 [[test]]
 name = "test_locale"
-path = "../../../specs/rust/web-units/test_locale.steps.rs"
+path = "../../../specs/web-units/test_locale.steps.rs"
 harness = false
 
 [[test]]
 name = "theme"
-path = "../../../specs/rust/web-units/theme.steps.rs"
+path = "../../../specs/web-units/theme.steps.rs"
 harness = false
 
 [[test]]
 name = "trusted_proxy"
-path = "../../../specs/rust/web-units/trusted_proxy.steps.rs"
+path = "../../../specs/web-units/trusted_proxy.steps.rs"
 harness = false
 
 [[test]]
 name = "welsh"
-path = "../../../specs/rust/web-units/languages/welsh.steps.rs"
+path = "../../../specs/web-units/languages/welsh.steps.rs"
 harness = false
 
 [lints]

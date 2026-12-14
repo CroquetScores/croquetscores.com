@@ -2,7 +2,7 @@
 //! page's two lists (`home.feature`) and a year's (`year.feature`), each a table, narrowed together
 //! by a filter, with the years there are tournaments in as the secondary navigation. Here rather
 //! than beside either feature's steps because both say the same words, and two definitions of the
-//! same words leave cucumber unable to choose between them. The TypeScript harness's is
+//! same words leave cucumber unable to choose between them. The TypeScript harness's was
 //! `specs/web/support/tournamentLists.ts`.
 //!
 //! A list is named as a scenario names it, "recent results" or "year's tournaments", and every

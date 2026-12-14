@@ -2,7 +2,7 @@
 //! tournaments kept in Postgres, on a database of the scenario's own
 //! (`infrastructure/support/kept_accounts.rs`), and each part of the application, stood up over
 //! them as the site stands it up, with what the scenarios ask of it put around what it is given.
-//! The world and the steps are the application's (`specs/rust/application/support/accounts.rs` and
+//! The world and the steps are the application's (`specs/application/support/accounts.rs` and
 //! those beside it), which ask what keeps the accounts through `KeepsAccounts` and send what they
 //! ask through the mediator put together here. Included by the steps of every feature of the
 //! application about accounts.

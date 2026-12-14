@@ -1,7 +1,7 @@
 //! The public API's answer to what a key may do in a tournament (`permissions.feature`), asked as an
 //! app asks: plain requests, with the key as a bearer token. A key is made as its owner makes one,
 //! by the page that makes them, so that nothing of the site's code is named here. The TypeScript
-//! is `specs/web/api/v1/permissions/permissions.steps.ts`.
+//! was `specs/web/api/v1/permissions/permissions.steps.ts`.
 use cucumber::{then, when};
 use serde_json::{Value, json};
 

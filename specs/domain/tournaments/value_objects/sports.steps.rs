@@ -1,5 +1,5 @@
 //! The steps of `sports.feature`, carried out against
-//! `rust/crates/domain/src/tournaments/value_objects/sports.rs`. Not a harness of cargo's: cucumber
+//! `src/crates/domain/src/tournaments/value_objects/sports.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
@@ -162,7 +162,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/domain/tournaments/value_objects/sports.feature"
+                "/../../../specs/domain/tournaments/value_objects/sports.feature"
             )),
     );
 }

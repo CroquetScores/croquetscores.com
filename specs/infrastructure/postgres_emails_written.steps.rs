@@ -264,7 +264,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/postgres_emails_written.feature"
+            "/../../../specs/infrastructure/postgres_emails_written.feature"
         ))
         .await;
     database::finish().await;

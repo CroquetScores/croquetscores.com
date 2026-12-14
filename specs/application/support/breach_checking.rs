@@ -2,7 +2,7 @@
 //! held to as well, adding steps of its own: so they are written in the same words, and each step
 //! is defined once, here. What stands behind "a breached password check", and the service it asks,
 //! is for the infrastructure's steps to say
-//! (`specs/rust/infrastructure/support/have_i_been_pwned.rs`), since the feature is written for any
+//! (`specs/infrastructure/support/have_i_been_pwned.rs`), since the feature is written for any
 //! check and these steps may name none. Included by the steps of both features.
 use std::sync::Arc;
 

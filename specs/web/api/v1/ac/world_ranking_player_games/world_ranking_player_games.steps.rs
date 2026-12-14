@@ -3,7 +3,7 @@
 //! bearer token when it has one. What the answers about a page, a mark and a date say is read by
 //! the steps the tournaments' list already has (`tournaments.steps.rs`), and "no games are listed"
 //! is the competition's (`competition.steps.rs`), which reads the same field of an answer. The
-//! TypeScript is
+//! TypeScript was
 //! `specs/web/api/v1/ac/world-ranking-player-games/worldRankingPlayerGames.steps.ts`.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};

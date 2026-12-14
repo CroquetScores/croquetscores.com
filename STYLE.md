@@ -150,4 +150,4 @@ These hold everywhere and are not a matter of taste:
 - The navigation opens and closes with JavaScript switched off, and is inline from `40rem` while the window is wider than it is tall.
 - The admin SPA imports the same stylesheet and renders in the same vocabulary.
 - Light and dark both read correctly, and neither is an inversion of the other done badly.
-- `npm run lint`, `npm run typecheck`, `npm run build` and `npm test` are all clean.
+- `npm run lint`, `npm run typecheck` and `npm run build` are all clean, and the scenarios of the pages pass (`cargo test --locked --test web` and the web crate's layout and theme targets, in `src/`).

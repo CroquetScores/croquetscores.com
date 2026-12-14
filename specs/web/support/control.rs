@@ -1,7 +1,7 @@
 //! What a scenario asks of the site that no page lets it ask: accounts to be there, a reader to be
 //! signed in, the time to be something. Spoken to the site's test control by address, with the
 //! token the run made up, so that nothing of the site's code is loaded here. The TypeScript
-//! harness's is `specs/web/support/control.ts`, and each function here is named as its own is
+//! harness's was `specs/web/support/control.ts`, and each function here is named as its own is
 //! there, in Rust's casing.
 use std::sync::Mutex;
 

@@ -1,5 +1,5 @@
 //! The steps of `api_key_label.feature`, carried out against
-//! `rust/crates/domain/src/accounts/value_objects/api_key_label.rs`. Not a harness of cargo's:
+//! `src/crates/domain/src/accounts/value_objects/api_key_label.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::accounts::value_objects::api_key_label::{ApiKeyLabel, ApiKeyLabelCode};
 use croquetscores_domain::validation::{Code, ValidationError};
@@ -119,6 +119,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Labels::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/accounts/value_objects/api_key_label.feature"
+        "/../../../specs/domain/accounts/value_objects/api_key_label.feature"
     )));
 }

@@ -358,7 +358,7 @@ async fn main() {
         })
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/build_version.feature"
+            "/../../../specs/infrastructure/build_version.feature"
         ))
         .await;
 }

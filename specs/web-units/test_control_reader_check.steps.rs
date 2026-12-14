@@ -1,7 +1,7 @@
 //! The steps of `test_control_reader_check.feature`, carried out against the test control's
 //! stand-in for reCAPTCHA and Have I Been Pwned
-//! (`rust/crates/web/src/test_control_reader_check.rs`), asked alone, and against the application
-//! as the composition root builds it (`rust/crates/web/src/server.rs`), over Postgres, for which
+//! (`src/crates/web/src/test_control_reader_check.rs`), asked alone, and against the application
+//! as the composition root builds it (`src/crates/web/src/server.rs`), over Postgres, for which
 //! the site judges its readers and asks about passwords with, and whether its control tells that
 //! one. Not a harness of cargo's: cucumber reads the feature and calls these, and there are no
 //! tests besides (`AI.md` section 1).
@@ -593,7 +593,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/test_control_reader_check.feature"
+            "/../../../specs/web-units/test_control_reader_check.feature"
         ))
         .await;
     scenario_database::finish().await;

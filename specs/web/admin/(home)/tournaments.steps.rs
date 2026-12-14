@@ -1,6 +1,6 @@
 //! The admin's list of tournaments (`tournaments.feature`), and what more than one of the admin's
 //! pages says with it: opening the admin at a year, pressing what a page offers, and how big and
-//! where what it offers is. The TypeScript is `specs/web/admin/(home)/tournaments.steps.ts`.
+//! where what it offers is. The TypeScript was `specs/web/admin/(home)/tournaments.steps.ts`.
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::{Arc, Mutex};

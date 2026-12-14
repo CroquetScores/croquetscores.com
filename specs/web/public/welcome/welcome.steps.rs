@@ -1,5 +1,5 @@
 //! The welcome page, where registering ends, and the words every page that has just sent a link
-//! says. The TypeScript steps are `specs/web/public/welcome/welcome.steps.ts`.
+//! says. The TypeScript steps were `specs/web/public/welcome/welcome.steps.ts`.
 use cucumber::{then, when};
 use url::Url;
 

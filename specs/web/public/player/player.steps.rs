@@ -1,4 +1,4 @@
-//! A player's page: their games and their competitions. The TypeScript is
+//! A player's page: their games and their competitions. The TypeScript was
 //! `specs/web/public/player/player.steps.ts`.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has

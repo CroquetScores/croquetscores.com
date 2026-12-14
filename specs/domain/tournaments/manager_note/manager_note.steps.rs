@@ -1,5 +1,5 @@
 //! The steps of the manager note's three features, add, edit and delete, carried out against
-//! `rust/crates/domain/src/tournaments/manager_note.rs`. Not a harness of cargo's: cucumber reads
+//! `src/crates/domain/src/tournaments/manager_note.rs`. Not a harness of cargo's: cucumber reads
 //! the features and calls these, and there are no tests besides (`AI.md` section 1).
 #[path = "../../support/aggregate_features.rs"]
 mod aggregate_features;
@@ -554,7 +554,7 @@ fn main() {
     // aggregate's, as `aggregate_features` chooses them.
     let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/manager_note"
+        "/../../../specs/domain/tournaments/manager_note"
     );
     futures::executor::block_on(Notes::cucumber().fail_on_skipped().filter_run_and_exit(
         features,

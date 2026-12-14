@@ -1,8 +1,7 @@
 //! The Rust site, started as `tsx src/web/server.ts` starts the TypeScript one: told its settings
 //! by its environment, read by the same loader as every setting of the Rust site (config.rs), and
 //! listening on every address of the machine at the port they name. It is what a deployment
-//! starts, and what the specs of the website alone start in place of the TypeScript site when they
-//! are told to (specs/web/support/site.ts).
+//! starts, and what the specs of the website alone start (specs/web/support/site.rs).
 //!
 //! The site is put together by the composition root (server.rs), and what it is served with is
 //! chosen here, as `server.ts` chooses it when it is started directly: the pages and routes, the

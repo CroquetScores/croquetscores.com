@@ -1,6 +1,6 @@
 //! A competition added through the API (`add_competition.feature`), asked as the website's dialog or
 //! an app asks: a plain request, signed in by a session, a key or neither, as the scenario chose.
-//! The TypeScript is `specs/web/api/v1/add-competition/addCompetition.steps.ts`.
+//! The TypeScript was `specs/web/api/v1/add-competition/addCompetition.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Value, json};

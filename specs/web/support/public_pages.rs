@@ -1,7 +1,7 @@
 //! What the features of the public pages' markup share: a site with tournaments kept in it, a page
 //! asked for at a website in a language, and what was answered. Asked with a plain request rather
 //! than the browser, since what is read is the markup the site sends, and a browser would show the
-//! page instead. The TypeScript harness's is `specs/web/support/publicPages.ts`.
+//! page instead. The TypeScript harness's was `specs/web/support/publicPages.ts`.
 //!
 //! Here rather than beside one feature, because the canonical link, the page descriptions and the
 //! manifest all say the same of the tournaments and of asking.

@@ -1,5 +1,5 @@
 //! What the API says when it has nothing to give (`errors.feature`). Refusals of a request are asked
-//! of the routes that make them, in their own features. The TypeScript is
+//! of the routes that make them, in their own features. The TypeScript was
 //! `specs/web/api/v1/errors/errors.steps.ts`.
 use cucumber::when;
 use reqwest::Method;

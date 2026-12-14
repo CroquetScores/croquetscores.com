@@ -1,5 +1,5 @@
 //! A tournament's Competitions tab (`competitions_tab.feature`), and its Tests tab, which lists its
-//! tests as this lists competitions. The TypeScript is
+//! tests as this lists competitions. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/competitions/competitions-tab.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::FilterOptions;

@@ -1,7 +1,7 @@
 //! Who is signed in, for the scenarios that need somebody to be. The account is made by the
 //! site's own control and signed in to for real, with a session the browser holds as it would
 //! after signing in, so that a scenario about what a signed-in reader sees is about a reader the
-//! site could have. The TypeScript harness's is `specs/web/support/readers.ts`.
+//! site could have. The TypeScript harness's was `specs/web/support/readers.ts`.
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use cucumber::{given, then, when};

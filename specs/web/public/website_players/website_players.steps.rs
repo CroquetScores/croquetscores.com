@@ -1,5 +1,5 @@
 //! The page of players, drawn by the server with no scripting (`website_players.feature`). The
-//! TypeScript steps are `specs/web/public/website-players/websitePlayers.steps.ts`.
+//! TypeScript steps were `specs/web/public/website-players/websitePlayers.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use url::Url;

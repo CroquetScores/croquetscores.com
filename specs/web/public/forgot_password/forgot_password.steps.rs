@@ -1,5 +1,5 @@
 //! A reader who has forgotten their password, in a real browser: asking for a way back in,
-//! following the link that arrives, and choosing a new password. The TypeScript steps are
+//! following the link that arrives, and choosing a new password. The TypeScript steps were
 //! `specs/web/public/forgot-password/forgotPassword.steps.ts`.
 use std::collections::HashMap;
 

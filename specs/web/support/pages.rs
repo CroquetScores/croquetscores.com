@@ -1,5 +1,5 @@
 //! What nearly every browser scenario says first: how big the window is and which page is open.
-//! Here rather than beside one feature because most of them say it. The TypeScript harness's is
+//! Here rather than beside one feature because most of them say it. The TypeScript harness's was
 //! `specs/web/support/pages.ts`.
 use std::time::{Duration, Instant};
 

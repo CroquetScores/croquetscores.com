@@ -46,7 +46,7 @@ Feature: The site says so when it cannot reach its database
 
   Only what needs a route of its own is here: a failure inside a request, a
   write the database is lost part way through, and a slow mail provider. The
-  rest is asked of the running site, in `specs/web/common/database-unavailable`.
+  rest is asked of the running site, in `specs/web/common/database_unavailable`.
   These scenarios have a database of their own, which the scenario can take
   down and bring back, and use the same example routes as `errors.feature`.
   That a request nobody handles is the server failing is said there too, and
@@ -59,7 +59,7 @@ Feature: The site says so when it cannot reach its database
 
   Rule: Writing is refused as readily as reading
 
-    The rest of this rule is in `specs/web/common/database-unavailable`.
+    The rest of this rule is in `specs/web/common/database_unavailable`.
 
     Scenario: A page that was part way through writing when the database went is refused whole
       Given an example page that writes twice to the database
@@ -70,7 +70,7 @@ Feature: The site says so when it cannot reach its database
 
   Rule: How long the site waits is set in its configuration
 
-    The rest of this rule is in `specs/web/common/database-unavailable`.
+    The rest of this rule is in `specs/web/common/database_unavailable`.
 
     Scenario Outline: A setting that is not a whole number of minutes stops the site starting
       Given the database unreachable email interval is "<setting>"

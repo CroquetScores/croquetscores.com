@@ -3,7 +3,7 @@
 //! bearer token when it has one. What an answer says of a game, a page, a mark and a date is read
 //! by the steps the association croquet list of games already has (`ac/world_ranking_player_games`),
 //! which read the same fields of an answer, so only what asks for golf croquet's games and what
-//! names a golf croquet player is written here. The TypeScript is
+//! names a golf croquet player is written here. The TypeScript was
 //! `specs/web/api/v1/gc/world-ranking-player-games/worldRankingPlayerGames.steps.ts`.
 use cucumber::{given, then, when};
 use serde_json::Value;

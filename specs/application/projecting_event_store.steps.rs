@@ -45,7 +45,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/projecting_event_store.feature"
+            "/../../../specs/application/projecting_event_store.feature"
         ))
         .await;
     database::finish().await;

@@ -1,5 +1,5 @@
 //! The steps of `assets.feature`, carried out against the serving of the files in
-//! `rust/crates/web/src/assets.rs`. Not a harness of cargo's: cucumber reads the feature and calls
+//! `src/crates/web/src/assets.rs`. Not a harness of cargo's: cucumber reads the feature and calls
 //! these, and there are no tests besides (`AI.md` section 1).
 #[path = "support/scenario_folders.rs"]
 #[allow(
@@ -416,6 +416,6 @@ fn main() {
         .expect("a runtime")
         .block_on(Scene::cucumber().fail_on_skipped().run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/assets.feature"
+            "/../../../specs/web-units/assets.feature"
         )));
 }

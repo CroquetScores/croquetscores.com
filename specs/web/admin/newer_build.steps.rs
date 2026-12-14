@@ -1,5 +1,5 @@
 //! The admin's offer to reload once the site has been deployed again (`newer_build.feature`). The
-//! TypeScript is `specs/web/admin/newerBuild.steps.ts`.
+//! TypeScript was `specs/web/admin/newerBuild.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::WaitForOptions;

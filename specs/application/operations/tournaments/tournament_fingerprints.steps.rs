@@ -110,7 +110,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/tournament_fingerprints.feature"
+            "/../../../specs/application/operations/tournaments/tournament_fingerprints.feature"
         ))
         .await;
     database::finish().await;

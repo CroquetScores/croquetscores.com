@@ -80,7 +80,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/change_player_world_ranking_name.feature"
+            "/../../../specs/application/operations/tournaments/change_player_world_ranking_name.feature"
         ))
         .await;
     database::finish().await;

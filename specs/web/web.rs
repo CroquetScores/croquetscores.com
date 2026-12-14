@@ -1,14 +1,15 @@
-//! The runner of the specs of the website alone, the Rust of `specs/web`: every feature under
-//! `specs/rust/web`, each a copy of the one under `specs/web` it is named for, carried out against
-//! the Rust site, started as a process of its own and known only by its address (support/site.rs).
+//! The runner of the specs of the website alone: every feature under `specs/web`, carried out
+//! against the site, started as a process of its own and known only by its address
+//! (support/site.rs). The features were first written in TypeScript and carried out against the
+//! TypeScript site, and each was ported here under the same name in Rust's casing; the
+//! TypeScript copies went with that site.
 //!
-//! Every step definition is loaded into this one runner, as Cucumber for JavaScript loads every
-//! step of `specs/web` into one run: a feature uses steps defined beside other features, so a
-//! runner to a feature would have to know which of the others each one leans on. Each module is
-//! the Rust of the TypeScript file named as it is, in Rust's casing.
+//! Every step definition is loaded into this one runner: a feature uses steps defined beside
+//! other features, so a runner to a feature would have to know which of the others each one leans
+//! on. Each module is the Rust of the TypeScript file that was named as it is, in Rust's casing.
 //!
-//! Run with `cargo test --test web` in `rust/`, which builds the site's programs first. A feature,
-//! or several, is named by a glob after `--`, as `-- --input 'specs/rust/web/common/**/*.feature'`,
+//! Run with `cargo test --test web` in `src/`, which builds the site's programs first. A feature,
+//! or several, is named by a glob after `--`, as `-- --input 'specs/web/common/**/*.feature'`,
 //! and a scenario by its name, as `-- --name 'its name'`; told neither, every feature is run.
 //! `-- --shard 2/8` runs an eighth of the features, as CI's shards each do.
 //! Scenarios are run one at a time, since they share one site, which each tells to forget what the
@@ -403,7 +404,7 @@ async fn main() {
                 support::browser::after(world).await;
             })
         })
-        .run("specs/rust/web")
+        .run("specs/web")
         .await;
     support::hooks::after_all();
     support::browser::stop().await;

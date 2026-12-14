@@ -1,5 +1,5 @@
 //! The steps of `forgotten_account.feature`, carried out against
-//! `rust/crates/domain/src/accounts/forgotten_account.rs`. Not a harness of cargo's: cucumber reads
+//! `src/crates/domain/src/accounts/forgotten_account.rs`. Not a harness of cargo's: cucumber reads
 //! the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::str::FromStr;
 
@@ -136,6 +136,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Accounts::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/accounts/forgotten_account.feature"
+        "/../../../specs/domain/accounts/forgotten_account.feature"
     )));
 }

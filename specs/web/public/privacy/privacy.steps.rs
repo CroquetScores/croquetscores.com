@@ -1,4 +1,4 @@
-//! The privacy statement, read as a page without a browser. The TypeScript is
+//! The privacy statement, read as a page without a browser. The TypeScript was
 //! `specs/web/public/privacy/privacy.steps.ts`.
 use cucumber::{then, when};
 

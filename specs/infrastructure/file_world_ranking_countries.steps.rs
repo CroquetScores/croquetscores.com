@@ -150,7 +150,7 @@ async fn main() {
         .fail_on_skipped()
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/file_world_ranking_countries.feature"
+            "/../../../specs/infrastructure/file_world_ranking_countries.feature"
         ))
         .await;
 }

@@ -1,6 +1,6 @@
 //! The world and the steps of the failed sign ins' feature. What stands behind "a record of failed
 //! sign ins" is for the infrastructure's steps to say
-//! (`specs/rust/infrastructure/support/postgres_failed_sign_ins.rs`), since the feature is written
+//! (`specs/infrastructure/support/postgres_failed_sign_ins.rs`), since the feature is written
 //! for any record and these steps may name none.
 use std::sync::Arc;
 

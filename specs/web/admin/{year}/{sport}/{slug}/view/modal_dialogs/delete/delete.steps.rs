@@ -1,6 +1,6 @@
 //! The dialog an administrator deletes a tournament from (`delete.feature`), in a real browser. What
 //! was sent is read from the email queue as it was kept, so that it is what the site would send
-//! and not what the page says it sent. The TypeScript is
+//! and not what the page says it sent. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/delete/delete.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;

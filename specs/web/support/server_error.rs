@@ -1,7 +1,7 @@
 //! The next time the page asks for something, answered as the scenario says rather than as the
 //! site would. Here rather than beside one feature, because more than one dialog asks for its list
 //! when it opens, and a scenario for each says the same thing of the answer. The TypeScript
-//! harness's is `specs/web/support/serverError.ts`.
+//! harness's was `specs/web/support/serverError.ts`.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 

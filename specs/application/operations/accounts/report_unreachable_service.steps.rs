@@ -81,7 +81,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/accounts/report_unreachable_service.feature"
+            "/../../../specs/application/operations/accounts/report_unreachable_service.feature"
         ))
         .await;
     database::finish().await;

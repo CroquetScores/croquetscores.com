@@ -3,7 +3,7 @@
 //! beneath the tournament).
 //!
 //! The page is taken as open once it has drawn its heading: the competition's name, or what it
-//! says in its place where the reader cannot see it. The TypeScript is
+//! says in its place where the reader cannot see it. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/view.steps.ts`.
 use cucumber::{given, when};
 use url::Url;

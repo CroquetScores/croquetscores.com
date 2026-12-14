@@ -417,7 +417,7 @@ async fn main() {
         })
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/file_email_sender.feature"
+            "/../../../specs/infrastructure/file_email_sender.feature"
         ))
         .await;
 }

@@ -42,7 +42,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/password_reset_askings.feature"
+            "/../../../specs/application/password_reset_askings.feature"
         ))
         .await;
     database::finish().await;

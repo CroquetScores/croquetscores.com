@@ -1,7 +1,7 @@
 //! The steps the Managers and Scorers tabs share (`managers_tab.feature`, `scorers_tab.feature`),
 //! which are one tab for two parts a reader can have in a tournament. Each is said of the part it
 //! is about, "the scorer" or "the manager", and read from that tab's list. The TypeScript
-//! harness's is `specs/web/support/people.ts`.
+//! harness's was `specs/web/support/people.ts`.
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 

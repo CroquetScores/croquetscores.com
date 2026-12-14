@@ -1,7 +1,7 @@
 //! What these scenarios send the API, as the admin's dialogs send it, and what it answers: plain
 //! requests with the session the manager holds and the website they are said to be for, since
 //! which website a request is for is the host it was addressed to (`advantage_golf_croquet.feature`).
-//! No browser is needed. The TypeScript is `specs/web/api/site/advantage/apiScene.ts`.
+//! No browser is needed. The TypeScript was `specs/web/api/site/advantage/apiScene.ts`.
 use std::collections::HashMap;
 
 use reqwest::Method;
@@ -38,7 +38,7 @@ impl Answered {
 }
 
 /// What the scenario has made and what the last request was answered with, kept here rather than
-/// on the world, which every scenario in `specs/rust/web` shares.
+/// on the world, which every scenario in `specs/web` shares.
 #[derive(Debug, Default)]
 pub struct Scene {
     /// The tournaments made, by name, as the API names them: the part of the id after

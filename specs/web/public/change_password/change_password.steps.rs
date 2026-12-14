@@ -1,5 +1,5 @@
 //! The change password page, in a real browser. Every password is typed as a reader types it, and
-//! the dialog submitted by its button. The TypeScript steps are
+//! the dialog submitted by its button. The TypeScript steps were
 //! `specs/web/public/change-password/changePassword.steps.ts`.
 use cucumber::{given, then, when};
 use url::Url;

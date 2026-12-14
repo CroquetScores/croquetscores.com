@@ -1,5 +1,5 @@
 //! The steps of `security_headers.feature`, carried out against
-//! `rust/crates/web/src/security_headers.rs`. Not a harness of cargo's: cucumber reads the feature
+//! `src/crates/web/src/security_headers.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
 use axum::Router;
 use axum::body::Body;
@@ -97,6 +97,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Answers::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/security_headers.feature"
+        "/../../../specs/web-units/security_headers.feature"
     )));
 }

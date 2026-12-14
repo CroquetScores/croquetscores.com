@@ -71,7 +71,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/emergency/when_emergency_access_may_be_asked_again.feature"
+            "/../../../specs/application/operations/emergency/when_emergency_access_may_be_asked_again.feature"
         ))
         .await;
     database::finish().await;

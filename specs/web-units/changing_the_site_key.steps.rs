@@ -1,5 +1,5 @@
 //! The steps of `changing_the_site_key.feature`, carried out against the composition root
-//! (`rust/crates/web/src/server.rs`), which changes the key with the account keys of the
+//! (`src/crates/web/src/server.rs`), which changes the key with the account keys of the
 //! infrastructure (`account_keys.rs`) in one transaction, built with the site's own events over
 //! Postgres. Not a harness of cargo's: cucumber reads the feature and calls these, and there are
 //! no tests besides (`AI.md` section 1).
@@ -369,7 +369,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/changing_the_site_key.feature"
+            "/../../../specs/web-units/changing_the_site_key.feature"
         ))
         .await;
     scenario_database::finish().await;

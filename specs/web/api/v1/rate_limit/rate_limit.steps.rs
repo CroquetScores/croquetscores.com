@@ -1,6 +1,6 @@
 //! The allowances the API holds each caller to (`rate_limit.feature`), asked as an app asks, from
 //! addresses a scenario chooses. A key's allowance is changed as an administrator changes it, by
-//! the interface the administrator's page uses. The TypeScript is
+//! the interface the administrator's page uses. The TypeScript was
 //! `specs/web/api/v1/rate-limit/rateLimit.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;

@@ -1,5 +1,5 @@
 //! The steps of the tournament's features, carried out against
-//! `rust/crates/domain/src/tournaments/tournament.rs`. Not a harness of cargo's: cucumber reads the
+//! `src/crates/domain/src/tournaments/tournament.rs`. Not a harness of cargo's: cucumber reads the
 //! features and calls these, and there are no tests besides (`AI.md` section 1).
 //!
 //! The world, what more than one family of steps uses, and the steps of the tournament itself are
@@ -2136,7 +2136,7 @@ fn main() {
     // aggregate's, as `aggregate_features` chooses them.
     let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/tournament"
+        "/../../../specs/domain/tournaments/tournament"
     );
     futures::executor::block_on(
         Tournaments::cucumber()

@@ -320,6 +320,6 @@ fn main() {
     // tokio's, since each scenario brings its own.
     futures::executor::block_on(Sending::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/email_queue_sending.feature"
+        "/../../../specs/web-units/email_queue_sending.feature"
     )));
 }

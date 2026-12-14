@@ -1,5 +1,5 @@
 //! The data deletion policy, read as the site sends it, without a browser. The TypeScript steps
-//! are `specs/web/public/data-deletion-policy/dataDeletionPolicy.steps.ts`.
+//! were `specs/web/public/data-deletion-policy/dataDeletionPolicy.steps.ts`.
 use cucumber::{then, when};
 use regex::Regex;
 

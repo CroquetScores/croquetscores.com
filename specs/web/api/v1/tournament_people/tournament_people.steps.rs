@@ -1,6 +1,6 @@
 //! A tournament's scorers and managers made and taken off through the API
 //! (`tournament_people.feature`), asked as the website's page or an app asks: a plain request,
-//! signed in by a session, a key or neither, as the scenario chose. The TypeScript is
+//! signed in by a session, a key or neither, as the scenario chose. The TypeScript was
 //! `specs/web/api/v1/tournament-people/tournamentPeople.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;

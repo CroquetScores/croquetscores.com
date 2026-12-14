@@ -1,5 +1,5 @@
 //! The steps of `database_outage.feature`, carried out against
-//! `rust/crates/web/src/database_outage.rs`. Not a harness of cargo's: cucumber reads the feature
+//! `src/crates/web/src/database_outage.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (AI.md section 1).
 //!
 //! Each request is sent to an example route, with the site's own stamping and placing laid over
@@ -639,7 +639,7 @@ async fn main() {
         .fail_on_skipped()
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/database_outage.feature"
+            "/../../../specs/web-units/database_outage.feature"
         ))
         .await;
 }

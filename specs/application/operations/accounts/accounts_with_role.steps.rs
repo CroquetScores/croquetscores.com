@@ -72,7 +72,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/accounts/accounts_with_role.feature"
+            "/../../../specs/application/operations/accounts/accounts_with_role.feature"
         ))
         .await;
     database::finish().await;

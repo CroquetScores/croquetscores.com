@@ -1,5 +1,5 @@
 //! A group's Summary and tests, offered above the heading of the group's page and of each of its
-//! tests' pages (`group.feature`, `test.feature`). The TypeScript steps are
+//! tests' pages (`group.feature`, `test.feature`). The TypeScript steps were
 //! `specs/web/public/group/group.steps.ts`.
 use cucumber::then;
 use playwright_rs::Locator;

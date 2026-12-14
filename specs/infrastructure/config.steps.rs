@@ -639,7 +639,7 @@ fn emails_are_said_to_be_written_in_a_file(world: &mut Starting) {
         "TEST_EMAIL_FOLDER",
         concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/config.steps.rs"
+            "/../../../specs/infrastructure/config.steps.rs"
         ),
     );
 }
@@ -1004,7 +1004,7 @@ async fn main() {
         })
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/config.feature"
+            "/../../../specs/infrastructure/config.feature"
         ))
         .await;
 }

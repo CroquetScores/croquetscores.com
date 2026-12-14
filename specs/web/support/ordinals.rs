@@ -1,4 +1,4 @@
-//! Where a step's "first", "second" and so on counts from. The TypeScript harness's is
+//! Where a step's "first", "second" and so on counts from. The TypeScript harness's was
 //! `specs/web/support/ordinals.ts`.
 
 const WORDS: [&str; 12] = [

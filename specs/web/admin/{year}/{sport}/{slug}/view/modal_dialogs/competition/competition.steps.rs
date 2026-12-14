@@ -1,7 +1,7 @@
 //! The competition dialog (`competition.feature`), open over a tournament's Competitions tab. What it
 //! shares with the player dialog, being a modal dialog of the same kind, is said once for both in
 //! `player.steps.rs`; these are what it adds: the kind, the places and rounds, and what was kept.
-//! The TypeScript is
+//! The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/competition/competition.steps.ts`.
 use std::fmt::Debug;
 

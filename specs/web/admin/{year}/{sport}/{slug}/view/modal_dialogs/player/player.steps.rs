@@ -1,6 +1,6 @@
 //! The player dialog (`player.feature`), open over a tournament's page. What finds a field, presses
 //! a button and reads a modal dialog is shared with the admin's other forms and dialogs; these are
-//! what the player dialog adds. The TypeScript is
+//! what the player dialog adds. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/player/player.steps.ts`.
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};

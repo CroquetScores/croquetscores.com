@@ -23,7 +23,7 @@ async fn main() {
         .max_concurrent_scenarios(1)
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/imported_password_hasher.feature"
+            "/../../../specs/infrastructure/imported_password_hasher.feature"
         ))
         .await;
 }

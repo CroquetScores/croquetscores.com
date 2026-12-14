@@ -1,6 +1,6 @@
 //! The page for asking to take over the site (`in_case_of_emergency.feature`), in a real browser.
 //! The words are read with the test locale's marks taken off, since what is asked is what the page
-//! says and not which phrases it came from. The TypeScript is
+//! says and not which phrases it came from. The TypeScript was
 //! `specs/web/admin/in-case-of-emergency/inCaseOfEmergency.steps.ts`.
 use cucumber::{given, then, when};
 use jiff::Timestamp;

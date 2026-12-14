@@ -1,7 +1,7 @@
 //! The tournaments a scenario says are already there, made by the site's own control as an
 //! account that is there, and changed the way the form changes one: everything it is, said again,
 //! with what the scenario changed. Known by the name the scenario gave them, and nothing but an id
-//! and a name is kept of them here, the rest being what the site says. The TypeScript harness's is
+//! and a name is kept of them here, the rest being what the site says. The TypeScript harness's was
 //! `specs/web/support/tournaments.ts`.
 //!
 //! What the TypeScript harness leaves undefined, as a region a tournament is in none of, is

@@ -19,7 +19,7 @@
 //! forwarded addresses back through the proxies believed is done here, as Fastify does it for
 //! the TypeScript site: the first limit to count by it is the one on the site's files, so it is
 //! held by `assets.feature`, and by the scenarios that ask the running site
-//! (`specs/web/common/trusted-proxy`).
+//! (`specs/web/common/trusted_proxy`).
 
 use std::net::{IpAddr, SocketAddr};
 

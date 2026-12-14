@@ -33,7 +33,7 @@ Feature: The specs of a layer name nothing of the layers outside it
   file it includes. These scenarios hold it instead.
 
   The web tier is outside them all: its crate, croquetscores_web, and its
-  steps, under specs/rust/web-units/. Nothing beneath it may name it, and
+  steps, under specs/web-units/. Nothing beneath it may name it, and
   Cargo cannot hold that for the steps either, since a runner in the web
   tier's crate may include a file of the steps beneath it, and that file
   could then name everything the web tier's crate may.
@@ -166,7 +166,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A file that only says where the infrastructure's steps are is not named
       Given a file of the application's steps holding
         """
-        // What stands behind it is for specs/rust/infrastructure/support/database.rs to say,
+        // What stands behind it is for specs/infrastructure/support/database.rs to say,
         // which was once `use crate::database::ScenarioDatabase;` here.
         /* Nor here, where `use croquetscores_infrastructure::unit_of_work;` is said
            in a comment of more than one line, /* one inside another */ and sqlx::query too. */
@@ -315,7 +315,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A file that brings a file of the web tier's steps into itself by a path put together is named
       Given a file of the application's steps holding
         """
-        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../specs/rust/web-units/support/site.rs"));
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../specs/web-units/support/site.rs"));
         """
       When it is checked for the web tier
       Then it is named
@@ -372,7 +372,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A file that only says where the web tier is is not named
       Given a file of the application's steps holding
         """
-        // What a page makes of it is for specs/rust/web-units/ to say, which was
+        // What a page makes of it is for specs/web-units/ to say, which was
         // once `use croquetscores_web::handicap_shown::handicap_shown;` here.
         panic!("croquetscores_web::handicap_shown is the web tier's");
         use crate::opaque::Opaque;

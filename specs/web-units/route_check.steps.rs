@@ -1,4 +1,4 @@
-//! The steps of `route_check.feature`, carried out against `rust/crates/web/src/route_check.rs`,
+//! The steps of `route_check.feature`, carried out against `src/crates/web/src/route_check.rs`,
 //! with what a run asked kept as a run keeps it, in a folder of the scenario's own, and the site's
 //! own routes asked of the site program cargo built. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
@@ -242,7 +242,7 @@ fn main() {
             })
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/web-units/route_check.feature"
+                "/../../../specs/web-units/route_check.feature"
             )),
     );
 }

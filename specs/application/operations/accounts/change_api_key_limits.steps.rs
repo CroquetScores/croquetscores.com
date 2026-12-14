@@ -75,7 +75,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/accounts/change_api_key_limits.feature"
+            "/../../../specs/application/operations/accounts/change_api_key_limits.feature"
         ))
         .await;
     database::finish().await;

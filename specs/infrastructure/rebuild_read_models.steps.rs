@@ -1162,7 +1162,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/rebuild_read_models.feature"
+            "/../../../specs/infrastructure/rebuild_read_models.feature"
         ))
         .await;
     database::finish().await;

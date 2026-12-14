@@ -1,4 +1,4 @@
-//! A tournament's Rankings tab (`rankings_tab.feature`). The TypeScript is
+//! A tournament's Rankings tab (`rankings_tab.feature`). The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/rankings/rankings-tab.steps.ts`.
 //!
 //! Read from the tab's own panel, in the words English gives each key with the test locale's

@@ -20,7 +20,7 @@ Feature: Which website a request is for, read from the host it was addressed to
   guessing would be worse than saying so. It is answered 421 Misdirected
   Request before anything else is done for it, so that nothing is read,
   counted or written for it. The rest of what the running site answers it is
-  asked of the site by its address, in `specs/web/common/unknown-host`.
+  asked of the site by its address, in `specs/web/common/unknown_host`.
 
   These scenarios ask a router with the placing laid over a page of their own,
   which says what it was told.

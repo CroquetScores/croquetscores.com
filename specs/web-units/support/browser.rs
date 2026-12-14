@@ -142,8 +142,8 @@ async fn browser() -> &'static Browser {
             let playwright = Playwright::launch()
                 .await
                 .expect("Playwright's driver started");
-            // The browser is installed by hand, once, as the TypeScript specs' is with
-            // `npx playwright install chromium`, so a run without it says where to look.
+            // The browser is installed by hand, once, with the driver's own command (SETUP.md
+            // section 8.2), so a run without it says where to look.
             let browser = playwright
                 .chromium()
                 .launch()

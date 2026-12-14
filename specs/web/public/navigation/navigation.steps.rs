@@ -1,5 +1,5 @@
 //! The header's navigation: the menu behind its button on a narrow window, the links it offers,
-//! the sections bar, and the account's group. The TypeScript is
+//! the sections bar, and the account's group. The TypeScript was
 //! `specs/web/public/navigation/navigation.steps.ts`.
 use std::time::Duration;
 

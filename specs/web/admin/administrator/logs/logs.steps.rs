@@ -1,6 +1,6 @@
 //! The page where an administrator reads the server's log (`logs.feature`), in a real browser. The
 //! entries are filled in once the API has answered, so every step waits for what it looks at. The
-//! TypeScript is `specs/web/admin/administrator/logs/logs.steps.ts`.
+//! TypeScript was `specs/web/admin/administrator/logs/logs.steps.ts`.
 use cucumber::{given, then, when};
 use jiff::{SignedDuration, Timestamp};
 use playwright_rs::protocol::FilterOptions;

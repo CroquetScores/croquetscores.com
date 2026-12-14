@@ -1,5 +1,5 @@
 //! What a manager asks of the website's own interface for a tournament's players, and what they
-//! change in them (`tournament_players.feature`). The TypeScript is
+//! change in them (`tournament_players.feature`). The TypeScript was
 //! `specs/web/api/site/tournament-players/tournamentPlayers.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
@@ -118,7 +118,7 @@ async fn the_player_listed_is_known_to_the_world_rankings_as(
 // ---- Adding several
 
 /// What is written to be added, as the dialog sends it, kept beside the world rather than on it,
-/// which every scenario in `specs/rust/web` shares.
+/// which every scenario in `specs/web` shares.
 #[derive(Debug, Default)]
 struct Written {
     fields: Vec<String>,

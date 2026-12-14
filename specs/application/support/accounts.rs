@@ -1,7 +1,7 @@
 //! The world of the application's features about accounts, and about tournaments, which are run by
 //! accounts, and the steps they share. What keeps the accounts, and what stands each part of the
 //! application up over it, is for the infrastructure's steps to say
-//! (`specs/rust/infrastructure/support/postgres_accounts.rs`), since the features are written for
+//! (`specs/infrastructure/support/postgres_accounts.rs`), since the features are written for
 //! any store and these steps may name none: they keep, read back and look for accounts through
 //! `KeepsAccounts`, and send what they ask through the mediator the infrastructure's steps put
 //! together. Included by the steps of every feature of the application about accounts, and about

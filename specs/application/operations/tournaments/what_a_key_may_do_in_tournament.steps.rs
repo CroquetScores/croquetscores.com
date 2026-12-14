@@ -77,7 +77,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/what_a_key_may_do_in_tournament.feature"
+            "/../../../specs/application/operations/tournaments/what_a_key_may_do_in_tournament.feature"
         ))
         .await;
     database::finish().await;

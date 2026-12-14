@@ -1,5 +1,5 @@
 //! The steps of `countries.feature`, carried out against
-//! `rust/crates/domain/src/tournaments/value_objects/countries.rs`. Not a harness of cargo's:
+//! `src/crates/domain/src/tournaments/value_objects/countries.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::tournaments::value_objects::countries::{Countries, CountriesError};
 use croquetscores_domain::tournaments::value_objects::country::Country;
@@ -482,7 +482,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/domain/tournaments/value_objects/countries.feature"
+                "/../../../specs/domain/tournaments/value_objects/countries.feature"
             )),
     );
 }

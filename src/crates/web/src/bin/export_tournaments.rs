@@ -5,7 +5,7 @@
 //! site. Run from cron on the server every hour.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
-//! by its own name from `rust/target/release`, where a deploy puts it.
+//! by its own name from `src/target/release`, where a deploy puts it.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};

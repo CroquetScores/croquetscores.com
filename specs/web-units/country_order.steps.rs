@@ -1,5 +1,5 @@
 //! The steps of `country_order.feature`, carried out against
-//! `rust/crates/web/src/country_order.rs`. Not a harness of cargo's: cucumber reads the feature
+//! `src/crates/web/src/country_order.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::text::by_name_in;
 use croquetscores_web::country_order::{CountryToChoose, in_country_groups};
@@ -138,7 +138,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/web-units/country_order.feature"
+                "/../../../specs/web-units/country_order.feature"
             )),
     );
 }

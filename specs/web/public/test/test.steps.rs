@@ -1,4 +1,4 @@
-//! A test between two teams, in a real browser. The TypeScript steps are
+//! A test between two teams, in a real browser. The TypeScript steps were
 //! `specs/web/public/test/test.steps.ts`.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has

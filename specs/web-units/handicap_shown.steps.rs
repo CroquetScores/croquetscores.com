@@ -1,5 +1,5 @@
 //! The steps of `handicap_shown.feature`, carried out against
-//! `rust/crates/web/src/handicap_shown.rs`. Not a harness of cargo's: cucumber reads the feature
+//! `src/crates/web/src/handicap_shown.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_web::handicap_shown::handicap_shown;
 use cucumber::{World, given, then, when};
@@ -45,7 +45,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/web-units/handicap_shown.feature"
+                "/../../../specs/web-units/handicap_shown.feature"
             )),
     );
 }

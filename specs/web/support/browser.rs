@@ -1,7 +1,7 @@
 //! A real browser for the scenarios tagged `@browser`, and the hooks every scenario runs between:
 //! the site reached and told to forget before it, and the browser and any site of the scenario's
 //! own closed after it. The browser is started by the first scenario that needs it and not before,
-//! so a run that wants none pays for none. The TypeScript harness's is
+//! so a run that wants none pays for none. The TypeScript harness's was
 //! `specs/web/support/browser.ts`.
 //!
 //! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step of the
@@ -34,7 +34,7 @@ static STARTED: OnceCell<Started> = OnceCell::const_new();
 
 /// Checks that the Playwright driver found is the version `playwright-rs` was built for, since a
 /// driver of another version would drive a browser of another revision from the one installed for
-/// this one, as `specs/rust/web-units/support/browser.rs` says.
+/// this one, as `specs/web-units/support/browser.rs` says.
 fn the_driver_is_the_crates() {
     let (node, cli) = get_driver_executable().unwrap_or_else(|failure| {
         panic!(

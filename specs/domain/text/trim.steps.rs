@@ -1,4 +1,4 @@
-//! The steps of `trim.feature`, carried out against `rust/crates/domain/src/text/trim.rs`. Not a
+//! The steps of `trim.feature`, carried out against `src/crates/domain/src/text/trim.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
 use croquetscores_domain::text::trim;
@@ -82,6 +82,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Trimming::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/text/trim.feature"
+        "/../../../specs/domain/text/trim.feature"
     )));
 }

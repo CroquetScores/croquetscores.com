@@ -166,7 +166,7 @@ fn program(name: &str) -> Result<PathBuf, String> {
         Ok(path)
     } else {
         Err(format!(
-            "{} is not there. Build the site with `cargo build --locked --bins` in rust/.",
+            "{} is not there. Build the site with `cargo build --locked --bins` in src/.",
             path.display()
         ))
     }

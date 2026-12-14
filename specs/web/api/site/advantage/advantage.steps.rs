@@ -1,6 +1,6 @@
 //! What a manager sends the website's own interface about Advantage Golf Croquet, and what it
 //! answers (`advantage.feature`): whether it is offered, and the competitions and tests that are
-//! played as Advantage. The TypeScript is `specs/web/api/site/advantage/advantage.steps.ts`.
+//! played as Advantage. The TypeScript was `specs/web/api/site/advantage/advantage.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Map, Value, json};

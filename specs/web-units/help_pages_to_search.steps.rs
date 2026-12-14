@@ -1,5 +1,5 @@
 //! The steps of `help_pages_to_search.feature`, carried out against
-//! `rust/crates/web/src/help_pages_to_search.rs`, over a folder of each scenario's own laid out as
+//! `src/crates/web/src/help_pages_to_search.rs`, over a folder of each scenario's own laid out as
 //! the build of the help lays out `dist/help`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
 #[path = "support/scenario_folders.rs"]
@@ -341,6 +341,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Built::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/help_pages_to_search.feature"
+        "/../../../specs/web-units/help_pages_to_search.feature"
     )));
 }

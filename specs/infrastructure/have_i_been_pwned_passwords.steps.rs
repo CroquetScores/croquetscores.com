@@ -24,7 +24,7 @@ async fn main() {
         .fail_on_skipped()
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/have_i_been_pwned_passwords.feature"
+            "/../../../specs/infrastructure/have_i_been_pwned_passwords.feature"
         ))
         .await;
 }

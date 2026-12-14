@@ -70,7 +70,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/remove_manager.feature"
+            "/../../../specs/application/operations/tournaments/remove_manager.feature"
         ))
         .await;
     database::finish().await;

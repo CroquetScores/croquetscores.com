@@ -1,7 +1,7 @@
 //! What a dialog's fields hold and say, and pressing it to send, as a reader does: a field is
 //! found by the label a reader sees, spelled as the dialog spells it, as assistive technology
 //! finds one, and what is said beneath it is what it is announced with. The TypeScript harness's
-//! is `specs/web/support/dialogFields.ts`.
+//! was `specs/web/support/dialogFields.ts`.
 use cucumber::{given, then, when};
 use serde::Deserialize;
 use url::Url;

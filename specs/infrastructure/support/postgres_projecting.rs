@@ -1,7 +1,7 @@
 //! What stands behind the projecting store's feature: "an event store with projections" stands in
 //! front of the Postgres store, on a database of the scenario's own, and "a place to keep notes" is
 //! a table of it, which a projection writes to on the connection the append is made on. The world
-//! and the steps are the application's (`specs/rust/application/support/projecting.rs`). Included
+//! and the steps are the application's (`specs/application/support/projecting.rs`). Included
 //! by the steps of the feature.
 use std::sync::Arc;
 

@@ -1,4 +1,4 @@
-//! The steps of `help_build.feature`, carried out against `rust/crates/web/src/help_build.rs`, over
+//! The steps of `help_build.feature`, carried out against `src/crates/web/src/help_build.rs`, over
 //! a folder of each scenario's own that holds the help as it is written, beside where it is built.
 //! What was built is read as the site reads it, by `help_library.rs` and `help_pages_to_search.rs`,
 //! so that a page written where the site does not look fails here. Not a harness of cargo's:
@@ -392,7 +392,7 @@ fn main() {
                 })
                 .run_and_exit(concat!(
                     env!("CARGO_MANIFEST_DIR"),
-                    "/../../../specs/rust/web-units/help_build.feature"
+                    "/../../../specs/web-units/help_build.feature"
                 )),
         );
 }

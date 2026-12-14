@@ -4,13 +4,13 @@ Translate every page under `docs/help/english` into every language the site spea
 
 ## Which languages
 
-The languages are the files in `rust/crates/web/src/languages`, one per language, named by the language's English name: `swedish.rs`, `welsh.rs`, `egyptian.rs` and so on. `english.rs` is the one the help is already written in. Every other file named for a language is a language to translate into; `help_synonyms.rs` and `written_in_english_only.rs` beside them are not languages.
+The languages are the files in `src/crates/web/src/languages`, one per language, named by the language's English name: `swedish.rs`, `welsh.rs`, `egyptian.rs` and so on. `english.rs` is the one the help is already written in. Every other file named for a language is a language to translate into; `help_synonyms.rs` and `written_in_english_only.rs` beside them are not languages.
 
 Each translation goes in a folder beside `docs/help/english`, named as its file is named: `docs/help/swedish`, `docs/help/welsh`, `docs/help/egyptian`. Inside, the folders and files have the same names as the English ones, so that `docs/help/swedish/tournament-managers/standard-tournament/players.md` is the Swedish `players.md`. File names stay in English because the pages link to each other by them, and a translated name would break every link into it.
 
 ## Use the catalogue's words
 
-The help names what the reader sees on the screen, in bold: **Add Player**, **Name**, **Representing**, **Archive**, the **Players** tab. The screen says those words in the reader's language from the catalogue in `rust/crates/web/src/languages/<language>.rs`, so the help must say them the same way, or the reader looks for a button the page does not have. Before translating a page, find each bolded word in `english.rs`, take its key, and use the word that key has in the language's catalogue. A word the catalogue has not got falls back to English on the screen, so the help keeps it in English too.
+The help names what the reader sees on the screen, in bold: **Add Player**, **Name**, **Representing**, **Archive**, the **Players** tab. The screen says those words in the reader's language from the catalogue in `src/crates/web/src/languages/<language>.rs`, so the help must say them the same way, or the reader looks for a button the page does not have. Before translating a page, find each bolded word in `english.rs`, take its key, and use the word that key has in the language's catalogue. A word the catalogue has not got falls back to English on the screen, so the help keeps it in English too.
 
 The same goes for a value the site offers, such as the formats Standard, Teams, Eire Cup, Interstate Shield and GC World Team Championship, and the sports: say them as the catalogue does.
 

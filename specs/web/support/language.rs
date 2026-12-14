@@ -1,6 +1,6 @@
 //! What a scenario says about the language a page is in, and how the test locale is read: every
 //! phrase marked, so that an unmarked word is one that did not come from a catalogue. The
-//! TypeScript harness's is `specs/web/support/language.ts`.
+//! TypeScript harness's was `specs/web/support/language.ts`.
 use cucumber::{given, then};
 
 use super::headers::telling;

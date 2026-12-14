@@ -1,7 +1,7 @@
 //! The team dialog (`team.feature`), and the team player dialog on a team's page
 //! (`team_player.feature`). What they share with the player dialog, being modal dialogs of the
 //! same kind, is said once for all in `player.steps.rs`; these are what they add: what a field is
-//! described by, and what was kept. The TypeScript is
+//! described by, and what was kept. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/team/team.steps.ts`.
 use cucumber::then;
 

@@ -2,7 +2,7 @@
 //! time, in the language a reader asks for it in. Plain requests, since what is read is the markup
 //! of the page and a browser would draw it. Here because the page about the home screen and the
 //! first page of the help are both held to being written in every language, in the same words.
-//! The TypeScript harness's is `specs/web/support/helpOfEveryLanguage.ts`.
+//! The TypeScript harness's was `specs/web/support/helpOfEveryLanguage.ts`.
 use std::sync::LazyLock;
 
 use cucumber::{given, then, when};

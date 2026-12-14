@@ -1,4 +1,4 @@
-//! The steps of `layout.feature`, carried out against `rust/crates/web/src/layout.rs` and what it
+//! The steps of `layout.feature`, carried out against `src/crates/web/src/layout.rs` and what it
 //! is made of: `account_menu.rs`, `text_size_script.rs` and the offer to install the site in
 //! `web_app_manifest.rs`. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (`AI.md` section 1).
@@ -2221,6 +2221,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Page::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/layout.feature"
+        "/../../../specs/web-units/layout.feature"
     )));
 }

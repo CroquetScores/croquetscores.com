@@ -1,5 +1,5 @@
 //! A tournament's page in the admin (`view.feature`): opening it, its tabs, the buttons beside its
-//! heading, and its help icons. The TypeScript is
+//! heading, and its help icons. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/view.steps.ts`.
 //!
 //! The admin draws the page itself, after asking the API for the tournament, so the page is taken

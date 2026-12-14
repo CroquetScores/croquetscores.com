@@ -92,7 +92,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/add_swiss.feature"
+            "/../../../specs/application/operations/tournaments/add_swiss.feature"
         ))
         .await;
     database::finish().await;

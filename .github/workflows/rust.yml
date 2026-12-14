@@ -1,10 +1,9 @@
 name: Rust
 
 # Every check a pull request is held to, since the site is the Rust one: rustfmt and Clippy, every
-# feature under specs/rust (those of specs/rust/web by the Rust of specs/web's steps), every feature
-# of specs/web run against the site, the @browser scenarios of all of them included, and the
-# routes no scenario asked. The lint, the typecheck and the scenarios of the repository's own
-# tooling are a job of their own (tooling, below). It is run on a pull request and on nothing
+# feature of the site's under specs/, those of specs/web against the running site, the @browser
+# scenarios included, and the routes no scenario asked. The lint, the typecheck and the scenarios
+# of the repository's own tooling are a job of their own (tooling, below). It is run on a pull request and on nothing
 # else: main is only reached by squash-merging one whose run passed.
 #
 # The Rust code is not analysed by CodeQL: it was taken out of GitHub's default setup for the
@@ -36,24 +35,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The toolchain is the one rust/rust-toolchain.toml names, so that the
+      # The toolchain is the one src/rust-toolchain.toml names, so that the
       # version a pull request is checked with is the one written down in the
       # repository and not whatever the runner has. rustup is on the runner.
       - run: rustup show active-toolchain
-        working-directory: rust
+        working-directory: src
 
       # First, as the quickest, so that a run which fails on how the code is laid out says so
       # without waiting on a build.
       - run: cargo fmt --check
-        working-directory: rust
+        working-directory: src
 
       - run: cargo clippy --all-targets --locked -- -D warnings
-        working-directory: rust
+        working-directory: src
 
-  # What is left of the TypeScript: the admin, which the site serves as it is built here, the
-  # steps of specs/web, and the scripts that run the scenarios. Linted, typechecked, the admin
-  # built, and the scenarios of the repository's own tooling run, none of which wants a database,
-  # a browser or the site.
+  # What is left of the TypeScript and JavaScript: the admin, which the site serves as it is built
+  # here, and the scripts that run the scenarios. Linted, typechecked, the admin built, and the
+  # scenarios of the repository's own tooling run, none of which wants a database, a browser or
+  # the site.
   tooling:
     runs-on: ubuntu-24.04
 
@@ -76,13 +75,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:admin
 
-      # The in-process family only, by naming its features, since a run of every kind would run
-      # specs/web's as well, which the site job runs against the site. Two workers, as below.
-      - run: |
-          shopt -s globstar
-          node scripts/run-cucumber.mjs changed --parallel 2 specs/infrastructure/**/*.feature
+      # Two workers, since the runner has two cores and workers beyond them only wait their turn
+      # for one.
+      - run: npm test -- --parallel 2
 
-  # Every feature under specs/rust but the web's, in eight shards side by side. Each feature is a test target,
+  # Every feature of the site's but those of specs/web, in eight shards side by side. Each feature is a test target,
   # a program of its own linked with all it uses, and building and running them is nearly all of
   # the time it takes, so each shard builds only its own and runs them: every eighth target in
   # the order of their names, which interleaves the crates, so that each shard has a share of the
@@ -106,11 +103,11 @@ jobs:
       - uses: actions/checkout@v7
 
       - run: rustup show active-toolchain
-        working-directory: rust
+        working-directory: src
 
       # The shard's targets, from what cargo says the workspace has, so that a feature added to a
       # crate's Cargo.toml is run without this being told of it. One to a line, for the steps
-      # below to read. Not web, the runner of specs/rust/web, which is one target for all of its
+      # below to read. Not web, the runner of specs/web, which is one target for all of its
       # features and is sharded by them in the web job below.
       - env:
           SHARD: ${{ matrix.shard }}
@@ -121,7 +118,7 @@ jobs:
             | awk -v shard="$SHARD" '(NR - 1) % 8 == shard - 1' > shard-tests.txt
           wc -l < shard-tests.txt
           test -s shard-tests.txt
-        working-directory: rust
+        working-directory: src
 
       # playwright-rs's driver and the Chromium it drives, kept between runs as SETUP.md §8.2
       # asks. Keyed on Cargo.lock, which says the crate's version and so the driver's and the
@@ -131,14 +128,14 @@ jobs:
           path: |
             ~/.cache/playwright-rust
             ~/.cache/ms-playwright
-          key: playwright-rust-${{ hashFiles('rust/Cargo.lock') }}
+          key: playwright-rust-${{ hashFiles('src/Cargo.lock') }}
 
       # Built before the browser is installed, since playwright-rs's build script is what fetches
       # the driver that installs it.
       - run: |
           mapfile -t tests < shard-tests.txt
           cargo test --locked --no-run "${tests[@]/#/--test=}"
-        working-directory: rust
+        working-directory: src
 
       # Chromium with the driver's own command, and the libraries it wants from the system, as
       # SETUP.md §8.2 installs it, rather than with npm's Playwright, whose version is not tied
@@ -155,8 +152,8 @@ jobs:
           driver=${drivers[0]}
           "${driver}node" "${driver}package/cli.js" install --with-deps chromium
 
-      # Node for db:up, which fills in .env as a developer's does; the features of specs/rust
-      # that want Postgres find it by the DATABASE_URL written there.
+      # Node for db:up, which fills in .env as a developer's does; the features that want
+      # Postgres find it by the DATABASE_URL written there.
       - uses: actions/setup-node@v7
         with:
           node-version: 22.13.0
@@ -171,13 +168,13 @@ jobs:
       - run: |
           mapfile -t tests < shard-tests.txt
           cargo test --locked "${tests[@]/#/--test=}"
-        working-directory: rust
+        working-directory: src
 
       - if: always()
         run: npm run db:down
 
-  # The features of specs/rust/web, the Rust of specs/web, carried out by their runner against the
-  # Rust site, @browser scenarios included. One test target holds every feature, since a feature
+  # The features of specs/web, the website known by its address alone, carried out by their
+  # runner against the site, @browser scenarios included. One test target holds every feature, since a feature
   # leans on steps defined beside others, so the shards are of its features rather than of
   # targets: each runs every eighth, as the runner's --shard says. The runner builds the site's
   # programs itself when cargo runs it.
@@ -198,19 +195,19 @@ jobs:
       - uses: actions/checkout@v7
 
       - run: rustup show active-toolchain
-        working-directory: rust
+        working-directory: src
 
       - uses: actions/cache@v4
         with:
           path: |
             ~/.cache/playwright-rust
             ~/.cache/ms-playwright
-          key: playwright-rust-${{ hashFiles('rust/Cargo.lock') }}
+          key: playwright-rust-${{ hashFiles('src/Cargo.lock') }}
 
       # Built before the browser is installed, since playwright-rs's build script is what fetches
       # the driver that installs it, as in the specs job.
       - run: cargo test --locked --no-run --test web
-        working-directory: rust
+        working-directory: src
 
       - run: |
           drivers=(~/.cache/playwright-rust/*/playwright-*/)
@@ -224,14 +221,15 @@ jobs:
 
       - run: npm ci
 
-      # What the Rust site serves and does not build itself, as the site job builds them.
+      # What the site serves and does not build itself: the admin, which the @browser scenarios
+      # drive, and the help.
       - run: npm run build:admin
       - run: npm run build:help
 
       - run: npm run db:up
 
       - run: cargo test --locked --test web -- --shard ${{ matrix.shard }}/8
-        working-directory: rust
+        working-directory: src
 
       # What this shard's sites were asked, for the routes job, which says which of the site's
       # routes no scenario of any shard reached.
@@ -245,7 +243,8 @@ jobs:
       - if: always()
         run: npm run db:down
 
-  # The Rust site's programs, built once for every shard below rather than once by each.
+  # The programs the routes job runs, built beside the web job's shards rather than after them, so
+  # that the routes job need not wait on a build of its own.
   site-build:
     runs-on: ubuntu-24.04
 
@@ -258,103 +257,27 @@ jobs:
       - uses: actions/checkout@v7
 
       - run: rustup show active-toolchain
-        working-directory: rust
+        working-directory: src
 
-      # The programs only: the site and what makes its database, which are what the scenarios are
-      # told to run, the check of the routes, and the build of the help, which each shard would
-      # otherwise build for itself.
-      - run: cargo build --locked --bins
-        working-directory: rust
+      # The site, which is asked what its routes are, and the check of them.
+      - run: cargo build --locked --bin croquetscores-site --bin croquetscores-check-routes
+        working-directory: src
 
       - uses: actions/upload-artifact@v4
         with:
           name: rust-site
           path: |
-            rust/target/debug/croquetscores-site
-            rust/target/debug/croquetscores-migrate
-            rust/target/debug/croquetscores-check-routes
-            rust/target/debug/croquetscores-build-help
+            src/target/debug/croquetscores-site
+            src/target/debug/croquetscores-check-routes
           if-no-files-found: error
           retention-days: 1
 
-  # The site against every feature of specs/web, @browser scenarios included, in eight shards side
-  # by side: the browser scenarios are nearly all of the time it takes. A shard that fails does not
-  # stop the others, so that a run names every scenario that failed.
-  site:
-    needs: site-build
-
-    runs-on: ubuntu-24.04
-
-    timeout-minutes: 45
-
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
-
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@v7
-
-      # An artifact keeps no file's mode, so the programs are made runnable again.
-      - uses: actions/download-artifact@v4
-        with:
-          name: rust-site
-          path: rust/target/debug
-
-      - run: |
-          chmod +x rust/target/debug/croquetscores-site rust/target/debug/croquetscores-migrate \
-            rust/target/debug/croquetscores-build-help
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22.13.0
-          cache: npm
-
-      - run: npm ci
-
-      # Chromium and only Chromium: a second engine is a second download on every run, and wants
-      # a reason (SETUP.md §8.2).
-      - run: npx playwright install --with-deps chromium
-
-      # What the Rust site serves and does not build itself: the admin, which the @browser
-      # scenarios drive, and the help. Not the version, which a checkout of one commit has no
-      # history to work out, so that build:version would write none.
-      - run: npm run build:admin
-      - run: rust/target/debug/croquetscores-build-help
-
-      - run: npm run db:up
-
-      # Every feature of specs/web, run as AI.md §6 runs them by hand, and an eighth of their
-      # scenarios to a shard. Two workers, since the runner has two cores and
-      # workers beyond them only wait their turn for one.
-      - env:
-          WEB_SPECS_SITE_COMMAND: rust/target/debug/croquetscores-site
-          WEB_SPECS_MIGRATE_COMMAND: rust/target/debug/croquetscores-migrate
-        run: |
-          shopt -s globstar
-          features=(specs/web/**/*.feature)
-          node scripts/run-cucumber.mjs changed --parallel 2 --shard ${{ matrix.shard }}/8 "${features[@]}"
-
-      # What this shard's sites were asked, as the web job keeps it.
-      - uses: actions/upload-artifact@v4
-        with:
-          name: route-hits-site-${{ matrix.shard }}
-          path: reports/route-hits
-          if-no-files-found: ignore
-          retention-days: 1
-
-      - if: always()
-        run: npm run db:down
-
   # A route added without a scenario fails here, on the pull request that adds it
-  # (route_check.feature). Only after every shard of both runs of the site's scenarios has passed,
+  # (route_check.feature). Only after every shard of the site's scenarios has passed,
   # since a shard that did not finish asked less than it would have and would name routes that are
   # covered. It needs no database: the site is asked what its routes are, and nothing else.
   routes:
-    needs: [web, site]
+    needs: [web, site-build]
 
     runs-on: ubuntu-24.04
 
@@ -369,13 +292,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: rust-site
-          path: rust/target/debug
+          path: src/target/debug
 
-      - run: chmod +x rust/target/debug/croquetscores-site rust/target/debug/croquetscores-check-routes
+      - run: chmod +x src/target/debug/croquetscores-site src/target/debug/croquetscores-check-routes
 
       - uses: actions/download-artifact@v4
         with:
           pattern: route-hits-*
           path: route-hits
 
-      - run: rust/target/debug/croquetscores-check-routes route-hits
+      - run: src/target/debug/croquetscores-check-routes route-hits

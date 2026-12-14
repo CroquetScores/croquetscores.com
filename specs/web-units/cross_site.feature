@@ -12,7 +12,7 @@ Feature: Refusing changes asked for by another site
   that is a risk knowingly carried rather than a claim that none exists.
 
   Only a request addressed to no host is here, which cannot be sent to a running
-  site. The rest is asked of the running site, in `specs/web/common/cross-site`.
+  site. The rest is asked of the running site, in `specs/web/common/cross_site`.
 
   Rule: An origin is this site's only when it is the website the request was addressed to
 

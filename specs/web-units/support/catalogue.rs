@@ -3,8 +3,8 @@
 //! catalogue and what it is called in English, which is how the steps say it. So a language's
 //! feature can name its own catalogue and English's and no other, and nothing here changes when a
 //! language is added: its catalogue, its feature and its steps are files of its own, and beside
-//! them it takes one line in `rust/crates/web/src/languages.rs` and a `[[test]]` target in
-//! `rust/crates/web/Cargo.toml`, without which cargo would not run its feature at all.
+//! them it takes one line in `src/crates/web/src/languages.rs` and a `[[test]]` target in
+//! `src/crates/web/Cargo.toml`, without which cargo would not run its feature at all.
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{LazyLock, OnceLock};
 
@@ -159,7 +159,7 @@ pub fn run(name: &'static str, language: &'static Language) {
         Catalogues::cucumber()
             .fail_on_skipped()
             .run_and_exit(format!(
-                "{}/../../../specs/rust/web-units/languages/{}.feature",
+                "{}/../../../specs/web-units/languages/{}.feature",
                 env!("CARGO_MANIFEST_DIR"),
                 name.to_lowercase()
             )),

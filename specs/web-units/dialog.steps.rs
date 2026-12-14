@@ -1,4 +1,4 @@
-//! The steps of `dialog.feature`, carried out in a browser against `rust/crates/web/src/dialog.rs`,
+//! The steps of `dialog.feature`, carried out in a browser against `src/crates/web/src/dialog.rs`,
 //! by way of the example form `form.feature` is carried out against, served on a socket of its own.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
@@ -271,7 +271,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/dialog.feature"
+            "/../../../specs/web-units/dialog.feature"
         ))
         .await;
     browser::stop().await;

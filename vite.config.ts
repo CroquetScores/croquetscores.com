@@ -2,7 +2,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 // The admin SPA only, built into dist/admin, which the site serves at /admin.
-// The site and its public pages are Rust (rust/), and do not pass through here.
+// The site and its public pages are Rust (src/crates), and do not pass through
+// here.
 export default defineConfig({
   root: "src/web/admin",
   base: "/admin/",

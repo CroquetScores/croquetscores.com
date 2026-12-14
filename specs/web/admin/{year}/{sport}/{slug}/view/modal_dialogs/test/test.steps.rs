@@ -2,7 +2,7 @@
 //! player dialog, being a modal dialog of the same kind, is said once for all in
 //! `player.steps.rs`, and what finds a field by its label and reads what it says in
 //! `new.steps.rs`; these are what it adds: the teams it offers, its days, and what was kept. The
-//! TypeScript is `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/test/test.steps.ts`.
+//! TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/test/test.steps.ts`.
 use std::sync::Mutex;
 
 use cucumber::{given, then, when};

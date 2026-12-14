@@ -1,5 +1,5 @@
 //! The set password page, in a real browser: asking for a link to set a password on an account
-//! with no password, and following the link that arrives. The TypeScript steps are
+//! with no password, and following the link that arrives. The TypeScript steps were
 //! `specs/web/public/set-password/setPassword.steps.ts`.
 use std::collections::HashMap;
 

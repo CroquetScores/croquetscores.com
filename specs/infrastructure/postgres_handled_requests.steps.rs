@@ -41,7 +41,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/postgres_handled_requests.feature"
+            "/../../../specs/infrastructure/postgres_handled_requests.feature"
         ))
         .await;
     database::finish().await;

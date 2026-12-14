@@ -44,7 +44,7 @@ Feature: The IP address a request is counted as coming from
   that was spent from that address and no other: ten askings for a way back in
   were made from it, and the page says to try again later
   (`forgotPassword.feature`). That a setting that names no proxy stops the site
-  starting is in `specs/rust/web-units/trusted_proxy.feature`.
+  starting is in `specs/web-units/trusted_proxy.feature`.
 
   Rule: With nothing said to sit in front, a request comes from its connection
 

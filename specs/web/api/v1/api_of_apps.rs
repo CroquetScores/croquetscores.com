@@ -3,7 +3,7 @@
 //! answer has (status, code, field, sentence and the headers that say what may be kept). The API
 //! is asked as an app asks it, with plain requests and the key as a bearer token, and a key is
 //! made as its owner makes one, by the page that makes them, so that nothing of the site's code
-//! is named here. The TypeScript is `specs/web/api/v1/apiOfApps.ts`.
+//! is named here. The TypeScript was `specs/web/api/v1/apiOfApps.ts`.
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use cucumber::{given, then};

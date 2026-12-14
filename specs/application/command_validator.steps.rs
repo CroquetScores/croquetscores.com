@@ -17,6 +17,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Requests::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/application/command_validator.feature"
+        "/../../../specs/application/command_validator.feature"
     )));
 }

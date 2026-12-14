@@ -1,6 +1,6 @@
 //! Whether something on a page is drawn struck through, as the page's own scripting would see it.
 //! Here rather than in any one page's steps, because every page that strikes through a withdrawn
-//! player or their games is held to it the same way. The TypeScript harness's is
+//! player or their games is held to it the same way. The TypeScript harness's was
 //! `specs/web/support/struckThrough.ts`.
 use playwright_rs::Locator;
 

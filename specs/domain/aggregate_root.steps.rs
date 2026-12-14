@@ -1,5 +1,5 @@
 //! The steps of `aggregate_root.feature`, carried out against
-//! `rust/crates/domain/src/aggregate_root.rs`. Not a harness of cargo's: cucumber reads the
+//! `src/crates/domain/src/aggregate_root.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::str::FromStr;
 
@@ -578,6 +578,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Things::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/aggregate_root.feature"
+        "/../../../specs/domain/aggregate_root.feature"
     )));
 }

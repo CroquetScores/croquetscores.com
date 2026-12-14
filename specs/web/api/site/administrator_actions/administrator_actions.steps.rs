@@ -1,7 +1,7 @@
 //! What an administrator asks of the website's own interface about a tournament
 //! (`administrator_actions.feature`), asked as the admin's pages ask: a plain request with the
 //! session the administrator holds, and the key the scenario chose to send where it is about a key
-//! being no use. The TypeScript is
+//! being no use. The TypeScript was
 //! `specs/web/api/site/administrator-actions/administratorActions.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
@@ -22,7 +22,7 @@ async fn the_notable_status_is_removed_from_the_website(world: &mut WebWorld, na
 }
 
 /// What the administrator has decided to send, kept beside the world rather than on it, which
-/// every scenario in `specs/rust/web` shares.
+/// every scenario in `specs/web` shares.
 #[derive(Debug, Default)]
 struct Judgement {
     message: String,

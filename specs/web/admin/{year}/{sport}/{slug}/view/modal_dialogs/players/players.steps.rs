@@ -1,6 +1,6 @@
 //! The players dialog (`players.feature`), open over a tournament's page. What finds a field,
 //! presses a button, and reads a modal dialog or a player kept is shared with the player dialog
-//! and the admin's other forms; these are what this dialog adds. The TypeScript is
+//! and the admin's other forms; these are what this dialog adds. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/players/players.steps.ts`.
 use cucumber::gherkin::Step;
 use cucumber::{given, then, when};

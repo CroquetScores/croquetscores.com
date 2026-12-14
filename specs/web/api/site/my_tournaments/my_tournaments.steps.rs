@@ -1,6 +1,6 @@
 //! What a reader asks of the website's own interface for the tournaments they look after, the
 //! years they have them in, and the names the website's tournaments are called by
-//! (`my_tournaments.feature`). The TypeScript is
+//! (`my_tournaments.feature`). The TypeScript was
 //! `specs/web/api/site/my-tournaments/myTournaments.steps.ts`.
 use cucumber::{then, when};
 use serde_json::{Value, json};

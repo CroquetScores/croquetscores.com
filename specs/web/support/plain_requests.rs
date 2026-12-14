@@ -2,7 +2,7 @@
 //! site is asked, and what is said of an answer in the same words by more than one of them. Plain
 //! requests, since what is read is what the site sends and not how a browser draws it. Here rather
 //! than beside one feature, because two definitions of the same words leave cucumber unable to
-//! choose. The TypeScript harness's is `specs/web/support/plainRequests.ts`.
+//! choose. The TypeScript harness's was `specs/web/support/plainRequests.ts`.
 use cucumber::{given, then, when};
 use reqwest::header::HeaderMap;
 use serde_json::Value;

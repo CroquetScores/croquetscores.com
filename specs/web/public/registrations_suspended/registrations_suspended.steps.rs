@@ -1,5 +1,5 @@
 //! The pages that ask a service outside the site, with that service taken down and brought back
-//! by the scenario. The TypeScript is
+//! by the scenario. The TypeScript was
 //! `specs/web/public/registrations-suspended/registrationsSuspended.steps.ts`.
 use cucumber::{given, then, when};
 use url::Url;

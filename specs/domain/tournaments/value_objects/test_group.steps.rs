@@ -1,5 +1,5 @@
 //! The steps of `test_group.feature`, carried out against
-//! `rust/crates/domain/src/tournaments/value_objects/test_group.rs`. Not a harness of cargo's:
+//! `src/crates/domain/src/tournaments/value_objects/test_group.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::text::Slug;
 use croquetscores_domain::tournaments::value_objects::test_group::{TestGroup, TestGroupCode};
@@ -159,7 +159,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/domain/tournaments/value_objects/test_group.feature"
+                "/../../../specs/domain/tournaments/value_objects/test_group.feature"
             )),
     );
 }

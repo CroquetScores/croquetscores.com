@@ -1,4 +1,4 @@
-//! A competition's page as it is printed, in a real browser. The TypeScript steps are
+//! A competition's page as it is printed, in a real browser. The TypeScript steps were
 //! `specs/web/public/competition-print/competitionPrint.steps.ts`.
 //!
 //! What the printer is shown is the page under the browser's print rules, which a browser can be

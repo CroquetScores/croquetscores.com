@@ -1,5 +1,5 @@
 //! The steps of `rebuilding_read_models.feature`, carried out against the rebuild the site's own
-//! application runs (`rust/crates/web/src/server.rs`), which makes every read model again with the
+//! application runs (`src/crates/web/src/server.rs`), which makes every read model again with the
 //! infrastructure's rebuild (`rebuild_read_models.rs`), over Postgres. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
@@ -706,7 +706,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/rebuilding_read_models.feature"
+            "/../../../specs/web-units/rebuilding_read_models.feature"
         ))
         .await;
     scenario_database::finish().await;

@@ -1,7 +1,7 @@
 //! A reader who is signed in, and what the site makes of that, as a scenario about signing out
 //! asks it: of the pages, which draw the way out of the account menu for a reader who is signed in
 //! and the ways in for one who is not, and of the session the site holds, counted. A second
-//! browser stands in for another device. The TypeScript harness's is
+//! browser stands in for another device. The TypeScript harness's was
 //! `specs/web/support/sessions.ts`.
 use cucumber::then;
 use playwright_rs::BrowserContext;

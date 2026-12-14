@@ -1,4 +1,4 @@
-//! The order of play of a tournament. The TypeScript is
+//! The order of play of a tournament. The TypeScript was
 //! `specs/web/public/order-of-play/orderOfPlay.steps.ts`.
 //!
 //! A game is said in the words the tournament's page says it in (`tournament.steps.rs`), since it

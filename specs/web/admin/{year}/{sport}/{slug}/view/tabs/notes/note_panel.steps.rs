@@ -1,5 +1,5 @@
 //! The note panel (`note_panel.feature`), shown in a tournament's Notes tab in place of its list.
-//! The TypeScript is `specs/web/admin/{year}/{sport}/{slug}/view/tabs/notes/notePanel.steps.ts`.
+//! The TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/tabs/notes/notePanel.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::{BoundingBox, WaitForOptions, WaitForState};
 use playwright_rs::{AriaRole, Locator};

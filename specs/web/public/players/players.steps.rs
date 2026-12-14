@@ -1,4 +1,4 @@
-//! The players' page of a tournament. The TypeScript is
+//! The players' page of a tournament. The TypeScript was
 //! `specs/web/public/players/players.steps.ts`.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has

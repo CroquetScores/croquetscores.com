@@ -1,6 +1,6 @@
 //! A commentary's page, in a real browser: its comments as they are drawn, and the box its writer
 //! writes the next one in, typed in as a reader types and sent by its button. The TypeScript
-//! steps are `specs/web/public/commentary/commentary.steps.ts`.
+//! steps were `specs/web/public/commentary/commentary.steps.ts`.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded. With scripting, a comment can be added to the page in place, after it has loaded, so

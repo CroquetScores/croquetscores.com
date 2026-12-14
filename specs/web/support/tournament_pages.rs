@@ -1,6 +1,6 @@
 //! What a tournament's pages share as a scenario says it: how a competition's page is headed,
 //! which section of the bar is the one being read, and which of its words are the site's and which
-//! are the tournament's own. The TypeScript harness's is `specs/web/support/tournamentPages.ts`.
+//! are the tournament's own. The TypeScript harness's was `specs/web/support/tournamentPages.ts`.
 use std::time::{Duration, Instant};
 
 use cucumber::{given, then, when};

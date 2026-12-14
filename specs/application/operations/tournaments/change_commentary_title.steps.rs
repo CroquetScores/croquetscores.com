@@ -84,7 +84,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/change_commentary_title.feature"
+            "/../../../specs/application/operations/tournaments/change_commentary_title.feature"
         ))
         .await;
     database::finish().await;

@@ -1,11 +1,11 @@
-//! What a scenario in `specs/rust/web` holds, which is a browser where it asked for one, where the
+//! What a scenario in `specs/web` holds, which is a browser where it asked for one, where the
 //! site is, and what the scenario has made and been told on the way. It names nothing of the
 //! site's code, since these specs know the site only by its address (AI.md section 5): that is
 //! what makes a scenario here a statement about the website and not about how it is built. The
-//! TypeScript harness's is `specs/web/support/world.ts`, and the fields that every feature there
-//! shares are here under the same names, in Rust's casing.
+//! TypeScript harness's was `specs/web/support/world.ts`, and the fields that every feature there
+//! shared are here under the same names, in Rust's casing.
 //!
-//! What only one module keeps for a scenario, which the TypeScript harness keeps in a `WeakMap`
+//! What only one module keeps for a scenario, which the TypeScript harness kept in a `WeakMap`
 //! keyed by the world, is kept here by its type ([`WebWorld::kept`]), so that a module's state is
 //! the module's own and adding one changes nothing here.
 use std::any::{Any, TypeId};

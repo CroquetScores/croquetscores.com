@@ -928,7 +928,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/batching_connection.feature"
+            "/../../../specs/infrastructure/batching_connection.feature"
         ))
         .await;
     database::finish().await;

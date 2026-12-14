@@ -1,6 +1,5 @@
-# The specs of the website alone (specs/rust/web), carried out against the Rust site as a process
-# of its own and known only by its address, as specs/web is against whichever site it is told to
-# start (SETUP.md section 8.3). A crate apart, and not test targets of the web crate, so that
+# The specs of the website alone (specs/web), carried out against the Rust site as a process
+# of its own and known only by its address (SETUP.md section 8.3). A crate apart, and not test targets of the web crate, so that
 # Cargo holds the rule AI.md section 5 sets them: it depends on nothing of the repository, and a
 # step that reached for the site's code would not build.
 [package]
@@ -15,7 +14,7 @@ doctest = false
 test = false
 
 # What photographs the screens the help shows, in each language asked for, as
-# scripts/help-screenshots.mjs does for the TypeScript site (help_screenshots.feature). Here and
+# scripts/help-screenshots.mjs did for the TypeScript site (help_screenshots.feature). Here and
 # not in the web crate, since it knows the site only by its address, as the specs here do, and
 # starts it as a program of its own.
 [[bin]]
@@ -23,13 +22,12 @@ name = "croquetscores-help-screenshots"
 path = "src/bin/help_screenshots.rs"
 test = false
 
-# Every feature of specs/rust/web is run by this one runner, with every step definition loaded
-# together, as Cucumber for JavaScript loads every step of specs/web together: a feature here uses
-# steps defined beside other features, as it does there, so a runner to a feature would have to
-# know which of the others each one leans on.
+# Every feature of specs/web is run by this one runner, with every step definition loaded
+# together: a feature here uses steps defined beside other features, so a runner to a feature
+# would have to know which of the others each one leans on.
 [[test]]
 name = "web"
-path = "../../../specs/rust/web/web.rs"
+path = "../../../specs/web/web.rs"
 harness = false
 
 [lints]
@@ -51,7 +49,7 @@ reqwest = { version = "0.13", default-features = false, features = ["form", "rus
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # The run's own databases are made and dropped by a connection to the database the settings name,
-# as specs/web/support/site.ts does with pg. Already in the workspace.
+# as the TypeScript harness this was ported from did with pg. Already in the workspace.
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
 tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "sync", "signal", "time"] }
 url = "2"
@@ -62,8 +60,7 @@ async-trait = "0.1"
 # as Google does, by its modulus and exponent: jsonwebtoken neither makes a key nor reads one's
 # modulus. Already in the workspace, by way of the infrastructure, with the same feature.
 aws-lc-rs = { version = "1", features = ["ring-io"] }
-# The stand-in for Google answers on a socket of the run's own, as a server of its own does in
-# the TypeScript harness. Already in the workspace, by way of the web crate.
+# The stand-in for Google answers on a socket of the run's own. Already in the workspace, by way of the web crate.
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query", "form", "json"] }
 # What the runner's own reader of features (support/features.rs) is told on its command line, as
 # cucumber-rs's own is. Already in the workspace, by way of cucumber.

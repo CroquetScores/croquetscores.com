@@ -1,4 +1,4 @@
-//! The steps of `markdown.feature`, carried out against `rust/crates/web/src/markdown.rs`. Not a
+//! The steps of `markdown.feature`, carried out against `src/crates/web/src/markdown.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
 #[path = "support/drawn.rs"]
@@ -246,6 +246,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Drawing::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/markdown.feature"
+        "/../../../specs/web-units/markdown.feature"
     )));
 }

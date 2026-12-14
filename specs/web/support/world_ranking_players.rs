@@ -1,7 +1,7 @@
 //! What the player dialogs show of the world ranking players as a name is typed (`player.feature`,
 //! `team_player.feature`): the players offered beneath a field, and the mark beside the world
 //! ranking name. Here rather than beside either dialog's steps, since both are held to the same
-//! words. The TypeScript harness's is `specs/web/support/worldRankingPlayers.ts`.
+//! words. The TypeScript harness's was `specs/web/support/worldRankingPlayers.ts`.
 use std::future::Future;
 use std::time::Duration;
 

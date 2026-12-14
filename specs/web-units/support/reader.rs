@@ -1,13 +1,13 @@
 //! How a scenario with no database of its own says that its reader is signed in.
 //!
-//! The site is given what says who a request's reader is (`rust/crates/web/src/reader.rs`). In
+//! The site is given what says who a request's reader is (`src/crates/web/src/reader.rs`). In
 //! life that reads the session cookie; a scenario that keeps no sessions is given this instead,
 //! which reads a cookie of its own. It is a cookie, as it is for the TypeScript site
 //! (`specs/web-units/support/reader.ts`), because it says who is asking in the request itself:
 //! when one site serves every scenario that has no database, as it does there for the scenarios
 //! in a browser, anything the scenario set on the site would be one answer shared by all of them.
 //!
-//! Nothing in `rust/crates/web` reads this cookie. Only what `reader.feature` uses is here: signing
+//! Nothing in `src/crates/web` reads this cookie. Only what `reader.feature` uses is here: signing
 //! in for real, with a session or with Google, comes with the items that bring those.
 use std::sync::LazyLock;
 

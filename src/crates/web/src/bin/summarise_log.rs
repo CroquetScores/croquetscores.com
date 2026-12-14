@@ -8,7 +8,7 @@
 //! be down for a morning email. Without it the summary cannot be written, and the email says so.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
-//! by its own name from `rust/target/release`, where a deploy puts it.
+//! by its own name from `src/target/release`, where a deploy puts it.
 
 use std::process::ExitCode;
 use std::sync::Arc;

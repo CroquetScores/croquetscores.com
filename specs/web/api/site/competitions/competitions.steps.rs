@@ -1,6 +1,6 @@
 //! What a manager or a scorer asks of the website's own interface for a tournament's
 //! competitions, their players, their games and the teams of a test, and what a manager changes
-//! in them (`competitions.feature`). The TypeScript is
+//! in them (`competitions.feature`). The TypeScript was
 //! `specs/web/api/site/competitions/competitions.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
@@ -162,7 +162,7 @@ async fn the_names_offered_hold_once(world: &mut WebWorld, name: String) {
 // ---- Changing a competition
 
 /// What the manager is about to change a competition to, kept beside the world rather than on
-/// it, which every scenario in `specs/rust/web` shares.
+/// it, which every scenario in `specs/web` shares.
 #[derive(Debug)]
 struct Change {
     name: Option<String>,
@@ -326,7 +326,7 @@ fn count_called(said: &str) -> &'static str {
 }
 
 /// What the manager is about to say, as it was typed, kept beside the world rather than on it,
-/// which every scenario in `specs/rust/web` shares.
+/// which every scenario in `specs/web` shares.
 #[derive(Debug, Default)]
 struct ToSet(Map<String, Value>);
 

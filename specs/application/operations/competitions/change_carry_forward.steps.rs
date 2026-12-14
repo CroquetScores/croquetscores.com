@@ -118,7 +118,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/competitions/change_carry_forward.feature"
+            "/../../../specs/application/operations/competitions/change_carry_forward.feature"
         ))
         .await;
     database::finish().await;

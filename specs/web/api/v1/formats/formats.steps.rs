@@ -1,5 +1,5 @@
 //! The public API's list of the formats a tournament may be played in (`formats.feature`), asked as
-//! an app asks: plain requests, with the key as a bearer token when it has one. The TypeScript is
+//! an app asks: plain requests, with the key as a bearer token when it has one. The TypeScript was
 //! `specs/web/api/v1/formats/formats.steps.ts`.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};

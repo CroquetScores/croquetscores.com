@@ -1,5 +1,5 @@
 //! The steps of `email_address.feature`, carried out against
-//! `rust/crates/domain/src/accounts/value_objects/email_address.rs`. Not a harness of cargo's:
+//! `src/crates/domain/src/accounts/value_objects/email_address.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use croquetscores_domain::accounts::value_objects::email_address::{
     EmailAddress, EmailAddressCode,
@@ -249,7 +249,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/domain/accounts/value_objects/email_address.feature"
+                "/../../../specs/domain/accounts/value_objects/email_address.feature"
             )),
     );
 }

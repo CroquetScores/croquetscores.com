@@ -41,7 +41,7 @@ Feature: The IP address a request is counted as coming from
 
   Only the setting being refused is here, which is the config loader's. Where the
   address is read from is asked of the running site, in
-  `specs/web/common/trusted-proxy`.
+  `specs/web/common/trusted_proxy`.
 
   Rule: A setting that names no proxy stops the site starting
 

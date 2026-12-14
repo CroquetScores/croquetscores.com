@@ -1,5 +1,5 @@
 //! The public API's answer for one tournament (`tournament.feature`), asked as an app asks: plain
-//! requests, with the key as a bearer token when it has one. The TypeScript is
+//! requests, with the key as a bearer token when it has one. The TypeScript was
 //! `specs/web/api/v1/tournament/tournament.steps.ts`.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};

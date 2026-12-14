@@ -1074,7 +1074,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/restore_cli.feature"
+            "/../../../specs/infrastructure/restore_cli.feature"
         ))
         .await;
     database::finish().await;

@@ -1,4 +1,4 @@
-//! A press of the page itself, and of nothing on it. The TypeScript harness's is
+//! A press of the page itself, and of nothing on it. The TypeScript harness's was
 //! `specs/web/support/pressOutside.ts`.
 use super::world::WebWorld;
 

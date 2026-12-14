@@ -33,9 +33,9 @@ For a migration, a rebuild, or anything else where the site should say it is dow
 
 ```bash
 cd /srv/croquetscores/site
-withsettings rust/target/release/croquetscores-database-access off --minutes 30      # readers see a page saying it is for maintenance and when to come back
-withsettings rust/target/release/croquetscores-database-access change --from-now 45  # the time to come back was wrong
-withsettings rust/target/release/croquetscores-database-access on                    # open again
+withsettings src/target/release/croquetscores-database-access off --minutes 30      # readers see a page saying it is for maintenance and when to come back
+withsettings src/target/release/croquetscores-database-access change --from-now 45  # the time to come back was wrong
+withsettings src/target/release/croquetscores-database-access on                    # open again
 ```
 
 Run from `/srv/croquetscores/site`, with `withsettings` in front (deploying.md §1), so that the script has the service's settings and writes the file the site is reading.

@@ -570,7 +570,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/postgres_help_search_index.feature"
+            "/../../../specs/infrastructure/postgres_help_search_index.feature"
         ))
         .await;
     database::finish().await;

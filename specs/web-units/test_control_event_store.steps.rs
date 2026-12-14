@@ -1,6 +1,6 @@
 //! The steps of `test_control_event_store.feature`, carried out against
-//! `rust/crates/web/src/test_control_event_store.rs` and the store it tells
-//! (`rust/crates/infrastructure/src/event_store_with_refusable_reads.rs`). Not a harness of
+//! `src/crates/web/src/test_control_event_store.rs` and the store it tells
+//! (`src/crates/infrastructure/src/event_store_with_refusable_reads.rs`). Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
 //!
@@ -345,7 +345,7 @@ async fn main() {
         .fail_on_skipped()
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/test_control_event_store.feature"
+            "/../../../specs/web-units/test_control_event_store.feature"
         ))
         .await;
 }

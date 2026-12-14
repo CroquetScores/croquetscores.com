@@ -72,7 +72,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/logs/prune_log.feature"
+            "/../../../specs/application/operations/logs/prune_log.feature"
         ))
         .await;
     database::finish().await;

@@ -1,4 +1,4 @@
-//! The steps of `asset_names.feature`, carried out against `rust/crates/web/src/assets.rs`. The
+//! The steps of `asset_names.feature`, carried out against `src/crates/web/src/assets.rs`. The
 //! files are real ones, in a folder of the scenario's own, because what is asked is what the
 //! machine says of a file: its size and the time it was last changed. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
@@ -373,7 +373,7 @@ fn main() {
             })
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/web-units/asset_names.feature"
+                "/../../../specs/web-units/asset_names.feature"
             )),
     );
 }

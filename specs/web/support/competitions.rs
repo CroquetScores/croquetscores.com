@@ -1,7 +1,7 @@
 //! The competitions, players and games a scenario says are already there, added by the site's own
 //! control as the manager who made the tournament, and known by the names the scenario gave them.
 //! What the site hands back is an id for each, which is all that is kept; the rest is what the
-//! pages say. The TypeScript harness's is `specs/web/support/competitions.ts`.
+//! pages say. The TypeScript harness's was `specs/web/support/competitions.ts`.
 use std::collections::HashMap;
 
 use cucumber::given;

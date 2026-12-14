@@ -1,6 +1,6 @@
 //! The page where an administrator reads the tournaments played in countries the world rankings do
 //! not list (`countries.feature`), in a real browser. The rows are filled in once the API has
-//! answered, so every step waits for what it looks at. The TypeScript is
+//! answered, so every step waits for what it looks at. The TypeScript was
 //! `specs/web/admin/administrator/countries/countries.steps.ts`.
 use cucumber::{given, then};
 use playwright_rs::Locator;

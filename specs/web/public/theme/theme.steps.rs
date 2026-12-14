@@ -1,4 +1,4 @@
-//! Choosing between the light and the dark theme, in a real browser. The TypeScript steps are
+//! Choosing between the light and the dark theme, in a real browser. The TypeScript steps were
 //! `specs/web/public/theme/theme.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::{

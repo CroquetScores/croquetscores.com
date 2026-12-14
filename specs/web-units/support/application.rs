@@ -1,4 +1,4 @@
-//! The application as the composition root builds it (`rust/crates/web/src/server.rs`), for the
+//! The application as the composition root builds it (`src/crates/web/src/server.rs`), for the
 //! scenarios about what the web tier puts together, and what they need of it: the example events
 //! or the site's own, a database of the scenario's own, the settings it is told besides what every
 //! scenario's is, the test control's token where it is given one, the projections it adds once the

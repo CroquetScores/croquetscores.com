@@ -83,7 +83,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/commentaries/delete_comment.feature"
+            "/../../../specs/application/operations/commentaries/delete_comment.feature"
         ))
         .await;
     database::finish().await;

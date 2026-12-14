@@ -1,7 +1,7 @@
 //! Pages read without a browser: asked for by address, as a reader who is not signed in asks, and
 //! answered with what the site says. A redirect is not followed, so that a page that sends the
 //! reader elsewhere, to sign in say, is not taken for the page it sent them to. The TypeScript
-//! harness's is `specs/web/support/looking.ts`.
+//! harness's was `specs/web/support/looking.ts`.
 use cucumber::{then, when};
 
 use super::http::client;

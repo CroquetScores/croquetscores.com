@@ -1,4 +1,4 @@
-//! The steps of `events.feature`, carried out against `rust/crates/domain/src/events.rs`. Not a
+//! The steps of `events.feature`, carried out against `src/crates/domain/src/events.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
 use std::collections::HashSet;
@@ -13,7 +13,7 @@ use serde_json::{Map, Value, json};
 /// event of the kind looks like with every field it can have.
 const EXAMPLES: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../specs/rust/domain/events/examples"
+    "/../../../specs/domain/events/examples"
 );
 
 /// The names the scenario looked up, the events it kept, read and wrote, and the examples it
@@ -523,6 +523,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(Events::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/events"
+        "/../../../specs/domain/events"
     )));
 }

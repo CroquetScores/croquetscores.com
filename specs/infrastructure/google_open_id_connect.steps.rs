@@ -598,7 +598,7 @@ async fn main() {
         .fail_on_skipped()
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/google_open_id_connect.feature"
+            "/../../../specs/infrastructure/google_open_id_connect.feature"
         ))
         .await;
 }

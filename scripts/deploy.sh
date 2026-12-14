@@ -141,6 +141,19 @@ for program in "${programs_wanted[@]}"; do
   fi
 done
 
+# The service has to run the site from where the programs are put below. One
+# still pointed at rust/target, where they were put before the workspace moved
+# to src/, would be restarted on the old programs over the new commit's
+# migrations, and would still answer its health address, so nothing would say
+# that the commit is not what is running. Refused before anything is changed;
+# deploying.md §9 step 6 says how to point it.
+service_runs=$(systemctl show --property=ExecStart --value croquetscores 2>/dev/null || true)
+if [[ $service_runs != *"$site/src/target/release/croquetscores-site"* ]]; then
+  rm -rf "$programs"
+  say "The service croquetscores does not run $site/src/target/release/croquetscores-site, where this puts the site. Point it there first (deploying.md §9, step 6)." >&2
+  exit 1
+fi
+
 stage="copying the data"
 
 # The restart succeeding says only that the process started. The health address
@@ -263,21 +276,21 @@ fi
 # Where the programs are run from, and where they were built (deploy.yml): a
 # Rust program finds the repository's files from where it was built. What was
 # there before goes with site.previous.
-rm -rf rust/target/release
-mkdir -p rust/target
-mv "$programs" rust/target/release
+rm -rf src/target/release
+mkdir -p src/target
+mv "$programs" src/target/release
 
 # npm only for the admin, which Vite builds from its TypeScript into
 # dist/admin. The help and the version are built by the programs sent, which
 # need no settings, the version from the history of the server's clone.
 nolock npm ci
 nolock npm run build:admin
-nolock rust/target/release/croquetscores-build-help
-nolock rust/target/release/croquetscores-build-version
+nolock src/target/release/croquetscores-build-help
+nolock src/target/release/croquetscores-build-version
 
 if [ "$skip_database_update" = no ]; then
   stage="in the migration"
-  nolock withsettings rust/target/release/croquetscores-migrate
+  nolock withsettings src/target/release/croquetscores-migrate
 fi
 
 stage="in the restart"

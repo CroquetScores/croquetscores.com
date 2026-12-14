@@ -1,5 +1,5 @@
 //! The steps of a competition's players, byes and games, carried out against
-//! `rust/crates/domain/src/tournaments/competition.rs` and the files beside it in `competition/`.
+//! `src/crates/domain/src/tournaments/competition.rs` and the files beside it in `competition/`.
 //! Not a harness of cargo's: cucumber reads the features and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 //!
@@ -511,7 +511,7 @@ fn main() {
     // aggregate's, as `aggregate_features` chooses them.
     let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/competition"
+        "/../../../specs/domain/tournaments/competition"
     );
     futures::executor::block_on(
         Competitions::cucumber()

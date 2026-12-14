@@ -1,5 +1,5 @@
 //! The public API's list of a year's tournaments (`tournaments.feature`), asked as an app asks: plain
-//! requests, with the key as a bearer token when it has one. The TypeScript is
+//! requests, with the key as a bearer token when it has one. The TypeScript was
 //! `specs/web/api/v1/tournaments/tournaments.steps.ts`.
 use std::collections::HashMap;
 

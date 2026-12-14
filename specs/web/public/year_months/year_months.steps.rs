@@ -1,6 +1,6 @@
 //! The months of a year's page, and what pressing one does. What the tournaments beneath a month
-//! share with the other lists is said in `specs/rust/web/support/tournament_lists.rs`, and opening
-//! the page in `year.steps.rs` and `year_sport.steps.rs`. The TypeScript steps are
+//! share with the other lists is said in `specs/web/support/tournament_lists.rs`, and opening
+//! the page in `year.steps.rs` and `year_sport.steps.rs`. The TypeScript steps were
 //! `specs/web/public/year-months/yearMonths.steps.ts`.
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

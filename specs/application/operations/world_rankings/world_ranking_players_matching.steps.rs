@@ -73,7 +73,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/world_rankings/world_ranking_players_matching.feature"
+            "/../../../specs/application/operations/world_rankings/world_ranking_players_matching.feature"
         ))
         .await;
     database::finish().await;

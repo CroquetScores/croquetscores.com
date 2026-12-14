@@ -1,7 +1,7 @@
 //! The page where an administrator judges a national or an international tournament
 //! (`notable_tournament.feature`), in a real browser. What it shows is filled in once the API has
 //! answered, so every step waits for what it looks at. The dialog it asks in is the modal
-//! dialog's, whose steps are shared (`support/modal_dialog.rs`). The TypeScript is
+//! dialog's, whose steps are shared (`support/modal_dialog.rs`). The TypeScript was
 //! `specs/web/admin/administrator/notable-tournament/notableTournament.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;

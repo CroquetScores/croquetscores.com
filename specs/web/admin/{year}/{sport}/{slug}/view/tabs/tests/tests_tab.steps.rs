@@ -3,7 +3,7 @@
 //! (`competitions_tab.steps.rs`); these are what a test says of itself (its days, how it is
 //! played, its group) and what the tab says when it has no teams to add a test between. A test's
 //! page says the same of it, and is read by the same steps (`view.steps.rs` beneath the test). The
-//! TypeScript is `specs/web/admin/{year}/{sport}/{slug}/view/tabs/tests/tests-tab.steps.ts`.
+//! TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/tabs/tests/tests-tab.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;

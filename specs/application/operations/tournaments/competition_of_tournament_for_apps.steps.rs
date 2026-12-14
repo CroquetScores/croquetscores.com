@@ -118,7 +118,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/competition_of_tournament_for_apps.feature"
+            "/../../../specs/application/operations/tournaments/competition_of_tournament_for_apps.feature"
         ))
         .await;
     database::finish().await;

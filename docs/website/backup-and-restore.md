@@ -250,7 +250,7 @@ The steps above are for any new website. This is the same restore done on the se
 
    ```bash
    cd /srv/croquetscores/site
-   withsettings rust/target/release/croquetscores-restore croquetscores_restored ~/<file name>.dump
+   withsettings src/target/release/croquetscores-restore croquetscores_restored ~/<file name>.dump
    ```
 
    It says each step as it goes. If it fails it drops the database it made, so the same name can be tried again.
@@ -265,7 +265,7 @@ The steps above are for any new website. This is the same restore done on the se
 6. **Make the read models,** which a restore never carries. Import the world ranking players first if the file has none (§7, step 5). The number is the minutes visitors are told the site is down, so give more than you expect:
 
    ```bash
-   withsettings rust/target/release/croquetscores-rebuild-read-models --minutes 30
+   withsettings src/target/release/croquetscores-rebuild-read-models --minutes 30
    ```
 
 7. **Start the site and look at it:**

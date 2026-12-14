@@ -5,7 +5,7 @@
 //! for the TypeScript site. Run from a scheduled task on the administrator's own computer.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
-//! by its own name from `rust/target/release`, where a deploy puts it.
+//! by its own name from `src/target/release`, where a deploy puts it.
 
 use std::process::ExitCode;
 use std::sync::Arc;

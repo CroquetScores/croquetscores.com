@@ -2,8 +2,7 @@
 //! and known only by its address. Nothing of the site's code is loaded here: what is started is a
 //! program, and what it is told is settings, as a person deploying it would tell it. The program
 //! is the Rust site, built from the same workspace as this runner and found beside it, so that the
-//! site a run holds to these scenarios is the one in the working tree and never the TypeScript
-//! one. The TypeScript harness's is `specs/web/support/site.ts`.
+//! site a run holds to these scenarios is the one in the working tree. The TypeScript harness's was `specs/web/support/site.ts`.
 //!
 //! One site and one database serve every scenario of a run, and each scenario begins by telling
 //! the site to forget what the last one left ([`forget`]), since starting a site takes longer than
@@ -85,7 +84,7 @@ pub fn root() -> PathBuf {
         .expect("the root of the repository")
 }
 
-/// The folder the programs of this build are in, such as `rust/target/debug`. The runner is
+/// The folder the programs of this build are in, such as `src/target/debug`. The runner is
 /// beneath it: in `deps`, or, since its source is outside its crate's folder, in the `out` folder
 /// of `build`, which is where Cargo puts it then.
 fn programs() -> PathBuf {
@@ -108,7 +107,7 @@ fn program(name: &str) -> PathBuf {
     let path = programs().join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     assert!(
         path.exists(),
-        "{} is not there. Build the site with `cargo build --locked --bins` in rust/.",
+        "{} is not there. Build the site with `cargo build --locked --bins` in src/.",
         path.display()
     );
     path
@@ -121,7 +120,7 @@ fn build_the_programs() {
     let Ok(cargo) = std::env::var("CARGO") else {
         return;
     };
-    let manifest = root().join("rust/Cargo.toml");
+    let manifest = root().join("src/Cargo.toml");
     let release = programs().ends_with("release");
     let mut command = std::process::Command::new(cargo);
     command

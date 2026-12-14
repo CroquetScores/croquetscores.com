@@ -1,7 +1,7 @@
 //! The page where an administrator imports the world ranking players
 //! (`import_world_ranking_players.feature`), in a real browser. A line of the log is read by what
 //! it says it is, as the page marks it, rather than by its words, which are in whatever language
-//! the page is in. The TypeScript is
+//! the page is in. The TypeScript was
 //! `specs/web/admin/administrator/import-world-ranking-players/importWorldRankingPlayers.steps.ts`.
 use std::collections::BTreeMap;
 use std::sync::Arc;

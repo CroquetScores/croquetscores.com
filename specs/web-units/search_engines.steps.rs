@@ -119,6 +119,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Starting::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/search_engines.feature"
+        "/../../../specs/web-units/search_engines.feature"
     )));
 }

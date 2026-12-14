@@ -1,7 +1,7 @@
 //! What an administrator asks of the website's own interface for the keys, the log, the
 //! tournaments in unlisted countries and database access (`administrator.feature`), asked as the
 //! admin's pages ask: a plain request with the session the administrator holds, and the key the
-//! scenario chose to send where it is about a key being no use. The TypeScript is
+//! scenario chose to send where it is about a key being no use. The TypeScript was
 //! `specs/web/api/site/administrator/administrator.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
@@ -135,7 +135,7 @@ async fn the_key_labelled_may_make_requests(
 }
 
 /// What the administrator is about to say the limits are, kept beside the world rather than on
-/// it, which every scenario in `specs/rust/web` shares.
+/// it, which every scenario in `specs/web` shares.
 #[derive(Debug, Default)]
 struct Limits {
     per_minute: Option<u64>,

@@ -1,4 +1,4 @@
-//! A knockout's grid and its summary, in a real browser. The TypeScript steps are
+//! A knockout's grid and its summary, in a real browser. The TypeScript steps were
 //! `specs/web/public/knockout/knockout.steps.ts`.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has

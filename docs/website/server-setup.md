@@ -406,14 +406,14 @@ The site and its programs are Rust, built by GitHub and not on the server, which
 
 ```bash
 cd /srv/croquetscores/site &&
-mkdir -p rust/target/release &&
-tar -xzf ~/programs.tar.gz -C rust/target/release &&
-git checkout "$(cat rust/target/release/commit)" &&
+mkdir -p src/target/release &&
+tar -xzf ~/programs.tar.gz -C src/target/release &&
+git checkout "$(cat src/target/release/commit)" &&
 npm ci &&
 npm run build:admin &&
-rust/target/release/croquetscores-build-help &&
-rust/target/release/croquetscores-build-version &&
-withsettings rust/target/release/croquetscores-migrate
+src/target/release/croquetscores-build-help &&
+src/target/release/croquetscores-build-version &&
+withsettings src/target/release/croquetscores-migrate
 ```
 
 `withsettings` loads the settings file for the migration that follows it, so that it can find the database. `npm ci` and the builds take a few minutes and do not need the settings. The migration should print `Applied: …` the first time, and `Database is up to date.` afterwards. If it prints an error about a missing setting or a password, fix the settings file (step 4) and run it again. More on what each command does is in deploying.md §2.
@@ -439,7 +439,7 @@ User=croquetscores
 Group=croquetscores
 WorkingDirectory=/srv/croquetscores/site
 EnvironmentFile=/etc/croquetscores/environment
-ExecStart=/srv/croquetscores/site/rust/target/release/croquetscores-site
+ExecStart=/srv/croquetscores/site/src/target/release/croquetscores-site
 # Stopping sends SIGTERM, and the site finishes the email it is sending before
 # it ends. Ten seconds is more than that takes.
 TimeoutStopSec=10

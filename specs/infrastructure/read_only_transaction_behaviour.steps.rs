@@ -29,7 +29,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/read_only_transaction_behaviour.feature"
+            "/../../../specs/infrastructure/read_only_transaction_behaviour.feature"
         ))
         .await;
     database::finish().await;

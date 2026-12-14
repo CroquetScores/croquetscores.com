@@ -71,7 +71,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/remove_notable_status.feature"
+            "/../../../specs/application/operations/tournaments/remove_notable_status.feature"
         ))
         .await;
     database::finish().await;

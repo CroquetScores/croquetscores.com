@@ -1,6 +1,6 @@
-//! The steps of `maintenance.feature`, carried out against `rust/crates/web/src/maintenance.rs`
+//! The steps of `maintenance.feature`, carried out against `src/crates/web/src/maintenance.rs`
 //! laid over the application as the composition root builds it
-//! (`rust/crates/web/src/server.rs`), with the site's own events, over Postgres, and asked in
+//! (`src/crates/web/src/server.rs`), with the site's own events, over Postgres, and asked in
 //! process. Not a harness of cargo's: cucumber reads the feature and calls these, and there are
 //! no tests besides (`AI.md` section 1).
 //!
@@ -91,7 +91,7 @@ const API_PATH: &str = "/api/example-command";
 const STATUS_PATH: &str = "/api/site/database-access";
 
 /// The cookie the scenarios' way of telling reads the account the reader is signed in to from.
-/// Nothing in `rust/crates/web` reads it.
+/// Nothing in `src/crates/web` reads it.
 const SIGNED_IN_AS: &str = "spec-signed-in-as";
 
 /// The site's own files, read from where the repository keeps them, which nothing here writes to.
@@ -1015,7 +1015,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/maintenance.feature"
+            "/../../../specs/web-units/maintenance.feature"
         ))
         .await;
     scenario_database::finish().await;

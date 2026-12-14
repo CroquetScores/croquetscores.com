@@ -1,4 +1,4 @@
-//! A manager note's own page, in a real browser. The TypeScript is
+//! A manager note's own page, in a real browser. The TypeScript was
 //! `specs/web/public/note/note.steps.ts`.
 //!
 //! A note's page is drawn by the server, so what is read is there once the page has loaded.

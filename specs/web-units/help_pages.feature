@@ -12,7 +12,7 @@ Feature: Help written in markdown becomes pages of the site
   is in.
 
   Only how markdown is turned into a page is here. What the help of each
-  language holds is asked of the running site, in `specs/web/common/help-pages`.
+  language holds is asked of the running site, in `specs/web/common/help_pages`.
 
   Rule: A page is turned into the words and headings it was written with
 

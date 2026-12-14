@@ -1,7 +1,7 @@
 //! What stands behind the event store's feature and the Postgres store's, and the steps the second
 //! adds to the first: "an event store" is the Postgres store, the one the application keeps its
 //! events in, on a database of the scenario's own. The world and the steps every store is held to
-//! are the application's (`specs/rust/application/support/event_stores.rs`). Included by the steps
+//! are the application's (`specs/application/support/event_stores.rs`). Included by the steps
 //! of both features.
 use std::fmt;
 use std::str::FromStr;

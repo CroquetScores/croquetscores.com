@@ -492,7 +492,7 @@ async fn main() {
         })
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/database_access_cli.feature"
+            "/../../../specs/infrastructure/database_access_cli.feature"
         ))
         .await;
 }

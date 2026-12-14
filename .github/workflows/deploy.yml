@@ -47,7 +47,7 @@ jobs:
           cp -a "$GITHUB_WORKSPACE" /srv/croquetscores/site
 
       - run: rustup show active-toolchain
-        working-directory: /srv/croquetscores/site/rust
+        working-directory: /srv/croquetscores/site/src
 
       # What was built for the last deploy, so that a deploy of a few changes builds only those.
       - uses: actions/cache@v4
@@ -55,18 +55,18 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            /srv/croquetscores/site/rust/target
-          key: deploy-release-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}-${{ github.sha }}
+            /srv/croquetscores/site/src/target
+          key: deploy-release-${{ hashFiles('src/Cargo.lock', 'src/rust-toolchain.toml') }}-${{ github.sha }}
           restore-keys: |
-            deploy-release-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}-
+            deploy-release-${{ hashFiles('src/Cargo.lock', 'src/rust-toolchain.toml') }}-
 
       - run: cargo build --release --locked --bins
-        working-directory: /srv/croquetscores/site/rust
+        working-directory: /srv/croquetscores/site/src
 
       # The programs the server runs, and the commit they were built from, which the server checks
       # against the commit it is told to put up (scripts/deploy.sh).
       - name: Pack the programs
-        working-directory: /srv/croquetscores/site/rust/target/release
+        working-directory: /srv/croquetscores/site/src/target/release
         run: |
           echo "$GITHUB_SHA" > commit
           tar -czf "$RUNNER_TEMP/programs.tar.gz" commit \

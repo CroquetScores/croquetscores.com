@@ -1,7 +1,7 @@
 //! A tournament's page in the admin, opened on one of its tabs, for the steps of each tab. The
 //! tabs have no addresses (`view.feature`), so a tab is opened by opening the page and choosing
 //! it, as a reader does. Chosen by its id rather than its words, which are in whatever language
-//! the page is in. The TypeScript harness's is `specs/web/support/tournamentPage.ts`.
+//! the page is in. The TypeScript harness's was `specs/web/support/tournamentPage.ts`.
 use std::fmt::Display;
 use std::future::Future;
 use std::time::{Duration, Instant};

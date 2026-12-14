@@ -1,6 +1,6 @@
 //! The accounts page (`accounts.feature`), in a real browser. Each step names the section it is
 //! about by its heading, since the two sections are laid out the same way and a field or a button
-//! alone could be either's. The TypeScript is
+//! alone could be either's. The TypeScript was
 //! `specs/web/admin/administrator/accounts/accounts.steps.ts`.
 use std::future::Future;
 

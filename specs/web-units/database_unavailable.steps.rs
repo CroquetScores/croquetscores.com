@@ -1,8 +1,8 @@
 //! The steps of `database_unavailable.feature`, carried out against the site the composition root
-//! serves (`rust/crates/web/src/server.rs`), with the site's own events, over Postgres, and asked
-//! in process: what the unit of work (`rust/crates/infrastructure/src/unit_of_work.rs`) refuses
+//! serves (`src/crates/web/src/server.rs`), with the site's own events, over Postgres, and asked
+//! in process: what the unit of work (`src/crates/infrastructure/src/unit_of_work.rs`) refuses
 //! with when the database is gone or every connection is busy, and what the error mapping
-//! (`rust/crates/web/src/errors.rs`) answers each with. Not a harness of cargo's: cucumber reads
+//! (`src/crates/web/src/errors.rs`) answers each with. Not a harness of cargo's: cucumber reads
 //! the feature and calls these, and there are no tests besides (AI.md section 1).
 //!
 //! The database is the scenario's own, which the harness takes away and gives back as the
@@ -882,7 +882,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/database_unavailable.feature"
+            "/../../../specs/web-units/database_unavailable.feature"
         ))
         .await;
     scenario_database::finish().await;

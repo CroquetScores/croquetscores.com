@@ -4,7 +4,7 @@
 //! (`score_modal_dialog.steps.rs`).
 //!
 //! The page is taken as open once it has drawn its heading: the test's name, or what it says in
-//! its place where the reader cannot see it. The TypeScript is
+//! its place where the reader cannot see it. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/tests/{test-slug}/view/view.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::{BoundingBox, Locator};

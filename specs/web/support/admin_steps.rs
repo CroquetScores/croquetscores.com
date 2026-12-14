@@ -3,7 +3,7 @@
 //! what the site tells of them. Who and what is meant is found by the name the scenario gave: a
 //! tournament by its name, and everything in it by its name in the tournament, from what the site
 //! says the tournament holds, so that what was made through a page is found as well as what was
-//! made through the control. The TypeScript harness's is `specs/web/support/adminSteps.ts`.
+//! made through the control. The TypeScript harness's was `specs/web/support/adminSteps.ts`.
 //!
 //! What is looked for in what the site says is said as an error rather than a panic where it is
 //! looked for again and again ([`retried`]), so that what was made a moment ago through a page is

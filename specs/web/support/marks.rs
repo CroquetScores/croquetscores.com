@@ -1,7 +1,7 @@
 //! Reading a page for the test locale's marks (languages.rs). Here rather than in the steps of
 //! `language.feature`, whose rules first needed them, because every page whose words are held to
 //! the reader's language reads them the same way, the admin's among them, and one reader of them
-//! is one answer. The TypeScript harness's is `specs/web/support/marks.ts`.
+//! is one answer. The TypeScript harness's was `specs/web/support/marks.ts`.
 use std::sync::LazyLock;
 
 use regex::Regex;

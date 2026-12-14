@@ -82,7 +82,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/delete_manager_note.feature"
+            "/../../../specs/application/operations/tournaments/delete_manager_note.feature"
         ))
         .await;
     database::finish().await;

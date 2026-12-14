@@ -43,7 +43,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/failed_sign_ins.feature"
+            "/../../../specs/application/failed_sign_ins.feature"
         ))
         .await;
     database::finish().await;

@@ -1,7 +1,7 @@
 //! A folder holding some pages of the help and pictures for them, written as the build writes
 //! them, and a site told to read its help from it, as a site that has the test control may be told
 //! (`config.feature`). For scenarios that need a help that has this page in one language and not
-//! in another, which the help as it is written cannot give them. The TypeScript harness's is
+//! in another, which the help as it is written cannot give them. The TypeScript harness's was
 //! `specs/web/support/helpFolders.ts`.
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;

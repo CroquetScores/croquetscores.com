@@ -1,6 +1,6 @@
 //! What a reader asks of the website's own interface for a tournament, a competition or a team
 //! found by an address, and for changing a tournament (`tournament_at_address.feature`). The
-//! TypeScript is `specs/web/api/site/tournament-at-address/tournamentAtAddress.steps.ts`.
+//! TypeScript was `specs/web/api/site/tournament-at-address/tournamentAtAddress.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Map, Value, json};
@@ -159,7 +159,7 @@ async fn the_event_of_the_kind_comes_after(world: &mut WebWorld, later: String, 
 // ---- Changing a tournament
 
 /// What the manager says is different, kept beside the world rather than on it, which every
-/// scenario in `specs/rust/web` shares.
+/// scenario in `specs/web` shares.
 #[derive(Debug, Default)]
 struct Changes(Map<String, Value>);
 

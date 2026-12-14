@@ -422,6 +422,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Telling::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/application/operations/world_rankings/world_ranking_player_games_for_apps.feature"
+        "/../../../specs/application/operations/world_rankings/world_ranking_player_games_for_apps.feature"
     )));
 }

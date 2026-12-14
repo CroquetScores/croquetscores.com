@@ -136,6 +136,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Offering::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/advantage_golf_croquet.feature"
+        "/../../../specs/web-units/advantage_golf_croquet.feature"
     )));
 }

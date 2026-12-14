@@ -1,6 +1,6 @@
 //! A manager note added through the API (`manager_notes.feature`), asked as the website's page or an
 //! app asks: a plain request, signed in by a session, a key or neither, as the scenario chose. The
-//! TypeScript is `specs/web/api/v1/manager-notes/managerNotes.steps.ts`.
+//! TypeScript was `specs/web/api/v1/manager-notes/managerNotes.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Value, json};

@@ -76,7 +76,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/tournaments/add_player.feature"
+            "/../../../specs/application/operations/tournaments/add_player.feature"
         ))
         .await;
     database::finish().await;

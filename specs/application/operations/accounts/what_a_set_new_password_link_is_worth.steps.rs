@@ -73,7 +73,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/accounts/what_a_set_new_password_link_is_worth.feature"
+            "/../../../specs/application/operations/accounts/what_a_set_new_password_link_is_worth.feature"
         ))
         .await;
     database::finish().await;

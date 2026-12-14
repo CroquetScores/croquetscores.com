@@ -1,5 +1,5 @@
 //! The API keys page, in a real browser. A label is typed as a reader types it, the box for
-//! writing is ticked, and the dialog submitted by its button. The TypeScript steps are
+//! writing is ticked, and the dialog submitted by its button. The TypeScript steps were
 //! `specs/web/public/api-keys/apiKeys.steps.ts`.
 use std::time::Duration;
 

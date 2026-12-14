@@ -1,5 +1,5 @@
 //! A tournament's Notes tab (`notes_tab.feature`): its list of notes, and what each row offers.
-//! The note panel it shows in place of its list is `note_panel.steps.rs`'s. The TypeScript is
+//! The note panel it shows in place of its list is `note_panel.steps.rs`'s. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/notes/notes-tab.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;

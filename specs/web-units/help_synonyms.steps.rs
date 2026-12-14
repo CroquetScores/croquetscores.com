@@ -1,6 +1,6 @@
 //! The steps of `help_synonyms.feature`, carried out against
-//! `rust/crates/web/src/help_synonyms.rs`, the lists kept for each language in
-//! `rust/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `docs/help`. Not
+//! `src/crates/web/src/help_synonyms.rs`, the lists kept for each language in
+//! `src/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `docs/help`. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
 use std::collections::BTreeSet;
@@ -208,6 +208,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Asking::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/help_synonyms.feature"
+        "/../../../specs/web-units/help_synonyms.feature"
     )));
 }

@@ -1,4 +1,4 @@
-//! The terms of use, read without a browser, as the help pages are. The TypeScript steps are
+//! The terms of use, read without a browser, as the help pages are. The TypeScript steps were
 //! `specs/web/public/terms-of-use/termsOfUse.steps.ts`.
 use cucumber::{then, when};
 use regex::Regex;

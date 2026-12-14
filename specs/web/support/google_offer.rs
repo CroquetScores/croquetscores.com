@@ -1,7 +1,7 @@
 //! The offer to come in with Google, as a reader sees it and presses it. Here rather than beside
 //! one feature, because the register page and the sign in page both make it, drawn the same way
 //! and followed the same way, and what differs between them is only which offer is asked about.
-//! The TypeScript harness's is `specs/web/support/googleOffer.ts`.
+//! The TypeScript harness's was `specs/web/support/googleOffer.ts`.
 //!
 //! Where a thing is drawn is Playwright's own `BoundingBox`, which is the TypeScript harness's
 //! `Box` by another name: a box in Rust is something else.

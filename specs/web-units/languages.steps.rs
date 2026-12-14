@@ -1,5 +1,5 @@
 //! The steps of `languages.feature`, carried out against the catalogues of
-//! `rust/crates/web/src/languages` as they are on disk, and the help beside them in `docs/help`.
+//! `src/crates/web/src/languages` as they are on disk, and the help beside them in `docs/help`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 #[path = "support/help_folders.rs"]
@@ -49,7 +49,7 @@ fn catalogue_named(entry: &fs::DirEntry, extension: &str) -> Option<String> {
 ///
 /// As `named` does: where the folder of catalogues, or an entry in it, cannot be read.
 fn language_files() -> BTreeSet<String> {
-    named("rust/crates/web/src/languages", |entry| {
+    named("src/crates/web/src/languages", |entry| {
         catalogue_named(entry, ".rs")
     })
 }
@@ -143,7 +143,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/web-units/languages.feature"
+                "/../../../specs/web-units/languages.feature"
             )),
     );
 }

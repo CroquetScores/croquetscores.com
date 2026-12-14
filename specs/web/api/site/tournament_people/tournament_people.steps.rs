@@ -1,5 +1,5 @@
 //! What a manager asks of the website's own interface for who scores and who manages a
-//! tournament (`tournament_people.feature`). The TypeScript is
+//! tournament (`tournament_people.feature`). The TypeScript was
 //! `specs/web/api/site/tournament-people/tournamentPeople.steps.ts`.
 use cucumber::{then, when};
 use serde_json::Value;

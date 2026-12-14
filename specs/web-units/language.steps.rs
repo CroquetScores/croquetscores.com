@@ -1,5 +1,5 @@
 //! The steps of `language.feature`, carried out in a browser against
-//! `rust/crates/web/src/language.rs`, by way of the example form `form.feature` is carried out
+//! `src/crates/web/src/language.rs`, by way of the example form `form.feature` is carried out
 //! against and the two example pages that fail beside it, served on a socket of their own. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
@@ -152,7 +152,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/language.feature"
+            "/../../../specs/web-units/language.feature"
         ))
         .await;
     browser::stop().await;

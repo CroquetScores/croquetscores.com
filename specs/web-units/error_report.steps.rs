@@ -1,6 +1,6 @@
 //! The steps of `error_report.feature`, carried out against
-//! `rust/crates/web/src/error_report.rs`, as the site the composition root serves
-//! (`rust/crates/web/src/server.rs`) tells it of its failures, over Postgres. Not a harness of
+//! `src/crates/web/src/error_report.rs`, as the site the composition root serves
+//! (`src/crates/web/src/server.rs`) tells it of its failures, over Postgres. Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
 //!
@@ -721,7 +721,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/error_report.feature"
+            "/../../../specs/web-units/error_report.feature"
         ))
         .await;
     scenario_database::finish().await;

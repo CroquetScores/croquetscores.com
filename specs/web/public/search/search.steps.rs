@@ -1,5 +1,5 @@
 //! The site's search and the page of its results, drawn by the server with no scripting
-//! (`search.feature`). The TypeScript is `specs/web/public/search/search.steps.ts`.
+//! (`search.feature`). The TypeScript was `specs/web/public/search/search.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;

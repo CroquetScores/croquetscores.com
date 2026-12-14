@@ -40,7 +40,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/aggregate_repository.feature"
+            "/../../../specs/application/aggregate_repository.feature"
         ))
         .await;
     database::finish().await;

@@ -1,5 +1,5 @@
 //! The steps of the account's features, one for each thing it can be asked: register, bring over,
-//! confirm and the rest, carried out against `rust/crates/domain/src/accounts/account.rs`. They are
+//! confirm and the rest, carried out against `src/crates/domain/src/accounts/account.rs`. They are
 //! together in one file since what they share, who asks, the stream the account is rebuilt from and
 //! what it is, is said in more than one of them, and a step is defined once. Not a harness of
 //! cargo's: cucumber reads the features and calls these, and there are no tests besides (`AI.md`
@@ -2110,7 +2110,7 @@ fn main() {
     // aggregate's, as `aggregate_features` chooses them.
     let features = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/accounts/account"
+        "/../../../specs/domain/accounts/account"
     );
     futures::executor::block_on(Accounts::cucumber().fail_on_skipped().filter_run_and_exit(
         features,

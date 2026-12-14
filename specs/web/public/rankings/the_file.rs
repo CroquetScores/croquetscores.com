@@ -1,6 +1,6 @@
 //! The rankings file a scenario asked for, kept for the steps that read it. A module rather than a
 //! steps file, so that the steps of the file's two kinds can share what they read without defining
-//! a step twice. The TypeScript is `specs/web/public/rankings/theFile.ts`.
+//! a step twice. The TypeScript was `specs/web/public/rankings/theFile.ts`.
 //!
 //! Asked for with a plain request rather than the browser, since a file is saved rather than
 //! shown, and a browser that is sent one as an attachment has no page to read it from.

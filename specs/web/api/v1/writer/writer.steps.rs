@@ -1,4 +1,4 @@
-//! What a key may change (`writer.feature`), made as its owner makes one. The TypeScript is
+//! What a key may change (`writer.feature`), made as its owner makes one. The TypeScript was
 //! `specs/web/api/v1/writer/writer.steps.ts`.
 use cucumber::given;
 

@@ -1,7 +1,7 @@
 //! The words a page says that a step looks for by the name the site gives them, written out as
 //! English reads them. They are not read from the site's catalogue, so that a changed wording fails
 //! the scenarios that say it, which is what they are for. Made by listing every name the specs
-//! look up. The TypeScript harness's is `specs/web/support/words.ts`.
+//! look up. The TypeScript harness's was `specs/web/support/words.ts`.
 
 const WORDS: &[(&str, &str)] = &[
     (

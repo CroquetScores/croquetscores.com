@@ -58,7 +58,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/application/operations/accounts/confirm_email_address.feature"
+            "/../../../specs/application/operations/accounts/confirm_email_address.feature"
         ))
         .await;
     database::finish().await;

@@ -1,5 +1,5 @@
 //! What is a year's page's own. What its list shares with the home page's is said in
-//! `specs/rust/web/support/tournament_lists.rs`. The TypeScript steps are
+//! `specs/web/support/tournament_lists.rs`. The TypeScript steps were
 //! `specs/web/public/year/year.steps.ts`.
 use cucumber::{given, then, when};
 

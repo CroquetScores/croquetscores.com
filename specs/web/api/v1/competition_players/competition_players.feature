@@ -66,7 +66,7 @@ Feature: Players are entered in a competition through the API
   Rule: Entering several players at once is not offered
 
     The Add Players dialog asks `/api/site` for it
-    (`specs/web/api/site/competition-players/competitionPlayers.feature`), and
+    (`specs/web/api/site/competition_players/competition_players.feature`), and
     it is not for apps, who enter them one at a time.
 
     Scenario: Entering several players at once is not offered

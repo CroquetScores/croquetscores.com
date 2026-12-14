@@ -134,7 +134,7 @@ pub struct Config {
     /// other way round a site being tried by a few people is found, which is noticed by nobody
     /// (the web tier's `search_engines.feature`). It is the server's and not any one website's:
     /// a try website and development keep search engines away whatever this says, and so does an
-    /// address that is none of the websites (`specs/web/common/search-engines`).
+    /// address that is none of the websites (`specs/web/common/search_engines`).
     pub search_engines_welcome: bool,
     /// Whether croquetscores.com offers Advantage Golf Croquet. False unless the setting says so,
     /// since it is a major change to how a competition is scored and ranked, and is first tried

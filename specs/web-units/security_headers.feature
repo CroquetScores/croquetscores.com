@@ -27,7 +27,7 @@ Feature: Telling the reader's browser how to treat what it is sent
 
   Only an answer that keeps a policy of its own is here, which needs a route that
   sets one. The rest is asked of the running site, in
-  `specs/web/common/security-headers`.
+  `specs/web/common/security_headers`.
 
   Rule: Every answer says so
 

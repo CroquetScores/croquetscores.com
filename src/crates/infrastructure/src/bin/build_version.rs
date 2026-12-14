@@ -5,7 +5,7 @@
 //! build left, and says so without failing: a build that cannot know its version is still a build.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
-//! by its own name from `rust/target/release`, where a deploy puts it.
+//! by its own name from `src/target/release`, where a deploy puts it.
 
 use std::process::ExitCode;
 

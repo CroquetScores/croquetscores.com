@@ -1,4 +1,4 @@
-//! The steps of `refused.feature`, carried out against `rust/crates/domain/src/refused.rs`. Not a
+//! The steps of `refused.feature`, carried out against `src/crates/domain/src/refused.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1). The TypeScript feature's two scenarios about naming a refusal after its
 //! kind are not here: a refusal is one type in Rust, so there is no kind to name it after.
@@ -152,6 +152,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Refusals::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/refused.feature"
+        "/../../../specs/domain/refused.feature"
     )));
 }

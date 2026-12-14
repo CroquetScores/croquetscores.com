@@ -30,7 +30,7 @@ const THE_LAYERS_BENEATH_THE_WEB_TIER: [&str; 3] = ["domain", "application", "in
 
 /// The specs of every layer, each in a folder of its own.
 fn specs() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../specs/rust")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../specs")
 }
 
 // Reading ---------------------------------------------------------------------------------------
@@ -914,6 +914,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Layers::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/application/layers.feature"
+        "/../../../specs/application/layers.feature"
     )));
 }

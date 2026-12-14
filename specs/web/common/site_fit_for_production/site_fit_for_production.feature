@@ -10,11 +10,11 @@ Feature: The Rust site, as it is deployed, sends its email, limits its pages and
   `postgres_email_queue.feature`, `page_rate_limit.feature`,
   `postgres_server_log.feature`), against parts put together by the scenarios
   themselves. Nothing yet says that the site program puts them together: each
-  was taken out of the site and every scenario of `specs/rust/web` and of
+  was taken out of the site and every scenario of `specs/web` and of
   `specs/web` still passed.
 
   These scenarios are of the site as a process, known only by its address, as
-  every scenario of `specs/rust/web` is. Every site the harness starts has the
+  every scenario of `specs/web` is. Every site the harness starts has the
   test control, and a site with the control never sends the queue, as the
   TypeScript site never does, because what it queued is what a scenario reads.
   So the scenarios of sending need a site started with no token, which the

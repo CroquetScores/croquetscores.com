@@ -1,5 +1,5 @@
 //! A page of the help that a language has none of, which the site shows in English. The
-//! TypeScript steps are `specs/web/public/help-in-english/helpInEnglish.steps.ts`.
+//! TypeScript steps were `specs/web/public/help-in-english/helpInEnglish.steps.ts`.
 use cucumber::{given, then};
 use regex::Regex;
 

@@ -1,6 +1,6 @@
 //! The world and the steps of the password reset askings' feature. What stands behind "a record of
 //! password reset askings" is for the infrastructure's steps to say
-//! (`specs/rust/infrastructure/support/postgres_askings.rs`), since the feature is written for any
+//! (`specs/infrastructure/support/postgres_askings.rs`), since the feature is written for any
 //! record and these steps may name none.
 use std::sync::Arc;
 

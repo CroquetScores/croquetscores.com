@@ -573,7 +573,7 @@ async fn main() {
         })
         .run_and_exit(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/pg_dump.feature"
+            "/../../../specs/infrastructure/pg_dump.feature"
         ))
         .await;
 }

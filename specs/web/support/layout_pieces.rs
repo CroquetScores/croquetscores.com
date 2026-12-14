@@ -1,5 +1,5 @@
 //! What the shell puts round a page, as a reader sees it: the site's name in the header and the
-//! banner a try website carries. The TypeScript harness's is
+//! banner a try website carries. The TypeScript harness's was
 //! `specs/web/support/layoutPieces.ts`.
 use cucumber::then;
 

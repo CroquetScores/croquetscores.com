@@ -1,5 +1,5 @@
 //! The steps of `search_help.feature`, carried out against
-//! `rust/crates/application/src/operations/help/search_help.rs`, through a mediator with the
+//! `src/crates/application/src/operations/help/search_help.rs`, through a mediator with the
 //! handler registered on it, over a stand-in for the index. The port's site does not search the
 //! help yet, so nothing else registers it. What was answered, or what asking failed with, is kept
 //! for the scenario. Not a harness of cargo's: cucumber reads the feature and calls these, and
@@ -443,7 +443,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/application/operations/help/search_help.feature"
+                "/../../../specs/application/operations/help/search_help.feature"
             )),
     );
 }

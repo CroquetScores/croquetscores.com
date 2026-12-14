@@ -1,7 +1,7 @@
 //! The public API's list of the golf croquet world ranking players (`world_ranking_players.feature`),
 //! asked as an app asks: plain requests, with the key as a bearer token when it has one. What the
 //! answers about a page, a mark and a date say is read by the steps the tournaments' list already
-//! has (`tournaments.steps.rs`), which are not about tournaments in how they read. The TypeScript is
+//! has (`tournaments.steps.rs`), which are not about tournaments in how they read. The TypeScript was
 //! `specs/web/api/v1/gc/world-ranking-players/worldRankingPlayers.steps.ts`.
 use std::collections::HashMap;
 

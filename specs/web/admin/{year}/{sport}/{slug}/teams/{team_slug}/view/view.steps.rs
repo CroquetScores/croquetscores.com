@@ -3,7 +3,7 @@
 //! (`players_tab.steps.rs`), and those of the dialog it opens the player dialog's (`player.steps.rs`).
 //!
 //! The page is taken as open once it has drawn its heading: the team's name, or what it says in
-//! its place where the reader cannot see it. The TypeScript is
+//! its place where the reader cannot see it. The TypeScript was
 //! `specs/web/admin/{year}/{sport}/{slug}/teams/{team-slug}/view/view.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;

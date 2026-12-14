@@ -1,6 +1,6 @@
 //! Whether the site may use its database, as an administrator sets it and as the scenarios say it
 //! is: told to the site through its control, which writes the switch the site keeps outside its
-//! database, and read back from it. The TypeScript harness's is
+//! database, and read back from it. The TypeScript harness's was
 //! `specs/web/support/databaseAccess.ts`.
 use std::future::Future;
 use std::time::{Duration, Instant};

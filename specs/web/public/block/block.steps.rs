@@ -1,5 +1,5 @@
 //! A block's grid on its page, and the views a block offers, in a real browser. The TypeScript
-//! steps are `specs/web/public/block/block.steps.ts`.
+//! steps were `specs/web/public/block/block.steps.ts`.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded: nothing here waits for it to be drawn again.

@@ -24,7 +24,7 @@ Feature: Search engines are kept away until the site is told they are welcome
   the admin, the API and the sign-in.
 
   Only the reading of the setting is here, which is the config loader's. What
-  the site then answers is in `specs/web/common/search-engines`.
+  the site then answers is in `specs/web/common/search_engines`.
 
   Rule: A setting that is neither yes nor no stops the site starting
 

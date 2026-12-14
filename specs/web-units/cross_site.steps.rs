@@ -1,4 +1,4 @@
-//! The steps of `cross_site.feature`, carried out against `rust/crates/web/src/cross_site.rs`.
+//! The steps of `cross_site.feature`, carried out against `src/crates/web/src/cross_site.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 use croquetscores_web::cross_site::{Provenance, is_refused};
@@ -78,6 +78,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Requests::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/cross_site.feature"
+        "/../../../specs/web-units/cross_site.feature"
     )));
 }

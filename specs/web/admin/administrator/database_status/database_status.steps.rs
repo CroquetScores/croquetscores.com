@@ -1,7 +1,7 @@
 //! The page where an administrator sees and sets database access (`database_status.feature`), in
 //! a real browser, and the answers it asks of the site. That access is on or off, and what readers
 //! are told, are said in `file_database_access.steps.rs`, which does it of the site the scenario
-//! is about where it has no file of its own. The TypeScript is
+//! is about where it has no file of its own. The TypeScript was
 //! `specs/web/admin/administrator/database-status/databaseStatus.steps.ts`.
 use std::collections::HashMap;
 

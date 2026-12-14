@@ -1,5 +1,5 @@
 //! The steps of `validation.feature`, carried out against
-//! `rust/crates/domain/src/validation.rs`. Not a harness of cargo's: cucumber reads the feature
+//! `src/crates/domain/src/validation.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
 use std::error::Error;
 
@@ -523,7 +523,7 @@ fn main() {
             .fail_on_skipped()
             .run_and_exit(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/rust/domain/validation.feature"
+                "/../../../specs/domain/validation.feature"
             )),
     );
 }

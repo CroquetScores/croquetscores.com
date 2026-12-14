@@ -1,6 +1,6 @@
 //! The steps of `test_control.feature`, carried out against the site's test control
-//! (`rust/crates/web/src/test_control.rs`) on the application as the composition root builds it
-//! (`rust/crates/web/src/server.rs`), over Postgres. Not a harness of cargo's: cucumber reads the
+//! (`src/crates/web/src/test_control.rs`) on the application as the composition root builds it
+//! (`src/crates/web/src/server.rs`), over Postgres. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
 //! The site is asked in process, as a reader would ask it, so that no socket is opened. It is built
@@ -1641,7 +1641,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/web-units/test_control.feature"
+            "/../../../specs/web-units/test_control.feature"
         ))
         .await;
     scenario_database::finish().await;

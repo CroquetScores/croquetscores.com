@@ -737,7 +737,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/summarise_log_cli.feature"
+            "/../../../specs/infrastructure/summarise_log_cli.feature"
         ))
         .await;
     database::finish().await;

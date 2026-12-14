@@ -1,6 +1,6 @@
 //! Players entered in a competition through the API (`competition_players.feature`), asked as the
 //! website's page or an app asks: a plain request, signed in by a session, a key or neither, as the
-//! scenario chose. The TypeScript is
+//! scenario chose. The TypeScript was
 //! `specs/web/api/v1/competition-players/competitionPlayers.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;

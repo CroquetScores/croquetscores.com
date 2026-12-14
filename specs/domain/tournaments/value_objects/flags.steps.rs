@@ -1,5 +1,5 @@
 //! The steps of `flags.feature`, carried out against
-//! `rust/crates/domain/src/tournaments/value_objects/flags.rs`. Not a harness of cargo's: cucumber
+//! `src/crates/domain/src/tournaments/value_objects/flags.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::collections::BTreeSet;
 use std::fs;
@@ -298,6 +298,6 @@ fn main() {
     // that passed.
     futures::executor::block_on(FlagSets::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/domain/tournaments/value_objects/flags.feature"
+        "/../../../specs/domain/tournaments/value_objects/flags.feature"
     )));
 }

@@ -1,4 +1,4 @@
-//! The steps of `email_writer.feature`, carried out against `rust/crates/web/src/email_writer.rs`.
+//! The steps of `email_writer.feature`, carried out against `src/crates/web/src/email_writer.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 use std::collections::BTreeMap;
@@ -686,6 +686,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Writing::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/web-units/email_writer.feature"
+        "/../../../specs/web-units/email_writer.feature"
     )));
 }

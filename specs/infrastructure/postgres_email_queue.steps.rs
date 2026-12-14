@@ -37,7 +37,7 @@ async fn main() {
         })
         .run(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/rust/infrastructure/postgres_email_queue.feature"
+            "/../../../specs/infrastructure/postgres_email_queue.feature"
         ))
         .await;
     database::finish().await;

@@ -1,4 +1,4 @@
-//! A reader at the sign in page, in a real browser. The TypeScript steps are
+//! A reader at the sign in page, in a real browser. The TypeScript steps were
 //! `specs/web/public/sign-in/signIn.steps.ts`.
 //!
 //! Signing in is done by filling the form in and pressing its button, as a reader does, so that

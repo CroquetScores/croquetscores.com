@@ -1,5 +1,5 @@
 //! What a manager asks of the website's own interface for a tournament's notes, and what they
-//! change in them (`manager_notes.feature`). The TypeScript is
+//! change in them (`manager_notes.feature`). The TypeScript was
 //! `specs/web/api/site/manager-notes/managerNotes.steps.ts`.
 use cucumber::{given, then, when};
 use reqwest::Method;
@@ -169,7 +169,7 @@ async fn the_note_says_it_says_nothing(world: &mut WebWorld) {
 // ---- Editing
 
 /// What the manager is about to change a note to, kept beside the world rather than on it, which
-/// every scenario in `specs/rust/web` shares.
+/// every scenario in `specs/web` shares.
 #[derive(Debug, Default)]
 struct Edit {
     title: Option<String>,

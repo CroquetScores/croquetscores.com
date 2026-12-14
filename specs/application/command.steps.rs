@@ -1,4 +1,4 @@
-//! The steps of `command.feature`, carried out against `rust/crates/application/src/command.rs`.
+//! The steps of `command.feature`, carried out against `src/crates/application/src/command.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 //!
@@ -156,6 +156,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Commands::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/application/command.feature"
+        "/../../../specs/application/command.feature"
     )));
 }

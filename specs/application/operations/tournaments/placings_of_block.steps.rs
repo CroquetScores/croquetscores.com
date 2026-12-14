@@ -1,5 +1,5 @@
 //! The steps of `placings_of_block.feature`, carried out against
-//! `rust/crates/application/src/operations/tournaments/placings_of_block.rs`. A player is named by
+//! `src/crates/application/src/operations/tournaments/placings_of_block.rs`. A player is named by
 //! the name the scenario gave them, which is all a player is here, and the players are in the order
 //! they were named, which is the block's order. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
@@ -339,6 +339,6 @@ fn main() {
     // scenario that quietly did nothing would read as one that passed.
     futures::executor::block_on(Placings::cucumber().fail_on_skipped().run_and_exit(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/rust/application/operations/tournaments/placings_of_block.feature"
+        "/../../../specs/application/operations/tournaments/placings_of_block.feature"
     )));
 }

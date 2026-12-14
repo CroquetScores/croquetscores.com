@@ -1,6 +1,6 @@
 //! The Rust site started as a process of its own over a database of its own, as somebody
 //! deploying it would start it: a program, told its settings, and known afterwards only by its
-//! address. Shared by the runner of `specs/rust/web`, whose `support/site.rs` keeps one site for a
+//! address. Shared by the runner of `specs/web`, whose `support/site.rs` keeps one site for a
 //! whole run, and by `croquetscores-help-screenshots`, which starts one to photograph. Written
 //! once here so that the two start the site the same way and are told of a change to how it starts
 //! by the same failure.
