@@ -6,8 +6,8 @@
 //! to be confused with `scripts/deploy.sh`, which is that script, and is why this is not called
 //! `croquetscores-deploy`, the name it is installed under on the server.
 //!
-//! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
-//! by its own name from `rust/target/release`, where a deploy puts it.
+//! Run on the administrator's own computer, by the npm script, through cargo
+//! (`scripts/rust-program.mjs`).
 
 use std::process::{Command, ExitCode};
 

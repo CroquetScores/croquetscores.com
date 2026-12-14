@@ -1,8 +1,8 @@
 //! `npm run ssh`: signs the administrator in to the server from their own computer, at the address
 //! the deploy script uses (`ssh_cli.feature`), as `scripts/ssh.mjs` does for the TypeScript site.
 //!
-//! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
-//! by its own name from `rust/target/release`, where a deploy puts it.
+//! Run on the administrator's own computer, by the npm script, through cargo
+//! (`scripts/rust-program.mjs`).
 
 use std::process::ExitCode;
 
