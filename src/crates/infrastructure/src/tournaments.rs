@@ -249,6 +249,18 @@ impl Tournaments {
                     )
                     .await?;
                 }
+                Event::CompetitionMadeBlock(made) => {
+                    self.competition_set(WORLD_RANKINGS, &made.competition_id, made.world_rankings)
+                        .await?;
+                }
+                Event::CompetitionMadeKnockout(made) => {
+                    self.competition_set(WORLD_RANKINGS, &made.competition_id, made.world_rankings)
+                        .await?;
+                }
+                Event::CompetitionMadeSwiss(made) => {
+                    self.competition_set(WORLD_RANKINGS, &made.competition_id, made.world_rankings)
+                        .await?;
+                }
                 Event::TestUpdated(updated) => {
                     self.competition_set(
                         WORLD_RANKINGS,

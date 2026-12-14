@@ -66,7 +66,7 @@ Pulsa **Añadir**. La competición se añade, el diálogo lo dice y el nombre se
 
 ## Cambiar una competición {#changing-a-competition}
 
-**Editar** abre el mismo diálogo sobre la competición, titulado Editar competición, con su nombre, su forma y cómo se juega y se cuenta tal como están. No se pregunta su tipo, porque un grupo no se convierte en eliminatoria cambiándolo: una competición del tipo equivocado se archiva y se añade de nuevo. Pulsa **Guardar** para guardar el cambio y cerrar el diálogo.
+**Editar** abre el mismo diálogo sobre la competición, titulado Editar competición, con su nombre, su forma y cómo se juega y se cuenta tal como están. También se pregunta su tipo, empezando por el suyo: un grupo, una eliminatoria o un suizo se puede convertir en cualquiera de los otros eligiéndolo y dando la nueva forma, como al añadirla, hasta que se guarde una partida en ella, incluidas las archivadas y las de retirada. Después, el cambio se rechaza. Una eliminatoria de perdedores toma sus jugadores y sus puestos de otra eliminatoria, así que no se pregunta su tipo, y una eliminatoria cuyos perdedores toma otra conserva su tipo, aunque la eliminatoria de perdedores se archive, porque podría restaurarse. Pulsa **Guardar** para guardar el cambio y cerrar el diálogo.
 
 Una eliminatoria que tiene una partida tiene a sus jugadores colocados en su cuadro, y un cambio de sus plazas los movería, así que se rechaza una vez introducida una partida. El al mejor de cada ronda sí puede cambiarse.
 
