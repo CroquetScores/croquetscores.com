@@ -1300,6 +1300,7 @@ Feature: The home page lists recent results and upcoming tournaments
       And the tournament "Spring Open" starts on "2027-01-10"
       When the home page is opened
       Then the upcoming tournaments are followed by "All tournaments in 2027"
+      And 1 way is beneath the upcoming tournaments
 
     Scenario: Next year's tournaments are at next year's address
       Given the server's clock reads "2026-12-20T10:00:00Z"
@@ -1316,6 +1317,18 @@ Feature: The home page lists recent results and upcoming tournaments
       And "organiser@example.com" has created the tournament "Winter Open"
       And the tournament "Winter Open" starts on "2026-12-28"
       When the home page is opened
+      Then 2 ways are beneath the upcoming tournaments
+      And the first way beneath the upcoming tournaments is "All tournaments in 2026"
+      And the second way beneath the upcoming tournaments is "All tournaments in 2027"
+
+    Scenario: The years are offered in order however the upcoming tournaments are sorted
+      Given the server's clock reads "2026-12-20T10:00:00Z"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the tournament "Spring Open" starts on "2027-01-10"
+      And "organiser@example.com" has created the tournament "Winter Open"
+      And the tournament "Winter Open" starts on "2026-12-28"
+      And the home page is open
+      When the column "Name" of the upcoming tournaments is pressed
       Then the first way beneath the upcoming tournaments is "All tournaments in 2026"
       And the second way beneath the upcoming tournaments is "All tournaments in 2027"
 
