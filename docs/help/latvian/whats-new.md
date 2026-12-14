@@ -1,5 +1,29 @@
 # Kas jauns
 
+## Izlaists 2026-12-14
+
+- **Vietne ir pārveidota no TypeScript uz Rust, lai tā darbotos labāk.**
+
+- **Administratoram varat rakstīt no kājenes.** Vārds autortiesību rindā atver jaunu e-pastu personai, kas uztur vietni, jautājumam, kas nav kļūda. **Ziņot par kļūdu** joprojām ir pieejams kļūdām.
+
+- **Jūsu nesenie turnīri sākumlapā ir virs filtra.** Piezīme zem virsraksta saka, ka filtrs tos nemaina.
+
+- **No bez Līdz parāda katru turnīru, sākot ar to dienu.** Iepriekš tas tika uzskatīts par vienu dienu. Līdz, kas ir agrāk par No, aptur pati veidlapa un pasaka to blakus Līdz, nevis aizsūta jūs uz lapu, kas to noraida.
+
+- **Valsts reģioni tiek piedāvāti, tiklīdz izvēlaties valsti** filtrā, nenospiežot vispirms **Filtrēt**. 2026. un 2027. gada lapas, kad izvēlēts reģions, saka, ka turnīriem, kas pievienoti pirms 2026. gada novembra, tā var nebūt.
+
+- **Spēlētāja vārds un tas, kas par viņu zināms, katrs paliek vesels.** Handikaps, ko spēlētājs pārstāv, un karogs nekad netiek dalīti pa rindām, un arī vārds ne. Tālrunī tie ir rindā zem vārda; uz jebkā platāka tie ir blakus vārdam, kur ir vieta. Spēlētājam, kurš izstājies, tas viss ir pārsvītrots.
+
+- **Izslēgšanas sacensības tālrunī rāda bultas tikai virs un zem režģa**, nevis arī malu vidū.
+
+- **Ja abi izslēgšanas mača spēlētāji izstājušies, lapa virza tālāk to, kurš izstājās vēlāk,** tāpat kā sacensības. Iepriekš tā virzīja to, kurš bija izlozēts otrais.
+
+- **Palīdzība pastāsta, kā atrast citu turnīru un kur jautāt par pasaules rangu.** Abi ir starp populārajiem jautājumiem palīdzības pirmajā lapā. Jautājumi par to, kā rangs tiek aprēķināts, jāuzdod Pasaules kroketa federācijai.
+
+### Lietotņu izstrādātājiem
+
+- **Lietotne var lasīt Golf Croquet pasaules ranga spēlētājus un viņu spēles,** adresē `/api/v1/gc/world-ranking-players`, tāpat kā Association Croquet spēlētājus adresē `/api/v1/ac/world-ranking-players`.
+
 ## Izlaists 2026-11-25
 
 - **Tālrunī lapai ir vairāk vietas.** Baltais panelis, kas satur lapu, stiepjas no vienas ekrāna malas līdz otrai, un teksts un joslas virs un zem tā ir 10 pikseļu attālumā no malas, nevis 41. Veidlapa uz zaļās lapas saglabā savu malu. Platāki ekrāni ir tādi, kādi bija.

@@ -1,5 +1,23 @@
 # Novedades para los gestores de torneo
 
+## Publicado el 2026-12-14
+
+- **El sitio se ha convertido de TypeScript a Rust, para un mejor rendimiento.**
+
+### Competiciones
+
+- **Se pregunta por un walkover se escriba como se escriba.** "wo", "walkover", "walk over" y "walk-over" en un resultado abren ahora el diálogo que pregunta si retirar al rival, como hacía "w/o". Son las palabras inglesas que busca el sitio. Las palabras que solo contienen esas letras, como "two" o "won", no lo hacen.
+
+- **La pestaña Resultados muestra el lápiz de Editar y la papelera de Archivar en un teléfono.** Los botones se dibujaban como cajas vacías.
+
+### Lo que ve el público
+
+- **El nombre de un jugador y lo que se sabe de él se mantienen enteros cada uno.** Su hándicap, lo que representa y su bandera nunca se parten entre líneas. En un teléfono van en una fila bajo el nombre; en cualquier pantalla más ancha van a su lado donde hay sitio. Un jugador que se ha retirado lo tiene todo tachado.
+
+- **Cuando los dos jugadores de un partido de eliminatoria se retiraron, la página pública hace pasar al que se retiró más tarde,** como hace la competición.
+
+- **Los lectores pueden escribir al administrador desde el pie de página,** con el nombre de la línea de derechos de autor, para una pregunta que no sea un error.
+
 ## Publicado el 2026-11-25
 
 ### El torneo

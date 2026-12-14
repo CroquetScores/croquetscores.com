@@ -1,5 +1,23 @@
 # Was ist neu für Verantwortliche
 
+## Veröffentlicht am 2026-12-14
+
+- **Die Website wurde von TypeScript auf Rust umgestellt, für eine bessere Leistung.**
+
+### Wettbewerbe
+
+- **Nach einem Walkover wird gefragt, wie auch immer er geschrieben ist.** „wo“, „walkover“, „walk over“ und „walk-over“ in einem Ergebnis öffnen jetzt den Dialog, der fragt, ob der Gegner zurückgezogen werden soll, so wie „w/o“. Es sind die englischen Wörter, nach denen die Website sucht. Wörter, die die Buchstaben nur enthalten, wie „two“ oder „won“, tun das nicht.
+
+- **Der Reiter Ergebnisse zeigt auf dem Handy den Stift von Bearbeiten und den Papierkorb von Archivieren.** Die Schaltflächen wurden als leere Kästchen gezeichnet.
+
+### Was die Öffentlichkeit sieht
+
+- **Der Name eines Spielers und das, was über ihn bekannt ist, bleiben jeweils zusammen.** Handicap, was er vertritt, und seine Flagge werden nie über Zeilen getrennt. Auf dem Handy stehen sie in einer Zeile unter dem Namen; auf allem Breiteren neben ihm, wo Platz ist. Bei einem Spieler, der zurückgezogen hat, ist alles durchgestrichen.
+
+- **Haben beide Spieler eines K.-o.-Spiels zurückgezogen, lässt die öffentliche Seite den weiterkommen, der später zurückgezogen hat,** wie der Wettbewerb es tut.
+
+- **Leser können dem Administrator aus der Fußzeile schreiben,** über den Namen in der Copyright-Zeile, für eine Frage, die kein Fehler ist.
+
 ## Veröffentlicht am 2026-11-25
 
 ### Das Turnier

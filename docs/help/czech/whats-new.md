@@ -1,5 +1,29 @@
 # Co je nového
 
+## Vydáno 2026-12-14
+
+- **Web byl převeden z TypeScriptu do Rustu kvůli lepšímu výkonu.**
+
+- **Správci webu můžete napsat z patičky.** Jméno v řádku s autorskými právy otevře nový e-mail tomu, kdo web provozuje, pro dotaz, který není chybou. **Nahlásit chybu** tam zůstává pro chyby.
+
+- **Vaše nedávné turnaje jsou na domovské stránce nad filtrem.** Poznámka pod nadpisem říká, že filtr je nemění.
+
+- **Od bez Do vypíše každý turnaj od toho dne dál.** Dříve se bral jako jediný den. Do dřívější než Od zastaví už formulář, který to řekne vedle Do, místo aby vás poslal na stránku, která ho odmítne.
+
+- **Oblasti země se nabídnou hned, jak zemi zvolíte** ve filtru, bez stisknutí **Filtrovat**. Stránky let 2026 a 2027 při zvolené oblasti říkají, že turnaje přidané před listopadem 2026 ji nemusí mít.
+
+- **Jméno hráče a to, co se o něm ví, zůstává vždy celé.** Hendikep, koho hráč zastupuje, ani jeho vlajka se nikdy nerozdělí na více řádků, a jméno také ne. Na telefonu jsou na řádku pod jménem; na čemkoli širším jsou vedle něj, kde je místo. Hráč, který odstoupil, má vše přeškrtnuté.
+
+- **Vyřazovací soutěž na telefonu ukazuje šipky jen nad a pod mřížkou**, a už ne také v polovině jejích okrajů.
+
+- **Kde z vyřazovacího zápasu odstoupili oba hráči, stránka posune dál toho, kdo odstoupil později,** stejně jako soutěž. Dříve posunula toho, kdo byl nalosován jako druhý.
+
+- **Nápověda říká, jak najít jiný turnaj a kam se obrátit s dotazy ke světovému žebříčku.** Obojí je mezi oblíbenými otázkami na první stránce nápovědy. Dotazy na to, jak se žebříček počítá, patří Světové kroketové federaci.
+
+### Pro vývojáře aplikací
+
+- **Aplikace může číst hráče světového žebříčku Golf Croquet a jejich hry,** na `/api/v1/gc/world-ranking-players`, stejně jako hráče Association Croquet na `/api/v1/ac/world-ranking-players`.
+
 ## Vydáno 2026-11-25
 
 - **Na telefonu má stránka víc místa.** Bílý panel, který stránku drží, sahá od jednoho okraje obrazovky k druhému a text i lišty nad ním a pod ním jsou od okraje odsazeny o 10 pixelů místo dřívějších 41. Formulář na zelené stránce si svůj okraj ponechává. Širší obrazovky zůstávají, jak byly.

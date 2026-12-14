@@ -1,5 +1,29 @@
 # Nytt
 
+## Släppt 2026-12-14
+
+- **Webbplatsen har gjorts om från TypeScript till Rust, för bättre prestanda.**
+
+- **Du kan skriva till administratören från sidfoten.** Namnet i upphovsrättsraden öppnar ett nytt mejl till den som driver webbplatsen, för en fråga som inte är ett fel. **Rapportera ett fel** finns kvar för fel.
+
+- **Dina senaste turneringar står ovanför filtret på startsidan.** En anteckning under rubriken säger att filtret inte ändrar den.
+
+- **Ett Från utan Till visar alla turneringar från den dagen och framåt.** Förut togs det som bara den dagen. Ett Till före Från stoppas av formuläret, som säger det bredvid Till, i stället för att skicka dig till en sida som avvisar det.
+
+- **Ett lands regioner erbjuds så snart du väljer landet** i filtret, utan att först trycka på **Filtrera**. Sidorna för 2026 och 2027 säger, när en region är vald, att turneringar som lades till före november 2026 kanske inte har någon.
+
+- **En spelares namn och det som är känt om dem hålls var för sig samman.** Handicap, vad de representerar och deras flagga bryts aldrig över rader, och inte heller namnet. På en telefon står de på en rad under namnet; på allt bredare står de bredvid det där det finns plats. En spelare som har dragit sig ur har allt överstruket.
+
+- **En utslagstävling på en telefon visar sina pilar bara ovanför och under rutnätet**, och inte också halvvägs ner längs kanterna.
+
+- **Där båda spelarna i en utslagsmatch har dragit sig ur, skickar sidan vidare den som drog sig ur senare,** som tävlingen gör. Den skickade vidare den som var lottad som tvåa.
+
+- **Hjälpen säger hur du hittar en annan turnering, och var du frågar om världsrankingen.** Båda finns bland de vanliga frågorna på hjälpens första sida. Frågor om hur rankingen räknas fram går till World Croquet Federation.
+
+### För apputvecklare
+
+- **En app kan läsa Golf Croquet-världsrankingens spelare och deras matcher,** på `/api/v1/gc/world-ranking-players`, som den kan läsa Association Croquet-spelarna på `/api/v1/ac/world-ranking-players`.
+
 ## Släppt 2026-11-25
 
 - **På en telefon har sidan mer utrymme.** Den vita panelen som håller en sida går från ena kanten av skärmen till den andra, och texten och fälten ovanför och under den står 10 pixlar från kanten där de stod 41. Ett formulär på den gröna sidan behåller sin marginal. Bredare skärmar är som förut.

@@ -1,5 +1,29 @@
 # What's new
 
+## Released 2026-12-14
+
+- **The site has been converted from TypeScript to Rust, for better performance.**
+
+- **You can write to the administrator from the footer.** The name in the copyright line opens a new email to the person who runs the site, for a question that is not a bug. **Report a bug** is still there for those.
+
+- **Your Recent Tournaments is above the filter on the home page.** A note beneath its heading says that the filter does not change it.
+
+- **A From with no To lists every tournament from that day on.** Before, it was taken as that one day. A To earlier than the From is stopped by the form, which says so beside To, rather than sending you to a page that refuses it.
+
+- **A country's regions are offered as soon as you choose the country** in the filter, without pressing **Filter** first. The pages of 2026 and 2027 say, when a region is chosen, that tournaments added before November 2026 may not have one.
+
+- **A player's name and what is known of them are each kept whole.** Their handicap, what they represent and their flag are never broken across lines, and nor is their name. On a phone they go on a row beneath the name; on anything wider they are beside it where there is room. A player who has withdrawn has all of it struck through.
+
+- **A knockout on a phone shows its arrows above and below the grid only**, and not halfway down its edges as well.
+
+- **Where both players of a knockout match withdrew, the page sends through the one who withdrew later,** as the competition does. It sent through whoever was drawn second.
+
+- **The help says how to find another tournament, and where to ask about the world rankings.** Both are among the popular questions on the help's first page. Questions about how the rankings are worked out go to the World Croquet Federation.
+
+### For app developers
+
+- **An app can read the Golf Croquet world ranking players and their games,** at `/api/v1/gc/world-ranking-players`, as it can the Association Croquet ones at `/api/v1/ac/world-ranking-players`.
+
 ## Released 2026-11-25
 
 - **On a phone the page has more room.** The white panel that holds a page runs from one edge of the screen to the other, and the text and the bars above and below it are held in from the edge by 10 pixels where they were held in by 41. A form on the green page keeps its margin. Wider screens are as they were.

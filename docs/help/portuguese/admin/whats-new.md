@@ -1,5 +1,23 @@
 # Novidades para organizadores de torneios
 
+## Lançado em 2026-12-14
+
+- **O site foi convertido de TypeScript para Rust, para um melhor desempenho.**
+
+### Competições
+
+- **Um walkover é perguntado como quer que esteja escrito.** "wo", "walkover", "walk over" e "walk-over" num resultado abrem agora a caixa de diálogo que pergunta se o adversário deve desistir, como fazia "w/o". São as palavras inglesas que o site procura. Palavras que apenas contêm as letras, como "two" ou "won", não o fazem.
+
+- **O separador Resultados mostra o lápis de Editar e o caixote de Arquivar no telemóvel.** Os botões eram desenhados como caixas vazias.
+
+### O que o público vê
+
+- **O nome de um jogador e o que se sabe dele ficam cada um inteiro.** O handicap, o que representa e a bandeira nunca são partidos entre linhas. No telemóvel ficam numa linha por baixo do nome; em qualquer ecrã mais largo ficam ao lado dele, onde houver espaço. Um jogador que desistiu tem tudo riscado.
+
+- **Quando os dois jogadores de um jogo de eliminatória desistiram, a página pública faz avançar o que desistiu mais tarde,** como faz a competição.
+
+- **Os leitores podem escrever ao administrador a partir do rodapé,** pelo nome na linha de direitos de autor, para uma pergunta que não seja um erro.
+
 ## Lançado em 2026-11-25
 
 ### O torneio

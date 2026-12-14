@@ -1,5 +1,29 @@
 # Beth sy'n newydd
 
+## Rhyddhawyd 2026-12-14
+
+- **Mae'r wefan wedi'i throsi o TypeScript i Rust, er mwyn perfformio'n well.**
+
+- **Gallwch ysgrifennu at y gweinyddwr o'r troedyn.** Mae'r enw yn y llinell hawlfraint yn agor e-bost newydd at y person sy'n rhedeg y wefan, ar gyfer cwestiwn nad yw'n nam. Mae **Adrodd am nam** yno o hyd ar gyfer namau.
+
+- **Mae Eich twrnameintiau diweddar uwchben yr hidlydd ar y dudalen gartref.** Mae nodyn o dan ei phennawd yn dweud nad yw'r hidlydd yn ei newid.
+
+- **Mae O heb I yn rhestru pob twrnamaint o'r diwrnod hwnnw ymlaen.** Cyn hyn fe'i cymerwyd fel yr un diwrnod hwnnw. Mae I sy'n gynharach nag O yn cael ei atal gan y ffurflen, sy'n dweud hynny wrth ymyl I, yn hytrach na'ch anfon i dudalen sy'n ei wrthod.
+
+- **Cynigir rhanbarthau gwlad cyn gynted ag y dewiswch y wlad** yn yr hidlydd, heb bwyso **Hidlo** yn gyntaf. Mae tudalennau 2026 a 2027 yn dweud, pan fydd rhanbarth wedi'i ddewis, efallai nad oes gan dwrnameintiau a ychwanegwyd cyn Tachwedd 2026 un.
+
+- **Cedwir enw chwaraewr a'r hyn sy'n hysbys amdanynt yn gyfan, pob un.** Nid yw eu handicap, yr hyn y maent yn ei gynrychioli na'u baner byth yn cael eu torri ar draws llinellau, na'u henw chwaith. Ar ffôn maent ar res o dan yr enw; ar unrhyw beth lletach maent wrth ei ymyl lle mae lle. Mae gan chwaraewr sydd wedi tynnu'n ôl y cyfan wedi'i groesi allan.
+
+- **Mae cystadleuaeth fwrw allan ar ffôn yn dangos ei saethau uwchben ac o dan y grid yn unig**, ac nid hanner ffordd i lawr ei hymylon hefyd.
+
+- **Lle tynnodd dau chwaraewr gêm fwrw allan yn ôl, mae'r dudalen yn anfon ymlaen yr un a dynnodd yn ôl yn ddiweddarach,** fel y mae'r gystadleuaeth yn ei wneud. Roedd yn anfon ymlaen pwy bynnag a dynnwyd yn ail.
+
+- **Mae'r cymorth yn dweud sut i ddod o hyd i dwrnamaint arall, a ble i ofyn am y safleoedd byd.** Mae'r ddau ymhlith y cwestiynau poblogaidd ar dudalen gyntaf y cymorth. Mae cwestiynau am sut y cyfrifir y safleoedd yn mynd i Ffederasiwn Croquet y Byd.
+
+### I ddatblygwyr apiau
+
+- **Gall ap ddarllen chwaraewyr safleoedd byd Golf Croquet a'u gemau,** yn `/api/v1/gc/world-ranking-players`, fel y gall rai Association Croquet yn `/api/v1/ac/world-ranking-players`.
+
 ## Rhyddhawyd 2026-11-25
 
 - **Ar ffôn mae mwy o le i'r dudalen.** Mae'r panel gwyn sy'n dal tudalen yn ymestyn o un ymyl y sgrin i'r llall, ac mae'r testun a'r bariau uwch ei ben a than ei draed 10 picsel o'r ymyl lle roedden nhw 41. Mae ffurflen ar y dudalen werdd yn cadw ei hymyl. Mae sgriniau lletach fel yr oeddent.

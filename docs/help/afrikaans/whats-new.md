@@ -1,5 +1,29 @@
 # Wat is nuut
 
+## Vrygestel 2026-12-14
+
+- **Die webwerf is van TypeScript na Rust omgeskakel, vir beter werkverrigting.**
+
+- **Jy kan uit die voetskrif aan die administrateur skryf.** Die naam in die kopieregreël maak 'n nuwe e-pos oop aan die persoon wat die webwerf bedryf, vir 'n vraag wat nie 'n fout is nie. **Rapporteer 'n fout** is steeds daar vir foute.
+
+- **Jou onlangse toernooie is bo die filter op die tuisblad.** 'n Nota onder sy opskrif sê dat die filter dit nie verander nie.
+
+- **'n Van sonder 'n Tot lys elke toernooi van daardie dag af.** Voorheen is dit as net daardie een dag geneem. 'n Tot wat vroeër as die Van is, word deur die vorm gekeer, wat dit langs Tot sê, eerder as om jou na 'n bladsy te stuur wat dit weier.
+
+- **'n Land se streke word aangebied sodra jy die land kies** in die filter, sonder om eers **Filtreer** te druk. Die bladsye van 2026 en 2027 sê, wanneer 'n streek gekies is, dat toernooie wat voor November 2026 bygevoeg is, dalk nie een het nie.
+
+- **'n Speler se naam en wat van hulle bekend is, word elk heel gehou.** Hul voorgee, wat hulle verteenwoordig en hul vlag word nooit oor reëls gebreek nie, en ook nie hul naam nie. Op 'n foon kom dit op 'n ry onder die naam; op enigiets wyer staan dit langs die naam waar daar plek is. 'n Speler wat onttrek het, het dit alles deurgehaal.
+
+- **'n Uitklopkompetisie op 'n foon wys sy pyle net bo en onder die rooster**, en nie ook halfpad af langs sy kante nie.
+
+- **Waar albei spelers van 'n uitklopwedstryd onttrek het, stuur die bladsy die een deur wat later onttrek het,** soos die kompetisie doen. Dit het gestuur wie ook al tweede getrek is.
+
+- **Die hulp sê hoe om 'n ander toernooi te vind, en waar om oor die wêreldranglys te vra.** Albei is onder die gewilde vrae op die hulp se eerste bladsy. Vrae oor hoe die ranglys bereken word, gaan na die Wêreld Croquetfederasie.
+
+### Vir toepassingontwikkelaars
+
+- **'n Toepassing kan die Golf Croquet-wêreldranglysspelers en hul spelle lees,** by `/api/v1/gc/world-ranking-players`, soos dit die Association Croquet-spelers by `/api/v1/ac/world-ranking-players` kan.
+
 ## Vrygestel 2026-11-25
 
 - **Op 'n foon het die bladsy meer plek.** Die wit paneel wat 'n bladsy hou, loop van een kant van die skerm tot die ander, en die teks en die balke bo en onder dit word 10 piksels van die rand af gehou waar dit voorheen 41 was. 'n Vorm op die groen bladsy hou sy rand. Wyer skerms bly soos hulle was.

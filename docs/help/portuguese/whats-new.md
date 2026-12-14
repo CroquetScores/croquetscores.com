@@ -1,5 +1,29 @@
 # Novidades
 
+## Lançado em 2026-12-14
+
+- **O site foi convertido de TypeScript para Rust, para um melhor desempenho.**
+
+- **Pode escrever ao administrador a partir do rodapé.** O nome na linha de direitos de autor abre um novo email para a pessoa que gere o site, para uma pergunta que não seja um erro. **Relatar um erro** continua lá para os erros.
+
+- **Os seus torneios recentes estão acima do filtro na página inicial.** Uma nota por baixo do título diz que o filtro não os altera.
+
+- **Um De sem Até lista todos os torneios a partir desse dia.** Antes, era tomado como esse único dia. Um Até anterior ao De é travado pelo próprio formulário, que o diz junto de Até, em vez de o enviar para uma página que o recusa.
+
+- **As regiões de um país são oferecidas assim que escolhe o país** no filtro, sem carregar primeiro em **Filtrar**. As páginas de 2026 e 2027 dizem, quando uma região está escolhida, que os torneios adicionados antes de novembro de 2026 podem não ter uma.
+
+- **O nome de um jogador e o que se sabe dele ficam cada um inteiro.** O handicap, o que representa e a bandeira nunca são partidos entre linhas, e o nome também não. No telemóvel ficam numa linha por baixo do nome; em qualquer ecrã mais largo ficam ao lado dele, onde houver espaço. Um jogador que desistiu tem tudo riscado.
+
+- **Uma eliminatória no telemóvel mostra as setas apenas por cima e por baixo da grelha**, e já não também a meio das margens.
+
+- **Quando os dois jogadores de um jogo de eliminatória desistiram, a página faz avançar o que desistiu mais tarde,** como faz a competição. Fazia avançar quem tinha sido sorteado em segundo.
+
+- **A ajuda diz como encontrar outro torneio e onde perguntar sobre o ranking mundial.** Ambas estão entre as perguntas populares na primeira página da ajuda. As perguntas sobre como o ranking é calculado vão para a World Croquet Federation.
+
+### Para desenvolvedores de aplicativos
+
+- **Um aplicativo pode ler os jogadores do ranking mundial de Golf Croquet e os seus jogos,** em `/api/v1/gc/world-ranking-players`, tal como os de Association Croquet em `/api/v1/ac/world-ranking-players`.
+
 ## Lançado em 2026-11-25
 
 - **No telemóvel a página tem mais espaço.** O painel branco que contém uma página vai de uma margem do ecrã à outra, e o texto e as barras por cima e por baixo dele ficam a 10 pixéis da margem, onde ficavam a 41. Um formulário na página verde mantém a sua margem. Os ecrãs mais largos ficam como estavam.

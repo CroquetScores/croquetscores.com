@@ -1,5 +1,23 @@
 # Hva er nytt for turneringsarrangører
 
+## Lansert 2026-12-14
+
+- **Nettstedet er gjort om fra TypeScript til Rust, for bedre ytelse.**
+
+### Konkurranser
+
+- **Det spørres om walkover uansett hvordan det skrives.** "wo", "walkover", "walk over" og "walk-over" i et resultat åpner nå dialogen som spør om motstanderen skal trekkes, slik "w/o" gjorde. Det er de engelske ordene nettstedet ser etter. Ord som bare inneholder bokstavene, som "two" eller "won", gjør det ikke.
+
+- **Fanen Resultater viser blyanten til Rediger og søppelkassen til Arkiver på en telefon.** Knappene ble tegnet som tomme bokser.
+
+### Hva publikum ser
+
+- **En spillers navn og det som er kjent om dem holdes hver for seg samlet.** Handicapet, hva de representerer og flagget deres brytes aldri over linjer. På en telefon står de på en rad under navnet; på alt bredere står de ved siden av det der det er plass. En spiller som har trukket seg, har alt sammen gjennomstreket.
+
+- **Der begge spillerne i en utslagskamp har trukket seg, sender den offentlige siden videre den som trakk seg sist,** slik konkurransen gjør.
+
+- **Lesere kan skrive til administratoren fra bunnteksten,** via navnet i opphavsrettslinjen, for et spørsmål som ikke er en feil.
+
 ## Lansert 2026-11-25
 
 ### Turneringen

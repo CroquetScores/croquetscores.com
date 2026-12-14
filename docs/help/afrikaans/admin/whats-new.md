@@ -1,5 +1,23 @@
 # Wat is nuut vir toernooibestuurders
 
+## Vrygestel 2026-12-14
+
+- **Die webwerf is van TypeScript na Rust omgeskakel, vir beter werkverrigting.**
+
+### Kompetisies
+
+- **Daar word oor 'n walkover gevra, hoe dit ook al geskryf word.** "wo", "walkover", "walk over" en "walk-over" in 'n telling maak nou die dialoog oop wat vra of die opponent onttrek moet word, soos "w/o" gedoen het. Dit is die Engelse woorde wat die webwerf soek. Woorde wat net die letters bevat, soos "two" of "won", doen dit nie.
+
+- **Die Uitslae-oortjie wys Wysig se potlood en Argiveer se asblik op 'n foon.** Die knoppies is as leë blokkies geteken.
+
+### Wat die publiek sien
+
+- **'n Speler se naam en wat van hulle bekend is, word elk heel gehou.** Hul voorgee, wat hulle verteenwoordig en hul vlag word nooit oor reëls gebreek nie. Op 'n foon kom dit op 'n ry onder die naam; op enigiets wyer staan dit langs die naam waar daar plek is. 'n Speler wat onttrek het, het dit alles deurgehaal.
+
+- **Waar albei spelers van 'n uitklopwedstryd onttrek het, stuur die openbare bladsy die een deur wat later onttrek het,** soos die kompetisie doen.
+
+- **Lesers kan uit die voetskrif aan die administrateur skryf,** by die naam in die kopieregreël, vir 'n vraag wat nie 'n fout is nie.
+
 ## Vrygestel 2026-11-25
 
 ### Die toernooi
