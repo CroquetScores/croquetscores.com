@@ -11,8 +11,10 @@ Feature: The games of a competition, kept for the API
   The games are kept in the order they are shown, which is the order they were
   added in, but for a test's, which can be moved. A player is kept with their
   place in the competition's order, whether they have withdrawn and which
-  withdrawal of the competition's theirs was, and a knockout's byes with their
-  places. The rest of what the games are played out against is the
+  withdrawal of the competition's theirs was, and what they carry forward,
+  each count as it was given and nothing in a count never given, which is not
+  the same as 0 (`carry_forward.feature`); and a knockout's byes are kept with
+  their places. The rest of what the games are played out against is the
   tournament's (`tournament_contents.feature`).
 
   It is kept event by event, so that an event changes only the rows it is
@@ -221,6 +223,20 @@ Feature: The games of a competition, kept for the API
       Given the player "Chris Third" in "Block A" of "Spring Open" is removed
       When the players of "Block A" of "Spring Open" are read back
       Then the players kept are "Sam Someone" and "Alex Another"
+
+    Scenario: A player is kept with what they carry forward
+      Given the player "Alex Another" in "Block A" of "Spring Open" carries forward 2 match wins
+      When the players of "Block A" of "Spring Open" are read back
+      Then the player "Alex Another" is kept carrying forward 2 match wins
+
+    Scenario: A count not carried is kept as nothing
+      Given the player "Alex Another" in "Block A" of "Spring Open" carries forward 2 match wins
+      When the players of "Block A" of "Spring Open" are read back
+      Then the player "Alex Another" is kept carrying forward no game wins
+
+    Scenario: A player who carries nothing forward is kept carrying nothing
+      When the players of "Block A" of "Spring Open" are read back
+      Then the player "Alex Another" is kept carrying forward no match wins
 
     Scenario: A player withdrawn counts their games for nothing where the block is told
       Given "Sam Someone" beat "Alex Another" 26 to 17 in "Block A" of "Spring Open" as "the first"

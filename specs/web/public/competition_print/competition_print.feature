@@ -147,6 +147,12 @@ Feature: A competition's page can be printed
       And the page is laid out for the printer
       Then the block's place column is printed
 
+    Scenario: A block's carry forward is printed
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block A" of "Spring Open" a carry forward of match wins of 2
+      When the page at "/2026/ac/spring-open/competitions/block-a" is opened with scripting on
+      And the page is laid out for the printer
+      Then the block's carry forward columns are printed
+
     Scenario: The words beneath a block's grid about its tie break are printed
       Given "organiser@example.com" has added the player "Chris Third" to "Spring Open"
       And "organiser@example.com" has entered the player "Chris Third" in "Block A" of "Spring Open"
@@ -187,8 +193,11 @@ Feature: A competition's page can be printed
     is cut into pieces that each fit the paper, one after another on pages of
     their own. A block's grid has the players' names again at the left of each
     piece, so that a score is never printed with no one to say whose it is; a
-    knockout's rounds are cut between one round and the next. It takes
-    scripting to do, so with none a wide page is cut off at the edge as before.
+    knockout's rounds are cut between one round and the next. A block's carry
+    forward (`block.feature`) is never cut, as a round is not: its columns are
+    headed together, and apart from that heading they would not say what they
+    are. It takes scripting to do, so with none a wide page is cut off at the
+    edge as before.
 
     What fits is printed whole, and once the page is printed it is as it was.
 
@@ -221,6 +230,27 @@ Feature: A competition's page can be printed
       And the paper is 300 pixels wide
       And the page is laid out for the printer
       Then the pieces of the block's grid have every column once
+
+    Scenario: A grid with a carry forward wider than the paper is printed in pieces
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block A" of "Spring Open" a carry forward of match wins of 2
+      When the page at "/2026/ac/spring-open/competitions/block-a" is opened with scripting on
+      And the paper is 300 pixels wide
+      And the page is laid out for the printer
+      Then the block's grid is printed in more than one piece
+
+    Scenario: The pieces of a grid with a carry forward have every column once
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block A" of "Spring Open" a carry forward of match wins of 2
+      When the page at "/2026/ac/spring-open/competitions/block-a" is opened with scripting on
+      And the paper is 300 pixels wide
+      And the page is laid out for the printer
+      Then the pieces of the block's grid have every column once
+
+    Scenario: A block's carry forward is printed in one piece
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block A" of "Spring Open" a carry forward of match wins of 2
+      When the page at "/2026/ac/spring-open/competitions/block-a" is opened with scripting on
+      And the paper is 300 pixels wide
+      And the page is laid out for the printer
+      Then the block's carry forward columns are printed in one piece
 
     Scenario: The words beneath a grid cut in pieces are printed after its last piece
       Given "organiser@example.com" has added the player "Chris Third" to "Spring Open"
