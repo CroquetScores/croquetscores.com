@@ -113,7 +113,7 @@ impl Accounts {
 // Who has an account -------------------------------------------------------------------------
 
 /// Registered and confirmed at `begun`, with the name given: an account the site made itself, as
-/// opposed to one brought over from the old site.
+/// opposed to one brought over by the import.
 ///
 /// # Panics
 ///
@@ -166,15 +166,15 @@ async fn an_account_begun_days_ago(world: &mut Accounts, name: String, address: 
     give_an_account(world, &name, &address, days * A_DAY).await;
 }
 
-/// Gives `name` an account at `address`, brought over from the old site.
+/// Gives `name` an account at `address`, brought over by the import.
 ///
 /// # Panics
 ///
 /// Where `name` is not a name, `address` is not an email address, or no part of the application
 /// keeps accounts. Otherwise never in practice: only where `Account::bring_over` does, and it says
 /// why it does not.
-#[given(expr = "an account {string} at {string} brought over from the old site")]
-async fn an_account_from_the_old_site(world: &mut Accounts, name: String, address: String) {
+#[given(expr = "an account {string} at {string} brought over by the import")]
+async fn an_imported_account(world: &mut Accounts, name: String, address: String) {
     world.people.push((name.clone(), address.clone()));
     let account = Account::bring_over(
         AccountId::mint(),

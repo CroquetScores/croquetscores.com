@@ -1,21 +1,19 @@
 Feature: Advantage Golf Croquet is offered on a try website before it is offered on the site
 
-  A competition can be played as Advantage Golf Croquet (the TypeScript site's
-  `advantage.feature`), which is a major change to how a competition is scored
-  and ranked. So it is first offered where anything entered may be removed at
-  any time, on the try website, and is released to croquetscores.com when
-  whoever runs the site says so, without a new version of the site being
-  deployed. That is a setting on whatever serves the site, like whether search
-  engines are welcome (the TypeScript site's `searchEngines.feature`), and it
-  belongs on the same deployment checklist.
+  A competition can be played as Advantage Golf Croquet, which is a major
+  change to how a competition is scored and ranked. So it is first offered
+  where anything entered may be removed at any time, on the try website, and
+  is released to croquetscores.com when whoever runs the site says so, without
+  a new version of the site being deployed. That is a setting on whatever
+  serves the site, like whether search engines are welcome, and it belongs on
+  the same deployment checklist.
 
   Offered means a manager is given the choice of it when they add or change a
   competition, and a request that says a competition is Advantage is answered
   when it is. Where it is not offered the choice is not there, and a request
   that says it is refused, rather than quietly dropped, since the manager who
   sent it meant something the site is not doing. What is offered is for the
-  site to say, and what a competition does with it is the competition's
-  (the TypeScript site's `advantage.feature`).
+  site to say, and what a competition does with it is the competition's.
 
   It is a rule of golf croquet, so Gateball Scores never offers it, whatever
   the setting says. Development offers it, since it is where the site is

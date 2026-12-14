@@ -24,10 +24,10 @@ Feature: Removing a tournament's national or international status
   administrator was not told of it either.
 
   What an email says in words (that the tournament was classified, what such
-  events are for, an example of one, that the classification has been
-  removed, and a request to hear the manager's reasoning) is the email
-  writer's, which the Rust port does not have yet. What is checked here is
-  what each email is filled with, which is everything the writer has to go on.
+  events are for, an example of one, that the classification has been removed,
+  and a request to hear the manager's reasoning) is the email writer's
+  (`email_writer.feature`). What is checked here is what each email is filled
+  with, which is everything the writer has to go on.
 
   The emails are queued in the transaction that keeps the change, so that they
   are queued if and only if it is kept.
@@ -251,8 +251,8 @@ Feature: Removing a tournament's national or international status
 
   Rule: An archived tournament with a status to take away is refused as the tournament refuses it
 
-    The status is asked about first, as the old site asked it, so an archived
-    tournament that is neither has nothing done to it and is not refused.
+    The status is asked about first, so an archived tournament that is
+    neither has nothing done to it and is not refused.
 
     Scenario: An archived tournament is refused
       Given the tournament has been made national

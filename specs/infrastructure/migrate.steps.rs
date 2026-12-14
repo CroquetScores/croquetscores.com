@@ -13,10 +13,10 @@ use cucumber::{World, given, then, when};
 use database::ScenarioDatabase;
 use sqlx::AssertSqlSafe;
 
-/// The table the TypeScript site's runner makes, as `src/infrastructure/database/migrate.ts` has
-/// it. Written out here and not taken from the Rust runner, so that a runner that came to make
-/// another table would be found out by the scenarios that stand on this one.
-const AS_THE_TYPESCRIPT_SITE_RECORDS: &str = "
+/// The table every database migrated so far has. Written out here and not taken from the runner,
+/// so that a runner that came to make another table would be found out by the scenarios that
+/// stand on this one.
+const AS_SCHEMA_MIGRATIONS_RECORDS: &str = "
     create table if not exists schema_migrations (
         name       text        primary key,
         applied_at timestamptz not null default now()
@@ -172,21 +172,19 @@ async fn a_migrated_database(world: &mut Migrating) {
 }
 
 // The harness's own database has the tables and no record of them, since it is made by sending
-// the files and not by a runner. The record is added here as the TypeScript runner writes it.
-/// Makes the scenario's database with the site's tables, and records every migration as applied, as
-/// the TypeScript runner records them.
+// the files and not by a runner. The record is added here as `AS_SCHEMA_MIGRATIONS_RECORDS` has it.
+/// Makes the scenario's database with the site's tables, and records every migration as applied in
+/// `schema_migrations`.
 ///
 /// # Panics
 ///
 /// Where the database server cannot be found or reached or does not make the database, where the
 /// site's migrations cannot be read or one is not named in text, or where the database does not
 /// take the record.
-#[given(expr = "a database migrated as the TypeScript site migrates one")]
-async fn migrated_as_the_typescript_site(world: &mut Migrating) {
+#[given(expr = "a database migrated already, as schema_migrations records it")]
+async fn migrated_already(world: &mut Migrating) {
     world.database = Some(ScenarioDatabase::create().await);
-    world
-        .execute(AS_THE_TYPESCRIPT_SITE_RECORDS.to_owned())
-        .await;
+    world.execute(AS_SCHEMA_MIGRATIONS_RECORDS.to_owned()).await;
     for entry in std::fs::read_dir(migrations_directory()).expect("the site's migrations") {
         let name = entry
             .expect("a migration")
@@ -264,19 +262,17 @@ fn a_migration_failing(world: &mut Migrating, name: String, table: String) {
     );
 }
 
-/// Writes the migration `name` into the scenario's folder, and applies and records it as the
-/// TypeScript runner does.
+/// Writes the migration `name` into the scenario's folder, and applies and records it in
+/// `schema_migrations`.
 ///
 /// # Panics
 ///
 /// Where the scenario has made no folder of migrations or the file cannot be written, where no
 /// database has been made yet, or where the database does not take the table or its record.
-#[given(expr = "the migration {string} applied as the TypeScript site applies one")]
-async fn applied_as_the_typescript_site(world: &mut Migrating, name: String) {
+#[given(expr = "the migration {string} applied already, as schema_migrations records it")]
+async fn applied_already(world: &mut Migrating, name: String) {
     world.write(&name, "create table applied_before (id integer);");
-    world
-        .execute(AS_THE_TYPESCRIPT_SITE_RECORDS.to_owned())
-        .await;
+    world.execute(AS_SCHEMA_MIGRATIONS_RECORDS.to_owned()).await;
     world
         .execute("create table applied_before (id integer)".to_owned())
         .await;

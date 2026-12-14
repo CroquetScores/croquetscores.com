@@ -460,8 +460,7 @@ fn the_player_was_added_to_the_team_as(
     });
 }
 
-/// A player kept as adding them to a team, which is as the old site keeps it: an order given, and a
-/// slug made from the name.
+/// A player kept as adding them to a team keeps it: an order given, and a slug made from the name.
 ///
 /// # Panics
 ///
@@ -1151,8 +1150,10 @@ impl TeamPlayerChange<'_> {
             has_games,
         } = *self;
         let outcome = match what {
-            // An update says the ranking name it is given, and otherwise the one the player has, as the
-            // old site's update does.
+            // An update says the ranking
+            // name it is given, and
+            // otherwise the one the player
+            // has.
             "updated" => tournament.update_team_player(
                 team_id,
                 player_id,

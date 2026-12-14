@@ -19,9 +19,7 @@ Feature: A competition of a tournament, as an app is told of it
   archived and one of another tournament. The tournament is looked for first,
   so a competition of a tournament there is not is refused for the tournament.
 
-  The TypeScript site refuses a website, a tournament or a competition that
-  is not text as `CompetitionOfTournamentForApps.NotText`. Here each is text
-  by its type, so there is nothing to refuse.
+  Here each is text by its type, so there is nothing to refuse.
 
   It is for anybody, since tournaments are public, so nobody need be signed in
   to ask, and every scenario here asks with nobody signed in.

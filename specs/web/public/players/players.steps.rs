@@ -1,5 +1,4 @@
-//! The players' page of a tournament. The TypeScript was
-//! `specs/web/public/players/players.steps.ts`.
+//! The players' page of a tournament.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded: nothing here waits for it to be drawn again.
@@ -160,7 +159,7 @@ fn teams_on_page(world: &WebWorld) -> Locator {
     world.page().locator("main .players-team")
 }
 
-// The team's name read as a pattern, as the TypeScript reads it, and not escaped.
+// The team's name read as a pattern, and not escaped.
 fn team_on_page(world: &WebWorld, name: &str) -> Locator {
     teams_on_page(world).filter(FilterOptions::default().has(world.page().locator(format!(
         ".players-team-name >> internal:has-text={}",

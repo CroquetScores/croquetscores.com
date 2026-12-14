@@ -30,9 +30,7 @@ Feature: The standings of a competition, for the apps
   a tournament the website has not got, or an archived one, as
   `StandingsForApps.NoSuchTournament`.
 
-  The TypeScript site refuses an id that is not text as
-  `StandingsForApps.NotText`. Here an id is text by its type, so there is
-  nothing to refuse.
+  Here an id is text by its type, so there is nothing to refuse.
 
   The standings are for anybody to read, so nobody need be signed in to ask.
 

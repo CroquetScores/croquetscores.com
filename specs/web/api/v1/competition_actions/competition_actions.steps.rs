@@ -1,7 +1,6 @@
 //! What is done to a competition by asking (`competition_actions.feature`), asked as the website's
 //! page or an app asks: a plain request with no body, signed in by a session, a key or neither, as
-//! the scenario chose. The TypeScript was
-//! `specs/web/api/v1/competition-actions/competitionActions.steps.ts`.
+//! the scenario chose.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::Value;

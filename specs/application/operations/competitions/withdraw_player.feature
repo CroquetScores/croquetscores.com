@@ -22,9 +22,8 @@ Feature: Withdrawing a competition's player, and reversing it
   `WithdrawPlayer.NoSuchTournament` or `ReverseWithdrawal.NoSuchTournament`;
   and a forgotten account with `Account.Forgotten`.
 
-  Reversing a withdrawal is specified here, beside withdrawing, as the
-  TypeScript specified it, since each is the other undone; its handler is
-  `reverse_withdrawal.rs`.
+  Reversing a withdrawal is specified here, beside withdrawing, since
+  each is the other undone; its handler is `reverse_withdrawal.rs`.
 
   Games are not yet operations of their own, so the scenarios make them as
   the tournament's manager would. They run against Postgres, with the

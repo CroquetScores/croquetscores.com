@@ -1,6 +1,6 @@
-//! The public API's list of a year's tournaments (`tournaments.feature`), asked as an app asks: plain
-//! requests, with the key as a bearer token when it has one. The TypeScript was
-//! `specs/web/api/v1/tournaments/tournaments.steps.ts`.
+//! The public API's list of a year's tournaments (`tournaments.feature`), asked
+//! as an app asks: plain requests, with the key as a bearer token when it has
+//! one.
 use std::collections::HashMap;
 
 use cucumber::{given, then, when};
@@ -12,7 +12,7 @@ use crate::api_v1_api_of_apps::{
 };
 use crate::support::world::WebWorld;
 
-// Always with a question mark, even where nothing is asked, as the TypeScript writes it.
+// Always with a question mark, even where nothing is asked.
 fn list_path(year: Option<&str>, more: &[(&str, &str)]) -> String {
     let mut asks = url::form_urlencoded::Serializer::new(String::new());
     if let Some(year) = year {
@@ -201,7 +201,7 @@ async fn the_tournament_says_its_id(world: &mut WebWorld, name: String) {
     assert_eq!(field_of(world, &name, "id"), Some(&json!(id)));
 }
 
-// What the TypeScript makes a step of for each field, in a loop.
+// A step for each field.
 #[then(
     regex = r#"^the tournament "([^"]*)" says (it starts on|it finishes on|its country is|its region is|its sport is|it last changed at) "([^"]*)"$"#
 )]
@@ -286,7 +286,7 @@ async fn the_tournament_says_where_it_is_found(world: &mut WebWorld, name: Strin
     );
 }
 
-// What the TypeScript makes two steps of for each kind, in a loop.
+// Two steps for each kind.
 #[then(regex = r#"^the tournament "([^"]*)" says it is (not )?(national|international)$"#)]
 async fn the_tournament_says_it_is_of_a_kind(
     world: &mut WebWorld,
@@ -309,7 +309,7 @@ async fn the_next_page_is(world: &mut WebWorld, page: i64) {
 
 #[then("the API says there is no next page")]
 async fn there_is_no_next_page(world: &mut WebWorld) {
-    // Said as null, and not left out, as the TypeScript's strict equality with null holds it.
+    // Said as null, and not left out.
     assert_eq!(answered(world).field("next"), Some(&Value::Null));
 }
 

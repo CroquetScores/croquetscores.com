@@ -2,14 +2,13 @@
 Feature: The players of a tournament, for anybody to read
 
   A tournament's players' page lists its players, each leading to their own
-  page (`players.feature` of the TypeScript site). The application answers
-  them: every player of the tournament who is not archived, in alphabetical
-  order of their names, so that a reader can find one by name, each with their
-  name, what the world rankings know them by, their handicap, what they
-  represent and the flag they fly where they have any, and where their own
-  page is found, which is the tournament's address followed by "players" and
-  the player's slug (`add_player.feature`). An archived player is set aside, and is not one a
-  reader is sent to.
+  page. The application answers them: every player of the tournament who is not
+  archived, in alphabetical order of their names, so that a reader can find one
+  by name, each with their name, what the world rankings know them by, their
+  handicap, what they represent and the flag they fly where they have any, and
+  where their own page is found, which is the tournament's address followed by
+  "players" and the player's slug (`add_player.feature`). An archived player is
+  set aside, and is not one a reader is sent to.
 
   The page is a section of the tournament's, so the tournament is answered
   with it: its name, its subtitle in Markdown as it is kept, where it is found

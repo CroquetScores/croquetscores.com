@@ -1,20 +1,18 @@
 Feature: Sending an email through a mail server
 
   This is the sender that takes an email out of the site. It hands each one to
-  a mail server over SMTP, the way the old site's sender did, with the server's
-  address, port and the user name and password the site signs in with all set
-  from outside the code. It does what the file sender does for development and
-  the scenarios (`file_email_sender.feature`), except that the email leaves the
-  machine.
+  a mail server over SMTP, with the server's address, port and the user name
+  and password the site signs in with all set from outside the code. It does
+  what the file sender does for development and the scenarios
+  (`file_email_sender.feature`), except that the email leaves the machine.
 
-  Like the old site's, it always encrypts the connection. A mail server that
-  will not encrypt is not sent to, rather than sent to in the clear: the
-  password and every email's body, which holds links that sign a reader in,
-  would otherwise be readable on the way.
+  It always encrypts the connection. A mail server that will not encrypt is
+  not sent to, rather than sent to in the clear: the password and every
+  email's body, which holds links that sign a reader in, would otherwise be
+  readable on the way.
 
   The email's body is already HTML, written by the email writer, and is sent as
-  HTML. The old site had to look inside a body to tell, and this one never has
-  to.
+  HTML. The sender never has to look inside a body to tell.
 
   Sending that fails is a failure, and says why in its message, so that the queue
   keeps the email and tries it again later. Nothing here retries.

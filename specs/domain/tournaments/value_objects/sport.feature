@@ -22,10 +22,8 @@ Feature: The sport a tournament is played in
   Which sports a site offers is not the sport's to say. That is the set of
   sports, and is specified with it.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: There are five sports
 
@@ -86,7 +84,7 @@ Feature: The sport a tournament is played in
     Of the sports there are, only association croquet and golf croquet keep
     a list of players across the world, so only a player of one of them has a
     name the world rankings know them by to ask for
-    (`WorldRankingName.feature`). Wherever a feature says a sport has world
+    (`world_ranking_name.feature`). Wherever a feature says a sport has world
     rankings, as the world ranking officers' lists do, it means this: that its
     players are known to them by name. Whether a tournament counts towards
     them is the next rule's.
@@ -105,8 +103,8 @@ Feature: The sport a tournament is played in
 
   Rule: Association croquet, golf croquet and American 6 Wicket count towards the world rankings
 
-    American 6 Wicket is ranked across the world as golf croquet is, and the
-    old site sent its results to the rankings as golf croquet's were
+    American 6 Wicket is ranked across the world as golf croquet is, and its
+    results are sent to the rankings as golf croquet's are
     (`rankings.feature`), but its players are known to them by their own
     names, so it keeps no list of players to match them against and its
     players are never asked for a world ranking name. A tournament counts

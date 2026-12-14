@@ -286,8 +286,8 @@ fn is_held(world: &mut Counting) {
     );
 }
 
-// Let through and written down are one answer in the port, which has no way to say one without
-// the other; the feature says them apart because the site it was written for could.
+// Let through and written down are one answer here, which has no way to say one without the
+// other; though the feature says them apart.
 /// Checks the last attempt was written down.
 ///
 /// # Panics

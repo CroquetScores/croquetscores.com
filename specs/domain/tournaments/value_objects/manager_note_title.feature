@@ -7,22 +7,19 @@ Feature: What a manager's note is called
   characters it is.
 
   A title is between 1 and 100 characters, counted as a reader counts them,
-  as a commentary's title is (`CommentaryTitle.feature`), so that it fits a
+  as a commentary's title is (`commentary_title.feature`), so that it fits a
   line of the list on a phone. A note is found at a slug made from its title
   (`add.feature`), and a title with no letter or digit in it, as "???",
-  makes none (`Slug.feature`), so such a title is refused, as a commentary's
+  makes none (`slug.feature`), so such a title is refused, as a commentary's
   is. It is asked of the slug itself rather than of the title, since a slug
   takes accents off.
 
   Whitespace at either end is taken off, and the title kept without it, so
   that a title of nothing but spaces is missing.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same text and refuse the same, since what it keeps is
-  read by the old site after a rollback. What is taken off at either end is what the
-  old site takes off (`trim.feature`), and the length is counted as the old site
-  counts it (`characters_in.feature`). A character that cannot be seen is written \u
-  and four hexadecimal digits, and a line break \n.
+  What is taken off at either end is what `trim.feature` takes off, and the
+  length is counted as `characters_in.feature` counts it. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Rule: A title is kept as it was typed
 
@@ -91,6 +88,6 @@ Feature: What a manager's note is called
       When the manager note title "\u0085" is made
       Then it is refused for breaking "ManagerNoteTitle.NoLetterOrDigit"
 
-    Scenario: Whitespace that is only whitespace to the old site's language is taken off too
+    Scenario: Every whitespace character `trim.feature` names is taken off too
       When the manager note title "\ufeffLunch is at noon\ufeff" is made
       Then the manager note title is written "Lunch is at noon"

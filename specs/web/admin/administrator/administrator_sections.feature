@@ -7,13 +7,13 @@ Feature: The section bar of the administrator's pages
   tournament as its managers do; to the accounts, as Accounts, which is the
   first of the administrator's own pages; and to the page where the players
   the world rankings know are imported, as World Rankings
-  (`importWorldRankingPlayers.feature`); to the server's log, as Logs
+  (`import_world_ranking_players.feature`); to the server's log, as Logs
   (`logs.feature`), which comes fourth, after World Rankings; and to the page
   where whether the site may use its database is seen and set, as Database
-  Access (`databaseStatus.feature`), which comes fifth; and to the tournaments
+  Access (`database_status.feature`), which comes fifth; and to the tournaments
   played in countries the world rankings do not list, as Countries
   (`countries.feature`), which comes sixth; and to the page where the limits
-  of the keys apps act with are changed, as API Keys (`apiKeys.feature`), which
+  of the keys apps act with are changed, as API Keys (`api_keys.feature`), which
   comes seventh.
 
   Tournaments comes first, since it is the admin an administrator came from,

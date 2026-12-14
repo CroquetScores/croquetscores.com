@@ -15,10 +15,8 @@ Feature: The name an account is known by
   Nothing else is asked of a name. People's names are not a shape that rules
   can be written for, and every rule written for them turns somebody away.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A name is between 3 and 254 characters
 
@@ -75,7 +73,7 @@ Feature: The name an account is known by
       When a name of 254 characters with spaces around it is made
       Then it is not refused
 
-  Rule: Whitespace that is only whitespace to the old site's language is taken off too
+  Rule: Every whitespace character `trim.feature` names is taken off too
 
     Scenario: A name of nothing but the byte order mark is missing
       When the name "\ufeff" is made

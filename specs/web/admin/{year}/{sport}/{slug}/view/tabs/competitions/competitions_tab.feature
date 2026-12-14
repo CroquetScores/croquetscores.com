@@ -4,14 +4,14 @@ Feature: The competitions tab of a tournament's page
   The Competitions tab is where a manager sees a tournament's competitions,
   puts them in order, archives the ones they no longer want and restores the
   ones they do (`view.feature`). It lists them as the tournament orders them
-  (`CompetitionsOfTournament.feature`).
+  (`competitions_of_tournament.feature`).
 
   The competitions in use come first, in the tournament's order. Each says its
   name and its kind — a block, a knockout or a Swiss — and offers Edit, View,
   Up, Down and Archive. The archived ones come after them, under a heading of
   their own, since they are out of the way rather than gone. Each says its
   name and its kind, and offers Restore alone: an archived competition can
-  only be restored (`archiveCompetition.feature`).
+  only be restored (`archive_competition.feature`).
 
   A competition's name and View both lead to its own page, beneath the
   tournament's, at /admin/{year}/{sport}/{slug}/competitions/{competition slug}
@@ -23,11 +23,11 @@ Feature: The competitions tab of a tournament's page
 
   Up and Down move a competition one place among those in use, putting it just
   before the one above it or just after the one below
-  (`moveCompetition.feature`). The first is not offered Up and the last is not
+  (`move_competition.feature`). The first is not offered Up and the last is not
   offered Down, since there is nowhere for it to go, so a single competition
   is offered neither. Archive moves a competition to the archived ones, last,
   and Restore puts it back among those in use, after those that stayed there
-  (`archiveCompetition.feature`, `restoreCompetition.feature`). None of the
+  (`archive_competition.feature`, `restore_competition.feature`). None of the
   three asks first: each is undone by pressing the other way, and a question
   before something that can be put back is a question the reader learns to
   press through. Whatever is pressed, the list is asked for again, so that it
@@ -38,12 +38,12 @@ Feature: The competitions tab of a tournament's page
   competitions in use alone, in the tournament's order, each with its name,
   its kind and View, and nothing else: putting competitions in order,
   archiving and restoring them are the managers' to do, and an archived
-  competition has no scores to enter (`CompetitionsOfTournament.feature`). So
+  competition has no scores to enter (`competitions_of_tournament.feature`). So
   a scorer's tab has no archived competitions and no heading for them.
 
   Every competition in use is offered Archive, whether or not it has games,
   which are kept with it and come back when it is restored
-  (`archiveCompetition.feature`).
+  (`archive_competition.feature`).
 
   A competition is added in the competition dialog, from Add Competition
   above the list, where a long list does not push it off a phone's screen
@@ -332,7 +332,7 @@ Feature: The competitions tab of a tournament's page
   Rule: An archive the tournament refuses is said above the list
 
     A knockout whose losers another in use takes is not archived until that one
-    is (`archiveCompetition.feature`), and the tab says why by the refusal's
+    is (`archive_competition.feature`), and the tab says why by the refusal's
     code, in the reader's language, rather than leaving the list as it was.
 
     Background:

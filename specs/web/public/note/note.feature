@@ -5,19 +5,19 @@ Feature: Each of a tournament's managers' notes has a page of its own
   the Notes page leads to (`notes.feature`), at the Notes page's address
   followed by a slug made from the note's title when it was added, as
   "/2026/ac/spring-open/notes/lunch-is-at-noon"
-  (`PublicManagerNotesOfTournament.feature`). A note keeps its slug when its
+  (`public_manager_notes_of_tournament.feature`). A note keeps its slug when its
   title is edited, so that its address does not change with it (`add.feature`).
 
   The page is headed by the tournament's name, as a commentary's is, with
   the note's title beneath it as a heading of the second level, and its
   description beneath that, drawn from its Markdown: a word made bold is bold
   and a link is a link. This is what the admin's Preview shows a manager as
-  they write it (`notePanel.feature`), so that what they see is what
+  they write it (`note_panel.feature`), so that what they see is what
   a reader will. A web address written out is a link too, a line break is a
   line break, and a link is one the site does not vouch for, as in a comment
   (`commentary.feature`). A note is drawn with HTML turned off, so HTML
   typed in one is shown as the characters it is and runs nothing
-  (`ManagerNoteDescription.feature`). Beneath it, the page says how long ago
+  (`manager_note_description.feature`). Beneath it, the page says how long ago
   it was written, and how long ago it was edited where it has been, since a
   reader acting on a note wants to know how fresh it is.
 

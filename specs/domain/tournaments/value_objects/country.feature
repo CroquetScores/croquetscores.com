@@ -28,10 +28,8 @@ Feature: The country a tournament is played in
   Two regions with one code are refused: a region is known by its code within
   its country, and there is no saying which of the two a tournament was in.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A country is made from its flag
 

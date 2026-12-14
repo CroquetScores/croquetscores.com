@@ -1,35 +1,32 @@
 @browser @postgres
-Feature: A tournament's commentaries page is the old site's
+Feature: A tournament's commentaries page
 
   A tournament's page has a section of its commentaries, at its address
-  followed by "commentaries", as "/2026/ac/spring-open/commentaries", where
-  the old site had it (`tournament.feature`). The page is the old site's, as
-  it was, so that a reader who knew that page knows this one: headed
-  "Commentary", with the commentaries listed beneath. The one change is the
-  way to start a new commentary, which the old site left as a link at the
-  foot of the page: here it is a button, beneath the list, where a reader who
-  has looked down the list for a commentary and not found it is looking
-  next.
+  followed by "commentaries", as "/2026/ac/spring-open/commentaries"
+  (`tournament.feature`). The page is headed "Commentary", with the
+  commentaries listed beneath. The way to start a new commentary is a button,
+  beneath the list, where a reader who has looked down the list for a
+  commentary and not found it is looking next.
 
-  The old site's page ended with its Disclaimer, Guidelines and Reporting
+  The page once ended with a Disclaimer, Guidelines and Reporting
   Commentary. They were terms for whoever writes, and are now the terms of
   use for everybody who does, on a page of their own
-  (`termsOfUse.feature`), so this page no longer says them.
+  (`terms_of_use.feature`), so this page no longer says them.
 
   A commentary is one writer's account of the tournament as it is played.
-  Each is listed as the old site listed it, by its title and its writer's
-  name with "by" between, as "Day one by Wren Writer", leading to its own
-  page at the commentaries page's address followed by its slug, as
+  Each is listed by its title and its writer's name with "by" between, as
+  "Day one by Wren Writer", leading to its own page at the commentaries
+  page's address followed by its slug, as
   "/2026/ac/spring-open/commentaries/day-one"
-  (`PublicCommentariesOfTournament.feature`). The most recently started is
-  listed first, so that the one being written today is at the top. A title
-  is plain text, and is listed as the words it is, with any Markdown in it
-  not drawn (`CommentaryTitle.feature`). A tournament with no commentaries
-  lists none, and says nothing of it, as the old site did not.
+  (`public_commentaries_of_tournament.feature`). The most recently started
+  is listed first, so that the one being written today is at the top. A
+  title is plain text, and is listed as the words it is, with any Markdown
+  in it not drawn (`commentary_title.feature`). A tournament with no
+  commentaries lists none, and says nothing of it.
 
   The button to start a new commentary is a link drawn as a button, so that
   it needs no scripting, and leads to the page that does
-  (`startCommentary.feature`). It is offered to anybody: a reader not signed
+  (`start_commentary.feature`). It is offered to anybody: a reader not signed
   in who follows it is asked to sign in there, which tells them what writing
   needs rather than hiding that it can be done.
 
@@ -43,7 +40,7 @@ Feature: A tournament's commentaries page is the old site's
   is edited, since what they read is no longer what it says; a comment taken
   away is not news, and nor is a title changed. When each commentary last
   changed is kept by a read model, so that no page reads comments to know it
-  (`CommentariesByTournament.feature`). A commentary whose writer has been
+  (`commentaries_by_tournament.feature`). A commentary whose writer has been
   forgotten is not listed, and so is never news. What a reader has read is
   remembered by their browser, in a cookie, as their notes are; the asterisk
   is said to a screen reader as the word "new".
@@ -109,7 +106,7 @@ Feature: A tournament's commentaries page is the old site's
 
   Rule: The page does not say the terms of use
 
-    Scenario Outline: The page has none of the old site's terms
+    Scenario Outline: The page has none of the terms it once ended with
       When the page at "/2026/ac/spring-open/commentaries" is opened
       Then the content has no heading "<heading>"
 

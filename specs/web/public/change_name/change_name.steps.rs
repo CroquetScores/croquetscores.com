@@ -1,6 +1,5 @@
 //! The change name page, in a real browser. The name is typed as a reader types it, and the
-//! dialog submitted by its button. The TypeScript steps were
-//! `specs/web/public/change-name/changeName.steps.ts`.
+//! dialog submitted by its button.
 use cucumber::{given, then, when};
 use url::Url;
 

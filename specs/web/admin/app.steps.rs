@@ -1,5 +1,5 @@
 //! Moving between the admin's pages (`app.feature`): whether the admin moved in place or had the
-//! browser load the page again. The TypeScript was `specs/web/admin/App.steps.ts`.
+//! browser load the page again.
 //!
 //! Whether the admin moved in place or had the browser load the page again is told by a value left
 //! on the window: it survives anything the admin does, and nothing survives a page being loaded

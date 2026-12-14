@@ -2,7 +2,7 @@
 Feature: The admin offers to reload when the site has been deployed again
 
   The admin is one page that draws whichever screen its address names
-  (`App.feature`), so moving between its pages happens in place and the page
+  (`app.feature`), so moving between its pages happens in place and the page
   is not loaded again. A tab left open across a deploy therefore goes on
   running the build it loaded, talking to an API that is a newer one, and can
   draw the wrong screens until it is reloaded: a team tournament was once

@@ -1,4 +1,4 @@
-//! What a button is drawn as. The TypeScript harness's was `specs/web/support/icons.ts`.
+//! What a button is drawn as.
 use playwright_rs::Locator;
 
 /// That `button` is drawn as a trash can and nothing else: the picture is there, and no words

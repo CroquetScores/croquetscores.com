@@ -5,8 +5,8 @@
 //!
 //! Each scenario has a runtime of its own, whose time stands still until a step moves it on, so
 //! that 40 seconds pass without being waited for, and one scenario's seconds are not another's.
-//! The TypeScript steps call the sending's timers by hand a second at a time; tokio counts the
-//! seconds itself here, as it will on the server, so the steps move its time and nothing more.
+//! Tokio counts the seconds itself here, as it will on the server, so the steps move its time
+//! and nothing more.
 // Not everything the clock offers is asked for here: the scenarios set what it reads, and no zone.
 #[path = "support/clock.rs"]
 #[allow(dead_code)]

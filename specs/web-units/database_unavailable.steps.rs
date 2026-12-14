@@ -5,11 +5,11 @@
 //! (`src/crates/web/src/errors.rs`) answers each with. Not a harness of cargo's: cucumber reads
 //! the feature and calls these, and there are no tests besides (AI.md section 1).
 //!
-//! The database is the scenario's own, which the harness takes away and gives back as the
-//! TypeScript harness does (`support/application.rs`). The example routes are those of
-//! `errors.feature`, each reaching the database through the application's own unit of work, and
-//! the example requests and the example range are the application's own examples, so that "the
-//! example command" means here what it means in the mediator's features.
+//! The database is the scenario's own, which the harness takes away and gives back
+//! (`support/application.rs`). The example routes are those of `errors.feature`, each reaching
+//! the database through the application's own unit of work, and the example requests and the
+//! example range are the application's own examples, so that "the example command" means here
+//! what it means in the mediator's features.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -673,7 +673,7 @@ async fn nothing_written_is_there(world: &mut DatabaseUnavailable) {
 
 // Telling the administrator ---------------------------------------------------------------------
 
-// By the subject, as the TypeScript steps tell it.
+// By the subject.
 /// Checks that an email sent to `address` says the site failed.
 ///
 /// # Panics

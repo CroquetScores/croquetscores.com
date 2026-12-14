@@ -9,11 +9,11 @@ Feature: A commentary's writer can change its title
 
   The page asks for a title, holding the one the commentary has now so that a
   small correction is a small edit. A title is held to the rules of a
-  commentary title (`CommentaryTitle.feature`), and one that breaks a rule,
+  commentary title (`commentary_title.feature`), and one that breaks a rule,
   or that another commentary on the tournament has
-  (`changeTitle.feature`), is said beneath the field, with what was
+  (`change_title.feature`), is said beneath the field, with what was
   typed put back. As on the page that starts a commentary
-  (`startCommentary.feature`), the field puts no limit on what is typed. A
+  (`start_commentary.feature`), the field puts no limit on what is typed. A
   sound title is kept, and the writer is taken back to the commentary, which
   is found where it was, since it keeps its slug.
 

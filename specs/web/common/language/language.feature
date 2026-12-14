@@ -109,14 +109,14 @@ Feature: A reader is spoken to in their own language
     was built, so a reader who asked for another language has been reading the
     page in theirs and everything around it in English. The account menu in the
     header was put right first and is looked at with the menu itself
-    (`accountMenu.feature`).
+    (`account_menu.feature`).
 
     Some of what is in the bars is a name rather than a word, and a name is not
     translated.
 
     The site's name is the site's own. It follows the website a request is
     for rather than being written into the shell, and it is the same name the
-    site's emails call it by (`emailWriter.feature`): Gateball Scores should no
+    site's emails call it by (`email_writer.feature`): Gateball Scores should no
     more call itself Croquet Scores in its own footer than in its email. So it
     is not in any catalogue, and where a phrase in the bars
     names the site — the plea beside the Donate button does — the catalogue

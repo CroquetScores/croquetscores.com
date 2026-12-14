@@ -28,24 +28,21 @@ Feature: The countries there are
   not divided. Regions given for a code that no country has are refused, since
   there would be no country to find them in.
 
-  The regions there are are the old site's, written down once in the code
-  from its list, so that what the old site recorded still finds its region.
-  The old site listed regions for 29 countries, and every other country is
-  its own one region. Three of its codes are not the codes here: it called
-  England "en", Scotland "sc" and Wales "wa", where their flags are named
-  "england", "scotland" and "wales", and "sc" is the Seychelles. Those three
-  are given under the codes here, so the Seychelles do not have Scotland's
-  regions.
+  The regions there are are written down once in the code, so that what was
+  recorded with one still finds its region. Regions are listed for 29
+  countries, and every other country is its own one region. Three of its
+  codes are not the codes here: it called England "en", Scotland "sc" and
+  Wales "wa", where their flags are named "england", "scotland" and "wales",
+  and "sc" is the Seychelles. Those three are given under the codes here, so
+  the Seychelles do not have Scotland's regions.
 
   A country is found by its code as a flag is found by its name, so "AU"
   finds Australia, and a code no country has finds nothing. The countries are
   in order of their names as a reader would look for them in a list, so the
   Åland Islands come among the countries beginning with A, not after Zimbabwe.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A country is made for each name, from its flag
 
@@ -161,13 +158,13 @@ Feature: The countries there are
       When the countries are made
       Then it is refused for breaking "Countries.RegionsForNoCountry"
 
-  Rule: The order the countries there are come in is the old site's
+  Rule: The countries there are come in one order, written down
 
-    The order is the old site's own, as its runtime's English collation puts the names, written
-    down once here, so that a change in how names are collated, in the old site's runtime or
-    in the port's, is found by a failing scenario and not by a reader.
+    The order is the one an English collation puts the names in, written down
+    once here, so that a change in how names are collated is found by a failing
+    scenario and not by a reader.
 
-    Scenario: The countries there are come in the old site's order
+    Scenario: The countries there are come in the order written down
       Given the countries there are
       Then the countries come in this order
         """
@@ -418,7 +415,7 @@ Feature: The countries there are
         zw
         """
 
-    Scenario: The regions of each country the old site divided come in the old site's order
+    Scenario: The regions of each country that has them come in the order written down
       Given the countries there are
       Then the regions of each country come in this order
         """
@@ -474,9 +471,9 @@ Feature: The countries there are
         | im      | Isle of Man    |
         | je      | Jersey         |
 
-  Rule: The regions there are are the old site's
+  Rule: The regions there are are the ones written down
 
-    Scenario Outline: A country there is has the region the old site gave it
+    Scenario Outline: A country there is has the region written down for it
       Given the countries there are
       When the country "<country>" is found
       And the region "<region>" is found
@@ -493,7 +490,7 @@ Feature: The countries there are
         | scotland | fif    | Fife                  |
         | wales    | car    | Cardiff               |
 
-    Scenario: A country the old site gave no regions is its own one region
+    Scenario: A country with no regions written down is its own one region
       Given the countries there are
       When the country "fj" is found
       Then the first region is "fj"
@@ -512,11 +509,11 @@ Feature: The countries there are
   Rule: New Zealand has the regions its national tournaments are split into
 
     New Zealand's national tournaments are played by teams of the croquet
-    regions, which are not the provinces the old site listed: the Marlborough,
-    Nelson and West Coast region is one team where the provinces are three.
-    They are added to the provinces, since a tournament the old site recorded
-    in a province still has to find it. Northland is both a province and a
-    croquet region, so it is listed once.
+    regions, which are not its provinces: the Marlborough, Nelson and West
+    Coast region is one team where the provinces are three. They are added to
+    the provinces, since a tournament recorded in a province still has to find
+    it. Northland is both a province and a croquet region, so it is listed
+    once.
 
     Scenario Outline: New Zealand has the croquet region
       Given the countries there are
@@ -532,7 +529,7 @@ Feature: The countries there are
         | sc     | South Canterbury              |
         | tv     | Thames Valley                 |
 
-    Scenario Outline: New Zealand keeps the province the old site gave it
+    Scenario Outline: New Zealand keeps the provinces it was given
       Given the countries there are
       When the country "nz" is found
       And the region "<region>" is found

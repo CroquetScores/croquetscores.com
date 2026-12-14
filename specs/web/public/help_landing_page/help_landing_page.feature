@@ -8,10 +8,10 @@ Feature: The first page of the help helps a reader find an answer without knowin
   as cards that can be read at a glance and pressed anywhere.
 
   The popular questions are a list of links written in each language's own first
-  page of the help (`helpPages.feature` holds every language to the same ones),
+  page of the help (`help_pages.feature` holds every language to the same ones),
   so which questions are popular is decided where the help is written and not in
   the site's code. The addresses of the pages are what they were, and the search
-  is as it was (`helpSearch.feature`).
+  is as it was (`help_search.feature`).
 
   A card is one link and not three. The whole of it is pressed, and a reader who
   moves by keyboard or by screen reader stops once on it and not on its title,

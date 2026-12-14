@@ -2,12 +2,11 @@
 Feature: The teams of a tournament, as a manager lists them
 
   A manager lists a tournament's teams to find one, correct it, put the teams
-  in order, archive them and restore them (`teams-tab.feature` of the
-  TypeScript site), and to choose the two a test is between (`test.feature`).
-  So the application answers with every team the tournament has, archived
-  ones among them, in the tournament's order, lowest first
-  (`domain/tournaments/tournament/add_team`). An archived team is put last
-  when archived (`domain/tournaments/tournament/archive_team`), so the
+  in order, archive them and restore them, and to choose the two a test is
+  between (`test.feature`). So the application answers with every team the
+  tournament has, archived ones among them, in the tournament's order, lowest
+  first (`domain/tournaments/tournament/add_team`). An archived team is put
+  last when archived (`domain/tournaments/tournament/archive_team`), so the
   archived come after those in use.
 
   Each is answered with its id, its name, its short name, the flag it flies,
@@ -176,9 +175,8 @@ Feature: The teams of a tournament, as a manager lists them
 
   Rule: Only a manager, an administrator or a world ranking officer can list them
 
-    A world ranking officer may change any team player's world ranking name
-    (`ChangeTeamPlayerWorldRankingName.feature` of the TypeScript site), so it
-    may list the teams too, whatever part it has in the tournament.
+    A world ranking officer may change any team player's world ranking name,
+    so it may list the teams too, whatever part it has in the tournament.
 
     Scenario: A world ranking officer lists them
       Given "ranker@example.com" has an account, confirmed

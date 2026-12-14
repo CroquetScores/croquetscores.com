@@ -1,5 +1,4 @@
-//! Where a step's "first", "second" and so on counts from. The TypeScript harness's was
-//! `specs/web/support/ordinals.ts`.
+//! Where a step's "first", "second" and so on counts from.
 
 const WORDS: [&str; 12] = [
     "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",

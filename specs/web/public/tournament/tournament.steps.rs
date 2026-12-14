@@ -1,5 +1,4 @@
-//! A tournament's page and the lists of games it and other pages draw, in a real browser. The
-//! TypeScript steps were `specs/web/public/tournament/tournament.steps.ts`.
+//! A tournament's page and the lists of games it and other pages draw, in a real browser.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded: nothing here waits for it to be drawn again.

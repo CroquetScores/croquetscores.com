@@ -1,6 +1,6 @@
 //! The API keys page of the administrator (`api_keys.feature`), in a real browser. A key is named
 //! as the page heads it, by its account's name and its label, which is how a reader finds one
-//! among many. The TypeScript was `specs/web/admin/administrator/api-keys/apiKeys.steps.ts`.
+//! among many.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;

@@ -16,14 +16,12 @@ Feature: Rebuilding a thing from everything that happened to it
   This feature is written with an example thing, which can be opened and renamed
   and exists only to exercise what every such thing shares.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to rebuild a thing from the same stream and say the same version
-  to expect, since a stream kept by one is read by the other after a rollback. Two
-  things are put as the language does. A moment is given as a count of milliseconds
-  since the start of 1970, so that nothing here is about reading text. And a stream
-  that cannot be applied, because an event in it says something the thing cannot be
-  made from, is refused whole and not made into half a thing, where the old site
-  throws: the last scenario of the third rule.
+  Two things are put as the language does. A moment is given as a count of
+  milliseconds since the start of 1970, so that nothing here is about reading
+  text.
+  And a stream that cannot be applied, because an event in it says something the
+  thing cannot be made from, is refused whole and not made into half a thing: the
+  last scenario of the third rule.
 
   Rule: A new thing is made by what begins it
 

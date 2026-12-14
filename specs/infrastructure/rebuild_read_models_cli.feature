@@ -1,13 +1,13 @@
 Feature: Rebuilding the read models turns database access off while it runs
 
-  The read models are made again from every event kept, in one transaction,
-  by the script that rebuilds them. While that runs, a site that goes on
+  The read models are made again from every event kept, in one transaction, by
+  the script that rebuilds them. While that runs, a site that goes on
   answering would be answering from read models that are about to change under
   it, and a command it accepted would append events the rebuild had not read.
   So the script turns database access off for the time it is expected to take,
   and turns it on again when it is done, and the site is down for maintenance
-  in between rather than wrong. The switch is the file either site reads
-  (`file_database_access.feature`), so either site is down for it.
+  in between rather than wrong. The switch is the file the site reads
+  (`file_database_access.feature`).
 
       --minutes 20
 
@@ -16,10 +16,8 @@ Feature: Rebuilding the read models turns database access off while it runs
   1440, and needed, since a reader who is told the site is down is going to ask
   when it will be back, and the person running the rebuild is the one who
   knows. It is refused without it, and nothing is changed. Given with nothing
-  after it, or with anything else beside it, the script says how it is used,
-  as the TypeScript site's does. How it is used names the TypeScript site's
-  command, `db:rebuild-read-models`, for the same reason as turning access on
-  below: the Rust site has no command for it yet.
+  after it, or with anything else beside it, the script says how it is used.
+  How it is used names its command, `db:rebuild-read-models`.
 
   In order: access is turned off, with the minutes; the script waits a second,
   so that a site that reads the switch once in a second has seen it
@@ -29,15 +27,14 @@ Feature: Rebuilding the read models turns database access off while it runs
   says each as it is done, in words an administrator can read, and exits with
   success.
 
-  A rebuild can take a long time, and a script that says nothing for a
-  quarter of an hour is one that is stopped by somebody who thought it had
-  stuck. So the number of streams is said before it begins, as
-  "There are 12,345 streams in the event store.", and an update is said every
-  10 seconds as it goes, as "2,000 of 12,345 streams completed, approximately
-  6.250 minutes to complete.". Numbers are written with commas, as a person
-  reads them, and the minutes to three decimal places. A figure exactly
-  halfway between two is rounded up, as the TypeScript site rounds it, so that
-  the two sites say the same.
+  A rebuild can take a long time, and a script that says nothing for a quarter
+  of an hour is one that is stopped by somebody who thought it had stuck. So
+  the number of streams is said before it begins, as "There are 12,345 streams
+  in the event store.", and an update is said every 10 seconds as it goes, as
+  "2,000 of 12,345 streams completed, approximately 6.250 minutes to
+  complete.". Numbers are written with commas, as a person reads them, and the
+  minutes to three decimal places. A figure exactly halfway between two is
+  rounded up.
 
   Ten seconds is counted from the last update, or from when the read models
   began to be made again, and an update is said as the stream being done when
@@ -94,22 +91,19 @@ Feature: Rebuilding the read models turns database access off while it runs
 
   What is told to readers is a convenience, and is not worth a rebuild. Where
   the site's expected return cannot be moved, the script says so and goes on
-  with the rebuild, rather than rolling back what may be most of an hour's
-  work for a figure on a page. Where access cannot be turned on at the end,
-  the script says so, and says how to, rather than stopping with an error: it
-  is the one thing the administrator must know, and the rebuild itself, if it
-  is done, is committed. How to is the TypeScript site's command, "npm run
-  db:access -- on": the Rust site's script for the switch is its function until
-  it is given a command of its own, and the switch is the one file either
-  site's command writes, so that command turns access on for either site.
+  with the rebuild, rather than rolling back what may be most of an hour's work
+  for a figure on a page. Where access cannot be turned on at the end, the
+  script says so, and says how to, rather than stopping with an error: it is
+  the one thing the administrator must know, and the rebuild itself, if it is
+  done, is committed. How to is the switch's command, "npm run db:access --
+  on".
 
-  The Rust site's script is its function until it is given a command of its
-  own, as the switch's is. These scenarios run that function, with the
-  arguments as the command line gives them, a switch the scenario can read, a
-  clock it can move, and a rebuild that takes as long as the scenario says,
-  evenly over its streams, of which it has a hundred where the scenario does
-  not say. The rebuild it is given on the site, of every read model the Rust
-  site has, is held to `rebuild_read_models.feature`.
+  These scenarios run that function, with the arguments as the command line
+  gives them, a switch the scenario can read, a clock it can move, and a
+  rebuild that takes as long as the scenario says, evenly over its streams,
+  of which it has a hundred where the scenario does not say. The rebuild it
+  is given on the site, of every read model the site has, is held to
+  `rebuild_read_models.feature`.
 
   Background:
     Given a database access file that does not exist

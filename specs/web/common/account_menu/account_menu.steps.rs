@@ -121,7 +121,7 @@ async fn the_account_menu_shows_a_person(world: &mut WebWorld) {
 // What it offers ---------------------------------------------------------------------------------
 
 /// The one item whose words are these, so that a step naming an item by what it says lands on it
-/// rather than on whatever comes first. Read as a pattern, as the TypeScript harness reads it.
+/// rather than on whatever comes first. Read as a pattern.
 fn item_for(world: &WebWorld, item: &str) -> Locator {
     menu_of(world).locator(format!(
         ".account-menu-links a >> internal:has-text={}",

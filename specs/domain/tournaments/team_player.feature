@@ -1,25 +1,25 @@
 Feature: A player in a team
 
-  A team keeps its own players (`Team.feature`), and a player in a team
+  A team keeps its own players (`team.feature`), and a player in a team
   belongs to that team alone. The same person playing for two teams, or in two
   tournaments, is a player in each, with an id in each. A player in a team is
-  not one of the tournament's players (`TournamentPlayer.feature`): a
+  not one of the tournament's players (`tournament_player.feature`): a
   tournament played by teams has none of those, and a player in a team is
   never entered in a competition. They play in their team's tests, and a game
-  in a test names them by their id (`gamesInATest.feature`).
+  in a test names them by their id (`games_in_a_test.feature`).
 
   A player in a team has a name, and it is a person's name, asked what an
   account's name is asked, as a tournament's player's is
-  (`TournamentPlayer.feature`).
+  (`tournament_player.feature`).
 
   A tournament's player may say what they represent, and fly a flag. A player
   in a team does neither: the team they play for is what they represent, and
-  the team may fly a flag (`Team.feature`), so a player in a team is read as
+  the team may fly a flag (`team.feature`), so a player in a team is read as
   one of their team, and anything of their own beside it would be a second
   answer to the same question.
 
   A player in a team is never named as a bye, as a tournament's player is not
-  (`TournamentPlayer.feature`), and by the same rule: a name that is "bye",
+  (`tournament_player.feature`), and by the same rule: a name that is "bye",
   in capitals or not, or "bye" numbered, as "Bye 2", "Bye-2" and "Bye (2)",
   once the whitespace at either end is taken off, is refused with
   `TeamPlayer.NamedBye`, whether the player is made with it or updated to
@@ -30,13 +30,13 @@ Feature: A player in a team
   that true in one kind of tournament and not the other.
 
   A player in a team may have a world ranking name, the name the world
-  rankings know them by (`WorldRankingName.feature`), as a player in a
-  tournament may (`TournamentPlayer.feature`): none where none is given, or
+  rankings know them by (`world_ranking_name.feature`), as a player in a
+  tournament may (`tournament_player.feature`): none where none is given, or
   one is left blank, and kept as it was made when their name is corrected.
 
   A player in a team has an order, which is where they come when the team
   lists its players, lowest first, a whole number from 1 up. How the orders
-  are given is the tournament's to say (`addTeamPlayer.feature`).
+  are given is the tournament's to say (`add_team_player.feature`).
 
   A player in a team can be archived: kept, with everything they are, but set
   aside, so that a player entered by mistake is out of the way. A player who
@@ -57,10 +57,8 @@ Feature: A player in a team
   Two players in a team are the same player when their ids are, whatever they
   are called.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A player in a team has a person's name
 

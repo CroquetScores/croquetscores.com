@@ -1,7 +1,6 @@
 //! The change email address page, and the page its link opens, in a real browser. The link is
 //! taken out of the email the queue holds, as a reader takes it out of their mail, and followed at
-//! the scenario's own site. The TypeScript steps were
-//! `specs/web/public/change-email-address/changeEmailAddress.steps.ts`.
+//! the scenario's own site.
 use cucumber::{given, then, when};
 use url::Url;
 

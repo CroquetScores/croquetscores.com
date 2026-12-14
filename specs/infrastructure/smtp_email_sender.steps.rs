@@ -24,9 +24,9 @@ use tokio::net::TcpListener;
 use tokio_rustls::TlsAcceptor;
 
 // A certificate made only for these scenarios, for "localhost", signed by a certificate authority
-// made only for them, which the sender is told to trust. Nothing the site is deployed with. Not the
-// one certificate standing for both, as the TypeScript scenarios have it: rustls will not take a
-// certificate authority's own certificate as a server's.
+// made only for them, which the sender is told to trust. Nothing the site is deployed with. Not one
+// certificate standing for both: rustls will not take a certificate authority's own certificate as
+// a server's.
 const CERTIFICATE_AUTHORITY: &str = include_str!("smtp_email_sender/ca.pem");
 const CERTIFICATE: &str = include_str!("smtp_email_sender/cert.pem");
 const PRIVATE_KEY: &str = include_str!("smtp_email_sender/key.pem");
@@ -423,7 +423,7 @@ fn a_server_that_refuses(sending: &mut Sending, address: String) {
 )]
 #[given(expr = "the moment {string}")]
 fn the_moment(sending: &mut Sending, moment: String) {
-    // The feature writes a moment as the old site's tests do, without the milliseconds.
+    // The feature writes a moment without the milliseconds.
     sending.moment = Some(
         ReadOnlyDate::from_str(&moment.replace('Z', ".000Z"))
             .expect("The scenario's moment is one a date can hold."),

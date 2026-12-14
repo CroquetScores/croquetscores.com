@@ -1,6 +1,5 @@
 //! The set password page, in a real browser: asking for a link to set a password on an account
-//! with no password, and following the link that arrives. The TypeScript steps were
-//! `specs/web/public/set-password/setPassword.steps.ts`.
+//! with no password, and following the link that arrives.
 use std::collections::HashMap;
 
 use cucumber::{given, then, when};
@@ -115,7 +114,7 @@ async fn the_reader_has_asked_for_a_link_to_set_a_password(world: &mut WebWorld)
 // request id it did. Sent from the scenario and not pressed after going back, because a browser
 // sent back to the page may draw it again with an id of its own, and what is asked is what the
 // site does with the one it was given. Sent with the browser's own request context, which carries
-// its session as the page's request does in TypeScript.
+// its session.
 #[when("the reader goes back and asks for a link to set a password again")]
 async fn the_reader_goes_back_and_asks_for_a_link_to_set_a_password_again(world: &mut WebWorld) {
     let DrawnWith(action) = world

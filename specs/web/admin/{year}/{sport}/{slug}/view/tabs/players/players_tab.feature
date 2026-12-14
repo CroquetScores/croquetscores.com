@@ -16,23 +16,23 @@ Feature: The players tab of a tournament's page
   says who the players are now.
 
   The players in use come first, in the tournament's order
-  (`PlayersOfTournament.feature`), which is the order they are entered in its
-  competitions in. Each says their name, what they represent and the flag
-  they fly, where they have either, and offers Edit, Archive, Up and Down. They are
+  (`players_of_tournament.feature`), which is the order they are entered in its
+  competitions in. Each says their name, what they represent and the flag they
+  fly, where they have either, and offers Edit, Archive, Up and Down. They are
   said in that order, as "Sam Someone (Canterbury Croquet Club)" and then the
   flag. The flag is shown as its picture, and is named for a reader who cannot
   see it by the country it is the flag of, in the reader's language.
 
   A player who has played any games in use cannot be archived, since the
   games would then be against somebody who is no longer there
-  (`archivePlayer.feature`), so such a player is not offered Archive. An
+  (`archive_player.feature`), so such a player is not offered Archive. An
   archived game counts for nothing, so a player whose only games are archived
   is offered Archive, and their archived games go with them
-  (`ArchivePlayer.feature`).
+  (`archive_player.feature`).
 
   The archived players come after those in use, under a heading of their own,
   in the order they were archived, since each is put last when archived
-  (`archivePlayer.feature`). Each is struck through, and says in words that
+  (`archive_player.feature`). Each is struck through, and says in words that
   they are archived as well, since a line through a name is not read out.
   Each offers Restore alone, since an archived player can only be restored,
   and so their name does not open the dialog to change them.
@@ -43,15 +43,15 @@ Feature: The players tab of a tournament's page
 
   Up and Down move a player one place among those in use, putting them just
   before the player above or just after the player below
-  (`movePlayer.feature`). The first is not offered Up and the last is not
+  (`move_player.feature`). The first is not offered Up and the last is not
   offered Down, since there is nowhere for them to go, so a single player is
   offered neither. Archive puts a player among the archived, last, and Restore
   puts them back among those in use, after those that stayed there
-  (`restorePlayer.feature`).
+  (`restore_player.feature`).
 
   Archiving a player removes them from every competition they are in,
   archived competitions among them, and restoring them does not put them back
-  (`ArchivePlayer.feature`). So Archive on a player who is in any competition
+  (`archive_player.feature`). So Archive on a player who is in any competition
   asks first, in a modal dialog (`STYLE.md`) titled Archive Player, that names
   the player, lists the competitions they will be removed from in the
   tournament's order, says that restoring them will not put them back, and
@@ -695,13 +695,12 @@ Feature: The players tab of a tournament's page
 
   Rule: A world ranking officer who does not manage the tournament is shown its players to change their world ranking names alone
 
-    An account that holds the World Ranking Officer role may change any
-    player's world ranking name, and nothing else (`changeWorldRankingName.feature`).
-    So where it does not manage the tournament it is shown every player, in
-    use and archived, as a manager is, but offered no way to add a player, nor
-    to archive, restore or move one: only Edit, and a name to press, which
-    open the player dialog to change the world ranking name
-    (`player.feature`).
+    An account that holds the World Ranking Officer role may change any player's
+    world ranking name, and nothing else (`change_world_ranking_name.feature`).
+    So where it does not manage the tournament it is shown every player, in use
+    and archived, as a manager is, but offered no way to add a player, nor to
+    archive, restore or move one: only Edit, and a name to press, which open the
+    player dialog to change the world ranking name (`player.feature`).
 
     Scenario: A world ranking officer is shown the players
       Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"

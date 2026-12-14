@@ -1,6 +1,6 @@
 //! How a button on a page is drawn, set against the style every button but the submit button is
 //! drawn in (STYLE.md section 5b). Here rather than beside one feature, because more than one page
-//! says something is drawn that way. The TypeScript harness's was `specs/web/support/buttons.ts`.
+//! says something is drawn that way.
 //!
 //! The style is read from a plain button made for the purpose in the dialog's own row of buttons,
 //! and taken away again, rather than from a button already on the page: a dialog need not have

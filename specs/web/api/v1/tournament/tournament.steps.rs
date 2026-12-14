@@ -1,6 +1,5 @@
 //! The public API's answer for one tournament (`tournament.feature`), asked as an app asks: plain
-//! requests, with the key as a bearer token when it has one. The TypeScript was
-//! `specs/web/api/v1/tournament/tournament.steps.ts`.
+//! requests, with the key as a bearer token when it has one.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
@@ -91,7 +90,7 @@ async fn read_again_with_the_date(world: &mut WebWorld, name: String) {
 /// Makes a key for the tournament the scenario calls `name` alone, as `address` makes one on the
 /// page that makes them: by the year, the sport and the name of the tournament it is for, one that
 /// may write there as well as read where `write` says so. `writer.steps.rs` makes the one that may
-/// write, which the TypeScript writes out again there.
+/// write.
 ///
 /// # Panics
 ///
@@ -166,7 +165,7 @@ async fn the_tournament_read_says_its_id(world: &mut WebWorld) {
     assert_eq!(tournament_read(world).get("id"), Some(&json!(id)));
 }
 
-// What the TypeScript makes a step of for each field, in a loop.
+// A step for each field.
 #[then(
     regex = r#"^the tournament read says (its name is|it starts on|it finishes on|its country is|its region is|its sport is|it last changed at) "([^"]*)"$"#
 )]
@@ -355,7 +354,7 @@ async fn the_player_says_their_handicap_is(world: &mut WebWorld, name: String, s
 
 #[then(expr = "the player {string} says they have no handicap")]
 async fn the_player_says_they_have_no_handicap(world: &mut WebWorld, name: String) {
-    // Said as null, and not left out, as the TypeScript's strict equality with null holds it.
+    // Said as null, and not left out.
     assert_eq!(
         named_in(world, "players", &name).get("handicap"),
         Some(&Value::Null)

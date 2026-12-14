@@ -5,7 +5,7 @@ Feature: Running the scenarios of the feature files a branch has changed
   since a green run that ran nothing says something is covered when it is not.
 
   Every feature file under specs/ but those of the repository's own tooling is
-  the Rust site's, which cargo carries out and Cucumber for JavaScript has no
+  the site's, which cargo carries out and Cucumber for JavaScript has no
   steps for. This is what is done about them. Where there are feature files
   for Cucumber to run it is started, which is not specified here.
 

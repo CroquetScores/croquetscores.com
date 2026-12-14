@@ -215,8 +215,8 @@ async fn the_text_is_smaller_than_it_was(world: &mut WebWorld) {
     );
 }
 
-// The sizes are compared exactly, as the TypeScript steps compare them: a size the page sets is a
-// whole number of pixels, or a half, and is read back as it was set.
+// The sizes are compared exactly: a size the page sets is a whole number of pixels, or a half,
+// and is read back as it was set.
 #[then("the text is its usual size")]
 async fn the_text_is_its_usual_size(world: &mut WebWorld) {
     assert_eq!(text_pixels(world).await, USUAL_PIXELS);

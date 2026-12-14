@@ -1,7 +1,6 @@
 //! What a manager or a scorer asks of the website's own interface for a tournament's
 //! competitions, their players, their games and the teams of a test, and what a manager changes
-//! in them (`competitions.feature`). The TypeScript was
-//! `specs/web/api/site/competitions/competitions.steps.ts`.
+//! in them (`competitions.feature`).
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Map, Value, json};
@@ -384,7 +383,7 @@ async fn the_player_listed_carries_forward(
 )]
 async fn the_player_listed_carries_none_forward(world: &mut WebWorld, name: String, which: String) {
     let player = player_listed(world, &name);
-    // Absent and null are both none, as the TypeScript takes undefined and null alike.
+    // Absent and null are both none.
     let carried = &player["carryForward"][count_called(&which)];
     assert!(carried.is_null(), "{carried}");
 }

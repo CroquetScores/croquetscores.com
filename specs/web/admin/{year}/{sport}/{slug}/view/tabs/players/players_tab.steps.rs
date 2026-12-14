@@ -1,7 +1,6 @@
 //! A tournament's Players tab (`players_tab.feature`), and the lists drawn as its own is: a
 //! tournament's teams, a team's players, and a competition's players, which it lists as those
-//! playing and the withdrawn rather than those in use and the archived. The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/players/players-tab.steps.ts`.
+//! playing and the withdrawn rather than those in use and the archived.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
@@ -16,8 +15,7 @@ use crate::support::tournament_page::{Tab, eventually, open_tab, tab_panel};
 use crate::support::world::WebWorld;
 
 // A team's list is drawn as a player's is, its rows, options and archived alike, so each step
-// that reads a player's row reads a team's too: the steps say "(?:player|team)" where the
-// TypeScript says WHO.
+// that reads a player's row reads a team's too: the steps say "(?:player|team)".
 
 /// One of the two lists, where a step names one. Those in use are a competition's players
 /// playing.
@@ -152,8 +150,8 @@ async fn the_way_to_archive_the_player_is_pressed(world: &mut WebWorld, name: St
 async fn remove_for_the_player_is_a_trash_can(world: &mut WebWorld, name: String) {
     let world = &*world;
     let remove = row_of(world, &name).locator(r#".listed-options button[data-action="remove"]"#);
-    // Waited for as the TypeScript's retries wait for it; what it is drawn as is then asserted
-    // once, since the shared assertion panics rather than saying what it found.
+    // Waited for by retrying; what it is drawn as is then asserted once, since the shared
+    // assertion panics rather than saying what it found.
     eventually(world, || attached_within(&remove, 500.0)).await;
     assert_drawn_as_trash_can(&remove).await;
 }
@@ -466,7 +464,7 @@ async fn the_flag_of_the_player_is_named_in_the_test_locale(world: &mut WebWorld
 
 async fn struck_through(world: &WebWorld, name: &str) -> Result<bool, String> {
     let named = row_of(world, name).locator(".listed-name");
-    // On the page first, as Playwright for TypeScript waits for it before it runs anything on
+    // On the page first, as Playwright for JavaScript waits for it before it runs anything on
     // it, and Playwright for Rust does not.
     attached_within(&named, 500.0).await?;
     let line: String = read(
@@ -737,7 +735,7 @@ async fn is_above_the_list(world: &mut WebWorld, option: String) {
 /// That `thing` is at least `pixels` tall, for a check that is asked again until it is satisfied.
 async fn tall_enough(thing: &Locator, pixels: u32) -> Result<(), String> {
     // Measured once it is on the page, since Playwright for Rust does not wait for it before it
-    // measures, as Playwright for TypeScript does.
+    // measures, as Playwright for JavaScript does.
     attached_within(thing, 500.0).await?;
     let found = read(thing.bounding_box().await, "It could not be measured")?
         .ok_or_else(|| "It is not laid out.".to_owned())?;

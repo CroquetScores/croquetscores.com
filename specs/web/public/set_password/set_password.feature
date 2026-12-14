@@ -2,19 +2,19 @@
 Feature: A reader whose account has no password can have a link sent to set one
 
   An account made by signing in with Google has no password
-  (`SignInWithGoogle.feature`). Its reader signs in with Google, and one who
+  (`sign_in_with_google.feature`). Its reader signs in with Google, and one who
   wants to sign in with a password as well asks for one on the set password
   page, /account/set-password. The account menu and the profile offer it to
   such a reader, where they offer the change password page to everybody else
-  (`accountMenu.feature`, `profile.feature`).
+  (`account_menu.feature`, `profile.feature`).
 
   The page asks for nothing. It says which email address a link will be sent
   to, and a button sends it, in an email of its own saying the account has no
-  password and that the link sets one (`AskToSetPassword.feature`). The link
+  password and that the link sets one (`ask_to_set_password.feature`). The link
   opens the page the forgot password page's link opens
-  (`forgotPassword.feature`), works once, and for an hour, and sets a password
+  (`forgot_password.feature`), works once, and for an hour, and sets a password
   by the same rules. A link rather than a form,
-  because being signed in is not enough (`changePassword.feature`): a browser
+  because being signed in is not enough (`change_password.feature`): a browser
   left signed in would otherwise let whoever picked it up give the account a
   password its owner does not know, and come back with it after being signed
   out. The link asks them to show they read the account's mail as well.
@@ -124,7 +124,7 @@ Feature: A reader whose account has no password can have a link sent to set one
     whoever looks after the site, none of whom need the link to do that. So the
     address is logged with the link taken out, and with the rest of it as it
     was. Here for the link to set a password, as one the site sends;
-    `addressToLog.feature` says the same of every address.
+    `address_to_log.feature` says the same of every address.
 
     Scenario: The log does not hold the link that was followed
       Given a viewport 1200 pixels wide

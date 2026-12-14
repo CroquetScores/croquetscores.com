@@ -7,8 +7,8 @@ Feature: Drawing what the site's writers write in Markdown, with no markup of th
   a page needs whatever was kept. It is specified here, apart from the
   layout, because it is drawn for more than the layout.
 
-  It reads Markdown as markdown-it reads it for the TypeScript site, so that
-  what a writer wrote there is drawn the same here.
+  It reads Markdown as markdown-it reads it, as it always has been read, so
+  that what a writer wrote before is drawn the same now.
 
   Rule: Markdown is drawn
 
@@ -69,8 +69,7 @@ Feature: Drawing what the site's writers write in Markdown, with no markup of th
 
   Rule: A web address or an email address written out is a link
 
-    # As the old site drew them, without the Markdown a link is otherwise
-    # written in.
+    # Without the Markdown a link is otherwise written in.
     Scenario: A web address written out with its scheme is a link
       Given the Markdown "Results at https://example.com/results"
       When it is drawn

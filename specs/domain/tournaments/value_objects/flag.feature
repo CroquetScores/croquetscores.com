@@ -29,10 +29,8 @@ Feature: The flag a tournament flies
   somebody meant written a little differently, and is taken as that name
   rather than refused: "AU" is Australia's flag, and so is " au ".
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A flag's name is lower-case letters
 

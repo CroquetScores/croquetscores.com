@@ -36,9 +36,7 @@ Feature: A tournament's team, as its page in the admin shows it
   domain), so it is answered with the sport where it does, and with none
   where it does not.
 
-  The TypeScript site refuses an account, an address or a slug that is not
-  text as `TeamPage.NotText`. Here each is text by its type, so there is
-  nothing to refuse.
+  Here each is text by its type, so there is nothing to refuse.
 
   These scenarios run against Postgres, with the application's event store and
   read models.

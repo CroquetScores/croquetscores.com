@@ -3,20 +3,20 @@ Feature: Removing a competition's player whose tournament player is archived
   A tournament's player who has no games in any of its competitions can be
   archived (`archive_player.feature`), and an archived player is out of the
   way: they are in no competition. So archiving them removes them from every
-  competition they are in (`ArchivePlayer.feature`), as a player entered by
-  mistake is removed (`removePlayer.feature`): taken out, and not kept or able
+  competition they are in (`archive_player.feature`), as a player entered by
+  mistake is removed (`remove_player.feature`): taken out, and not kept or able
   to be put back. Restoring the tournament player does not put them back; they
   are entered again as anybody is.
 
   The competition is told which tournament player is archived, since it names
-  its players by the tournament player they are. It knows whether they have
-  any games in use in it, since the games are its own (`addGame.feature`),
-  and a player with games in use cannot be removed, since the games would
-  then be against somebody who is no longer there. An archived game counts
-  for nothing, and goes with the player removed, as it does when a player is
-  removed by mistake (`removePlayer.feature`). The tournament archives only a
-  player with no games in use in any of its competitions, so this is a mistake caught rather than a refusal a manager
-  meets.
+  its players by the tournament player they are. It knows whether they have any
+  games in use in it, since the games are its own (`add_game.feature`), and a
+  player with games in use cannot be removed, since the games would then be
+  against somebody who is no longer there. An archived game counts for nothing,
+  and goes with the player removed, as it does when a player is removed by
+  mistake (`remove_player.feature`). The tournament archives only a player with
+  no games in use in any of its competitions, so this is a mistake caught rather
+  than a refusal a manager meets.
 
   A knockout is drawn in the competition's order, so once it has a game in
   use, removing anybody from it is refused, and archiving a
@@ -25,7 +25,7 @@ Feature: Removing a competition's player whose tournament player is archived
   say otherwise.
 
   A withdrawn player is removed as well. A player is withdrawn when they will
-  play no more (`withdrawPlayer.feature`), and one withdrawn with no games has
+  play no more (`withdraw_player.feature`), and one withdrawn with no games has
   nothing in the competition but their place; an archived tournament player
   left in a competition as withdrawn would be somebody out of the way who is
   still in it. Removing a player one at a time asks for their withdrawal to be
@@ -36,12 +36,10 @@ Feature: Removing a competition's player whose tournament player is archived
 
   A scenario that does not say what order a tournament player has gives the
   tournament players it names orders 10,000 apart, in the order it first
-  names them (`enterPlayer.feature`).
+  names them (`enter_player.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

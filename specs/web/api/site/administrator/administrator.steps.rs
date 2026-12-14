@@ -1,8 +1,7 @@
 //! What an administrator asks of the website's own interface for the keys, the log, the
 //! tournaments in unlisted countries and database access (`administrator.feature`), asked as the
 //! admin's pages ask: a plain request with the session the administrator holds, and the key the
-//! scenario chose to send where it is about a key being no use. The TypeScript was
-//! `specs/web/api/site/administrator/administrator.steps.ts`.
+//! scenario chose to send where it is about a key being no use.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Map, Value, json};

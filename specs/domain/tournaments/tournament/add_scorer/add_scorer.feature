@@ -1,8 +1,8 @@
 Feature: Making an account a scorer of a tournament
 
   A tournament's scorers enter the scores of its games: they can add, correct,
-  archive and restore scores (`addGame.feature`, `correctGame.feature`,
-  `archiveGame.feature`, `restoreGame.feature`), and nothing else. What a
+  archive and restore scores (`add_game.feature`, `correct_game.feature`,
+  `archive_game.feature`, `restore_game.feature`), and nothing else. What a
   scorer cannot do is anything else to the tournament
   (`only_managers.feature`). A manager can make any account a scorer.
 
@@ -15,10 +15,8 @@ Feature: Making an account a scorer of a tournament
   Only a manager can make a scorer. An archived tournament can only be
   restored (`restore.feature`), so making a scorer of one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

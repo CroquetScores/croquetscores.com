@@ -1,8 +1,8 @@
 Feature: Setting a new password on an account
 
   A reader who has forgotten their password is sent a link that sets a new one
-  (`forgotPassword.feature`), and a reader signed in who knows the one they
-  have can change it (`ChangePassword.feature`). The account records both the
+  (`forgot_password.feature`), and a reader signed in who knows the one they
+  have can change it (`change_password.feature`). The account records both the
   same way, since both are somebody choosing the password it is signed in
   with, and whether that somebody was entitled to is decided before the
   account is asked. What the account keeps of it is the new hash and the
@@ -20,12 +20,9 @@ Feature: Setting a new password on an account
   an account at it. A forgotten account is refused with `Account.Forgotten`,
   as it is for everything else.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  A moment is said in milliseconds, and what an account is given beside its
+  address, a name or a hash or a reference, is said on its own. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

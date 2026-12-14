@@ -1,6 +1,5 @@
 //! A tournament's Competitions tab (`competitions_tab.feature`), and its Tests tab, which lists its
-//! tests as this lists competitions. The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/competitions/competitions-tab.steps.ts`.
+//! tests as this lists competitions.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
@@ -14,7 +13,7 @@ use crate::support::world::WebWorld;
 
 // A tournament played by teams lists its tests as a Standard one lists its competitions, a test
 // being one of its competitions, so each step that reads a competition's row reads a test's too:
-// the steps say "(?:competition|test)" where the TypeScript says WHAT.
+// the steps say "(?:competition|test)".
 
 /// One of the tab's two lists.
 #[derive(Clone, Copy)]
@@ -449,7 +448,7 @@ async fn on_the_competition_leads_to(
 /// That `thing` is at least `pixels` tall, for a check that is asked again until it is satisfied.
 async fn tall_enough(thing: &Locator, pixels: u32) -> Result<(), String> {
     // Measured once it is on the page, since Playwright for Rust does not wait for it before it
-    // measures, as Playwright for TypeScript does.
+    // measures, as Playwright for JavaScript does.
     attached_within(thing, 500.0).await?;
     let found = read(thing.bounding_box().await, "It could not be measured")?
         .ok_or_else(|| "It is not laid out.".to_owned())?;

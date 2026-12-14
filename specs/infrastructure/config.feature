@@ -7,12 +7,11 @@ Feature: The settings the site is started with
   proxies it believes); this is what belongs to no one place.
 
   The administrator is who the site's emails are sent from, and who is told
-  when something the site needs cannot be reached
-  (the TypeScript site's `databaseUnavailable.feature`) or a backup has run
-  (`backup_cli.feature`).
-  They are one setting, `ADMINISTRATOR_EMAIL_ADDRESS`, because they are one
-  person's address: an email that comes from the administrator and tells the
-  administrator something is the site talking to the person who runs it.
+  when something the site needs cannot be reached or a backup has run
+  (`backup_cli.feature`). They are one setting,
+  `ADMINISTRATOR_EMAIL_ADDRESS`, because they are one person's address: an
+  email that comes from the administrator and tells the administrator
+  something is the site talking to the person who runs it.
 
   The site always has one. A site with nobody to send from would have a mail
   server refuse every email, and the first anyone would know of it is readers
@@ -187,10 +186,10 @@ Feature: The settings the site is started with
 
   Rule: The site logs warnings and what is worse unless it is told to log more
 
-    The log is read by an administrator for what went wrong (the TypeScript
-    site's `logs.feature`), and a line for every request the site is asked
-    for buried it. A site is told to log more by `LOG_LEVEL`, which is how the
-    specs that read what the site says of a request have it say so.
+    The log is read by an administrator for what went wrong, and a line for
+    every request the site is asked for buried it. A site is told to log more
+    by `LOG_LEVEL`, which is how the specs that read what the site says of a
+    request have it say so.
 
     Scenario: A site told nothing logs warnings and what is worse
       Given the administrator's email address is "administrator@example.com"
@@ -218,11 +217,10 @@ Feature: The settings the site is started with
 
   Rule: The site listens on port 3000 unless it is told another
 
-    The TypeScript site reads `PORT` too, and says nothing of it in a feature;
-    the Rust site says it here, since it is the setting the specs of the website
-    alone start it on a free port with. A port is written in digits and nothing
-    else, as every whole number the Rust site is told is, where the TypeScript
-    site would also take one such as "8080.0" or "3e3".
+    It is said here, since it is the setting the specs of the website alone
+    start it on a free port with. A port is written in digits and nothing
+    else, as every whole number the site is told is, so that one such as
+    "8080.0" or "3e3" is refused.
 
     Scenario: A site not told a port listens on 3000
       Given the administrator's email address is "administrator@example.com"
@@ -258,10 +256,9 @@ Feature: The settings the site is started with
   Rule: The switch for database access is kept where the site is told
 
     The switch is kept outside the database (`file_database_access.feature`),
-    in `.database-access` unless the site is told another file, as the
-    TypeScript site keeps it, so that either site's script turns either site's
-    access off. A file named from where it is, rather than from the root, is
-    found from the root of the site's folder, which is the site's to do.
+    in `.database-access` unless the site is told another file. A file named
+    from where it is, rather than from the root, is found from the root of the
+    site's folder, which is the site's to do.
 
     Scenario: A site not told where the switch is keeps it in .database-access
       Given the administrator's email address is "administrator@example.com"
@@ -521,45 +518,45 @@ Feature: The settings the site is started with
         | 2.5     |
         | many    |
 
-  Rule: The old site's salt for its passwords is read where it is set, and there is none where it is not
+  Rule: The salt of the imported passwords is read where it is set, and there is none where it is not
 
-    The old site added one salt to every password before hashing it, and a
-    password brought over from it cannot be checked without it. It is a secret
-    like the site's keys, and the site runs without it: an account brought over
-    then matches no password, and none can be brought over, which is what a
-    site that never imported anything wants anyway. A blank setting is what
-    .env holds for a key nobody has filled in, so it means none.
+    The sites the import came from added one salt to every password before
+    hashing it, and an imported password cannot be checked without it. It is a
+    secret like the site's keys, and the site runs without it: an account
+    brought over then matches no password, and none can be brought over, which
+    is what a site that never imported anything wants anyway. A blank setting
+    is what .env holds for a key nobody has filled in, so it means none.
 
-    Scenario: A site told the old site's salt has it
+    Scenario: A site told the imported passwords' salt has it
       Given the administrator's email address is "administrator@example.com"
-      And the old site's salt for its passwords is "the old site's site-wide salt"
+      And the salt of the imported passwords is "the imported passwords' site-wide salt"
       When the settings are loaded
-      Then the old site's salt for its passwords is "the old site's site-wide salt"
+      Then the salt of the imported passwords is "the imported passwords' site-wide salt"
 
-    Scenario: A site told nothing of the old site's salt has none
+    Scenario: A site told nothing of the imported passwords' salt has none
       Given the administrator's email address is "administrator@example.com"
       When the settings are loaded
-      Then the site has no salt of the old site's
+      Then the site has no salt for the imported passwords
 
     Scenario: A site told a salt of nothing but spaces has none
       Given the administrator's email address is "administrator@example.com"
-      And the old site's salt for its passwords is "   "
+      And the salt of the imported passwords is "   "
       When the settings are loaded
-      Then the site has no salt of the old site's
+      Then the site has no salt for the imported passwords
 
     Scenario: A salt told with spaces round it is read without them
       Given the administrator's email address is "administrator@example.com"
-      And the old site's salt for its passwords is "  the old site's site-wide salt  "
+      And the salt of the imported passwords is "  the imported passwords' site-wide salt  "
       When the settings are loaded
-      Then the old site's salt for its passwords is "the old site's site-wide salt"
+      Then the salt of the imported passwords is "the imported passwords' site-wide salt"
 
   Rule: Google's credentials are read where both are set, and there are none where either is not
 
     The site's name to Google and its secret are used together or not at all:
     a name with no secret cannot exchange the code a reader comes back with,
     and a secret with no name has nobody to be. A site without them offers no
-    way in by Google (the TypeScript site's `google.feature`), so having
-    neither is a site that works, and is what development has.
+    way in by Google, so having neither is a site that works, and is what
+    development has.
 
     Scenario: A site told both has Google's credentials
       Given the administrator's email address is "administrator@example.com"

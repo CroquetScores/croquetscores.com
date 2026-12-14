@@ -3,7 +3,7 @@ Feature: Adding a comment to a commentary
   A commentary is its writer's account of the play (`start.feature`), and
   its writer adds to it a comment at a time. A comment is added with an id of
   its own, given by whatever adds it, and what it says
-  (`CommentText.feature`). The moment it was asked for is when it was
+  (`comment_text.feature`). The moment it was asked for is when it was
   written, which is what a reader is shown beside it.
 
   Only the commentary's writer can add a comment to it. Anybody else who
@@ -20,12 +20,10 @@ Feature: Adding a comment to a commentary
 
   A commentary does not know whether its tournament is archived. What may be
   written on an archived tournament is asked of the tournament where the
-  comment is asked for (`AddComment.feature`).
+  comment is asked for (`add_comment.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -120,10 +118,10 @@ Feature: Adding a comment to a commentary
 
   Rule: A stream that adds a comment under an id it already has keeps one comment, in its place
 
-    Nothing asked of a commentary adds under an id it has (`Commentary.CommentAlreadyAdded`),
-    but a stream kept by something else could say it, and the old site reads it as
-    the later words in the earlier place, so the commentary still reads in the order it was
-    written.
+    Nothing asked of a commentary adds under an id it has
+    (`Commentary.CommentAlreadyAdded`), but a stream kept by something else
+    could say it, and it is read as the later words in the earlier place, so the
+    commentary still reads in the order it was written.
 
     Scenario: A comment added again under the same id says what it was added again with
       Given the comment "Sam is two hoops up" was added to it as "comment/123e4567-e89b-42d3-a456-426614174000"

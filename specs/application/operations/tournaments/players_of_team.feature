@@ -2,11 +2,10 @@
 Feature: The players of a tournament's team, as a manager lists them
 
   A manager lists a team's players to find one, correct them, put them in
-  order, archive them and restore them, on the team's page
-  (`team-players.feature` of the TypeScript site). So the application answers
-  with every player the team has, archived ones among them. Each is answered
-  with their id, their name, their world ranking name, whether they are
-  archived, and whether they have played any game in use.
+  order, archive them and restore them, on the team's page. So the
+  application answers with every player the team has, archived ones among
+  them. Each is answered with their id, their name, their world ranking name,
+  whether they are archived, and whether they have played any game in use.
 
   They are answered in the team's order, lowest first
   (`add_team_player.feature`), since that is the order a manager puts them in
@@ -187,9 +186,9 @@ Feature: The players of a tournament's team, as a manager lists them
 
   Rule: Only a manager, an administrator or a world ranking officer can list them
 
-    A world ranking officer may change any team player's world ranking name
-    (`ChangeTeamPlayerWorldRankingName.feature` of the TypeScript site), so it
-    may list a team's players too, whatever part it has in the tournament.
+    A world ranking officer may change any team player's world ranking name,
+    so it may list a team's players too, whatever part it has in the
+    tournament.
 
     Scenario: A world ranking officer lists them
       Given "ranker@example.com" has an account, confirmed

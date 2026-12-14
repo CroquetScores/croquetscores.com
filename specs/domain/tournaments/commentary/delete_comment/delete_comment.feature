@@ -5,7 +5,7 @@ Feature: Deleting a comment from a commentary
   comment is named by its id.
 
   Only the commentary's writer can delete its comments, as only they can add
-  and edit them (`addComment.feature`, `editComment.feature`). Anybody else
+  and edit them (`add_comment.feature`, `edit_comment.feature`). Anybody else
   who asks is refused, a manager of the tournament among them.
 
   A deleted comment is gone from the commentary: it is not one of its
@@ -15,10 +15,8 @@ Feature: Deleting a comment from a commentary
   that happens is, and its id stays taken, so that nothing later is ever
   mistaken for it. The comments either side of it keep their places.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

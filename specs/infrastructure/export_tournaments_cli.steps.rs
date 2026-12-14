@@ -75,6 +75,9 @@ mod entering_players;
 #[path = "../application/support/identifying_api_keys.rs"]
 #[allow(dead_code)]
 mod identifying_api_keys;
+#[path = "support/imported_passwords.rs"]
+#[allow(dead_code)]
+mod imported_passwords;
 #[path = "support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
@@ -84,9 +87,6 @@ mod making_api_keys;
 #[path = "../application/support/manager_notes.rs"]
 #[allow(dead_code)]
 mod manager_notes;
-#[path = "support/old_site.rs"]
-#[allow(dead_code)]
-mod old_site;
 #[path = "../application/support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;
@@ -2009,7 +2009,7 @@ async fn with_the_ids(world: &Accounts, given: &str, called: &str) -> String {
     text.replace("the id", id.value())
 }
 
-/// The whole of the file, to the letter, since a folder is the same whichever site wrote it: the
+/// The whole of the file, to the letter, since a folder is the same whichever run wrote it: the
 /// names in their order, two spaces a step in, and a new line at its end.
 ///
 /// # Panics

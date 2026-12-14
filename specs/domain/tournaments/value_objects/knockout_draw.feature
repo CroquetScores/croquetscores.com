@@ -18,10 +18,8 @@ Feature: The shape of a knockout's draw
   an even number of games can be shared. What else a best-of must be is the
   best-of's to say.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A draw has a number of places that halves down to one
 

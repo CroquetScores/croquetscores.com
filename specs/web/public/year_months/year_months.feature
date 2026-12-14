@@ -17,7 +17,7 @@ Feature: A year's page is its months, and a month's tournaments are loaded when 
   independently, so a reader can open as many as they like, up to all twelve,
   and read them down the one page.
 
-  This needs scripting, as registering does (`java-script-required.feature`):
+  This needs scripting, as registering does (`java_script_required.feature`):
   without it the page says so in place of the months.
 
   The country, region and sport the reader chose still narrow the
@@ -26,7 +26,7 @@ Feature: A year's page is its months, and a month's tournaments are loaded when 
   Pressing a column heading sorts every open month's table the same way, and
   a month opened afterwards begins sorted so too, since a reader sorting by
   name wants all of them by name and not one. The sorting is remembered by the
-  reader's device, as every other list's is (`rememberedSorting.feature`), so
+  reader's device, as every other list's is (`remembered_sorting.feature`), so
   that a year's page and a sport's are next opened sorted the way it was left.
   Putting the usual order back is done in the same way: in place, for every
   open month, and it makes the device forget what it remembered.

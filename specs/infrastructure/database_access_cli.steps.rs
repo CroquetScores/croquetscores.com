@@ -197,8 +197,8 @@ fn the_moment(world: &mut Script, written: String) {
 // The script is given nothing that reaches a database, and reads no setting that names one, so
 // there is nothing for the scenario to take away: the step says what the scenario is about, and
 // the scenarios hold because of what the script's function is given, not because of the run.
-// Pointing the database's setting at nothing, as the TypeScript site's steps do, would change the
-// environment of every scenario cucumber runs at the same time, and is not done.
+// Pointing the database's setting at nothing would change the environment of every scenario
+// cucumber runs at the same time, and is not done.
 #[given(expr = "the database is not there")]
 fn the_database_is_not_there(_world: &mut Script) {}
 

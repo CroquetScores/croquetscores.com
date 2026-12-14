@@ -1,6 +1,6 @@
 //! Every word of the bars a page is drawn with, read for the marks the test locale puts on them:
 //! the header, the footer, the section bar and the rest are the site's own, so one reader of them
-//! is one answer for every page. The TypeScript harness's was `specs/web/support/localeBars.ts`.
+//! is one answer for every page.
 use cucumber::then;
 
 use super::languages::unmarked;

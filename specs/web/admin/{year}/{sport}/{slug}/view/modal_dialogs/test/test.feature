@@ -2,8 +2,8 @@
 Feature: A test is added to a tournament, or changed, in a modal dialog
 
   A manager adds the tests to a tournament played by teams from its Tests
-  tab, by pressing "Add Test" (`tests-tab.feature`). That opens the test
-  dialog over the page. It asks for what a test is (`addTest.feature`): the
+  tab, by pressing "Add Test" (`tests_tab.feature`). That opens the test
+  dialog over the page. It asks for what a test is (`add_test.feature`): the
   two teams it is between, the days it starts and finishes, how many matches
   it is expected to have, what each match is the best of, and the group it
   is in, if any.
@@ -18,13 +18,13 @@ Feature: A test is added to a tournament, or changed, in a modal dialog
   each a drop-down, then Starts and Finishes, then Expected Matches, Best Of
   and Group. Each drop-down offers the
   tournament's teams in use, in the tournament's order
-  (`TeamsOfTournament.feature`), by name, since a reader choosing a team
+  (`teams_of_tournament.feature`), by name, since a reader choosing a team
   knows it by its name; an archived team is not offered, since a test with
   one is refused. Team B offers every team but the one chosen as Team A,
-  since a team does not play a test against itself (`addTest.feature`), and
+  since a team does not play a test against itself (`add_test.feature`), and
   choosing as Team A the team chosen as Team B leaves no team chosen as Team
   B, as choosing a score's winner leaves no loser of their own team
-  (`test-score.feature`). Neither has a team chosen to begin with, so that a
+  (`test_score.feature`). Neither has a team chosen to begin with, so that a
   test is never added between teams the reader did not choose. A test has no
   name of its own to type: it is called by its teams' short names.
 
@@ -47,7 +47,7 @@ Feature: A test is added to a tournament, or changed, in a modal dialog
   the next test of the round is its two teams alone.
 
   A test is changed in the same dialog, from Edit on the test
-  (`tests-tab.feature`), so that adding and changing cannot come to ask
+  (`tests_tab.feature`), so that adding and changing cannot come to ask
   different things. Opened from Edit, it is titled "Edit Test", its button is
   Save, and it begins as the test is: its teams chosen, and its days, its
   expected matches, its best-of and its group as they are. Save keeps the
@@ -55,10 +55,10 @@ Feature: A test is added to a tournament, or changed, in a modal dialog
   the reader is back on the Edit they pressed, or on the test's new Edit
   where its name has changed.
 
-  A test with games in use keeps its teams (`updateTest.feature`), so the
+  A test with games in use keeps its teams (`update_test.feature`), so the
   dialog opened on one shows Team A and Team B as they are, and they cannot
   be changed, as a score's players are shown when they cannot be changed
-  (`score-modal-dialog.feature`); the reader begins on Starts. The rest can
+  (`score_modal_dialog.feature`); the reader begins on Starts. The rest can
   be changed, within what has been played: expected matches fewer than the
   matches started are refused beneath Expected Matches
   (`Tournament.ExpectedMatchesBelowStarted`), and a best-of fewer than the
@@ -80,7 +80,7 @@ Feature: A test is added to a tournament, or changed, in a modal dialog
   The admin draws the dialog itself, so every scenario here runs scripts, and
   it is read on a phone's width, as the rest of the admin is. Unless a
   scenario says otherwise, a team's short name is the first three letters of
-  its name in capitals (`Team.feature`).
+  its name in capitals (`team.feature`).
 
   Background:
     Given a viewport 375 pixels wide
@@ -162,7 +162,7 @@ Feature: A test is added to a tournament, or changed, in a modal dialog
   Rule: A tournament whose format has no groups is not asked for one
 
     The regulations of the Eire Cup and the Interstate Shield have no groups
-    (`addTest.feature`), so the dialog does not offer a Group there, rather
+    (`add_test.feature`), so the dialog does not offer a Group there, rather
     than offer it and refuse what is typed in it.
 
     Scenario Outline: The dialog does not ask for a group in <format>

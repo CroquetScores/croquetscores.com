@@ -1,10 +1,10 @@
 Feature: Adding a team to a tournament
 
-  A tournament whose format is played by teams (`TournamentFormat.feature`)
+  A tournament whose format is played by teams (`tournament_format.feature`)
   has teams, and a team is added to it with an id of its own, given by
   whatever adds it, a name, a short name, and the flag it flies if it has
   one. What a team is, and what is asked of each of those, is specified with
-  the team (`Team.feature`); this says what the tournament asks.
+  the team (`team.feature`); this says what the tournament asks.
 
   Only a tournament played by teams has teams. A Standard tournament is played
   between its players (`add_player.feature`), and a team in one would be a
@@ -14,7 +14,7 @@ Feature: Adding a team to a tournament
   everything else in the tournament says which team it means. No two have the
   same name, since a reader choosing a team from a list could not tell them
   apart, and no two have the same short name, since two tests called "AUS v
-  ENG" by different teams could not be told apart either (`addTest.feature`).
+  ENG" by different teams could not be told apart either (`add_test.feature`).
   Each is the same however it is capitalised, as a reader would take it to be.
   An archived team keeps its name and its short name, so a team added with
   either is refused: the two could not be told apart if the archived one were
@@ -25,7 +25,7 @@ Feature: Adding a team to a tournament
   it by when there is little room. Two short names that are not the same can
   still make the same slug, as "AÜS" and "AUS" do, and a slug another team
   has is followed by "-01", then "-02", up to "-99", as a competition's is
-  (`addBlock.feature`). Should all of them be taken, the slug is followed by
+  (`add_block.feature`). Should all of them be taken, the slug is followed by
   the team id's own characters. A team keeps its slug when its short name is
   corrected (`update_team.feature`), and an archived team keeps its slug, so
   that its address still finds it.
@@ -41,12 +41,10 @@ Feature: Adding a team to a tournament
   team to one is refused.
 
   A scenario that does not say a team's short name gives it the first three
-  letters of its name in capitals (`Team.feature`).
+  letters of its name in capitals (`team.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -251,9 +249,9 @@ Feature: Adding a team to a tournament
 
   Rule: A team's short name that makes no slug is refused as a slug is
 
-    A team is found by a slug of its short name, and a short name of letters that a slug leaves out
-    entirely makes none. Its own rules let it through, since they ask for a letter or a digit, so
-    the slug refuses it, as it does on the old site.
+    A team is found by a slug of its short name, and a short name of letters
+    that a slug leaves out entirely makes none. Its own rules let it through,
+    since they ask for a letter or a digit, so the slug refuses it.
 
     Scenario: A short name that makes no slug is refused as a slug is
       Given a stream where a tournament was created in the format "Teams"
@@ -306,9 +304,10 @@ Feature: Adding a team to a tournament
 
   Rule: A stream with a team added that cannot be read is refused
 
-    The old site refuses to read what was kept when a team added in it has an id, a name, a
-    short name, a flag, a slug, an order or a moment that is not what adding one would have made,
-    and so does this, whole, rather than making half of a tournament from what could be read.
+    What was kept is refused, whole, when a team added in it has an id, a name,
+    a short name, a flag, a slug, an order or a moment that is not what adding
+    one would have made, rather than making half of a tournament from what could
+    be read.
 
     Scenario Outline: A team added that cannot be read is refused
       Given a stream where a tournament was created in the format "Teams"

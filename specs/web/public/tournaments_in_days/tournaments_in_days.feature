@@ -2,14 +2,14 @@
 Feature: A page lists the tournaments starting from one day to another
 
   The home page, a year's page and a sport's page in a year each have a filter
-  of a country, a region and a sport (`TournamentFilter.feature`). Each now has
+  of a country, a region and a sport (`tournament_filter.feature`). Each now has
   two days before the Filter button, From and To, for a reader after the
   tournaments of a month or a season rather than of a year. Choosing both and
   pressing Filter does not narrow the page the reader is on, whose lists are of
   something else: the home page's are the last seven days and the next sixty,
   and a year's are the year's. It opens a page of its own, at "/tournaments",
   that lists the tournaments starting from the first day to the last,
-  both included (`TournamentsInDays.feature`).
+  both included (`tournaments_in_days.feature`).
 
   The page's list looks and behaves as a year's does (`year.feature`): the
   dates, the sport on a tablet or wider, the flag, the name, a row that leads
@@ -38,7 +38,7 @@ Feature: A page lists the tournaments starting from one day to another
   sends the reader back to the first page in that order, so that what they
   sorted by is what they are shown first: the names from A, say, beginning on
   page 1 whichever page they were on. The sorting stays as the pages are
-  turned (`TournamentsInDays.feature`).
+  turned (`tournaments_in_days.feature`).
 
   The way to the previous page is written "<< Previous" and the way to the next
   "Next >>", the marks pointing the way the page turns. They are drawn for
@@ -50,7 +50,7 @@ Feature: A page lists the tournaments starting from one day to another
 
   A column heading sorts the page the reader is looking at and not the whole
   range, since the range is cut into pages in the order the tournaments start,
-  by the application (`TournamentsInDays.feature`), which does not know the
+  by the application (`tournaments_in_days.feature`), which does not know the
   reader's language and so cannot order names as the reader's page does. The
   first page is always the soonest hundred.
 

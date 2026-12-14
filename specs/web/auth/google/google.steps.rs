@@ -27,7 +27,7 @@ use crate::support::time::passes;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
-/// What the site keeps the way back for, as it says so itself (`src/web/auth/google.ts`).
+/// What the site keeps the way back for, as it says so itself.
 const PENDING_SECONDS: i64 = 10 * 60;
 /// The number the log writes information as.
 const INFORMATION: i64 = 30;
@@ -194,8 +194,8 @@ async fn the_reader_registers_having_ticked_only_the_forms_box(world: &mut WebWo
 }
 
 /// What the page has of the box beneath the offer: the words of its label, and whether it is
-/// drawn beneath the offer. Where its label links to is read too, as the TypeScript harness reads
-/// it, and asked about by a step of its own.
+/// drawn beneath the offer. Where its label links to is read too, and asked about by a step of
+/// its own.
 #[derive(serde::Deserialize)]
 struct BoxFound {
     label: String,
@@ -391,7 +391,7 @@ struct SentTo(Url);
 // scenarios' browser can reach. Followed as the register page sends a reader along it once they
 // have ticked the box agreeing to the terms of use, since one who has not is sent back rather
 // than to Google. Asked through the browser's own context, so that the cookie for the way back is
-// kept where the browser keeps its cookies, as the TypeScript harness's `page.request` keeps it.
+// kept where the browser keeps its cookies.
 async fn follow_the_way_to_google(world: &mut WebWorld) {
     let request = world
         .context()

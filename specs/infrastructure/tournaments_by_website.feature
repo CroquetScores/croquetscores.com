@@ -633,10 +633,9 @@ Feature: The tournaments of every website, asked across the sites
 
   Rule: Whether a tournament is national or international is held
 
-    The lists bold the row of one that is (the TypeScript site's
-    `year.feature` and `home.feature`), and the lists are drawn from this read
-    model, so it keeps what the tournament's organiser ticked and follows it as
-    it is changed.
+    The lists bold the row of one that is, and the lists are drawn from this
+    read model, so it keeps what the tournament's organiser ticked and follows
+    it as it is changed.
 
     Scenario: A national tournament is held as national
       Given a tournament "Spring Open" to start on "2026-10-10"
@@ -787,9 +786,8 @@ Feature: The tournaments of every website, asked across the sites
 
     A row says when it last changed, which is when the last event that changed
     it happened, and never when the row was written, so that making the read
-    model again from the events gives the same moments. The API asks them
-    (the TypeScript site's `tournament.feature` and `games.feature`) and so
-    asks the events nothing.
+    model again from the events gives the same moments. The API asks them and
+    so asks the events nothing.
 
     A game has changed when an event about it was kept: added, corrected,
     moved, withdrawn, archived or restored. A competition has changed when

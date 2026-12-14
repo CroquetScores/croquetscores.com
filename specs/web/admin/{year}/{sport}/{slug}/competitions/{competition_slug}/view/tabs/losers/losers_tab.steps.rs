@@ -1,8 +1,6 @@
 //! A knockout's Losers tab and the dialog that adds a losers knockout from it
 //! (`losers_tab.feature`). What a dialog is called and its buttons are the modal dialog's steps
-//! (`support/modal_dialog.rs`); these are what the tab and this dialog have of their own. The
-//! TypeScript is `specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/tabs/
-//! losers/losers-tab.steps.ts`.
+//! (`support/modal_dialog.rs`); these are what the tab and this dialog have of their own.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::SelectOption;
 use playwright_rs::{AriaRole, Locator};

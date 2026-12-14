@@ -10,9 +10,9 @@ Feature: The name a competition is known by
   it, and the name is kept without it. A name that is nothing but whitespace
   is missing.
 
-  A competition is found at a slug made from its name (`addBlock.feature`),
+  A competition is found at a slug made from its name (`add_block.feature`),
   and a name with no letter or digit in it, such as "???", makes no slug
-  (`Slug.feature`), so it is refused as a name rather than left to fail where
+  (`slug.feature`), so it is refused as a name rather than left to fail where
   the competition is added. A slug takes the accents off letters, so a name of
   nothing but an accent makes none either, and is refused the same: what is
   asked is whether a slug can be made of the name, as the slug would make it.
@@ -21,12 +21,9 @@ Feature: The name a competition is known by
   told apart, but a name does not know which tournament it is in, so that is
   the tournament's to refuse and not the name's.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same text and refuse the same, since what it keeps is
-  read by the old site after a rollback. What is taken off at either end is what the
-  old site takes off (`trim.feature`), and the length is counted as the old site
-  counts it (`characters_in.feature`). A character that cannot be seen is written \u
-  and four hexadecimal digits.
+  What is taken off at either end is what `trim.feature` takes off, and the
+  length is counted as `characters_in.feature` counts it. A character that
+  cannot be seen is written \u and four hexadecimal digits.
 
   Rule: A competition name is between 1 and 254 characters
 
@@ -114,7 +111,7 @@ Feature: The name a competition is known by
       When the competition name is given the number 1
       Then the competition name is written ending "a (1)"
 
-  Rule: Whitespace that is only whitespace to the old site's language is taken off too
+  Rule: Every whitespace character `trim.feature` names is taken off too
 
     Scenario: A competition name of nothing but the byte order mark is missing
       When the competition name "\ufeff" is made

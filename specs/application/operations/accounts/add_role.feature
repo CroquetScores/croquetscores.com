@@ -14,7 +14,7 @@ Feature: Giving an account a role
   no confirmed account is refused as `AddRole.NoSuchAccount`, whether nobody
   has registered it, it is waiting to be confirmed, or its account has been
   forgotten, as an address that cannot be made a manager is
-  (`AddManager.feature`, not yet ported). A role there is not is refused as
+  (`add_manager.feature`). A role there is not is refused as
   `AddRole.NoSuchRole`.
 
   Giving a role to an account that already holds it records nothing, which the

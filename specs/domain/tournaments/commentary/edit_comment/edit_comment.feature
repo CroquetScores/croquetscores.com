@@ -3,10 +3,10 @@ Feature: Editing a comment in a commentary
   A commentary's writer can go back to any of its comments and change what
   it says: a score put down wrong, a name misspelt, a line written in haste.
   The comment is named by its id, and is given what it is to say now, which
-  is asked what any comment is asked (`CommentText.feature`).
+  is asked what any comment is asked (`comment_text.feature`).
 
   Only the commentary's writer can edit its comments, as only they can add
-  them (`addComment.feature`). Anybody else who asks is refused, a manager of
+  them (`add_comment.feature`). Anybody else who asks is refused, a manager of
   the tournament among them: the comments are the writer's words under the
   writer's name, and anybody else changing them would put words in their
   mouth.
@@ -16,14 +16,12 @@ Feature: Editing a comment in a commentary
   has been edited and when it last was, so that a reader who saw it before is
   not left to wonder why it reads differently now.
 
-  A deleted comment is gone from the commentary (`deleteComment.feature`),
+  A deleted comment is gone from the commentary (`delete_comment.feature`),
   and is not one there is to edit. Editing a comment to say what it says
   already records nothing, because nothing happened.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -143,8 +141,9 @@ Feature: Editing a comment in a commentary
 
   Rule: A stream that edits a comment the commentary does not have changes nothing
 
-    Nothing asked of a commentary edits one it does not have (`Commentary.NoSuchComment`),
-    but a stream kept by something else could say it, and the old site passes over it.
+    Nothing asked of a commentary edits one it does not have
+    (`Commentary.NoSuchComment`), but a stream kept by something else could say
+    it, and it is passed over.
 
     Scenario: An edit of a comment nobody added is passed over
       Given a comment nobody added was kept as edited to "Alex has pegged out"

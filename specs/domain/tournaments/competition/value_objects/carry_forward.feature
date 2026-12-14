@@ -6,7 +6,7 @@ Feature: What a player carries forward
   from nothing. What they bring is their carry forward: six counts, of the
   matches they won and lost, the games they won and lost, and the hoops they
   scored and had scored against them. It belongs to the player in the
-  competition (`CompetitionPlayer.feature`), since the same person can bring
+  competition (`competition/player.feature`), since the same person can bring
   something to one competition and nothing to another. How a carry forward is
   counted into a player's standings is to be specified with the standings, and
   is not written yet.
@@ -26,10 +26,8 @@ Feature: What a player carries forward
   Two carry forwards are the same when every count is, so that a player whose
   carry forward is said again unchanged has not changed.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: Each count is kept as it was given
 

@@ -27,19 +27,15 @@ Feature: Database access is switched in a file the site can read without the dat
   is logged as a fault, so that it is seen.
 
   The file may also hold words for readers, which the site says in place of
-  its usual sentence that it is down for maintenance (the TypeScript site's
-  `maintenance.feature`). They are kept with the moments and not apart from
-  them, so that they are replaced whole with the rest when access is turned
-  off again, and are kept as they were when only the return is moved. They are
-  optional, and are kept to 500 characters because they are put on every page
-  the site answers.
+  its usual sentence that it is down for maintenance. They are kept with the
+  moments and not apart from them, so that they are replaced whole with the
+  rest when access is turned off again, and are kept as they were when only
+  the return is moved. They are optional, and are kept to 500 characters
+  because they are put on every page the site answers.
 
   Turning access off writes the file whole and then moves it into place, so
   that a site reading it while it is written reads the old one or the new one
   and never half of either.
-
-  The file is written and read as the TypeScript site writes and reads it, so
-  that a switch thrown by either site's script is seen by either site.
 
   Background:
     Given a database access file that does not exist

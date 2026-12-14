@@ -46,10 +46,9 @@ Feature: A form whose request breaks its rules is shown again, saying what is wr
     `Example.UnwordedRange`   a start is given, and the end is the same
 
   The words the example form shows for each rule are in the reader's language,
-  and are named here by the rule's code, never by their wording.
-  The codes are written in backticks here, as they are not in the TypeScript
-  feature, because the Rust reader of Gherkin takes a line beginning
-  "Example" for the keyword of a scenario.
+  and are named here by the rule's code, never by their wording. The codes are
+  written in backticks here, because the Rust reader of Gherkin takes a line
+  beginning "Example" for the keyword of a scenario.
 
   Background:
     Given a viewport 1200 pixels wide

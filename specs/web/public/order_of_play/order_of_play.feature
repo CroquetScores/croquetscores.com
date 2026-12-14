@@ -19,11 +19,11 @@ Feature: A competition's order of play lists its games, oldest first
   shown, since every game here was played in the competition, so how long ago
   takes its place, beside the winner, where a reader's eye starts on a game.
   A withdrawn game was played, so it is listed, but it counts for nothing
-  (`withdrawGame.feature`), so it is struck through and said to be
+  (`withdraw_game.feature`), so it is struck through and said to be
   withdrawn, as the grid shows it, and so is every game of a player who has
-  withdrawn from a block or a Swiss (`PublicBlockOfTournament.feature`). A
+  withdrawn from a block or a Swiss (`public_block_of_tournament.feature`). A
   knockout's are not, since each decided a match that stands
-  (`PublicKnockoutOfTournament.feature`).
+  (`public_knockout_of_tournament.feature`).
 
   Like the grid, it is headed by the competition's name, offers the three
   views with Order of Play marked as the one being read, and its sections are
@@ -246,7 +246,7 @@ Feature: A competition's order of play lists its games, oldest first
 
   Rule: The sorting chosen is the sorting kept
 
-    As every sortable list is (`rememberedSorting.feature`), the games are
+    As every sortable list is (`remembered_sorting.feature`), the games are
     sorted the way they were last sorted on this device when the page is
     next opened with nothing in its address saying otherwise. It is kept for
     every competition rather than one a competition, as the view chosen is,

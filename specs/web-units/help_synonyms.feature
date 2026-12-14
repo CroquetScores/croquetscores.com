@@ -103,8 +103,8 @@ Feature: Words readers use that the help does not
   Rule: The English list ties what readers say of installing to what the help says
 
     A reader who wants the site on their phone says install, or app, or icon,
-    and the help says home screen (`helpHomeScreen.feature`). Each of the three
-    is paired with it, and none of them is paired with the others, since a
+    and the help says home screen (`help_home_screen.feature`). Each of the
+    three is paired with it, and none of them is paired with the others, since a
     pair is not carried further: an icon is not an app, and a reader asking
     about one should not be sent to pages about the other.
 

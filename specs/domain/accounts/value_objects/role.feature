@@ -1,7 +1,7 @@
 Feature: The roles an account can hold
 
   An account can hold three roles, Administrator, AC World Ranking Officer and
-  GC World Ranking Officer (`addRole.feature`). The two officers are apart
+  GC World Ranking Officer (`add_role.feature`). The two officers are apart
   because the people who look after Association Croquet's world rankings are
   not those who look after Golf Croquet's. Each is kept in the account's
   stream by a spelling of its own, "administrator", "ac-world-ranking-officer"
@@ -14,10 +14,8 @@ Feature: The roles an account can hold
   that is not one of the three is not a role, rather than the nearest one.
   "Administrator" is how a reader sees the role, not how it is kept.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: There are three roles
 

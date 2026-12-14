@@ -1,10 +1,9 @@
 //! The offer to come in with Google, as a reader sees it and presses it. Here rather than beside
 //! one feature, because the register page and the sign in page both make it, drawn the same way
 //! and followed the same way, and what differs between them is only which offer is asked about.
-//! The TypeScript harness's was `specs/web/support/googleOffer.ts`.
 //!
-//! Where a thing is drawn is Playwright's own `BoundingBox`, which is the TypeScript harness's
-//! `Box` by another name: a box in Rust is something else.
+//! Where a thing is drawn is Playwright's own `BoundingBox`, not a `Box`: a box in Rust is
+//! something else.
 use std::sync::{Arc, Mutex};
 
 use playwright_rs::protocol::BoundingBox;
@@ -298,8 +297,8 @@ pub fn ways_back_followed(world: &WebWorld) -> Vec<String> {
 pub async fn press_the_offer(world: &mut WebWorld, offer: &str) {
     let followed = WaysBack::default();
     world.keep(followed.clone());
-    // The browser goes on being listened to after this, as the TypeScript harness's does; what it
-    // hears is kept in this pressing's own list, which the next pressing replaces.
+    // The browser goes on being listened to after this; what it hears is kept in this pressing's
+    // own list, which the next pressing replaces.
     let WaysBack(heard) = followed;
     world
         .page()

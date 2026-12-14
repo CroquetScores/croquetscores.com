@@ -13,9 +13,10 @@ Feature: An app lists the golf croquet world ranking players
   (`england`, `nz`) and not the letters the rankings write. Each is a player of its own,
   with an id of its own, and the list has both.
 
-  This is the golf croquet twin of `ac/world-ranking-players/worldRankingPlayers.feature`
-  and keeps to it, since the golf croquet rankings give each player a number
-  as the association croquet rankings do.
+  This is the golf croquet twin of
+  `ac/world-ranking-players/world_ranking_players.feature` and keeps to it,
+  since the golf croquet rankings give each player a number as the association
+  croquet rankings do.
 
   The id is the site's own and the number is the rankings'. An app keeps the
   id, because the rankings can change a player's number when they find two

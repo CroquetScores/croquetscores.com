@@ -7,11 +7,11 @@ Feature: Finding your way around the public site
   than an intention.
 
   The primary navigation holds the way home, the way to the players, which is
-  a search for them (`websitePlayers.feature`), and the way to help, and for a
+  a search for them (`website_players.feature`), and the way to help, and for a
   reader who is signed in, the way to the admin, which shows nothing to
   anybody else (`tournaments.feature`): offering it to a reader who is not
   signed in would only send them to sign in. Everything to do with an account
-  is in the account menu beside it, whoever is reading (`accountMenu.feature`).
+  is in the account menu beside it, whoever is reading (`account_menu.feature`).
   So the scenarios about how the navigation is shown watch "Help", which every
   reader is offered, rather than anything of an account's.
 
@@ -338,7 +338,7 @@ Feature: Finding your way around the public site
     has room for the site's name and one button, so the person goes and the
     account is the last group in what the button opens, headed "Account", with
     the same pages in it that the person would have opened on, in the same
-    order (`accountMenu.feature`). It is drawn by the same code for both, so a
+    order (`account_menu.feature`). It is drawn by the same code for both, so a
     page added to one is in the other.
 
     Scenario: On a narrow screen the person is not in the header
@@ -384,7 +384,7 @@ Feature: Finding your way around the public site
     # Changing the password and the email address are not here: a reader signed
     # in against the database has signed in with Google and has no password, so
     # is not offered them. The menu beside the navigation is held to them with
-    # no database (`accountMenu.feature`), and both are drawn by one function.
+    # no database (`account_menu.feature`), and both are drawn by one function.
     Scenario Outline: A reader signed in is offered each of the account's pages
       Given a viewport 375 pixels wide
       And an account for "someone@example.com", confirmed

@@ -1,35 +1,34 @@
-Feature: Bringing a tournament over from the old sites
+Feature: Bringing a tournament over in the import
 
-  A tournament brought over from the old sites (`ImportTournaments.feature`)
-  begins as a created one does (`create.feature`), with everything creating
-  says and every refusal creating makes, but for two things. The first is
-  where it is found. A created tournament is found at a slug made from its name, and the
-  first of its numbered forms that nobody has. A tournament brought over is
-  found at the slug the old site gave it, since links to it are all over the
-  web, and the old site had often renamed it since.
+  A tournament brought over by the import begins as a created one does
+  (`create.feature`), with everything creating says and every refusal creating
+  makes, but for two things. The first is where it is found. A created
+  tournament is found at a slug made from its name, and the first of its
+  numbered forms that nobody has. A tournament brought over is found at the slug
+  the site it came from gave it, since links to it are all over the web, and
+  that site had often renamed it since.
 
   The slug is given rather than made, and is not asked whether somebody else
-  has it. The old sites never gave two tournaments of one year and one sport
-  the same slug, and a tournament is brought over before the site has any
-  tournament of its own. The year and the sport are the tournament's, as
-  they are for a created one, so that the address still says when and what
-  it was.
+  has it. The sites the import came from never gave two tournaments of one
+  year and one sport the same slug, and a tournament is brought over before
+  the site has any tournament of its own. The year and the sport are the
+  tournament's, as they are for a created one, so that the address still
+  says when and what it was.
 
   The second is how far ahead it may finish. A created tournament finishes
   before the year after next, so that a year typed wrongly in its finish is
   caught as it is entered. A tournament brought over was entered long ago,
-  and keeps the finish the old site gave it, so that a slip in its finish
-  does not lose it, its games and the links to it. Its start is held as a
-  created one's, the years counted from its start, since the old sites kept
-  no moment a tournament was created at, so its start is always within them.
+  and keeps the finish it was given, so that a slip in its finish does not
+  lose it, its games and the links to it. Its start is held as a created
+  one's, the years counted from its start, since the sites the import came
+  from kept no moment a tournament was created at, so its start is always
+  within them.
 
   Being brought over is recorded as its creation is, since the tournament
   rebuilt from it is a tournament like any other.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -99,7 +98,7 @@ Feature: Bringing a tournament over from the old sites
       When a tournament is brought over at the slug "canterbury-open"
       Then it is refused for breaking "TournamentAddress.YearOutOfRange"
 
-  Rule: A tournament brought over keeps the finish the old site gave it
+  Rule: A tournament brought over keeps the finish it was given
 
     Scenario: A tournament that finishes after the year after next is brought over
       Given the tournament is to start at 1393632000000 milliseconds after the start of 1970

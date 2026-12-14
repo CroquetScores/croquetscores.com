@@ -701,37 +701,37 @@ fn a_caller_with_no_key_is_allowed_the_usual(world: &mut Starting) {
     assert_eq!(world.config().test_requests_a_day_with_no_key, None);
 }
 
-// The old site's salt ----------------------------------------------------------
+// The imported passwords' salt ----------------------------------------------------------
 
-#[given(expr = "the old site's salt for its passwords is {string}")]
-fn the_old_sites_salt_is(world: &mut Starting, salt: String) {
+#[given(expr = "the salt of the imported passwords is {string}")]
+fn the_imported_passwords_salt_is(world: &mut Starting, salt: String) {
     world.set("OLD_SITE_PASSWORD_SALT", salt);
 }
 
-/// Checks the old site's salt for its passwords is read as `salt`.
+/// Checks the salt of the imported passwords is read as `salt`.
 ///
 /// # Panics
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
 /// says; or where it is read as another, or not at all.
-#[then(expr = "the old site's salt for its passwords is {string}")]
-fn the_old_sites_salt_read_is(world: &mut Starting, salt: String) {
-    assert_eq!(world.config().old_site_password_salt, Some(salt));
+#[then(expr = "the salt of the imported passwords is {string}")]
+fn the_imported_passwords_salt_read_is(world: &mut Starting, salt: String) {
+    assert_eq!(world.config().imported_password_salt, Some(salt));
 }
 
 // Said without what the salt was, since a salt is a secret and a failure is read by whoever reads
 // the run; this one is the scenario's own, but the habit is the one to keep.
-/// Checks the site has no salt of the old site's.
+/// Checks the site has no salt for the imported passwords.
 ///
 /// # Panics
 ///
 /// Where the settings have not been loaded yet, or the loader refused them, as `Starting::config`
-/// says; or where the site has a salt of the old site's.
-#[then(expr = "the site has no salt of the old site's")]
+/// says; or where the site has a salt for the imported passwords.
+#[then(expr = "the site has no salt for the imported passwords")]
 fn the_site_has_no_old_salt(world: &mut Starting) {
     assert!(
-        world.config().old_site_password_salt.is_none(),
-        "The site has a salt of the old site's."
+        world.config().imported_password_salt.is_none(),
+        "The site has a salt for the imported passwords."
     );
 }
 
@@ -766,8 +766,8 @@ fn the_sites_name_to_google_read_is(world: &mut Starting, name: String) {
     );
 }
 
-// Compared rather than shown, since a secret is not written in a failure, for the reason the old
-// site's salt is not.
+// Compared rather than shown, since a secret is not written in a failure, for the reason the
+// imported passwords' salt is not.
 /// Checks the site's secret with Google is read as `secret`.
 ///
 /// # Panics
@@ -875,8 +875,8 @@ fn the_site_signs_in_as_read(world: &mut Starting, user_name: String) {
     assert_eq!(mail_server(world).user_name, user_name);
 }
 
-// Compared rather than shown, since a password is not written in a failure, for the reason the old
-// site's salt is not.
+// Compared rather than shown, since a password is not written in a failure, for the reason the
+// imported passwords' salt is not.
 /// Checks the site signs in to the mail server with `password`.
 ///
 /// # Panics

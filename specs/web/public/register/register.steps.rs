@@ -1,5 +1,4 @@
-//! A reader at the register page, in a real browser. The TypeScript was
-//! `specs/web/public/register/register.steps.ts`.
+//! A reader at the register page, in a real browser.
 //!
 //! The page is guarded by reCAPTCHA, so these scenarios run with scripting on and with a check of
 //! their own standing in for Google: the token the real script would fill in is typed into the

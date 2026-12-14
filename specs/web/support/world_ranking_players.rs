@@ -1,7 +1,7 @@
 //! What the player dialogs show of the world ranking players as a name is typed (`player.feature`,
 //! `team_player.feature`): the players offered beneath a field, and the mark beside the world
 //! ranking name. Here rather than beside either dialog's steps, since both are held to the same
-//! words. The TypeScript harness's was `specs/web/support/worldRankingPlayers.ts`.
+//! words.
 use std::future::Future;
 use std::time::Duration;
 
@@ -99,8 +99,8 @@ async fn the_world_ranking_name_is_not_marked(world: &mut WebWorld) {
 async fn marked_as(world: &WebWorld, marked: &str) {
     let mark = mark(world);
     eventually(|| async {
-        // Waited for half a second at a time, as the TypeScript harness reads it, so that a mark
-        // not yet drawn is asked about again rather than waited out.
+        // Waited for half a second at a time, so that a mark not yet drawn is asked about again
+        // rather than waited out.
         said(
             mark.wait_for(
                 WaitForOptions::builder()

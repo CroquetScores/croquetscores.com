@@ -24,12 +24,10 @@ Feature: Entering several of a tournament's players in one of its competitions a
   there is nothing to enter, and it is refused as it is whole or nothing.
 
   What holds for the whole list rather than for one player in it is asked
-  once, before any player is: a losers knockout's players are put there as
-  the matches they lose are decided, so nobody is entered in one by hand,
-  whoever is listed, and it is refused with
-  `Competition.PlayersSetAutomatically` alone. The TypeScript asked it of each
-  player after the tournament had asked about them, so a list of players the
-  tournament does not have was refused player by player.
+  once, before any player is: a losers knockout's players are put there as the
+  matches they lose are decided, so nobody is entered in one by hand, whoever
+  is listed, and it is refused with `Competition.PlayersSetAutomatically`
+  alone.
 
   A list is also held to a most of 500 players. Byes are not listed: a
   knockout's byes are entered one at a time as `EnterPlayer` enters them, and

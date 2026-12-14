@@ -126,7 +126,7 @@ pub struct ServerLogs {
     raised: Option<String>,
 }
 
-/// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment without the milliseconds.
 ///
 /// # Panics
 ///
@@ -437,7 +437,7 @@ fn the_server_logs_for_an_address(
 
 // Logged from a thread of its own, which has no timer to keep what is waiting a second after the
 // first line: the lines are then all waiting when the scenario asks what was let go, however long
-// logging so many takes, as they are when one request writes them in the TypeScript site.
+// logging so many takes.
 /// Logs `count` lines at the severity `written`, from a thread of its own.
 ///
 /// # Panics

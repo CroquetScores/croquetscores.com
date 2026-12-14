@@ -1,7 +1,7 @@
 //! What stands in for the world rankings' site in a scenario: a server of the scenario's own that
 //! serves each sport's list as the scenario says, and remembers what it was asked for. The site is
 //! told where it is, as a deployment is told where the real lists are, and reads from it over the
-//! wire. The TypeScript harness's was `specs/web/support/fakeWorldRankings.ts`.
+//! wire.
 //!
 //! It answers with a few lines of HTTP of its own over a socket, rather than with a server
 //! framework, so that holding an answer back and dropping the connection are what the scenario
@@ -59,9 +59,9 @@ pub enum ListAnswer {
     Held,
 }
 
-// A full name split as the real lists split it: the first word is the player's first name, and
-// the rest their surname. Split where JavaScript's `indexOf` and `slice` would split it, so that a
-// name of one word comes out as the TypeScript harness has it.
+// A full name split as the real lists split it: the first word is the player's first name, and the
+// rest their surname. Split where JavaScript's `indexOf` and `slice` would split it, so that a
+// name of one word comes out.
 fn first_and_surname(full_name: &str) -> (&str, &str) {
     if let Some(split) = full_name.split_once(' ') {
         split

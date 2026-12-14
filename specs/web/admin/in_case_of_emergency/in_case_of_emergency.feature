@@ -5,7 +5,7 @@ Feature: The page for asking to take over the site
   one thing in the admin that is for somebody who has no part in any
   tournament, so any signed-in account may open it. It says who the person is
   and why they are taking this on, and what they say is emailed to the two
-  people (`AskForEmergencyAccess.feature`).
+  people (`ask_for_emergency_access.feature`).
 
   Pressing Send does not send. It asks again, because the message goes to two
   people who may be grieving and cannot be taken back, and a slip of a thumb
@@ -193,9 +193,10 @@ Feature: The page for asking to take over the site
 
   Rule: Somebody who has asked lately is told loudly to wait, before they write
 
-    The site refuses a second asking for 48 hours (`AskForEmergencyAccess.feature`).
-    The page says so as it is opened, and gives the moment they may ask again,
-    so that nobody writes a message the site would not send.
+    The site refuses a second asking for 48 hours
+    (`ask_for_emergency_access.feature`). The page says so as it is opened, and
+    gives the moment they may ask again, so that nobody writes a message the
+    site would not send.
 
     @browser @postgres
     Scenario: A page opened after asking says to wait

@@ -22,9 +22,8 @@ Feature: The site's key for accounts is changed without rewriting an event
   key would find no account by its address. Changing it is not offered; the
   setting says so.
 
-  The TypeScript feature is tagged @browser for the harness it shares with the
-  features that open a page, and opens none. Here the application is built as
-  the composition root builds it, and no browser is started.
+  Here the application is built as the composition root builds it, and no
+  browser is started.
 
   Background:
     Given a site served as "croquetscores.com"
@@ -38,7 +37,7 @@ Feature: The site's key for accounts is changed without rewriting an event
 
     Scenario: The old key no longer reads it
       When the application changes the site's key to a new one
-      Then the account for "organiser@example.com" has a key that the old site's key refuses with "AccountKeys.WrongSiteKey"
+      Then the account for "organiser@example.com" has a key that the site's old key refuses with "AccountKeys.WrongSiteKey"
 
   Rule: A key that cannot be used changes nothing
 
@@ -48,7 +47,7 @@ Feature: The site's key for accounts is changed without rewriting an event
 
     Scenario: A key of nothing leaves the account's key readable with the old one
       When the application changes the site's key to nothing
-      Then the account for "organiser@example.com" has a key that the old site's key reads
+      Then the account for "organiser@example.com" has a key that the site's old key reads
 
   Rule: A change that fails part of the way changes nothing
 
@@ -60,7 +59,7 @@ Feature: The site's key for accounts is changed without rewriting an event
     Scenario: The account's key is still readable with the old key
       Given an email waiting with no account is altered where it is kept
       When the application changes the site's key to a new one
-      Then the account for "organiser@example.com" has a key that the old site's key reads
+      Then the account for "organiser@example.com" has a key that the site's old key reads
 
     Scenario: The account's key is not readable with the new key
       Given an email waiting with no account is altered where it is kept

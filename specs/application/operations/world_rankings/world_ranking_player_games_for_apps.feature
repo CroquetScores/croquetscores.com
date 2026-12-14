@@ -1,13 +1,13 @@
 Feature: Telling an app a world ranking player's games
 
   An app lists the games of a player the world rankings know, through the
-  API that lists them (`worldRankingPlayerGames.feature`), and this is what
+  API that lists them (`world_ranking_player_games.feature`), and this is what
   it asks: the games of one sport's player, by the id the site gave them,
   those that changed after a moment where the app gives one, a page at a
   time. Which games are a player's, and how each is told, is what keeps them
-  (`WorldRankingPlayerGames.ts` in the TypeScript site), so here the games
-  are put straight into it and these scenarios say what the asking makes of
-  them. Anybody may ask, so it names nobody.
+  (`world_ranking_player_games.feature`), so here the games are put straight
+  into it and these scenarios say what the asking makes of them. Anybody may
+  ask, so it names nobody.
 
   A page is held to a hundred games, and a size over it is answered as that
   size and not refused, so that an app that asks for more than it may is
@@ -15,9 +15,6 @@ Feature: Telling an app a world ranking player's games
   are in all and when the latest of all of them changed, whichever page it
   is, so that every page of a list says the same of whether the list has
   changed.
-
-  This is converted from the TypeScript site's
-  `WorldRankingPlayerGamesForApps.feature`, and says what it says.
 
   Background:
     Given the application's telling of world ranking players' games

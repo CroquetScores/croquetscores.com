@@ -22,7 +22,7 @@ Feature: Every page names the one address it is known by
 
   A website says its own address, whichever of them it is: a try website names
   itself rather than the real website. Whether it is found is the robots
-  file's to say (`searchEngines.feature`).
+  file's to say (`search_engines.feature`).
 
   These scenarios run against a server with tournaments kept, and say nothing
   of what else is on a page, which is each page's own.

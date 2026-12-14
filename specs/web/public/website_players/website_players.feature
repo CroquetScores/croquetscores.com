@@ -5,7 +5,7 @@ Feature: A reader searches the website's players by name
   nothing else. It does not list the players: a website that has had tens of
   thousands of them has a list nobody reads, so the page has a search box and
   what a search finds, and nothing under it before one is made
-  (`SearchPlayersOfWebsite.feature`).
+  (`search_players_of_website.feature`).
 
   The box is called "Search players", and its button likewise. It is a form of
   the page's own, sent as any is, and so needs no scripting, and makes the
@@ -15,7 +15,7 @@ Feature: A reader searches the website's players by name
   one finds players alone, and finds them where the players are.
 
   Each player found is shown by their world ranking name and leads to their
-  page at "/players/sam-someone" (`websitePlayer.feature`), once however many
+  page at "/players/sam-someone" (`website_player.feature`), once however many
   tournaments they have played in, in alphabetical order, at most 100. Nothing
   found says so. What was typed is put back in the box. Nothing typed, or
   nothing but spaces, is no search, and the page says what it is for, in one

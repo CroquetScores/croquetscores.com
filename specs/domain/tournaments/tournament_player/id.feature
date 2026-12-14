@@ -5,10 +5,6 @@ Feature: Knowing which player in a tournament is which
   only what is its own: it names a player in a tournament, and nothing that
   names anything else can be read as one.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to read and write the same ids, since an id is kept in every event
-  that names the thing and read by the old site after a rollback.
-
   Rule: A tournament player id names a player in a tournament
 
     Scenario: A new tournament player id begins with "tournament-player/"

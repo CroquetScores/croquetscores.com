@@ -261,7 +261,7 @@ Feature: The games of a competition, kept for the API
     A player who withdraws from a knockout keeps their place in its order, so
     the order of its players says nothing of when they withdrew, and of two
     drawn together who have both withdrawn the one who withdrew later goes
-    through (`KnockoutPlay.feature`). So the order they withdrew in is kept
+    through (`knockout_play.feature`). So the order they withdrew in is kept
     beside it, as the competition's own events say it.
 
     Background:

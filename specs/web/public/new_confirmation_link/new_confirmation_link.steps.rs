@@ -1,5 +1,4 @@
-//! A reader whose link has expired, asking for another, in a real browser. The TypeScript was
-//! `specs/web/public/new-confirmation-link/newConfirmationLink.steps.ts`.
+//! A reader whose link has expired, asking for another, in a real browser.
 use std::collections::HashMap;
 
 use cucumber::{given, then, when};

@@ -20,7 +20,7 @@ Feature: The home page lists the tournaments a reader visited lately
   does an address that is no tournament's.
 
   It is kept in a cookie, as the sorting and the filter are
-  (`rememberedSorting.feature`), because the home page is drawn by the server
+  (`remembered_sorting.feature`), because the home page is drawn by the server
   before any script could read it, and so that nothing is kept about who the
   reader is. A device that has visited nothing has no cookie, and its home
   page has no such list, rather than a heading over nothing.
@@ -29,7 +29,7 @@ Feature: The home page lists the tournaments a reader visited lately
   has chosen a country is still shown the tournament they were reading. It is
   listed as the tournaments are, by what each is called now, and a tournament
   that is archived or gone is left out of it without a word, since the
-  reader made no mistake (`TournamentsAtAddresses.feature`).
+  reader made no mistake (`tournaments_at_addresses.feature`).
 
   Background:
     Given a viewport 1200 pixels wide

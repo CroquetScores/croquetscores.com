@@ -1,7 +1,7 @@
 Feature: Withdrawing a competition's player, and reversing it
 
   A player who will play no more of a competition is withdrawn: they stay in
-  it, with their games, but play no more of it (`CompetitionPlayer.feature`).
+  it, with their games, but play no more of it (`competition/player.feature`).
   They are out of the way, so they are put last: given 10,000 more than the
   highest order in the competition, so that they come after every player still
   playing. A withdrawn player can have their withdrawal reversed, and plays
@@ -9,13 +9,13 @@ Feature: Withdrawing a competition's player, and reversing it
   back after the players who stayed, rather than in the place they had, which
   somebody else may have been moved into since.
 
-  A knockout is drawn in the competition's order (`addGame.feature`), so a
+  A knockout is drawn in the competition's order (`add_game.feature`), so a
   player who withdraws from one keeps their order, and with it their place in
   the draw: they lose every match of theirs not already decided when they
   withdraw, and their opponent goes through without playing. A match decided
   before then stays decided, so a player who went through because their
   opponent withdrew, and withdraws themselves later, keeps it
-  (`KnockoutPlay.feature`). Their withdrawal can be reversed
+  (`knockout_play.feature`). Their withdrawal can be reversed
   until whoever went through because of it has played on, in whichever later
   round, the player drawn next to two players who both withdrew among them;
   after that, it is refused, as archiving a game whose winner has played on
@@ -29,12 +29,10 @@ Feature: Withdrawing a competition's player, and reversing it
 
   A scenario that does not say what order a tournament player has gives the
   tournament players it names orders 10,000 apart, in the order it first
-  names them (`enterPlayer.feature`).
+  names them (`enter_player.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -78,7 +76,7 @@ Feature: Withdrawing a competition's player, and reversing it
     withdrawn game does: a player who left partway met some of the others
     and not the rest, and what they played must not rank those they met
     above those they did not. In a knockout they count, since each decided a
-    match that stands (`KnockoutPlay.feature`), and a knockout ranks nobody
+    match that stands (`knockout_play.feature`), and a knockout ranks nobody
     by what they played.
 
     Scenario: A withdrawn player's game counts for nothing

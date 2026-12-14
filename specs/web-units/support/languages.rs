@@ -1,15 +1,14 @@
 //! The languages the scenarios in a browser offer: English, with the example form's words and the
-//! example range's and passphrase's rules added, and a test locale made from that
-//! (`specs/web-units/support/languages.ts`).
+//! example range's and passphrase's rules added, and a test locale made from that.
 //!
 //! The test locale is English with every phrase marked where it begins and ends. It is made from
 //! the English catalogue rather than written by hand, so a word with no English entry cannot be in
 //! it either; a word on a page in the test locale that is not marked came from somewhere other than
 //! a catalogue. It exists only here. Nobody else is offered it.
 //!
-//! The TypeScript locale marks a value that is markup, an email's body, inside its tags rather
-//! than around them. Nothing a browser is shown here is an email yet, so that comes with the first
-//! feature that shows one.
+//! A value that is markup, an email's body, is marked inside its tags rather than around them.
+//! Nothing a browser is shown here is an email yet, so that comes with the first feature that
+//! shows one.
 use std::sync::LazyLock;
 
 use croquetscores_web::language::Language;

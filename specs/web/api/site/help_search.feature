@@ -8,7 +8,7 @@ Feature: Asking the help a question
   answer from the same help, and nothing is sent outside the site to answer it.
 
   It is asked of the running site, which is told where its pages to search are
-  as a site that has the test control may be (`Config.feature`), since the help
+  as a site that has the test control may be (`config.feature`), since the help
   as it is written cannot give a scenario pages of its own to be found.
 
   It is asked of the site, by the help page, and is for the site's own pages

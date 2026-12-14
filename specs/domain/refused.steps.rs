@@ -1,7 +1,7 @@
 //! The steps of `refused.feature`, carried out against `src/crates/domain/src/refused.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
-//! (`AI.md` section 1). The TypeScript feature's two scenarios about naming a refusal after its
-//! kind are not here: a refusal is one type in Rust, so there is no kind to name it after.
+//! (`AI.md` section 1). There are no scenarios about naming a refusal after its kind: a refusal
+//! is one type in Rust, so there is no kind to name it after.
 use std::error::Error;
 use std::fmt;
 

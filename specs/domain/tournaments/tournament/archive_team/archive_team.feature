@@ -10,14 +10,14 @@ Feature: Archiving a tournament's team
   its order, and given 10,000 more than the highest order in the tournament,
   so that archived teams are listed in the order they were archived.
 
-  The refusal for a team playing in a test is specified with the tests, which come after
-  the teams. A team playing in a test cannot be archived, since the test would then be
-  against a team that is no longer there. A test is one of the tournament's
-  competitions (`addTest.feature`), and the tournament knows which teams each
-  is between, so it asks itself rather than being told. An archived test is
-  out of the way, so a team whose only tests are archived can be archived;
-  such a test cannot then be restored until the team is
-  (`restoreCompetition.feature`).
+  The refusal for a team playing in a test is specified with the tests, which
+  come after the teams. A team playing in a test cannot be archived, since the
+  test would then be against a team that is no longer there. A test is one of
+  the tournament's competitions (`add_test.feature`), and the tournament knows
+  which teams each is between, so it asks itself rather than being told. An
+  archived test is out of the way, so a team whose only tests are archived can
+  be archived; such a test cannot then be restored until the team is
+  (`restore_competition.feature`).
 
   Archiving a team that is already archived records nothing, because nothing
   happened.
@@ -25,10 +25,8 @@ Feature: Archiving a tournament's team
   An archived tournament can only be restored (`restore.feature`), so
   archiving a team in one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -136,7 +134,7 @@ Feature: Archiving a tournament's team
       When the team "Australia" is archived
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a team is archived is read as the old site reads it
+  Rule: How a stream where a team is archived is read
 
     Scenario: An archiving kept of a team the tournament does not have is passed over
       Given a stream where a tournament was created in the format "Teams"

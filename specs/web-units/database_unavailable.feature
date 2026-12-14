@@ -25,13 +25,12 @@ Feature: The site says so when it cannot reach its database
 
   The administrator is emailed, but not through the email queue, which is in
   the database and so is down with it. The email goes straight to whatever
-  sends email, and how long ago the administrator was last told is kept in
-  the running site's own memory, since there is nowhere else to keep it. At
-  most one is sent in each stretch of time the site is set to wait, 30
-  minutes where nobody has said otherwise
-  (`DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES`). How that email is written
-  and counted is `database_outage.feature`'s to say; how the setting is read is
-  said here, as the TypeScript feature says it.
+  sends email, and how long ago the administrator was last told is kept in the
+  running site's own memory, since there is nowhere else to keep it. At most
+  one is sent in each stretch of time the site is set to wait, 30 minutes where
+  nobody has said otherwise (`DATABASE_UNREACHABLE_EMAIL_INTERVAL_MINUTES`).
+  How that email is written and counted is `database_outage.feature`'s to say;
+  how the setting is read is said here.
 
   Memory is a weaker place to count from than the database, and the
   difference is accepted. A site that is restarted forgets, so a restart in

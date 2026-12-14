@@ -1,9 +1,10 @@
 Feature: What a doubles pair represents
 
-  A player may represent a club, a region or a country (`TournamentPlayer.feature`),
-  and a pair made from two players represents what they do, so that the
-  pair is listed as its players are and a reader can see who they play for. It
-  is made from what each of the two represents, in the order they were given.
+  A player may represent a club, a region or a country
+  (`tournament_player.feature`), and a pair made from two players represents
+  what they do, so that the pair is listed as its players are and a reader can
+  see who they play for. It is made from what each of the two represents, in the
+  order they were given.
 
   Where only one of them represents anything, the pair represents that. Where
   both represent the same thing, the pair represents it once, however it is
@@ -12,12 +13,10 @@ Feature: What a doubles pair represents
   separated by a slash: "Canterbury Croquet Club / Melbourne". Where neither
   represents anything, neither does the pair.
 
-  How the name of the pair is made is `pairName.feature`'s.
+  How the name of the pair is made is `pair_name.feature`'s.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A pair represents what its players represent
 

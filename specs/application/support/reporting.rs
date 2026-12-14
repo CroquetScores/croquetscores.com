@@ -93,7 +93,7 @@ async fn names_the_service(world: &mut Accounts, address: String, service: Strin
 #[then(expr = "the email queued for {string} says it was found at {string}")]
 async fn says_when(world: &mut Accounts, address: String, at: String) {
     let email = world.the_one_email_for(&address).await;
-    // As the moment is written down, milliseconds and all, as the TypeScript site writes it, and
-    // not made again the way the handler makes it.
+    // As the moment is written down, milliseconds and all, and not made again the way the
+    // handler makes it.
     assert_eq!(email.fill.get("when"), Some(&at));
 }

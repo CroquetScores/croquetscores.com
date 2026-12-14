@@ -25,10 +25,8 @@ Feature: The website a site is served as
   Development is not a try website. It is where the site itself is worked
   on, and a try website is somewhere readers are sent.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to name the same website for the same host, since the website
-  of an event is kept with it and read by the old site after a rollback. A website
-  is one of the five and nothing else, so there is no way to make a sixth.
+  A website is one of the five and nothing else, so there is no way to make a
+  sixth.
 
   Rule: There are five websites
 
@@ -95,7 +93,7 @@ Feature: The website a site is served as
 
     A host that is only the dot that ends a name, or only the usual port, is no
     host once it is spelled, so it is addressed to nowhere and not to a website
-    nobody set up. The old site answers so, and the port answers the same.
+    nobody set up.
 
     Scenario Outline: A request is for the website it names
       When a request addressed to "<host>" is placed

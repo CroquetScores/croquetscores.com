@@ -10,7 +10,7 @@ Feature: The administrator is emailed when the site fails, but not more than fou
   Only that failure is told. A request refused for breaking its rules, a page
   that is not there, and a caller asking for what it may not have are the
   caller's mistakes, and the database being out of reach has an email of its
-  own (`databaseUnavailable.feature`). Emailing about those would bury the
+  own (`database_unavailable.feature`). Emailing about those would bury the
   failures that are the site's own.
 
   A site that is broken tends to fail on every request, so unlimited it would
@@ -39,10 +39,9 @@ Feature: The administrator is emailed when the site fails, but not more than fou
   and a try that failed counts as a try, so that a mail server that is down is
   not asked again by every request.
 
-  The TypeScript feature asks that nothing is queued to be sent. Here the
-  email is handed to whatever sends email, which the site is served with, and
-  nothing a scenario is served with queues, so the queue would be empty
-  whatever the telling did: a scenario that could not fail is left out.
+  Here the email is handed to whatever sends email, which the site is served
+  with, and nothing a scenario is served with queues, so the queue would be
+  empty whatever the telling did: a scenario that could not fail is left out.
 
   These scenarios use the same example routes as `errors.feature`, and take
   the scenario's own database away where they need it gone, as

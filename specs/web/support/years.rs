@@ -1,7 +1,7 @@
 //! The years bar a year's page and the home page share, the filter beside their lists, and how
 //! the page is laid out. Said of what a reader sees: the tabs and the drop-down list of years,
 //! which one is marked as the year being read, the choices of the filter, and whether the names
-//! fit. The TypeScript harness's was `specs/web/support/years.ts`.
+//! fit.
 //!
 //! A year is read off the page as JavaScript's `Number` reads it, so that what is not a number is
 //! one no year equals, as it is there, and nothing is dropped from the order the years are in.

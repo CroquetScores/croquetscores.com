@@ -46,8 +46,8 @@ Feature: Finding a tournament's commentaries without reading them
   while the first still held it. Rebuilt, every commentary and comment is as
   projecting left it, and nothing is left of what was there before.
 
-  The rules of rebuilding are the TypeScript site's, with more scenarios than
-  it has, so that every part of what a rebuild writes is looked at.
+  There is a scenario for every part of what a rebuild writes, so that every
+  part is looked at.
 
   A commentary whose writer's account has been forgotten is not listed
   anywhere a reader looks, so it is not found among a tournament's

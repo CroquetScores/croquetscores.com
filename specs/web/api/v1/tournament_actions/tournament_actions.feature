@@ -95,7 +95,7 @@ Feature: A tournament is archived and restored through the API
     An administrator's judgements of a tournament, taking its notable status
     away and deleting a test tournament, are asked of
     `/api/site/tournaments/{id}` by the admin pages
-    (`administratorActions.feature`), and are not for apps, whoever asks.
+    (`administrator_actions.feature`), and are not for apps, whoever asks.
 
     Scenario: Removing notable status is not offered
       Given the caller is signed in as "admin@example.com"

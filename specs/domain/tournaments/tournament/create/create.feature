@@ -7,7 +7,7 @@ Feature: Creating a tournament
   whether it is a national or an international event, and whether a level test
   is drawn. How its competitions are played and counted, whether with
   handicaps, with drawn results, and towards the world rankings, is each
-  competition's to say (`competitionRules.feature`).
+  competition's to say (`competition_rules.feature`).
 
   The tournament's own id is given it by whatever creates it, and names its
   stream. Creating it is its first event. What it is given is refused as each
@@ -19,9 +19,9 @@ Feature: Creating a tournament
   that was not one of them would be played by rules its site has not written.
   It finishes no earlier than it starts, and starts before the year after
   next begins. Its region, where it has one, is one of its country's. It need
-  have none: a tournament brought over from the old sites
-  (`ImportTournaments.feature`) is known to be in a country, from the time
-  zone it was kept in, but not in which of its regions.
+  have none: a tournament brought over by the import (`bring_over.feature`)
+  is known to be in a country, from the time zone it was kept in, but not in
+  which of its regions.
 
   A tournament is found at an address made from the year it starts, the code
   of its sport and a slug made from its name, as "2026/ac/spring-open". The
@@ -52,10 +52,8 @@ Feature: Creating a tournament
   who else is to, there is nobody else. It has no scorers
   (`add_manager.feature`, `add_scorer.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -512,10 +510,9 @@ Feature: Creating a tournament
 
   Rule: A stream that did not begin by creating a tournament is not a tournament's
 
-    Every tournament's stream begins by creating it, or bringing it over, so one that
-    does not was never a tournament's, and the old site finds out when something asks
-    the tournament what it is. Here it is found out when the tournament is rebuilt, and
-    refused, and not made into half of a tournament.
+    Every tournament's stream begins by creating it, or bringing it over, so one
+    that does not was never a tournament's. Here it is found out when the
+    tournament is rebuilt, and refused, and not made into half of a tournament.
 
     Scenario: A stream that begins with something other than creating is refused
       Given a stream that begins with a tournament being archived
@@ -529,10 +526,9 @@ Feature: Creating a tournament
 
   Rule: A stream with something in it that cannot be read is refused
 
-    The old site refuses to read what was kept when a website, a name, a moment, a
-    format, a sport, a place, an address or an account in it is not what it would have
-    made, and so does this, whole, rather than making half of a tournament from what
-    could be read.
+    What was kept is refused, whole, when a website, a name, a moment, a format,
+    a sport, a place, an address or an account in it is not what creating would
+    have made, rather than making half of a tournament from what could be read.
 
     Scenario Outline: What a tournament was created with that cannot be read is refused
       Given a stream where a tournament was created as "Spring Open"

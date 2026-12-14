@@ -87,6 +87,9 @@ mod database;
 #[path = "../../support/identifying_api_keys.rs"]
 #[allow(dead_code)]
 mod identifying_api_keys;
+#[path = "../../../infrastructure/support/imported_passwords.rs"]
+#[allow(dead_code)]
+mod imported_passwords;
 #[path = "../../../infrastructure/support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
@@ -96,9 +99,6 @@ mod making_api_keys;
 #[path = "../../support/manager_notes.rs"]
 #[allow(dead_code)]
 mod manager_notes;
-#[path = "../../../infrastructure/support/old_site.rs"]
-#[allow(dead_code)]
-mod old_site;
 #[path = "../../support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;

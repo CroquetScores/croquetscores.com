@@ -1,9 +1,7 @@
 //! A competition's Players tab (`competition_players_tab.feature`). Its list is drawn as the
 //! tournament's Players tab's is, so the steps that read a player's row are that tab's
 //! (`players_tab.steps.rs`); these are what this tab has of its own: the drop-down of players to
-//! add, those playing and the withdrawn, and asking before removing or withdrawing. The
-//! TypeScript is `specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/tabs/
-//! players/competition-players-tab.steps.ts`.
+//! add, those playing and the withdrawn, and asking before removing or withdrawing.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{FilterOptions, SelectOption};

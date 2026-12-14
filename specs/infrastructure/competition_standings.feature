@@ -5,10 +5,8 @@ Feature: The standings of a block and a Swiss, kept so that they are worked out 
   changes and kept, so that what reads them need not work them out each time
   it is asked, and cannot say two different things of one competition
   (`placings_of_block.feature` says how a block's players are placed). The
-  TypeScript site, which shares the database, keeps the same rows the same
-  way, and its pages and its API read them. The Rust port's pages of a block
-  and a Swiss still work them out as they are read, by the same working out,
-  until they are changed to read these rows.
+  pages of a block and a Swiss still work them out as they are read, by the
+  same working out, until they are changed to read these rows.
 
   A player is kept with the matches they have won and lost, the games they have
   won, their net games and net hoops, what they carry forward counted in, and the

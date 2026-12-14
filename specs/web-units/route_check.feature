@@ -8,8 +8,7 @@ Feature: Every route of the site is asked by some scenario
   A route that was asked is not a route that was asserted: a page loaded on
   the way to another counts. Asserting it is for the feature to say.
 
-  The check is the program croquetscores-check-routes, in place of
-  scripts/check-route-hits.mjs for the TypeScript site.
+  The check is the program croquetscores-check-routes.
 
   Rule: A route no request reached fails the check, and is named
 

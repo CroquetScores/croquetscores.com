@@ -3,7 +3,7 @@ Feature: The accounts page, where an administrator gives and takes roles
 
   The accounts page (/admin/administrator/accounts) is one of the
   administrator's pages (`administrator.feature`), under their section bar
-  (`AdministratorSections.feature`). It is where an administrator sees who
+  (`administrator_sections.feature`). It is where an administrator sees who
   holds each role, gives a role to somebody, and takes it away.
 
   It has three sections, Administrators, Association Croquet World Ranking
@@ -14,14 +14,14 @@ Feature: The accounts page, where an administrator gives and takes roles
   Remove beside it, then a field for an email address and Add.
 
   The accounts are listed by name, in alphabetical order
-  (`AccountsWithRole.feature`). The reader is not listed among the
+  (`accounts_with_role.feature`). The reader is not listed among the
   administrators, since they cannot take that role from themselves
   (`RemoveRole.Yourself`); they are listed among the world ranking officers
   where they hold the role of their sport.
 
   Somebody is given a role by their email address, typed into the section's
   field and sent by its Add. An address with no confirmed account is refused
-  beneath the field, by its code (`AddRole.feature`). Giving a role to an
+  beneath the field, by its code (`add_role.feature`). Giving a role to an
   account that already holds it changes nothing. Once somebody is given the
   role, the field is emptied and the reader is back in it, for the next.
 
@@ -302,7 +302,7 @@ Feature: The accounts page, where an administrator gives and takes roles
     account forgotten. The refusal is said in the section, by its code, in
     place of a list that can no longer be asked for, rather than the list
     going quietly blank. That a refused Remove takes nothing away is the
-    command's to say (`RemoveRole.feature`).
+    command's to say (`remove_role.feature`).
 
     Scenario: Removing once the reader's role has been taken says so
       Given "someone@example.com" has been given the role "AC World Ranking Officer"

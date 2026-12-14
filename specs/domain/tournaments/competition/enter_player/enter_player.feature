@@ -5,7 +5,7 @@ Feature: Entering a tournament's player in one of its competitions
   time, its own games. It is an aggregate of its own, kept under the id the
   tournament gave it when it was added, rather than a part of the tournament:
   a tournament knows its competitions only as far as listing them and linking
-  to each (`CompetitionReference.feature`), and the games played in a
+  to each (`competition_reference.feature`), and the games played in a
   competition are many, and are entered by several scorers at once, so in the
   tournament's own stream every score would contend with every other change to
   the tournament. A competition that nothing has been done to has no players,
@@ -16,18 +16,18 @@ Feature: Entering a tournament's player in one of its competitions
   it knows its managers, and so is whether a tournament player is one there is
   and not archived, and so is the tournament player's order in the
   tournament; whatever asks the competition has asked the tournament first
-  (`EnterPlayer.feature`). The competition knows who is already in it.
+  (`enter_player.feature`). The competition knows who is already in it.
 
   A player is entered by naming the tournament player they are and saying
   their order in the tournament, and becomes a player in the competition, with
-  an id of their own and an order (`CompetitionPlayer.feature`). The order is
+  an id of their own and an order (`competition/player.feature`). The order is
   the tournament player's, so that however the players are entered, the
   competition starts with them in the order the tournament has them in
   (`move_player.feature` of the tournament's). The competition lists its
   players lowest order first.
 
   Once its players are in it, the competition's orders are its own: they are
-  moved and withdrawn in it (`move_player.feature`, `withdrawPlayer.feature`),
+  moved and withdrawn in it (`move_player.feature`, `withdraw_player.feature`),
   so a tournament player's order can already be one of the competition's.
   Then the player entered is put just after the player who has it, as a
   player moved down is: given the order halfway between that player's and the
@@ -38,17 +38,17 @@ Feature: Entering a tournament's player in one of its competitions
   competition first spaces its players out again, 10,000 apart in the order
   they are in, and records that, and then enters the player.
 
-  A knockout is drawn in the competition's order (`addGame.feature`), so once
+  A knockout is drawn in the competition's order (`add_game.feature`), so once
   it has a game, archived or not, entering a player, who would move others in
   the draw, is refused. Its draw has a place for each player it can hold, so
   entering a player once every place is filled is refused too, rather than
   leaving somebody entered who could never play. A withdrawn player keeps
-  their place in the draw (`withdrawPlayer.feature`), so they still fill it; a
+  their place in the draw (`withdraw_player.feature`), so they still fill it; a
   player removed does not. Whatever asks says what kind of competition it is,
   as the tournament keeps that; the scenarios here are about a block unless
   they say otherwise.
 
-  A knockout's draw has to be filled before it is played (`addGame.feature`),
+  A knockout's draw has to be filled before it is played (`add_game.feature`),
   and where there are fewer players than places, the places left over are
   filled with byes: a player drawn against a bye goes through without playing.
   A bye is entered as a player is, but is nobody: its tournament player and its
@@ -68,12 +68,10 @@ Feature: Entering a tournament's player in one of its competitions
   The same tournament player is in a competition once. Entering one who is
   already in it, withdrawn or not, is refused, since two places for one person
   would have them play themselves. A player who was removed is no longer in it
-  (`removePlayer.feature`), and can be entered again as anybody new is.
+  (`remove_player.feature`), and can be entered again as anybody new is.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

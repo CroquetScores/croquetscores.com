@@ -10,13 +10,12 @@ Feature: A reader can see the terms the site is used on
   responsible for it, and how something written is reported and taken down.
 
   The terms for those who write were the commentaries page's Disclaimer,
-  Guidelines and Reporting Commentary, which were the old site's words for
-  commentators alone. They are written again for everybody who writes, with
-  those words as the reference rather than copied, and the commentaries page
-  no longer says them (`commentaries.feature`). Agreeing to them is asked
-  for where writing begins: when an account is registered
-  (`register.feature`) and when a commentary is started
-  (`startCommentary.feature`).
+  Guidelines and Reporting Commentary, which were words for commentators
+  alone. They are written again for everybody who writes, with those words
+  as the reference rather than copied, and the commentaries page no longer
+  says them (`commentaries.feature`). Agreeing to them is asked for where
+  writing begins: when an account is registered (`register.feature`) and
+  when a commentary is started (`start_commentary.feature`).
 
   The page for readers links to the page for those who write, so that a
   reader who becomes a manager, a scorer or a commentator finds the terms

@@ -23,13 +23,11 @@ Feature: Changing what a tournament's player is
 
   An update that changes nothing records nothing, because nothing happened.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
-  said in milliseconds), except the scenarios under the Rule "Updating a player by their id
-  updates that player and no other", which are the port's own and have no counterpart in the old
-  site's specs: they hold the step definitions to changing only what an update gives, and only
-  for the player it names. The port has to keep the same and refuse the same, since what it
-  keeps is read by the old site after a rollback. A character that cannot be seen is written \u
-  and four hexadecimal digits, and a line break \n.
+  A moment is said in milliseconds. The scenarios under the Rule "Updating a
+  player by their id updates that player and no other" hold the step definitions
+  to changing only what an update gives, and only for the player it names. A
+  character that cannot be seen is written \u and four hexadecimal digits, and a
+  line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -512,11 +510,11 @@ Feature: Changing what a tournament's player is
       When the player "Sam Someone" is updated
       Then the tournament's player "Sam Someone" has the world ranking name "Samuel Someone"
 
-  Rule: A stream where a player is updated is read as the old site reads it
+  Rule: How a stream where a player is updated is read
 
-    The old site passes over what is kept of a player the tournament does not have, whatever
-    it says, and refuses a stream where a player there is is updated to what cannot be, or
-    updated when archived, so does this.
+    What is kept of a player the tournament does not have is passed over,
+    whatever it says, and a stream where a player there is is updated to what
+    cannot be, or updated when archived, is refused.
 
     Scenario: An update kept of a player the tournament does not have is passed over
       Given a stream where a tournament was created as "Spring Open"

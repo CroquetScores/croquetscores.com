@@ -5,16 +5,14 @@ Feature: Adding a knockout to a tournament
   A knockout is added with an id of its own, a competition name, and the
   shape of its draw: how many places it has, and what each of its rounds is
   the best of. What a draw's shape must be is the draw's to say
-  (`KnockoutDraw.feature`).
+  (`knockout_draw.feature`).
 
   Everything else asked of a competition added is asked of a knockout, and is
-  specified with adding a block (`addBlock.feature`). This says it again only
+  specified with adding a block (`add_block.feature`). This says it again only
   enough to show that it holds for a knockout too.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

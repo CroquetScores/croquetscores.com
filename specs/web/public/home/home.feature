@@ -5,15 +5,15 @@ Feature: The home page lists recent results and upcoming tournaments
   after is a tournament being played now or about to be. So it lists two
   things: the recent results, which are the tournaments a game has been added
   to in the last seven days, the most recently played first
-  (`RecentResults.feature`); and the upcoming tournaments, which are those
+  (`recent_results.feature`); and the upcoming tournaments, which are those
   started in the last two days and not yet finished, or starting within sixty
-  days from today, the soonest started first (`UpcomingTournaments.feature`).
+  days from today, the soonest started first (`upcoming_tournaments.feature`).
   Beneath the upcoming tournaments is the way to every tournament this year,
   for a reader after one further off or long finished.
 
   Above the filter is a list, which only a reader who has opened a tournament
   lately has: the tournaments their device visited, latest first
-  (`visitedTournaments.feature`). It is not narrowed by the filter, nor
+  (`visited_tournaments.feature`). It is not narrowed by the filter, nor
   sorted, since the order it is in is what it is for. A note beside it says
   the filter does not apply to it.
 
@@ -29,7 +29,7 @@ Feature: The home page lists recent results and upcoming tournaments
   leaves out because the room there is wanted for the names. A tablet is
   `40rem` wide, as it is for the navigation (`navigation.feature`). The same
   column is in a year's list (`year.feature`) and a sport's in a year
-  (`yearSport.feature`).
+  (`year_sport.feature`).
 
   A row leads to the tournament's page, at its year, its sport and its
   name, wherever on the row it is pressed but its flag, since a row is read
@@ -59,7 +59,7 @@ Feature: The home page lists recent results and upcoming tournaments
   one has said nothing about the other.
 
   Both lists can be narrowed to a country, to a region of it, and to a sport
-  (`TournamentFilter.feature`), together, since a reader looking for
+  (`tournament_filter.feature`), together, since a reader looking for
   tournaments near them is looking for both kinds. Regions belong to a
   country, so a region is offered once a country has been chosen, and then
   only that country's, and not at all for a country that is not divided into
@@ -82,11 +82,11 @@ Feature: The home page lists recent results and upcoming tournaments
   said nothing about the next. A filter in the page's address is what the
   reader asked for just now, and is shown in place of the one remembered. The
   same filter is remembered for a year's page (`year.feature`) and a sport's
-  (`yearSport.feature`), since it says where the reader plays and not which
+  (`year_sport.feature`), since it says where the reader plays and not which
   page they were on.
 
   The secondary navigation is the years there are tournaments in, newest
-  first (`TournamentYears.feature`), each leading to that year's page, which
+  first (`tournament_years.feature`), each leading to that year's page, which
   lists its tournaments (`year.feature`). They are fitted to the window as
   the admin's years are (`tournaments.feature`):
   as many of the newest as fit on one row are tabs, and the rest are in a
@@ -1038,7 +1038,7 @@ Feature: The home page lists recent results and upcoming tournaments
 
   Rule: The countries are offered in groups, the ones most played in first
 
-    The groups and their order are `countryOrder.feature`'s. A line is drawn
+    The groups and their order are `country_order.feature`'s. A line is drawn
     between them.
 
     Scenario Outline: The countries most played in are offered first
@@ -1553,7 +1553,7 @@ Feature: The home page lists recent results and upcoming tournaments
     page with them, but a table sized by what is in it is as wide in each
     column as its own longest cell, so that the dates of one list were wider
     than the other's and the names began in a different place in each. The
-    columns have the widths a year's months' have (`yearMonths.feature`),
+    columns have the widths a year's months' have (`year_months.feature`),
     enough for the longest dates and the sport's code and the flag, and the
     tables are drawn as a year's are.
 

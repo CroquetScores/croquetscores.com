@@ -1,5 +1,4 @@
-//! A competition's page as it is printed, in a real browser. The TypeScript steps were
-//! `specs/web/public/competition-print/competitionPrint.steps.ts`.
+//! A competition's page as it is printed, in a real browser.
 //!
 //! What the printer is shown is the page under the browser's print rules, which a browser can be
 //! asked to apply to the page on the screen, so that what is checked is what the stylesheet says

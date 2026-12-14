@@ -2,7 +2,7 @@ Feature: The help tells a reader with an iPhone how to put the site on their hom
 
   A reader on an Android phone is offered a button at the foot of the page and
   the browser's own menu for putting the site on the home screen
-  (`webAppManifest.feature`). A reader on an iPhone is offered neither: Safari
+  (`web_app_manifest.feature`). A reader on an iPhone is offered neither: Safari
   never tells a page that the site can be installed, so the site has no
   button to show, and what Safari does offer is in its Share sheet, under a
   name few people look for. So the help says where it is.

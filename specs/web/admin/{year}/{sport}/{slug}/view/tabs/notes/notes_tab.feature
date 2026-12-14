@@ -5,11 +5,11 @@ Feature: The notes tab of a tournament's page
   find on its Notes page (`notes.feature`): the format, a change to the order
   of play, the time of lunch. A manager adds them, edits them as the day
   goes on, and deletes the ones that no longer apply (`view.feature`). Only
-  the tournament's managers are offered it (`AddManagerNote.feature`).
+  the tournament's managers are offered it (`add_manager_note.feature`).
 
   Add Note, above the list, shows the note panel in place of the list to add
   a note, and a note's title or its Edit shows it to edit the note
-  (`notePanel.feature`). Edit
+  (`note_panel.feature`). Edit
   says in a button what the title does, for a reader who does not think to
   press a title, and comes before Delete, so that putting a note right is
   offered ahead of doing away with it. Whenever the panel adds a note or
@@ -17,10 +17,10 @@ Feature: The notes tab of a tournament's page
   now.
 
   The notes are listed by their titles, the most recently written first, as
-  readers see them (`ManagerNotesOfTournament.feature`). A title is plain
+  readers see them (`manager_notes_of_tournament.feature`). A title is plain
   text, and is listed as the words it is, with any Markdown in it not drawn.
 
-  A note deleted is gone for good (`deleteManagerNote.feature`), so Delete
+  A note deleted is gone for good (`delete_manager_note.feature`), so Delete
   asks first, in a modal dialog (`STYLE.md`) titled Delete Note, that names
   the note, says that it cannot be undone, and offers Delete and Cancel.
   Cancel deletes nothing.
@@ -163,7 +163,7 @@ Feature: The notes tab of a tournament's page
     A delete can be refused after it is asked: the tournament archived, or the
     reader no longer one of its managers, since the list was opened. What was
     refused is said above the list, by its code, as a test's Archive refused
-    is said (`tests-tab.feature`), and the list is asked for again, so that it
+    is said (`tests_tab.feature`), and the list is asked for again, so that it
     says what the notes are now.
 
     Scenario: A delete refused is said above the list

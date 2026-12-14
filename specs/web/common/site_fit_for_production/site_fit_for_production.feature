@@ -1,30 +1,28 @@
 @postgres
-Feature: The Rust site, as it is deployed, sends its email, limits its pages and keeps its log
+Feature: The site, as it is deployed, sends its email, limits its pages and keeps its log
 
-  Three things the TypeScript site does at run time are now done by the Rust
-  site program as well (src/bin/site.rs): it sends the email queue every 10
-  seconds while it is listening, it refuses an address that asks for more
-  pages in a minute than the settings allow, and it keeps a copy of its log at
-  Warn and worse in the database for an administrator to read. Each is
-  specified on its own (`email_queue_sending.feature`,
-  `postgres_email_queue.feature`, `page_rate_limit.feature`,
-  `postgres_server_log.feature`), against parts put together by the scenarios
-  themselves. Nothing yet says that the site program puts them together: each
-  was taken out of the site and every scenario of `specs/web` and of
-  `specs/web` still passed.
+  Three things are done at run time by the site program (src/bin/site.rs): it
+  sends the email queue every 10 seconds while it is listening, it refuses an
+  address that asks for more pages in a minute than the settings allow, and it
+  keeps a copy of its log at Warn and worse in the database for an
+  administrator to read. Each is specified on its own
+  (`email_queue_sending.feature`, `postgres_email_queue.feature`,
+  `page_rate_limit.feature`, `postgres_server_log.feature`), against parts put
+  together by the scenarios themselves. Nothing yet says that the site program
+  puts them together: each was taken out of the site and every scenario of
+  `specs/web` and of `specs/web` still passed.
 
   These scenarios are of the site as a process, known only by its address, as
-  every scenario of `specs/web` is. Every site the harness starts has the
-  test control, and a site with the control never sends the queue, as the
-  TypeScript site never does, because what it queued is what a scenario reads.
-  So the scenarios of sending need a site started with no token, which the
-  harness cannot start today: it waits for the control to answer before it
-  says a site is up. "A site with no test control" is a site the harness
-  starts with no token and waits on its health check for instead; it is the
-  one new thing the harness needs. Such a site writes what it sends to files,
-  since it is given no mail server, in the folder a site with no mail server
-  writes them in: the folder a site can be told to write them in is read only
-  by a site with the test control.
+  every scenario of `specs/web` is. Every site the harness starts has the test
+  control, and a site with the control never sends the queue, because what it
+  queued is what a scenario reads. So the scenarios of sending need a site
+  started with no token, which the harness cannot start today: it waits for
+  the control to answer before it says a site is up. "A site with no test
+  control" is a site the harness starts with no token and waits on its health
+  check for instead; it is the one new thing the harness needs. Such a site
+  writes what it sends to files, since it is given no mail server, in the
+  folder a site with no mail server writes them in: the folder a site can be
+  told to write them in is read only by a site with the test control.
 
   The limit on pages is usually far above what the scenarios ask for, so that
   a run of them from one address is not refused; here a site is told a small

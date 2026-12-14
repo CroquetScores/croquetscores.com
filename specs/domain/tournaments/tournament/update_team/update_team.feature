@@ -8,12 +8,12 @@ Feature: Changing what a tournament's team is
   or not, is refused as it is when a team is added. A team's own name or
   short name, written with other capitals, is its own, and not another's.
 
-  The effect on tests is specified with the tests, which come after the teams. A test is
-  called by the short names of its teams (`addTest.feature`), so a
-  team given a new short name gives every test it is in a new name with it.
-  The tests keep their slugs, as a competition renamed keeps its own. An
-  archived test keeps the name archiving gave it (`archiveCompetition.feature`),
-  so that the name it had stays free for a test made after it.
+  The effect on tests is specified with the tests, which come after the teams. A
+  test is called by the short names of its teams (`add_test.feature`), so a team
+  given a new short name gives every test it is in a new name with it. The tests
+  keep their slugs, as a competition renamed keeps its own. An archived test
+  keeps the name archiving gave it (`archive_competition.feature`), so that the
+  name it had stays free for a test made after it.
 
   The team is found by its id. An id that is no team's in the tournament is
   refused rather than taken as a new team, since adding a team is a thing of
@@ -25,10 +25,8 @@ Feature: Changing what a tournament's team is
 
   An update that changes nothing records nothing, because nothing happened.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -219,11 +217,11 @@ Feature: Changing what a tournament's team is
       When the team "Australia" is updated
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a team is updated is read as the old site reads it
+  Rule: How a stream where a team is updated is read
 
-    The old site passes over what is kept of a team the tournament does not have, whatever it
-    says, and refuses an update of a team that is archived, since an archived team can only be
-    restored. So does this.
+    What is kept of a team the tournament does not have is passed over, whatever
+    it says, and an update of a team that is archived is refused, since an
+    archived team can only be restored. So does this.
 
     Scenario: An update kept of a team the tournament does not have is passed over
       Given a stream where a tournament was created in the format "Teams"

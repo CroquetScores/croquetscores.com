@@ -1,14 +1,13 @@
 @postgres
 Feature: The tournaments that changed year, for an app
 
-  An app keeps a year's tournaments as it was told them (`tournaments_for_apps`),
-  and an organiser can move a tournament to another year. The app would go on
-  holding one that has left the year, and would never ask for one that has
-  come into a year it already read, so it asks the API which tournaments have
-  changed their year (`changedYear.feature` of the TypeScript site, under
-  `specs/web/api/v1`), and the application answers it in the same terms as a
-  year's tournaments: a page at a time, with how many there are in all and
-  when the list last changed.
+  An app keeps a year's tournaments as it was told them
+  (`tournaments_for_apps`), and an organiser can move a tournament to another
+  year. The app would go on holding one that has left the year, and would never
+  ask for one that has come into a year it already read, so it asks the API
+  which tournaments have changed their year, and the application answers it in
+  the same terms as a year's tournaments: a page at a time, with how many there
+  are in all and when the list last changed.
 
   Each is answered by its id, with the year it was in before it came into the
   year it is in now, that year, and when it came into it. A tournament moved
@@ -32,10 +31,8 @@ Feature: The tournaments that changed year, for an app
   When the list last changed is when the latest of all of them came into its
   year, on every page. Where there are none, nothing is said of it.
 
-  The TypeScript site refuses a website that is not text as
-  `TournamentsChangedYear.NotText`; here it is text by its type, so there is
-  nothing of that to refuse. A page or a size that cannot be asked is refused
-  by its own code rather than asked of the read model.
+  A page or a size that cannot be asked is refused by its own code rather
+  than asked of the read model.
 
   The tournaments that changed year are for anybody, so nobody need be signed
   in to ask, and every scenario here asks with nobody signed in. Where a

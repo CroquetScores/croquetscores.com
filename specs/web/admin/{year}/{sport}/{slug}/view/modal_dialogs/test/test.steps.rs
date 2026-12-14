@@ -1,8 +1,7 @@
 //! The test dialog (`test.feature`), open over a tournament's Tests tab. What it shares with the
 //! player dialog, being a modal dialog of the same kind, is said once for all in
 //! `player.steps.rs`, and what finds a field by its label and reads what it says in
-//! `new.steps.rs`; these are what it adds: the teams it offers, its days, and what was kept. The
-//! TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/test/test.steps.ts`.
+//! `new.steps.rs`; these are what it adds: the teams it offers, its days, and what was kept.
 use std::sync::Mutex;
 
 use cucumber::{given, then, when};
@@ -216,7 +215,7 @@ async fn comes_after(world: &mut WebWorld, later: String, earlier: String) {
     let box_of = async |label: &str| {
         let field = field_of(world, label);
         // Measured once it is on the page, since Playwright for Rust does not wait for it before
-        // it measures, as Playwright for TypeScript does.
+        // it measures, as Playwright for JavaScript does.
         attached(&field).await;
         field
             .bounding_box()
@@ -300,8 +299,6 @@ async fn shape_of(world: &WebWorld, tournament: &str, name: &str) -> KeptCompeti
 
 #[then(expr = "{string} has the test {string}")]
 async fn has_the_test(world: &mut WebWorld, tournament: String, name: String) {
-    // The TypeScript retries a wait that is itself retried for as long, which comes to the one
-    // wait: a failure of the inner is only reported once the outer's time is up too.
     shape_of(world, &tournament, &name).await;
 }
 

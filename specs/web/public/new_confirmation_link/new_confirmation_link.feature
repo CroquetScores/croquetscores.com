@@ -19,7 +19,7 @@ Feature: A reader whose confirmation link has expired gets a new one
 
   The button carries a request id, minted when the page draws it, so that a
   double press asks once: the operation answers the second as it answered the
-  first and sends nothing more (`SendConfirmationLinkAgain.feature`). An id
+  first and sends nothing more (`send_confirmation_link_again.feature`). An id
   minted at the pressing would be a new one each time, and every press would
   be a fresh asking.
 

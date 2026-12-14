@@ -3,7 +3,7 @@ Feature: Refusing a request addressed to a website nobody set up
 
   One server answers for croquetscores.com, try.croquetscores.com,
   gateballscores.com and try.gateballscores.com, and which of them a request is
-  for is read from the host it was addressed to (`Website.feature`). Everything
+  for is read from the host it was addressed to (`website.feature`). Everything
   the site shows follows from that: the tournaments, the sports on offer, the
   banner a try website carries, the name the site is called, and the address in
   every link it writes.
@@ -19,7 +19,7 @@ Feature: Refusing a request addressed to a website nobody set up
   read, counted or written for a request that is not for any website.
 
   The host is the one the reader typed. Behind the proxy the site is told to
-  trust (`trustedProxy.feature`) that is the host the proxy forwards, and these
+  trust (`trusted_proxy.feature`) that is the host the proxy forwards, and these
   scenarios ask as something in front of the site does.
 
   Rule: A request for a website there is is served

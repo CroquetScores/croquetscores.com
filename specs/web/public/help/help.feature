@@ -11,7 +11,7 @@ Feature: The help is read in the language the site is shown in
   Scenarios here read pages and nothing more, so none need a browser. They ask
   the running site, and where a help that lacks a page or a picture is wanted
   they tell it where to read its help from, as a site that has the test control
-  may be told (`Config.feature`), with a folder that has just the pages and
+  may be told (`config.feature`), with a folder that has just the pages and
   pictures the scenario is about.
 
   Rule: A page is shown in the language of the site

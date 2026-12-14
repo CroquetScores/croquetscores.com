@@ -3,27 +3,27 @@ Feature: An app lists the games of a golf croquet world ranking player
 
   An app that follows golf croquet asks the API for the games a world ranking
   player has played, at `/api/v1/gc/world-ranking-players/{id}/games`, where
-  the list of the players (`worldRankingPlayers.feature`, beside the other
+  the list of the players (`world_ranking_players.feature`, beside the other
   golf croquet features) says to ask. The player is named by the id the site
   gave it.
 
-  This is the golf croquet twin of `ac/world-ranking-player-games/worldRankingPlayerGames.feature`
-  and keeps to it wherever golf croquet can. A game is the player's when a
-  player of a golf croquet tournament is the world ranking player, which the
-  tournament's player is found to be by the name the rankings know them by,
-  and where two world ranking players have that name, by who the tournament's
-  player represents and where the tournament is played
-  (`TournamentContents.feature`). A tournament's player the rankings' names do
-  not tell apart is nobody's, since a game given to the wrong one is worse than
-  a game left out. It does not matter whether the competition counts
-  towards the world rankings: every game is listed. A game in a test between
-  teams is the player's when they played it for their team, and is told as any
-  other game is. Each is told from the player's side: its id and the ids of
-  its tournament and competition, whether the player won, the player's score
-  and the opponent's as they were typed, the opponent's name and, where the
-  opponent is a world ranking player too, their id, whether it was drawn,
-  whether it was archived or withdrawn, when it was added, when it last
-  changed, and a mark of its own.
+  This is the golf croquet twin of
+  `ac/world-ranking-player-games/world_ranking_player_games.feature` and keeps
+  to it wherever golf croquet can. A game is the player's when a player of a
+  golf croquet tournament is the world ranking player, which the tournament's
+  player is found to be by the name the rankings know them by, and where two
+  world ranking players have that name, by who the tournament's player
+  represents and where the tournament is played (`tournament_contents.feature`).
+  A tournament's player the rankings' names do not tell apart is nobody's, since
+  a game given to the wrong one is worse than a game left out. It does not
+  matter whether the competition counts towards the world rankings: every game
+  is listed. A game in a test between teams is the player's when they played it
+  for their team, and is told as any other game is. Each is told from the
+  player's side: its id and the ids of its tournament and competition, whether
+  the player won, the player's score and the opponent's as they were typed, the
+  opponent's name and, where the opponent is a world ranking player too, their
+  id, whether it was drawn, whether it was archived or withdrawn, when it was
+  added, when it last changed, and a mark of its own.
 
   The opponent is named as the rankings name them where they are a world
   ranking player, and by the name the tournament keeps them under where not,
@@ -37,9 +37,9 @@ Feature: An app lists the games of a golf croquet world ranking player
   longer counts.
 
   The list follows the conventions of the other reads
-  (`worldRankingPlayers.feature`): pages of at most 100, what changed since a moment, a mark of the answer and of each game, a reply of
-  not modified where the app already has it, no key needed, and a key that
-  does not work refused.
+  (`world_ranking_players.feature`): pages of at most 100, what changed since a
+  moment, a mark of the answer and of each game, a reply of not modified where
+  the app already has it, no key needed, and a key that does not work refused.
 
   No browser is needed: these scenarios send plain requests.
 

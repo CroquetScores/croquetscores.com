@@ -1,7 +1,6 @@
-//! The public API's answer to what a key may do in a tournament (`permissions.feature`), asked as an
-//! app asks: plain requests, with the key as a bearer token. A key is made as its owner makes one,
-//! by the page that makes them, so that nothing of the site's code is named here. The TypeScript
-//! was `specs/web/api/v1/permissions/permissions.steps.ts`.
+//! The public API's answer to what a key may do in a tournament (`permissions.feature`), asked as
+//! an app asks: plain requests, with the key as a bearer token. A key is made as its owner makes
+//! one, by the page that makes them, so that nothing of the site's code is named here.
 use cucumber::{then, when};
 use serde_json::{Value, json};
 
@@ -31,7 +30,7 @@ pub fn bare(world: &WebWorld, name: &str) -> String {
 
 /// Asks for `path` as the website's own page asks, with the session of the reader the scenario
 /// signed in, and keeps what it lists as the answer the steps read: which is how a manager sees
-/// what the API was asked to change. The TypeScript writes this out in each file that lists.
+/// what the API was asked to change.
 ///
 /// # Panics
 ///

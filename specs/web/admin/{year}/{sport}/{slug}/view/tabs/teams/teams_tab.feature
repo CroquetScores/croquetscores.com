@@ -7,7 +7,7 @@ Feature: The teams tab of a tournament's page
   tournament's teams, adds them, corrects them, puts them in order, archives
   the ones added by mistake and restores them.
 
-  It does what the Players tab does (`players-tab.feature`), for teams rather
+  It does what the Players tab does (`players_tab.feature`), for teams rather
   than players, and what is said there is said here unless this says
   otherwise. Add Team, above the list, opens the team dialog to add teams,
   and a team's Edit opens it to change the team (`team.feature`). Whenever
@@ -16,20 +16,20 @@ Feature: The teams tab of a tournament's page
   A team has players of its own, which are on a page of its own
   (`view.feature` beneath the team), so each team in use offers View as well,
   which leads to that page, and its name leads there too, as a test's name
-  leads to its page (`tests-tab.feature`), since going to a team's players is
+  leads to its page (`tests_tab.feature`), since going to a team's players is
   what a team is mostly pressed for. Edit comes before View, as it does for a
-  competition (`competitions-tab.feature`), so that what is done to a team is
+  competition (`competitions_tab.feature`), so that what is done to a team is
   offered ahead of going to it.
 
   The teams in use come first, in the tournament's order
-  (`TeamsOfTournament.feature`). Each says its name, then its short name, and
+  (`teams_of_tournament.feature`). Each says its name, then its short name, and
   then its flag where it flies one, as "Australia (AUS)" and then the flag,
   and offers Edit, View, Archive, Up and Down, Up and Down last and shown as
   arrows, as a player's are. The flag is shown as its picture, and is named
   for a reader who cannot see it by the country it is the flag of, in the
   reader's language.
 
-  A team playing in a test in use cannot be archived (`archiveTeam.feature`),
+  A team playing in a test in use cannot be archived (`archive_team.feature`),
   so such a team is not offered Archive. A team whose only tests are archived
   is offered it. Archiving a team loses nothing: its players stay with it and
   come back when it is restored. So Archive does not ask first, and nor do Up,
@@ -44,7 +44,7 @@ Feature: The teams tab of a tournament's page
   The tab has no address of its own (`view.feature`), so a scenario opens the
   tournament's page, whose first tab this is, which is what opening the teams
   of a tournament does. Unless a scenario says otherwise, a team's short name
-  is the first three letters of its name in capitals (`Team.feature`).
+  is the first three letters of its name in capitals (`team.feature`).
 
   Background:
     Given a viewport 375 pixels wide
@@ -424,7 +424,7 @@ Feature: The teams tab of a tournament's page
   Rule: A world ranking officer who does not manage the tournament is shown its teams, to reach their players
 
     A world ranking officer may change any team player's world ranking name
-    (`changeTeamPlayerWorldRankingName.feature`), and reaches them through
+    (`change_team_player_world_ranking_name.feature`), and reaches them through
     their teams. So where it does not manage the tournament it is shown every
     team, and offered only the way to each team's page, not to add, change,
     archive, restore or move one.

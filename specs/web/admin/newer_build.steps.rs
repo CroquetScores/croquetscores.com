@@ -1,5 +1,4 @@
-//! The admin's offer to reload once the site has been deployed again (`newer_build.feature`). The
-//! TypeScript was `specs/web/admin/newerBuild.steps.ts`.
+//! The admin's offer to reload once the site has been deployed again (`newer_build.feature`).
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::WaitForOptions;
@@ -22,7 +21,7 @@ fn offer(world: &WebWorld) -> Locator {
     world.page().locator("[data-newer-build]")
 }
 
-/// Waits for the offer to reload, for as long as the TypeScript waits: fifteen seconds.
+/// Waits fifteen seconds for the offer to reload.
 ///
 /// # Panics
 ///

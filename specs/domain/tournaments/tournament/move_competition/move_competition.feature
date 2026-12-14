@@ -1,6 +1,6 @@
 Feature: Moving a tournament's competition up or down
 
-  A tournament lists its competitions lowest order first (`addBlock.feature`),
+  A tournament lists its competitions lowest order first (`add_block.feature`),
   and a manager puts them in the order that suits the tournament by moving
   one up or down a place at a time. Moving is the same for a block, a
   knockout and a Swiss, since what moves is the competition's place in the
@@ -22,15 +22,15 @@ Feature: Moving a tournament's competition up or down
   in, and then makes the move. Spacing them out is recorded, since every
   competition's order changes, and the move is recorded after it.
 
-  An archived competition is out of the way (`archiveCompetition.feature`),
-  and a list of the ones in use does not show it, so moving a place passes
-  over it: the competition above or below is the nearest one that is not
-  archived. An archived competition is listed last whatever its order
-  (`archiveCompetition.feature`), but a competition added after it is given a
+  An archived competition is out of the way (`archive_competition.feature`), and
+  a list of the ones in use does not show it, so moving a place passes over it:
+  the competition above or below is the nearest one that is not archived. An
+  archived competition is listed last whatever its order
+  (`archive_competition.feature`), but a competition added after it is given a
   higher order, so by order one can lie between two in use. Its order still
   counts, so no order is ever given twice, and one lying between two
-  competitions in use is where the room between them ends. An archived competition can only be
-  restored, so moving one is refused.
+  competitions in use is where the room between them ends. An archived
+  competition can only be restored, so moving one is refused.
 
   Moving the first competition up, or the last one down, records nothing,
   because there is nowhere for it to go: a button pressed twice is not a
@@ -40,10 +40,8 @@ Feature: Moving a tournament's competition up or down
   competition in one is refused, and only its managers can move one
   (`only_managers.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -370,7 +368,7 @@ Feature: Moving a tournament's competition up or down
       When the competition "Block B" is moved up
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a competition is moved is read as the old site reads it
+  Rule: How a stream where a competition is moved is read
 
     Scenario: A move kept of a competition the tournament does not have is passed over
       Given a stream where a tournament was created as "Spring Open"

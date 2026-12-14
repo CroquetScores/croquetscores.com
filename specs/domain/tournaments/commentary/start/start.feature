@@ -5,18 +5,18 @@ Feature: Starting a commentary
   rather than as a part of its tournament: a tournament is read on every one
   of its pages, and none of them needs its commentaries' starts or comments
   but through the read model of a tournament's commentaries
-  (`CommentariesByTournament.feature`), as a manager's notes are kept
+  (`commentaries_by_tournament.feature`), as a manager's notes are kept
   (`add.feature`). The commentary's id is given it by whatever starts it, and
   names its stream. Starting it is its first event, and says which
-  tournament it is on, its title (`CommentaryTitle.feature`), its slug, and
+  tournament it is on, its title (`commentary_title.feature`), its slug, and
   its writer.
 
   A commentary is one writer's account of the play, under their name, so the
   account that starts it is its writer and the only account that may write
   in it: change its title, add a comment, edit one or delete one
-  (`changeTitle.feature`, `addComment.feature`, `editComment.feature`,
-  `deleteComment.feature`). Who may start one is the tournament's to say
-  (`writeCommentary.feature`): any account, but not on an archived
+  (`change_title.feature`, `add_comment.feature`, `edit_comment.feature`,
+  `delete_comment.feature`). Who may start one is the tournament's to say
+  (`write_commentary.feature`): any account, but not on an archived
   tournament.
 
   No two commentaries on a tournament have the same title, since a reader
@@ -26,18 +26,16 @@ Feature: Starting a commentary
   Two titles that are not the same can still make the same slug, as "Böck"
   and "Bock" do, and a slug another commentary on the tournament has is
   followed by "-01", then "-02", up to "-99", as a competition's is
-  (`addBlock.feature`), and should all of them be taken, by the commentary
+  (`add_block.feature`), and should all of them be taken, by the commentary
   id's own characters. The page where a commentary is started is found at
-  "commentaries/create" (`startCommentary.feature` on the web), so "create"
+  "commentaries/create" (`start_commentary.feature` on the web), so "create"
   is taken as if a commentary had it. The commentary is told which titles
   and which slugs the tournament's other commentaries have by whatever
   starts it, which has them from the read model of a tournament's
   commentaries.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -125,10 +123,9 @@ Feature: Starting a commentary
 
   Rule: A stream that did not begin by starting a commentary is not a commentary's
 
-    Every commentary's stream begins by starting it, so one that does not was never a
-    commentary's, and the old site finds out when something asks the commentary who
-    wrote it. Here it is found out when the commentary is rebuilt, and refused, and not
-    made into half of a commentary.
+    Every commentary's stream begins by starting it, so one that does not was
+    never a commentary's. Here it is found out when the commentary is rebuilt,
+    and refused, and not made into half of a commentary.
 
     Scenario: A stream that begins with something other than starting is refused
       Given a stream that begins with a comment being added
@@ -142,9 +139,9 @@ Feature: Starting a commentary
 
   Rule: A stream with something in it that cannot be read is refused
 
-    The old site refuses to read what was kept when an account, a tournament, a title, a
-    slug, a comment or a moment in it is not what it would have made, and so does this,
-    whole, rather than making half of a commentary from what could be read.
+    What was kept is refused, whole, when an account, a tournament, a title, a
+    slug, a comment or a moment in it is not what making it would have made,
+    rather than making half of a commentary from what could be read.
 
     Scenario Outline: What a commentary was started with that cannot be read is refused
       Given a stream where the commentary "Day one" was started
@@ -181,9 +178,9 @@ Feature: Starting a commentary
 
   Rule: An edit or a deletion of a comment named by what is not an id is passed over
 
-    The old site finds the comment an edit or a deletion is of by the words the event has
-    it in, and reads nothing of an edit that finds none, so a kept edit or deletion of a
-    comment that is not there changes nothing, whatever it says, as it did.
+    The comment an edit or a deletion is of is found by the words the event has
+    it in, and nothing is read of an edit that finds none, so a kept edit or
+    deletion of a comment that is not there changes nothing, whatever it says.
 
     Scenario Outline: What happened to a comment that was named by what is not an id changes nothing
       Given a stream where the commentary "Day one" was started

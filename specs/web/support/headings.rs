@@ -1,7 +1,6 @@
 //! A heading as it is laid out, for the steps of a block's grid and its summary: the words of a
 //! heading of more than one are parted by line breaks rather than spaces, which leave nothing
-//! between them in its text, so a heading is read a line at a time. The TypeScript harness's was
-//! `specs/web/support/headings.ts`.
+//! between them in its text, so a heading is read a line at a time.
 use playwright_rs::Locator;
 
 /// Each line of `heading` as it is laid out, trimmed.

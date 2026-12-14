@@ -4,7 +4,7 @@ Feature: A player's page shows their games and their competitions
   A tournament's players' page leads to each player's own, at its address
   followed by the player's slug, as "/2026/ac/spring-open/players/sam-someone"
   (`players.feature`). It is headed by the player's name, and shows two
-  things (`PublicPlayerOfTournament.feature`).
+  things (`public_player_of_tournament.feature`).
 
   Their games, the most recently added first, each said as the player played
   it: "beat", "lost to" or "drew with", the opponent's name, and the score,
@@ -15,7 +15,7 @@ Feature: A player's page shows their games and their competitions
   A game that counts for nothing, because it was withdrawn or because the
   player or their opponent has withdrawn from the competition it was played
   in, is listed, since it was played, but struck through and said to be
-  withdrawn (`PublicPlayerOfTournament.feature`).
+  withdrawn (`public_player_of_tournament.feature`).
 
   Their competitions, the last of the tournament's first, each leading to the
   competition's page, which does not exist yet and so answers `404` until the

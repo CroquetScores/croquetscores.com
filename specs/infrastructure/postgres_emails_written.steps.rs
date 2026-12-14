@@ -21,7 +21,7 @@ use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use tokio::sync::Notify;
 
-/// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment without the milliseconds.
 ///
 /// # Panics
 ///

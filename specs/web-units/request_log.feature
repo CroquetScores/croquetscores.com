@@ -1,14 +1,14 @@
 Feature: Every request is logged
 
-  Every request is logged as it arrives and once it is answered, as Fastify
-  logs each request the TypeScript site answers, so that the log says what was
-  asked of the site whether or not anything went wrong with it. Both lines name
-  the request by the same id, which every other line the request writes names
-  it by too, so that what one request did can be found among the rest.
+  Every request is logged as it arrives and once it is answered, so that the
+  log says what was asked of the site whether or not anything went wrong with
+  it. Both lines name the request by the same id, which every other line the
+  request writes names it by too, so that what one request did can be found
+  among the rest.
 
   The address is logged as address_to_log.feature says, without what lets
   somebody act as a reader. Where it came from is the address it is counted as
-  coming from (trustedProxy.feature): the connection's, or the one a proxy the
+  coming from (trusted_proxy.feature): the connection's, or the one a proxy the
   site believes says it forwarded the request for.
 
   Rule: A request is logged as it arrives

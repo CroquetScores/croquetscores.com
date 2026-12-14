@@ -1,8 +1,7 @@
 //! The team dialog (`team.feature`), and the team player dialog on a team's page
 //! (`team_player.feature`). What they share with the player dialog, being modal dialogs of the
 //! same kind, is said once for all in `player.steps.rs`; these are what they add: what a field is
-//! described by, and what was kept. The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/team/team.steps.ts`.
+//! described by, and what was kept.
 use cucumber::then;
 
 use crate::support::kept::{KeptTeam, kept_of};
@@ -64,8 +63,6 @@ async fn team_called(world: &WebWorld, tournament: &str, name: &str) -> Result<K
 #[then(expr = "{string} has the team {string}")]
 async fn has_the_team(world: &mut WebWorld, tournament: String, name: String) {
     let world = &*world;
-    // The TypeScript retries a wait that is itself retried for as long, which comes to the one
-    // wait: a failure of the inner is only reported once the outer's time is up too.
     eventually(world, || async {
         team_called(world, &tournament, &name).await.map(|_| ())
     })

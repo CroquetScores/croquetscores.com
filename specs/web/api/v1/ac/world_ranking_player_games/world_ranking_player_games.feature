@@ -3,13 +3,13 @@ Feature: An app lists the games of an association croquet world ranking player
 
   An app that follows association croquet asks the API for the games a world
   ranking player has played, at `/api/v1/ac/world-ranking-players/{id}/games`,
-  where the list of the players (`worldRankingPlayers.feature`) says to ask.
+  where the list of the players (`world_ranking_players.feature`) says to ask.
   The player is named by the id the site gave it, which stays the same when the
   rankings change its number.
 
   A game is the player's when a player of an association croquet tournament is
   the world ranking player, which the tournament's player is found to be by the
-  name the rankings know them by (`TournamentContents.feature`). It
+  name the rankings know them by (`tournament_contents.feature`). It
   does not matter whether the competition counts towards the world rankings:
   every game is listed. A game in a test between teams is the player's when
   they played it for their team, and is told as any other game is. Each is
@@ -31,7 +31,7 @@ Feature: An app lists the games of an association croquet world ranking player
   longer counts.
 
   The list follows the conventions of the other reads
-  (`worldRankingPlayers.feature`): pages of at most 100, what changed since a
+  (`world_ranking_players.feature`): pages of at most 100, what changed since a
   moment, a mark of the answer and of each game, a reply of not modified where
   the app already has it, no key needed, and a key that does not work refused.
 

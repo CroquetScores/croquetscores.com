@@ -26,7 +26,7 @@ Feature: Keeping emails to be sent in the same transaction as what they are abou
   is handed the kind, the language and what fills it in, and hands back a
   subject and a body. The queue knows what an email is and when it goes; what
   it says is the web layer's, alongside every other word the site shows a
-  reader, and is specified with the writer (`emailWriter.feature`). The queue
+  reader, and is specified with the writer (`email_writer.feature`). The queue
   names only what it asks of a writer, which the application declares, so
   that nothing here reaches into the web layer.
 
@@ -53,7 +53,7 @@ Feature: Keeping emails to be sent in the same transaction as what they are abou
   Sending is handed the moment it is sending at, and sends what is due by
   then, rather than reading a clock, because nothing below the web layer reads
   one. What runs the sending, and how often, is the web layer's
-  (`emailQueueSending.feature`).
+  (`email_queue_sending.feature`).
 
   Background:
     Given an email queue

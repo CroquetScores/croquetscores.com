@@ -183,34 +183,26 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   the same machine, and websites of the scenario's own, a mail sender the
   scenario can read and take down, and a clock the scenario sets.
 
-  The Rust port has the script one rule at a time. It has every rule of
-  the TypeScript site's feature: it checks what it is told and the folder it is given, says
-  where they are wrong, and writes each public tournament of the two websites
-  to a file at its address that says what the tournament is, who played in it
-  and what was played. A file of a tournament played by teams says its teams,
-  their players and its tests in place of players and competitions. A file is
-  written only where it has changed, under a name of its own until it is
-  whole, and one whose tournament is no longer public is removed, and the run
-  says how many it wrote, left as they were and removed. Two tournaments at
-  one address are not refused,
-  as the TypeScript site's feature has no rule that asks for it. A competition that is archived is left out, as
-  the pages leave it out. The folder is pulled from its remote before anything
-  is written, and what the run changed is committed and pushed after. A
-  failure is emailed to the administrator. A test run writes the files and
-  calls no Git command. A run reads only the tournaments that have changed
-  since the last run exported them, unless it is told `--all`, and says how
-  many are public, how many it will read, how the reading goes and how many it
-  read; a test run keeps no record. The email's words being escaped, the remote's host left out of it, and a test
-  run told it is one before the folder or failing, are scenarios the
-  TypeScript site's feature does not have, as are a run of every tournament
-  keeping a record and one of another layout being read whole. The scenarios
-  of a tournament played by teams set it up in the steps the public pages'
-  features use, which name the team and the test looked at and not the
-  tournament, and a player of a test's game is named with their team. That no
-  flag is in the file is said of a flag a team flies, since the TypeScript
-  site's feature looks for a picture of one that no page's reading has. The change made while the tournaments
-  are read is made once the first has been read, where the TypeScript site's
-  feature makes it before.
+  The script checks what it is told and the folder it is given, says where they
+  are wrong, and writes each public tournament of the two websites to a file at
+  its address that says what the tournament is, who played in it and what was
+  played. A file of a tournament played by teams says its teams, their players
+  and its tests in place of players and competitions. A file is written only
+  where it has changed, under a name of its own until it is whole, and one whose
+  tournament is no longer public is removed, and the run says how many it wrote,
+  left as they were and removed. Two tournaments at one address are not refused.
+  A competition that is archived is left out, as the pages leave it out. The
+  folder is pulled from its remote before anything is written, and what the run
+  changed is committed and pushed after. A failure is emailed to the
+  administrator. A test run writes the files and calls no Git command. A run
+  reads only the tournaments that have changed since the last run exported them,
+  unless it is told `--all`, and says how many are public, how many it will
+  read, how the reading goes and how many it read; a test run keeps no record.
+  The scenarios of a tournament played by teams set it up in the steps the
+  public pages' features use, which name the team and the test looked at and not
+  the tournament, and a player of a test's game is named with their team. That
+  no flag is in the file is said of a flag a team flies. The change made while
+  the tournaments are read is made once the first has been read.
 
   A scenario's tournament is created on the website its request came to,
   which is "croquetscores.com" where it says no other, and is played in the
@@ -454,7 +446,7 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And the file "2026/ac/spring-open.json" is read
       Then the file says the tournament is not international
 
-    Scenario: The file is laid out as the TypeScript site lays it out
+    Scenario: The file is laid out in full
       When the export script is run with "--folder export"
       Then the file "2026/ac/spring-open.json" is, with the id the site keeps "Spring Open" by:
         """
@@ -699,7 +691,7 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And the file "2026/ac/spring-open.json" is read
       Then the first game of "Block A" is withdrawn
 
-    Scenario: A game is laid out as the TypeScript site lays it out
+    Scenario: A game is laid out in full
       Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       When the export script is run with "--folder export"
       Then the file "2026/ac/spring-open.json" says of its competitions, with the ids the site keeps "Spring Open" by:
@@ -811,7 +803,7 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And the file "2026/ac/spring-open.json" is read
       Then the second match of "Plate" is between "Chris Third" and "Dana Fourth"
 
-    Scenario: A knockout is laid out as the TypeScript site lays it out
+    Scenario: A knockout is laid out in full
       Given the knockout is to have a draw of 2 places
       And its first round is to be the best of 3
       And "organiser@example.com" has added the knockout "Finals"
@@ -883,7 +875,7 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
       And the file "2026/ac/spring-open.json" is read
       Then the first game of "Open Swiss" is between "Sam Someone" and "Alex Another"
 
-    Scenario: A Swiss with a withdrawn game is laid out as the TypeScript site lays it out
+    Scenario: A Swiss with a withdrawn game is laid out in full
       Given "organiser@example.com" has added the Swiss "Open Swiss"
       And the competition looked at is "Open Swiss"
       And "Sam Someone" is entered in the competition

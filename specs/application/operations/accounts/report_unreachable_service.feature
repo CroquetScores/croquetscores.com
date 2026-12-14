@@ -2,11 +2,11 @@
 Feature: Telling the administrator a service the site needs cannot be reached
 
   Registering asks reCAPTCHA whether whoever is registering is a person, and
-  confirming an address and setting a new password ask Have I Been Pwned
-  whether a password has been breached. When one of them cannot be reached,
-  what asked it goes no further, and the reader is told to try again later
-  (`registrationsSuspended.feature`, not yet ported). The administrator is told as well, so
-  that the site is not quietly turning people away.
+  confirming an address and setting a new password ask Have I Been Pwned whether
+  a password has been breached. When one of them cannot be reached, what asked
+  it goes no further, and the reader is told to try again later. The
+  administrator is told as well, so that the site is not quietly turning people
+  away.
 
   They are told at most once an hour for each service, so that an outage does
   not bury them in email, and each email says which service it was and when.

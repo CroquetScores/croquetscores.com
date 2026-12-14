@@ -1,13 +1,12 @@
 @postgres
 Feature: A summary of the last day's log, emailed to the administrator each morning
 
-  The administrator reads the server's log once a day to learn what went
-  wrong while nobody was looking (`operations.md`), and a task that depends on
-  being remembered is one that is missed on the days it matters. This script
-  does the reading and says what it found, so that the day starts with an
-  email and not with a job. Cron runs it at five in the morning on the server,
-  as it runs the export of the tournaments (the TypeScript site's
-  `exportTournamentsCli.feature`).
+  The administrator reads the server's log once a day to learn what went wrong
+  while nobody was looking (`operations.md`), and a task that depends on being
+  remembered is one that is missed on the days it matters. This script does
+  the reading and says what it found, so that the day starts with an email and
+  not with a job. Cron runs it at five in the morning on the server, as it
+  runs the export of the tournaments (`export_tournaments_cli.feature`).
 
   It is told nothing. It reads the entries written in the last 24 hours at
   Warn or more severe, from the log kept in the database
@@ -17,9 +16,8 @@ Feature: A summary of the last day's log, emailed to the administrator each morn
   A summary is not the log. It groups entries that are the same fault into
   one, says how many there were and when the first and the last were written,
   puts what most needs looking at first, and gives the reference of an entry
-  so that it can be found at /admin/administrator/logs (the TypeScript site's
-  `logs.feature`). The log is where the administrator goes to see more, and
-  the email says where to look.
+  so that it can be found at /admin/administrator/logs. The log is where the
+  administrator goes to see more, and the email says where to look.
 
   An email is sent on a quiet day too, saying that nothing was written at Warn
   or more severe. This is deliberate and goes against the export, which says
@@ -41,10 +39,6 @@ Feature: A summary of the last day's log, emailed to the administrator each morn
   summary was. Where the email cannot be sent the script ends with a failure,
   which cron records in the log of the last run (`exporting-tournaments.md` §3
   is the same).
-
-  What Claude is asked, what the email says and what the script says are the
-  TypeScript site's script's, so that the administrator reads the same email
-  whichever site sent it.
 
   Background:
     Given a migrated database

@@ -3,12 +3,11 @@ Feature: Refreshing the names the world rankings know
 
   The list of world ranking players of a sport, association croquet's or golf
   croquet's, refreshes its names from the world rankings' own site when it is
-  asked for from the start (`worldRankingPlayers.feature` of the TypeScript site, in `ac/` and in
-  `gc/`), so that nobody has to sign in to bring them over. This describes
-  what is done for it, apart from how it is asked. The import an
+  asked for from the start, so that nobody has to sign in to bring them over.
+  This describes what is done for it, apart from how it is asked. The import an
   administrator asks for (`import_world_ranking_players.feature`) reads both
-  lists and is theirs alone, so this reads only the one sport's list, and
-  keeps it as that import does.
+  lists and is theirs alone, so this reads only the one sport's list, and keeps
+  it as that import does.
 
   The rankings' site is read at most once an hour for each sport, counted from
   the moment of the request, since an app that asks again and again would otherwise have

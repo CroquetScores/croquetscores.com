@@ -1,6 +1,6 @@
 //! The admin's list of tournaments (`tournaments.feature`), and what more than one of the admin's
 //! pages says with it: opening the admin at a year, pressing what a page offers, and how big and
-//! where what it offers is. The TypeScript was `specs/web/admin/(home)/tournaments.steps.ts`.
+//! where what it offers is.
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::{Arc, Mutex};
@@ -1198,8 +1198,8 @@ impl Answer {
 }
 
 /// Watches the page for the first request `sends` picks out by its path and its method, and the
-/// answer to it, as Playwright's `waitForResponse` does with a function in the TypeScript harness.
-/// Watched for before what sends it is done, so that it cannot be missed.
+/// answer to it, as Playwright's `waitForResponse` does with a function. Watched for before what
+/// sends it is done, so that it cannot be missed.
 ///
 /// Playwright for Rust waits for no response by a test of it, and its response event does not say
 /// what request it answered, so the request is watched for as it is sent and then asked after

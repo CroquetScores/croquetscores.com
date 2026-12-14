@@ -15,7 +15,7 @@ Feature: Who may write to a tournament's managers
   them. The application answers the two together
   (`managers_of_tournament.feature`).
 
-  A moment is said in milliseconds, as the old site's are.
+  A moment is said in milliseconds.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

@@ -31,7 +31,7 @@ Feature: Archiving a tournament's player
   fixed (`add_game.feature`), so a player in one cannot be archived; they can
   be withdrawn from it instead. Nothing is kept of the places they had:
   restoring the player does not put them back (`restore_player.feature`). The
-  tab asks the manager first, naming the competitions (`players-tab.feature`);
+  tab asks the manager first, naming the competitions (`players_tab.feature`);
   the application does not, since what it is asked it has been asked.
 
   A forgotten account archives nobody, and is refused with `Account.Forgotten`.

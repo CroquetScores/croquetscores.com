@@ -2,10 +2,9 @@
 Feature: Association Croquet's rankings are a text file of who beat whom
 
   The text file is what the Association Croquet world rankings are sent
-  (`rankings.feature`), in the format their software reads, as the old site
-  wrote it. It is in English whatever language the manager reading the site
-  chose, and it is plain text of letters, digits and punctuation, since that
-  is all the software reads.
+  (`rankings.feature`), in the format their software reads. It is in English
+  whatever language the manager reading the site chose, and it is plain text
+  of letters, digits and punctuation, since that is all the software reads.
 
   For each competition that has a result, in the tournament's order, it has a
   block of lines: "Event" and the competition's name, "Date" and the days it
@@ -28,17 +27,16 @@ Feature: Association Croquet's rankings are a text file of who beat whom
   turn, separated by commas.
 
   Whether a competition's results are "single" or "match" depends on whether
-  any of its results has more than one game, which only a knockout's can.
-  Who won the competition is a guess the site can only half make, as the
-  old site's own code said, and the manager's help tells them to correct it:
-  in a competition of matches it is the winner of the last
-  match, the final; in a block it is the player the block places first
-  (`placingsOfBlock.feature`), as its pages do, where only one is, and nobody
-  where players cannot be told apart for first; and in any other competition of
-  single games, a Swiss or a test, it is the player with the most wins where
-  one has strictly more than any other, and nobody where two or more have the
-  most. A line with nobody says "Winner" and no name, for the manager to fill
-  in, and a space left after the word is not significant.
+  any of its results has more than one game, which only a knockout's can. Who
+  won the competition is a guess the site can only half make, and the
+  manager's help tells them to correct it: in a competition of matches it is
+  the winner of the last match, the final; in a block it is the player the
+  block places first (`placings_of_block.feature`), as its pages do, where only
+  one is, and nobody where players cannot be told apart for first; and in any
+  other competition of single games, a Swiss or a test, it is the player with
+  the most wins where one has strictly more than any other, and nobody where
+  two or more have the most. A line with nobody says "Winner" and no name, for
+  the manager to fill in, and a space left after the word is not significant.
 
   Who won a competition between teams is not a player's to be, so the winner of
   a tournament played by teams is left for the manager: its blocks say

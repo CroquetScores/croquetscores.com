@@ -10,7 +10,7 @@ Feature: A reader can see how to have their data deleted
   English where its language has none (`help.feature`). It does not delete
   anything itself. Deleting is forgetting the account, which only somebody
   signed in to it can ask for, and which asks again by email
-  (`forgetAccount.feature`); the page says what that does and links to it, so
+  (`forget_account.feature`); the page says what that does and links to it, so
   that the one way of deleting is described in one place and done in another.
 
   Scenarios here read pages and nothing more, so none need a browser or a

@@ -569,8 +569,7 @@ async fn moved_to_finish_at(world: &mut Accounts, finishes: String) {
 impl Accounts {
     /// The tournament `id`, updated as the account for `address` with what `changed` changes, and
     /// not refused: a scenario that says it was done is not about whether it could be. Sent by its
-    /// own id, whatever the scenario says a request writes it as, and looked at afterwards, as the
-    /// TypeScript steps look at a tournament they have updated.
+    /// own id, whatever the scenario says a request writes it as, and looked at afterwards.
     ///
     /// # Panics
     ///
@@ -1158,7 +1157,7 @@ async fn no_tournament_is_kept(world: &mut Accounts) {
 // What the administrator was told -------------------------------------------------------------------
 //
 // Read from what the email is filled with, since how it is worded and what it links to are the
-// writer's, which is not yet ported.
+// writer's.
 
 /// Checks the one email queued for `address` is written in English.
 ///

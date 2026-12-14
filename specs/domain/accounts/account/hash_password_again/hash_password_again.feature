@@ -1,16 +1,13 @@
 Feature: Hashing an account's password again
 
   A password's hash is made again when a better way of making it is to hand,
-  which for an account brought over from the old site is the first time it
-  signs in. That is an event of its own, holding the new hash, so that
-  rebuilding the account from its stream gives the hash it has now.
+  which for an account brought over by the import is the first time it signs
+  in. That is an event of its own, holding the new hash, so that rebuilding
+  the account from its stream gives the hash it has now.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  A moment is said in milliseconds, and what an account is given beside its
+  address, a name or a hash or a reference, is said on its own. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

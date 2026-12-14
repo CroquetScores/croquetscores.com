@@ -39,7 +39,7 @@ Feature: A reader is told when there is something new to read
   (`admin.feature`).
 
   These scenarios ask the running site, told where to read its help from, as a
-  site that has the test control may be told (`Config.feature`), with a folder
+  site that has the test control may be told (`config.feature`), with a folder
   that holds just the two pages of what's new, in English, each saying the date
   it was released. A scenario that releases again part-way through writes the
   page again, as a deploy does.

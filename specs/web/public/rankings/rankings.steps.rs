@@ -1,6 +1,6 @@
 //! The file asked for, and the lines of it a scenario reads. Which kind of file it is says how its
 //! lines are had (`rankings_text_file.steps.rs`, `rankings_workbook.steps.rs`); the words for a
-//! line are the same for both. The TypeScript was `specs/web/public/rankings/rankings.steps.ts`.
+//! line are the same for both.
 use cucumber::{then, when};
 use playwright_rs::AriaRole;
 

@@ -6,12 +6,10 @@ Feature: Making a pool for a database
   Where localhost is looked up as ::1 first, as it is on Windows with Docker
   Desktop, nothing answers on ::1, and a connection waits there before
   127.0.0.1 is tried. It waits on every new connection, which is one or more in
-  every scenario that has a database, and on a development computer the
-  TypeScript site's scenarios were waiting on it for a fifth of their time. A
-  database named localhost is on the computer the site is running on, so
-  connecting to it as 127.0.0.1 reaches the same one without the wait. The
-  address is read as the TypeScript site reads it, so that one setting names
-  one database to both.
+  every scenario that has a database, and on a development computer that can be
+  a fifth of their time. A database named localhost is on the computer the site
+  is running on, so connecting to it as 127.0.0.1 reaches the same one without
+  the wait.
 
   Nothing else is changed. Where a database is named by any other host, the
   address was chosen by whoever set the site up, and what it connects to is not
@@ -101,11 +99,11 @@ Feature: Making a pool for a database
 
   Rule: The pool holds as many connections as the site is told to allow
 
-    A pool that is never told how many it may hold takes ten, as the
-    TypeScript site's does, and ten is soon every one of them when a program that scans the site opens
-    pages faster than they are drawn: the rest wait for a connection and give
-    up. How many a site needs depends on what its database is set to accept,
-    which only whoever set the site up knows, so it is a setting.
+    A pool that is never told how many it may hold takes ten, and ten is soon
+    every one of them when a program that scans the site opens pages faster
+    than they are drawn: the rest wait for a connection and give up. How many
+    a site needs depends on what its database is set to accept, which only
+    whoever set the site up knows, so it is a setting.
 
     Scenario: A pool that is not told how many holds ten
       Given the database address "postgres://postgres:postgres@database.example.com:5432/croquet_scores_development"

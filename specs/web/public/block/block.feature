@@ -3,28 +3,28 @@ Feature: A block's page shows its results as a grid
 
   Each competition of a tournament is a section of it, found at the
   tournament's address followed by the competition's slug, as
-  "/2026/ac/spring-open/competitions/block-a" (`tournamentPages.ts`). A
-  block's page there shows its results as a grid, as the old site did
-  (`PublicBlockOfTournament.feature`), and is headed by the block's name.
+  "/2026/ac/spring-open/competitions/block-a". A block's page there
+  shows its results as a grid (`public_block_of_tournament.feature`),
+  and is headed by the block's name.
 
   The grid has a row for each player entered in the block, in the block's
   order, headed by the player as the tournament's other pages show one: their
   name, leading to their own page, what they represent and their flag. A
   withdrawn player's row says they have withdrawn, and their name is struck
   through, still underlined as the link it is, as are their games, which
-  count for nothing (`PublicBlockOfTournament.feature`).
+  count for nothing (`public_block_of_tournament.feature`).
 
-  It has a column for each player too, in the same order, so that the cell
-  where a player's row meets their opponent's column holds the games between
-  them. A column is headed by the player's initials, since there is no room
-  across a phone for every name, and is named in full for whatever reads the
-  page aloud. A player's initials are the first letter or digit of each word
-  of their name, a word being what spaces part, so "Kerri-Ann Organ" is "KO".
-  A doubles pair's are each player's joined by an ampersand, so "Tim Murphy &
-  Alison Sharpe" is "TM&AS", and where the last name is said once, as in
-  "Rosie & Pete Landrebe", it is the last name of both, so that is "RL&PL"
-  (`pairName.feature`). Where a player's row meets their own column there is nothing to hold, and
-  the cell is blacked out.
+  It has a column for each player too, in the same order, so that the cell where
+  a player's row meets their opponent's column holds the games between them. A
+  column is headed by the player's initials, since there is no room across a
+  phone for every name, and is named in full for whatever reads the page aloud.
+  A player's initials are the first letter or digit of each word of their name,
+  a word being what spaces part, so "Kerri-Ann Organ" is "KO". A doubles pair's
+  are each player's joined by an ampersand, so "Tim Murphy & Alison Sharpe" is
+  "TM&AS", and where the last name is said once, as in "Rosie & Pete Landrebe",
+  it is the last name of both, so that is "RL&PL" (`pair_name.feature`). Where a
+  player's row meets their own column there is nothing to hold, and the cell is
+  blacked out.
 
   A cell holds the row player's score in each game against the column
   player, as it was typed, oldest first, one beneath another, so that a best
@@ -32,25 +32,25 @@ Feature: A block's page shows its results as a grid
   the row player, so the same game reads as won in one player's row and lost
   in the other's. The marks are told apart by more than colour. A withdrawn
   game was played, so it is in its cell, but it counts for nothing
-  (`withdrawGame.feature`), so it is marked as withdrawn, struck through,
+  (`withdraw_game.feature`), so it is marked as withdrawn, struck through,
   and left out of the totals.
 
-  After the players' columns come each player's totals, as the old site had
-  them. Where each match is a single game, a game won is a match won, and the
-  totals are the player's wins and their net hoops, headed "Wins" and "Net
-  Hoops". Where a match is the best of more than one game, the totals are the
-  matches they have won, their net games, the games they have won and their
-  net hoops, headed "Matches", "Net Games", "Games" and "Net Hoops", in that
-  order, since matches decide a block before games and games before hoops. A
-  heading of more than one word has a word to a line, so that its column is
-  no wider than its numbers need.
+  After the players' columns come each player's totals. Where each match is a
+  single game, a game won is a match won, and the totals are the player's
+  wins and their net hoops, headed "Wins" and "Net Hoops". Where a match is
+  the best of more than one game, the totals are the matches they have won,
+  their net games, the games they have won and their net hoops, headed
+  "Matches", "Net Games", "Games" and "Net Hoops", in that order, since
+  matches decide a block before games and games before hoops. A heading of
+  more than one word has a word to a line, so that its column is no wider
+  than its numbers need.
 
   The last column is each player's place, headed "#": "1" for the first, and
   "=2" where others share second, as players do who cannot be told apart
-  (`placingsOfBlock.feature`). A withdrawn player has no place, so theirs is
+  (`placings_of_block.feature`). A withdrawn player has no place, so theirs is
   blank. Beneath the grid, where any players are level on the matches they
   have won, the page says how they are told apart, as the block's tie break
-  has it (`TieBreak.feature`): by net games then net hoops then who beat who,
+  has it (`tie_break.feature`): by net games then net hoops then who beat who,
   without net games where each match is a single game, or by who beat who
   alone; or that there is no known way. Where none are level, it says
   nothing.
@@ -61,24 +61,23 @@ Feature: A block's page shows its results as a grid
 
   Its sections are the tournament's, with the block marked.
 
-  The grid is one of three views of a block, as it was on the old site: the
-  grid, a summary (`blockSummary.feature`) and the order of play
-  (`orderOfPlay.feature`). Each is at the block's address followed by
-  its own name, "grid", "summary" and "order-of-play", and each, on the same
-  line as its heading and against the right edge, offers all three, Grid,
-  Summary and Order of Play, the one being read marked as the view being
-  read. Where there is not room beside the heading, they wrap beneath it.
+  The grid is one of three views of a block: the grid, a summary
+  (`block_summary.feature`) and the order of play (`order_of_play.feature`).
+  Each is at the block's address followed by its own name, "grid", "summary"
+  and "order-of-play", and each, on the same line as its heading and against
+  the right edge, offers all three, Grid, Summary and Order of Play, the one
+  being read marked as the view being read. Where there is not room beside
+  the heading, they wrap beneath it.
 
-  A reader who chooses a view keeps it until they choose another, as on the
-  old site: the block's own address, which is where the section bar and every
-  other page lead, shows the view they chose last, and the grid where they
-  have chosen none, since it is the whole of the block at once. Opening a
-  view at its own address is choosing it, whether by pressing it among the
-  views offered or by following a link to it. The choice is one for every
-  block, knockout and Swiss (`knockout.feature`, `swiss.feature`), on every
-  tournament, so that
-  a reader who follows a tournament on a phone chooses the summary once
-  rather than once a competition.
+  A reader who chooses a view keeps it until they choose another: the block's
+  own address, which is where the section bar and every other page lead,
+  shows the view they chose last, and the grid where they have chosen none,
+  since it is the whole of the block at once. Opening a view at its own
+  address is choosing it, whether by pressing it among the views offered or
+  by following a link to it. The choice is one for every block, knockout and
+  Swiss (`knockout.feature`, `swiss.feature`), on every tournament, so that a
+  reader who follows a tournament on a phone chooses the summary once rather
+  than once a competition.
 
   The choice is kept in a cookie for a year, held to the standard the theme's
   is (`theme.feature`): never sent in the clear, and not to be read by a
@@ -642,7 +641,7 @@ Feature: A block's page shows its results as a grid
   Rule: A block played as Advantage Golf Croquet says so, and totals the percentage points
 
     The two players of an Advantage game have different targets, so a game is
-    kept as the scoring fractions its sides made (`AddGame.feature`), and a
+    kept as the scoring fractions its sides made (`add_game.feature`), and a
     cell shows each as a percentage with the hoops and the target beside it, as
     "83% (5/6)". Net hoops would always favour the player with the larger
     target, so an Advantage block is ordered by the percentage points a player
@@ -734,7 +733,7 @@ Feature: A block's page shows its results as a grid
   Rule: A game won on equal scoring fractions shows its winner's mark
 
     A cell holds the score as it was kept, so a winner declared on equal scoring
-    fractions (`AddGame.feature`) shows "50% (3/6) w" and the other side's
+    fractions (`add_game.feature`) shows "50% (3/6) w" and the other side's
     "50% (4/8)", and the game is marked won and lost as any other is.
 
     Background:

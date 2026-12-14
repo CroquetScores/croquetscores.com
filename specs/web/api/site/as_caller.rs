@@ -1,8 +1,7 @@
 //! What the features of the website's own interface share in asking it: a plain request as the
 //! caller makes it, with the session they hold and the key they chose to send, either, both or
 //! neither, from the website the specs serve, and what they share in reading the lists it answers
-//! with. The TypeScript was `specs/web/api/site/asCaller.ts`; the readers of names, which the
-//! TypeScript writes again in each steps file that uses them, are kept here once.
+//! with. The readers of names are kept here once, for every steps file that uses them.
 use serde_json::Value;
 
 use crate::api_v1_api_of_apps::{answered, asked, bearer, scene_of};

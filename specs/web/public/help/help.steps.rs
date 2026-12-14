@@ -1,5 +1,5 @@
 //! The help, read as the reader's browser sends for it, in the language the reader has chosen or
-//! the browser asks for. The TypeScript steps were `specs/web/public/help/help.steps.ts`.
+//! the browser asks for.
 use std::str::FromStr;
 
 use cucumber::{given, then, when};

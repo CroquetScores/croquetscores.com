@@ -1,10 +1,10 @@
 Feature: The short name a team is known by
 
-  A team has a short name as well as its name (`TeamName.feature`): what it is
+  A team has a short name as well as its name (`team_name.feature`): what it is
   called where there is room for little more than a word, as "NZ" for New
   Zealand. A test is called by the short names of its two teams, as "NZ v AUS"
-  (`addTest.feature`), and that is what the section bar leads to it by
-  (`TournamentSections.feature`), so a short name has to fit in a bar that
+  (`add_test.feature`), and that is what the section bar leads to it by
+  (`tournament_sections.feature`), so a short name has to fit in a bar that
   holds every test of the tournament on a phone.
 
   It is between 1 and 10 characters, counted as a reader counts them. Ten is
@@ -12,7 +12,7 @@ Feature: The short name a team is known by
   and two of them either side of " v " still fit a phone's width. It is kept
   as it was typed, capitals and all: "NZ" and "Nz" are what their manager
   wrote. A tournament's name is refused all in capitals, since it looks like
-  a mistake with the caps lock on (`TournamentName.feature`), but a short name
+  a mistake with the caps lock on (`tournament_name.feature`), but a short name
   is most often a code, as "AUS" or "NZ" is, and a code is written in
   capitals. So a short name all in capitals is accepted, and so is one all in
   lower case, as anything typed in so few letters may be.
@@ -20,9 +20,9 @@ Feature: The short name a team is known by
   A short name is never longer than its team's name, counted as a reader
   counts them, since a short name longer than the name it shortens is the
   two typed the wrong way round. The short name does not know its team's
-  name, so that is the team's to refuse (`Team.feature`).
+  name, so that is the team's to refuse (`team.feature`).
 
-  A team is found at an address made from its short name (`addTeam.feature`),
+  A team is found at an address made from its short name (`add_team.feature`),
   and an address is made of letters and digits, so a short name with neither,
   as "***", is refused rather than leaving the team nowhere to be found.
 
@@ -33,14 +33,11 @@ Feature: The short name a team is known by
   Two teams in the same tournament with the same short name would make tests
   that could not be told apart, but a short name does not know which
   tournament it is in, so that is the tournament's to refuse
-  (`addTeam.feature`).
+  (`add_team.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same text and refuse the same, since what it keeps is
-  read by the old site after a rollback. What is taken off at either end is what the
-  old site takes off (`trim.feature`), and the length is counted as the old site
-  counts it (`characters_in.feature`). A character that cannot be seen is written \u
-  and four hexadecimal digits.
+  What is taken off at either end is what `trim.feature` takes off, and the
+  length is counted as `characters_in.feature` counts it. A character that
+  cannot be seen is written \u and four hexadecimal digits.
 
   Rule: A short name is between 1 and 10 characters
 
@@ -116,10 +113,11 @@ Feature: The short name a team is known by
 
   Rule: A letter or a number is what Unicode 17.0 says it is
 
-    The old site's runtime is on Unicode 17.0, and a short name is refused when it has no
-    letter or number in it as that says. A mark is neither, though some marks count as
-    letters to the standard library, and a character added to Unicode after 17.0 is
-    neither, though a newer Unicode may say it is a letter.
+    A short name is refused when it has no letter or number in it as Unicode
+    17.0 says, since that is what the names already kept were checked by. A mark
+    is neither, though some marks count as letters to the standard library, and
+    a character added to Unicode after 17.0 is neither, though a newer Unicode
+    may say it is a letter.
 
     Scenario Outline: A short name of nothing that is a letter or a number is refused
       When the team short name "<name>" is made
@@ -142,7 +140,7 @@ Feature: The short name a team is known by
         | \\u037a | a modifier letter is a letter                 |
         | 李      | a letter of a script with no case             |
 
-  Rule: Whitespace that is only whitespace to the old site's language is taken off too
+  Rule: Every whitespace character `trim.feature` names is taken off too
 
     Scenario: A team short name of nothing but the byte order mark is missing
       When the team short name "\ufeff" is made

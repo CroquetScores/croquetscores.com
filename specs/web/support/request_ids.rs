@@ -1,7 +1,6 @@
 //! A form's request id written over before it is sent, as anybody can write over anything in the
 //! address a form is sent to. Here rather than beside one feature, because every page that makes
-//! an id is held to what it does with one it did not make. The TypeScript harness's was
-//! `specs/web/support/requestIds.ts`.
+//! an id is held to what it does with one it did not make.
 use base64::Engine as _;
 use cucumber::given;
 use regex::Regex;

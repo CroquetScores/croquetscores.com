@@ -395,10 +395,10 @@ async fn the_reader_is_taken_to_the_field(browsing: &mut Browsing, field: String
 async fn main() {
     browser::serve(example_site()).await;
     // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Six at a time, as the
-    // TypeScript scenarios are run, each in a context of its own, which is closed once its
-    // scenario is over, whether it passed or not. The browser is stopped first, whatever the run
-    // said: `main` returning with it open never ends, and exiting with it open leaves it running.
+    // scenario that quietly did nothing would read as one that passed. Six at a time, each in a
+    // context of its own, which is closed once its scenario is over, whether it passed or not.
+    // The browser is stopped first, whatever the run said: `main` returning with it open never
+    // ends, and exiting with it open leaves it running.
     let writer = Browsing::cucumber()
         .fail_on_skipped()
         .max_concurrent_scenarios(6)

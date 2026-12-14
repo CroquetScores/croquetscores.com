@@ -12,7 +12,7 @@ Feature: What an account is called, and where it is reached
   account made by signing in with Google has none
   (`sign_in_with_google.feature`), and the pages that ask for the password the
   account has now are neither offered to it nor there for it
-  (`profile.feature`, `accountMenu.feature`). It answers too with whether the
+  (`profile.feature`, `account_menu.feature`). It answers too with whether the
   account holds the Administrator role, which the administrator's pages ask on
   every request (`administrator.feature`). An account with nothing to show
   answers with nothing: one that has been forgotten, whose name and address are

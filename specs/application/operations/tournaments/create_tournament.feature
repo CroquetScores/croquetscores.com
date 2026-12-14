@@ -325,7 +325,7 @@ Feature: Creating a tournament
     it is queued if and only if the tournament is kept.
 
     How the email is worded, and the link to the administrator's page for the
-    tournament it is written with, are the writer's, which is not yet ported:
+    tournament it is written with, are the writer's (`email_writer.feature`):
     what these scenarios read is what the email is filled with.
 
     These scenarios have the administrator at "administrator@example.com".
@@ -442,8 +442,8 @@ Feature: Creating a tournament
     Only creating is looked at: a tournament renamed to one of them is not.
 
     A word ends where a letter or digit of the English alphabet, or an
-    underscore, is followed by anything else, as the old site finds the end of
-    one: so "Testé Open" holds the word "Test", and "Test_Open" holds none.
+    underscore, is followed by anything else: so "Testé Open" holds the word
+    "Test", and "Test_Open" holds none.
 
     These scenarios have the administrator at "administrator@example.com".
 

@@ -357,9 +357,7 @@ Feature: A site over a database the specs made can be controlled by a token
       And the build the site names is asked for again
       Then the build named is the one named before
 
-    # "Database access is told as it is, and a switch that says nothing is
-    # refused" comes here in the TypeScript feature. It is said below, under
-    # turning database access off and on.
+    # It is said below, under turning database access off and on.
 
     Scenario: An entry can be put in the server's log as if it had been written then
       Given a site given the token "open sesame"
@@ -653,10 +651,7 @@ Feature: A site over a database the specs made can be controlled by a token
     The specs of the website alone turn database access on before every
     scenario, since it is kept outside the database and forgetting what the
     site kept does not turn it on. So a site they start has to be able to be
-    told it, before anything of maintenance is converted. In the TypeScript
-    feature the first scenario here is one of the scenarios of giving
-    competitions, players and games, and the others are said by the scenarios
-    of maintenance that use them.
+    told it, before anything of maintenance is converted.
 
     Scenario: Database access is told as it is, and a switch that says nothing is refused
       Given a site given the token "open sesame"
@@ -719,17 +714,17 @@ Feature: A site over a database the specs made can be controlled by a token
       When the name of the account for "someone@example.com" is asked for
       Then the account is told not to be confirmed
 
-  Rule: A site with the control can be given an account brought over from the old site
+  Rule: A site with the control can be given an account brought over by the import
 
     Scenario: An account brought over keeps its password the old way
       Given a site given the token "open sesame"
-      And an account for "someone@example.com" brought over from the old site with the password "correct horse battery staple"
+      And an account for "someone@example.com" brought over by the import with the password "correct horse battery staple"
       When the password "correct horse battery staple" is checked for "someone@example.com"
       Then the password is told to match and to need making again
 
     Scenario: An account for an address that is not one is not brought over
       Given a site given the token "open sesame"
-      When an account for "not-an-address" is brought over from the old site with the password "correct horse battery staple"
+      When an account for "not-an-address" is brought over by the import with the password "correct horse battery staple"
       Then the site answers that the request was wrong
 
   Rule: A site with the control can be given an account with no password
@@ -932,7 +927,7 @@ Feature: A site over a database the specs made can be controlled by a token
 
   Rule: A site with the control can be told the API may not read the events
 
-    What that does is said by `testControlEventStore.feature`.
+    What that does is said by `test_control_event_store.feature`.
 
     Scenario: The API can be told it may not read the events
       Given a site given the token "open sesame"

@@ -1,16 +1,16 @@
 Feature: Restoring a tournament's archived competition
 
-  An archived competition (`archiveCompetition.feature`) can be restored, of
-  whatever kind it is, and is then in use again, with the name it was renamed to when it was archived
-  and its slug, which were kept for it while it was archived, so nothing else
-  can have them. The name it had before is not kept for it: it was freed so
-  that the competition meant could be made (`archiveCompetition.feature`).
-  It keeps the order it was given when it was archived, so it comes back after
-  the competitions that stayed in use rather than in the place it had, which
-  something else may have been moved into since.
+  An archived competition (`archive_competition.feature`) can be restored, of
+  whatever kind it is, and is then in use again, with the name it was renamed to
+  when it was archived and its slug, which were kept for it while it was
+  archived, so nothing else can have them. The name it had before is not kept
+  for it: it was freed so that the competition meant could be made
+  (`archive_competition.feature`). It keeps the order it was given when it was
+  archived, so it comes back after the competitions that stayed in use rather
+  than in the place it had, which something else may have been moved into since.
 
-  A test is between two teams (`addTest.feature`), and a team whose only tests
-  are archived can itself be archived (`archiveTeam.feature`). A test restored
+  A test is between two teams (`add_test.feature`), and a team whose only tests
+  are archived can itself be archived (`archive_team.feature`). A test restored
   while one of its teams is archived would be against a team that is out of
   the way, so it is refused: the team is restored first.
 
@@ -21,10 +21,8 @@ Feature: Restoring a tournament's archived competition
   restoring a competition in one is refused: the tournament is restored
   first.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -86,7 +84,7 @@ Feature: Restoring a tournament's archived competition
   Rule: A losers knockout cannot be restored while the knockout it takes losers from is archived
 
     A losers knockout waits on the knockout it takes losers from, which an
-    archived one no longer plays (`archiveCompetition.feature`), so the
+    archived one no longer plays (`archive_competition.feature`), so the
     knockout is restored first.
 
     Background:
@@ -153,7 +151,7 @@ Feature: Restoring a tournament's archived competition
       When the competition "Block A (1)" is restored
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a competition is restored is read as the old site reads it
+  Rule: How a stream where a competition is restored is read
 
     Scenario: A restoring kept of a competition the tournament does not have is passed over
       Given a stream where a tournament was created as "Spring Open"

@@ -4,7 +4,7 @@ Feature: What a manager's note says
   as an issue on GitHub has, written in Markdown, so that a manager can make
   a word bold, start a list or link to the draw without knowing anything of
   HTML. It is kept as it was typed, HTML and all, as a comment is
-  (`CommentText.feature`), and for the same reason: a note is drawn with HTML
+  (`comment_text.feature`), and for the same reason: a note is drawn with HTML
   turned off (`note.feature`), so HTML typed in it is shown as the characters
   it is and runs nothing, whoever reads it.
 
@@ -23,12 +23,9 @@ Feature: What a manager's note says
   it is kept as it was written, since a line break or an indent can be
   Markdown.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same text and refuse the same, since what it keeps is
-  read by the old site after a rollback. What is taken off at either end is what the
-  old site takes off (`trim.feature`), and the length is counted as the old site
-  counts it (`characters_in.feature`). A character that cannot be seen is written \u
-  and four hexadecimal digits, and a line break \n.
+  What is taken off at either end is what `trim.feature` takes off, and the
+  length is counted as `characters_in.feature` counts it. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Rule: A description is kept as it was typed, HTML and all
 
@@ -76,6 +73,6 @@ Feature: What a manager's note says
       When the manager note description "Order of play:\n\n- Sam v Alex" is made
       Then the manager note description is written "Order of play:\n\n- Sam v Alex"
 
-    Scenario: Whitespace that is only whitespace to the old site's language is taken off too
+    Scenario: Every whitespace character `trim.feature` names is taken off too
       When the manager note description "\ufeffLunch is at noon\ufeff" is made
       Then the manager note description is written "Lunch is at noon"

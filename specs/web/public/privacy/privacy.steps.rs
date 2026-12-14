@@ -1,5 +1,4 @@
-//! The privacy statement, read as a page without a browser. The TypeScript was
-//! `specs/web/public/privacy/privacy.steps.ts`.
+//! The privacy statement, read as a page without a browser.
 use cucumber::{then, when};
 
 use crate::support::looking::{look, looked_at};

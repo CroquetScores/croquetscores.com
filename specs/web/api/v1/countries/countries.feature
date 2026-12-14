@@ -2,7 +2,7 @@
 Feature: An app lists the countries and their regions
 
   A tournament is held in a country, and in one of its regions where the country
-  has them, so an app that creates a tournament (`createTournament.feature`) or
+  has them, so an app that creates a tournament (`create_tournament.feature`) or
   reads one (`tournament.feature`) has to know which countries there are and
   which regions each has. The site's own form is given the same list at
   `/api/site/tournaments/new`, but only to a reader who is signed in, and along

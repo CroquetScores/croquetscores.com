@@ -1,8 +1,7 @@
 //! A reader who is signed in, and what the site makes of that, as a scenario about signing out
 //! asks it: of the pages, which draw the way out of the account menu for a reader who is signed in
 //! and the ways in for one who is not, and of the session the site holds, counted. A second
-//! browser stands in for another device. The TypeScript harness's was
-//! `specs/web/support/sessions.ts`.
+//! browser stands in for another device.
 use cucumber::then;
 use playwright_rs::BrowserContext;
 use playwright_rs::protocol::BrowserContextOptions;
@@ -46,7 +45,7 @@ pub async fn signed_in_on(world: &WebWorld, context: &BrowserContext) -> bool {
             .map(|found| found > 0),
         Err(failure) => Err(failure),
     };
-    // Closed whatever was found, as the TypeScript harness closes it in a finally.
+    // Closed whatever was found.
     let _ = home.close().await;
     signed_in.unwrap_or_else(|failure| panic!("The home page would not open: {failure}"))
 }

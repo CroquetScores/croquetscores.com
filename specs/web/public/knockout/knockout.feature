@@ -5,18 +5,18 @@ Feature: A knockout's grid draws its draw round by round
   tournament's address followed by the competition's slug, as
   "/2026/ac/spring-open/competitions/finals". A knockout there is shown three
   ways, as a block is (`block.feature`): its grid, at the knockout's address
-  followed by "grid", its summary (`knockoutSummary.feature`) and its order
-  of play (`orderOfPlay.feature`), each offering all three on the
+  followed by "grid", its summary (`knockout_summary.feature`) and its order
+  of play (`order_of_play.feature`), each offering all three on the
   line of the knockout's name. The view a reader chose last is the one the
   knockout's own address shows, the grid where they have chosen none, and the
   choice is the one they made on a block's pages or a knockout's, whichever
   was last, since it is one choice for every competition.
 
-  The grid draws the draw as the old site did (`PublicKnockoutOfTournament.feature`):
-  a column for each round, first round first, from left to right, each headed
-  by the round's name. The last round is the "Final", the one before it the
-  "Semi Finals" and the one before that the "Quarter Finals"; any before those
-  are "Round 1", "Round 2" and so on, counted from the first.
+  The grid draws the draw (`public_knockout_of_tournament.feature`): a column
+  for each round, first round first, from left to right, each headed by the
+  round's name. The last round is the "Final", the one before it the "Semi
+  Finals" and the one before that the "Quarter Finals"; any before those are
+  "Round 1", "Round 2" and so on, counted from the first.
 
   A round's column has its matches in the order of the draw, each match its
   two sides one above the other. A side is a player, shown as the

@@ -1,9 +1,8 @@
 //! The public API's list of the association croquet world ranking players
-//! (`world_ranking_players.feature`), asked as an app asks: plain requests, with the key as a bearer
-//! token when it has one. What the answers about a page, a mark and a date say is read by the steps
-//! the tournaments' list already has (`tournaments.steps.rs`), which are not about tournaments in how
-//! they read. The TypeScript was
-//! `specs/web/api/v1/ac/world-ranking-players/worldRankingPlayers.steps.ts`.
+//! (`world_ranking_players.feature`), asked as an app asks: plain requests, with the key as a
+//! bearer token when it has one. What the answers about a page, a mark and a date say is read by
+//! the steps the tournaments' list already has (`tournaments.steps.rs`), which are not about
+//! tournaments in how they read.
 use std::collections::HashMap;
 
 use cucumber::{given, then, when};

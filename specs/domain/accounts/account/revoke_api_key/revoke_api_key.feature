@@ -1,6 +1,6 @@
 Feature: Revoking a key of an account
 
-  An account can revoke a key it made (`RevokeApiKey.feature`), and a key
+  An account can revoke a key it made (`revoke_api_key.feature`), and a key
   revoked never works again. The key stays in the account's list, marked
   revoked, so that its maker can see what they once made.
 
@@ -9,12 +9,9 @@ Feature: Revoking a key of an account
   refused with `Account.NoSuchApiKey`, the same whoever else made it. A
   forgotten account is refused with `Account.Forgotten`.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  A moment is said in milliseconds, and what an account is given beside its
+  address, a name or a hash or a reference, is said on its own. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

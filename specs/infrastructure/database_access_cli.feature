@@ -30,17 +30,13 @@ Feature: A script turns database access on and off
   the usual sentence that the site is down for maintenance, with `--text`.
   The words are the whole of what follows it, so they need no quoting, and
   are last. `change` without `--text` keeps the words as they were, and with
-  it replaces them. The same is done from the browser (the TypeScript site's
-  `databaseStatus.feature`).
+  it replaces them.
 
   The script changes the switch the running site reads
   (`file_database_access.feature`) and nothing else: it does not stop the
   site, does not touch the database, and so works whether the database is
   there or not. The site notices within a second and is down for maintenance
-  from then until access is turned on (the TypeScript site's
-  `maintenance.feature`). The switch is the file either site reads, so what
-  this script does is seen by either site. The Rust site's script is its
-  function until it is given a command of its own.
+  from then until access is turned on.
 
   It says what it did, in a line of words an administrator can read, and
   exits with success; or says what was wrong with what it was given, and
@@ -48,9 +44,10 @@ Feature: A script turns database access on and off
   whether or not it was off, since the administrator's wish is that it be on
   and it is.
 
-  A number of minutes is read as the TypeScript site reads one, so that the
-  same words given to either script do the same: "1e1" is ten, "0x1E" is
-  thirty, and words that are not a number are not a whole one.
+  A number of minutes is read as JavaScript's Number reads one, as it has
+  always been read, so that words that worked before still do: "1e1" is
+  ten, "0x1E" is thirty, and words that are not a number are not a whole
+  one.
 
   These scenarios run the script's own function with the arguments as the
   command line would give them, and a switch the scenario can read.
@@ -97,7 +94,7 @@ Feature: A script turns database access on and off
       When the script is run with "off --minutes soon"
       Then the script exits with failure
 
-    Scenario Outline: Minutes are read as the TypeScript site reads them
+    Scenario Outline: Minutes are read as JavaScript's Number reads them
       When the script is run with "off --minutes <minutes>"
       Then the script says database access is off for <said> minutes
 
@@ -112,7 +109,7 @@ Feature: A script turns database access on and off
         | 0o36    | 30   |
         | 0b11110 | 30   |
 
-    Scenario Outline: Minutes the TypeScript site reads as no whole number are refused
+    Scenario Outline: Minutes JavaScript's Number reads as no whole number are refused
       When the script is run with "off --minutes <minutes>"
       Then the script says the minutes must be a whole number
 

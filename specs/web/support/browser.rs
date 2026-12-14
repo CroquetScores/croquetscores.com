@@ -1,12 +1,10 @@
 //! A real browser for the scenarios tagged `@browser`, and the hooks every scenario runs between:
 //! the site reached and told to forget before it, and the browser and any site of the scenario's
 //! own closed after it. The browser is started by the first scenario that needs it and not before,
-//! so a run that wants none pays for none. The TypeScript harness's was
-//! `specs/web/support/browser.ts`.
+//! so a run that wants none pays for none.
 //!
-//! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step of the
-//! TypeScript specs is written here with the same locators and the same waiting (SETUP.md section
-//! 8.2).
+//! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step is
+//! written with Playwright's own locators and waiting (SETUP.md section 8.2).
 use std::collections::HashMap;
 use std::process::Command;
 

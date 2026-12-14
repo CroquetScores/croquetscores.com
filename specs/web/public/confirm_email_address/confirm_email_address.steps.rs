@@ -1,6 +1,5 @@
 //! The reader's side of confirming: an account and a link put there the way registering puts them
-//! there, the link followed in a real browser, and what the page says read back off it. The
-//! TypeScript steps were `specs/web/public/confirm-email-address/confirmEmailAddress.steps.ts`.
+//! there, the link followed in a real browser, and what the page says read back off it.
 //!
 //! The account is made by sending the application's own registration rather than by writing rows,
 //! because the link is the point of these scenarios and only registering makes one. What it queues

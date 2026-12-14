@@ -2,9 +2,9 @@ Feature: Changing what a tournament's knockout is
 
   A knockout's name, and the shape of its draw, can each be corrected.
   Updating a knockout says both again. What is asked of a draw's shape is the
-  draw's to say (`KnockoutDraw.feature`), and everything else asked of an
+  draw's to say (`knockout_draw.feature`), and everything else asked of an
   update is asked of a knockout as it is of a block, and is specified with
-  updating a block (`updateBlock.feature`). This says it again only enough to
+  updating a block (`update_block.feature`). This says it again only enough to
   show that it holds for a knockout too.
 
   A knockout's draw can be changed after games have been played in it, since
@@ -26,10 +26,8 @@ Feature: Changing what a tournament's knockout is
   later round, since the players of a later round are whoever won the matches
   before it, and a different best-of might undo one of those wins.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

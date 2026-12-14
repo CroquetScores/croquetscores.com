@@ -1,21 +1,20 @@
 Feature: Searching the help
 
-  A reader puts a question to the help (`helpSearch.feature`, in the
-  TypeScript site), and by the time it reaches the application the site has
-  done everything that depends on the language: it has expanded the words
-  with their synonyms and chosen the rules the language is searched by. What
-  is left is to ask the index for the pages of that language with any of
-  those words, and to answer with what it finds, as it found it. Which pages
-  those are, how they are ranked, and how many come back is the index's own
-  business (`postgres_help_search_index.feature`), so the index is stood in
-  for here by one that keeps what it was asked and answers with the pages it
-  was given.
+  A reader puts a question to the help (`help_search.feature`), and by the
+  time it reaches the application the site has done everything that depends
+  on the language: it has expanded the words with their synonyms and chosen
+  the rules the language is searched by. What is left is to ask the index
+  for the pages of that language with any of those words, and to answer with
+  what it finds, as it found it. Which pages those are, how they are ranked,
+  and how many come back is the index's own business
+  (`postgres_help_search_index.feature`), so the index is stood in for here
+  by one that keeps what it was asked and answers with the pages it was
+  given.
 
   Nothing is refused here. A question with nothing in it, or one too long to
-  be a question, is refused by the site before it is asked, as the TypeScript
-  site does (`helpSearch.feature`) and the port is to do when it searches the
-  help, and an index that fails passes its failure on to whoever asked,
-  unchanged.
+  be a question, is refused by the site before it is asked
+  (`help_search.feature`), and an index that fails passes its failure on to
+  whoever asked, unchanged.
 
   Rule: The index is asked what the reader asked
 

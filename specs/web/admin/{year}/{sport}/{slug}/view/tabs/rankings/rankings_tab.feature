@@ -2,12 +2,11 @@
 Feature: The rankings tab of a tournament's page
 
   The Rankings tab is where a manager has the tournament's results as the file
-  the world rankings are sent (`view.feature`), which the old site gave from
-  a Rankings button on this page. The file itself is found at the
-  tournament's own address followed by "rankings" (`rankings.feature`), and
-  is the same for anybody; the tab is where a manager is led to it, and told
-  what to do with it, since a manager sending results is not likely to know
-  an address.
+  the world rankings are sent (`view.feature`). The file itself is found at
+  the tournament's own address followed by "rankings" (`rankings.feature`),
+  and is the same for anybody; the tab is where a manager is led to it, and
+  told what to do with it, since a manager sending results is not likely to
+  know an address.
 
   The tab says what the file is, in the same words whatever the sport, since
   what is done with it afterwards is not the tab's to tell.
@@ -67,7 +66,7 @@ Feature: The rankings tab of a tournament's page
 
     Where a Golf Croquet manager must enter games in the order they were
     played, the spreadsheet with the day each game was added is a second
-    link (`rankingsWorkbook.feature`). No other sport has it.
+    link (`rankings_workbook.feature`). No other sport has it.
 
     Scenario: The link is offered for Golf Croquet
       Given the tournament "Spring Open" is for the sport "gc"

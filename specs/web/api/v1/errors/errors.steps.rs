@@ -1,6 +1,6 @@
-//! What the API says when it has nothing to give (`errors.feature`). Refusals of a request are asked
-//! of the routes that make them, in their own features. The TypeScript was
-//! `specs/web/api/v1/errors/errors.steps.ts`.
+//! What the API says when it has nothing to give (`errors.feature`).
+//! Refusals of a request are asked of the routes that make them, in their
+//! own features.
 use cucumber::when;
 use reqwest::Method;
 use serde_json::{Map, Value};
@@ -27,9 +27,8 @@ async fn the_api_is_asked_for_an_address_there_is_nothing_at(world: &mut WebWorl
     asked(world, "/api/v1/nothing-here", &headers).await;
 }
 
-// Sent with whatever method the scenario names, TRACE and QUERY among them, which the TypeScript
-// sends by Node's own client since fetch will not send a TRACE: what the site answers is what is
-// asked about, whatever method asks it.
+// Sent with whatever method the scenario names, TRACE and QUERY among them: what the site
+// answers is what is asked about, whatever method asks it.
 #[when(expr = "the API is asked by {string} for an address there is nothing at")]
 async fn the_api_is_asked_by_a_method(world: &mut WebWorld, method: String) {
     let verb = Method::from_bytes(method.as_bytes())

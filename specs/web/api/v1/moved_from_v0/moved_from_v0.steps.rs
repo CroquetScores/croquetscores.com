@@ -1,7 +1,6 @@
-//! The old `/api/v0` address (`moved_from_v0.feature`), asked as an app asks, but not followed, so that
-//! what the site said about where to go can be seen. The run's client follows no redirect, which
-//! is what fetch's `redirect: "manual"` asked for in the TypeScript steps this was ported from,
-//! `specs/web/api/v1/moved-from-v0/movedFromV0.steps.ts`, which went with the TypeScript site.
+//! The old `/api/v0` address (`moved_from_v0.feature`), asked as an app asks, but not followed,
+//! so that what the site said about where to go can be seen. The run's client follows no
+//! redirect, so that the redirect itself is what is asked about.
 use cucumber::{then, when};
 use reqwest::Method;
 

@@ -2,25 +2,25 @@ Feature: Adding a test to a tournament
 
   A tournament played by teams is played as tests: a test is a meeting of two
   of its teams, played over one day or several, and made of games between a
-  player of each (`gamesInATest.feature`). A test is one kind of competition,
-  as a block, a knockout and a Swiss are (`addBlock.feature`), so the
-  tournament holds a reference to it (`CompetitionReference.feature`) and
+  player of each (`games_in_a_test.feature`). A test is one kind of competition,
+  as a block, a knockout and a Swiss are (`add_block.feature`), so the
+  tournament holds a reference to it (`competition_reference.feature`) and
   keeps it with the others: it is ordered, moved, archived and restored as any
-  competition is (`moveCompetition.feature`, `archiveCompetition.feature`,
-  `restoreCompetition.feature`), and what is said there is not said again
+  competition is (`move_competition.feature`, `archive_competition.feature`,
+  `restore_competition.feature`), and what is said there is not said again
   here.
 
   A test is added with an id of its own, given by whatever adds it, the two
-  teams it is between, in the order they are to be read, the days it starts
-  and finishes, how many matches it is expected to have
-  (`ExpectedMatches.feature`), what each of its matches is the best of
-  (`BestOf.feature`), and the group it is played in, if any
-  (`TestGroup.feature`). Each is refused as it would be on its own. A
-  best-of may be even, as it may in a block: a test is won by the matches
-  and games its players win, and a match shared is a result like any other
-  (`gamesInATest.feature`). It is not given a name. It is called by its teams'
-  short names, the first team's first, as "AUS v ENG", and that is the name
-  the tournament lists it by. A team's short name corrected is its tests'
+  teams it is between, in the order they are to be read, the days it starts and
+  finishes, how many matches it is expected to have
+  (`expected_matches.feature`), what each of its matches is the best of
+  (`best_of.feature`), and the group it is played in, if any
+  (`test_group.feature`). Each is refused as it would be on its own. A best-of
+  may be even, as it may in a block: a test is won by the matches and games its
+  players win, and a match shared is a result like any other
+  (`games_in_a_test.feature`). It is not given a name. It is called by its
+  teams' short names, the first team's first, as "AUS v ENG", and that is the
+  name the tournament lists it by. A team's short name corrected is its tests'
   names corrected with it (`update_team.feature`).
 
   A test is found within its tournament by a slug made from the name it is
@@ -32,7 +32,7 @@ Feature: Adding a test to a tournament
 
   A test is between two different teams: a team does not play itself. Both are
   the tournament's, and neither is archived, since an archived team is out of
-  the way and can only be restored (`Team.feature`).
+  the way and can only be restored (`team.feature`).
 
   A test starts no later than it finishes, and it is played within the
   tournament: it starts no earlier than the day the tournament starts, and
@@ -53,21 +53,19 @@ Feature: Adding a test to a tournament
   apart, and tests are told apart by their teams and their days.
 
   A test is given an order as every competition is: 10,000 more than the
-  highest order there is (`addBlock.feature`).
+  highest order there is (`add_block.feature`).
 
   An archived tournament can only be restored (`restore.feature`), so adding a
   test to one is refused.
 
   Unless a scenario says otherwise, its tournament starts on 3 October 2026
   and finishes on 5 October 2026, a team's short name is the first three
-  letters of its name in capitals (`Team.feature`), and a test starts and
+  letters of its name in capitals (`team.feature`), and a test starts and
   finishes on the tournament's first day, is expected to have 1 match, each
   match the best of 1, and is in no group.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -386,7 +384,8 @@ Feature: Adding a test to a tournament
 
   Rule: A test is played and counted as it is said to be
 
-    A test has the same rules as any competition has (`competitionRules.feature`).
+    A test has the same rules as any competition has
+    (`competition_rules.feature`).
 
     Scenario: A test added without saying is not played under handicap
       Given the tournament is rebuilt from the stream

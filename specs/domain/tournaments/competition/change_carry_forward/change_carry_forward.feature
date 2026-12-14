@@ -2,9 +2,9 @@ Feature: Changing what a competition's player carries forward
 
   A player in a competition may carry results forward into it: the matches,
   games and hoops they bring from play it did not score
-  (`CarryForward.feature`). A player is entered carrying nothing forward
-  (`CompetitionPlayer.feature`), and is given a carry forward afterwards, as many
-  times as it needs correcting. Each time says all six counts again, so a
+  (`carry_forward.feature`). A player is entered carrying nothing forward
+  (`competition/player.feature`), and is given a carry forward afterwards, as
+  many times as it needs correcting. Each time says all six counts again, so a
   count left out is taken away. The player keeps their id and their order.
 
   A carry forward is for the standings a player's results are counted into,
@@ -18,7 +18,7 @@ Feature: Changing what a competition's player carries forward
   played, since what they bring is what it was whatever has been played
   since. A withdrawn player can only have their withdrawal reversed, so
   giving one a carry forward is refused as the player refuses it
-  (`CompetitionPlayer.feature`). A carry forward that breaks a rule is refused
+  (`competition/player.feature`). A carry forward that breaks a rule is refused
   as a carry forward refuses it.
 
   The player is found by their id. An id that is no player's in the
@@ -27,10 +27,8 @@ Feature: Changing what a competition's player carries forward
   Giving a player the carry forward they already have records nothing,
   because nothing happened: a form sent twice is not a mistake worth refusing.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

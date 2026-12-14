@@ -7,7 +7,7 @@ Feature: An administrator judges a tournament through the website's own interfac
   offered to apps, so a key does not stand in for the session.
 
   They were offered to apps for a while, and are not now
-  (`tournamentActions.feature`). What the tournament refuses is answered with
+  (`tournament_actions.feature`). What the tournament refuses is answered with
   its code, as the website's interface answers any refusal.
 
   No browser is needed: these scenarios send plain requests.

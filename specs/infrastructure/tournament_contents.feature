@@ -503,7 +503,7 @@ Feature: What is in a tournament, kept for the API and the pages
 
   Rule: A tournament's players are kept as its players' pages find them
 
-    The players' pages (`TournamentPages.feature`) lead to a player by the
+    The players' pages (`tournament_pages.feature`) lead to a player by the
     slug that finds them within the tournament, as the tournament gave it when
     they were added.
 

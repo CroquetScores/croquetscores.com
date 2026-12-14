@@ -4,10 +4,9 @@
 //!
 //! Every database made here is named for the prefix and the process that made it, so that one left
 //! behind by a run that was killed is dropped by the next, and a run still going is not touched.
-//! The prefix is not the TypeScript harness's, so neither drops the other's.
 //!
-//! The migrations are the TypeScript site's own, read from where it keeps them, since the tables
-//! are one set and the Rust port has no second copy to drift from it.
+//! The migrations are read from where the site keeps them, so there is no second copy to drift
+//! from them.
 use std::fs;
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -26,8 +25,8 @@ static TEMPLATE: OnceCell<String> = OnceCell::const_new();
 /// How many databases the run has made, which numbers the next.
 static MADE: AtomicU32 = AtomicU32::new(0);
 
-/// Where to look: the environment's `DATABASE_URL`, or the one in the repository's own `.env`,
-/// which is where the TypeScript harness reads it from. Never printed, since it holds the password.
+/// Where to look: the environment's `DATABASE_URL`, or the one in the repository's own `.env`.
+/// Never printed, since it holds the password.
 /// For what is asked of the server rather than of a scenario's database, such as closing one to
 /// connections.
 ///

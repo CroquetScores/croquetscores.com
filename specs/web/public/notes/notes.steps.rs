@@ -1,5 +1,4 @@
-//! The Notes page of a tournament, and the marks the section bar draws for what is new. The
-//! TypeScript was `specs/web/public/notes/notes.steps.ts`.
+//! The Notes page of a tournament, and the marks the section bar draws for what is new.
 //!
 //! The Notes page is drawn by the server, with no scripting, so what is read is there once the
 //! page has loaded.

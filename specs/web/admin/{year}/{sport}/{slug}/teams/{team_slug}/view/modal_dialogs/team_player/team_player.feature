@@ -3,23 +3,23 @@ Feature: A player is added to a team, or changed, in a modal dialog
 
   A manager adds the players to a team from the team's page, by pressing "Add
   Player", and changes one by pressing their name or their Edit
-  (`team-players.feature`). Either opens the team player dialog over the
-  page. It asks for what a player in a team is (`TeamPlayer.feature`): their
+  (`team_players.feature`). Either opens the team player dialog over the
+  page. It asks for what a player in a team is (`team_player.feature`): their
   name and, beneath it, the name the world rankings know them by, headed
-  "World Ranking Player Name" (`WorldRankingName.feature`).
+  "World Ranking Player Name" (`world_ranking_name.feature`).
 
   It is the player dialog of a Standard tournament (`player.feature`) without
   its Representing and its Flag, and asks for the world ranking name as that
-  does, in a tournament of association or golf croquet alone: following the name while a player is added until it is typed in,
-  kept as the name when left empty, and left as it is when a player's name is
-  corrected, since a player in a team represents their
-  team and the team flies the flag (`TeamPlayer.feature`). It asks for the
-  name the same way, so that a manager who has used one has used the other:
-  titled "Add Player" with Add, or "Edit Player" with Save; Add keeping the
-  dialog open and emptying it for the next, Save closing it; and Cancel and
-  Escape keeping nothing. What the player dialog says of how it sits over the
-  page, and is laid out and read, is said of this one, and is not said again
-  here.
+  does, in a tournament of association or golf croquet alone: following the name
+  while a player is added until it is typed in, kept as the name when left
+  empty, and left as it is when a player's name is corrected, since a player in
+  a team represents their team and the team flies the flag
+  (`team_player.feature`). It asks for the name the same way, so that a manager
+  who has used one has used the other: titled "Add Player" with Add, or "Edit
+  Player" with Save; Add keeping the dialog open and emptying it for the next,
+  Save closing it; and Cancel and Escape keeping nothing. What the player dialog
+  says of how it sits over the page, and is laid out and read, is said of this
+  one, and is not said again here.
 
   In a tournament of association or golf croquet it offers the world
   ranking players as the name and the world ranking name are typed, and marks
@@ -30,14 +30,14 @@ Feature: A player is added to a team, or changed, in a modal dialog
   was opened from, and to no other. A name another player in the same team
   has is refused beneath the name, with `Team.PlayerNameTaken`, however it is
   capitalised; a name a player in another team has is not, since a player is
-  always chosen from their team (`addTeamPlayer.feature`).
+  always chosen from their team (`add_team_player.feature`).
 
-  A player in a team is never named as a bye (`TeamPlayer.feature`). The
-  player dialog explains its refusal in a dialog of its own, since a manager
-  who types a bye there is looking for a knockout's byes, which are offered
-  where its players are entered. A test has no byes to point the reader to,
-  so there is nothing to explain beyond the refusal: a name that is a bye, or
-  a bye numbered, is refused beneath the name, with `TeamPlayer.NamedBye`, as any
+  A player in a team is never named as a bye (`team_player.feature`). The player
+  dialog explains its refusal in a dialog of its own, since a manager who types
+  a bye there is looking for a knockout's byes, which are offered where its
+  players are entered. A test has no byes to point the reader to, so there is
+  nothing to explain beyond the refusal: a name that is a bye, or a bye
+  numbered, is refused beneath the name, with `TeamPlayer.NamedBye`, as any
   other name that breaks a rule is, and the dialog about byes does not open.
 
   The admin draws the dialog itself, so every scenario here runs scripts, and

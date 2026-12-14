@@ -1,6 +1,5 @@
 //! What a manager asks of the website's own interface for a tournament's notes, and what they
-//! change in them (`manager_notes.feature`). The TypeScript was
-//! `specs/web/api/site/manager-notes/managerNotes.steps.ts`.
+//! change in them (`manager_notes.feature`).
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Value, json};

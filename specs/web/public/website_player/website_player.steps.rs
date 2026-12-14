@@ -1,6 +1,5 @@
 //! A player's page, drawn by the server with no scripting (`website_player.feature`): a table of
-//! the tournaments they are in. The TypeScript steps were
-//! `specs/web/public/website-player/websitePlayer.steps.ts`.
+//! the tournaments they are in.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;

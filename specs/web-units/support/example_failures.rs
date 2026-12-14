@@ -1,6 +1,6 @@
 //! Two example pages that fail, for the scenarios about what a page saying something went wrong
-//! shows the reader (`language.feature`), and what answers their failures as the site answers one
-//! (`specs/web-units/support/exampleFailures.ts`).
+//! shows the reader (`language.feature`), and what answers their failures as the site answers
+//! one.
 //!
 //! Neither is reachable any other way. A form never comes here: what a form sends that breaks a
 //! rule is answered with the form shown again (`form.rs`), so the page for a broken rule only

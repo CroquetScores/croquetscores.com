@@ -199,7 +199,7 @@ Feature: A reader who is signed in can have their account forgotten
 
   Rule: The site's last administrator is told they cannot be forgotten
 
-    The site must keep an administrator (`ForgetAccount.feature`). The last
+    The site must keep an administrator (`forget_account.feature`). The last
     one following the link is told so in place of the button, and told what
     would let them be forgotten. One who was not the last when the link was
     followed, but is by the time they say so, is told the same, and their

@@ -12,9 +12,9 @@ Feature: Every read model is made again from every event kept
   stream it is handed first, which each read model's own feature holds. Within
   a stream, the tournaments are made before what is in a tournament, since
   what is in it is kept with the tournament's sport and country as the
-  tournaments hold them. It is every read model the Rust site has, and each
-  read model ported later is added to it as it is ported, since one left out
-  would be left as it was, and nothing would say so.
+  tournaments hold them. It is every read model the site has, and each read
+  model added later is added to it, since one left out would be left as it
+  was, and nothing would say so.
 
   A stream is read with what is personal in an account's events opened, as
   the site reads it, so that a read model holds a name and not what it is

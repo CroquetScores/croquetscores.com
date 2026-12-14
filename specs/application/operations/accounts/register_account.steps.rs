@@ -8,21 +8,21 @@
 //! request id. Not a harness of cargo's: cucumber reads the feature and calls them, and there are
 //! no tests besides (`AI.md` section 1).
 //!
-//! The TypeScript feature's scenario that word that somebody tried carries a link to sign in is not
-//! here: the link is made by the web layer's email writer, which is not ported yet, and these steps
-//! write emails with a writer that records what it was asked.
+//! That word that somebody tried carries a link to sign in is not said here: the link is made by
+//! the web layer's email writer (`email_writer.feature`), and these steps write emails with a
+//! writer that records what it was asked.
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
 #[path = "../../../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "../../../infrastructure/support/imported_passwords.rs"]
+#[allow(dead_code)]
+mod imported_passwords;
 #[path = "../../../infrastructure/support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
-#[path = "../../../infrastructure/support/old_site.rs"]
-#[allow(dead_code)]
-mod old_site;
 #[path = "../../support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;

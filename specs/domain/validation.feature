@@ -19,13 +19,11 @@ Feature: Holding the rules for a kind of value in one place
   about more than one — takes that from here, rather than writing it down a
   second time where it could come to disagree.
 
-  This is the old site's validator, and the port has to say the same rules are
-  broken, in the same order, for the same candidate. It is held to the same
-  scenarios, in the same words. Two things are put differently because the
-  language is: a field is one of an enum that the candidate's kind declares, and
-  not a name written as text, so that a rule naming a field its candidate does not
-  have does not compile; and a refusal is a value returned, whose message is the
-  code, and not a kind of error thrown.
+  The validator says which rules are broken, in the order they are checked, for
+  a candidate. A field is one of an enum that the candidate's kind declares, and
+  not a name written as text, so that a rule naming a field its candidate does
+  not have does not compile; and a refusal is a value returned, whose message is
+  the code, and not an error thrown.
 
   This feature is written with an example range, which exists only to exercise
   the validator. A range has a start, an end and a step, any of which may be

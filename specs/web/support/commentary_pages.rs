@@ -1,7 +1,6 @@
 //! What a commentary has kept, as a reader of its pages reads it: its comments on the commentary's
 //! page, and its writer, and the tournament's commentaries on their list. The commentary is found
-//! by pressing its title on that list. The TypeScript harness's was
-//! `specs/web/support/commentaryPages.ts`.
+//! by pressing its title on that list.
 use cucumber::then;
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
@@ -25,7 +24,7 @@ fn escaped(words: &str) -> String {
 pub fn commentary_link(world: &WebWorld, title: &str) -> Locator {
     let page = world.page();
     // Playwright reads a text written between slashes as a pattern, as `hasText` with a
-    // regular expression writes it in the TypeScript harness.
+    // regular expression writes it.
     let titled = page.locator(format!(
         ".commentary-listed-title >> internal:has-text=/^{}$/",
         escaped(title)

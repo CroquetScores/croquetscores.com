@@ -1,6 +1,5 @@
 //! Read as a text file is, by its lines. The words for a line are shared with the spreadsheet's
-//! (`rankings.steps.rs`); what is here is reading it, and what only a text file has. The
-//! TypeScript was `specs/web/public/rankings-text-file/rankingsTextFile.steps.ts`.
+//! (`rankings.steps.rs`); what is here is reading it, and what only a text file has.
 use cucumber::{then, when};
 
 use crate::public_rankings_rankings::last_tournament_address;

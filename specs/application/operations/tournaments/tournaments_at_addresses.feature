@@ -2,7 +2,7 @@
 Feature: The tournaments at some addresses
 
   The home page lists the tournaments a reader has visited lately
-  (`visitedTournaments.feature`), and the device remembers each only by its
+  (`visited_tournaments.feature`), and the device remembers each only by its
   address, as "2026/ac/spring-open", since that is what the reader was sent
   to. So the home page asks what the tournaments at those addresses are now,
   to draw each as a row of its list. Each is answered as the other lists of

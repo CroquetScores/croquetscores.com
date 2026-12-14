@@ -12,14 +12,12 @@ Feature: Restoring an archived player in a tournament's team
   An archived team or tournament can only be restored, so restoring a player
   in one is refused: the team, or the tournament, is restored first.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
-  said in milliseconds), except the scenarios "A player in a team archived and then restored has
-  both recorded" and "A player in a team can be restored after a restoring that was refused",
-  which are the port's own and have no counterpart in the old site's specs: they hold the step
-  definitions to carrying the tournament from one step to the next, and to forgetting a refusal
-  once something is asked after it. The port has to keep the same and refuse the same, since
-  what it keeps is read by the old site after a rollback. A character that cannot be seen is
-  written \u and four hexadecimal digits, and a line break \n.
+  A moment is said in milliseconds. The scenarios "A player in a team archived
+  and then restored has both recorded" and "A player in a team can be restored
+  after a restoring that was refused" hold the step definitions to carrying the
+  tournament from one step to the next, and to forgetting a refusal once
+  something is asked after it. A character that cannot be seen is written \u and
+  four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -117,7 +115,7 @@ Feature: Restoring an archived player in a tournament's team
       When the player "Sam Someone" of the team "Australia" is restored
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a team player is restored is read as the old site reads it
+  Rule: How a stream where a team player is restored is read
 
     Scenario: A restoring kept with a moment that cannot be read is refused
       And the player "Sam Someone" of the team "Australia" was archived

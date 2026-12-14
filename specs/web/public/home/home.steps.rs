@@ -1,6 +1,5 @@
 //! What is the home page's own. What its lists share with a year's is said in
-//! `specs/web/support/tournament_lists.rs`. The TypeScript steps were
-//! `specs/web/public/home/home.steps.ts`.
+//! `specs/web/support/tournament_lists.rs`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::GetByRoleOptions;
 use playwright_rs::{AriaRole, Cookie, Locator};

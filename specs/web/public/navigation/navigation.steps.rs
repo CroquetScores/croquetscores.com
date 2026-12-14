@@ -1,6 +1,5 @@
 //! The header's navigation: the menu behind its button on a narrow window, the links it offers,
-//! the sections bar, and the account's group. The TypeScript was
-//! `specs/web/public/navigation/navigation.steps.ts`.
+//! the sections bar, and the account's group.
 use std::time::Duration;
 
 use cucumber::{then, when};
@@ -30,8 +29,8 @@ fn found(world: &WebWorld, selector: &str) -> Locator {
     world.page().locator(selector)
 }
 
-// The first element the selector finds, as Playwright's page reads a selector it is handed in the
-// TypeScript steps, rather than a locator's insistence on there being only one.
+// The first element the selector finds, as Playwright's page reads a selector it is handed,
+// rather than a locator's insistence on there being only one.
 async fn is_visible(world: &WebWorld, selector: &str) -> bool {
     found(world, selector)
         .first()

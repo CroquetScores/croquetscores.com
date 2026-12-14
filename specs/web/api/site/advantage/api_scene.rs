@@ -1,7 +1,7 @@
 //! What these scenarios send the API, as the admin's dialogs send it, and what it answers: plain
 //! requests with the session the manager holds and the website they are said to be for, since
-//! which website a request is for is the host it was addressed to (`advantage_golf_croquet.feature`).
-//! No browser is needed. The TypeScript was `specs/web/api/site/advantage/apiScene.ts`.
+//! which website a request is for is the host it was addressed to
+//! (`advantage_golf_croquet.feature`). No browser is needed.
 use std::collections::HashMap;
 
 use reqwest::Method;

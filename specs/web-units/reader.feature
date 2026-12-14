@@ -95,7 +95,7 @@ Feature: Who the reader of a request is
 
     # A browser keeps the last of two cookies of one name, so a page that
     # takes away the session it was asked in, as signing out does, has to be
-    # read after the renewal of that session, as Fastify sends them.
+    # read after the renewal of that session.
     Scenario: What the page says is sent after what the way of telling says back
       Given the site is told who is reading by a way of telling that says something back to the browser
       When a reader asks for a page that takes away the session cookie

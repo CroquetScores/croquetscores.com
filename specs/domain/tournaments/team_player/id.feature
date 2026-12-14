@@ -4,13 +4,9 @@ Feature: Knowing which player in a team is which
   — what every id does is specified with the id — and this says only what is
   its own: it names a player in a team, and nothing that names anything else
   can be read as one, a tournament player among them. A team's players are
-  its own (`TeamPlayer.feature`), and a game in a test names them by this id
-  (`gamesInATest.feature`), so a tournament player's id read as one would
+  its own (`team_player.feature`), and a game in a test names them by this id
+  (`games_in_a_test.feature`), so a tournament player's id read as one would
   name somebody the test could never have.
-
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to read and write the same ids, since an id is kept in every event
-  that names the thing and read by the old site after a rollback.
 
   Rule: A team player id names a player in a team
 

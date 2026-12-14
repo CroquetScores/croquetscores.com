@@ -12,7 +12,7 @@ Feature: A new tournament is created in the admin
 
   What it asks is what the website being read offers. The sports and formats
   are the ones its site offers, in the order the site gives them, since a
-  tournament in any other would be refused (`CreateTournament.feature`). A
+  tournament in any other would be refused (`create_tournament.feature`). A
   region is asked for only where the country chosen is divided into regions:
   one that is not is its own one region, and there is nothing to choose. A
   region asked for need not be chosen, since a tournament need be in no
@@ -252,7 +252,7 @@ Feature: A new tournament is created in the admin
 
   Rule: The countries are offered in groups, the ones most played in first
 
-    The groups and their order are `countryOrder.feature`'s. A line is drawn
+    The groups and their order are `country_order.feature`'s. A line is drawn
     between them.
 
     Scenario Outline: The countries most played in are offered first
@@ -822,7 +822,7 @@ Feature: A new tournament is created in the admin
 
     The regions are the one thing on the form left as they are. There are
     hundreds of them, most already named in their own country's language, and
-    they are named as the old site recorded them, so that what it recorded
+    they are named as they were first recorded, so that what was recorded
     still reads as it did.
 
     Scenario: The form is in the reader's language

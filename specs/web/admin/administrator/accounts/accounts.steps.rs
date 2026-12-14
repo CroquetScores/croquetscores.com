@@ -1,7 +1,6 @@
 //! The accounts page (`accounts.feature`), in a real browser. Each step names the section it is
 //! about by its heading, since the two sections are laid out the same way and a field or a button
-//! alone could be either's. The TypeScript was
-//! `specs/web/admin/administrator/accounts/accounts.steps.ts`.
+//! alone could be either's.
 use std::future::Future;
 
 use cucumber::{given, then, when};
@@ -18,7 +17,7 @@ use crate::support::server_error::{A_SERVER_ERROR, answer_next_get};
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
 
-/// `selector`, narrowed to what reads `words` and nothing else, as the TypeScript's `hasText`
+/// `selector`, narrowed to what reads `words` and nothing else, as Playwright's `hasText`
 /// with a pattern of the words escaped narrows it.
 fn exactly(selector: &str, words: &str) -> String {
     format!(
@@ -396,7 +395,7 @@ async fn in_is_refused_with(world: &mut WebWorld, label: String, heading: String
 
 // Said in the section rather than beneath its field, since it is about the section as a whole:
 // read by its code, which is the contract. Each read waits only half a second for it to be there,
-// as the TypeScript's does, so that one not drawn yet is asked about again rather than waited out.
+// so that one not drawn yet is asked about again rather than waited out.
 #[then(expr = "the section {string} says it was refused with {string}")]
 async fn the_section_says_it_was_refused_with(world: &mut WebWorld, heading: String, code: String) {
     eventually(world, || async {

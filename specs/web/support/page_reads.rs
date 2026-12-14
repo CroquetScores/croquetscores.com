@@ -1,7 +1,7 @@
 //! How a step reads the page: what Playwright for Rust answers, turned into what a step found
-//! wrong or into a failure that says what could not be read. The TypeScript harness has no file
-//! of these, since Playwright for TypeScript throws where it cannot read and waits before it
-//! reads; the Rust steps each wrote the same few lines for both, and these are those lines once.
+//! wrong or into a failure that says what could not be read. Playwright for Rust neither fails
+//! where it cannot read nor waits before it reads; the steps each wrote the same few lines for
+//! both, and these are those lines once.
 //!
 //! A reader that panics takes the words it fails with from its caller, since the steps that share
 //! it fail with words of their own, and a failure a scenario reports is not to change with where
@@ -27,7 +27,7 @@ pub fn read<T>(result: playwright_rs::Result<T>, what: &str) -> Result<T, String
     result.map_err(|failure| format!("{what}: {failure}"))
 }
 
-/// Waits for `found` to be on the page, as Playwright for TypeScript waits before it measures an
+/// Waits for `found` to be on the page, as Playwright for JavaScript waits before it measures an
 /// element or runs something on it: Playwright for Rust does neither, and finds nothing where the
 /// page has not drawn it yet.
 ///
@@ -57,9 +57,8 @@ pub async fn drawn(found: &Locator, what: &str) {
         .unwrap_or_else(|failure| panic!("{what} is not drawn: {failure}"));
 }
 
-/// Waits `milliseconds` at most for `found` to be on the page, as the TypeScript steps wait when
-/// they read with a `timeout` of their own, so that what is not drawn yet is asked about again by
-/// a retry rather than waited out by Playwright.
+/// Waits `milliseconds` at most for `found` to be on the page, so that what is not drawn yet is
+/// asked about again by a retry rather than waited out by Playwright.
 ///
 /// # Errors
 ///

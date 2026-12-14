@@ -3,11 +3,11 @@ Feature: A Swiss's summary ranks its players without their results
 
   A Swiss is shown three ways (`swiss.feature`). Its summary, at the Swiss's
   address followed by "summary", as
-  "/2026/gc/spring-open/competitions/zed/summary", is the one for a phone, as
-  the old site's was: the grid's table without its results, so that it is
-  never wider than a phone. A row for each player, ranked, headed by the
-  player as the grid heads them, and beside them their games, their wins and
-  their win share, headed "Games", "Wins" and "Win %", as the grid has them.
+  "/2026/gc/spring-open/competitions/zed/summary", is the one for a phone:
+  the grid's table without its results, so that it is never wider than a
+  phone. A row for each player, ranked, headed by the player as the grid
+  heads them, and beside them their games, their wins and their win share,
+  headed "Games", "Wins" and "Win %", as the grid has them.
 
   Like the grid, it is headed by the Swiss's name, offers the three views
   with Summary marked as the one being read, and its sections are the

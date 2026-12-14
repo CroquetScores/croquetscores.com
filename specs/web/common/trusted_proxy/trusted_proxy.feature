@@ -2,8 +2,8 @@
 Feature: The IP address a request is counted as coming from
 
   Two of the site's limits count by the IP address a request came from: how
-  often one address may ask for a way back in (`forgotPassword.feature`), and
-  how often signing in may fail from one (`signIn.feature`). Each is worth
+  often one address may ask for a way back in (`forgot_password.feature`), and
+  how often signing in may fail from one (`sign_in.feature`). Each is worth
   exactly as much as the address it counts, and where that address is read from
   depends on what sits in front of the site.
 
@@ -22,7 +22,7 @@ Feature: The IP address a request is counted as coming from
 
   So the site is told which proxy to believe, and believes a forwarded address
   from that proxy and from nowhere else. It is a setting on whatever serves the
-  site, like the host the site answers to (`crossSite.feature`), and it belongs
+  site, like the host the site answers to (`cross_site.feature`), and it belongs
   on the same deployment checklist. In development nothing sits in front, so it
   stays blank, and the connection's address is the reader's.
 
@@ -35,7 +35,7 @@ Feature: The IP address a request is counted as coming from
   with, the host it was addressed to among it, which is a second reason to name
   what is believed rather than to trust whatever connects. The host it was
   addressed to decides which website a request is for, and so what the site
-  does with it is `unknownHost.feature`'s and `crossSite.feature`'s.
+  does with it is `unknown_host.feature`'s and `cross_site.feature`'s.
 
   These scenarios say where the address is read from, and nothing about what is
   counted with it, which is each limit's own. They ask the running site, which
@@ -43,7 +43,7 @@ Feature: The IP address a request is counted as coming from
   address is said to be counted when the site holds the one who asks to a limit
   that was spent from that address and no other: ten askings for a way back in
   were made from it, and the page says to try again later
-  (`forgotPassword.feature`). That a setting that names no proxy stops the site
+  (`forgot_password.feature`). That a setting that names no proxy stops the site
   starting is in `specs/web-units/trusted_proxy.feature`.
 
   Rule: With nothing said to sit in front, a request comes from its connection

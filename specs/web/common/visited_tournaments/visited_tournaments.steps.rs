@@ -16,8 +16,7 @@ fn visited(world: &WebWorld) -> Locator {
     list(world, "visited tournaments")
 }
 
-/// A tournament's name in a list, found by the whole of its text, as the TypeScript step finds it
-/// with a regular expression anchored at both ends.
+/// A tournament's name in a list, found by the whole of its text.
 fn named_exactly(name: &str) -> String {
     format!(
         ".tournament-name >> internal:has-text={}",

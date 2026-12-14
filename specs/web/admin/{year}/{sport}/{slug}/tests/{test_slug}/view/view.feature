@@ -3,20 +3,20 @@ Feature: A test's page in the admin
 
   /admin/{year}/{sport}/{slug}/tests/{test slug} is where a manager or a
   scorer enters a test's scores, having pressed its name or View on the
-  tournament's Tests tab (`tests-tab.feature`) or the test in the section bar
-  (`TournamentSections.feature`). It is headed by its teams' names, as
+  tournament's Tests tab (`tests_tab.feature`) or the test in the section bar
+  (`tournament_sections.feature`). It is headed by its teams' names, as
   "Australia v England", rather than its name, their short names, which is
   what the section bar and the Tests tab call it, and beneath that by how many
   matches it is expected to have and what each is the best of, as "21
   matches, best of 3", written as the Tests tab writes them, so that a reader
   who has come to the wrong test sees so at once.
 
-  A test has no players entered in it (`gamesInATest.feature`), so it has no
+  A test has no players entered in it (`games_in_a_test.feature`), so it has no
   Players tab, as a competition's page has, and its scores are the one thing
   to show: they are the page, with no tabs. The page is otherwise a
-  competition's Scores tab (`scores-tab.feature`), and what is said there of
+  competition's Scores tab (`scores_tab.feature`), and what is said there of
   a block is said here unless this says otherwise. Add Score, above the list,
-  opens the score dialog (`test-score.feature`), and a score's Edit opens it
+  opens the score dialog (`test_score.feature`), and a score's Edit opens it
   to correct that score. The scores in use come first, in the order they were
   entered, offering Edit and Archive.
 
@@ -25,7 +25,7 @@ Feature: A test's page in the admin
   name, "v", and the second team's short name, each score a row with the
   first team's player, then both scores, the first team's player's first, as
   "17 - 26", then the second team's player, whoever of them won
-  (`GamesOfCompetition.feature`), and what it offers last. The archived
+  (`games_of_competition.feature`), and what it offers last. The archived
   scores are set out the same way. The players' and the scores' columns are
   each as wide as what is in them and no wider, and nothing in the table
   wraps, so that every score reads along one line. The table reaches across
@@ -39,7 +39,7 @@ Feature: A test's page in the admin
   list is asked for again.
 
   A score in a test whose player has been archived since is not restored
-  until the player is (`gamesInATest.feature`), and Restore says so above the
+  until the player is (`games_in_a_test.feature`), and Restore says so above the
   list, by the refusal's code, rather than doing nothing.
 
   The test is marked in the section bar as the section being read. A manager
@@ -56,9 +56,9 @@ Feature: A test's page in the admin
   The admin draws the page itself, so every scenario here runs scripts, and it
   is read on a phone's width, as the rest of the admin is. Unless a scenario
   says otherwise, a team's short name is the first three letters of its name
-  in capitals (`Team.feature`), and a test starts and finishes on the
+  in capitals (`team.feature`), and a test starts and finishes on the
   tournament's first day and is expected to have 21 matches, so that it can
-  have as many as a scenario needs (`gamesInATest.feature`).
+  have as many as a scenario needs (`games_in_a_test.feature`).
 
   Background:
     Given a viewport 375 pixels wide
@@ -257,8 +257,8 @@ Feature: A test's page in the admin
 
     Scores come in whatever order they are entered, so each score in use
     offers Up and Down, last and shown as arrows, as a team's do
-    (`teams-tab.feature`), and moving one swaps it with the score in use next
-    to it (`MoveGame.feature`). Neither asks first, and the list is asked for
+    (`teams_tab.feature`), and moving one swaps it with the score in use next
+    to it (`move_game.feature`). Neither asks first, and the list is asked for
     again. A scorer can, as they can do all else to a score.
 
     Scenario Outline: A score between two others offers Up and Down

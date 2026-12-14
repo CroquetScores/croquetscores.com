@@ -152,7 +152,7 @@ fn a_file_email_sender(world: &mut Sending) {
     world.folder = Some(folder);
 }
 
-/// Reads the moment `written`, as the old site's tests write it, as the moment emails are sent at.
+/// Reads the moment `written`, without its milliseconds, as the moment emails are sent at.
 ///
 /// # Panics
 ///
@@ -163,7 +163,7 @@ fn a_file_email_sender(world: &mut Sending) {
 )]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Sending, written: String) {
-    // The feature writes a moment as the old site's tests do, without the milliseconds.
+    // The feature writes a moment without the milliseconds.
     world.moment = Some(ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment"));
 }
 

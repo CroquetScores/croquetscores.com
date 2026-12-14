@@ -1,5 +1,4 @@
-//! A block's grid on its page, and the views a block offers, in a real browser. The TypeScript
-//! steps were `specs/web/public/block/block.steps.ts`.
+//! A block's grid on its page, and the views a block offers, in a real browser.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded: nothing here waits for it to be drawn again.
@@ -118,7 +117,7 @@ async fn background_of(found: &Locator) -> String {
         .expect("the background read")
 }
 
-/// Whether the classes of `found` hold `class` as a word, as the TypeScript steps match them.
+/// Whether the classes of `found` hold `class` as a word.
 async fn has_class(found: &Locator, class: &str) -> bool {
     let classes = found
         .get_attribute("class")
@@ -493,7 +492,7 @@ fn views_offered(world: &WebWorld) -> Locator {
         .locator("main .competition-views .competition-view")
 }
 
-// The name is read as a pattern, as the TypeScript steps read it.
+// The name is read as a pattern.
 fn view_called(world: &WebWorld, name: &str) -> Locator {
     views_offered(world).locator(format!(
         "internal:has-text={}",

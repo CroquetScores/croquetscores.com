@@ -1,41 +1,40 @@
 Feature: What a doubles pair is called
 
   A pair in a doubles tournament is a player of its own, so it needs a name
-  (`TournamentPlayer.feature`), and typing it for every pair is the slow part of
-  setting a tournament up. It is made from the names of the two players the
+  (`tournament_player.feature`), and typing it for every pair is the slow part
+  of setting a tournament up. It is made from the names of the two players the
   pair is made of, in the order they were given: "Sam Someone & Alex Another".
 
   Where both have the same last name, the pair is called by the two first names
   and the one last name, as "Peter & Rosie Landrebe", which is how a doubles
-  pair of a family is written and said. A last name is the last word of a
-  name, with the small words that belong to it before it ("van der Berg",
-  "de la Cruz") and a generation after it ("Smith Jr", "Smith III"), so that
-  what is left is the first names. A generation alone is no last name, so two
-  people called "John Jr" and "Sam Jr" do not share one. It is the same name however it is
-  capitalised, as a reader would take it to be (`addPlayer.feature`). A name of one word has no last name, so it is
-  never the same as another's, and a pair of two such names is called as any
-  other is.
+  pair of a family is written and said. A last name is the last word of a name,
+  with the small words that belong to it before it ("van der Berg", "de la
+  Cruz") and a generation after it ("Smith Jr", "Smith III"), so that what is
+  left is the first names. A generation alone is no last name, so two people
+  called "John Jr" and "Sam Jr" do not share one. It is the same name however it
+  is capitalised, as a reader would take it to be (`add_player.feature`). A name
+  of one word has no last name, so it is never the same as another's, and a pair
+  of two such names is called as any other is.
 
   A pair is a player and nothing links it to the two it was made of
-  (`AddPair.feature`), so where the site needs to know that "Peter & Rosie
+  (`add_pair.feature`), so where the site needs to know that "Peter & Rosie
   Landrebe" and "Rosie & Peter Landrebe" are the same pair, as the search of
-  players does (`SearchPlayersOfWebsite.feature`), it reads the two players back
-  out of the name. A name is a pair's when it has a delimiter in it once,
+  players does (`search_players_of_website.feature`), it reads the two players
+  back out of the name. A name is a pair's when it has a delimiter in it once,
   between two names, the delimiter being "&", "/", "+" or "and", the last of
   them as a word of its own, so that "Sam Anderson" is no pair. People write a
-  pair all four ways, and a pair is the same pair whichever they used. Where the first of them is a single word and the second has a last
-  name, the first has that last name too, since that is what the pair was
-  called by. A first of more than one word is a name of its own, as "Mary Jane"
-  might be a first name or a whole one, and is taken as written.
+  pair all four ways, and a pair is the same pair whichever they used. Where the
+  first of them is a single word and the second has a last name, the first has
+  that last name too, since that is what the pair was called by. A first of more
+  than one word is a name of its own, as "Mary Jane" might be a first name or a
+  whole one, and is taken as written.
 
   Whether the name is one the tournament already has, and whether the two
   players are players the tournament has, is the tournament's and the
-  application's to say (`AddPair.feature`).
+  application's to say (`add_pair.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A pair is called by the two names, in the order given
 

@@ -18,8 +18,7 @@ use crate::{
     the_block, the_team, the_tournament, the_tournaments_page, told_id, with_the_field,
 };
 
-// Asserted, as the TypeScript step asserts it, since what is added to the tournament after is
-// added to this one.
+// Asserted, since what is added to the tournament after is added to this one.
 /// Has the control make a golf croquet tournament called `name` with `manager` its manager, and
 /// keeps it.
 ///
@@ -73,7 +72,7 @@ async fn tournament_of(world: &mut TestControlSite, manager: &str, tournament: V
 }
 
 // Not asserted, since whether it was added is the scenario's own Then, and named by no tournament
-// where none was made, as the TypeScript step names it.
+// where none was made.
 /// Asks the control to add the block `name` to the tournament, and keeps the block where it was
 /// added.
 ///
@@ -554,8 +553,7 @@ async fn the_players_are_added_to_the_team(
     }
 }
 
-/// Added with one expected match, and then given `expected` of them, both held to have been done,
-/// as the TypeScript step does both.
+/// Added with one expected match, and then given `expected` of them, both held to have been done.
 ///
 /// # Panics
 ///
@@ -738,7 +736,7 @@ async fn a_player_is_moved_up(world: &mut TestControlSite, name: String) {
     answered_with(world, StatusCode::OK);
 }
 
-/// Known by the new name from then on, as the TypeScript step knows it.
+/// Known by the new name from then on.
 ///
 /// # Panics
 ///
@@ -826,8 +824,8 @@ async fn made_a(world: &mut TestControlSite, path: &str, address: &str) {
     answered_with(world, StatusCode::OK);
 }
 
-/// With a round for each halving of its places, each the best of one, as the TypeScript step adds
-/// it, and held to have been added.
+/// With a round for each halving of its places, each the best of one, and held to have been
+/// added.
 ///
 /// # Panics
 ///
@@ -849,7 +847,7 @@ async fn a_knockout_is_added(world: &mut TestControlSite, places: u32) {
     world.block = Some(told_id(world));
 }
 
-// The bye is the tournament player no tournament has, as the TypeScript step names it.
+// The bye is the tournament player no tournament has.
 /// Has the control enter a bye in the knockout, and checks that it did.
 ///
 /// # Panics
@@ -993,7 +991,7 @@ async fn what_the_tournament_holds_is_asked_for(world: &mut TestControlSite) {
     asked_of_the_control(world, with_the_field(TOURNAMENTS_KEPT, "id", &id)).await;
 }
 
-/// The first block among what the tournament was told to hold, as the TypeScript step finds it.
+/// The first block among what the tournament was told to hold.
 ///
 /// # Panics
 ///

@@ -1,8 +1,7 @@
-//! The page where an administrator sees and sets database access (`database_status.feature`), in
-//! a real browser, and the answers it asks of the site. That access is on or off, and what readers
+//! The page where an administrator sees and sets database access (`database_status.feature`), in a
+//! real browser, and the answers it asks of the site. That access is on or off, and what readers
 //! are told, are said in `file_database_access.steps.rs`, which does it of the site the scenario
-//! is about where it has no file of its own. The TypeScript was
-//! `specs/web/admin/administrator/database-status/databaseStatus.steps.ts`.
+//! is about where it has no file of its own.
 use std::collections::HashMap;
 
 use cucumber::{given, then, when};
@@ -16,8 +15,8 @@ use crate::support::tournament_page::retried;
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
-// The words of a button are given by the scenario as a pattern, as the TypeScript writes them
-// into its `RegExp` as they are: none of the buttons' words has anything a pattern reads.
+// The words of a button are given by the scenario as a pattern, as they are: none of the
+// buttons' words has anything a pattern reads.
 fn button_called(world: &WebWorld, words: &str) -> Locator {
     world.page().locator(format!(
         "main button >> internal:has-text={}",

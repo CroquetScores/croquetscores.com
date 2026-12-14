@@ -2,11 +2,10 @@
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 //!
-//! The TypeScript feature's scenarios about a command given a plain date, or an account's id left
-//! as text, about one given no moment at all, and about changing who asked or when afterwards, are
-//! not here: a moment and an account's id are types, a stamp cannot be made without a moment, and a
-//! stamp has no way to change, so each is held by the compiler and there is nothing to make a
-//! scenario of.
+//! There are no scenarios of a command given a plain date, or an account's id left as text, of one
+//! given no moment at all, or of changing who asked or when afterwards: a moment and an account's
+//! id are types, a stamp cannot be made without a moment, and a stamp has no way to change, so each
+//! is held by the compiler and there is nothing to make a scenario of.
 #[path = "support/examples.rs"]
 #[allow(dead_code)]
 mod examples;
@@ -79,7 +78,7 @@ fn the_account(world: &mut Commands, written: String) {
 )]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Commands, written: String) {
-    // The feature writes a moment as the old site's tests do, without the milliseconds.
+    // The feature writes a moment without the milliseconds.
     let written = written.replace('Z', ".000Z");
     world.moment = Some(ReadOnlyDate::from_str(&written).expect("a moment"));
 }

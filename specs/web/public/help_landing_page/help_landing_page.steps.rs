@@ -1,6 +1,5 @@
 //! The first page of the help, in a real browser: its search box, its popular questions and its
-//! subject cards, as a reader sees them and reaches them. The TypeScript steps were
-//! `specs/web/public/help-landing-page/helpLandingPage.steps.ts`.
+//! subject cards, as a reader sees them and reaches them.
 use std::path::PathBuf;
 use std::sync::Mutex;
 

@@ -288,8 +288,8 @@ Feature: The tournaments and competitions that every read model of tournaments i
     it happened, and never when the row was written, so that making the read
     model again from the events gives the same moments. The API asks them
     (`tournament.feature`) and so asks the events nothing. An event that says
-    it happened after it was written, as those imported from the old sites did,
-    is held at the moment it was written.
+    it happened after it was written, as imported ones did, is held at the
+    moment it was written.
 
     Scenario: A tournament created is held as last changed when it was created
       Given a tournament "Spring Open" to start on "2026-09-28"

@@ -15,7 +15,7 @@ Feature: A list is sorted the way its reader last sorted it
   request and needs no scripting, as the language and the theme do. A year's
   page, and a sport's in a year, are the exception to needing none: their
   tables are sorted in place, with scripting, and the cookie is set by that
-  request (`yearMonths.feature`). The page
+  request (`year_months.feature`). The page
   is sorted when it is sent, so a reader is never shown the order the page
   began in and then watches it change. Nothing is kept about who the reader is:
   the same device remembers the same way whether or not anyone is signed in.

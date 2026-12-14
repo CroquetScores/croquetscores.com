@@ -1,29 +1,27 @@
 Feature: Changing what a tournament's block is
 
   A block's name, what each match in it is the best of, and the rounds it is
-  played in (`Rounds.feature`) can each be corrected. Updating a block says
+  played in (`rounds.feature`) can each be corrected. Updating a block says
   all three again, and the block keeps its id,
   its order and its slug: a name corrected is still found where it was, as a
   tournament is (`update.feature`). A name another competition has, archived
   or not and of whatever kind, is refused as it is when a competition is
-  added (`addBlock.feature`), and a block's own name, written with other
+  added (`add_block.feature`), and a block's own name, written with other
   capitals, is its own.
 
   The block is found by its id. An id that is no competition's in the
   tournament is refused, and so is one that is a competition of another kind:
   a knockout is not a block, and is updated as a knockout
-  (`updateKnockout.feature`).
+  (`update_knockout.feature`).
 
-  An archived competition can only be restored (`restoreCompetition.feature`)
+  An archived competition can only be restored (`restore_competition.feature`)
   and an archived tournament only restored (`restore.feature`), so updating
   an archived block, or a block in an archived tournament, is refused.
 
   An update that changes nothing records nothing, because nothing happened.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -92,7 +90,8 @@ Feature: Changing what a tournament's block is
   Rule: Updating a block can change the tie break it goes by
 
     An update that says none leaves the block going by what it went by, as an
-    update that says nothing of a block's rules does (`competitionRules.feature`).
+    update that says nothing of a block's rules does
+    (`competition_rules.feature`).
 
     Scenario: An updated block goes by the tie break it was updated to
       Given a stream where a tournament was created as "Spring Open"
@@ -253,11 +252,11 @@ Feature: Changing what a tournament's block is
       When the block "Block A" is updated
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a competition is updated is read as the old site reads it
+  Rule: How a stream where a competition is updated is read
 
-    The old site reads what an update says of a competition's shape and rules whether or not
-    the tournament has the competition, and passes over the rest of an update of one it does
-    not have, whatever the name says. So does this.
+    What an update says of a competition's shape and rules is read whether or
+    not the tournament has the competition, and the rest of an update of one it
+    does not have is passed over, whatever the name says. So does this.
 
     Scenario: An update kept of a competition the tournament does not have is passed over
       Given a stream where a tournament was created as "Spring Open"

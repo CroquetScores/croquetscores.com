@@ -9,7 +9,7 @@ Feature: A reader who has forgotten their password is sent a way back in
   What is sent depends on the address, and only its owner reads it: a link to
   set a new password, the link to confirm an address that was never confirmed,
   or a link to register. Which of the three, and why, is
-  `ResetPassword.feature`; this page asks for it and shows the answer, which
+  `reset_password.feature`; this page asks for it and shows the answer, which
   is the same answer whichever it sent.
 
   The link to set a new password opens /account/set-new-password. It works
@@ -21,9 +21,9 @@ Feature: A reader who has forgotten their password is sent a way back in
   The new password follows the same rules as the one given when an address is
   confirmed — trimmed, at least 12 characters, not among those known to have
   been breached, and the same twice — because it is the same password. Setting
-  it replaces whatever hash the account had, including one brought over from
-  the old site, which is how an account whose old password began or ended with
-  a space gets back in.
+  it replaces whatever hash the account had, including one brought over by the
+  import, which is how an account whose old password began or ended with a
+  space gets back in.
 
   Setting a new password ends every session the account has, on every device.
   A reader may be setting one because somebody else got in, and somebody else
@@ -35,9 +35,9 @@ Feature: A reader who has forgotten their password is sent a way back in
   link made from it could be pointed at anybody's site: asking for a way back
   in to somebody else's account with another host would send its owner a
   genuine email whose link handed the asker the way in. So a host that is no
-  website's is turned away before anything is sent (`unknownHost.feature`),
+  website's is turned away before anything is sent (`unknown_host.feature`),
   and the address of one that is comes from the website and not from the
-  request (`emailWriter.feature`).
+  request (`email_writer.feature`).
 
   Asking is limited, so that the page cannot be used to fill somebody's inbox
   or to try address after address. How often an address is written to is
@@ -267,9 +267,9 @@ Feature: A reader who has forgotten their password is sent a way back in
       When the new password is sent
       Then the confirm password field says "This is not the same as the password above. Type it again."
 
-    Scenario: An account brought over from the old site gets a new password of today's kind
+    Scenario: An account brought over by the import gets a new password of today's kind
       Given a viewport 1200 pixels wide
-      And "someone@example.com" has an account brought over from the old site, with the password "the old password here"
+      And "someone@example.com" has an account brought over by the import, with the password "the old password here"
       And a link to set a new password has been sent to "someone@example.com"
       And the link is followed
       When the new password "correct horse battery staple" is set

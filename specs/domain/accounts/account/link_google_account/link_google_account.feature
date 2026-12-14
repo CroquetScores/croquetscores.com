@@ -5,7 +5,7 @@ Feature: Linking a Google account to an account
   which never changes and is never given to another Google account, and not
   by the email address, which can change hands where a subject cannot
   (`SETUP.md` §7.6). Whether a Google sign-in should be linked to an account
-  at all is the application's to decide (`SignInWithGoogle.feature`); this is
+  at all is the application's to decide (`sign_in_with_google.feature`); this is
   what linking does once it has been decided.
 
   Linking is an event of its own, stamped with the moment it was asked for,
@@ -18,17 +18,15 @@ Feature: Linking a Google account to an account
   confirmed has nobody behind it yet, and one that has been forgotten has
   nobody behind it any more. Signing in with the Google account a forgotten
   account had does not find it, and gets a new account instead
-  (`SignInWithGoogle.feature`).
+  (`sign_in_with_google.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except that a
-  step carries one thing (a moment is said in milliseconds, and what an account is given beside
-  its address, a name or a hash or a reference, is said on its own), and except the scenarios
-  "Linking the Google account linked already is not refused after linking another was" and "An
-  account can be rebuilt after linking another Google account was refused", which are the port's
-  own and have no counterpart in the old site's specs: they hold the step definitions to
-  forgetting a refusal once something is asked after it. The port has to keep the same and
-  refuse the same, since what it keeps is read by the old site after a rollback. A character
-  that cannot be seen is written \u and four hexadecimal digits, and a line break \n.
+  A step carries one thing: a moment is said in milliseconds, and what an
+  account is given beside its address, a name or a hash or a reference, is said
+  on its own. The scenarios "Linking the Google account linked already is not
+  refused after linking another was" and "An account can be rebuilt after
+  linking another Google account was refused" hold the step definitions to
+  forgetting a refusal once something is asked after it. A character that cannot
+  be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

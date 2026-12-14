@@ -6,7 +6,7 @@ Feature: Signing in with Google
   the same round trip as registering with Google (`google.feature`): pressing
   it sends them to Google to say who they are, and Google sends them back
   here. What the site then does with who Google says they are is
-  `SignInWithGoogle.feature`'s, and it does not ask which page the reader
+  `sign_in_with_google.feature`'s, and it does not ask which page the reader
   pressed it on. So a reader new to the site who signs in with Google is given
   an account, as they would have been by registering with Google: turning
   them away to press the same button on another page would ask something of
@@ -24,7 +24,7 @@ Feature: Signing in with Google
   Signing in with Google goes back to the page that sent the reader to sign
   in, as signing in with a password does, and judged by the same rule, so that
   which page is gone back to does not depend on which way the reader chose to
-  come in. Which addresses that rule refuses is `signIn.feature`'s; the
+  come in. Which addresses that rule refuses is `sign_in.feature`'s; the
   scenarios here show only that the rule is the one applied.
 
   Signing in with Google is not held by the sign in limits, and does not count
@@ -32,7 +32,7 @@ Feature: Signing in with Google
   guess passwords, and no password is given here: the reader has been through
   Google's own sign-in, which has limits of its own. Holding it would also
   take away the other way in from a reader whose address somebody else has
-  held by failing to sign in to it, which is the cost `signIn.feature` says
+  held by failing to sign in to it, which is the cost `sign_in.feature` says
   the limits have.
 
   A way back from Google is taken only from a reader this site sent there, and
@@ -76,7 +76,7 @@ Feature: Signing in with Google
     field, drawn as every button but the submit button is, carrying Google's
     icon, as wide as the email address field, with a line saying "OR" between
     them. It is not one of the buttons stacked beneath the fields, which stay
-    as `signIn.feature` has them, signing in first: the submit button is still
+    as `sign_in.feature` has them, signing in first: the submit button is still
     the way forward for the form it is beneath.
 
     Scenario: The offer is a button

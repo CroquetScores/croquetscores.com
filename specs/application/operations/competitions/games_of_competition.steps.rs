@@ -23,9 +23,9 @@
 //! only one can be included. The accounts the scenarios sign in to are registered, confirmed, taken
 //! hold of and forgotten as every feature about accounts does it, in `registering.rs`,
 //! `confirming.rs`, `sending_again.rs`, `signing_in.rs` and `signing_in_with_google.rs`, with what
-//! stands behind them in `database.rs`, `kept_accounts.rs`, `old_site.rs` and `opaque.rs`. Not a
-//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-//! (`AI.md` section 1).
+//! stands behind them in `database.rs`, `kept_accounts.rs`, `imported_passwords.rs` and
+//! `opaque.rs`. Not a harness of cargo's: cucumber reads the feature and calls them, and there are
+//! no tests besides (`AI.md` section 1).
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
@@ -79,14 +79,14 @@ mod database;
 mod entering_players;
 #[path = "../../support/game_requests.rs"]
 mod game_requests;
+#[path = "../../../infrastructure/support/imported_passwords.rs"]
+#[allow(dead_code)]
+mod imported_passwords;
 #[path = "../../../infrastructure/support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
 #[path = "../../support/listing_games.rs"]
 mod listing_games;
-#[path = "../../../infrastructure/support/old_site.rs"]
-#[allow(dead_code)]
-mod old_site;
 #[path = "../../support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;

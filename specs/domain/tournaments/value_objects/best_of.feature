@@ -9,10 +9,8 @@ Feature: How many games a match is the best of
   any other. A knockout is different, since somebody has to go through, and
   that is the knockout's to ask, not the best-of's.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A best-of is a whole number from 1 up
 

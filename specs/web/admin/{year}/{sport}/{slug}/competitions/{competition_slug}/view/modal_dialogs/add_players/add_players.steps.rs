@@ -1,8 +1,6 @@
 //! The add players dialog (`add_players.feature`), open over a competition's Players tab. What
 //! opens a question, confirms it and declines it is shared with the tab's own questions
-//! (`competition_players_tab.steps.rs`); these are what this dialog adds. The TypeScript is
-//! `specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/
-//! add-players/add-players.steps.ts`.
+//! (`competition_players_tab.steps.rs`); these are what this dialog adds.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
@@ -139,7 +137,7 @@ async fn the_first_player_the_add_players_dialog_offers_is(world: &mut WebWorld,
     assert_eq!(offered.first(), Some(&name), "It offers {offered:?}.");
 }
 
-// The name read as a pattern, as the TypeScript reads it, and not escaped.
+// The name read as a pattern, and not escaped.
 fn box_of(world: &WebWorld, name: &str) -> Locator {
     dialog_of(world)
         .locator(".add-players-offered label")

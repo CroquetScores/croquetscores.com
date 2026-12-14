@@ -26,13 +26,13 @@ Feature: Keeping a password as something it can be checked against, and never as
   password is wrong, so that nobody can find out which addresses have accounts
   by timing the answer. The hasher is where that time is spent.
 
-  A hash made some older way — at a lower cost than today's, or brought over
-  from the old site — goes on being checked the way it was made, and a match
-  says that the hash should be made again. Only when a password matches is
-  there a password to make it from, so that is when it is said; whoever keeps
-  the hash makes the new one and keeps it instead, and the older ways empty out
-  as readers sign in. A password that does not match says nothing about the
-  hash, since there is nothing to be done with it.
+  A hash made some older way — at a lower cost than today's, or brought over by
+  the import — goes on being checked the way it was made, and a match says that
+  the hash should be made again. Only when a password matches is there a
+  password to make it from, so that is when it is said; whoever keeps the hash
+  makes the new one and keeps it instead, and the older ways empty out as
+  readers sign in. A password that does not match says nothing about the hash,
+  since there is nothing to be done with it.
 
   This feature describes what the application wants of a hasher rather than any
   one way of hashing, and every implementation is held to these scenarios. The

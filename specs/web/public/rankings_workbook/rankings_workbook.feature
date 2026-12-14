@@ -2,36 +2,35 @@
 Feature: Golf Croquet's rankings are a spreadsheet of who beat whom
 
   The spreadsheet is what the rankings officers of Golf Croquet and American
-  6 Wicket are sent (`rankings.feature`), laid out as the old site laid it
-  out, since their own software reads it by its position and not by what it
-  says. It is in English whatever language the manager reading the site
-  chose, since the people who read it do not choose it.
+  6 Wicket are sent (`rankings.feature`), laid out as it always has been,
+  since their own software reads it by its position and not by what it says.
+  It is in English whatever language the manager reading the site chose,
+  since the people who read it do not choose it.
 
   Its first three lines say what the tournament is: its name, the days it was
   played, and how many games are in it, each in bold. Then, with nothing
   between, a line for each game. Where the tournament has more than one
-  competition each one's games are headed by its name, in bold, and are
-  those games only; where it has one, nothing heads them. Each game is
-  numbered, from 1, and the numbers run on through the competitions rather
-  than starting again in each, so that a game can be pointed to by its number
-  alone. After the last, one line is left blank and the next says
-  "Tournament winner:", which is for the manager to fill in, since the
-  tournament has no winner the site could know (`PublicRankingsOfTournament.feature`).
+  competition each one's games are headed by its name, in bold, and are those
+  games only; where it has one, nothing heads them. Each game is numbered, from
+  1, and the numbers run on through the competitions rather than starting again
+  in each, so that a game can be pointed to by its number alone. After the last,
+  one line is left blank and the next says "Tournament winner:", which is for
+  the manager to fill in, since the tournament has no winner the site could know
+  (`public_rankings_of_tournament.feature`).
 
   A game is a line of the winner's family name, their first name, "beat", the
   loser's family name and first name, then the winner's score and the
   loser's. A player's name is cut at its first space: what comes before is
   their first name, and the rest, in capitals, their family name. So "Sam
   Someone" is "Sam" and "SOMEONE", and "Mary Anne Smith" is "Mary" and "ANNE
-  SMITH", which is how the old site cut it and so how the officers have
-  always had it. A name with no space is the family name in capitals with
-  "Unknown" for a first name.
+  SMITH", which is how the officers have always had it. A name with no space
+  is the family name in capitals with "Unknown" for a first name.
 
   Names are written as the rankings' own list writes them, so that the
   officers' software finds the player: a letter with an accent is the plain
   letter, a mark typed for an apostrophe is an apostrophe, and a picture, as a
   flag or a ball a manager has put in a name, is left out
-  (`rankingsTextFile.feature`).
+  (`rankings_text_file.feature`).
 
   A knockout's match is not a line of its own: each game it was played in is,
   won by whoever won that game, which is not always the match's winner.

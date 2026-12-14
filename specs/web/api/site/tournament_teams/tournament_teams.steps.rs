@@ -1,6 +1,5 @@
 //! What a manager asks of the website's own interface for a tournament's teams, their players and
-//! their tests, and what they change in them (`tournament_teams.feature`). The TypeScript was
-//! `specs/web/api/site/tournament-teams/tournamentTeams.steps.ts`.
+//! their tests, and what they change in them (`tournament_teams.feature`).
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Map, Value, json};

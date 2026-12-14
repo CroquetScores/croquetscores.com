@@ -4,10 +4,9 @@ Feature: The server's log, kept in the database for an administrator to read
   The server writes a log, and it goes on being written where it always has
   been, a file that whoever looks after the machine reads. This is a second
   copy of it, kept in the database so that an administrator can read it at
-  /admin/administrator/logs (the TypeScript site's `logs.feature`) without
-  being on the machine. The file is the log and this is a convenience, so
-  nothing here may change what the file holds, or stop the server when the
-  database cannot be written to.
+  /admin/administrator/logs without being on the machine. The file is the
+  log and this is a convenience, so nothing here may change what the file
+  holds, or stop the server when the database cannot be written to.
 
   An entry is kept with when it was written, how severe it is, what it says,
   and everything else the line carried, such as the request it was written
@@ -20,13 +19,10 @@ Feature: The server's log, kept in the database for an administrator to read
   written, at most once an hour, so that nothing has to be running only to
   remove them and a server that writes nothing has nothing to remove.
 
-  This holds the Rust port to what the TypeScript site does
-  (`PostgresServerLog.feature`), so that either site's entries are kept in the
-  one table and read by either. The Rust port's logger writes a line as the
-  TypeScript site's does: on one line, with a number for how severe it is, the
-  moment it was written, what it says, and whatever else it was given to
-  carry. The Rust port's logger writes nothing at the severity Fatal; an entry
-  the TypeScript site kept at it is read as any other.
+  The logger writes an entry on one line, with a number for how severe it is,
+  the moment it was written, what it says, and whatever else it was given to
+  carry. The logger writes nothing at the severity Fatal; an entry kept at it
+  before is read as any other.
 
   Background:
     Given a server log kept in the database
@@ -83,13 +79,12 @@ Feature: The server's log, kept in the database for an administrator to read
   Rule: Only the lines the site is asked to keep are kept
 
     The site keeps a copy from Warn upwards, which is what an administrator
-    comes to the log for (the TypeScript site's `logs.feature`). A line for
-    every request the site is asked for would fill the table with what nobody
-    reads and push out, at seven days, the lines that matter. The file still
-    has every line the logger writes, whatever it was told to keep. A line
-    that does not say how severe it is, such as a stack trace written by
-    something other than the logger, is kept, since it is more likely to be a
-    failure than chatter.
+    comes to the log for. A line for every request the site is asked for
+    would fill the table with what nobody reads and push out, at seven days,
+    the lines that matter. The file still has every line the logger writes,
+    whatever it was told to keep. A line that does not say how severe it is,
+    such as a stack trace written by something other than the logger, is
+    kept, since it is more likely to be a failure than chatter.
 
     Scenario: A line less severe than the site keeps is not kept
       Given a server log kept in the database from the severity Warn
@@ -124,11 +119,11 @@ Feature: The server's log, kept in the database for an administrator to read
 
     A link in an email carries a signature that lets whoever holds it set a
     password or confirm an email address. The line each request is logged
-    with leaves it out already (the TypeScript site's `setPassword.feature`),
-    in the file as here. This copy is read on a page, so it is left out here
-    as well wherever else in a line a web address is written, such as in what
-    an error says. The rest of the web address is kept, so that a request is
-    still found by what else it carried.
+    with leaves it out already, in the file as here. This copy is read on a
+    page, so it is left out here as well wherever else in a line a web
+    address is written, such as in what an error says. The rest of the web
+    address is kept, so that a request is still found by what else it
+    carried.
 
     Scenario: The link in an address is left out
       When the server logs "incoming request" at the severity Info for the address "/set-new-password?link=abc.def&request=r1"

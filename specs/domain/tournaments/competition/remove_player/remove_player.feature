@@ -1,43 +1,42 @@
 Feature: Removing a competition's player
 
   A player entered in a competition by mistake is removed: taken out of it,
-  and not kept, set aside or able to be put back (`CompetitionPlayer.feature`).
+  and not kept, set aside or able to be put back (`competition/player.feature`).
   Nothing is lost by it, since a player with no games has nothing in the
   competition but their place, and the tournament player they are is
   untouched, so they can be entered again as anybody new is
-  (`enterPlayer.feature`).
+  (`enter_player.feature`).
 
   A withdrawn player cannot be removed, since withdrawing is what is done to
   somebody who has played, and their withdrawal is reversed first. A player
   who has any games in use in the competition cannot be removed either, since
   the games would then be against somebody who is no longer there. The games
-  are the competition's own (`addGame.feature`), so it knows.
+  are the competition's own (`add_game.feature`), so it knows.
 
   Only the games in use count. An archived game counts for nothing
-  (`archiveGame.feature`), so it does not keep a player in. A player removed
+  (`archive_game.feature`), so it does not keep a player in. A player removed
   takes their archived games with them: each would be against somebody who is
   no longer there, and could never be restored, since restoring a game is
-  refused where one of its players is not playing (`restoreGame.feature`).
+  refused where one of its players is not playing (`restore_game.feature`).
 
-  A knockout is drawn in the competition's order, so once it has a game in
-  use, removing a player, who would move others in the draw, is refused. An
-  archived game fixes nothing (`addGame.feature`), so a knockout whose only
-  games are archived has its players removed as a block does. Whatever asks says what kind of competition it is; the scenarios
-  here are about a block unless they say otherwise.
+  A knockout is drawn in the competition's order, so once it has a game in use,
+  removing a player, who would move others in the draw, is refused. An archived
+  game fixes nothing (`add_game.feature`), so a knockout whose only games are
+  archived has its players removed as a block does. Whatever asks says what kind
+  of competition it is; the scenarios here are about a block unless they say
+  otherwise.
 
   A scenario that does not say what order a tournament player has gives the
   tournament players it names orders 10,000 apart, in the order it first
-  names them (`enterPlayer.feature`).
+  names them (`enter_player.feature`).
 
   A bye is removed by its place in the competition's order, since every bye
-  has the same id (`enterPlayer.feature`): the bye with the order it has.
+  has the same id (`enter_player.feature`): the bye with the order it has.
   Nothing is lost with it, since it is nobody and has no games, but a
   knockout with a game has its byes fixed as it has its players.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

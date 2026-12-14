@@ -1,7 +1,7 @@
 //! What the features of the public pages' markup share: a site with tournaments kept in it, a page
 //! asked for at a website in a language, and what was answered. Asked with a plain request rather
 //! than the browser, since what is read is the markup the site sends, and a browser would show the
-//! page instead. The TypeScript harness's was `specs/web/support/publicPages.ts`.
+//! page instead.
 //!
 //! Here rather than beside one feature, because the canonical link, the page descriptions and the
 //! manifest all say the same of the tournaments and of asking.
@@ -61,7 +61,7 @@ pub async fn ask_for(
     language: Option<&str>,
 ) -> PageAsked {
     // Gathered by name first, so that what the step says is said in place of what the reader's
-    // browser would have said, as the TypeScript harness's spread does.
+    // browser would have said.
     let mut headers: HashMap<String, String> = world
         .extra_headers
         .iter()
@@ -107,8 +107,7 @@ pub fn meta_content(world: &WebWorld, by: MetaBy, name: &str) -> Option<String> 
         MetaBy::Name => "name",
         MetaBy::Property => "property",
     };
-    // The name as written, since the TypeScript harness puts it into its pattern unescaped and a
-    // name with a dot in it, as og:image is not, would otherwise be read differently here.
+    // The name as written, unescaped, since none of the names has a character a pattern reads.
     let pattern =
         Regex::new(&format!(r#"<meta {by}="{name}" content="([^"]*)""#)).expect("the pattern");
     pattern
@@ -328,18 +327,16 @@ async fn the_tournament_is_moved_to(world: &mut WebWorld, year: i64) {
 async fn the_tournament_is_renamed(world: &mut WebWorld, name: String) {
     let was = last_tournament(world);
     change_last(world, changes(json!({ "name": name }))).await;
-    // Under its new name as well as its old one, as the TypeScript harness keeps the one made
-    // under both. Copied rather than shared, so a change made after this is seen under the new
-    // name only.
+    // Under its new name as well as its old one. Copied rather than shared, so a change made
+    // after this is seen under the new name only.
     let tournament = world.tournaments[&was].clone();
     world.tournaments.insert(name.clone(), tournament);
     world.keep(LastName(name));
 }
 
 // Not the steps that say what a tournament was made in, which begin the same: its format, sport,
-// country and region, or no region. The TypeScript harness tells them apart by looking ahead,
-// which the patterns here cannot do; a country's name begins with a capital letter, and none of
-// theirs goes on with one.
+// country and region, or no region. The patterns here cannot look ahead to tell them apart; a
+// country's name begins with a capital letter, and none of theirs goes on with one.
 #[given(regex = r"^the tournament is played in ([A-Z].*)$")]
 async fn the_tournament_is_played_in(world: &mut WebWorld, country: String) {
     let code = country_code(&country)

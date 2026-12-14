@@ -5,13 +5,10 @@ Feature: How many requests a key may make
   none: a key that may make none is a key that does nothing, which revoking says better, and
   one that could make a fraction of a request is a mistake in whoever typed it.
 
-  A key is given the usual limits when it is made, 60 requests a minute and 10,000 a day, until
-  an administrator changes them. The numbers are the old site's kind of number, so that one
-  that is not a number at all, or is infinite, is refused as it is there.
-
-  This is the old site's behaviour. The old site has no scenarios of its own for it, so these are
-  written against its code, which was asked each of them, and the port has to keep the same and
-  refuse the same, since what it keeps is read by the old site after a rollback.
+  A key is given the usual limits when it is made, 60 requests a minute and
+  10,000 a day, until an administrator changes them. A limit is a floating point
+  number, so one that is not a number at all, or is infinite, can be given, and
+  is refused.
 
   Rule: A key is given the usual limits
 

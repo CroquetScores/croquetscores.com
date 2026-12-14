@@ -18,14 +18,14 @@ mod confirming;
 mod database;
 #[path = "../../../infrastructure/support/fake_world_rankings.rs"]
 mod fake_world_rankings;
+#[path = "../../../infrastructure/support/imported_passwords.rs"]
+#[allow(dead_code)]
+mod imported_passwords;
 #[path = "../../support/importing_world_ranking_players.rs"]
 mod importing_world_ranking_players;
 #[path = "../../../infrastructure/support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
-#[path = "../../../infrastructure/support/old_site.rs"]
-#[allow(dead_code)]
-mod old_site;
 #[path = "../../support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;

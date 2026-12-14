@@ -1,14 +1,14 @@
 @postgres
 Feature: Importing the players the world rankings know
 
-  The world rankings keep a list of every player they know, one for
-  association croquet and one for golf croquet, each a file on the world
-  rankings' own site. An administrator imports both from the page for it
-  (`importWorldRankingPlayers.feature` of the TypeScript site), so that the site has the players
-  the rankings know without asking the rankings every time it wants one.
+  The world rankings keep a list of every player they know, one for association
+  croquet and one for golf croquet, each a file on the world rankings' own site.
+  An administrator imports both from the page for it, so that the site has the
+  players the rankings know without asking the rankings every time it wants one.
   Only an administrator can: anybody else is refused with
   `Account.NotAnAdministrator`, before anything is read. A forgotten account
-  holds no role (`domain/accounts/account/asker/asker.feature`), so it is refused the same way.
+  holds no role (`domain/accounts/account/asker/asker.feature`), so it is
+  refused the same way.
 
   A player of either sport is kept by their full name and world ranking
   number, with an identifier of the site's own. An association croquet player is kept by their

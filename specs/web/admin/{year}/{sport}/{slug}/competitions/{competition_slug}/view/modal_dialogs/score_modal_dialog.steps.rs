@@ -2,8 +2,7 @@
 //! finds a field by its label, types into it, and reads what was refused beside it is shared with
 //! the admin's other forms and dialogs; what reads a modal dialog is shared with the player
 //! dialog. These are what the score dialog adds: choosing the winner and the loser, and where the
-//! parts of a result sit. The TypeScript is `specs/web/admin/{year}/{sport}/{slug}/competitions/
-//! {competition-slug}/view/modal-dialogs/score-modal-dialog.steps.ts`.
+//! parts of a result sit.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::{SelectOption, WaitForOptions, WaitForState};
 use playwright_rs::{AriaRole, BoundingBox, Locator};

@@ -1,8 +1,7 @@
 //! What a reader asks the help's search, through the website's own interface, through the panel
 //! on the help's pages, and through the form a page without scripting sends
 //! (`help_search.feature`). The pages searched are written by the scenario where it is about how
-//! they are searched, as the build writes them, into a folder the site is told of. The TypeScript
-//! was `specs/web/api/site/helpSearch.steps.ts`.
+//! they are searched, as the build writes them, into a folder the site is told of.
 use std::path::PathBuf;
 use std::sync::Mutex;
 

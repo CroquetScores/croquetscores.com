@@ -17,14 +17,14 @@ Feature: Changing a password with the one the account has now
 
   The password the account has now is checked before anything else is asked
   about the new one. One that is not the account's is refused with
-  `ChangePassword.WrongPassword`, as is every password given for an account
-  that has none, and costs the breached password check nothing:
-  a reader guessing at the password would otherwise have the site ask another
-  site about every guess. How often a wrong one may be given is held to the
-  limits signing in is held to, and is the page's to count, as it is for signing
-  in (`changePassword.feature`, the web layer's). It is checked as signing in checks it, so an
-  account brought over from the old site, still holding the hash it had there,
-  changes its password with the one it had there (`sign_in.feature`).
+  `ChangePassword.WrongPassword`, as is every password given for an account that
+  has none, and costs the breached password check nothing: a reader guessing at
+  the password would otherwise have the site ask another site about every guess.
+  How often a wrong one may be given is held to the limits signing in is held
+  to, and is the page's to count, as it is for signing in
+  (`change_password.feature`, the web layer's). It is checked as signing in
+  checks it, so an account brought over by the import, still holding the hash it
+  had there, changes its password with the one it had there (`sign_in.feature`).
 
   Whether the new password has been breached is asked only once the one the
   account has now has matched, and with nothing held open while it is asked,
@@ -50,7 +50,7 @@ Feature: Changing a password with the one the account has now
   Changing the password answers with the account, so that whoever asked can
   end every other session that account has, keeping the one it was asked
   from. Ending them is the web layer's, and is specified with the page
-  (`changePassword.feature`, the web layer's).
+  (`change_password.feature`, the web layer's).
 
   The website asked from is the one the email is written from, so one that is
   not the site's is refused, and nothing is changed. The account is named by
@@ -103,9 +103,9 @@ Feature: Changing a password with the one the account has now
       When the reader signed in to the account for "someone@example.com" changes its password
       Then "staple battery horse correct" is the password of the account for "someone@example.com"
 
-    Scenario: An account brought over from the old site changes its password with the one it had there
-      Given the old site's password for "someone@example.com" was "correct horse battery staple"
-      And "someone@example.com" has an account brought over from the old site
+    Scenario: An account brought over by the import changes its password with the one it had there
+      Given the imported password for "someone@example.com" was "correct horse battery staple"
+      And "someone@example.com" has an account brought over by the import
       And the password the account has now is given as "correct horse battery staple"
       And the new password is given as "staple battery horse correct"
       When the reader signed in to the account for "someone@example.com" changes its password

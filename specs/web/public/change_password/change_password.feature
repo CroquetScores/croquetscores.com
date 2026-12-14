@@ -2,25 +2,25 @@
 Feature: A reader who is signed in can change their password
 
   The change password page, /account/change-password, asks a reader who is
-  signed in for the password they have now, a new password, and the new
-  password again, under "Confirm password". The new password is held to the
-  rules any password is held to when it is set (`SetNewPassword.feature`): long
-  enough, typed the same twice, and not known to have been breached. Every
-  field is trimmed where it is typed, as it is when signing in.
+  signed in for the password they have now, a new password, and the new password
+  again, under "Confirm password". The new password is held to the rules any
+  password is held to when it is set (`set_new_password.feature`): long enough,
+  typed the same twice, and not known to have been breached. Every field is
+  trimmed where it is typed, as it is when signing in.
 
   The password they have now is asked for because being signed in is not
   enough. A browser left signed in, on a shared computer or an unlocked phone,
   would otherwise let whoever picked it up choose a password its owner does not
   know, and lock them out with it. A password that is not the account's is said
   beneath the field it was typed in, changes nothing, and emails nothing; the
-  last is said where an email would be sent from (`ChangePassword.feature`),
+  last is said where an email would be sent from (`change_password.feature`),
   since a page emails nothing itself.
 
   Being asked for the password makes this page a way to guess it, one guess to
   a submission, for whoever holds a browser left signed in; and a password
   guessed here is a password that moves the account to another address. So a
   wrong password here counts toward the limits signing in is held to
-  (`signIn.feature`), against the account's email address and against the IP
+  (`sign_in.feature`), against the account's email address and against the IP
   address it came from, and the right one counts for nothing. An address or an
   IP address held by either limit is told to try again later, whatever was
   typed, and nothing is changed.
@@ -28,9 +28,9 @@ Feature: A reader who is signed in can change their password
   A reader whose account has no password, because they have only ever signed
   in with Google, has none to give and none to change. For them the page is
   not there: opening it, or posting to it, is answered as a page that does not
-  exist is, and nothing leads to it (`profile.feature`, `accountMenu.feature`).
+  exist is, and nothing leads to it (`profile.feature`, `account_menu.feature`).
   They are offered the set password page instead, which sends a link to set
-  one to the account's email address (`setPassword.feature`).
+  one to the account's email address (`set_password.feature`).
 
   A reader who has forgotten the password they have now cannot change it here
   either, so the page points them to the forgot password page too.
@@ -48,7 +48,7 @@ Feature: A reader who is signed in can change their password
 
   These scenarios stand in for the breached password check with one that finds
   every password clean, as every browser scenario's does. That a breached
-  password is refused is said with the operation (`ChangePassword.feature`),
+  password is refused is said with the operation (`change_password.feature`),
   which can say a password has been breached; the page says it beneath the new
   password as it says a password too short.
 

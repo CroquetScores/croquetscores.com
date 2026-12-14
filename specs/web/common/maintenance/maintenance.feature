@@ -6,7 +6,7 @@ Feature: The site says so when its database access is turned off for maintenance
   has estimated, and it is to say so rather than be found failing.
 
   That is the site being unavailable as it is when its database cannot be
-  reached (`databaseUnavailable.feature`), except that nobody has to guess. It
+  reached (`database_unavailable.feature`), except that nobody has to guess. It
   is said by the same page and answered with the same status, with what is
   known added to it: that it is for maintenance, and about how many minutes
   until the site is back. A program is told by a code of its own,
@@ -17,14 +17,15 @@ Feature: The site says so when its database access is turned off for maintenance
   page, not to look up a session, not to record that a request was handled. The
   one exception is the page where an administrator turns access on again, and
   what it asks of the site, where the session is looked up so that only an
-  administrator is let through (`databaseStatus.feature`). It is turned off by
-  a script (`databaseAccess.feature`), which keeps the
+  administrator is let through (`database_status.feature`). It is turned off by
+  a script (`database_access_cli.feature`), which keeps the
   switch where the site can read it without the database
-  (`FileDatabaseAccess.feature`), and is turned on by the same script.
+  (`file_database_access.feature`), and is turned on by the same script.
 
-  The administrator may also give words for readers (`databaseAccess.feature`),
-  and the page says them in place of its usual sentence that the site is down
-  for maintenance. They are put on the page as text, whatever is in them.
+  The administrator may also give words for readers
+  (`database_access_cli.feature`), and the page says them in place of its usual
+  sentence that the site is down for maintenance. They are put on the page as
+  text, whatever is in them.
 
   The estimate is the minutes the script was given, counted from the moment it
   was turned off or from the moment it was last moved, and the page says how
@@ -38,7 +39,7 @@ Feature: The site says so when its database access is turned off for maintenance
   being done to it is told to the reader.
 
   Nobody is emailed about it. The administrator turned it off, and an email to
-  say so is the outage email (`databaseUnavailable.feature`) sent about
+  say so is the outage email (`database_unavailable.feature`) sent about
   something the administrator did.
 
   The site's own stylesheet and scripts are still served, since they are files
@@ -198,7 +199,7 @@ Feature: The site says so when its database access is turned off for maintenance
   Rule: Moving the expected return changes what is said, counting from then
 
     The minutes are counted from the moment they are given, whether access is
-    being turned off or the return moved (`databaseAccess.feature`), so a
+    being turned off or the return moved (`database_access_cli.feature`), so a
     reader is told what the administrator last said.
 
     Scenario: The page says the minutes from now
@@ -292,7 +293,7 @@ Feature: The site says so when its database access is turned off for maintenance
     The page where an administrator turns access on again, and what it asks of
     the site, are the one place a session is looked up while access is off, so
     that the only way to turn access on is not the script on the machine the
-    site runs on (`databaseStatus.feature`). Nobody else is let through, and
+    site runs on (`database_status.feature`). Nobody else is let through, and
     nobody is where the database cannot say who is asking.
 
     Background:

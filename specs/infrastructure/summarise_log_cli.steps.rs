@@ -54,7 +54,7 @@ struct Summary {
     exit: Option<Exit>,
 }
 
-/// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment without the milliseconds.
 ///
 /// # Panics
 ///

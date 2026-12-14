@@ -17,7 +17,7 @@ Feature: Moving a player in a tournament's team up or down
 
   An archived player is passed over, and one lying between two players in use
   is where the room between them ends. An archived player can only be restored
-  (`TeamPlayer.feature`), so moving one is refused.
+  (`team_player.feature`), so moving one is refused.
 
   Moving the first player up, or the last down, records nothing, because there
   is nowhere for them to go.
@@ -25,10 +25,8 @@ Feature: Moving a player in a tournament's team up or down
   An archived team or tournament can only be restored, so moving a player in
   one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -174,7 +172,7 @@ Feature: Moving a player in a tournament's team up or down
       When the player "Alex Another" of the team "Australia" is moved up
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a team player is moved is read as the old site reads it
+  Rule: How a stream where a team player is moved is read
 
     Scenario Outline: A move kept of a player that cannot be read is refused
       And the player "Sam Someone" of the team "Australia" was moved to the order 5000

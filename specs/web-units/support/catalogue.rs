@@ -101,9 +101,8 @@ fn every_entry_has_one_in_english(world: &mut Catalogues, name: String) {
     assert_eq!(missing, BTreeSet::new());
 }
 
-/// A name in braces, in the letters the TypeScript steps count as one, which are the plain ones:
-/// `\w` here would take in every alphabet's, and a Greek word in braces is not something filled
-/// in.
+/// A name in braces, in the plain letters: `\w` here would take in every alphabet's, and a Greek
+/// word in braces is not something filled in.
 static FILLED_IN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\{[A-Za-z0-9_]+\}").expect("The pattern is a regular expression.")
 });

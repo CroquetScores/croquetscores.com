@@ -1,8 +1,8 @@
 //! The steps of signing in with an email address and a password, over the world of the
 //! application's features about accounts: signings in sent through the mediator signing in is stood
 //! up in, over accounts kept straight to the store, as they would be by registering and confirming,
-//! with their passwords hashed by the application's own hasher, which checks today's hashes and the
-//! old site's. Included by the steps of signing in.
+//! with their passwords hashed by the application's own hasher, which checks today's hashes and
+//! imported ones. Included by the steps of signing in.
 use std::sync::{Arc, Mutex};
 
 use croquetscores_application::failure::Failure;
@@ -115,27 +115,27 @@ async fn confirmed_with_google(world: &mut Accounts, address: String) {
         .await;
 }
 
-#[given(expr = "the old site's password for {string} was {string}")]
-fn the_old_sites_password(world: &mut Accounts, address: String, password: String) {
-    world.old_site_passwords.push((address, password));
+#[given(expr = "the imported password for {string} was {string}")]
+fn an_imported_password(world: &mut Accounts, address: String, password: String) {
+    world.passwords_imported.push((address, password));
 }
 
-// Kept with the old site's hash of the password the old site had for it, imported as the site
+// Kept with an imported hash of the password it was imported with, imported as the site
 // imports one, which is what an account brought over is kept with.
-/// Brings the account at `address` over from the old site.
+/// Brings the account at `address` over in the import.
 ///
 /// # Panics
 ///
-/// Where the scenario said of no password the old site had for `address`, or `address` is not an
-/// email address; or where nothing keeps accounts, or importing the hash fails. Otherwise never in
+/// Where the scenario said of no imported password for `address`, or `address` is not an email
+/// address; or where nothing keeps accounts, or importing the hash fails. Otherwise never in
 /// practice: only where `Account::bring_over` does, and it says why it does not.
-#[given(expr = "{string} has an account brought over from the old site")]
-async fn brought_over_from_the_old_site(world: &mut Accounts, address: String) {
+#[given(expr = "{string} has an account brought over by the import")]
+async fn brought_over_by_the_import(world: &mut Accounts, address: String) {
     let (_, password) = world
-        .old_site_passwords
+        .passwords_imported
         .iter()
         .find(|(at, _)| *at == address)
-        .unwrap_or_else(|| panic!("The old site had no password for {address}."));
+        .unwrap_or_else(|| panic!("There is no imported password for {address}."));
     let password = password.clone();
     let imported = world.keeping().brought_over_with(&password).await;
     let account = Account::bring_over(
@@ -345,34 +345,34 @@ fn a_password_was_checked(world: &mut Accounts) {
     );
 }
 
-/// Checks the account at `address` no longer has the old site's hash of its password.
+/// Checks the account at `address` no longer has an imported hash of its password.
 ///
 /// # Panics
 ///
 /// Where it still has it, or has no password; or where no account is found at `address`, or nothing
 /// keeps accounts.
-#[then(expr = "the account for {string} no longer has the old site's hash of its password")]
+#[then(expr = "the account for {string} no longer has an imported hash of its password")]
 async fn no_longer_the_old_hash(world: &mut Accounts, address: String) {
     let account = world.the_account_at(&address).await;
     let hash = account.password_hash().expect("a password hash");
     assert!(
-        !world.keeping().is_the_old_sites(hash),
-        "It is still the old site's."
+        !world.keeping().is_imported(hash),
+        "It is still the imported hash."
     );
 }
 
-/// Checks the account at `address` still has the old site's hash of its password.
+/// Checks the account at `address` still has an imported hash of its password.
 ///
 /// # Panics
 ///
 /// Where it no longer has it, or has no password; or where no account is found at `address`, or
 /// nothing keeps accounts.
-#[then(expr = "the account for {string} still has the old site's hash of its password")]
+#[then(expr = "the account for {string} still has an imported hash of its password")]
 async fn still_the_old_hash(world: &mut Accounts, address: String) {
     let account = world.the_account_at(&address).await;
     let hash = account.password_hash().expect("a password hash");
     assert!(
-        world.keeping().is_the_old_sites(hash),
-        "It is no longer the old site's."
+        world.keeping().is_imported(hash),
+        "It is no longer the imported hash."
     );
 }

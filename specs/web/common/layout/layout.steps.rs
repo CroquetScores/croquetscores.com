@@ -292,9 +292,6 @@ async fn a_site_running_no_version(world: &mut WebWorld) {
     world.base_url = site_told(&[("TEST_SITE_VERSION", "none")]).await.base_url;
 }
 
-// The Rust site says "-rust" after the version, and these steps cannot tell which site they are
-// talking to, so it is allowed and not asked for. Either way the number has to be the one given,
-// and nothing else may follow it.
 #[then(expr = "the footer carries the version {string}")]
 async fn the_footer_carries_the_version(world: &mut WebWorld, version: String) {
     let carried = version_in_footer(world)
@@ -302,8 +299,8 @@ async fn the_footer_carries_the_version(world: &mut WebWorld, version: String) {
         .await
         .expect("the version read");
     let carried = carried.trim();
-    assert!(
-        carried == version || carried == format!("{version}-rust"),
+    assert_eq!(
+        carried, version,
         "The footer carries \"{carried}\", not \"{version}\"."
     );
 }

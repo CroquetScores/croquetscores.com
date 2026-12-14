@@ -21,10 +21,8 @@ Feature: The subtitle a tournament has
   nothing once its HTML and the whitespace around it are gone is no subtitle at all, rather than
   refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, a line
-  break \n and a backslash \\.
+  A character that cannot be seen is written \u and four hexadecimal digits, a
+  line break \n and a backslash \\.
 
   Rule: A subtitle has no HTML in it, and no link that runs a script
 

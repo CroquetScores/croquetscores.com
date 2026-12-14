@@ -11,7 +11,7 @@ Feature: Search engines are kept away until the site is told they are welcome
   that forgets the setting is merely hard to find, which is noticed, where the
   other way round the half-finished site is found, which is noticed by
   nobody. It is a setting on whatever serves the site, like the host the site
-  answers to (`crossSite.feature`), and it belongs on the same deployment
+  answers to (`cross_site.feature`), and it belongs on the same deployment
   checklist.
 
   Two things say it. The robots file is what well-behaved crawlers read first,

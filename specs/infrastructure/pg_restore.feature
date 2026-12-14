@@ -22,9 +22,6 @@ Feature: Asking pg_restore to put a backup file's data into a database
   its name. Where nothing is named it is pg_restore, as the computer finds
   it.
 
-  It is asked as the TypeScript site asks it, argument for argument, so that
-  either site restores a file the other backed up in the same way.
-
   These scenarios run no pg_restore. They say what it would be run with, and
   what is made of what it says.
 

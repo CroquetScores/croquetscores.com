@@ -13,10 +13,10 @@ Feature: Archiving a player in a tournament's team
   A player who has played any games in use in a test cannot be archived,
   since the games would then be against somebody who is no longer there. The
   games are not the tournament's to know: they are kept by its tests, which
-  are its competitions (`gamesInATest.feature`), archived ones among them. So
+  are its competitions (`games_in_a_test.feature`), archived ones among them. So
   whatever asks for a player to be archived says whether the player has
   played any, as it says which player. A player in a team is in no
-  competition (`TeamPlayer.feature`), so there is nothing to take them out
+  competition (`team_player.feature`), so there is nothing to take them out
   of.
 
   Archiving a player who is already archived records nothing, because nothing
@@ -25,10 +25,8 @@ Feature: Archiving a player in a tournament's team
   An archived team or tournament can only be restored, so archiving a player
   in one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -138,7 +136,7 @@ Feature: Archiving a player in a tournament's team
       When the player "Sam Someone" of the team "Australia" is archived
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a team player is archived is read as the old site reads it
+  Rule: How a stream where a team player is archived is read
 
     Scenario: An archiving kept of a player the team does not have is passed over
       And the player "Sam Someone" of the team "Australia" was archived

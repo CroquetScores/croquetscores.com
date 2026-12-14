@@ -1,7 +1,6 @@
 //! Whether the site may use its database, as an administrator sets it and as the scenarios say it
 //! is: told to the site through its control, which writes the switch the site keeps outside its
-//! database, and read back from it. The TypeScript harness's was
-//! `specs/web/support/databaseAccess.ts`.
+//! database, and read back from it.
 use std::future::Future;
 use std::time::{Duration, Instant};
 
@@ -23,7 +22,7 @@ async fn said(body: Value) {
 }
 
 /// A number of minutes as the scenario wrote it, sent as JavaScript's `Number` would send it: a
-/// whole number without a fraction, so that the site reads what the TypeScript harness sends.
+/// whole number without a fraction.
 fn minutes_of(written: &str) -> Value {
     let minutes: f64 = written
         .parse()
@@ -174,8 +173,8 @@ async fn readers_are_told_the_usual_sentence(_world: &mut WebWorld) {
 }
 
 /// Access is on again when a scenario is over, whatever it did, so that the next scenario finds
-/// the site as it left it. Whatever the site answers is beside the point, as it is in the
-/// TypeScript harness: the scenario's own verdict is not overturned by it.
+/// the site as it left it. Whatever the site answers is beside the point: the scenario's own
+/// verdict is not overturned by it.
 pub async fn after() {
     let _ = call(
         Method::Post,

@@ -2,20 +2,19 @@
 Feature: The manager's notes of a tournament, for anybody to read
 
   A tournament's Notes page lists the notes its managers have written, each
-  leading to its own page (`notes.feature` of the TypeScript site). The
-  application answers them: every note of the tournament, the most recently
-  written first, so that today's news is at the top of the list rather than
-  under every day before it. An edited note keeps its place, since it is
-  still the note it was.
+  leading to its own page. The application answers them: every note of the
+  tournament, the most recently written first, so that today's news is at
+  the top of the list rather than under every day before it. An edited note
+  keeps its place, since it is still the note it was.
 
   Each is answered with its id; its title; where its page is found, which is
   the tournament's address followed by "notes" and the note's slug, made of
   its title when it was added (`add_manager_note.feature`) and kept when its
-  title is edited (`edit_manager_note.feature`); when it was
-  written; and when it last changed, which is when it was last edited, or
-  when it was written if it never has been. A reader is shown which notes
-  they have not read since they last changed (`notes.feature` of the
-  TypeScript site), and the id and the time are what that is told by.
+  title is edited (`edit_manager_note.feature`); when it was written; and
+  when it last changed, which is when it was last edited, or when it was
+  written if it never has been. A reader is shown which notes they have not
+  read since they last changed, and the id and the time are what that is
+  told by.
 
   A list is not where a note is read, so the notes are answered from the
   read model of the tournament's notes (`manager_notes_by_tournament.feature`),
@@ -35,9 +34,8 @@ Feature: The manager's notes of a tournament, for anybody to read
 
   So are its notes, each by its id with when it last changed, as every page
   of the tournament answers them, since every page marks its Notes section
-  while a reader has a note there they have not read as it is now
-  (`notes.feature` of the TypeScript site); and its commentaries likewise,
-  for the section bar to mark Commentary by
+  while a reader has a note there they have not read as it is now; and its
+  commentaries likewise, for the section bar to mark Commentary by
   (`commentaries_by_tournament.feature`).
 
   An address no tournament of the website has been found at, or whose

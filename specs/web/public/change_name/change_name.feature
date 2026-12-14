@@ -1,17 +1,17 @@
 @browser @postgres
 Feature: A reader who is signed in can change what their account is called
 
-  The change name page, /account/change-name, asks a reader who is signed in
-  for a name, holding the one the account has now so that a small correction
-  is a small edit. A name is held to the rules it was held to when the account
-  was confirmed (`ConfirmEmailAddress.feature`), and trimmed where it is typed.
+  The change name page, /account/change-name, asks a reader who is signed in for
+  a name, holding the one the account has now so that a small correction is a
+  small edit. A name is held to the rules it was held to when the account was
+  confirmed (`confirm_email_address.feature`), and trimmed where it is typed.
 
   A name that breaks a rule is said beneath the field, and what was typed is
   put back. A sound one is kept, and the reader is taken to their profile,
   which shows it. Nothing is emailed: what an account is called says nothing
   about who can reach it, and an email for every correction would teach its
   owner to ignore the ones that matter. That is said where the email would be
-  sent from (`ChangeName.feature`), since a page emails nothing itself.
+  sent from (`change_name.feature`), since a page emails nothing itself.
 
   Only a reader who is signed in can change it; one who is not is sent to sign
   in first. So is one whose account is forgotten while the page is open: its

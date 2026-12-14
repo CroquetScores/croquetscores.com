@@ -1,6 +1,5 @@
 //! A tournament's Managers tab (`managers_tab.feature`): what it adds to the Scorers tab's steps
 //! (`support/people.rs`), the reader's own name, and what taking themselves off says and does.
-//! The TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/tabs/managers/managers-tab.steps.ts`.
 use cucumber::then;
 use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};

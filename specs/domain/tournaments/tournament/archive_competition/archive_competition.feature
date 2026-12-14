@@ -7,15 +7,15 @@ Feature: Archiving a tournament's competition
   rather than one for each.
 
   An archived competition keeps its name and its slug, so that no other
-  competition can be given either (`addBlock.feature`), and it can be
-  restored (`restoreCompetition.feature`), which is all that can be done to it
+  competition can be given either (`add_block.feature`), and it can be
+  restored (`restore_competition.feature`), which is all that can be done to it
   until it is. It is out of the way, so it is put last, and stays last: it is
   listed after every competition still in use, whatever order it has, among
   them competitions added after it was archived. It is also given 10,000 more
   than the highest order in the tournament, as a competition added is, so
   that archived competitions are listed in the order they were archived, and
   one restored comes back after the competitions in use when it was archived
-  (`restoreCompetition.feature`). Its new order still counts, so no order is
+  (`restore_competition.feature`). Its new order still counts, so no order is
   given twice.
 
   An archived competition is also renamed, to its name with a number after it,
@@ -25,7 +25,7 @@ Feature: Archiving a tournament's competition
   number is the first from 1 that no other competition's name, archived or
   not, already ends in after the same name. Its slug is kept, so that the
   address it was found at is still its own. It keeps the new name when it is
-  restored (`restoreCompetition.feature`). A competition archived before this
+  restored (`restore_competition.feature`). A competition archived before this
   was so is read back with the name it had.
 
   A block, a knockout or a Swiss can be archived whether or not it has games.
@@ -33,14 +33,14 @@ Feature: Archiving a tournament's competition
   kept with it, and come back with it when it is restored. So whether it has
   any is not asked.
 
-  A test is different: it is a meeting of two teams, and once its players
-  have games in use it has been played, so it is not set aside as though it
-  were a mistake. Archiving a test with any match started is refused for breaking
-  `Tournament.TestHasGamesInUse`; its games are archived first, should it
-  really be one added by mistake. An archived game counts for nothing, here as
-  anywhere games are counted (`archiveGame.feature`). What has been played in
-  a test is not the tournament's to know, so whatever asks says, as it does
-  when a test is updated (`updateTest.feature`).
+  A test is different: it is a meeting of two teams, and once its players have
+  games in use it has been played, so it is not set aside as though it were a
+  mistake. Archiving a test with any match started is refused for breaking
+  `Tournament.TestHasGamesInUse`; its games are archived first, should it really
+  be one added by mistake. An archived game counts for nothing, here as anywhere
+  games are counted (`archive_game.feature`). What has been played in a test is
+  not the tournament's to know, so whatever asks says, as it does when a test is
+  updated (`update_test.feature`).
 
   Archiving a competition that is already archived records nothing, because
   nothing happened.
@@ -48,10 +48,8 @@ Feature: Archiving a tournament's competition
   An archived tournament can only be restored (`restore.feature`), so
   archiving a competition in one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -238,7 +236,7 @@ Feature: Archiving a tournament's competition
   Rule: A knockout whose losers another in use takes cannot be archived
 
     A losers knockout waits on the knockout it takes its losers from
-    (`addLosersKnockout.feature`), so that knockout is not set aside while it
+    (`add_losers_knockout.feature`), so that knockout is not set aside while it
     is in use: the losers knockout is archived first. Archiving the losers
     knockout is not refused, nor is archiving a knockout whose losers no other
     knockout takes, or whose losers knockouts are all archived.
@@ -306,7 +304,7 @@ Feature: Archiving a tournament's competition
       When the competition "Block A" is archived
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a competition is archived is read as the old site reads it
+  Rule: How a stream where a competition is archived is read
 
     Scenario: An archiving kept of a competition the tournament does not have is passed over
       Given a stream where a tournament was created as "Spring Open"

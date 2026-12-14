@@ -7,7 +7,7 @@ Feature: The site says so when its database access is turned off for maintenance
   has estimated, and it is to say so rather than be found failing.
 
   That is the site being unavailable as it is when its database cannot be
-  reached (`databaseUnavailable.feature`), except that nobody has to guess. It
+  reached (`database_unavailable.feature`), except that nobody has to guess. It
   is said by the same page and answered with the same status, with what is
   known added to it: that it is for maintenance, and about how many minutes
   until the site is back. A program is told by a code of its own,
@@ -18,7 +18,7 @@ Feature: The site says so when its database access is turned off for maintenance
   page, not to look up a session, not to record that a request was handled. The
   one exception is the page where an administrator turns access on again, and
   what it asks of the site, where the session is looked up so that only an
-  administrator is let through (`databaseStatus.feature`). It is turned off by
+  administrator is let through (`database_status.feature`). It is turned off by
   a script (`database_access_cli.feature`), which keeps the switch where the
   site can read it without the database (`file_database_access.feature`), and
   is turned on by the same script.
@@ -108,7 +108,7 @@ Feature: The site says so when its database access is turned off for maintenance
     The page where an administrator turns access on again, and what it asks of
     the site, are the one place a session is looked up while access is off, so
     that the only way to turn access on is not the script on the machine the
-    site runs on (`databaseStatus.feature`). Nobody else is let through, and
+    site runs on (`database_status.feature`). Nobody else is let through, and
     nobody is where the database cannot say who is asking.
 
     Background:

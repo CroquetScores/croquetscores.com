@@ -13,10 +13,10 @@ Feature: Adding a role to an account
   the account knows nothing of anyone else's roles; that is specified with
   the command that asks.
 
-  An account brought over from the old site begins with no role, whatever it
-  held there, and is given the roles it keeps the same way, by whatever
-  brings it over: being brought over says what the account was, and a role
-  is something given to it here.
+  An account brought over by the import begins with no role, whatever it
+  held on the site it came from, and is given the roles it keeps the same
+  way, by whatever brings it over: being brought over says what the account
+  was, and a role is something given to it here.
 
   An account holds a role once: adding a role it already holds records
   nothing, so that a request sent twice leaves one event and not two.
@@ -27,12 +27,9 @@ Feature: Adding a role to an account
   forgotten account is refused with `Account.Forgotten`, as it is for
   everything else.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  A moment is said in milliseconds, and what an account is given beside its
+  address, a name or a hash or a reference, is said on its own. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -88,7 +85,7 @@ Feature: Adding a role to an account
         | AC World Ranking Officer |
         | GC World Ranking Officer |
 
-    Scenario Outline: A role is added to an account brought over from the old site
+    Scenario Outline: A role is added to an account brought over by the import
       Given the name "Sam Someone"
       And a stream where an account was brought over at "someone@example.com"
       And the account is rebuilt from the stream

@@ -33,7 +33,7 @@ Feature: A reader signs in with their email address and password
   An account whose email address is not yet confirmed has no password to be
   given, so it is refused like any other address nobody can sign in to: the
   password is asked for by confirming, not by registering
-  (`ConfirmEmailAddress.feature`). A reader whose link never arrived asks for
+  (`confirm_email_address.feature`). A reader whose link never arrived asks for
   a new one from the new confirmation link page, with the link they hold.
 
   Where a reader is taken back to is said in the page's own address, as the
@@ -239,9 +239,9 @@ Feature: A reader signs in with their email address and password
       When the reader signs in as "Someone@Example.com" with the password "correct horse battery staple"
       Then the reader is signed in to the account for "someone@example.com"
 
-    Scenario: An account brought over from the old site signs in with its old password
+    Scenario: An account brought over by the import signs in with its old password
       Given a viewport 1200 pixels wide
-      And "someone@example.com" has an account brought over from the old site, with the password "correct horse battery staple"
+      And "someone@example.com" has an account brought over by the import, with the password "correct horse battery staple"
       And the sign in page is open
       When the reader signs in as "someone@example.com" with the password "correct horse battery staple"
       Then the reader is signed in to the account for "someone@example.com"

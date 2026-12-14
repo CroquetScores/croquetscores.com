@@ -1,7 +1,8 @@
 //! What the run's sites were asked, kept in a file when the run ends, so that
-//! `croquetscores-check-routes` (`route_check.rs`) can say which of the site's routes no scenario reached. The
-//! requests are read from the site's log, which already says each one, so that nothing is added
-//! to the site for it and a site written another way need only log each request as this one does. The TypeScript harness's was `specs/web/support/routeHits.ts`.
+//! `croquetscores-check-routes` (`route_check.rs`) can say which of the site's routes no
+//! scenario reached. The requests are read from the site's log, which already says each one, so
+//! that nothing is added to the site for it and a site written another way need only log each
+//! request as this one does.
 //!
 //! A file to each run, named so that two never meet: the workers of a run and the shards of a
 //! pull request's run each write their own, and what they have kept is put together by whoever

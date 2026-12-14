@@ -4,14 +4,13 @@ Feature: The region of a country a tournament is played in
   tournament is played in one of them. A region is known by its code within
   its country and shown by its name: "vic" for Victoria in Australia.
 
-  The codes are the ones the old site gave, kept as they were so that what the
-  old site recorded still finds its region. They are letters and digits, and
-  the letters are any alphabet's, because the old site made them from the
-  regions' own names: "cór" for Córdoba, "únlr" for Ústí nad Labem Region,
-  "pr01" for the second region whose name began "Pr". A code given in
-  capitals, with whitespace at either end, or with an accent typed after its
-  letter is the code somebody meant written a little differently, and is
-  taken as that code.
+  The codes are kept as they were first given, so that what was recorded with
+  one still finds its region. They are letters and digits, and the letters are
+  any alphabet's, because they were made from the regions' own names: "cór"
+  for Córdoba, "únlr" for Ústí nad Labem Region, "pr01" for the second region
+  whose name began "Pr". A code given in capitals, with whitespace at either
+  end, or with an accent typed after its letter is the code somebody meant
+  written a little differently, and is taken as that code.
 
   A region's name is what a reader calls it, in English where there is an
   English name. Whitespace at either end is taken off, and a name that is
@@ -22,10 +21,8 @@ Feature: The region of a country a tournament is played in
   Salta and Austria's Salzburg are both "sal", so a region says which it is
   only within its country.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A region's code is letters and digits
 

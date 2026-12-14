@@ -6,7 +6,7 @@ Feature: Registering an account
   it is typed. It asks for nothing else because registering takes nothing
   else: whoever registers has not yet shown the address is theirs, so the name
   and the password are given by whoever turns out to read mail at it, on the
-  page its link opens (`ConfirmEmailAddress.feature`).
+  page its link opens (`confirm_email_address.feature`).
 
   The page is guarded by reCAPTCHA, which runs in the browser, so the page
   needs scripting; a reader without it is sent to be told so before filling
@@ -36,7 +36,7 @@ Feature: Registering an account
 
   Registering is where a reader begins to be able to write on the site, so
   the page asks them to agree to the terms of use for those who write
-  (`termsOfUse.feature`), with a box to tick beside a link to them. A
+  (`terms_of_use.feature`), with a box to tick beside a link to them. A
   registration is not made until it is ticked: one sent without it is said
   beneath the box, with what was typed put back, and records nothing.
   Nothing is kept of the agreement itself. Where a scenario fills the form

@@ -14,9 +14,9 @@ Feature: Asking the people who hold the site's passwords to hand them over
   because the code is public and the addresses are not meant to be.
 
   What an email says in words, and where it tells the two people to look for
-  what they need, is the email writer's, which the Rust port does not have
-  yet. What is checked here is what each email is filled with, which is
-  everything the writer has to go on.
+  what they need, is the email writer's (`email_writer.feature`). What is
+  checked here is what each email is filled with, which is everything the
+  writer has to go on.
 
   These scenarios run against Postgres, with the application's event store and
   read models, and read what was sent out of the email queue.
@@ -150,12 +150,12 @@ Feature: Asking the people who hold the site's passwords to hand them over
       When "Alex Lee" asks for emergency access
       Then the email queued for "first@example.com" gives the age of the account as "1 year ago"
 
-    Scenario: An account from the old site does not say how long ago it began
+    Scenario: An imported account does not say how long ago it began
       Given the emergency contacts are at "first@example.com" and "second@example.com"
       And the message "I run a croquet club and Tim asked me to look after the site"
-      And an account "Alex Lee" at "alex@example.com" brought over from the old site
+      And an account "Alex Lee" at "alex@example.com" brought over by the import
       When "Alex Lee" asks for emergency access
-      Then the email queued for "first@example.com" gives the age of the account as "on the old site, and how long ago is not known"
+      Then the email queued for "first@example.com" gives the age of the account as "brought over by the import, and how long ago is not known"
 
   Rule: A message has to be there, and short enough to read
 

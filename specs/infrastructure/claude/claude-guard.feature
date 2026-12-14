@@ -70,11 +70,10 @@ Feature: Claude Code is stopped from editing what is never edited
 
   Rule: A migration never touches a table the import keeps
 
-    Tables whose names begin with `import` are what the import from the old
-    sites keeps, and nothing else reads them. A migration does not alter,
-    rename, empty or drop one, and does not write to one or add to it an index
-    or a trigger. Where one looks wrong, the thing to do is say so, and the
-    refusal says that.
+    Tables whose names begin with `import` are what the import keeps, and
+    nothing else reads them. A migration does not alter, rename, empty or drop
+    one, and does not write to one or add to it an index or a trigger. Where
+    one looks wrong, the thing to do is say so, and the refusal says that.
 
     It is a statement that changes one that is refused, and not a mention of
     one: a comment, or a query that only reads one, changes nothing.

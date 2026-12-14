@@ -21,14 +21,14 @@ mod confirming;
 mod database;
 #[path = "../../support/editing_manager_notes.rs"]
 mod editing_manager_notes;
+#[path = "../../../infrastructure/support/imported_passwords.rs"]
+#[allow(dead_code)]
+mod imported_passwords;
 #[path = "../../../infrastructure/support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
 #[path = "../../support/manager_notes.rs"]
 mod manager_notes;
-#[path = "../../../infrastructure/support/old_site.rs"]
-#[allow(dead_code)]
-mod old_site;
 #[path = "../../support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;

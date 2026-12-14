@@ -3,14 +3,14 @@ Feature: The tests tab of a tournament's page
 
   A tournament played by teams has a Tests tab where a Standard tournament has
   Competitions (`view.feature`). A test is one of its competitions
-  (`addTest.feature`), and the tab does for tests what the Competitions tab
-  does for competitions (`competitions-tab.feature`): a manager sees them in
+  (`add_test.feature`), and the tab does for tests what the Competitions tab
+  does for competitions (`competitions_tab.feature`): a manager sees them in
   the tournament's order, adds them, puts them in order, archives them and
   restores them, and a scorer finds the one whose scores they are entering.
   What is said there is said here unless this says otherwise.
 
   The tests in use come first, in the tournament's order
-  (`CompetitionsOfTournament.feature`). Each says its name, which is its
+  (`competitions_of_tournament.feature`). Each says its name, which is its
   teams' short names, as "AUS v ENG", and then the days it is played, written
   as the reader's language writes a day: the one day where it starts and
   finishes on the same day, and the first and the last where it does not;
@@ -22,7 +22,7 @@ Feature: The tests tab of a tournament's page
   /admin/{year}/{sport}/{slug}/tests/{test slug} (`view.feature` beneath
   the test).
 
-  A test in use can be changed (`updateTest.feature`), in the test dialog,
+  A test in use can be changed (`update_test.feature`), in the test dialog,
   from Edit (`test.feature`), which comes before View, as it does for a
   competition, so that what is done to a test is offered ahead of going to
   it. A test with games in use keeps its teams, which the dialog shows
@@ -32,14 +32,14 @@ Feature: The tests tab of a tournament's page
   name leads to its page, as a competition's does.
 
   A test with games in use has been played, and cannot be archived
-  (`archiveCompetition.feature`), so it is not offered Archive; one whose
+  (`archive_competition.feature`), so it is not offered Archive; one whose
   games are all archived is, since an archived game counts for nothing. Where
   some tests are offered Archive and others not, the room it would take is
   kept, so that what comes after lines up. The archived tests come after
   those in use, under a heading of their own,
   each struck through and offering Restore alone. A test whose team has been
   archived since it was is not restored until the team is
-  (`restoreCompetition.feature`), and Restore says so above the list, by the
+  (`restore_competition.feature`), and Restore says so above the list, by the
   refusal's code, rather than doing nothing. Archive, Restore, Up and Down do
   not ask first, and whatever is pressed, the list is asked for again.
 
@@ -58,7 +58,7 @@ Feature: The tests tab of a tournament's page
   The tab has no address of its own (`view.feature`), so a scenario opens the
   tournament's page and chooses the tab, which is what opening the tests of a
   tournament does. Unless a scenario says otherwise, a team's short name is
-  the first three letters of its name in capitals (`Team.feature`), and a
+  the first three letters of its name in capitals (`team.feature`), and a
   test starts and finishes on the tournament's first day.
 
   Background:

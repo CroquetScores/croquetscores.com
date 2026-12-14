@@ -32,10 +32,8 @@ Feature: An email address an account can be reached at
   found, in lower case and in one way of writing each letter, and the form it
   was given in is kept for writing to it.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: An address is checked by what it must have
 
@@ -108,17 +106,17 @@ Feature: An email address an account can be reached at
       When it is compared with "\u0277@example.com"
       Then they are not the same address
 
-    Scenario: A capital sigma before a letter the old site knows is not the last letter of a word
+    Scenario: A capital sigma before a letter Unicode 17.0 knows is not the last letter of a word
       Given the email address "A\u03a3\u0277@example.com"
       When it is compared with "a\u03c3\u0277@example.com"
       Then they are the same address
 
-    Scenario: A capital sigma after a letter the old site knows is the last letter of a word
+    Scenario: A capital sigma after a letter Unicode 17.0 knows is the last letter of a word
       Given the email address "\u0277\u03a3@example.com"
       When it is compared with "\u0277\u03c2@example.com"
       Then they are the same address
 
-    Scenario: A capital sigma before a character the old site does not know is the last letter of a word
+    Scenario: A capital sigma before a character Unicode 17.0 does not know is the last letter of a word
       Given the email address "A\u03a3\ua7dd@example.com"
       When it is compared with "a\u03c2\ua7dd@example.com"
       Then they are the same address
@@ -141,15 +139,15 @@ Feature: An email address an account can be reached at
       When an email address of 254 characters with spaces around it is made
       Then it is not refused
 
-    Scenario: A byte order mark within an address is a space, as the old site's language has it
+    Scenario: A byte order mark within an address is a space, as `trim.feature` has it
       When the email address "some\ufeffone@example.com" is made
       Then it is refused for breaking "EmailAddress.HasSpaces"
 
-    Scenario: A next line character within an address is no space to the old site's language
+    Scenario: A next line character within an address is no space, as `trim.feature` has it
       When the email address "some\u0085one@example.com" is made
       Then it is not refused
 
-  Rule: Whitespace that is only whitespace to the old site's language is taken off too
+  Rule: Every whitespace character `trim.feature` names is taken off too
 
     Scenario: An address of nothing but the byte order mark is missing
       When the email address "\ufeff" is made

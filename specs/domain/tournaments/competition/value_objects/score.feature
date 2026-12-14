@@ -22,10 +22,8 @@ Feature: A player's score in a game
   Croquet Scores a mark is "w", "won" or "winner", and on Gateball Scores
   "cb" and "so" as well. Anything else that follows marks nothing.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Background:
     Given the website "croquetscores.com"

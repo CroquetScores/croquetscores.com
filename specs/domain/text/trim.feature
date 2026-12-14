@@ -5,12 +5,11 @@ Feature: Taking whitespace off the ends of what was typed
   description. It is the ends only. A line break or an indent within a text can be
   Markdown, or a gap between two words, and is kept as it was written.
 
-  What counts as whitespace is not the same everywhere. The old site takes off 25
-  characters, the spaces and the line breaks, and the port has to take off the same
-  25 and no other, since what one keeps is read by the other after a rollback: a
-  title kept with one more or one fewer character at its end would not be the title
-  the old site kept. Of those, the byte order mark, U+FEFF, is taken off, and the
-  next line, U+0085, is not.
+  What counts as whitespace is not the same everywhere. The site takes off 25
+  characters, the spaces and the line breaks, and no other, as it always has: a
+  title kept with one more or one fewer character at its end would not be the
+  title that was kept. Of those, the byte order mark, U+FEFF, is taken off, and
+  the next line, U+0085, is not.
 
   A character is written in these scenarios as \u and four hexadecimal digits, so
   that the text can be seen and the character cannot be mistaken for another that
@@ -74,11 +73,10 @@ Feature: Taking whitespace off the ends of what was typed
         | \\u00ad | soft hyphen |
         | \\u200d | zero width joiner |
 
-  Rule: Exactly the characters the old site takes off are taken off
+  Rule: Exactly those 25 characters are taken off
 
-    The examples above are the ones that are easy to name. This holds the whole of
-    it: of every character there is, the 25 that the old site's language takes off
-    are taken off, and no other is.
+    The examples above are the ones that are easy to name. This holds the whole
+    of it: of every character there is, the 25 are taken off, and no other is.
 
     Scenario: Of every character, exactly those 25
-      Then of every character, exactly the 25 the old site takes off are taken off
+      Then of every character, exactly those 25 are taken off

@@ -10,13 +10,13 @@ Feature: The scores tab of a competition's page
 
   Add Score, above the list, opens the score dialog to enter a game's score,
   and a score's Edit opens it to correct that score
-  (`score-modal-dialog.feature`). Whenever the dialog adds or corrects a
+  (`score_modal_dialog.feature`). Whenever the dialog adds or corrects a
   score, the list is asked for again, so that it says what has been played
   now.
 
   A knockout is played only once every place in its draw is filled with a
   player or a bye, and no more are in it than it has places
-  (`addGame.feature`). So in a knockout, Add Score first counts who is in the
+  (`add_game.feature`). So in a knockout, Add Score first counts who is in the
   draw, as the knockout counts them: its players, withdrawn ones among them,
   since a withdrawn player keeps their place, and its byes. Where that is not
   the number of places, Add Score does not open the score dialog, which could
@@ -32,7 +32,7 @@ Feature: The scores tab of a competition's page
   Archive, Edit first, as it is for a player and a competition, so that
   putting a score right is offered ahead of setting it aside. A
   score is shown exactly as it was typed, whatever follows its number, as
-  "26tp" or "6w" (`Score.feature`).
+  "26tp" or "6w" (`score.feature`).
 
   A score is archived rather than taken away, so that one entered by mistake
   is out of the way but can be put back. In a knockout, the winner of a match
@@ -47,7 +47,7 @@ Feature: The scores tab of a competition's page
   Archive. Every score in use is offered Edit, in a knockout as anywhere.
   Where a score could be archived, Edit lets its players be changed as well
   as its scores; where it cannot, it keeps its players, so that nobody who
-  went through changes (`score-modal-dialog.feature`).
+  went through changes (`score_modal_dialog.feature`).
 
   The archived scores come after those in use, under a heading of their own,
   in the same order. Each is struck through, and says in words that it is
@@ -58,7 +58,7 @@ Feature: The scores tab of a competition's page
   nothing is lost by either. Whatever is pressed, the list is asked for again.
 
   In a block or a Swiss, a score that was played but is not to count is
-  withdrawn rather than archived (`withdrawGame.feature`), so each score in
+  withdrawn rather than archived (`withdraw_game.feature`), so each score in
   use there is offered Withdraw too, after Archive. A withdrawn score was
   played, so it stays among those in use, in its place, but struck through,
   and says in words that it is withdrawn. It offers Unwithdraw in place of
@@ -280,9 +280,9 @@ Feature: The scores tab of a competition's page
 
   Rule: In a knockout, a score whose winner has played in the next round cannot be archived
 
-    The knockout is drawn in the competition's order (`addGame.feature`), so
-    Sam Someone plays Alex Another and Chris Third plays Pat Fourth in the
-    first round, and the winners play each other in the second. Every round is the
+    The knockout is drawn in the competition's order (`add_game.feature`), so
+    Sam Someone plays Alex Another and Chris Third plays Pat Fourth in the first
+    round, and the winners play each other in the second. Every round is the
     best of 1, so a game is a match.
 
     Background:

@@ -2,22 +2,22 @@
 Feature: How the teams of a tournament played by teams stand, for anybody to read
 
   A tournament played by teams has a Summary section, whose page shows how
-  its teams stand, as the old site's summary did. The application answers it:
-  each team of the tournament in use, by its name and its short name, with
-  the tests it has won, lost and drawn, the matches and the games its players
-  have won and lost in them, and the hoops they have scored and had scored
-  against them, and the teams ranked; and whether any of its tests in use has
-  matches the best of more than 1, since where none has, a match is its one
-  game, and the page need not say its matches as well as its games.
+  its teams stand. The application answers it: each team of the tournament in
+  use, by its name and its short name, with the tests it has won, lost and
+  drawn, the matches and the games its players have won and lost in them, and
+  the hoops they have scored and had scored against them, and the teams
+  ranked; and whether any of its tests in use has matches the best of more
+  than 1, since where none has, a match is its one game, and the page need
+  not say its matches as well as its games.
 
   A test between two teams is won by the team that wins more of its matches,
   a match being won by the side that wins more than half the games it is the
   best of. A test level on matches is decided by net games, the games its
   team won in it less the games they lost, then by net hoops, the hoops they
   scored in it less the hoops scored against them; unless the tournament says
-  a test level on matches is drawn, the old site's "drawn matches are not
-  decided by net hoops", when it is drawn. A test level on matches, net games
-  and net hoops alike is drawn too, since nothing is left to decide it.
+  a test level on matches is drawn ("drawn matches are not decided by net
+  hoops"), when it is drawn. A test level on matches, net games and net hoops
+  alike is drawn too, since nothing is left to decide it.
 
   A test is won, lost or drawn only once every match it is expected to have
   is decided, since until then its result is not known; but every game
@@ -38,12 +38,11 @@ Feature: How the teams of a tournament played by teams stand, for anybody to rea
   cannot be archived (`archive_competition.feature`), so an archived test has
   none to count.
 
-  The teams are ranked by the tests they have won, most first, as the old
-  site's summary ranked them; where that is the same, by the matches they
-  have won across all their tests, most first, then by their net games, then
-  by their net hoops, and where all of those are the same, in the
-  tournament's order of its teams. An archived team is not answered, and so
-  is not ranked.
+  The teams are ranked by the tests they have won, most first; where that is
+  the same, by the matches they have won across all their tests, most first,
+  then by their net games, then by their net hoops, and where all of those
+  are the same, in the tournament's order of its teams. An archived team is
+  not answered, and so is not ranked.
 
   The page is a section of the tournament's, so the tournament is answered
   with it as with a test (`public_test_of_tournament.feature`): its name,

@@ -71,7 +71,7 @@ Feature: Remembering which requests have already been carried out
 
     A page that shows what a link is worth asks before it does anything, and
     must not spend the link by asking: a link that sets a password is spent by
-    a setting that was kept (`SetNewPassword.feature`), and a reader who only
+    a setting that was kept (`set_new_password.feature`), and a reader who only
     opened the page has set nothing.
 
     Scenario: A request nobody has carried out has not been handled

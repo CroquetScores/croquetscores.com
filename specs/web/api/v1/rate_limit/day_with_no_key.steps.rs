@@ -1,5 +1,4 @@
-//! A day's allowance for a caller with no key (`day_with_no_key.feature`). The TypeScript was
-//! `specs/web/api/v1/rate-limit/dayWithNoKey.steps.ts`.
+//! A day's allowance for a caller with no key (`day_with_no_key.feature`).
 use cucumber::{given, when};
 
 use crate::api_v1_api_of_apps::asked;

@@ -1,5 +1,4 @@
 //! The note panel (`note_panel.feature`), shown in a tournament's Notes tab in place of its list.
-//! The TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/tabs/notes/notePanel.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::{BoundingBox, WaitForOptions, WaitForState};
 use playwright_rs::{AriaRole, Locator};
@@ -81,7 +80,7 @@ async fn attribute_of(found: &Locator, name: &str, what: &str) -> Option<String>
 const UNREAD: &str = "The note panel could not be read";
 
 /// Where `found` is laid out, once it is on the page, since Playwright for Rust does not wait for
-/// it before it measures, as Playwright for TypeScript does.
+/// it before it measures, as Playwright for JavaScript does.
 ///
 /// # Panics
 ///
@@ -156,7 +155,7 @@ async fn a_description_of_letters_of_two_bytes_each_is_typed(world: &mut WebWorl
     pasted(world, &TWO_BYTES.repeat(length)).await;
 }
 
-// As Playwright for TypeScript's selectText does, which Playwright for Rust has not: the box is
+// As Playwright for JavaScript's selectText does, which Playwright for Rust has not: the box is
 // given the focus and all it holds selected.
 #[given("the description's words are all selected")]
 async fn the_descriptions_words_are_all_selected(world: &mut WebWorld) {

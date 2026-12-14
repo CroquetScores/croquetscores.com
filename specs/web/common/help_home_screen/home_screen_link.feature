@@ -2,9 +2,9 @@
 Feature: The footer leads a reader to how the site is put on their home screen
 
   An iPhone never tells a page that the site can be installed, so there is no
-  button to show on one (`webAppManifest.feature`), and a reader who would
+  button to show on one (`web_app_manifest.feature`), and a reader who would
   like the site on their home screen has no way to learn that they can. The
-  help says how (`helpHomeScreen.feature`); this is what leads a reader to it.
+  help says how (`help_home_screen.feature`); this is what leads a reader to it.
   It is a link in the footer, with the ones to the privacy page, the terms of
   use and a bug report, because the footer is where a reader looks for what a
   site can do that is not on the page in front of them.
@@ -21,7 +21,7 @@ Feature: The footer leads a reader to how the site is put on their home screen
   same language (`help.feature`). It is on every page the footer is on, the
   admin's included, since the footer is the shell's and not any page's.
 
-  A try website offers nothing of this kind (`webAppManifest.feature`), and an
+  A try website offers nothing of this kind (`web_app_manifest.feature`), and an
   installed site has already been put there, so neither has the link.
 
   Rule: A reader is offered the link

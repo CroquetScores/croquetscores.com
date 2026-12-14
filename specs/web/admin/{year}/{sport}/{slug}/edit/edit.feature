@@ -249,7 +249,7 @@ Feature: A tournament is changed in the admin
   Rule: Only a manager changes a tournament
 
     A scorer enters scores and changes nothing else, and anybody with no part
-    in a tournament changes nothing of it (`onlyManagers.feature`). Either is
+    in a tournament changes nothing of it (`only_managers.feature`). Either is
     told so, by the refusal's code, in place of the form.
 
     Scenario: A scorer is told they cannot change the tournament

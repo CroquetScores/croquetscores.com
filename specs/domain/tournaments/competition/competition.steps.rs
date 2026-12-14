@@ -367,7 +367,7 @@ impl Competitions {
     }
 
     /// The team players a test's games are between, known by their ids in their teams, as the
-    /// TypeScript site writes them.
+    /// events keep them.
     fn team_player_id(&mut self, name: &str) -> CompetitionPlayerId {
         self.team_players
             .entry(name.to_owned())
