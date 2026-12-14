@@ -12,7 +12,7 @@ export interface SshWorld {
   readonly say: (line: string) => void;
 }
 
-// The account the deploy script signs in as, and the one the administrator
+// The account the Deploy workflow signs in as, and the one the administrator
 // uses on the server (server-setup.md).
 const account = "deploy";
 
