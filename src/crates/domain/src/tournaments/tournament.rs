@@ -27,7 +27,7 @@ pub use error::TournamentError;
 pub use state::TournamentState;
 
 pub use competition_in_tournament::{
-    CompetitionInTournament, CompetitionRules, CompetitionRulesSaid, CompetitionShape,
+    CompetitionInTournament, CompetitionRules, CompetitionRulesSaid, CompetitionShape, KindToMake,
     KnockoutRoundsPlayed, LosersOf, TestDetails, TestPlayed,
 };
 pub use competition_reference::{

@@ -66,7 +66,7 @@ Stiskněte **Přidat**. Soutěž je přidána, dialog to řekne a název se vypr
 
 ## Změna soutěže {#changing-a-competition}
 
-**Upravit** otevře stejný dialog na soutěži, nazvaný Upravit soutěž, s jejím názvem, tvarem a tím, jak se hraje a počítá, tak jak jsou. Její druh se nezjišťuje, protože blok se změnou nestane pavoukem: soutěž špatného druhu se archivuje a přidá znovu. Stiskněte **Uložit**, čímž se změna uloží a dialog zavře.
+**Upravit** otevře stejný dialog na soutěži, nazvaný Upravit soutěž, s jejím názvem, tvarem a tím, jak se hraje a počítá, tak jak jsou. Zjišťuje se i její druh, s výchozí hodnotou podle soutěže: z bloku, pavouka nebo švýcarského systému lze udělat kterýkoli z ostatních tím, že ho zvolíte a zadáte nový tvar, stejně jako při přidávání, dokud v ní není uložena žádná hra, včetně archivovaných a skrečovaných. Potom se změna odmítne. Pavouk poražených bere hráče i místa z jiného pavouka, proto se jeho druh nezjišťuje, a pavouk, jehož poražené bere jiný, si druh ponechá i poté, co se ten pavouk poražených archivuje, protože jej lze obnovit. Stiskněte **Uložit**, čímž se změna uloží a dialog zavře.
 
 Pavouk, který má hru, má v losu umístěné hráče a změna jeho míst by je přesunula, takže je odmítnuta, jakmile byla zadána hra. Nejlepší z jeho kol lze stále měnit.
 

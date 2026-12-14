@@ -841,7 +841,7 @@ Regards,
     ("Tournament.NoSuchRound", "The knockout has no such round that sends losers on."),
     (
         "Tournament.KnockoutHasLosersKnockouts",
-        "Another knockout takes the losers of this one, so its places cannot be changed.",
+        "Another knockout takes the losers of this one, so its places and its kind cannot be changed.",
     ),
     (
         "Tournament.KnockoutHasLosersKnockoutsInUse",
@@ -1683,6 +1683,19 @@ Regards,
         "Tournament.AdvantageHasGames",
         "This competition has games, so it cannot be switched to or from Advantage Golf Croquet.",
     ),
+    (
+        "Tournament.CompetitionHasGames",
+        "This competition has games, so its kind can no longer be changed.",
+    ),
+    (
+        "Tournament.LosersKnockoutKindFixed",
+        "A losers knockout takes its players from another knockout, so its kind cannot be changed.",
+    ),
+    (
+        "Tournament.NotABlockKnockoutOrSwiss",
+        "Only a block, a knockout or a Swiss can be made another kind.",
+    ),
+    ("Tournament.CompetitionAlreadyThatKind", "The competition is already that kind."),
     (
         "Tournament.AdvantageWithHandicap",
         "A competition cannot be both Advantage Golf Croquet and played with handicaps.",

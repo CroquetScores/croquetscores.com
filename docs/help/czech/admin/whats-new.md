@@ -6,6 +6,8 @@
 
 ### Soutěže
 
+- **Druh soutěže lze změnit, dokud v ní není uložena hra.** **Upravit** se teď ptá i na druh, takže z bloku, pavouka nebo švýcarského systému lze udělat kterýkoli z ostatních, s novým tvarem, místo archivace a nového přidání. Jakmile je v ní uložena hra, změna se odmítne. Druh pavouka poražených se nenabízí.
+
 - **Na kontumaci se zeptá, ať je zapsaná jakkoli.** „wo“, „walkover“, „walk over“ a „walk-over“ ve skóre teď otevřou dialog s dotazem, zda soupeře odhlásit, stejně jako „w/o“. Jsou to anglická slova, která web hledá. Slova, která ta písmena jen obsahují, jako „two“ nebo „won“, to nedělají.
 
 - **Karta Skóre ukazuje na telefonu tužku u Upravit a koš u Archivovat.** Tlačítka se kreslila jako prázdné rámečky.

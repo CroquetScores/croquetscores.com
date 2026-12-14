@@ -14,8 +14,8 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::competition::CompetitionId;
 use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::tournament::{
-    CompetitionInTournament, CompetitionRulesSaid, CompetitionShape, KnockoutRoundsPlayed,
-    TestPlayed, Tournament,
+    CompetitionInTournament, CompetitionRulesSaid, CompetitionShape, KindToMake,
+    KnockoutRoundsPlayed, TestPlayed, Tournament,
 };
 use croquetscores_domain::tournaments::value_objects::best_of::BestOf;
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
@@ -257,6 +257,11 @@ fn the_update_makes_the_competition_played_in_rounds(world: &mut Tournaments, ro
 #[given(expr = "the update makes the block go by the tie break {string}")]
 fn the_update_makes_the_block_go_by_the_tie_break(world: &mut Tournaments, code: String) {
     world.competition_update.tie_break = Some(code);
+}
+
+#[given(regex = r"^the update makes the competition an? (block|knockout|Swiss)$")]
+fn the_update_makes_the_competition_a(world: &mut Tournaments, kind: String) {
+    world.competition_update.kind = Some(kind);
 }
 
 #[given("the update plays the competition under handicap")]
@@ -1243,6 +1248,93 @@ fn the_swiss_is_updated(world: &mut Tournaments, name: String) {
     });
 }
 
+/// The kind and shape the scenario's update makes a competition: a Swiss where it says no kind,
+/// and otherwise each part of the shape as it says, or as adding one begins it where it does not.
+fn kind_to_make(said: &CompetitionSaid) -> Result<KindToMake, String> {
+    let best_of = best_of_of(said.best_of.unwrap_or(1.0))?;
+    Ok(match said.kind.as_deref() {
+        Some("block") => KindToMake::Block {
+            best_of,
+            rounds: Rounds::new(said.rounds.unwrap_or(1.0)).map_err(code_of)?,
+            tie_break: said
+                .tie_break
+                .as_deref()
+                .map(|code| TieBreak::from_str(code).map_err(code_of))
+                .transpose()?,
+        },
+        Some("knockout") => KindToMake::Knockout {
+            draw: draw_of(said, None)?,
+        },
+        _ => KindToMake::Swiss { best_of },
+    })
+}
+
+/// Asks `tournament` to make its competition `found` the kind the update `said` says, the
+/// competition having a game kept where `has_games` says.
+fn change_kind(
+    tournament: &mut Tournament,
+    found: &CompetitionInTournament,
+    said: &CompetitionSaid,
+    has_games: bool,
+    by: &Asker,
+    at: ReadOnlyDate,
+) -> Result<(), String> {
+    let called = said
+        .name
+        .clone()
+        .unwrap_or_else(|| found.reference.name().to_string());
+    let name = name_of(&called)?;
+    let to = kind_to_make(said)?;
+    tournament
+        .change_competition_kind(
+            found.reference.id(),
+            &name,
+            &to,
+            has_games,
+            said.rules.as_ref(),
+            by,
+            at,
+        )
+        .map_err(code_of)
+}
+
+/// Asks the tournament to make the competition `name` the kind the scenario's update says.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no competition called `name`; where the scenario
+/// has named no moment or nobody to ask, as `ask` says; or where the domain panics on changing it,
+/// which `Tournament::change_competition_kind` says never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the kind of the competition {string} is changed")]
+fn the_kind_of_the_competition_is_changed(world: &mut Tournaments, name: String) {
+    let found = competition_named(world.tournament(), &name);
+    let said = world.competition_update.clone();
+    let has_games = world.competitions_with_games_kept.contains(&name);
+    world.ask(|tournament, by, at| change_kind(tournament, &found, &said, has_games, by, at));
+}
+
+/// Makes the competition `name` in the stream's tournament the kind the scenario's update says.
+///
+/// # Panics
+///
+/// Where the tournament the stream makes has no competition called `name`, or refuses the change;
+/// or where the scenario has begun no stream that makes a tournament, or has named no account or
+/// moment, as `happened` says.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the kind of the competition {string} was changed")]
+fn the_kind_of_the_competition_was_changed(world: &mut Tournaments, name: String) {
+    let found = world.competition_of(&name);
+    let said = std::mem::take(&mut world.competition_update);
+    world.happened(|tournament, by, at| change_kind(tournament, &found, &said, false, by, at));
+}
+
 /// Asks the tournament to archive the competition `name`.
 ///
 /// # Panics
@@ -1394,6 +1486,9 @@ first_recorded! {
     "the first thing it recorded is the competitions being spaced out" => the_first_thing_it_recorded_is_competitions_spaced_out, CompetitionsSpacedOut;
     "the first thing it recorded is a test being added" => the_first_thing_it_recorded_is_test_added, TestAdded;
     "the first thing it recorded is a test being updated" => the_first_thing_it_recorded_is_test_updated, TestUpdated;
+    "the first thing it recorded is a competition being made a block" => the_first_thing_it_recorded_is_competition_made_block, CompetitionMadeBlock;
+    "the first thing it recorded is a competition being made a knockout" => the_first_thing_it_recorded_is_competition_made_knockout, CompetitionMadeKnockout;
+    "the first thing it recorded is a competition being made a Swiss" => the_first_thing_it_recorded_is_competition_made_swiss, CompetitionMadeSwiss;
 }
 
 /// That the second thing the tournament recorded is a competition being moved.
