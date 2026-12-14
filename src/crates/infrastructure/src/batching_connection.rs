@@ -111,7 +111,9 @@ impl<T: Into<Value>> From<Option<T>> for Value {
 
 // Text as Postgres reads it in a statement: in quotation marks, with a quotation mark in it
 // doubled, and where it has a backslash, each doubled and the whole marked as escaped, so that it
-// is read the same whatever the database is set to make of a backslash.
+// is read the same whatever the database is set to make of a backslash. A null character is left
+// out, since Postgres keeps none in text and would refuse the write, and the work with it
+// (`batching_connection.feature`).
 fn quoted(text: &str) -> String {
     let mut written = String::with_capacity(text.len() + 2);
     written.push('\'');
@@ -119,6 +121,7 @@ fn quoted(text: &str) -> String {
         match character {
             '\'' => written.push_str("''"),
             '\\' => written.push_str("\\\\"),
+            '\0' => {}
             other => written.push(other),
         }
     }
@@ -127,6 +130,45 @@ fn quoted(text: &str) -> String {
         written.insert_str(0, " E");
     }
     written
+}
+
+// Something with parts as JSON writes it, with no null character in it. JSON writes one as an
+// escape, "\u0000", which `quoted` does not see, and which Postgres refuses as it refuses the
+// character. Only what was written with one is made again without it, since nearly nothing is.
+fn json_text(value: &serde_json::Value) -> String {
+    let written = value.to_string();
+    if written.contains("\\u0000") {
+        without_null_characters(value.clone()).to_string()
+    } else {
+        written
+    }
+}
+
+/// `value` with every null character left out of its text and of the names of its parts, which
+/// Postgres keeps in neither (`postgres_event_store.feature`). Two names that are the same once it
+/// is left out are one part, holding what one of them said. The site's reader of bodies has the
+/// same of its own (`request_body.rs` in the web crate), which does not use this one.
+#[must_use]
+pub fn without_null_characters(value: serde_json::Value) -> serde_json::Value {
+    use serde_json::Value as Json;
+    match value {
+        Json::String(text) if text.contains('\0') => Json::String(text.replace('\0', "")),
+        Json::Array(each) => Json::Array(each.into_iter().map(without_null_characters).collect()),
+        Json::Object(parts) => Json::Object(
+            parts
+                .into_iter()
+                .map(|(name, part)| {
+                    let name = if name.contains('\0') {
+                        name.replace('\0', "")
+                    } else {
+                        name
+                    };
+                    (name, without_null_characters(part))
+                })
+                .collect(),
+        ),
+        other => other,
+    }
 }
 
 fn hexadecimal(bytes: &[u8]) -> String {
@@ -152,7 +194,7 @@ fn array_of(list: &[Value]) -> String {
                 Value::Moment(value) => value.to_iso_string(),
                 // As Postgres writes bytes out, which it reads back the same.
                 Value::Bytes(value) => format!("\\x{}", hexadecimal(value)),
-                Value::Json(value) => value.to_string(),
+                Value::Json(value) => json_text(value),
             };
             format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
         })
@@ -175,7 +217,7 @@ fn literal_of(value: &Value) -> String {
         Value::Moment(value) => quoted(&value.to_iso_string()),
         Value::Bytes(value) => format!("decode('{}', 'hex')", hexadecimal(value)),
         Value::List(value) => quoted(&array_of(value)),
-        Value::Json(value) => quoted(&value.to_string()),
+        Value::Json(value) => quoted(&json_text(value)),
     }
 }
 

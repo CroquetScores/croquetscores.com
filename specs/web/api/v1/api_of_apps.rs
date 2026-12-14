@@ -206,6 +206,18 @@ pub async fn asked(world: &mut WebWorld, path: &str, headers: &[(String, String)
 ///
 /// Where the site does not answer, or answers something that is not JSON.
 pub async fn told(world: &mut WebWorld, method: Method, path: &str, body: Option<Value>) -> Answer {
+    let body = body.map(|body| ("application/json", body.to_string()));
+    told_in(world, method, path, body).await
+}
+
+/// The API asked as [`told`] asks it, with a body sent as it is given, of the type given with it,
+/// for a scenario about what a body says before it is read, which JSON made here could not say.
+pub async fn told_in(
+    world: &mut WebWorld,
+    method: Method,
+    path: &str,
+    body: Option<(&str, String)>,
+) -> Answer {
     // Each scenario asks from an address of its own unless it chose one, so that what one is
     // refused is not counted against the next: a caller with no key is counted by its address,
     // and they would all be one address here.
@@ -228,10 +240,8 @@ pub async fn told(world: &mut WebWorld, method: Method, path: &str, body: Option
             request = request.header(name, value);
         }
     }
-    if let Some(body) = body {
-        request = request
-            .header("content-type", "application/json")
-            .body(body.to_string());
+    if let Some((kind, body)) = body {
+        request = request.header("content-type", kind).body(body);
     }
     sent(world, path, request).await
 }

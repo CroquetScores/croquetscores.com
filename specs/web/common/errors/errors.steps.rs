@@ -1,8 +1,11 @@
 //! The steps of `errors.feature`: addresses that are not there, or that cannot be read, asked for
-//! with plain requests, and what the site answered and logged.
-use cucumber::{then, when};
-use serde_json::Value;
+//! with plain requests, and what the site answered and logged; and notes sent to the API with a
+//! null character in them, asked as the API's own scenarios ask it.
+use cucumber::{given, then, when};
+use reqwest::Method;
+use serde_json::{Value, json};
 
+use crate::api_v1_api_of_apps::{bare, told_in};
 use crate::support::plain_requests::{PlainMethod, Plainly, answered_of, ask_plainly};
 use crate::support::site::{logged_since, mark_the_log};
 use crate::support::world::WebWorld;
@@ -74,6 +77,63 @@ async fn something_that_cannot_be_read_is_sent_to_an_api_route(world: &mut WebWo
 #[when("an empty body that says it is JSON is sent to an API route")]
 async fn an_empty_body_that_says_it_is_json_is_sent_to_an_api_route(world: &mut WebWorld) {
     asked(world, PlainMethod::Post, API_ROUTE, None).await;
+}
+
+// A null character put where nobody would see it: after the first word of `title`, or as the whole
+// of it where it is empty.
+fn with_a_null_character(title: &str) -> String {
+    match title.split_once(' ') {
+        Some((first, rest)) => format!("{first}\0 {rest}"),
+        None => format!("{title}\0"),
+    }
+}
+
+fn notes_of(world: &WebWorld, tournament: &str) -> String {
+    format!("/api/v1/tournaments/{}/notes", bare(world, tournament))
+}
+
+// Sent as JSON writes it, escaped as "\u0000", which is how the note that was lost was sent.
+#[given(expr = "the note {string} is added to {string} with a null character in its title")]
+#[when(expr = "the note {string} is added to {string} with a null character in its title")]
+async fn a_note_with_a_null_character_is_added(
+    world: &mut WebWorld,
+    title: String,
+    tournament: String,
+) {
+    let body = json!({ "title": with_a_null_character(&title), "description": "" }).to_string();
+    let path = notes_of(world, &tournament);
+    told_in(world, Method::POST, &path, Some(("application/json", body))).await;
+}
+
+// Sent as a browser sends a form, where the null character is "%00".
+#[given(
+    expr = "the note {string} is sent as a form to {string} with a null character in its title"
+)]
+async fn a_note_with_a_null_character_is_sent_as_a_form(
+    world: &mut WebWorld,
+    title: String,
+    tournament: String,
+) {
+    let body = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("title", &with_a_null_character(&title))
+        .append_pair("description", "")
+        .finish();
+    let path = notes_of(world, &tournament);
+    let kind = "application/x-www-form-urlencoded";
+    told_in(world, Method::POST, &path, Some((kind, body))).await;
+}
+
+#[when(
+    expr = "the note {string} is added to {string} with a null character in the name of its title"
+)]
+async fn a_note_with_a_null_character_in_a_name_is_added(
+    world: &mut WebWorld,
+    title: String,
+    tournament: String,
+) {
+    let body = json!({ "ti\0tle": title, "description": "" }).to_string();
+    let path = notes_of(world, &tournament);
+    told_in(world, Method::POST, &path, Some(("application/json", body))).await;
 }
 
 // Named among what it varies by, rather than the whole header, so that adding something else to

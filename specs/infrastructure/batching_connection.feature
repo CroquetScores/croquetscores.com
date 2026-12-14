@@ -217,3 +217,28 @@ Feature: Writes made while batching are sent together
       When the value "first" is written without batching
       And the value "first" is changed to "second" expecting one row without batching
       Then the work did not fail
+
+  Rule: A null character is left out of what is written
+
+    Postgres keeps a null character neither in text nor in something with
+    parts, and refuses the write instead, which fails the work and everything
+    it wrote with it. It is left out, as the event store leaves it out of what
+    it keeps (`postgres_event_store.feature`), so that what the site let in
+    is kept without it rather than lost. Everything else is written as it was
+    given.
+
+    Scenario: Text with a null character is kept without it
+      When text with a null character between "a" and "b" is written while batching
+      Then the text kept is "ab"
+
+    Scenario: Text with a null character is kept without it when it is not batched
+      When text with a null character between "a" and "b" is written without batching
+      Then the text kept is "ab"
+
+    Scenario: Something with parts with a null character in a part is kept without it
+      When the object with the part "x" being text with a null character between "a" and "b" is written while batching
+      Then the object kept has the part "x" being "ab"
+
+    Scenario: A list of text with a null character is kept without it
+      When a list of text with a null character between "a" and "b" is written while batching
+      Then the list of text kept is "ab"

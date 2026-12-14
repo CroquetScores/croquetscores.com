@@ -82,10 +82,14 @@ pub async fn said_in_up_to(headers: &HeaderMap, body: Body, limit: usize) -> Res
         .map(|essence| essence.trim().to_ascii_lowercase());
     let read: fn(&[u8]) -> Result<Value, Failed> = match essence.as_deref() {
         Some("application/json") => json_in,
-        Some("text/plain") => {
-            |bytes| Ok(Value::String(String::from_utf8_lossy(bytes).into_owned()))
+        Some("text/plain") => |bytes| {
+            Ok(without_null_characters(Value::String(
+                String::from_utf8_lossy(bytes).into_owned(),
+            )))
+        },
+        Some("application/x-www-form-urlencoded") => {
+            |bytes| Ok(without_null_characters(form_in(bytes)))
         }
-        Some("application/x-www-form-urlencoded") => |bytes| Ok(form_in(bytes)),
         _ => return Err(unsupported()),
     };
     read(&bytes_of(headers, body, limit).await?)
@@ -140,7 +144,8 @@ fn json_in(bytes: &[u8]) -> Result<Value, Failed> {
         )
     };
     let text = bytes.strip_prefix(BYTE_ORDER_MARK).unwrap_or(bytes);
-    let said: Value = serde_json::from_slice(text).map_err(|_| invalid())?;
+    // Left out before what is refused is looked for, so that a name is judged as it will be read.
+    let said = without_null_characters(serde_json::from_slice(text).map_err(|_| invalid())?);
     if reaches_the_prototype(&said) {
         return Err(invalid());
     }
@@ -149,6 +154,35 @@ fn json_in(bytes: &[u8]) -> Result<Value, Failed> {
 
 // UTF-8's byte order mark.
 const BYTE_ORDER_MARK: &[u8] = &[0xEF, 0xBB, 0xBF];
+
+// `said` with every null character left out of its text, the names of its fields among it
+// (errors.feature). Postgres refuses text holding one, so one that reached the database failed
+// what was being written as the server failing. It is left out rather than refused, since nobody
+// means one and nobody told of one could find it on screen to take it out, and it is left out here,
+// where every body is read, so that no route or rule sees one. Two names that are the same once it
+// is left out are one field, holding what one of them said: which is not chosen, since a reader
+// who means neither of them sends neither. The event store has the same of its own
+// (`batching_connection.rs`), since this crate does not use the infrastructure's.
+fn without_null_characters(said: Value) -> Value {
+    match said {
+        Value::String(text) if text.contains('\0') => Value::String(text.replace('\0', "")),
+        Value::Array(each) => Value::Array(each.into_iter().map(without_null_characters).collect()),
+        Value::Object(fields) => Value::Object(
+            fields
+                .into_iter()
+                .map(|(name, value)| {
+                    let name = if name.contains('\0') {
+                        name.replace('\0', "")
+                    } else {
+                        name
+                    };
+                    (name, without_null_characters(value))
+                })
+                .collect(),
+        ),
+        other => other,
+    }
+}
 
 // Whether an object anywhere in `said` has a field `__proto__`, or a field `constructor` that is
 // an object with a field `prototype`, which is what secure-json-parse refuses.

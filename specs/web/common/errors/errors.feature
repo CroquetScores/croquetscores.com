@@ -115,3 +115,49 @@ Feature: What a failed request is answered with is decided in one place
     Scenario: An escaped percent sign before two noughts is not a null character
       When the home page is asked for with "%2500" in its query
       Then the home page is answered
+
+  Rule: A null character in what is sent is left out
+
+    A null character cannot be seen, and nobody means one in a name, a note,
+    a comment or any other text sent to the site. The database refuses any
+    text holding one, so a manager's note sent with one in it failed as the
+    server failing, and the note was lost. It is left out as the body is read,
+    before any route or rule sees it, so that what was sent is kept without it.
+    It is left out rather than refused, since it cannot be seen on screen and
+    nobody told of one could find it to take it out.
+
+    Every text a body carries is held to it, a field's name as well as what
+    the field says, whether the body is JSON or a form. The pages read what
+    their forms send with the same reader as the API, so they are held to it
+    too, and no page or route has to remember to.
+
+    Scenario: A note sent with a null character in its title is added
+      Given "organiser@example.com" has an account, confirmed, called "Ollie Organiser"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the caller is signed in as "organiser@example.com"
+      When the note "Bring tea" is added to "Spring Open" with a null character in its title
+      Then the API answers 201
+
+    Scenario: A note sent with a null character in its title is kept without it
+      Given "organiser@example.com" has an account, confirmed, called "Ollie Organiser"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the caller is signed in as "organiser@example.com"
+      And the note "Bring tea" is added to "Spring Open" with a null character in its title
+      When the notes of "Spring Open" are listed to the caller
+      Then the site lists the note "Bring tea"
+
+    Scenario: A note sent as a form with a null character in its title is kept without it
+      Given "organiser@example.com" has an account, confirmed, called "Ollie Organiser"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the caller is signed in as "organiser@example.com"
+      And the note "Bring tea" is sent as a form to "Spring Open" with a null character in its title
+      When the notes of "Spring Open" are listed to the caller
+      Then the site lists the note "Bring tea"
+
+    Scenario: A field whose name holds a null character is read as the field it names
+      Given "organiser@example.com" has an account, confirmed, called "Ollie Organiser"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the caller is signed in as "organiser@example.com"
+      When the note "Bring tea" is added to "Spring Open" with a null character in the name of its title
+      Then the API answers 201
+
