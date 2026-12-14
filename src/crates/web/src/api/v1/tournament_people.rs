@@ -1,9 +1,8 @@
 //! The people who have a part in a tournament, made and taken off by asking
-//! (tournamentPeople.feature), as `tournamentPeople.ts` answers it for the TypeScript site:
-//! `POST /api/v1/tournaments/{id}/scorers` and `.../managers`, and the removal of one at
-//! `.../{account}/remove`, with the tournament and the account each named by the part of its id
-//! after its kind, so that each is one segment of the address. Each was at
-//! `/api/site/tournaments/{id}`, and is only here now.
+//! (`tournament_people.feature`): `POST /api/v1/tournaments/{id}/scorers` and `.../managers`, and
+//! the removal of one at `.../{account}/remove`, with the tournament and the account each named
+//! by the part of its id after its kind, so that each is one segment of the address. Each was
+//! at `/api/site/tournaments/{id}`, and is only here now.
 
 use std::sync::Arc;
 

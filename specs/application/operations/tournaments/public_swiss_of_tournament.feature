@@ -3,8 +3,8 @@ Feature: A Swiss of a tournament, for anybody to read
 
   A Swiss's pages show it three ways, as a block's and a knockout's do: as a
   grid of its players ranked, each with their results (`swiss.feature`), as a
-  summary (`swissSummary.feature`) and in order of play
-  (`orderOfPlay.feature`). The application answers all three: the Swiss,
+  summary (`swiss_summary.feature`) and in order of play
+  (`order_of_play.feature`). The application answers all three: the Swiss,
   found by its slug, with its name; every player entered in it, in the
   Swiss's order, withdrawn ones among them, with the games they played, which
   count for nothing; the same players ranked; and every
@@ -23,23 +23,22 @@ Feature: A Swiss of a tournament, for anybody to read
   the peels. A drawn game is played but won by neither.
 
   Whatever a player brings into the Swiss from play not scored in it
-  (`ChangeCarryForward.feature`) is counted with what was: their game wins
+  (`change_carry_forward.feature`) is counted with what was: their game wins
   and game losses with the games they have played, their game wins with the
   games they have won, and their hoops for less their hoops against with
   their net hoops. A withdrawn player's carry forward counts for nothing, as
-  the games they played do (`withdrawPlayer.feature`): they have left the
+  the games they played do (`withdraw_player.feature`): they have left the
   Swiss, and what they brought into it goes with them.
 
-  The players are ranked as the old site ranked them: by the share of the
-  games they have played that they have won, highest first, then by their net
-  hoops, most first, and where both are the same, in the Swiss's order. A
-  player who has played no game has no share, and is ranked after every
-  player who has, since nothing yet says where they stand. A withdrawn
-  player is ranked after everybody who has not withdrawn, whatever they
-  played, since they have left the Swiss.
+  The players are ranked by the share of the games they have played that they
+  have won, highest first, then by their net hoops, most first, and where
+  both are the same, in the Swiss's order. A player who has played no game
+  has no share, and is ranked after every player who has, since nothing yet
+  says where they stand. A withdrawn player is ranked after everybody who has
+  not withdrawn, whatever they played, since they have left the Swiss.
 
   The pages are a section of the tournament's, so the tournament is answered
-  with it as with a block (`PublicBlockOfTournament.feature`): its name,
+  with it as with a block (`public_block_of_tournament.feature`): its name,
   where it is found now, and its competitions in use with where each is
   found.
 
@@ -61,17 +60,17 @@ Feature: A Swiss of a tournament, for anybody to read
   in it, in that order.
 
   The tournament's subtitle is answered with it, in Markdown as it is kept
-  (`TournamentSubtitle.feature`), since every page of a tournament shows it
+  (`tournament_subtitle.feature`), since every page of a tournament shows it
   beneath its name in the header (`layout.feature`). A tournament with no
   subtitle is answered with none.
 
   So are its manager's notes, each by its id with when it last changed
-  (`PublicManagerNotesOfTournament.feature`), since every page of a
+  (`public_manager_notes_of_tournament.feature`), since every page of a
   tournament marks its Notes section while a reader has a note there they
   have not read as it is now (`notes.feature`).
 
   So are its commentaries, each by its id with when it last changed
-  (`CommentariesByTournament.feature`), since every page of a tournament
+  (`commentaries_by_tournament.feature`), since every page of a tournament
   marks its Commentary section the same way (`commentaries.feature`).
 
   These scenarios run against Postgres, with the application's event store and
@@ -217,7 +216,7 @@ Feature: A Swiss of a tournament, for anybody to read
 
     A withdrawn game was played, so it is among the results of each of its
     players, and among the games, said to be withdrawn, but it counts for
-    nothing (`withdrawGame.feature`).
+    nothing (`withdraw_game.feature`).
 
     Scenario: A withdrawn game is a result withdrawn
       Given "Sam Someone" has beaten "Alex Another" 7 to 4 in the competition
@@ -537,7 +536,7 @@ Feature: A Swiss of a tournament, for anybody to read
     points. Its players are ranked as they always are, by the share of their
     games they have won and then by their net hoops, which in an Advantage
     Swiss are the percentage points they made less those made against them,
-    as in a block (`PublicBlockOfTournament.feature`).
+    as in a block (`public_block_of_tournament.feature`).
 
     Scenario: A Swiss played as Advantage is answered as such
       Given the sport "gc"

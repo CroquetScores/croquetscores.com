@@ -4,10 +4,10 @@ Feature: Moving a tournament's player up or down
   a manager puts them in the order that suits the tournament — by seeding, by
   club, or however the draw is to be made — by moving one up or down a place at
   a time. A player entered in a competition takes their order there from this
-  one (`enterPlayer.feature`), so the tournament's order is where every
+  one (`enter_player.feature`), so the tournament's order is where every
   competition's starts.
 
-  A player is moved as a competition is (`moveCompetition.feature`): given the
+  A player is moved as a competition is (`move_competition.feature`): given the
   order halfway between the orders of the two they now come between, rounded
   down, so that nothing else moves, and a player dragged further than a place
   will be put the same way. Moving up is putting them just before the player
@@ -36,10 +36,8 @@ Feature: Moving a tournament's player up or down
   player in one is refused, and only its managers can move one
   (`only_managers.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -352,7 +350,7 @@ Feature: Moving a tournament's player up or down
       When the player "Alex Another" is moved up
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a player is moved is read as the old site reads it
+  Rule: How a stream where a player is moved is read
 
     Scenario: A move kept of a player the tournament does not have is passed over
       Given a stream where a tournament was created as "Spring Open"

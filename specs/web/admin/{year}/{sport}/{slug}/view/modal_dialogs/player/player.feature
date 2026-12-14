@@ -1,18 +1,19 @@
 @browser @postgres
 Feature: A player is added to a tournament, or changed, in a modal dialog
 
-  A manager adds the players to a tournament from its Players tab, by
-  pressing "Add Player", and changes one they have added by pressing their
-  name (`players-tab.feature`). Either opens the player dialog over the page.
-  It asks for what a player is (`TournamentPlayer.feature`): their name, what
-  they represent, if anything, the flag they fly, if any, their handicap, if
-  any, and, beneath that, the name the world rankings know them by, headed "World Ranking Player
-  Name" (`WorldRankingName.feature`). Only association croquet and golf
-  croquet have players the world rankings know by name (`Sport.feature`), so
-  the world ranking name is asked for only in a tournament of one of them.
-  American 6 Wicket is ranked across the world, but its players are known by
-  their own names, so it is never asked for there, and a player's world ranking
-  name is always their name, which it follows when it is corrected.
+  A manager adds the players to a tournament from its Players tab, by pressing
+  "Add Player", and changes one they have added by pressing their name
+  (`players_tab.feature`). Either opens the player dialog over the page. It asks
+  for what a player is (`tournament_player.feature`): their name, what they
+  represent, if anything, the flag they fly, if any, their handicap, if any,
+  and, beneath that, the name the world rankings know them by, headed "World
+  Ranking Player Name" (`world_ranking_name.feature`). Only association croquet
+  and golf croquet have players the world rankings know by name
+  (`sport.feature`), so the world ranking name is asked for only in a tournament
+  of one of them. American 6 Wicket is ranked across the world, but its players
+  are known by their own names, so it is never asked for there, and a player's
+  world ranking name is always their name, which it follows when it is
+  corrected.
 
   It is a modal dialog, which is not the dialog a form that is a page's
   purpose is drawn in (`STYLE.md`). That stands on a page of its own, at an
@@ -37,24 +38,24 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
   where the reader is. Save changes one player, so it closes the dialog once
   the change is kept.
 
-  The name is required; what the player represents, their flag and their
-  world ranking name are not. Most players are known in the world rankings by
-  their name, so while a player is being added their world ranking name
-  follows their name as it is typed, and stops following once the reader
-  types in it, since then it is a name of its own; emptied, it follows the
-  name again. A world ranking name left empty is kept as the player's name.
-  A player being changed keeps the world ranking name they have when their
-  name is corrected, where the rankings know them by it. Where the rankings
-  do not know it, there is nothing there to keep, so it follows the corrected
-  name as it does while a player is added, until the reader types in it
-  themselves. In American 6 Wicket it is the name and nothing else, so it is
-  corrected with it. In a tournament of association or golf croquet, the name and the world
-  ranking name each offer, as they are typed, the players the world rankings
-  know for the tournament's sport whose names the typing may be the start of
-  (`WorldRankingPlayersMatching.feature`), so that a manager can take a
-  player's name as the rankings spell it rather than typing it out. Choosing
-  one fills the field as typing it would, and the world ranking name follows
-  a name chosen as it follows one typed.
+  The name is required; what the player represents, their flag and their world
+  ranking name are not. Most players are known in the world rankings by their
+  name, so while a player is being added their world ranking name follows their
+  name as it is typed, and stops following once the reader types in it, since
+  then it is a name of its own; emptied, it follows the name again. A world
+  ranking name left empty is kept as the player's name. A player being changed
+  keeps the world ranking name they have when their name is corrected, where the
+  rankings know them by it. Where the rankings do not know it, there is nothing
+  there to keep, so it follows the corrected name as it does while a player is
+  added, until the reader types in it themselves. In American 6 Wicket it is the
+  name and nothing else, so it is corrected with it. In a tournament of
+  association or golf croquet, the name and the world ranking name each offer,
+  as they are typed, the players the world rankings know for the tournament's
+  sport whose names the typing may be the start of
+  (`world_ranking_players_matching.feature`), so that a manager can take a
+  player's name as the rankings spell it rather than typing it out. Choosing one
+  fills the field as typing it would, and the world ranking name follows a name
+  chosen as it follows one typed.
 
   Beside the world ranking name is a tick where the world rankings know it,
   and a question mark where they do not, which says why on hovering over it:
@@ -74,25 +75,25 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
   reader's language, in order of those names, with a choice of none first,
   since most players fly none.
 
-  What is refused is said beneath the field it is about, by the refusal's
-  code, and what was typed stays typed so that it can be put right: a name
-  that could not be a person's, a name with neither a letter nor a digit in
-  it (`TournamentPlayer.feature`), a handicap written any other way than a sign, up to two digits and a
-  fraction of one digit (`TournamentPlayer.feature`), a world ranking name that
-  could not be one (`WorldRankingName.feature`), and a name another player in the tournament
-  already has, however it is capitalised (`addPlayer.feature`). A refusal about
-  no one field is said above the fields. Nothing refused is kept, and the
-  dialog stays open.
+  What is refused is said beneath the field it is about, by the refusal's code,
+  and what was typed stays typed so that it can be put right: a name that could
+  not be a person's, a name with neither a letter nor a digit in it
+  (`tournament_player.feature`), a handicap written any other way than a sign,
+  up to two digits and a fraction of one digit (`tournament_player.feature`), a
+  world ranking name that could not be one (`world_ranking_name.feature`), and a
+  name another player in the tournament already has, however it is capitalised
+  (`add_player.feature`). A refusal about no one field is said above the fields.
+  Nothing refused is kept, and the dialog stays open.
 
-  A player is never a bye (`TournamentPlayer.feature`): a knockout's byes are
-  offered wherever its players are entered (`competition-players-tab.feature`),
-  and a manager who types one in as a player has not yet found them there. So
-  a name that is a bye, or a bye numbered, is refused, and rather than a line beneath the
-  name, the reader is told why in a dialog of its own over the player dialog:
-  that byes need no adding, since a knockout offers them when its players are
-  entered. It has one button, OK, and Escape does what OK does. Either closes
-  it and leaves the player dialog as it was, with what was typed still typed
-  and the reader back in the name, to put it right or cancel.
+  A player is never a bye (`tournament_player.feature`): a knockout's byes are
+  offered wherever its players are entered (`competition_players_tab.feature`),
+  and a manager who types one in as a player has not yet found them there. So a
+  name that is a bye, or a bye numbered, is refused, and rather than a line
+  beneath the name, the reader is told why in a dialog of its own over the
+  player dialog: that byes need no adding, since a knockout offers them when its
+  players are entered. It has one button, OK, and Escape does what OK does.
+  Either closes it and leaves the player dialog as it was, with what was typed
+  still typed and the reader back in the name, to put it right or cancel.
 
   The admin draws the dialog itself, so every scenario here runs scripts, and
   it is read on a phone's width, as the rest of the admin is.
@@ -678,7 +679,7 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
 
   Rule: The flags are named in the reader's language, in the order the countries are offered in
 
-    The groups and their order are `countryOrder.feature`'s, as they are for
+    The groups and their order are `country_order.feature`'s, as they are for
     the countries a tournament is played in. A line is drawn between the groups.
 
     Scenario: No flag is the first choice
@@ -978,7 +979,7 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
 
     Whatever the sport: what players represent is not the world rankings'
     to know, so unlike the name it is offered in every tournament, from every
-    tournament (`RepresentingMatching.feature`). Choosing one fills the field
+    tournament (`representing_matching.feature`). Choosing one fills the field
     as typing it would.
 
     Scenario: Typing the start of a word in what the player represents offers it
@@ -1209,7 +1210,7 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
   Rule: A world ranking officer who does not manage the tournament changes the world ranking name alone
 
     A world ranking officer may change a player's world ranking name and
-    nothing else (`changeWorldRankingName.feature`), so where it does not
+    nothing else (`change_world_ranking_name.feature`), so where it does not
     manage the tournament the dialog shows everything the player is, but only
     the world ranking name can be changed. Save keeps it.
 

@@ -1,7 +1,7 @@
 Feature: What a tournament knows of each of its competitions
 
   A tournament is played as competitions — blocks, knockouts, Swiss, and in a
-  tournament played by teams, tests (`addTest.feature`) — and each
+  tournament played by teams, tests (`add_test.feature`) — and each
   competition is a thing of its own, with its players and its games. The
   tournament does not hold all of that. It holds a reference to each: enough
   to list its competitions, in order, and to link to each one, without reading
@@ -27,10 +27,8 @@ Feature: What a tournament knows of each of its competitions
   Two references are to the same competition when their ids are, whatever the
   competition is called.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A reference carries its competition's name
 

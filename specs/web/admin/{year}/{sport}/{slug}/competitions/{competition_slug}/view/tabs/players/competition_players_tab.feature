@@ -5,25 +5,25 @@ Feature: The players tab of a competition's page
   its competitions, puts them in order, says what each carries forward into it,
   removes the ones entered by mistake, and withdraws the ones who will play no
   more of it (`view.feature` beneath the competition). A player in a
-  competition is one of the tournament's players (`CompetitionPlayer.feature`),
+  competition is one of the tournament's players (`competition/player.feature`),
   so they are added by choosing them rather than by typing them, and everything
   about them but their place in the competition and what they carry forward
-  into it is changed on the tournament's Players tab (`players-tab.feature`).
+  into it is changed on the tournament's Players tab (`players_tab.feature`).
 
   Above the list, a drop-down offers every player of the tournament who is not
   already in the competition, in the tournament's order, with Add Player beside
   it. Archived players of the tournament are not offered, since they are set
   aside. A player added is put in the tournament's order, just after whoever
-  already has their order where somebody does (`enterPlayer.feature`), and is
+  already has their order where somebody does (`enter_player.feature`), and is
   no longer offered in the drop-down. Once a player is added, the focus goes
   back to the drop-down, so that the next can be chosen and added from the
   keyboard without going back up to find it. Where every player of the
   tournament is in the competition, the drop-down and Add Player are not shown,
   and the tab says so.
 
-  A knockout is played only once its draw is filled (`addGame.feature`), and
+  A knockout is played only once its draw is filled (`add_game.feature`), and
   the places its players leave over are filled with byes
-  (`enterPlayer.feature`). So in a knockout the drop-down offers Bye first,
+  (`enter_player.feature`). So in a knockout the drop-down offers Bye first,
   before the players, and goes on offering it however many byes are added,
   since a draw can need several; a block or a Swiss has no draw, and does not
   offer it. A bye added is listed among the players, in its place in the draw,
@@ -36,13 +36,13 @@ Feature: The players tab of a competition's page
   Remove, and Remove asks first, as it does for a player. It does not offer
   Withdraw, since it plays nothing to withdraw from. Every bye has the same id,
   so what is pressed on a bye acts on that bye by its place in the order
-  (`movePlayer.feature`, `removePlayer.feature`), and the other byes stay where
-  they are.
+  (`move_player.feature`, `remove_player.feature`), and the other byes stay
+  where they are.
 
   A player Add Player cannot enter is not entered, and the tab says why beneath
   the drop-down, by the refusal's code, in the reader's language: a knockout
   whose every place is filled is refused with `Competition.DrawFull`
-  (`enterPlayer.feature`). What it says is tied to the drop-down, so that a
+  (`enter_player.feature`). What it says is tied to the drop-down, so that a
   screen reader reads it with it, and it goes once another player is chosen,
   since it was about the one chosen before. A refusal with no words of its own
   is still said, in the words for one the tab cannot name, rather than the tab
@@ -61,29 +61,29 @@ Feature: The players tab of a competition's page
   the flag.
 
   Carry Forward opens the carry forward dialog over the page
-  (`carry-forward.feature`), to say what the player brings into the competition
-  from play it did not score (`CompetitionPlayer.feature`). It comes first of
-  what a row offers, before Remove, and is offered whether or not the player
-  has played, since what they brought is what it was whatever has been played
-  since. Only a block and a Swiss have standings for it to count in, so a
-  knockout offers it on no row (`changeCarryForward.feature`), and a bye, which
-  is only ever in a knockout, never offers it. A withdrawn player offers
-  Unwithdraw alone, so not Carry Forward either. Once a carry forward is saved,
-  the list is asked for again, as it is after anything else is done.
+  (`carry_forward.feature`), to say what the player brings into the competition
+  from play it did not score (`competition/player.feature`). It comes first of
+  what a row offers, before Remove, and is offered whether or not the player has
+  played, since what they brought is what it was whatever has been played since.
+  Only a block and a Swiss have standings for it to count in, so a knockout
+  offers it on no row (`change_carry_forward.feature`), and a bye, which is only
+  ever in a knockout, never offers it. A withdrawn player offers Unwithdraw
+  alone, so not Carry Forward either. Once a carry forward is saved, the list is
+  asked for again, as it is after anything else is done.
 
   Remove takes out a player entered by mistake. They are not kept or set aside,
-  so there is nothing to restore (`CompetitionPlayer.feature`). A player who
+  so there is nothing to restore (`competition/player.feature`). A player who
   has any games in use in the competition cannot be removed, since the games
   would then be against somebody who is no longer there, so such a player is
   not offered Remove. An archived game counts for nothing, so a player whose
   only games are archived is offered Remove, and their archived scores go with
-  them (`removePlayer.feature`). A player removed is still one of the
+  them (`remove_player.feature`). A player removed is still one of the
   tournament's players, so they are offered again in the drop-down, and adding
   them again enters them as anybody new is, in the tournament's order.
 
   Withdraw is for a player who will play no more of the competition: they stay
   in it, with their games. A player who withdraws is put last
-  (`withdrawPlayer.feature`), so the withdrawn players come after those
+  (`withdraw_player.feature`), so the withdrawn players come after those
   playing, under a heading of their own, in the order they withdrew. Each says
   their name, what they represent and the flag they fly, and offers Unwithdraw
   alone, since a withdrawn player can only have their withdrawal reversed. A
@@ -91,7 +91,7 @@ Feature: The players tab of a competition's page
   they come back after those who stayed playing.
 
   In a knockout, the competition's order is its draw, so once it has a game in
-  use its players are fixed (`addGame.feature`): the drop-down and Add Player
+  use its players are fixed (`add_game.feature`): the drop-down and Add Player
   are not shown, and no player offers Up, Down or Remove. An archived game
   fixes nothing, so a knockout whose only games are archived offers them as one
   with no games does. Withdraw is still offered, since a player can stop

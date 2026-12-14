@@ -1,6 +1,5 @@
 //! A tournament's page in the admin (`view.feature`): opening it, its tabs, the buttons beside its
-//! heading, and its help icons. The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/view/view.steps.ts`.
+//! heading, and its help icons.
 //!
 //! The admin draws the page itself, after asking the API for the tournament, so the page is taken
 //! as open once it has drawn its heading: the tournament's name, or what it says in its place
@@ -41,7 +40,7 @@ async fn headed(world: &WebWorld) {
 }
 
 /// Where `found` is laid out, once it is on the page, since Playwright for Rust does not wait for
-/// it before it measures, as Playwright for TypeScript does.
+/// it before it measures, as Playwright for JavaScript does.
 ///
 /// # Panics
 ///
@@ -349,7 +348,7 @@ async fn the_tabs_are_on_one_row(world: &mut WebWorld) {
         for tab in read(tabs.all().await, "The tabs could not be read")? {
             let found = read(tab.bounding_box().await, "A tab could not be measured")?
                 .ok_or_else(|| "A tab is not laid out.".to_owned())?;
-            // To the nearest pixel, as the TypeScript rounds it.
+            // To the nearest pixel.
             #[expect(
                 clippy::cast_possible_truncation,
                 reason = "a tab's top is a few hundred pixels at most"

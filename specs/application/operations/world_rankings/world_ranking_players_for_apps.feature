@@ -1,14 +1,13 @@
 @postgres
 Feature: A sport's world ranking players, for an app
 
-  An app that follows the sport asks the API for the players the world
-  rankings know (`worldRankingPlayers.feature` under `specs/web/api/v1` of
-  the TypeScript site), and the application answers it: a sport's players as
-  the site keeps them, a page at a time. The players are kept from the rankings' own lists
+  An app that follows the sport asks the API for the players the world rankings
+  know, and the application answers it: a sport's players as the site keeps
+  them, a page at a time. The players are kept from the rankings' own lists
   (`import_world_ranking_players.feature`), a sport's apart from the other's, so
-  a sport's players are answered and never the other's. Which sport is asked
-  for is the API's to make sense of, so a sport that has no world rankings
-  cannot be asked for here.
+  a sport's players are answered and never the other's. Which sport is asked for
+  is the API's to make sense of, so a sport that has no world rankings cannot be
+  asked for here.
 
   Archived players are answered as well, each saying when they were archived,
   since an app that already lists a player has to be told that the rankings

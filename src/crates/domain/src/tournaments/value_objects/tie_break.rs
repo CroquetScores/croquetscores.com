@@ -83,8 +83,8 @@ impl TieBreak {
     ];
 
     /// What a block goes by until it is told otherwise. It is how blocks were ordered on
-    /// the old sites, but the old sites did not keep it, so an imported block is told
-    /// `other` rather than this.
+    /// the sites the import came from, but those sites did not keep it, so an imported
+    /// block is told `other` rather than this.
     pub const UNLESS_TOLD: Self = Self::NET_GAMES_NET_HOOPS_WHO_BEAT_WHO;
 
     /// What anything that is not a reader goes by.

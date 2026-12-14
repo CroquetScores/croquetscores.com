@@ -1,6 +1,5 @@
-//! The pages of the public site, which a reader reaches by an address and reads with no scripting,
-//! as `src/web/public` is for the TypeScript site. Each arrives here as the features that ask it
-//! are converted (#1178).
+//! The pages of the public site, which a reader reaches by an address and reads with no scripting.
+//! Each arrives here as the features that ask it are converted (#1178).
 
 use std::fmt;
 use std::sync::Arc;
@@ -120,9 +119,9 @@ impl fmt::Debug for PublicPages {
     }
 }
 
-/// The router given, with every page of the public site the Rust site has so far on it, each
-/// sending what it is asked to the mediator the router holds, so that a page that arrives is added
-/// here and the site as a command is left as it is.
+/// The router given, with every page of the public site on it, each sending what it is asked to
+/// the mediator the router holds, so that a page that arrives is added here and the site as a
+/// command is left as it is.
 ///
 /// # Panics
 ///
@@ -256,8 +255,8 @@ pub(crate) fn minted_request_id() -> String {
 /// the id: one of any length would be written down at that length, past what the database will
 /// keep in a key, and one in the shape of something else the site writes down, such as the link a
 /// new password was set with, could be taken for it. An id that is missing, blank, given twice, or
-/// in any other shape is nobody's retry, and the request is carried out as one of its own. The
-/// TypeScript site holds it to the same shape, so that the two answer alike.
+/// in any other shape is nobody's retry, and the request is carried out as one of its own. It is
+/// held to that shape, so that every address that was answered is answered.
 pub(crate) fn request_id_from(address: &Uri) -> String {
     given_once(address, "request")
         .filter(|given| is_minted(given))
@@ -265,8 +264,8 @@ pub(crate) fn request_id_from(address: &Uri) -> String {
 }
 
 // Whether `given` is in the shape of an id a page was given: hexadecimal digits in groups of eight,
-// four, four, four and twelve, joined by hyphens, in either case. The shape the TypeScript site
-// holds it to, and no more, so that a brace or a prefix a reader of UUIDs would take is not.
+// four, four, four and twelve, joined by hyphens, in either case. The shape it is held to, and no
+// more, so that a brace or a prefix a reader of UUIDs would take is not.
 fn is_minted(given: &str) -> bool {
     let groups: Vec<&str> = given.split('-').collect();
     groups.len() == 5
@@ -275,9 +274,8 @@ fn is_minted(given: &str) -> bool {
         })
 }
 
-/// The value of the query's field `name` where it is given once. Fastify reads a field given more
-/// than once as a list, which a TypeScript page takes as nothing it was given, so it is taken as
-/// nothing here too.
+/// The value of the query's field `name` where it is given once. A field given more than once is
+/// a list, which a page takes as nothing it was given.
 pub(crate) fn given_once(address: &Uri, name: &str) -> Option<String> {
     let query = address.query()?;
     let mut given = query.split('&').filter_map(|pair| {
@@ -288,8 +286,8 @@ pub(crate) fn given_once(address: &Uri, name: &str) -> Option<String> {
     given.next().is_none().then_some(first)
 }
 
-/// Every field of the query of `address`, in the order it gives them, each decoded as Fastify's
-/// reader of queries decodes it, so that a field given more than once is there each time.
+/// Every field of the query of `address`, in the order it gives them, each decoded as a query
+/// is, so that a field given more than once is there each time.
 pub(crate) fn fields_of(address: &Uri) -> Vec<(String, String)> {
     address
         .query()
@@ -303,8 +301,7 @@ pub(crate) fn fields_of(address: &Uri) -> Vec<(String, String)> {
         .collect()
 }
 
-/// Whether the query's field `name` is given at all, once or more than once, as Fastify reads a
-/// field that is there whatever it holds.
+/// Whether the query's field `name` is given at all, once or more than once, whatever it holds.
 pub(crate) fn given_at_all(address: &Uri, name: &str) -> bool {
     address.query().is_some_and(|query| {
         query.split('&').any(|pair| {
@@ -314,10 +311,9 @@ pub(crate) fn given_at_all(address: &Uri, name: &str) -> bool {
     })
 }
 
-// A part of a query as Fastify's reader of queries decodes it: a plus is a space, and the
-// escapes are read as UTF-8, and where they cannot all be, the part is kept as it was written
-// rather than with what could not be read replaced, as a form's reader would replace it. So
-// what a page reads of its address is what the TypeScript site's reads.
+// A part of a query decoded: a plus is a space, and the escapes are read as UTF-8, and where
+// they cannot all be, the part is kept as it was written rather than with what could not be
+// read replaced, as a form's reader would replace it.
 fn decoded(part: &str) -> String {
     let spaced = part.replace('+', " ");
     let bytes = spaced.as_bytes();
@@ -352,9 +348,9 @@ pub(crate) fn link_followed(address: &Uri) -> String {
         .map_or_else(|| address.path().to_owned(), ToString::to_string)
 }
 
-/// The signed link the address `address` carries, as it was written there, or nothing, as
-/// `carriedIn` reads it for the TypeScript site. Read in one place so that the pages a link opens
-/// cannot come to disagree about which part of an address is the link.
+/// The signed link the address `address` carries, as it was written there, or nothing. Read in
+/// one place so that the pages a link opens cannot come to disagree about which part of an
+/// address is the link.
 pub(crate) fn carried_in(address: &Uri) -> Option<&str> {
     let written = address.path_and_query()?.as_str();
     let starts = written
@@ -365,12 +361,11 @@ pub(crate) fn carried_in(address: &Uri) -> Option<&str> {
     Some(rest.split('&').next().unwrap_or(rest))
 }
 
-/// Tells the administrator that `service`, which a page needed, could not be reached, as
-/// `reportUnreachable` does for the TypeScript site: its own request to the application, in its
-/// own transaction, because the work that found the service down was refused and recorded nothing.
-/// Whatever goes wrong with the telling is logged and not shown: the reader is owed the answer to
-/// what they asked, which is that it cannot be done just now, and not an error page about an email
-/// they will never see.
+/// Tells the administrator that `service`, which a page needed, could not be reached: its own
+/// request to the application, in its own transaction, because the work that found the service
+/// down was refused and recorded nothing. Whatever goes wrong with the telling is logged and not
+/// shown: the reader is owed the answer to what they asked, which is that it cannot be done just
+/// now, and not an error page about an email they will never see.
 ///
 /// # Panics
 ///

@@ -1,8 +1,8 @@
 //! The games of a competition as an app is told of them, worked out of what the read model keeps
 //! of them (`competition_games`): who won and lost each, as the tournament knows them, and whether
 //! it counts for nothing. Worked out when they are asked for and not kept, since whether a game
-//! counts turns on players who can withdraw after it. A knockout's rounds and a test's matches,
-//! which the TypeScript site works out besides, come with the operation that tells an app of them.
+//! counts turns on players who can withdraw after it. A knockout's rounds and a test's matches
+//! come with the operation that tells an app of them.
 
 use std::collections::{HashMap, HashSet};
 use std::hash::BuildHasher;

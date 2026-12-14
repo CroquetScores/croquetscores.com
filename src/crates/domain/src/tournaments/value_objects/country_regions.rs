@@ -1,9 +1,9 @@
-//! The regions of each country the old site divided into regions, by the code of the
-//! country here, written down once from the old site's list so that what it recorded still
-//! finds its region. The region codes are the old site's, as it gave them. The old site
-//! called England "en", Scotland "sc" and Wales "wa"; they are given here under the codes
-//! their flags are named by, since "sc" is the Seychelles. Every country not listed is its
-//! own one region. Made from the old site's own list.
+//! The regions of each country that is divided into regions, by the code of the country
+//! here, written down once so that what was recorded with one still finds its region. The
+//! region codes are those first given. England was first given "en", Scotland "sc" and
+//! Wales "wa"; they are given here under the codes their flags are named by, since "sc" is
+//! the Seychelles. Every country not listed is its own one region. Written down once, as
+//! the list was first kept.
 
 /// A region's code and name.
 pub type RegionOf = (&'static str, &'static str);

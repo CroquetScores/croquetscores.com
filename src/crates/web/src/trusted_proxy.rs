@@ -16,10 +16,9 @@
 //!
 //! What may be written in the setting, and what happens to one that is neither an address nor a
 //! range, is the config loader's, and is all `trusted_proxy.feature` holds. Following the
-//! forwarded addresses back through the proxies believed is done here, as Fastify does it for
-//! the TypeScript site: the first limit to count by it is the one on the site's files, so it is
-//! held by `assets.feature`, and by the scenarios that ask the running site
-//! (`specs/web/common/trusted_proxy`).
+//! forwarded addresses back through the proxies believed is done here: the first limit to count
+//! by it is the one on the site's files, so it is held by `assets.feature`, and by the
+//! scenarios that ask the running site (`specs/web/common/trusted_proxy`).
 
 use std::net::{IpAddr, SocketAddr};
 
@@ -54,9 +53,8 @@ pub fn senders_believed(trusted: &[String]) -> Option<&[String]> {
 /// reader's share.
 ///
 /// An IPv6 address that names the interface it is reached by, after a percent sign, is no
-/// address here, where the TypeScript site takes one, as it is none to the config loader. So
-/// counting stops at one, which is the way that is merely useless: the address before it is
-/// counted, at worst the proxy's own.
+/// address here, as it is none to the config loader. So counting stops at one, which is the
+/// way that is merely useless: the address before it is counted, at worst the proxy's own.
 #[must_use]
 pub fn ip_address_of<'request>(
     followed_to: &'request str,
@@ -131,8 +129,8 @@ impl Believed {
 
 impl Range {
     // An IPv4 address may arrive written as IPv6, as it does to a server listening for both, and
-    // is the same address either way; as the TypeScript site's proxy-addr does, it is held to a
-    // range in whichever way the range is written.
+    // is the same address either way;, it is held to a range in whichever way the range is
+    // written.
     fn holds(&self, ip_address: IpAddr) -> bool {
         let fixed = |network: u128, address: u128, width: u32| {
             // Shifting by the whole width is no shift at all to Rust, so a range that fixes no

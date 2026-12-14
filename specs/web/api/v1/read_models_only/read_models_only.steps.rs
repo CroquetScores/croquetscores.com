@@ -1,7 +1,6 @@
 //! What a scenario says to hold the API to the read models: that it may not read the events, told
 //! to the site through its control. What the API is then asked is said by the steps of each
-//! endpoint's own feature. The TypeScript was
-//! `specs/web/api/v1/read-models-only/readModelsOnly.steps.ts`.
+//! endpoint's own feature.
 use cucumber::given;
 use serde_json::json;
 

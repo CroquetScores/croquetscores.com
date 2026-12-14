@@ -16,10 +16,10 @@
 //!
 //! The scenario's database can be taken away and given back, the way a database is lost: it stops
 //! accepting connections, and the ones it has are ended. It is done to the real database rather
-//! than to a stand-in for it, as `specs/web-units/support/databaseOutage.ts` does it, so that the
-//! site is held to what Postgres actually says when it is down, and not to what a stand-in was made
-//! to say. Only ever to the scenario's own database, which the harness named and made
-//! (`database.rs`), so taking it away is nobody else's loss, and never by stopping the server.
+//! than to a stand-in for it, so that the site is held to what Postgres actually says when it is
+//! down, and not to what a stand-in was made to say. Only ever to the scenario's own database,
+//! which the harness named and made (`database.rs`), so taking it away is nobody else's loss, and
+//! never by stopping the server.
 //!
 //! Included by the steps of every feature that builds the application. It defines no steps: a step
 //! belongs to one world, and each feature has its own, so a feature's steps keep a `Built` in their
@@ -179,11 +179,10 @@ fn the_settings_over(database_url: &str, own: &[(&str, &str)]) -> HashMap<String
     .collect()
 }
 
-/// The salt the old site added to every password, as a site given the test control's token is told
-/// it: the scenarios' own, as the TypeScript specs' is, so that an account brought over can be
-/// made and checked whether or not whoever runs them has the real one, which is a secret and is
-/// never needed.
-const OLD_SITE_SALT_FOR_SCENARIOS: &str = "the old site's site-wide salt";
+/// The salt of the imported passwords, as a site given the test control's token is told it: the
+/// scenarios' own, so that an account brought over can be made and checked whether or not whoever
+/// runs them has the real one, which is a secret and is never needed.
+const IMPORTED_SALT_FOR_SCENARIOS: &str = "the imported passwords' site-wide salt";
 
 /// The site's own files, read once for every scenario, since they are the same for each and are
 /// only read.
@@ -290,8 +289,8 @@ pub struct Built<R: EventRegistry = ExampleEvents> {
     /// What the site has sent the administrator.
     emails: Arc<KeptEmails>,
     /// What tells the administrator, each time the site has been put together. Made again with the
-    /// site, as the TypeScript site's is when it is started again, so what one counted goes with
-    /// it; and every one kept, since what an earlier one told may still be on its way.
+    /// site, so what one counted goes with it; and every one kept, since what an earlier one told
+    /// may still be on its way.
     telling: Vec<Telling>,
     /// Where the sessions are kept, and looked up, once the public pages are served, which the
     /// reader of a request is then told by. Nobody is signed in until then.
@@ -475,9 +474,8 @@ impl Built<SiteEvents> {
     /// The application as the site runs it, given the test control's token `token`, with the
     /// control given what it makes accounts with (server.rs), which write as the site writes and
     /// would send to the stand-in sender the administrator's emails go to. It is told the
-    /// scenarios' own salt of the old site's, as the TypeScript specs tell a site they give the
-    /// control, so that it can bring an account over from the old site. The token is given as
-    /// `build` gives it, once the settings are read.
+    /// scenarios' own salt for the imported passwords, so that it can bring an account over as
+    /// the import did. The token is given as `build` gives it, once the settings are read.
     ///
     /// # Panics
     ///
@@ -509,9 +507,9 @@ impl Built<SiteEvents> {
         settings: &[(&str, &str)],
     ) -> Self {
         let database = ScenarioDatabase::create().await;
-        // The scenarios' salt of the old site's first, so that a scenario's own settings could
-        // tell it another.
-        let told: Vec<(&str, &str)> = [("OLD_SITE_PASSWORD_SALT", OLD_SITE_SALT_FOR_SCENARIOS)]
+        // The scenarios' salt for the imported passwords first, so that a scenario's own settings
+        // could tell it another.
+        let told: Vec<(&str, &str)> = [("OLD_SITE_PASSWORD_SALT", IMPORTED_SALT_FOR_SCENARIOS)]
             .into_iter()
             .chain(settings.iter().copied())
             .collect();
@@ -671,9 +669,8 @@ impl<R: EventRegistry> Built<R> {
         mut application: Application<R>,
     ) -> Self {
         let clock = ScenarioClock::default();
-        // A site given the token keeps the clock its control sets, over the machine's, as the
-        // TypeScript steps give such a site no clock of their own: a scenario of it sets the time
-        // through the control, and has it put back to the machine's.
+        // A site given the token keeps the clock its control sets, over the machine's: a scenario
+        // of it sets the time through the control, and has it put back to the machine's.
         if application.test_control().is_none() {
             application.clock = clock.clock();
         }
@@ -965,13 +962,11 @@ impl<R: EventRegistry> Built<R> {
 ///
 /// A token is given to the settings once they are read, and not written among them: the loader
 /// takes one only over a database named as the specs' scratch databases are, and a scenario's
-/// database is named otherwise (`database.rs`), so that the TypeScript harness, which drops
-/// whatever under that name is not shaped as its own, leaves it be. That the loader refuses a token
-/// over a database the specs did not make is said where the settings are read (`config.feature`),
-/// and of a site started over one in `test_control.feature`, through `start_over` above. So what
-/// the loader reads only for a site with a token, such as the help folders and the version, is left
-/// as it is for a site without one, and a feature that needs one of them sets it here as the token
-/// is set.
+/// database is named otherwise (`database.rs`). That the loader refuses a token over a database the
+/// specs did not make is said where the settings are read (`config.feature`), and of a site started
+/// over one in `test_control.feature`, through `start_over` above. So what the loader reads only
+/// for a site with a token, such as the help folders and the version, is left as it is for a site
+/// without one, and a feature that needs one of them sets it here as the token is set.
 ///
 /// # Panics
 ///

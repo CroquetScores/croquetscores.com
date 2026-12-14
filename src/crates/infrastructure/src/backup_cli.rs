@@ -1,9 +1,8 @@
 //! The script that backs up the website's events, accounts' keys and world ranking players to a
 //! file (`backup_cli.feature`).
 //!
-//! What it writes, and what it calls it, is what the TypeScript site's script writes and calls it:
-//! the four tables as `pg_dump` makes them, in a file named for the moment the run began. So a folder
-//! of backups may hold files either made, and either restores them.
+//! It writes the four tables as `pg_dump` makes them, in a file named for the moment the run
+//! began. So a folder of backups may hold files either made, and either restores them.
 
 use std::path::Path;
 
@@ -139,8 +138,7 @@ fn is_through_the_tunnel(address: &str) -> bool {
 const A_MINUTE: i64 = 60 * 1000;
 
 // Under a twentieth of a minute is not "0.0 minutes", which says nothing was done. Worked out in
-// whole tenths, a half going up. The TypeScript site rounds the number as the computer holds it,
-// so a few lengths that end in half a tenth, nine seconds for one, are said a tenth lower there.
+// whole tenths, a half going up.
 fn took_said(milliseconds: i64) -> String {
     if milliseconds < A_MINUTE / 20 {
         return "less than 0.1 minutes".to_owned();
@@ -156,9 +154,8 @@ fn took_said(milliseconds: i64) -> String {
 /// sort in the order the files were made whatever the computer's own time does.
 #[must_use]
 pub fn dump_name_of(moment: ReadOnlyDate) -> String {
-    // A year of more than four digits is written with a sign, where the TypeScript site writes
-    // none: no backup is made in one.
-    // The moment as it is written everywhere, to the second, with a hyphen for each mark.
+    // A year of more than four digits is written with a sign: no backup is made in one. The
+    // moment as it is written everywhere, to the second, with a hyphen for each mark.
     let written = moment.to_iso_string();
     let to_the_second = written.split('.').next().unwrap_or(&written);
     format!("{}.dump", to_the_second.replace(['T', ':'], "-"))
@@ -234,7 +231,7 @@ async fn dump_to(world: &dyn BackupWorld, asked: &DumpAsked, file: &Path) -> Res
     world.dump(asked).await?;
     // Linked and then the partial name taken away, where a rename would quietly replace a dump of
     // the same name made in the same second. So the folder is on a disk that can give a file two
-    // names, as the TypeScript site's has to be.
+    // names.
     std::fs::hard_link(partial, file)?;
     remove_if_there(partial)?;
     Ok(std::fs::metadata(file)?.len())

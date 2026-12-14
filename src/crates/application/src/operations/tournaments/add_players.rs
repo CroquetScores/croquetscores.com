@@ -34,7 +34,7 @@ enum PlayerField {
 
 /// What a field written in a list is of a player, in any case and with any spaces around it, or
 /// nothing where it is no field there is. The names are the ones a manager sees in the players
-/// dialog, written as one word, as the TypeScript site has always read them.
+/// dialog, written as one word, as they have always been read.
 fn player_field_of(written: &str) -> Option<PlayerField> {
     match written.trim().to_lowercase().as_str() {
         "name" => Some(PlayerField::Name),

@@ -4,27 +4,27 @@ Feature: The players of a team, on the team's page
   A team's page (`view.feature` beneath the team) lists the team's players,
   and is where a manager adds them, corrects them, puts them in order,
   archives the ones entered by mistake and restores them. It works as the
-  Players tab of a Standard tournament does (`players-tab.feature`), for the
+  Players tab of a Standard tournament does (`players_tab.feature`), for the
   team's players rather than the tournament's, and what is said there is said
   here unless this says otherwise.
 
   Add Player, above the list, opens the team player dialog to add players to
   the team, and a player's name or their Edit opens it to change them
-  (`team-player.feature`). Whenever the dialog adds a player or saves one,
+  (`team_player.feature`). Whenever the dialog adds a player or saves one,
   the list is asked for again.
 
   The players in use come first, in the team's order
-  (`PlayersOfTeam.feature`). Each says their name alone: a player in a team
-  represents their team and flies no flag of their own (`TeamPlayer.feature`),
+  (`players_of_team.feature`). Each says their name alone: a player in a team
+  represents their team and flies no flag of their own (`team_player.feature`),
   and the team, with its flag, heads the page (`view.feature` beneath the
   team). Each offers Edit, Archive, Up and Down, Up and Down last and shown as
   arrows. Up and Down move a player a place among the team's players in use
-  (`moveTeamPlayer.feature`); another team's players are no part of it.
+  (`move_team_player.feature`); another team's players are no part of it.
 
   A player who has played any games in use in a test cannot be archived
-  (`archiveTeamPlayer.feature`), so such a player is not offered Archive; a
+  (`archive_team_player.feature`), so such a player is not offered Archive; a
   player whose only games are archived is. A player in a team is in no
-  competition (`TeamPlayer.feature`), so archiving one takes them out of
+  competition (`team_player.feature`), so archiving one takes them out of
   nothing, and Archive never asks first, as it does on the Players tab for a
   player who is in a competition.
 
@@ -40,7 +40,7 @@ Feature: The players of a team, on the team's page
   The list is the page's, so a scenario opens the team's page, which is what
   opening the players of a team does. Unless a scenario says otherwise, a
   team's short name is the first three letters of its name in capitals
-  (`Team.feature`).
+  (`team.feature`).
 
   Background:
     Given a viewport 375 pixels wide
@@ -325,11 +325,11 @@ Feature: The players of a team, on the team's page
 
   Rule: A world ranking officer who does not manage the tournament is shown the team's players to change their world ranking names alone
 
-    As on a Standard tournament's Players tab (`players-tab.feature`), a world
+    As on a Standard tournament's Players tab (`players_tab.feature`), a world
     ranking officer who does not manage the tournament is shown every player
     of the team, offered only Edit, and a name to press, which open the team
     player dialog to change the world ranking name alone
-    (`team-player.feature`).
+    (`team_player.feature`).
 
     Scenario: A world ranking officer is shown the team's players
       Given "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"

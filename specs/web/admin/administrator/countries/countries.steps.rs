@@ -1,7 +1,6 @@
 //! The page where an administrator reads the tournaments played in countries the world rankings do
 //! not list (`countries.feature`), in a real browser. The rows are filled in once the API has
-//! answered, so every step waits for what it looks at. The TypeScript was
-//! `specs/web/admin/administrator/countries/countries.steps.ts`.
+//! answered, so every step waits for what it looks at.
 use cucumber::{given, then};
 use playwright_rs::Locator;
 use playwright_rs::protocol::WaitForOptions;
@@ -48,13 +47,9 @@ async fn the_rows_country_is(world: &mut WebWorld, place: String, name: String) 
     .await;
 }
 
-#[then(regex = r#"^the (first|second) row's link to the old site leads to "([^"]*)"$"#)]
-async fn the_rows_link_to_the_old_site_leads_to(
-    world: &mut WebWorld,
-    place: String,
-    address: String,
-) {
-    let found = row_at(world, &place).locator("a.country-old-site");
+#[then(regex = r#"^the (first|second) row's tournament links to "([^"]*)"$"#)]
+async fn the_rows_tournament_links_to(world: &mut WebWorld, place: String, address: String) {
+    let found = row_at(world, &place).locator("a.country-tournament");
     retried(|| async {
         let said = attribute_within(&found, "href", 100.0).await?;
         if said.as_deref() == Some(address.as_str()) {

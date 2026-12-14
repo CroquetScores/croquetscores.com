@@ -1,5 +1,5 @@
 //! Where a reader signed in moves their account to another email address, asked for and then
-//! confirmed, as `changeEmailAddress.ts` is for the TypeScript site.
+//! confirmed.
 //!
 //! The asking is this page without a link: the address to move to, and the password the account
 //! has now, since a browser left signed in would otherwise let whoever picked it up move the

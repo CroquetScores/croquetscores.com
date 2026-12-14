@@ -3,22 +3,22 @@ Feature: A team's page in the admin
 
   /admin/{year}/{sport}/{slug}/teams/{team slug} is where a manager sees one
   of a tournament's teams and its players, having pressed the team's name or
-  its View on the tournament's Teams tab (`teams-tab.feature`). It is headed
+  its View on the tournament's Teams tab (`teams_tab.feature`). It is headed
   by the team's name with its short name after it in brackets, as "Australia
   (AUS)", as the Teams tab shows a team, and its flag beside it, so that a
   manager who came to the wrong team sees so at once.
 
-  It has one thing to show, the team's players (`team-players.feature`), so it
+  It has one thing to show, the team's players (`team_players.feature`), so it
   has no tabs: the list is the page.
 
-  The page has the tournament's section bar (`TournamentSections.feature`),
+  The page has the tournament's section bar (`tournament_sections.feature`),
   which on a team's page is Tournament and then each team in use, by its
   short name, with this team marked as the section being read, and
   Tournament leads back to the tournament's page.
 
   A team's players are the managers' to say, and a scorer has no part in
   them: a scorer enters a test's scores, and is offered the test's players
-  there (`test-score.feature`). So the page is refused to anybody but a
+  there (`test_score.feature`). So the page is refused to anybody but a
   manager, by the refusal's code in place of the list, as the tournament's
   page refuses them (`view.feature` beneath the tournament):
   `Tournament.NotAManager` for a scorer or a reader with no part in the
@@ -31,7 +31,7 @@ Feature: A team's page in the admin
   The admin draws the page itself, so every scenario here runs scripts, and it
   is read on a phone's width, as the rest of the admin is. Unless a scenario
   says otherwise, a team's short name is the first three letters of its name
-  in capitals (`Team.feature`).
+  in capitals (`team.feature`).
 
   Background:
     Given a viewport 375 pixels wide

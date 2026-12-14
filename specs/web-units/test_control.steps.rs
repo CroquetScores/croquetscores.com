@@ -492,8 +492,8 @@ async fn the_clock_is_set_to(world: &mut TestControlSite, moment: String) {
     world.asked = Some(THE_CLOCK.to_owned());
 }
 
-// Asked as a browser that reads `language` first asks for it, and asserted, as the TypeScript step
-// asserts it, since a page that was not served would be in no language at all.
+// Asked as a browser that reads `language` first asks for it, and asserted, since a page that was
+// not served would be in no language at all.
 /// Asks for the home page as a browser that reads `language` first asks for it.
 ///
 /// # Panics
@@ -516,7 +516,7 @@ async fn the_home_page_is_asked_for_in(world: &mut TestControlSite, language: St
 }
 
 // The page's own element names the language it is in, which is where a page says it is in the test
-// locale, as the TypeScript step reads it.
+// locale.
 /// Checks that the page's `html` element says the page is in the test locale.
 ///
 /// # Panics
@@ -542,8 +542,8 @@ fn the_page_is_not_in_the_test_locale(world: &mut TestControlSite) {
     assert!(!page.contains(r#"lang="en-XA""#), "{page}");
 }
 
-// Written straight into the site's database, as the TypeScript step writes it, since what is said
-// is that it is forgotten, and not how it came to be kept.
+// Written straight into the site's database, since what is said is that it is forgotten, and not
+// how it came to be kept.
 /// Writes a failed sign in straight into the site's database.
 ///
 /// # Panics
@@ -560,8 +560,8 @@ async fn the_site_has_kept_a_failed_sign_in(world: &mut TestControlSite) {
     .expect("a failed sign in kept");
 }
 
-// The help's search index is said to be made by its state having a row, as the TypeScript step
-// says it, since the pages it was made from are what a scenario of the help itself is about.
+// The help's search index is said to be made by its state having a row, since the pages it was
+// made from are what a scenario of the help itself is about.
 /// Writes a row of the help's search state straight into the site's database, as a help made
 /// searchable has.
 ///
@@ -579,8 +579,8 @@ async fn the_site_has_made_the_help_searchable(world: &mut TestControlSite) {
     .expect("the help made searchable");
 }
 
-// Asserted here, as the TypeScript step asserts it, since a scenario of it goes on to ask what is
-// left, and a reset that did not happen would leave it asking about nothing.
+// Asserted here, since a scenario of it goes on to ask what is left, and a reset that did not
+// happen would leave it asking about nothing.
 /// Tells the control to forget what the site kept, and checks that it did.
 ///
 /// # Panics
@@ -609,8 +609,8 @@ async fn kept_in(world: &mut TestControlSite, table: &str) -> i64 {
         .expect("the rows counted")
 }
 
-// Not asserted here, where the TypeScript step asserts it, since a When only acts (AI.md section 2),
-// and a saying that was refused leaves the count that follows it short.
+// Not asserted here, since a When only acts (AI.md section 2), and a
+// saying that was refused leaves the count that follows it short.
 /// Tells the control that `times` failures to sign in as `address` happened `minutes` minutes ago.
 ///
 /// # Panics
@@ -675,16 +675,16 @@ async fn an_account_called_made_through_the_control(
     made_through_the_control(world, json!({ "emailAddress": address, "name": name })).await;
 }
 
-/// Has the control bring over an account for `address` from the old site, with the password
+/// Has the control bring over an account for `address` as the import did, with the password
 /// `password`.
 ///
 /// # Panics
 ///
 /// As `made_through_the_control` does: where no site was started, the site was given no token, or
 /// the control's answer is not `201 Created`.
-#[given(expr = "an account for {string} brought over from the old site with the password {string}")]
+#[given(expr = "an account for {string} brought over by the import with the password {string}")]
 async fn an_account_brought_over(world: &mut TestControlSite, address: String, password: String) {
-    let body = json!({ "emailAddress": address, "password": password, "fromTheOldSite": true });
+    let body = json!({ "emailAddress": address, "password": password, "imported": true });
     made_through_the_control(world, body).await;
 }
 
@@ -701,21 +701,19 @@ async fn an_account_with_no_password(world: &mut TestControlSite, address: Strin
 }
 
 /// An account the control is asked to bring over, with nothing asserted of the answer, since the
-/// scenario says what it is, as the TypeScript step leaves it to.
+/// scenario says what it is.
 ///
 /// # Panics
 ///
 /// Where no site was started, or the site was given no token.
-#[when(
-    expr = "an account for {string} is brought over from the old site with the password {string}"
-)]
+#[when(expr = "an account for {string} is brought over by the import with the password {string}")]
 async fn an_account_is_brought_over(
     world: &mut TestControlSite,
     address: String,
     password: String,
 ) {
     let token = world.token();
-    let body = json!({ "emailAddress": address, "password": password, "fromTheOldSite": true });
+    let body = json!({ "emailAddress": address, "password": password, "imported": true });
     world.answer = Some(
         world
             .send(Method::POST, ACCOUNTS, Some(&token), Some(body))
@@ -739,9 +737,9 @@ async fn an_unconfirmed_account_made_through_the_control(
     made_through_the_control(world, body).await;
 }
 
-/// An account the control is asked to make as `body` says. Asserted here, as the TypeScript steps
-/// assert it, since what a scenario says of the account is said of one that is there, and one the
-/// control refused to make would leave it saying nothing.
+/// An account the control is asked to make as `body` says. Asserted here, since what a scenario
+/// says of the account is said of one that is there, and one the control refused to make would
+/// leave it saying nothing.
 ///
 /// # Panics
 ///
@@ -757,12 +755,10 @@ async fn made_through_the_control(world: &mut TestControlSite, body: Value) {
     world.asked = Some(ACCOUNTS.to_owned());
 }
 
-/// The account that manages the tournament, and so starts its commentary and writes its comments,
-/// as the TypeScript steps name it.
+/// The account that manages the tournament, and so starts its commentary and writes its comments.
 const MANAGER: &str = "manager@example.com";
 
-/// What the tournament is said to be besides its name, in the form's own words, as the TypeScript
-/// step says it.
+/// What the tournament is said to be besides its name, in the form's own words.
 fn a_tournament_called(name: &str) -> Value {
     a_tournament_of(name, "ac", "Standard")
 }
@@ -781,9 +777,8 @@ fn a_tournament_of(name: &str, sport: &str, format: &str) -> Value {
     })
 }
 
-// Asserted where it is made, as the TypeScript step keeps what it made only where it was made, and
-// a scenario that goes on to start a commentary would otherwise say nothing of the tournament it
-// asks about.
+// Asserted where it is made, since a scenario that goes on to start a commentary would otherwise
+// say nothing of the tournament it asks about.
 /// Has the control make a tournament called `name` with `manager` its manager, and checks that it
 /// was made.
 ///
@@ -925,8 +920,8 @@ async fn a_comment_is_added_through_the_control(world: &mut TestControlSite, tex
     world.comment = Some(made_by_the_control(world, COMMENTS, body).await);
 }
 
-// Asserted here, as the TypeScript step asserts it, since the comment the scenario goes on to delete
-// is the one edited, and a refused edit would leave it saying nothing of that.
+// Asserted here, since the comment the scenario goes on to delete is the one
+// edited, and a refused edit would leave it saying nothing of that.
 /// Has the control edit the comment it added to say `text`, and checks that it did.
 ///
 /// # Panics
@@ -981,8 +976,7 @@ fn the_comment(world: &TestControlSite) -> Value {
 }
 
 /// Something the control is asked to make at `path` as `body` says, and the id it told of it.
-/// Asserted here, as the TypeScript steps assert it, since what a scenario goes on to do is done to
-/// what was made.
+/// Asserted here, since what a scenario goes on to do is done to what was made.
 ///
 /// # Panics
 ///
@@ -1090,8 +1084,8 @@ fn the_site_answers_that_it_was_made(world: &mut TestControlSite) {
     assert_eq!(answer.status, StatusCode::CREATED, "{answer:?}");
 }
 
-/// An entry that says something, at a moment, at the severity the scenario names, as the TypeScript
-/// step writes one, so that the severity is the one thing the entry can be refused for.
+/// An entry that says something, at a moment, at the severity the scenario names, so that the
+/// severity is the one thing the entry can be refused for.
 ///
 /// # Panics
 ///
@@ -1131,8 +1125,7 @@ async fn the_api_is_told_it_may_not_read_the_events(world: &mut TestControlSite)
     );
 }
 
-/// Nothing in the body, as the TypeScript step sends it, which names neither on nor a number of
-/// minutes off.
+/// Nothing in the body, which names neither on nor a number of minutes off.
 ///
 /// # Panics
 ///
@@ -1193,8 +1186,7 @@ async fn switch_database_access(world: &mut TestControlSite, body: Value) {
     );
 }
 
-/// A service taken down, or brought back, as the TypeScript steps send it, with the token as the
-/// API's reads are told.
+/// A service taken down, or brought back, with the token as the API's reads are told.
 ///
 /// # Panics
 ///
@@ -1210,8 +1202,8 @@ async fn take_down(world: &mut TestControlSite, service: &str, down: bool) {
     );
 }
 
-// Its status is asserted, where the TypeScript step reads the body alone, so that a call the
-// control did not answer fails as that and not as a body that says nothing of access.
+// Its status is asserted, so that a call the control did not answer fails as that and not as
+// a body that says nothing of access.
 /// Checks that the control says database access is `which`.
 ///
 /// # Panics
@@ -1282,8 +1274,8 @@ async fn the_tokens_recaptcha_has_judged_are_asked_for(world: &mut TestControlSi
     );
 }
 
-// Its status is asserted, where the TypeScript step reads the body alone, as the emails told are,
-// so that a call the control did not answer fails as that and not as a list missing.
+// Its status is asserted, as the emails told are, so that a call the control did not answer fails
+// as that and not as a list missing.
 /// Checks that the control told of no token reCAPTCHA was asked to judge.
 ///
 /// # Panics
@@ -1368,8 +1360,7 @@ fn the_clock_reads_a_time_within_seconds_of_now(world: &mut TestControlSite, sec
     the_clock_reads_within(world, seconds, Timestamp::now());
 }
 
-// One for both Thens, as the TypeScript steps share theirs, since the two differ only in the moment
-// the clock is held to.
+// One for both Thens, since the two differ only in the moment the clock is held to.
 /// Checks that the clock the control told reads within `seconds` seconds of `moment`.
 ///
 /// # Panics
@@ -1478,8 +1469,8 @@ fn the_site_refuses_to_start(world: &mut TestControlSite) {
     assert!(world.refusal.is_some(), "The site started.");
 }
 
-/// By the setting's name, as the TypeScript site's refusal is held to it: the refusal is read by
-/// whoever left the token in the settings, and it is the setting they have to find.
+/// By the setting's name: the refusal is read by whoever left the token in the settings, and it
+/// is the setting they have to find.
 ///
 /// # Panics
 ///
@@ -1498,8 +1489,8 @@ fn with_the_address(path: &str, address: &str) -> String {
     format!("{path}?{query}")
 }
 
-// Asked with the site's token, and asserted, as the TypeScript steps assert what they ask, since
-// what the scenario then says is said of what was told.
+// Asked with the site's token, and asserted, since what the scenario then says is said of what
+// was told.
 /// Asks the control for what `path` tells, and keeps the answer.
 ///
 /// # Panics
@@ -1539,8 +1530,8 @@ async fn controlled(world: &mut TestControlSite, path: &str, body: Value) {
     world.asked = Some(path.to_owned());
 }
 
-/// What the control answered, held to have been `status`, as the TypeScript steps hold what sets a
-/// scenario up, since what the scenario goes on to do is done to what was made.
+/// What the control answered, held to have been `status`, since what the scenario goes on to do is
+/// done to what was made.
 ///
 /// # Panics
 ///

@@ -5,7 +5,7 @@
 //! from the player's name. It is optional: a field left blank says the player is known
 //! in the rankings by their name, so there being none is not a mistake.
 //!
-//! Kept as it was typed, less the whitespace at its ends as the old site takes it off.
+//! Kept as it was typed, less the whitespace at its ends.
 
 use std::fmt;
 

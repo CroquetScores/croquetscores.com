@@ -1,6 +1,5 @@
 //! A reader who has forgotten their password, in a real browser: asking for a way back in,
-//! following the link that arrives, and choosing a new password. The TypeScript steps were
-//! `specs/web/public/forgot-password/forgotPassword.steps.ts`.
+//! following the link that arrives, and choosing a new password.
 use std::collections::HashMap;
 
 use cucumber::{given, then, when};

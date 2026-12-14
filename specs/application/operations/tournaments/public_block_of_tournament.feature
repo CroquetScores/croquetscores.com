@@ -2,8 +2,8 @@
 Feature: A block of a tournament, for anybody to read
 
   A block's pages show its results three ways: as a grid (`block.feature`),
-  as a summary (`blockSummary.feature`) and in order of play
-  (`orderOfPlay.feature`). The application answers all three: the
+  as a summary (`block_summary.feature`) and in order of play
+  (`order_of_play.feature`). The application answers all three: the
   block, found by its slug, with its name; every player entered in it, in the
   block's order, which is the order its managers gave them; the same players
   ranked; how many games each match between two of them is the best of; every
@@ -23,15 +23,15 @@ Feature: A block of a tournament, for anybody to read
   games were added. An archived game is not answered, and counts for nothing,
   as everywhere games are counted. A withdrawn game was
   played, so it is answered, and said to be withdrawn, but it counts for
-  nothing too (`withdrawGame.feature`).
+  nothing too (`withdraw_game.feature`).
 
   In a block whose matches are the best of 1, which is played in rounds, two
-  players can meet more than once (`addGame.feature`), and each game is a
+  players can meet more than once (`add_game.feature`), and each game is a
   match of its own: a player has won as many matches as games, against
   whoever they were. So can two players of a block played in more than one
   round, each round a match of the block's best-of: their games, in the
   order they were added, are cut into matches as the competition cuts them
-  (`addGame.feature`), and each match is won as a match is, by whoever won
+  (`add_game.feature`), and each match is won as a match is, by whoever won
   more than half its games.
 
   A player has won a match when they have won more than half the games it is
@@ -45,18 +45,18 @@ Feature: A block of a tournament, for anybody to read
   "26tp" is 26.
 
   Whatever a player brings into the block from play not scored in it
-  (`ChangeCarryForward.feature`) is counted with what was: their match wins
+  (`change_carry_forward.feature`) is counted with what was: their match wins
   with the matches they have won, their match losses with the matches they
   have lost, their game wins with their games and their net games, their
   game losses against their net games, and their hoops for less their hoops
   against with their net hoops. A withdrawn player's carry forward counts for
-  nothing, as the games they played do (`withdrawPlayer.feature`): they have
+  nothing, as the games they played do (`withdraw_player.feature`): they have
   left the block, and what they brought into it goes with them.
 
   The players are ranked and placed as the block's tie break says
-  (`placingsOfBlock.feature`): by the share of their decided matches they
+  (`placings_of_block.feature`): by the share of their decided matches they
   have won, highest first, and those level on that told apart by the tie break
-  the block is answered with (`TieBreak.feature`). Players who cannot be told
+  the block is answered with (`tie_break.feature`). Players who cannot be told
   apart share a place, and where they are in the ranking is the block's order.
   Each player is answered with their place and whether others share it, and
   the block with whether any players are level on matches won, which is when
@@ -65,7 +65,7 @@ Feature: A block of a tournament, for anybody to read
   count for nothing, and has no place.
 
   The page is a section of the tournament's, so the tournament is answered
-  with it as its players are (`PublicPlayersOfTournament.feature`): its name,
+  with it as its players are (`public_players_of_tournament.feature`): its name,
   where it is found now, and its competitions in use with where each is
   found, for the page's section bar.
 
@@ -88,17 +88,17 @@ Feature: A block of a tournament, for anybody to read
   of where that matters.
 
   The tournament's subtitle is answered with it, in Markdown as it is kept
-  (`TournamentSubtitle.feature`), since every page of a tournament shows it
+  (`tournament_subtitle.feature`), since every page of a tournament shows it
   beneath its name in the header (`layout.feature`). A tournament with no
   subtitle is answered with none.
 
   So are its manager's notes, each by its id with when it last changed
-  (`PublicManagerNotesOfTournament.feature`), since every page of a
+  (`public_manager_notes_of_tournament.feature`), since every page of a
   tournament marks its Notes section while a reader has a note there they
   have not read as it is now (`notes.feature`).
 
   So are its commentaries, each by its id with when it last changed
-  (`CommentariesByTournament.feature`), since every page of a tournament
+  (`commentaries_by_tournament.feature`), since every page of a tournament
   marks its Commentary section the same way (`commentaries.feature`).
 
   These scenarios run against Postgres, with the application's event store and
@@ -942,7 +942,7 @@ Feature: A block of a tournament, for anybody to read
   Rule: A block played as Advantage Golf Croquet is answered as such, its players totalled in percentage points
 
     A game in an Advantage block is kept as the scoring fractions its sides
-    made (`AddGame.feature`), so its points are percentages, and a player's net
+    made (`add_game.feature`), so its points are percentages, and a player's net
     hoops are the percentage points they have made less those made against
     them: their net SF%, which is what Croquet England asks a block of this
     kind to be ordered by, since net hoops would always favour the player with

@@ -1,18 +1,17 @@
-//! The home page, as `home.ts` is for the TypeScript site: the recent results and the upcoming
-//! tournaments, each a table that can be sorted by any of its columns, both narrowed together by a
-//! country, a region of it and a sport, and the years there are tournaments in as the secondary
-//! navigation (home.feature). How each list is drawn, narrowed and sorted is shared with the pages
-//! that list tournaments (`tournament_lists.rs`).
+//! The home page: the recent results and the upcoming tournaments, each a table that can be sorted
+//! by any of its columns, both narrowed together by a country, a region of it and a sport, and the
+//! years there are tournaments in as the secondary navigation (home.feature). How each list is
+//! drawn, narrowed and sorted is shared with the pages that list tournaments
+//! (`tournament_lists.rs`).
 //!
 //! Above the filter are the tournaments the reader's device visited lately, which the filter does
-//! not narrow (visitedTournaments.feature, `visited_tournaments.rs`), and above them the alert that
-//! there is something new in the help for everybody, where the reader is to be told of it
-//! (whatsNew.feature, `whats_new.rs`).
+//! not narrow (`visited_tournaments.feature`, `visited_tournaments.rs`), and above them the alert
+//! that there is something new in the help for everybody, where the reader is to be told of it
+//! (`whats_new.feature`, `whats_new.rs`).
 //!
-//! The page leads to pages the Rust site does not serve yet, each drawn as the TypeScript site
-//! draws its link: a year's tournaments, from the years and from "All tournaments in" this year
-//! (year.feature), and the tournaments between the days chosen in the filter
-//! (tournamentsInDays.feature). Each answers as an address that is not there until its feature
+//! The page leads to a year's tournaments, from the years and from "All tournaments in" this
+//! year (year.feature), and to the tournaments between the days chosen in the filter
+//! (`tournaments_in_days.feature`). Each answers as an address that is not there until its feature
 //! brings it.
 
 use std::collections::HashMap;

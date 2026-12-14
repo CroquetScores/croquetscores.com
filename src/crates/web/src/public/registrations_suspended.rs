@@ -1,8 +1,7 @@
-//! Where a reader registering is sent when reCAPTCHA cannot be reached to judge them, as
-//! `registrationsSuspended.ts` is for the TypeScript site. It says registering is suspended for now
-//! and to try again later, and says it to everybody alike. Nothing stays suspended: each
-//! registration asks afresh, so this page stops being where anybody is sent the moment reCAPTCHA
-//! answers again.
+//! Where a reader registering is sent when reCAPTCHA cannot be reached to judge them. It says
+//! registering is suspended for now and to try again later, and says it to everybody alike. Nothing
+//! stays suspended: each registration asks afresh, so this page stops being where anybody is sent
+//! the moment reCAPTCHA answers again.
 //!
 //! It needs no scripting and nobody signed in.
 

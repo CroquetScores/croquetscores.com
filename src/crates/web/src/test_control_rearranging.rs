@@ -1,6 +1,5 @@
-//! What a tournament's manager does to what is already there, done by the test control, as the
-//! `moving` routes of `testControlTournaments.ts` do it for the TypeScript site: a player, a team,
-//! a team's player or a competition moved up or down a place, a player paired with another, a
+//! What a tournament's manager does to what is already there, done by the test control: a player, a
+//! team, a team's player or a competition moved up or down a place, a player paired with another, a
 //! team's player renamed or archived, a player's carry forward changed, a player removed from a
 //! competition, and a losers knockout added to a knockout. Each is sent as the command the
 //! manager's own dialog sends, as the account `"manager"` names, so that what a scenario sets up is
@@ -181,7 +180,7 @@ fn competition_routes(
                     needed(said, "tournament", "A tournament")?,
                     needed(said, "competition", "A competition")?,
                     needed(said, "player", "A player")?,
-                    // Only a whole number, as the TypeScript control reads only a number.
+                    // Only a whole number.
                     said.get("byeOrder").and_then(Value::as_i64),
                     at,
                 ))
@@ -202,8 +201,8 @@ fn competition_routes(
 
 // A route that sends the command `command` makes of what the call said, as the account `"manager"`
 // names, at the moment `"at"` names or the site's clock reads. Answered with nothing where it was
-// carried out, whatever the command answers, as the TypeScript control answers it, and as the
-// request being wrong, with the reason, where it was refused.
+// carried out, whatever the command answers, and as the request being wrong, with the reason,
+// where it was refused.
 fn changed_by<C: Command>(
     (mediator, accounts, clock): Sending,
     command: fn(String, &Value, ReadOnlyDate) -> Result<C, Failure>,
@@ -227,7 +226,7 @@ fn changed_by<C: Command>(
 }
 
 // A team's player as `{"details": {"name": "…", "worldRankingName": "…"}}` says them, in the
-// dialog's own words, the name blank where it says none, as the TypeScript control passes it on.
+// dialog's own words, the name blank where it says none.
 fn team_player_said(said: &Value) -> TeamPlayerRequest {
     let details = said.get("details").unwrap_or(&Value::Null);
     let text = |name: &str| details.get(name).and_then(Value::as_str).map(str::to_owned);
@@ -238,8 +237,7 @@ fn team_player_said(said: &Value) -> TeamPlayerRequest {
 }
 
 // What a player carries forward as `{"counts": {"matchWins": 3, …}}` says it, each count by the
-// name the dialog gives it, and nothing carried of a count it does not name, as the TypeScript
-// control passes on whatever it was given.
+// name the dialog gives it, and nothing carried of a count it does not name.
 fn counts_said(said: &Value) -> CarryForwardCounts {
     let counts = said.get("counts").unwrap_or(&Value::Null);
     let count = |count: CarryForwardCount| counts.get(count.name()).and_then(Value::as_f64);
@@ -255,8 +253,8 @@ fn counts_said(said: &Value) -> CarryForwardCounts {
 
 // A knockout for the losers of a round of the knockout `"from"` names, called what `"name"` says,
 // added to the tournament `"tournament"` names, as the account `"manager"` names. The round is
-// counted from nothing, the first where the call names none, as the TypeScript control has it.
-// Answered with its id, as `{"id": "…"}`.
+// counted from nothing, the first where the call names none. Answered with its id, as `{"id":
+// "…"}`.
 async fn add_a_losers_knockout(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,

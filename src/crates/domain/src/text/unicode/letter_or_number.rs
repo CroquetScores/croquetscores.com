@@ -1,10 +1,10 @@
 //! The characters that are a letter or a number, in any script: those with the general
-//! category of a letter or a number (`\p{L}` and `\p{N}`), which is what the old site asks
-//! of a team's short name, and what a mark is not.
+//! category of a letter or a number (`\p{L}` and `\p{N}`), which is what is asked of a
+//! team's short name, and what a mark is not.
 //!
-//! Taken from the old site's own runtime, as the table of word characters is
-//! (`common/slug/word.rs`), since a short name the old site refused must be refused here, and
-//! one it accepted accepted, and a crate's table is of a Unicode of its own.
+//! Taken from Unicode 17.0, as the table of word characters is (`common/slug/word.rs`), since
+//! a short name refused before must be refused here, and one accepted accepted, and a crate's
+//! table is of a Unicode of its own.
 //!
 //! Made with Node 22.23.3, whose Unicode is 17.0, which is what production runs, by
 //! listing every code point except the surrogates that matches `/^[\p{L}\p{N}]$/u` and
@@ -12,8 +12,8 @@
 //! every range this has.
 //!
 //! A character Unicode 17.0 does not know is neither a letter nor a number, and is
-//! refused as the old site refuses it, only because it is not in this table. The
-//! slug's own table of such characters (`common/slug/unassigned.rs`) is not asked here.
+//! refused, only because it is not in this table. The slug's own table of such
+//! characters (`common/slug/unassigned.rs`) is not asked here.
 
 use super::ranges;
 
@@ -804,7 +804,7 @@ const _: () = assert!(
     "the ranges are not in order, or overlap, or end before they begin"
 );
 
-/// Whether `character` is a letter or a number, to the old site.
+/// Whether `character` is a letter or a number, in Unicode 17.0.
 #[must_use]
 pub(crate) fn is_letter_or_number(character: char) -> bool {
     ranges::contains(RANGES, character)

@@ -1,7 +1,7 @@
 //! The API's first address, `/api/v0`, kept as a redirect for the apps already calling it
-//! (movedFromV0.feature), as `server.ts` keeps it for the TypeScript site. The public API was
-//! `/api/v0` until it was accepted, and is `/api/v1` now; an app written against the old address
-//! would otherwise be answered "not found" the day it moved, with nothing to say where it went.
+//! (`moved_from_v0.feature`). The public API was `/api/v0` until it was accepted, and is `/api/v1`
+//! now; an app written against the old address would otherwise be answered "not found" the day
+//! it moved, with nothing to say where it went.
 //!
 //! Answered 308 and not 301 or 302, which a client may answer by asking again with GET, so that a
 //! change is sent again as it was. Only whole segments: `/api/v0-notes` is not the API. Not
@@ -33,8 +33,7 @@ pub const API_V0_PATH: &str = "/api/v0";
 /// Never in practice: only where a route it adds is at an address already on the router, as
 /// `Router::route` says, and no two of the site's routes share one.
 pub fn register_moved_from_v0(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> {
-    // The methods the TypeScript site sends on: every one but OPTIONS, and the rest Fastify does
-    // not route at all.
+    // The methods sent on: every one but OPTIONS, and the rest not routed at all.
     let moved = MethodFilter::GET
         .or(MethodFilter::HEAD)
         .or(MethodFilter::POST)
@@ -48,10 +47,9 @@ pub fn register_moved_from_v0(router: Router<Arc<Mediator>>) -> Router<Arc<Media
         .route(&format!("{API_V0_PATH}/{{*rest}}"), sent_on())
 }
 
-// The address as it was asked, the path as it was written and what was asked of it, with
-// `/api/v0` at its start made `/api/v1`, so that an encoded slash or a doubled one is sent on as it
-// came and stays on the site. The body is read first, as Fastify reads it before any handler, so
-// that one that cannot be read is refused here as it is there.
+// The address as it was asked, the path as it was written and what was asked of it, with `/api/v0`
+// at its start made `/api/v1`, so that an encoded slash or a doubled one is sent on as it came and
+// stays on the site. The body is read first, so that one that cannot be read is refused here.
 async fn sent_to_v1(request: Request) -> Result<Response, Failed> {
     let (parts, body) = request.into_parts();
     if parts.method != Method::GET && parts.method != Method::HEAD {

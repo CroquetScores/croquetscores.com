@@ -9,10 +9,8 @@ Feature: Moving a player up or down in a knockout
   withdrawn, and a withdrawn player can only have their withdrawal reversed, so moving one is
   refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

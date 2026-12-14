@@ -6,8 +6,8 @@ Feature: What an account is called
   out, since they include every time its owner signed in, so a read model keeps
   the answer: each account's name, found by the account's id.
 
-  An account has a name once it is confirmed, or if it was brought over from
-  the old site, which named it already. A change of name replaces the name. An
+  An account has a name once it is confirmed, or if it was brought over by the
+  import, which named it already. A change of name replaces the name. An
   account that is not yet confirmed has none, and one that is forgotten has
   had its name taken away, so it is found with none. A name is personal, and
   the table is held to the same rule as the events: nothing of a forgotten
@@ -32,8 +32,8 @@ Feature: What an account is called
       When the name of the account for "someone@example.com" is looked for
       Then the name found is "Sam Someone"
 
-    Scenario: An account brought over from the old site is found with its name
-      Given an account for "old@example.com" is brought over from the old site
+    Scenario: An account brought over by the import is found with its name
+      Given an account for "old@example.com" is brought over by the import
       When the name of the account for "old@example.com" is looked for
       Then the name found is "Sam Someone"
 

@@ -90,7 +90,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentsNamedHandler<E> {
             named.push(TournamentNamed {
                 id: written.clone(),
                 name: tournament.name().to_string(),
-                // The year of its start as it is kept, in UTC, as the old site gave it.
+                // The year of its start as it is kept, in UTC.
                 year: tournament.starts().utc_year(),
             });
         }

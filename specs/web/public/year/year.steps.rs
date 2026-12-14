@@ -1,6 +1,5 @@
 //! What is a year's page's own. What its list shares with the home page's is said in
-//! `specs/web/support/tournament_lists.rs`. The TypeScript steps were
-//! `specs/web/public/year/year.steps.ts`.
+//! `specs/web/support/tournament_lists.rs`.
 use cucumber::{given, then, when};
 
 use crate::support::control::encoded;

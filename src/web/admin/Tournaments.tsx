@@ -59,7 +59,7 @@ interface Chosen {
 }
 
 // How many tournaments are listed to a page, as the public pages list them
-// (tournamentsInDays.feature).
+// (tournaments_in_days.feature).
 const TOURNAMENTS_TO_A_PAGE = 100;
 
 // A day as the year, the month and the day, and one the calendar has: the

@@ -19,7 +19,7 @@ Feature: Archiving a tournament's player
   competitions, archived ones among them. So whatever asks for a player to be
   archived says whether the player has played any in any of them, as it says
   which player. A player archived is taken out of every competition they are
-  in, which is the competitions' to do (`removeArchivedPlayer.feature`).
+  in, which is the competitions' to do (`remove_archived_player.feature`).
 
   Archiving a player who is already archived records nothing, because nothing
   happened.
@@ -27,10 +27,8 @@ Feature: Archiving a tournament's player
   An archived tournament can only be restored (`restore.feature`), so
   archiving a player in one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -168,7 +166,7 @@ Feature: Archiving a tournament's player
       When the player "Sam Someone" is archived
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a player is archived is read as the old site reads it
+  Rule: How a stream where a player is archived is read
 
     Scenario: An archiving kept of a player the tournament does not have is passed over
       Given a stream where a tournament was created as "Spring Open"

@@ -98,14 +98,14 @@ impl<E: EventStore<Event = Event>> ArchiveTeamPlayerHandler<E> {
 /// not keep its tests' games; whether the account may archive them, whether the tournament has the
 /// team and the team the player, and the refusal of a player who has played, are the tournament's.
 ///
-/// The games are asked before the tournament refuses anything, as the TypeScript asks them, since
-/// only the tournament knows what it would refuse and in what order.
+/// The games are asked before the tournament refuses anything, since only the tournament knows
+/// what it would refuse and in what order.
 ///
 /// Nothing ties what the games said to what is saved: a game recorded in a test while this request
 /// is underway is appended to the test, not the tournament, so neither request is refused, and the
-/// player is archived with a game in use. The TypeScript's handler is the same. Closing it would
-/// take the request's transaction serializable, or a lock both requests take, which is a change to
-/// every command and not to this one.
+/// player is archived with a game in use. Closing it would take the request's transaction
+/// serializable, or a lock both requests take, which is a change to every command and not to this
+/// one.
 #[async_trait]
 impl<E: EventStore<Event = Event>> CommandHandler for ArchiveTeamPlayerHandler<E> {
     type Command = ArchiveTeamPlayer;

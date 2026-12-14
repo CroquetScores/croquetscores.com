@@ -1,8 +1,7 @@
 //! A tournament's players added through the API (`tournament_players.feature`), asked as the
 //! website's page or an app asks: a plain request, signed in by a session, a key or neither, as
 //! the scenario chose. Listing them, and the steps that say what a manager sees, are in
-//! `tournament_player_actions.steps.rs`. The TypeScript was
-//! `specs/web/api/v1/tournament-players/tournamentPlayers.steps.ts`.
+//! `tournament_player_actions.steps.rs`.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Value, json};

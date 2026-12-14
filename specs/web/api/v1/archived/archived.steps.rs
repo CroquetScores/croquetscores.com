@@ -1,6 +1,5 @@
-//! The public API's list of the tournaments that were archived (`archived.feature`), asked as an app
-//! asks: plain requests, with the key as a bearer token when it has one. The TypeScript was
-//! `specs/web/api/v1/archived/archived.steps.ts`.
+//! The public API's list of the tournaments that were archived (`archived.feature`), asked
+//! as an app asks: plain requests, with the key as a bearer token when it has one.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 

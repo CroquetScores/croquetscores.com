@@ -37,7 +37,7 @@ fn last_name_start(words: &[&str]) -> usize {
     at
 }
 
-// The words of a name, which is split where whitespace is, as the old site's `\s+` has it.
+// The words of a name, which is split where whitespace is, as JavaScript's `\s+` has it.
 fn words_of(name: &str) -> Vec<&str> {
     if name.is_empty() {
         return vec![name];
@@ -96,7 +96,7 @@ fn same_last_name(one: &str, other: &str) -> bool {
 // ends. People write a pair with "&", with "/", with "+" and with the word "and", and mean
 // the same pair by each, with any spaces about it. "and" must stand alone between spaces,
 // so that it is not found inside a name such as "Anderson". The first way of writing it
-// that fits is the one taken, as the old site's pattern takes it.
+// that fits is the one taken.
 fn delimiter_at(text: &str, at: usize) -> Option<usize> {
     let after_spaces = |from: usize| {
         from + text[from..]

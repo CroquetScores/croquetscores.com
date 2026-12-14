@@ -98,7 +98,7 @@ Dette er de største endringene for dem som arrangerer turneringer. [Hjelpen for
 
 ### Spillere
 
-- **Spillere registreres én gang, i turneringen.** På det gamle nettstedet ble spillerne lagt til inne i hver konkurranse. Nå er turneringens fane **Spillere** stedet der du legger til, retter, ordner og arkiverer dem, og en spiller som er rettet der, er rettet i alle konkurransene hun eller han er med i, og på alle offentlige sider. Se [Spillere](../tournament-managers/standard-tournament/players.md).
+- **Spillere registreres én gang, i turneringen.** Før ble spillerne lagt til inne i hver konkurranse. Nå er turneringens fane **Spillere** stedet der du legger til, retter, ordner og arkiverer dem, og en spiller som er rettet der, er rettet i alle konkurransene hun eller han er med i, og på alle offentlige sider. Se [Spillere](../tournament-managers/standard-tournament/players.md).
 
 - **Mange spillere kan legges til på en gang.** På fanen **Spillere** trykker du på **Legg til spillere**, ved siden av **Legg til spiller**, og limer inn en liste med én linje for hver spiller. Alle spillerne på listen blir lagt til. Første rad i listen navngir feltene.
 
@@ -138,7 +138,7 @@ Dette er de største endringene for dem som arrangerer turneringer. [Hjelpen for
 
 - **Lederens notater: bruk dem i stedet for en kommentar for å si fra til spillerne om det de trenger å vite.** Formatet, en endring i spillerekkefølgen, tidspunktet for lunsj. Et notat skrives på turneringens fane **Notater**, med en tittel og en beskrivelse i Markdown, og du kan se en forhåndsvisning før du legger det til. Spillerne finner notatene på turneringens offentlige side Notater. Et notat de ikke har lest, er merket med en stjerne, og det samme er avsnittet Notater på hver side i turneringen, til de åpner det. Et notat du redigerer, merkes på nytt for alle som hadde lest det. Se [Notater](../tournament-managers/standard-tournament/notes.md).
 
-- **Turneringens notater fra det gamle nettstedet er nå Undertittelen.** Det du skrev der, er beholdt som turneringens undertittel, og vises fortsatt under turneringens navn på alle offentlige sider. Den skrives i Markdown og kan være opptil 2000 tegn. Den er for det leserne bør vite uansett hvilken side de er på. Bruk et notat for nyheter som endrer seg underveis i turneringen.
+- **Det som før var en turnerings notater, er nå dens Undertittel.** Det du skrev der, er beholdt som turneringens undertittel, og vises fortsatt under turneringens navn på alle offentlige sider. Den skrives i Markdown og kan være opptil 2000 tegn. Den er for det leserne bør vite uansett hvilken side de er på. Bruk et notat for nyheter som endrer seg underveis i turneringen.
 
 ### Hva publikum ser
 

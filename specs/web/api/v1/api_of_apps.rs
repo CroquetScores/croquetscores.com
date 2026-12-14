@@ -3,7 +3,7 @@
 //! answer has (status, code, field, sentence and the headers that say what may be kept). The API
 //! is asked as an app asks it, with plain requests and the key as a bearer token, and a key is
 //! made as its owner makes one, by the page that makes them, so that nothing of the site's code
-//! is named here. The TypeScript was `specs/web/api/v1/apiOfApps.ts`.
+//! is named here.
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use cucumber::{given, then};
@@ -11,8 +11,7 @@ use reqwest::Method;
 use reqwest::header::HeaderMap;
 use serde_json::{Map, Value};
 
-// Said here as well as where the TypeScript has it, in permissions.steps.ts, since the steps of the
-// website's own interface were written to take it from here while that file was still to be ported.
+// Said here, since the steps of the website's own interface take it from here.
 pub use crate::api_v1_permissions_permissions::bare;
 use crate::support::control::session_for;
 use crate::support::http::client;
@@ -56,8 +55,7 @@ pub struct Scene {
     /// A moment a scenario kept, to ask what changed since.
     #[expect(
         dead_code,
-        reason = "the TypeScript's scene has it and no step there reads it yet; it is kept so \
-                  that the scene is the same one"
+        reason = "a moment to ask what changed since, which no step reads yet"
     )]
     pub kept: Option<String>,
     /// The session of the reader a scenario signed in, as their browser holds it.
@@ -77,7 +75,7 @@ fn scene_read(world: &WebWorld) -> Option<&Scene> {
 }
 
 /// Headers a request sends, by name, in the order they are said: a later one of the same name
-/// is the one sent, as a later field of a spread object is in the TypeScript.
+/// is the one sent.
 pub type Headers = Vec<(String, String)>;
 
 /// Keeps the key a page shows its owner, as the owner would copy it.

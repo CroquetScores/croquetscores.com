@@ -1,5 +1,4 @@
-//! A block's summary on its page, in a real browser. The TypeScript steps were
-//! `specs/web/public/block-summary/blockSummary.steps.ts`.
+//! A block's summary on its page, in a real browser.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded: nothing here waits for it to be drawn again. The views it offers are said with the

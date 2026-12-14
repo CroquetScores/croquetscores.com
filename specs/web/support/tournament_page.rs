@@ -1,7 +1,7 @@
 //! A tournament's page in the admin, opened on one of its tabs, for the steps of each tab. The
 //! tabs have no addresses (`view.feature`), so a tab is opened by opening the page and choosing
 //! it, as a reader does. Chosen by its id rather than its words, which are in whatever language
-//! the page is in. The TypeScript harness's was `specs/web/support/tournamentPage.ts`.
+//! the page is in.
 use std::fmt::Display;
 use std::future::Future;
 use std::time::{Duration, Instant};
@@ -161,10 +161,9 @@ where
 /// `patience` has passed.
 ///
 /// `check` says what it found wrong as its error, rather than by panicking as an assertion does,
-/// so that the attempts that fail before one passes are not each reported as a panic. The
-/// TypeScript harness's throws, and catches what it threw. How long to be patient is the caller's,
-/// since what it waits for takes as long as it takes there: a list asked of the site, a grid the
-/// browser scrolls.
+/// so that the attempts that fail before one passes are not each reported as a panic. How long to
+/// be patient is the caller's, since what it waits for takes as long as it takes there: a list
+/// asked of the site, a grid the browser scrolls.
 ///
 /// # Panics
 ///

@@ -1,9 +1,9 @@
 //! The steps of `world_ranking_player_games_for_apps.feature`: a mediator with the handler standing
-//! on games kept in memory. Which games are a player's is what keeps them, which the Rust port has
-//! no implementation of yet, so this feature says only what the asking makes of what it is handed:
-//! each sport's players by the id the site gave them, and each player's games in the order they
-//! were kept. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
-//! tests besides (`AI.md` section 1).
+//! on games kept in memory. Which games are a player's is what keeps them
+//! (`world_ranking_player_games.feature`), so this feature says only what the asking makes of what
+//! it is handed: each sport's players by the id the site gave them, and each player's games in the
+//! order they were kept. Not a harness of cargo's: cucumber reads the feature and calls them, and
+//! there are no tests besides (`AI.md` section 1).
 use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, PoisonError};

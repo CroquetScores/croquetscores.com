@@ -3,9 +3,10 @@ Feature: A reader who is signed in can make and revoke the keys an app acts for 
 
   The API keys page, /account/api-keys, lists the keys a reader has made, and
   asks for a label and whether the app may also write, so that an app can read
-  or write for them without being given their password (`CreateApiKey.feature`,
-  `RevokeApiKey.feature`). A reader who signed in with Google has no password
-  to give an app, and makes keys here as any other does.
+  or write for them without being given their password
+  (`create_api_key.feature`, `revoke_api_key.feature`). A reader who signed in
+  with Google has no password to give an app, and makes keys here as any other
+  does.
 
   The key is shown once, in the page that answers the form, and never again:
   the site keeps only a hash of it, so a page opened afterwards has nothing to
@@ -364,7 +365,7 @@ Feature: A reader who is signed in can make and revoke the keys an app acts for 
     A key is limited to a tournament by its year, its sport and its name, which
     has to be the name of a tournament the site has for that year and sport. Any
     tournament will do, and not only the reader's own, since a key limited to
-    one does nothing in any other (`WhatAKeyMayDoInTournament.feature`).
+    one does nothing in any other (`what_a_key_may_do_in_tournament.feature`).
 
     Scenario: A site with no tournament offers no choice
       Given a viewport 1200 pixels wide

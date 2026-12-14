@@ -2,8 +2,7 @@
 //! are, so the steps that read a row's name and options are that tab's
 //! (`competitions_tab.steps.rs`); these are what a test says of itself (its days, how it is
 //! played, its group) and what the tab says when it has no teams to add a test between. A test's
-//! page says the same of it, and is read by the same steps (`view.steps.rs` beneath the test). The
-//! TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/tabs/tests/tests-tab.steps.ts`.
+//! page says the same of it, and is read by the same steps (`view.steps.rs` beneath the test).
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
@@ -95,9 +94,8 @@ async fn the_test_is_shown_starting_or_finishing_on(
 }
 
 // Each day as Spanish writes it, its month named by the browser in Spanish: the day of the month,
-// and the month's short name. The month is named by asking the browser, where the TypeScript asks
-// Node, since Rust has no names of months of its own to ask; both take them from the same
-// Unicode data.
+// and the month's short name. The month is named by asking the browser, since Rust has no names
+// of months of its own to ask; the browser takes them from the same Unicode data as the site.
 #[then(expr = "the days of the test {string} are written as Spanish writes a day")]
 async fn the_days_of_the_test_are_written_as_spanish_writes_a_day(
     world: &mut WebWorld,

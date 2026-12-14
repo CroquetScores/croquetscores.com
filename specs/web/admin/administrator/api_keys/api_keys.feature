@@ -3,14 +3,14 @@ Feature: The API keys page, where an administrator changes the limits of a key
 
   The API keys page (/admin/administrator/api-keys) is one of the
   administrator's pages (`administrator.feature`), under their section bar
-  (`AdministratorSections.feature`). It is where an administrator raises, for
+  (`administrator_sections.feature`). It is where an administrator raises, for
   one partner, how much of the site's work a key may use, without any code
-  changing (`ChangeApiKeyLimits.feature`).
+  changing (`change_api_key_limits.feature`).
 
   Each key that works, of every account, is listed under the name of the
   account it belongs to, the names in alphabetical order, in a table with a row
   for each key: what it is called, with what it may do beneath that
-  (`ApiKeysOfEveryAccount.feature`), then two fields holding the requests it
+  (`api_keys_of_every_account.feature`), then two fields holding the requests it
   may make a minute and a day, and Save. Never the key itself,
   which the site does not keep. A key revoked works for nobody and is not
   there.

@@ -16,8 +16,8 @@ use crate::world_ranking_players::{KeptWorldRankingPlayerGame, WorldRankingPlaye
 /// The most games an answer holds, whatever was asked for.
 pub const MOST_GAMES_IN_A_PAGE: usize = 100;
 
-// The largest whole number a request's number counts exactly, which is as far as the TypeScript
-// site's check of a whole number goes; one beyond it is refused as not whole, as it is there.
+// The largest whole number a request's number counts exactly, which is as far as a check of a
+// whole number can go; one beyond it is refused as not whole.
 const LARGEST_WHOLE: f64 = 9_007_199_254_740_991.0;
 
 /// The games of the world ranking player of `sport` the site gave `player_id`, those that changed
@@ -91,8 +91,8 @@ fn is_whole(number: f64) -> bool {
     number.is_finite() && number.fract() == 0.0 && number.abs() <= LARGEST_WHOLE
 }
 
-// Each refused in the order the TypeScript query checks them as it is made, and before the player
-// is looked for, so that a request wrong in two ways is told the same of it by both.
+// Each refused in a fixed order as it is made, and before the player is looked for, so that a
+// request wrong in two ways is always told the same of it.
 fn checked(query: &WorldRankingPlayerGamesForApps) -> Result<(), Failure> {
     if !is_whole(query.page) {
         return Err(refused(
@@ -121,8 +121,8 @@ fn checked(query: &WorldRankingPlayerGamesForApps) -> Result<(), Failure> {
     Ok(())
 }
 
-/// Paged here and not by the database, as in the TypeScript site: the total and the date of the
-/// list both need every game that matches.
+/// Paged here and not by the database: the total and the date of the list both need every game
+/// that matches.
 #[async_trait]
 impl QueryHandler for WorldRankingPlayerGamesForAppsHandler {
     type Query = WorldRankingPlayerGamesForApps;

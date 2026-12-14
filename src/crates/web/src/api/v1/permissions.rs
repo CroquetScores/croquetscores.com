@@ -1,7 +1,6 @@
 //! `GET /api/v1/tournaments/{id}/permissions`: what the key sent may do in a tournament
-//! (permissions.feature), as `index.ts` answers it for the TypeScript site, so that an app can tell
-//! the reader they are neither a manager nor a scorer before they send a score, and not after a
-//! write is refused.
+//! (permissions.feature), so that an app can tell the reader they are neither a manager nor a
+//! scorer before they send a score, and not after a write is refused.
 
 use std::sync::Arc;
 

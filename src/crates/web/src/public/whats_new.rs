@@ -1,7 +1,6 @@
-//! Where the alert about what's new posts the reader's choice, as `whatsNew.ts` among the public
-//! pages is for the TypeScript site. It records the choice and sends the reader back where they
-//! were, which is what makes it work with scripting switched off, as the theme's does
-//! (whatsNew.feature).
+//! Where the alert about what's new posts the reader's choice. It records the choice and sends
+//! the reader back where they were, which is what makes it work with scripting switched off, as
+//! the theme's does (`whats_new.feature`).
 
 use std::sync::Arc;
 

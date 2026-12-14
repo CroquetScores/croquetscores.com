@@ -1,6 +1,5 @@
 //! What is done to one of a competition's players by asking, with no more said than which
-//! (competitionPlayerActions.feature), as `competitionPlayerActions.ts` answers it for the
-//! TypeScript site:
+//! (`competition_player_actions.feature`):
 //!
 //! `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/{action}`
 //!
@@ -69,8 +68,7 @@ pub fn doing(action: CompetitionPlayerAction) -> MethodRouter<Arc<Mediator>> {
     )
 }
 
-// One handler for the five, as `competitionPlayerActions.ts` has one, since they differ only in
-// the command sent.
+// One handler for the five, since they differ only in the command sent.
 async fn player_changed(
     action: CompetitionPlayerAction,
     State(mediator): State<Arc<Mediator>>,
@@ -84,8 +82,8 @@ async fn player_changed(
         Ok(asked) => asked,
         Err(answer) => return answer,
     };
-    // Judged after whose the change is, as the TypeScript judges it, so that a caller who may not
-    // make the change is refused as one whatever order they sent.
+    // Judged after whose the change is, so that a caller who may not make the change is refused
+    // as one whatever order they sent.
     let Ok(bye_order) = bye_order_of(&orders) else {
         return with_headers(
             refusal(
@@ -160,8 +158,7 @@ async fn player_changed(
     changed(sent, &asked.headers)
 }
 
-// Every `order` the query names, as written, decoded as Fastify decodes a query. Nothing where it
-// names none.
+// Every `order` the query names, as written, decoded as a query is. Nothing where it names none.
 fn orders_in(query: &str) -> Vec<String> {
     form_urlencoded::parse(query.as_bytes())
         .filter(|(name, _)| name == "order")
@@ -170,13 +167,12 @@ fn orders_in(query: &str) -> Vec<String> {
 }
 
 // The order of a bye `orders` names: nothing where none is given, and refused where what is given
-// is anything but one whole number written in digits alone. Read strictly, as the TypeScript reads
-// it, since a word, an empty order or a fraction taken for some other order would move or remove a
-// bye never named, and Fastify reads an order given twice as a list, which no whole number is.
-// What is accepted is read as JavaScript's `Number` reads it, the nearest number a double holds,
-// so that an order of more digits than that holds exactly names the bye it names in the
-// TypeScript, and one past what an order can be is the largest there is, which no bye has: the
-// cast saturates.
+// is anything but one whole number written in digits alone. Read strictly, since a word, an empty
+// order or a fraction taken for some other order would move or remove a bye never named, and an
+// order given twice is a list, which no whole number is. What is accepted is read as JavaScript's
+// `Number` reads it, the nearest number a double holds, so that an order of more digits than that
+// holds exactly names the bye it has always named, and one past what an order can be is the
+// largest there is, which no bye has: the cast saturates.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "one past what an order can be saturates to the largest, which no bye has"

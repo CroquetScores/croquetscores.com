@@ -164,9 +164,9 @@ fn to_the_administrator<const N: usize>(
 // types.
 //
 // A word ends where one of English's letters or digits, or an underscore, is next to anything else,
-// as the old site's pattern finds the end of one, so a letter of another alphabet ends a word as a
-// space does. Compared a byte at a time, which comes to the same: every byte of a character that is
-// not one of ASCII's is not one of those.
+// as a pattern's `\b` finds the end of one, so a letter of another alphabet ends a word as a space
+// does. Compared a byte at a time, which comes to the same: every byte of a character that is not
+// one of ASCII's is not one of those.
 fn looks_like_a_test(name: &str) -> bool {
     let bytes = name.as_bytes();
     let in_a_word = |byte: &u8| byte.is_ascii_alphanumeric() || *byte == b'_';

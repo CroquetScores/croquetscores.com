@@ -27,7 +27,7 @@ pub static GERMAN: LazyLock<Language> = LazyLock::new(|| Language {
 
 const WRITTEN: &[(&str, &str)] = &[
     // Die Leisten der Website. Ihr Name gehört keiner Sprache und wird in den
-    // Satz eingesetzt, der ihn nennt (site.ts).
+    // Satz eingesetzt, der ihn nennt.
     ("site.skipToContent", "Zum Inhalt springen"),
     ("navigation.menu", "Menü"),
     ("navigation.label", "Hauptnavigation"),
@@ -534,8 +534,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("years.earlier", "Frühere Jahre"),
 
     // Die Wörter der Verwaltung. Die Verwaltung zeichnet sie im Browser, also
-    // sagt der Server sie in seine Seite hinein, wenn er sie sendet
-    // (adminPage.ts): diese und die Ablehnungen des Turniers weiter unten.
+    // sagt der Server sie in seine Seite hinein, wenn er sie sendet: diese
+    // und die Ablehnungen des Turniers weiter unten.
     ("admin.newerBuild.message", "Eine neuere Version dieser Website ist verfügbar."),
     ("admin.newerBuild.reload", "Neu laden"),
     ("admin.title", "Verwaltung"),
@@ -700,7 +700,6 @@ const WRITTEN: &[(&str, &str)] = &[
     // die Seite eines davon.
     ("admin.countries.title", "Länder"),
     ("admin.countries.none", "Kein Turnier wird in einem Land gespielt, das die Listen nicht nennen"),
-    ("admin.countries.oldSite", "Alte Seite"),
     ("admin.countries.otherwise", "Auf der Website ist etwas schiefgegangen."),
     ("admin.logs.title", "Protokolle"),
     ("admin.logs.severity", "Schweregrad"),

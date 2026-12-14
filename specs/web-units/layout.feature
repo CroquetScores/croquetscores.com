@@ -8,10 +8,10 @@ Feature: The shape of every page the public side serves
   site. The admin draws its own page, and borrows the header and the footer
   from here, so that there is one of each rather than a copy that drifts.
 
-  The shell is given what it draws, as the TypeScript site's layout is: who
-  the reader is, the language they read in, the theme they chose and the
-  website the page is served as are all decided before it is asked, and it
-  reads no request itself. So these scenarios say each of those outright.
+  The shell is given what it draws: who the reader is, the language they
+  read in, the theme they chose and the website the page is served as are
+  all decided before it is asked, and it reads no request itself. So these
+  scenarios say each of those outright.
 
   What the shell's scripts do once a browser runs them, the pinching of the
   text, the menus closing when the page is pressed, the button that installs
@@ -572,13 +572,11 @@ Feature: The shape of every page the public side serves
 
   Rule: The footer says which version of the website the page came from
 
-    # While the two sites are run side by side, the number alone would not
-    # say which of them drew the page, so the Rust site says so after it.
     Scenario: The footer carries the version
       Given a page titled "Players"
       And the site's version is 1234
       When the page is drawn
-      Then the footer carries the version "v1234-rust"
+      Then the footer carries the version "v1234"
 
     Scenario: A site with no version says nothing of one
       Given a page titled "Players"

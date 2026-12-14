@@ -28,7 +28,7 @@ pub enum CompetitionReferenceCode {
 }
 
 impl CompetitionReferenceCode {
-    /// The code of the rule broken, which is the old site's.
+    /// The code of the rule broken.
     #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {

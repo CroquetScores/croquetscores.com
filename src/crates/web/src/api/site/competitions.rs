@@ -3,12 +3,11 @@
 //! dialog to suggest one from; a competition changed; its players, each with what they carry
 //! forward, and what one carries forward changed; its games; and a test's two teams, each with its
 //! players in use (competitions.feature). Several of the tournament's players are entered in a
-//! competition at once here too, as its Add Players dialog enters them (competitionPlayers.feature).
-//! Ported from the routes of `src/web/api/site/index.ts` beneath `/tournaments/:id/competitions`
-//! and `/tournaments/:id/competition-names`.
+//! competition at once here too, as its Add Players dialog enters them
+//! (`competition_players.feature`).
 //!
 //! A competition and a player in it are named in the address by the part of their ids after the
-//! slash. Who may ask and change what is the tournament's to decide, as on the TypeScript site.
+//! slash. Who may ask and change what is the tournament's to decide.
 //!
 //! A competition changed to Advantage where the website does not offer Advantage Golf Croquet is
 //! refused before it is changed, and one already Advantage may still be changed (advantage.feature),
@@ -137,9 +136,9 @@ fn number(value: f64) -> String {
     }
 }
 
-// One competition, its fields in the order the TypeScript site writes them: what every competition
-// has, then its kind and what that kind has. What may be nothing is left out where it is, as JSON
-// leaves out what is undefined, except the most hoops, which is null for no most.
+// One competition, its fields in the order the admin reads them: what every competition has, then
+// its kind and what that kind has. What may be nothing is left out where it is, as JSON leaves out
+// what is undefined, except the most hoops, which is null for no most.
 fn listed(competition: &ListedCompetition) -> String {
     let mut fields = vec![
         ("id", text(&competition.id)),
@@ -278,8 +277,7 @@ async fn competition_names(
 // A competition changed, as the competition dialog sends it opened from Edit: its name and the
 // shape its kind has. The kind is said rather than looked up, so that the command is the one the
 // dialog meant, and a kind that is not the competition's is refused by the tournament as any other
-// mistaken update is. Anything but a knockout or a Swiss is taken for a block, as `index.ts` takes
-// it.
+// mistaken update is. Anything but a knockout or a Swiss is taken for a block.
 async fn change_competition(
     State(mediator): State<Arc<Mediator>>,
     Path((id, competition)): Path<(String, String)>,
@@ -362,7 +360,7 @@ async fn change_competition(
 }
 
 // What a player carries forward, each count where they carry one, in the order the counts are
-// named, as the TypeScript site leaves out a count that is undefined.
+// named, a count that is not there left out.
 fn carried(player: &ListedCompetitionPlayer) -> String {
     let counts: Vec<(&str, String)> = CarryForwardCount::ALL
         .into_iter()
@@ -377,8 +375,8 @@ fn carried(player: &ListedCompetitionPlayer) -> String {
 }
 
 // A competition's players, as its tournament's managers and scorers list them, in the
-// competition's order, each flag as the reader sees it. The fields are in the TypeScript site's
-// order, the flag last, as `index.ts` puts it back, and what is nothing is left out.
+// competition's order, each flag as the reader sees it. The fields are in the order the admin
+// reads them, the flag last, and what is nothing is left out.
 async fn players(
     State(mediator): State<Arc<Mediator>>,
     Path((id, competition)): Path<(String, String)>,
@@ -444,8 +442,8 @@ async fn players(
 // `tournament-player/`, and answered with their ids in the competition, in the order they were
 // given, and those who were not entered, each as the rule it broke and where it was listed. Whole
 // or nothing unless `"enterWhatCan"` is true, which is sent once the manager has been told which of
-// them cannot be and has chosen to enter the rest (competitionPlayers.feature). Whatever is not a
-// list of text is as good as nobody listed, and is refused as that is, as `index.ts` reads it.
+// them cannot be and has chosen to enter the rest (competition_players.feature). Whatever is not a
+// list of text is as good as nobody listed, and is refused as that is.
 async fn enter_players(
     State(mediator): State<Arc<Mediator>>,
     Path((id, competition)): Path<(String, String)>,
@@ -524,7 +522,7 @@ async fn change_carry_forward(
     Ok(done())
 }
 
-// One game, its fields in the order the TypeScript site writes them, what is nothing left out.
+// One game, its fields in the order the admin reads them, what is nothing left out.
 fn game(listed: &ListedGame) -> String {
     let mut fields = vec![
         ("id", text(&listed.id)),

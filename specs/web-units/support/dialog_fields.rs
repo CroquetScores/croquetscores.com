@@ -1,7 +1,6 @@
 //! The steps that type into a dialog's fields, send it, and read what each field then holds and
-//! says (`specs/web-units/common/dialog/dialog.steps.ts`). Here rather than with one feature's
-//! steps, since a form's feature and the dialog's both say them; what only `dialog.feature` says of
-//! a field, how it is drawn, comes with that feature.
+//! says. Here rather than with one feature's steps, since a form's feature and the dialog's both
+//! say them; what only `dialog.feature` says of a field, how it is drawn, comes with that feature.
 //!
 //! A field is found as a reader finds it: by the words of its label, with the test locale's marks
 //! taken off, so that a field is named the same way in a scenario whatever language the page is

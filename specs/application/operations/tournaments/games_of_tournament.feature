@@ -2,16 +2,14 @@
 Feature: The games of a tournament, for anybody to read
 
   A tournament's page is where a reader follows it, and lists every game
-  played in it, the most recently added first (`tournament.feature` of the
-  TypeScript site). The application answers them, with what every page of the
-  tournament shows of it: its name, its subtitle in Markdown as it is kept,
-  where it is found now, its competitions in use with where each is found,
-  and its manager's notes and its commentaries, each by its id with when it
-  last changed. Whether it is played by teams is answered too, since a team
-  has no players' page of its own, and so are its sport, the country it is
-  played in and its first and last days, which the page is described by to
-  whatever shows a link to it (`pageDescription.feature` of the TypeScript
-  site).
+  played in it, the most recently added first. The application answers them,
+  with what every page of the tournament shows of it: its name, its subtitle
+  in Markdown as it is kept, where it is found now, its competitions in use
+  with where each is found, and its manager's notes and its commentaries,
+  each by its id with when it last changed. Whether it is played by teams is
+  answered too, since a team has no players' page of its own, and so are its
+  sport, the country it is played in and its first and last days, which the
+  page is described by to whatever shows a link to it.
 
   Each game is answered with its winner and its loser, each by the name the
   tournament calls them now, with what they represent, their handicap and the

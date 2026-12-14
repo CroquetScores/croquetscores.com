@@ -6,12 +6,9 @@ Feature: What a key's maker calls it
   characters, counted as a reader counts them, so that an accented letter is one character
   however it was typed.
 
-  Whitespace at either end is taken off, and the label kept without it, as the old site takes
-  it off (`trim.feature`). A label that is nothing but whitespace is missing.
+  Whitespace at either end is taken off, and the label kept without it
+  (`trim.feature`). A label that is nothing but whitespace is missing.
 
-  This is the old site's behaviour. The old site has no scenarios of its own for it, so these are
-  written against its code, which was asked each of them, and the port has to keep the same and
-  refuse the same, since what it keeps is read by the old site after a rollback.
   A character that cannot be seen is written \u and four hexadecimal digits.
 
   Rule: A label is between 1 and 60 characters

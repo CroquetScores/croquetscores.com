@@ -66,9 +66,8 @@ impl QueryHandler for CompetitionOfTournamentForAppsHandler {
 
     // The website is not read as a website first, as most queries of a website's are: one there
     // is not has no tournaments, and an app that mistyped an address has no use for a finer
-    // answer than that there is no such tournament, which is what the TypeScript site answers.
-    // So is an id that is none, an archived tournament or competition, and a competition of
-    // another tournament.
+    // answer than that there is no such tournament. So is an id that is none, an archived
+    // tournament or competition, and a competition of another tournament.
     async fn handle(
         &self,
         query: &CompetitionOfTournamentForApps,

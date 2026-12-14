@@ -135,8 +135,7 @@ pub struct Walking<'a> {
 /// Walks the guide in one language, taking its pictures, and answers the pictures asked for that
 /// were not taken. A step that fails is said and walked past, so that one picture's trouble does
 /// not hide what is wrong with the ones after it; only what everything after it stands on, signing
-/// in and creating the Spring Open with its players and competitions, stops the walk, as it stops
-/// the TypeScript script's.
+/// in and creating the Spring Open with its players and competitions, stops the walk.
 ///
 /// # Errors
 ///

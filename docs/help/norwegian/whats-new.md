@@ -134,7 +134,7 @@ Croquet Scores er skrevet helt om. Jeg håper du liker den nye versjonen.
 
 - **En stjerne (\*) merker det du ikke har lest.** Et notat har en til du åpner det, og igjen hvis det endres etter at du leste det. Mens et notat er uleset, har avsnittet Notater en også, på hver side i turneringen, så du kan se at det er nyheter uten å gå og se. Kommentarer merkes på samme måte. Nettleseren din husker hva du har lest, så du trenger ikke logge inn. En annen telefon eller datamaskin begynner uten noe lest.
 
-- **Kommentarer er lettere å følge.** På det gamle nettstedet kastet hvert nytt innlegg siden helt ned til bunnen, så alle som så tilbake gjennom tidligere innlegg mistet plassen sin. Nå flytter siden seg bare ned til et nytt innlegg hvis du allerede er nederst og leser det siste. Hvis du har rullet tilbake for å lese tidligere innlegg, lar den deg være der du er.
+- **Kommentarer er lettere å følge.** Før kastet hvert nytt innlegg siden helt ned til bunnen, så alle som så tilbake gjennom tidligere innlegg mistet plassen sin. Nå flytter siden seg bare ned til et nytt innlegg hvis du allerede er nederst og leser det siste. Hvis du har rullet tilbake for å lese tidligere innlegg, lar den deg være der du er.
 
 - **En blokk viser hvor hver spiller står.** Den siste kolonnen gir hver spillers plassering: 1, eller =2 der spillere ikke kan skilles og deler andreplassen. Der spillere står likt på kampene de har vunnet, sier en linje under hvordan de ble skilt.
 

@@ -1,7 +1,7 @@
 //! The test locale, as a reader of a page sees it: English with every phrase marked where it
 //! begins and ends (the site makes it, where it has the test control). The marks are written here
 //! again rather than read from the site, since a site that changed them should fail these
-//! scenarios and not follow them. The TypeScript harness's was `specs/web/support/languages.ts`.
+//! scenarios and not follow them.
 
 /// How the test locale marks the beginning of every phrase.
 pub const OPENS: &str = "⟦";

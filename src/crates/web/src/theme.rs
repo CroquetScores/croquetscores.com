@@ -6,8 +6,7 @@
 //! The cookie is read once, as a request arrives (`language_and_theme.feature`), by a layer that
 //! keeps what it read in the request's extensions, and the answer's, where [`theme_of`] reads it,
 //! so that what answers a failure, which sees only the answer, draws its page in the same theme
-//! as the page would have been. The TypeScript site reads the cookie wherever it is asked, since
-//! its error handler is handed the request.
+//! as the page would have been. The cookie is read wherever it is asked.
 
 use axum::Router;
 use axum::extract::Request;
@@ -129,9 +128,8 @@ pub fn safe_return_path(value: Option<&str>) -> String {
     }
 
     // A query or a fragment that is there and empty is left out, as a browser leaves it out of
-    // what it says the search and the hash of an address are, and as the TypeScript site this
-    // is converted from therefore does: what signs a reader in compares what comes back here
-    // with what it was given.
+    // what it says the search and the hash of an address are: what signs a reader in compares
+    // what comes back here with what it was given.
     let mut path = resolved.path().to_owned();
     for (mark, part) in [('?', resolved.query()), ('#', resolved.fragment())] {
         if let Some(part) = part.filter(|part| !part.is_empty()) {

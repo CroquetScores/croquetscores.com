@@ -9,8 +9,8 @@ Feature: The way to a reader's account is the last thing in the header
   pages, and the way out. Changing the password and changing the email address
   each ask for the password the account has now, so a reader whose account has
   none, because they have only ever signed in with Google, is offered neither
-  (`changePassword.feature`, `changeEmailAddress.feature`). They are offered
-  setting a password instead, and nobody else is (`setPassword.feature`).
+  (`change_password.feature`, `change_email_address.feature`). They are offered
+  setting a password instead, and nobody else is (`set_password.feature`).
   Forgetting the account is not offered at all: what cannot be undone is not
   put a slip away from Sign Out, and the profile leads to it instead
   (`profile.feature`).
@@ -23,7 +23,7 @@ Feature: The way to a reader's account is the last thing in the header
   intention. The exceptions are the ones that open the register page, and they
   say so: that page sends a reader without scripting somewhere else before it
   is drawn, because registering is guarded by reCAPTCHA
-  (javaScriptRequired.feature).
+  (java_script_required.feature).
 
   Signing out is a button in a form posted to /account/sign-out, not a link. A
   link can be put in an image on another site and followed by a reader's

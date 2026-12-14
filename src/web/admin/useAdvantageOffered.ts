@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Whether the site offers Advantage Golf Croquet, as the API says it
- * (advantageGolfCroquet.feature): not until it has answered, and not where it
+ * (advantage_golf_croquet.feature): not until it has answered, and not where it
  * could not, so that a choice is never offered that a request making it would
  * be refused.
  *

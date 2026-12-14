@@ -1,8 +1,7 @@
-//! A block's summary, as `blockSummary.ts` is for the TypeScript site: a short table for a phone,
-//! a row for each player ranked with their totals beside them and their place, where the grid has
-//! a column for every player. Beneath it the page says how the players level on matches won are
-//! told apart (blockSummary.feature). What every view of a competition shares is
-//! `competition_pages.rs`'s.
+//! A block's summary: a short table for a phone, a row for each player ranked with their totals
+//! beside them and their place, where the grid has a column for every player. Beneath it the page
+//! says how the players level on matches won are told apart (`block_summary.feature`). What every
+//! view of a competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 

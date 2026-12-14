@@ -10,7 +10,7 @@ import { idInAddress } from "../../../../../../../api.js";
 import { useListed } from "../../../../../../../useListed.js";
 import "../../../../../../../listed.css";
 
-// A team's players (team-players.feature), which are its page: those in use in
+// A team's players (team_players.feature), which are its page: those in use in
 // the team's order, each by their name alone, offering Edit, Archive, Up and
 // Down, and after them the archived ones, struck through, offering Restore
 // alone. It is listed as a Standard tournament's Players tab is, in the same

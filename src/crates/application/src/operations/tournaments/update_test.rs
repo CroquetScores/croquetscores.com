@@ -124,13 +124,12 @@ impl<E: EventStore<Event = Event>> UpdateTestHandler<E> {
 /// tournament asks of a test's teams and days, and what it may be changed to given what has been
 /// played, are the tournament's to refuse.
 ///
-/// The TypeScript reads whether it has any game kept only where the update says its rules, the one
-/// change it matters to. Here the games say it with what else has been played, from the one
-/// reading of the test's games, so nothing is saved by not asking.
+/// Whether it has any game kept is read only where the update says its rules, the one change it
+/// matters to. Here the games say it with what else has been played, from the one reading of the
+/// test's games, so nothing is saved by not asking.
 ///
 /// Nothing ties what the games said to what is saved, as with a knockout: a game recorded while
 /// this request is underway is appended to the test, not the tournament, so neither is refused.
-/// The TypeScript's handler is the same.
 #[async_trait]
 impl<E: EventStore<Event = Event>> CommandHandler for UpdateTestHandler<E> {
     type Command = UpdateTest;

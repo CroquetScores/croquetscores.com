@@ -12,7 +12,7 @@ import { useListed } from "../../../../../../../../useListed.js";
 import { Pencil } from "../../../../../../../../Pencil.js";
 import { TrashCan } from "../../../../../../../../TrashCan.js";
 
-// A competition's Scores tab (scores-tab.feature): Add Score above the games
+// A competition's Scores tab (scores_tab.feature): Add Score above the games
 // in use, in the order they were entered, a table with a row to each, saying
 // its number, the winner and their score, then the loser and theirs, and
 // offering Edit, and Archive where it

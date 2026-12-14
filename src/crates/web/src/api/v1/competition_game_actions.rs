@@ -1,6 +1,5 @@
 //! What is done to one of a competition's games by asking, with no more said than which
-//! (competitionGameActions.feature), as `competitionGameActions.ts` answers it for the TypeScript
-//! site:
+//! (`competition_game_actions.feature`):
 //!
 //! `POST /api/v1/tournaments/{id}/competitions/{competition}/games/{game}/{action}`
 //!
@@ -68,8 +67,7 @@ pub fn doing(action: GameAction) -> MethodRouter<Arc<Mediator>> {
     )
 }
 
-// One handler for the six, where `competitionGameActions.ts` has one for moving and one for the
-// rest, since here too they differ only in the command sent.
+// One handler for the six, since they differ only in the command sent.
 async fn game_changed(
     action: GameAction,
     State(mediator): State<Arc<Mediator>>,

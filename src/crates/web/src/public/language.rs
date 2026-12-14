@@ -1,7 +1,7 @@
-//! Where the language choice in the footer posts, as `language.ts` is for the TypeScript site. It
-//! records the choice and sends the reader back where they were, which is what makes it work with
-//! no scripting, as the theme's does (theme.rs). Which language a page is in is read from the
-//! cookie this keeps, by the layer in the site's language.rs.
+//! Where the language choice in the footer posts. It records the choice and sends the reader back
+//! where they were, which is what makes it work with no scripting, as the theme's does
+//! (theme.rs). Which language a page is in is read from the cookie this keeps, by the layer in
+//! the site's language.rs.
 
 use axum::Router;
 use axum::extract::Request;

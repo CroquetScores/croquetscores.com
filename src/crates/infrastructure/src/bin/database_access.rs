@@ -1,6 +1,6 @@
 //! `npm run db:access -- off --minutes 30`, `-- change --from-now 45` and `-- on`: turns the site's
 //! database access off for maintenance, moves when it is expected back, and turns it on again
-//! (`database_access_cli.feature`), as `scripts/database-access.mjs` does for the TypeScript site.
+//! (`database_access_cli.feature`).
 //!
 //! It writes the switch the running site reads, and nothing else: it does not stop the site and
 //! does not touch the database, so it works whether the database is there or not.

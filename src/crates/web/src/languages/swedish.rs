@@ -519,8 +519,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("years.earlier", "Tidigare år"),
 
     // Adminens ord. Admin ritar dem i webbläsaren, så servern säger dem i sin
-    // sida när den skickar den (adminPage.ts): dessa, och turneringens
-    // avslag nedan.
+    // sida när den skickar den: dessa, och turneringens avslag nedan.
     ("admin.newerBuild.message", "En nyare version av webbplatsen finns."),
     ("admin.newerBuild.reload", "Ladda om"),
     ("admin.title", "Admin"),
@@ -680,7 +679,6 @@ const WRITTEN: &[(&str, &str)] = &[
     // för ett av dem.
     ("admin.countries.title", "Länder"),
     ("admin.countries.none", "Ingen turnering spelas i ett land som listorna inte nämner"),
-    ("admin.countries.oldSite", "Gamla sidan"),
     ("admin.countries.otherwise", "Något gick fel på webbplatsen."),
     ("admin.logs.title", "Loggar"),
     ("admin.logs.severity", "Allvarlighet"),

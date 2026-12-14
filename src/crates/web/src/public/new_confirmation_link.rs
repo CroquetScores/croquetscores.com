@@ -1,5 +1,4 @@
-//! Where a reader whose link to confirm their email address has expired asks for another, as
-//! `newConfirmationLink.ts` is for the TypeScript site.
+//! Where a reader whose link to confirm their email address has expired asks for another.
 //!
 //! The expired link is what says which account the new one is for. Its signature still shows the
 //! site made it for that account however old it is, so the reader types nothing, and nothing they

@@ -2,15 +2,13 @@
 //! (administrator.feature): every key that works, the server's log, read and pruned, the
 //! tournaments played in countries the world rankings' lists do not name, and whether the site may
 //! use its database; the accounts holding each role, a role given and a role taken away
-//! (accounts.feature); and a tournament judged, its notable status removed or, being a test, deleted
-//! (administratorActions.feature). Ported from the routes of `src/web/api/site/index.ts` beneath
-//! `/api-keys`, `/logs`, `/countries`, `/database-access`, `/roles` and `/tournaments/:id`.
+//! (accounts.feature); and a tournament judged, its notable status removed or, being a test,
+//! deleted (`administrator_actions.feature`).
 //!
 //! Each is the administrator's alone. That is the application's to decide for what is sent to the
-//! mediator, as on the TypeScript site. The switch for database access is kept outside the
-//! database, so it is reached as the site's own and not through the mediator, whose every request
-//! is in a transaction, and whether the reader is an administrator is decided here, before it is
-//! touched.
+//! mediator. The switch for database access is kept outside the database, so it is reached as the
+//! site's own and not through the mediator, whose every request is in a transaction, and whether
+//! the reader is an administrator is decided here, before it is touched.
 
 use std::sync::Arc;
 
@@ -204,7 +202,7 @@ async fn remove_role(
 }
 
 // The keys that work, of every account, as an administrator lists them to change the limits of
-// one (apiKeys.feature), in the order the application answers them.
+// one (api_keys.feature), in the order the application answers them.
 async fn api_keys(
     State(mediator): State<Arc<Mediator>>,
     request: Request,
@@ -323,7 +321,7 @@ async fn tournaments_in_unlisted_countries(
 }
 
 // A tournament's notable status taken away, by an administrator who judges it neither national nor
-// international (administratorActions.feature). Offered to apps for a while, and not now.
+// international (administrator_actions.feature). Offered to apps for a while, and not now.
 async fn remove_notable_status(
     State(mediator): State<Arc<Mediator>>,
     Path(id): Path<String>,
@@ -370,7 +368,7 @@ async fn delete_tournament(
 }
 
 // Whether the site may use its database, as an administrator sees it from the page for it
-// (databaseStatus.feature).
+// (database_status.feature).
 async fn database_access(
     access: Arc<dyn DatabaseAccess>,
     requested_at: RequestedAt,
@@ -441,8 +439,8 @@ async fn turn_on(
     Ok(status_of(access.as_ref(), requested_at.moment()).await)
 }
 
-// The body, read before the reader is asked, as Fastify reads it before any handler, where the
-// reader is an administrator, or the answer that refuses them.
+// The body, read before the reader is asked, where the reader is an administrator, or the
+// answer that refuses them.
 async fn said_by_an_administrator(request: Request) -> Result<Result<Value, Response>, Failed> {
     let refused = administrator_or_refused(&request);
     let said = said_by(request).await?;
@@ -453,7 +451,7 @@ async fn said_by_an_administrator(request: Request) -> Result<Result<Value, Resp
 }
 
 // A refusal of the switch's, made the refusal the application makes, so that it is answered with
-// its code as the TypeScript site answers it, and not as a failure. Anything else is a failure.
+// its code, and not as a failure. Anything else is a failure.
 fn refused_as_the_application_refuses(failure: Failure) -> Failed {
     match failure.downcast_ref::<DatabaseAccessRefused>() {
         Some(refused) => Failed(Box::new(Refused::new(
@@ -505,8 +503,8 @@ async fn status_of(access: &dyn DatabaseAccess, now: ReadOnlyDate) -> Response {
     listed_as(&object(&fields))
 }
 
-// A number as JavaScript writes one, which is how the TypeScript site answers it: a whole number
-// without a fraction, and one that is no number as null.
+// A number as JavaScript writes one: a whole number without a fraction, and one that is no
+// number as null.
 fn number(value: f64) -> String {
     const WHOLE_AT_MOST: f64 = 9_007_199_254_740_991.0;
     if value.fract() == 0.0 && value.abs() <= WHOLE_AT_MOST {

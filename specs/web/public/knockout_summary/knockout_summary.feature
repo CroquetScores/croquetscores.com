@@ -3,10 +3,10 @@ Feature: A knockout's summary lists its matches round by round
 
   A knockout is shown three ways (`knockout.feature`). Its summary, at the
   knockout's address followed by "summary", as
-  "/2026/ac/spring-open/competitions/finals/summary", is the one for a phone,
-  as the old site's was: where the grid draws the rounds side by side, the
-  summary lists them one beneath another, each headed by the round's name as
-  the grid heads it, so that it is never wider than a phone.
+  "/2026/ac/spring-open/competitions/finals/summary", is the one for a phone:
+  where the grid draws the rounds side by side, the summary lists them one
+  beneath another, each headed by the round's name as the grid heads it, so
+  that it is never wider than a phone.
 
   A round lists its matches in the order of the draw, each its two sides one
   beneath the other, and each side, as in the grid, a player shown as the
@@ -194,7 +194,7 @@ Feature: A knockout's summary lists its matches round by round
   Rule: A name wraps between its words and a word is never broken
 
     A phone's row is narrow, so a name that is too long for it wraps where it
-    has spaces, as a block's summary does (`blockSummary.feature`), and a word
+    has spaces, as a block's summary does (`block_summary.feature`), and a word
     is not broken part-way along to fit: "Montgomery" is never "Montgome" over
     "ry". Where a word is wider than the room beside the scores, the summary
     is wider than the window and scrolls across within the page, as the grid

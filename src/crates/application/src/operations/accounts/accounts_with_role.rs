@@ -76,9 +76,9 @@ impl<E: EventStore<Event = Event>> AccountsWithRoleHandler<E> {
 /// left out.
 ///
 /// In alphabetical order, as a list of people is looked down for a name: the names compared as a
-/// reader would, and as the TypeScript site compares them, so that an accented name comes among
-/// the plain ones beginning with its letter; and two accounts with the same name by their ids, so
-/// that the order is the same however often it is asked.
+/// reader would, and, so that an accented name comes among the plain ones beginning with its
+/// letter; and two accounts with the same name by their ids, so that the order is the same
+/// however often it is asked.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for AccountsWithRoleHandler<E> {
     type Query = AccountsWithRole;

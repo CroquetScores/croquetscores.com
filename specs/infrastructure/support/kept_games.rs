@@ -889,9 +889,8 @@ async fn game_changed(
         .await;
 }
 
-/// Said by an event made here, as the old site's events say it: the competition of the Rust port
-/// does not reverse a game's withdrawal until the operation that asks it to is converted, and the
-/// read model keeps what the event says whoever made it.
+/// Said by an event made here, as imported events say it: the competition has no operation that
+/// reverses a game's withdrawal, and the read model keeps what the event says whoever made it.
 ///
 /// # Panics
 ///

@@ -1,6 +1,5 @@
-//! The admin: the React application Vite builds into `dist/admin`, served from there as the
-//! TypeScript site serves it (`registerAdmin` in `server.ts`), and said into as it is sent, as
-//! `adminPage.ts` says into it.
+//! The admin: the React application Vite builds into `dist/admin`, served from there, and said
+//! into as it is sent.
 //!
 //! The page is built ahead of time, so it cannot know what is only known once a request has come
 //! in: what the site is called, whether it is a try website, who is reading, which language they
@@ -52,19 +51,20 @@ pub const ADMIN_WORDS_ID: &str = "admin-words";
 /// Where the admin finds the build it was loaded as, in the same page.
 pub const ADMIN_BUILD_ID: &str = "admin-build";
 
-/// The header every answer of the API names the build being served in (newerBuild.feature).
+/// The header every answer of the API names the build being served in (`newer_build.feature`).
 pub const ADMIN_BUILD_HEADER: &str = "x-admin-build";
 
 /// What the build is named where the admin has not been built.
 const NOT_BUILT: &str = "not built";
 
 /// What the build is named once the test control has said the site was deployed again: anything
-/// that is not what the admin was built to, as `server.ts` names it.
+/// that is not what the admin was built to.
 const BUILT_AGAIN: &str = "built-again-by-the-control";
 
 /// The build the site is serving, which the admin's page is named as and every answer of the API
 /// names: what the admin was built to, unless the test control has said the site has been deployed
-/// again since, which is how a scenario deploys it without building anything (newerBuild.feature).
+/// again since, which is how a scenario deploys it without building anything
+/// (`newer_build.feature`).
 #[derive(Debug)]
 pub struct AdminBuild {
     built: String,
@@ -113,17 +113,17 @@ impl AdminBuild {
 /// Where the files Vite built are served from.
 const ADMIN_ASSETS_PATH: &str = "/admin/assets/";
 
-/// How the admin's files are kept: by anybody, and checked again each time they are used, as the
-/// TypeScript site's static files are sent. Their names change with each build, but nothing here
-/// says which names are current, so none is promised to stay.
+/// How the admin's files are kept: by anybody, and checked again each time they are used. Their
+/// names change with each build, but nothing here says which names are current, so none is
+/// promised to stay.
 const CHECKED_EACH_TIME: &str = "public, max-age=0";
 
 // What the admin says: its own words, and the refusals of what it creates and changes, which are
 // keyed by their codes as every form's are, and of the filter the public pages narrow their
 // tournaments by, which the admin's list uses as well. Not every word the site has, most of which
 // are the public pages' and the emails', and would be sent with every page of the admin for
-// nothing. The same beginnings as `saidByTheAdmin` in `adminPage.ts`, which is a pattern there; a
-// beginning with no dot after it takes in every code that starts so, as the pattern does.
+// nothing. The same beginnings as the admin's own; a beginning with no dot after it takes in
+// every code that starts so.
 const SAID_BY_THE_ADMIN: [&str; 34] = [
     "admin.",
     "tournamentList.filter.",
@@ -161,8 +161,8 @@ const SAID_BY_THE_ADMIN: [&str; 34] = [
     "DeleteTournament.",
 ];
 
-// The pattern in `adminPage.ts` writes this one with an unescaped dot, which takes any one
-// character after it, so it is held to that here rather than to a dot.
+// The admin's pattern writes this one with an unescaped dot, which takes any one character
+// after it, so it is held to that here rather than to a dot.
 const DATABASE_ACCESS: &str = "DatabaseAccess";
 
 fn said_by_the_admin(key: &str) -> bool {
@@ -382,12 +382,11 @@ where
 }
 
 /// The routes given, with every answer of the API naming the build the site is serving, so that an
-/// admin left open across a deploy learns of it (newerBuild.feature): `/api/v1` as well as
+/// admin left open across a deploy learns of it (`newer_build.feature`): `/api/v1` as well as
 /// `/api/site`, since the website's own pages call it to change things and an admin learns of a
 /// deploy from any answer. Laid over the routes once they are all on the router, so that an answer
-/// that is not there or failed names it too, as the TypeScript site's hook on every answer does.
-/// The build is asked as each answer is sent, since the test control can say the site has been
-/// deployed again since it started.
+/// that is not there or failed names it too. The build is asked as each answer is sent, since the
+/// test control can say the site has been deployed again since it started.
 pub fn name_the_build<S>(router: Router<S>, build: Arc<AdminBuild>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -471,11 +470,10 @@ fn address_of(uri: &axum::http::Uri) -> String {
         .map_or_else(|| uri.path().to_owned(), ToString::to_string)
 }
 
-// Read when it is asked for, as the TypeScript site's static files are, and not held, without
-// holding up the thread other requests are answered on, as the site's own files are read. Each is
-// told with a tag made of its size and when it was last changed, as `send` tags what fastify-static
-// serves, so that a browser checking again a file it kept, which it does each time the page names
-// it, is told it has not changed rather than sent it again.
+// Read when it is asked for, and not held, without holding up the thread other requests are
+// answered on, as the site's own files are read. Each is told with a tag made of its size and when
+// it was last changed, so that a browser checking again a file it kept, which it does each time the
+// page names it, is told it has not changed rather than sent it again.
 async fn served_file(file: &Path, path: &str, kept: Option<&HeaderValue>) -> Response {
     let read = async {
         let about = tokio::fs::metadata(file).await?;
@@ -516,8 +514,8 @@ async fn served_file(file: &Path, path: &str, kept: Option<&HeaderValue>) -> Res
 
 // /admin/administrator and everything beneath it, but not an address that only begins the same
 // way, such as /admin/administrators; and the page of a tournament's events, which is the
-// administrator's though it is found beneath the tournament (events.feature). As the pattern
-// `administratorsOnly` in `server.ts` reads the address, whose query a path does not hold.
+// administrator's though it is found beneath the tournament (events.feature). As the address
+// is read, whose query a path does not hold.
 fn administrators_only(path: &str) -> bool {
     let Some(rest) = path.strip_prefix("/admin/") else {
         return false;
@@ -712,8 +710,8 @@ pub fn admin_page(
 }
 
 // The attributes of the built page's <html>, but for its own lang and dir, which the reader's
-// language decides: each taken out with the space before it, as `adminPage.ts` takes out
-// `\s+(?:lang|dir)="[^"]*"`.
+// language decides: each taken out with the space before it, as `\s+(?:lang|dir)="[^"]*"`
+// takes them out.
 fn without_lang_or_dir(attributes: &str) -> String {
     let mut kept = String::new();
     let mut rest = attributes;

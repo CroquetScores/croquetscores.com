@@ -19,7 +19,7 @@ Feature: The losers tab of a knockout's page
   nothing to add and says so.
 
   The players of a losers knockout are put there as the matches they lost are
-  decided, in the order the matches were drawn in (`enterLoser.feature`), so
+  decided, in the order the matches were drawn in (`enter_loser.feature`), so
   its Players tab only shows them: nobody is added, moved, withdrawn or
   removed there, and it says why.
 

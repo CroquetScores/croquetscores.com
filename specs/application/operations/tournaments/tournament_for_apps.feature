@@ -18,9 +18,7 @@ Feature: A tournament, as an app is told of it
   `TournamentForApps.NoSuchTournament`: an app that mistyped an address has no
   use for a finer answer.
 
-  The TypeScript site refuses a website or a tournament that is not text as
-  `TournamentForApps.NotText`. Here both are text by their type, so there is
-  nothing to refuse.
+  Here both are text by their type, so there is nothing to refuse.
 
   These scenarios run against Postgres, with the application's event store and
   read models.

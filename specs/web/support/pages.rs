@@ -1,6 +1,5 @@
 //! What nearly every browser scenario says first: how big the window is and which page is open.
-//! Here rather than beside one feature because most of them say it. The TypeScript harness's was
-//! `specs/web/support/pages.ts`.
+//! Here rather than beside one feature because most of them say it.
 use std::time::{Duration, Instant};
 
 use cucumber::{given, then, when};
@@ -21,7 +20,7 @@ use super::world::WebWorld;
 const ADDRESS_PATIENCE: Duration = Duration::from_secs(30);
 
 /// Returns once the address of `page` satisfies `arrived`, which Playwright's `waitForURL` does
-/// with a function in the TypeScript harness: playwright-rs waits only for a pattern.
+/// with a function: playwright-rs waits only for a pattern.
 ///
 /// # Panics
 ///
@@ -331,8 +330,8 @@ async fn the_pages_heading_is(world: &mut WebWorld, heading: String) {
 async fn the_pages_heading_is_in_the_test_locale(world: &mut WebWorld) {
     let heading = world.page().locator("main h1");
     retried(|| async {
-        // Waited for a tenth of a second at a time, as the TypeScript harness reads it, so that a
-        // heading not yet drawn is asked about again rather than waited out.
+        // Waited for a tenth of a second at a time, so that a heading not yet drawn is asked
+        // about again rather than waited out.
         said(
             heading
                 .wait_for(

@@ -1,5 +1,5 @@
 //! The steps of the admin as a whole (`admin.feature`): what it says, where its panel and footer
-//! are, and what its tab is called. The TypeScript was `specs/web/admin/(home)/admin.steps.ts`.
+//! are, and what its tab is called.
 use cucumber::then;
 
 use crate::support::languages::{CLOSES, OPENS};

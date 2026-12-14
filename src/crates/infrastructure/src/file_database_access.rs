@@ -7,9 +7,8 @@
 //! a file of its own and then moved into place, so that a site reading it while it is written reads
 //! the old one or the new one and never half of either.
 //!
-//! The file is written as the TypeScript site writes it, so that a switch thrown by either site's
-//! script is seen by either site. A moment typed into it by hand in another form, as a date with no
-//! time, is a fault here where the TypeScript site may read it: neither script writes one.
+//! A moment typed into it by hand in another form, as a date with no time, is a fault here: the
+//! script never writes one.
 
 use std::future::Future;
 use std::io::ErrorKind;
@@ -86,8 +85,8 @@ fn ensure_minutes(minutes: f64) -> Result<i64, DatabaseAccessRefused> {
 }
 
 // Words that are not too long, and none where they are only spaces, which would leave a reader a
-// page with a blank where the sentence was. Counted in the units the TypeScript site's strings are
-// made of, so that what either site lets is what the other lets.
+// page with a blank where the sentence was. Counted in UTF-16 units, as the words have always been
+// counted.
 fn ensure_words(words: Option<&str>) -> Result<Option<String>, DatabaseAccessRefused> {
     let Some(trimmed) = words.map(trim) else {
         return Ok(None);
@@ -113,7 +112,7 @@ fn written(
     expected_back_at: ReadOnlyDate,
     words: Option<&str>,
 ) -> String {
-    // In the order the TypeScript site writes it, which a map would not keep.
+    // In the order it is always written in, which a map would not keep.
     let mut text = format!(
         "{{\"turnedOffAt\":{},\"expectedBackAt\":{}",
         Value::from(turned_off_at.to_iso_string()),

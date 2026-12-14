@@ -1,8 +1,8 @@
 //! `npm run build:version`: works out which version this build is, from the history of the
 //! repository it is built in (`build_version.feature`), and writes it to `dist/version.json` for
-//! the site to read as it starts, as `scripts/build-version.mjs` does for the TypeScript site.
-//! Where the history is not whole, as in a build in CI, it writes none and takes away any the last
-//! build left, and says so without failing: a build that cannot know its version is still a build.
+//! the site to read as it starts. Where the history is not whole, as in a build in CI, it writes
+//! none and takes away any the last build left, and says so without failing: a build that cannot
+//! know its version is still a build.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.

@@ -1,14 +1,12 @@
-//! A knockout's grid and its summary, as `knockout.ts` and `knockoutSummary.ts` are for the
-//! TypeScript site (knockout.feature, knockoutSummary.feature).
+//! A knockout's grid and its summary (knockout.feature, `knockout_summary.feature`).
 //!
-//! The grid is the draw drawn out as the old site drew it, a column for each round, first round
-//! first, each headed by the round's name for whatever reads the page aloud, though not shown, as
-//! the old site showed none. A round's matches are in the order of the draw, each its two sides one
-//! above the other with a cell for each game the match is the best of, and each two whose winners
-//! meet next bracketed together by a line that leads on to that match. Above each round's matches
-//! is what they are the best of. Every round's column is as tall as the first's and gives each pair
-//! an equal share of it, so that a later round's match stands level with the gap between the two
-//! before it, with nothing to measure.
+//! The grid is the draw drawn out, a column for each round, first round first, each headed by the
+//! round's name for whatever reads the page aloud, though not shown. A round's matches are in the
+//! order of the draw, each its two sides one above the other with a cell for each game the match is
+//! the best of, and each two whose winners meet next bracketed together by a line that leads on to
+//! that match. Above each round's matches is what they are the best of. Every round's column is as
+//! tall as the first's and gives each pair an equal share of it, so that a later round's match
+//! stands level with the gap between the two before it, with nothing to measure.
 //!
 //! While there is more of the grid to the right than shows, an arrow halfway down its right edge
 //! says so, and once it is scrolled from its start, one halfway down its left edge leads back.
@@ -36,9 +34,9 @@ use crate::escape::escape;
 use crate::language::Speaking;
 use crate::public::tournament_pages::{Marking, player_shown};
 
-/// The name of the round at `at`, the first being 0, of a knockout of `rounds` rounds, as the old
-/// site named them: counted back from the last, the Final, the Semi Finals and the Quarter Finals,
-/// and any before those counted on from the first.
+/// The name of the round at `at`, the first being 0, of a knockout of `rounds` rounds: counted
+/// back from the last, the Final, the Semi Finals and the Quarter Finals, and any before those
+/// counted on from the first.
 ///
 /// # Panics
 ///
@@ -179,8 +177,8 @@ fn best_of_said(round: &RoundOfKnockout, speaking: &Speaking<'_>) -> String {
 // The first round is the arrows' way back and the final their way on. Each is named on a part of
 // its own, the first on its round and the final on its matches, since a knockout of one round has
 // its first round for its final, and one part can have but one name. A round's matches are drawn
-// two by two, as the old site joined them: the two whose winners meet in the next round, which a
-// line brackets together. The final is a pair of one, since nothing follows it.
+// two by two: the two whose winners meet in the next round, which a line brackets together. The
+// final is a pair of one, since nothing follows it.
 fn round_shown(
     round: &RoundOfKnockout,
     at: usize,

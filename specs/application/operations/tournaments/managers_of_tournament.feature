@@ -14,7 +14,7 @@ Feature: The managers of a tournament, as a manager lists them
   account unless it is expressly asked to, and this one is not. Its name
   could not be read in any case. Nor is an account never confirmed, which has
   no name to answer it by; only a confirmed account signs in, so only one
-  brought over from the old site could be among the managers.
+  brought over by the import could be among the managers.
 
   It answers the account the reader is signed in to, and never one the reader
   chose. Only the tournament's managers can ask, since the list is for

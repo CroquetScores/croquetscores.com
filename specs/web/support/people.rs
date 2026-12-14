@@ -1,7 +1,6 @@
 //! The steps the Managers and Scorers tabs share (`managers_tab.feature`, `scorers_tab.feature`),
 //! which are one tab for two parts a reader can have in a tournament. Each is said of the part it
-//! is about, "the scorer" or "the manager", and read from that tab's list. The TypeScript
-//! harness's was `specs/web/support/people.ts`.
+//! is about, "the scorer" or "the manager", and read from that tab's list.
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -137,8 +136,8 @@ async fn so_many_are_listed(world: &mut WebWorld, count: usize) {
 #[then(regex = r#"^Remove for the (scorer|manager) "([^"]*)" is a trash can$"#)]
 async fn remove_for_the_person_is_a_trash_can(world: &mut WebWorld, part: String, name: String) {
     let world = &*world;
-    // Asked until it holds, as the TypeScript harness asks it: the trash can's own assertion
-    // panics, so it is asked once the row's button is there to be asked about.
+    // Asked until it holds: the trash can's own assertion panics, so it is asked once the
+    // row's button is there to be asked about.
     let remove = row_of(world, part_of(&part), &name)
         .locator(r#".listed-options button[data-action="remove"]"#);
     eventually(world, || async {
@@ -372,9 +371,9 @@ async fn the_people_of_are_answered_with_a_server_error(
         .find('/')
         .map_or(tournament.as_str(), |at| &tournament[at + 1..]);
     let at = format!("/api/site/tournaments/{after_slash}/{part}");
-    // Every request is looked at and only the list's answered, as the TypeScript harness's
-    // matches by the path alone; playwright-rs matches only by a pattern, and has no number of
-    // times, so the once is counted here.
+    // Every request is looked at and only the list's answered, by the path alone;
+    // playwright-rs matches only by a pattern, and has no number of times, so the once is
+    // counted here.
     let answered = Arc::new(AtomicBool::new(false));
     world
         .page()
@@ -407,8 +406,8 @@ async fn the_tab_says_it_was_refused_with(world: &mut WebWorld, code: String) {
     let world = &*world;
     let refused = tab_panel(world).locator(".people-refused");
     eventually(world, || async {
-        // Waited for half a second at a time, as the TypeScript harness reads it, so that a
-        // refusal not yet drawn is asked about again rather than waited out.
+        // Waited for half a second at a time, so that a refusal not yet drawn is asked
+        // about again rather than waited out.
         said(
             refused
                 .wait_for(
@@ -444,8 +443,8 @@ async fn the_tab_says_nothing_was_refused(world: &mut WebWorld) {
 )]
 async fn every_word_in_the_tab_but_the_names_is_in_the_test_locale(world: &mut WebWorld) {
     let world = &*world;
-    // Asked until it holds, as the TypeScript harness asks it. Reading for marks panics where
-    // there is nothing to read, so the tab's words are waited for before they are read.
+    // Asked until it holds. Reading for marks panics where there is nothing to read, so the
+    // tab's words are waited for before they are read.
     eventually(world, || async {
         let found = said(world.page().locator("#tab-panel section").count().await)?;
         holds(found > 0, || "The tab has nothing in it.".to_owned())?;

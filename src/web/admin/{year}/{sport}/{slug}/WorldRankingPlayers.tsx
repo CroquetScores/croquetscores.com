@@ -4,7 +4,7 @@ import { say } from "../../../words.js";
 import "./worldRankingPlayers.css";
 
 // What the player dialogs show of the world ranking players as a name is
-// typed (player.feature, team-player.feature): the players the typing may be
+// typed (player.feature, team_player.feature): the players the typing may be
 // the start of, offered beneath the field, and beside the world ranking name a
 // tick where the world rankings know it and a question mark where they do not.
 // Written once for both dialogs, so that the two cannot come to differ.

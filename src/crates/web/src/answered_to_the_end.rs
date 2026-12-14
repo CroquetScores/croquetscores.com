@@ -1,12 +1,12 @@
 //! A request is answered to the end, whether or not whoever asked it is still there to be told.
 //!
-//! The server drops what it is doing for a request the moment its connection closes, which
-//! stopped a change half made where the reader went on before it was answered: a player archived
-//! from the admin, and the page opened again at once, closed the request that archived them, and
-//! the archiving was rolled back with it. Node carries on with a request whose reader has gone, so
-//! the TypeScript site kept the change, and a reader is right to expect that pressing a button did
-//! what it said whether or not they waited to see it (players-tab.feature). So each request is
-//! answered by a task of its own, which nothing but its own end stops.
+//! The server drops what it is doing for a request the moment its connection closes, which stopped
+//! a change half made where the reader went on before it was answered: a player archived from the
+//! admin, and the page opened again at once, closed the request that archived them, and the
+//! archiving was rolled back with it. A change is carried through even where its reader has gone,
+//! since a reader is right to expect that pressing a button did what it said whether or not they
+//! waited to see it (`players_tab.feature`). So each request is answered by a task of its own,
+//! which nothing but its own end stops.
 
 use axum::Router;
 use axum::extract::Request;

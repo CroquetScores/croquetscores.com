@@ -74,7 +74,7 @@ pub enum TournamentError {
     /// Another player in the team has the name, however it is capitalised.
     TeamPlayerNameTaken,
     /// The name makes no slug, although the player's own rules let it through: a letter the
-    /// slug leaves out entirely. The old site refuses it as a slug is refused, so does this.
+    /// slug leaves out entirely. It is refused as a slug is refused.
     Slug(SlugError),
     /// Another competition has the id.
     CompetitionAlreadyAdded,
@@ -144,13 +144,12 @@ pub enum TournamentError {
     /// Where it would be found is not an address: the year it starts is not one a
     /// tournament can start in.
     Address(ValidationError<TournamentAddressCode>),
-    /// A stream that never creates the tournament is not a tournament's. The old site finds
-    /// this out when something asks the tournament what it is, and throws. Not a code of the
-    /// old site's.
+    /// A stream that never creates the tournament is not a tournament's. Not a code of its
+    /// own.
     NotCreated,
     /// A kept event says something a tournament cannot be made from: a website, a name, a
     /// moment, a format, a sport, a place, an address or an account that is not one. Not a
-    /// code of the old site's, which throws a type error.
+    /// code of its own: nothing else refuses it.
     Unreadable {
         /// What was wrong with it, for whoever reads a log.
         reason: String,
@@ -158,7 +157,7 @@ pub enum TournamentError {
 }
 
 impl TournamentError {
-    /// The code of the refusal, which is the old site's where it has one.
+    /// The code of the refusal.
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {

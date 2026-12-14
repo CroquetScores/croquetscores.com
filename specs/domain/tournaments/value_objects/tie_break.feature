@@ -18,12 +18,10 @@ Feature: How the players of a block level on matches won are told apart
   exactly as it is written.
 
   What each way does to the order of the players is the placing of a block's
-  players, and is specified with it (`placingsOfBlock.feature`).
+  players, and is specified with it (`placings_of_block.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: There are three tie breaks
 

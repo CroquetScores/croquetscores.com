@@ -27,7 +27,7 @@ Feature: An app lists a year's tournaments
   most 100, with the way to the next.
 
   A caller with no key is answered as a caller with a key is: reading is for
-  anybody, and a key only says whose allowance is used (`rateLimit.feature`).
+  anybody, and a key only says whose allowance is used (`rate_limit.feature`).
   A key that does not work is refused, since an app that thinks it is sending
   one needs to be told it is not.
 

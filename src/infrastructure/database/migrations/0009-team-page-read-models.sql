@@ -1,6 +1,6 @@
 -- What the pages of a test, a group and a tournament's team summary show that
 -- the read models did not yet keep, so that they ask the events nothing
--- (TournamentPages.feature): the tournament's format and whether a test level
+-- (tournament_pages.feature): the tournament's format and whether a test level
 -- on matches is drawn, a team's flag, and what a test is played as.
 --
 -- Written event by event from the tournament's own stream, as 0004 and 0007

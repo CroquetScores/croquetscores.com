@@ -1,14 +1,12 @@
 //! What a scenario that opens a page in a browser stands on (SETUP.md section 8.2): a site served
 //! on a real socket for the browser to reach, one browser for the whole run, and a context of its
 //! own for each scenario, in which scripting is switched off, since the public pages are required
-//! to work without it. The harness of the TypeScript specs is `specs/web-units/support/browser.ts`;
-//! this is what of it the Rust steps have needed so far.
+//! to work without it.
 //!
-//! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step written
-//! for the TypeScript specs is written here with the same locators and the same waiting. Each
-//! feature's runner includes this, serves its site with `serve`, and names its world `Browsing`.
-//! A step every browser feature says, such as the width of the viewport, is here, so that a
-//! feature's own steps are only what is its own.
+//! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step is
+//! written with Playwright's own locators and waiting. Each feature's runner includes this, serves
+//! its site with `serve`, and names its world `Browsing`. A step every browser feature says, such
+//! as the width of the viewport, is here, so that a feature's own steps are only what is its own.
 //!
 //! Nothing here is started until a scenario asks for it: the site is started by the runner of a
 //! feature that has one, and the browser by the first scenario, so a run that wants neither pays

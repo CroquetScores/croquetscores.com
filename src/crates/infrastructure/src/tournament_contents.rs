@@ -4,8 +4,8 @@
 //! Its players, its teams and their players, what the tournament's pages show of it beside what
 //! the tournaments' read model holds, and what each of its competitions is called and is, written
 //! to the row the tournaments' read model has made of the competition, which is projected before
-//! this is. What the TypeScript site keeps of how a competition is played, and of its games, comes
-//! with the pages that read them.
+//! this is. What is kept of how a competition is played, and of its games, comes with the pages
+//! that read them.
 //!
 //! It answers what the public API asks of a tournament and of one of its competitions
 //! (`TournamentContents` of the application), from these tables and the tournaments' read model.
@@ -109,9 +109,9 @@ fn competition_name(name: &str) -> Result<String, Failure> {
     Ok(CompetitionName::new(name).map_err(as_refusal)?.to_string())
 }
 
-// An order as the table keeps it: a whole number, which an event may write as 15000.0. A fraction is
-// refused, as the table refuses it when the TypeScript site hands it over as it is, and as the
-// competitions' games refuse one, rather than cut to the order of another.
+// An order as the table keeps it: a whole number, which an event may write as 15000.0. A
+// fraction is refused, as the table refuses it, and as the competitions' games refuse one,
+// rather than cut to the order of another.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "the order is whole, checked first; one past what the table holds stops at its end"
@@ -713,8 +713,8 @@ impl TournamentContents {
 
     // What a competition is played as: the most hoops a game is played to, and Advantage Golf
     // Croquet, which every competition says; what each match is the best of, which a block and a
-    // test say, as the TypeScript keeps it; a block's rounds and tie break, which its placings are
-    // worked out by; a knockout's draw; and how many matches a test is expected to have.
+    // test say; a block's rounds and tie break, which its placings are worked out by; a knockout's
+    // draw; and how many matches a test is expected to have.
     #[expect(
         clippy::too_many_lines,
         reason = "one arm for each kind of event, read best side by side"

@@ -92,10 +92,11 @@ impl Tournament {
         Ok(tournament)
     }
 
-    /// A tournament brought over from the old sites, as `create` would make it but found at the
-    /// year it starts, its sport and `slug`, the slug the old site gave it, so that links to it
-    /// still find it. Nothing is asked of whether the address is taken: the old sites never
-    /// gave one twice, and the site has no tournament of its own when they are brought over.
+    /// A tournament brought over by the import, as `create` would make it but found at the year
+    /// it starts, its sport and `slug`, the slug it had before, so that links to it still find
+    /// it. Nothing is asked of whether the address is taken: the sites the import came from
+    /// never gave one twice, and the site has no tournament of its own when they are brought
+    /// over.
     ///
     /// # Errors
     ///
@@ -132,7 +133,7 @@ impl Tournament {
     /// `Tournament.Unreadable` where an event says something a tournament cannot be made from,
     /// and `Tournament.NotCreated` where the stream never creates it. A stream like either is
     /// refused whole, and not made into half of a tournament. Where it creates it after something
-    /// else, or creates it twice, it is read as the old site reads it, each event as it comes.
+    /// else, or creates it twice, it is read, each event as it comes.
     ///
     /// # Panics
     ///
@@ -300,8 +301,8 @@ impl Tournament {
     /// That the tournament is now as `details` say. It keeps its address unless the year it
     /// starts or its sport changes, and is then found at the first address of the new year or
     /// sport that `taken` does not say is somebody else's, which is to say the tournament's own
-    /// earlier addresses are not somebody else's: whatever answers `taken` does not count them,
-    /// as the old site's does not. An update that changes nothing records nothing.
+    /// earlier addresses are not somebody else's: whatever answers `taken` does not count them.
+    /// An update that changes nothing records nothing.
     ///
     /// Once the tournament holds players, competitions or teams, an update that changes whether
     /// it is played by teams is refused (`Tournament.PlayedByTeamsFixed`); that comes with them.

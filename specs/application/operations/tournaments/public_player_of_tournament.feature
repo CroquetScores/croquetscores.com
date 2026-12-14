@@ -1,13 +1,13 @@
 @postgres
 Feature: A player of a tournament, for anybody to read
 
-  A player's page shows what they have played in their tournament
-  (`player.feature` of the TypeScript site). The application answers it: the
-  player, found by their slug (`add_player.feature`), with their name; every
-  game of theirs in use, the most recently added first; and every competition
-  they are entered in that is in use, in reverse of the tournament's order, so
-  that the last added comes first, as a knockout added at the end of a
-  tournament's blocks is the one a reader is following.
+  A player's page shows what they have played in their tournament. The
+  application answers it: the player, found by their slug
+  (`add_player.feature`), with their name; every game of theirs in use, the
+  most recently added first; and every competition they are entered in that is
+  in use, in reverse of the tournament's order, so that the last added comes
+  first, as a knockout added at the end of a tournament's blocks is the one a
+  reader is following.
 
   Each game is answered as the player played it: whether they beat their
   opponent, lost to them or drew with them; the opponent, by the name the

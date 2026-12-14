@@ -181,10 +181,10 @@ impl Tournament {
         })
     }
 
-    // What the rules of `found` are once it is updated and `said` is what the update says of
-    // them. Where the update says no rules at all, they are as they were. Where it says any, every
-    // rule is settled as adding a competition settles it, so one the update leaves unsaid takes
-    // its default, not the value it had: as the old site settles them.
+    // What the rules of `found` are once it is updated and `said` is what the update says of them.
+    // Where the update says no rules at all, they are as they were. Where it says any, every rule
+    // is settled as adding a competition settles it, so one the update leaves unsaid takes its
+    // default, not the value it had:.
     //
     // Whether it is Advantage is not changed once the competition has a game kept, archived or
     // withdrawn included: a game of one is kept as a scoring fraction and a game of the other as
@@ -256,8 +256,8 @@ impl Tournament {
         if details.first_team == details.second_team {
             return Err(TournamentError::TestAgainstItself);
         }
-        // Both teams are found before either is asked whether it is in use, as the old site does,
-        // so a test with a team the tournament does not have is refused as that, first.
+        // Both teams are found before either is asked whether it is in use, so a test with a team
+        // the tournament does not have is refused as that, first.
         let first = self.team_found(details.first_team)?;
         let second = self.team_found(details.second_team)?;
         first.ensure_in_use().map_err(TournamentError::Team)?;
@@ -459,7 +459,7 @@ impl Tournament {
     /// where `order_after` does, and it says why it does not.
     #[expect(
         clippy::too_many_arguments,
-        reason = "each is a thing the change is told, as the old site's method is told it"
+        reason = "each is a thing the change is told"
     )]
     pub fn add_block(
         &mut self,
@@ -545,8 +545,8 @@ impl Tournament {
     /// on. It has a place for each match of that round, every round of it the best of 1. It is
     /// played and counted as the knockout it takes losers from when no rules are said. Where
     /// rules are said, they are said whole, as an added competition's are, and one left unsaid
-    /// takes its default rather than its source's value: the old site settles them so, and a
-    /// handicap knockout's losers play with handicaps only where the rules say so.
+    /// takes its default rather than its source's value: a handicap knockout's losers play
+    /// with handicaps only where the rules say so.
     ///
     /// # Errors
     ///
@@ -560,7 +560,7 @@ impl Tournament {
     /// not.
     #[expect(
         clippy::too_many_arguments,
-        reason = "each is a thing the change is told, as the old site's method is told it"
+        reason = "each is a thing the change is told"
     )]
     pub fn add_losers_knockout(
         &mut self,
@@ -580,8 +580,8 @@ impl Tournament {
         if source.reference.archived() {
             return Err(TournamentError::CompetitionArchived);
         }
-        // The round is a whole number of the knockout's rounds before its last, as the old site
-        // asks it, so a fraction is no round at all rather than being cut to one.
+        // The round is a whole number of the knockout's rounds before its last, so a fraction
+        // is no round at all rather than being cut to one.
         let last = draw.rounds().len().saturating_sub(1);
         #[expect(
             clippy::cast_precision_loss,
@@ -679,7 +679,7 @@ impl Tournament {
     /// and what is recorded is what a tournament can apply.
     #[expect(
         clippy::too_many_arguments,
-        reason = "each is a thing the change is told, as the old site's method is told it"
+        reason = "each is a thing the change is told"
     )]
     pub fn update_block(
         &mut self,
@@ -747,7 +747,7 @@ impl Tournament {
     /// and what is recorded is what a tournament can apply.
     #[expect(
         clippy::too_many_arguments,
-        reason = "each is a thing the change is told, as the old site's method is told it"
+        reason = "each is a thing the change is told"
     )]
     pub fn update_knockout(
         &mut self,
@@ -851,7 +851,7 @@ impl Tournament {
     /// and what is recorded is what a tournament can apply.
     #[expect(
         clippy::too_many_arguments,
-        reason = "each is a thing the change is told, as the old site's method is told it"
+        reason = "each is a thing the change is told"
     )]
     pub fn update_swiss(
         &mut self,
@@ -1057,8 +1057,8 @@ impl Tournament {
     }
 
     /// That the archived competition `id` is restored, with the name it was renamed to when it was
-    /// archived, as the old site keeps it: a test renamed by its team while archived keeps its old
-    /// name. One that is not records nothing.
+    /// archived: a test renamed by its team while archived keeps its old name. One that is not
+    /// records nothing.
     ///
     /// # Errors
     ///

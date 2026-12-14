@@ -1,14 +1,14 @@
 Feature: A team in a tournament
 
-  A tournament whose format is played by teams (`TournamentFormat.feature`) is
+  A tournament whose format is played by teams (`tournament_format.feature`) is
   played between teams rather than between players entered one by one, and a
   team belongs to that tournament alone. The same side playing in two
   tournaments is a team in each, with an id in each, since who plays for it
   changes from one to the next.
 
-  A team has a name, as a team name is (`TeamName.feature`), and a short name
-  (`TeamShortName.feature`), which is what its tests are called by
-  (`addTest.feature`). The short name is never longer than the name, counted
+  A team has a name, as a team name is (`team_name.feature`), and a short name
+  (`team_short_name.feature`), which is what its tests are called by
+  (`add_test.feature`). The short name is never longer than the name, counted
   as a reader counts them, since a short name longer than the name it
   shortens is the two typed the wrong way round; one as long as the name is
   accepted, since some names, "Wales" among them, are short already. Neither
@@ -17,18 +17,18 @@ Feature: A team in a tournament
   optional, since a team of a club or a region may have none. A flag, when
   there is one, is one of the flags there are, found by its name as a flag
   is, so "NZ" is New Zealand's, and a name that is no flag there is is
-  refused, as it is for a player (`TournamentPlayer.feature`).
+  refused, as it is for a player (`tournament_player.feature`).
 
-  A team keeps its own players (`TeamPlayer.feature`): who plays for it is the
+  A team keeps its own players (`team_player.feature`): who plays for it is the
   team's, not the tournament's, and a player in one team is nobody in
   another. What is asked of a team's players when they are added, changed,
   archived, restored and put in order is the tournament's to say, since it is
-  the tournament that is asked (`addTeamPlayer.feature` and those beside it);
+  the tournament that is asked (`add_team_player.feature` and those beside it);
   a team begins with none.
 
   A team has an order, which is where it comes when the tournament lists its
   teams, lowest first, and is a whole number from 1 up. How the orders are
-  given is the tournament's to say (`addTeam.feature`), as it is for players.
+  given is the tournament's to say (`add_team.feature`), as it is for players.
 
   A team can be archived: kept, with everything it is and every one of its
   players, but set aside, so that a team added by mistake is out of the way.
@@ -54,12 +54,10 @@ Feature: A team in a tournament
   letters of its name in capitals, "AUS" for "Australia", so that a scenario
   about something else need not say it.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except the
-  scenario "A team can be updated after an update that was refused", which is the port's own and
-  has no counterpart in the old site's specs: it holds the step definitions to forgetting a
-  refusal once something is asked after it. The port has to keep the same and refuse the same,
-  since what it keeps is read by the old site after a rollback. A character that cannot be seen
-  is written \u and four hexadecimal digits, and a line break \n.
+  The scenario "A team can be updated after an update that was refused" holds
+  the step definitions to forgetting a refusal once something is asked after it.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A team has a team name and a short name
 

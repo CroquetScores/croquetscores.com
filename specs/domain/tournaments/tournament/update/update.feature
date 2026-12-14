@@ -21,24 +21,22 @@ Feature: Changing what a tournament is
   Whether a tournament is played by teams is in its format
   (`tournament_format.feature`), and it decides what the tournament holds: a
   Standard tournament has players and blocks, knockouts and Swiss, and one
-  played by teams has teams and tests (`addTeam.feature`, `addTest.feature`).
+  played by teams has teams and tests (`add_team.feature`, `add_test.feature`).
   So once a tournament holds any of them, archived ones counting, an update
   that would change whether it is played by teams is refused: what it held
   would be things it could no longer have. One format played by teams can be
   changed for another, since the tournament holds the same things in each,
   and a tournament that holds nothing yet can be changed to any format its
   website's site offers. A tournament's days changed leave its tests as they
-  were (`addTest.feature`).
+  were (`add_test.feature`).
 
   An update that changes nothing records nothing, because nothing happened.
 
   An archived tournament can only be restored (`restore.feature`), so
   updating one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -382,10 +380,10 @@ Feature: Changing what a tournament is
 
   Rule: A tournament kept before it could say whether it draws a level test says so with its first update
 
-    The old site did not always keep whether a tournament draws a level test, and a
-    tournament kept without it is read as not drawing one. Its first update says so, even one
-    that changes nothing else, and records it; an update after that records nothing when it
-    changes nothing, as for any other.
+    Whether a tournament draws a level test was not always kept, and a
+    tournament kept without it is read as not drawing one. Its first update says
+    so, even one that changes nothing else, and records it; an update after that
+    records nothing when it changes nothing, as for any other.
 
     Scenario: A tournament kept without whether it draws a level test does not draw one
       Given a stream where a tournament was created as "Spring Open"
@@ -423,7 +421,7 @@ Feature: Changing what a tournament is
   Rule: A tournament with a test in a group keeps the format it has
 
     A test in an Eire Cup or an Interstate Shield is in no group
-    (`addTest.feature`), so a tournament whose tests are in groups cannot be
+    (`add_test.feature`), so a tournament whose tests are in groups cannot be
     played in either. Once a tournament holds a team its format played by
     teams is fixed, so that it is never left holding what its format cannot
     have; this is the same refusal as for any other change between them.

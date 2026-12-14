@@ -14,7 +14,7 @@ Feature: Which website a request is for, read from the host it was addressed to
   tournaments and accounts are kept and read, which is the same but for
   development: that is addressed as itself and is for croquetscores.com, since
   the data a developer restores is a copy of that site's. Which hosts name
-  which website is the domain's (`Website.feature`).
+  which website is the domain's (`website.feature`).
 
   A request whose host names no website cannot be given any of that, and
   guessing would be worse than saying so. It is answered 421 Misdirected

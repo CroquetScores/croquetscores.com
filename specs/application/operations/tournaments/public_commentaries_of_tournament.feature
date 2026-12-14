@@ -2,14 +2,13 @@
 Feature: The commentaries on a tournament, for anybody to read
 
   A tournament's commentaries page lists its commentaries, each leading to
-  its own page (`commentaries.feature` of the TypeScript site). The
-  application answers them: every commentary on the tournament, the most
-  recently started first, so that the one being written today is at the top
-  of the list rather than under every day before it. Each is answered with
-  its title, the name its writer is called now, since a commentary is one
-  writer's account and a reader chooses whose to read, and where its page is
-  found, which is the tournament's address followed by "commentaries" and the
-  commentary's slug (`start.feature`).
+  its own page. The application answers them: every commentary on the
+  tournament, the most recently started first, so that the one being written
+  today is at the top of the list rather than under every day before it. Each
+  is answered with its title, the name its writer is called now, since a
+  commentary is one writer's account and a reader chooses whose to read, and
+  where its page is found, which is the tournament's address followed by
+  "commentaries" and the commentary's slug (`start.feature`).
 
   A commentary whose writer's account has since been forgotten is not
   answered. Every word of it is that account's, under that account's name,
@@ -37,13 +36,13 @@ Feature: The commentaries on a tournament, for anybody to read
 
   The tournament's subtitle is answered with it, in Markdown as it is kept
   (`tournament_subtitle.feature`), since every page of a tournament shows it
-  beneath its name in the header (`layout.feature` of the TypeScript site).
-  A tournament with no subtitle is answered with none.
+  beneath its name in the header. A tournament with no subtitle is answered
+  with none.
 
   So are its manager's notes, each by its id with when it last changed
   (`public_manager_notes_of_tournament.feature`), since every page of a
   tournament marks its Notes section while a reader has a note there they
-  have not read as it is now (`notes.feature` of the TypeScript site).
+  have not read as it is now.
 
   So are its commentaries, each by its id with when it last changed
   (`commentaries_by_tournament.feature`), since every page of a tournament

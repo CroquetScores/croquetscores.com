@@ -1,7 +1,6 @@
 //! Read as a spreadsheet is, by its rows and the columns of each. The words for a line are shared
 //! with the text file's (`rankings.steps.rs`); what is here is reading it, and what only a
-//! spreadsheet has: the columns of a game. The TypeScript was
-//! `specs/web/public/rankings-workbook/rankingsWorkbook.steps.ts`.
+//! spreadsheet has: the columns of a game.
 use cucumber::{then, when};
 
 use crate::public_rankings_rankings::last_tournament_address;

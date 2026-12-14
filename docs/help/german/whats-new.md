@@ -134,7 +134,7 @@ Croquet Scores wurde komplett neu geschrieben. Ich hoffe, die neue Version gefä
 
 - **Ein Sternchen (\*) markiert, was Sie noch nicht gelesen haben.** Eine Notiz hat eines, bis Sie sie öffnen, und wieder, wenn sie nach dem Lesen geändert wird. Solange eine Notiz ungelesen ist, hat auch der Bereich Notizen eines, auf jeder Seite des Turniers. So sehen Sie, dass es Neuigkeiten gibt, ohne nachsehen zu müssen. Kommentare werden auf die gleiche Weise markiert. Ihr Browser merkt sich, was Sie gelesen haben, deshalb müssen Sie sich nicht anmelden. Ein anderes Telefon oder ein anderer Computer beginnt mit allem als ungelesen.
 
-- **Kommentare sind leichter zu verfolgen.** Auf der alten Website sprang die Seite bei jedem neuen Kommentar ganz nach unten, sodass man beim Zurücklesen älterer Kommentare die Stelle verlor. Jetzt springt die Seite nur dann zu einem neuen Kommentar, wenn Sie schon ganz unten sind und das Neueste lesen. Haben Sie zurückgescrollt, um ältere Kommentare zu lesen, bleibt die Seite, wo sie ist.
+- **Kommentare sind leichter zu verfolgen.** Bisher sprang die Seite bei jedem neuen Kommentar ganz nach unten, sodass man beim Zurücklesen älterer Kommentare die Stelle verlor. Jetzt springt die Seite nur dann zu einem neuen Kommentar, wenn Sie schon ganz unten sind und das Neueste lesen. Haben Sie zurückgescrollt, um ältere Kommentare zu lesen, bleibt die Seite, wo sie ist.
 
 - **Ein Block zeigt, auf welchem Platz jede Spielerin und jeder Spieler steht.** Die letzte Spalte nennt den Platz: 1, oder =2, wo sich Spielende nicht unterscheiden lassen und sich den zweiten Platz teilen. Wo Spielende bei den gewonnenen Spielen gleichauf liegen, sagt eine Zeile darunter, wie sie unterschieden wurden.
 

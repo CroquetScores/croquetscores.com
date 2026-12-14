@@ -5,7 +5,7 @@ Feature: A tournament's players' page lists its players by name
   by "players", as "/2026/ac/spring-open/players" (`tournament.feature`). It
   lists every player of the tournament who is not archived, in alphabetical
   order of their names, so that a reader can find one by name
-  (`PublicPlayersOfTournament.feature`). Each is shown as they are on the
+  (`public_players_of_tournament.feature`). Each is shown as they are on the
   tournament's page: their name, their handicap and what they represent in
   brackets, drawn lighter than the name, and the flag they fly, where they
   have any of them. The handicap comes first, and a comma stands between it
@@ -13,7 +13,7 @@ Feature: A tournament's players' page lists its players by name
   that one in brackets alone, and a player with neither has no brackets. Each
   leads to the player's own page, at the players' page's address followed by
   their slug, as "/2026/ac/spring-open/players/sam-someone"
-  (`addPlayer.feature`), which does not exist yet and so answers `404` until
+  (`add_player.feature`), which does not exist yet and so answers `404` until
   the feature that provides it lands.
 
   The tournament's name is in the header, so the content does not repeat it:

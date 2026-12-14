@@ -3,14 +3,14 @@ Feature: A tournament's Notes page lists its managers' notes
 
   A tournament's managers write notes to tell its players what they need to
   know as it is played: the format, a change to the order of play, the time
-  of lunch (`addManagerNote.feature`). The tournament's page has a section of
+  of lunch (`add_manager_note.feature`). The tournament's page has a section of
   them, Notes, at its address followed by "notes", as
   "/2026/ac/spring-open/notes" (`tournament.feature`). The page lists every
   note by its title, the most recently written first, so that today's news is
   at the top, each leading to its own page, where it is read (`note.feature`),
   and each saying how long ago it was written. A title is plain text, and is
   listed as the words it is, with any Markdown in it not drawn
-  (`ManagerNoteTitle.feature`). A tournament with no notes says it has none.
+  (`manager_note_title.feature`). A tournament with no notes says it has none.
 
   A reader needs to know when there is something new to read without opening
   every note to find out. So a note the reader has not read is marked with a

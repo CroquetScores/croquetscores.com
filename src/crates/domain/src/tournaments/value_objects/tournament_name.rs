@@ -1,14 +1,14 @@
 //! The name a tournament is known by.
 //!
 //! Between 3 and 254 characters, counted as a reader counts them, kept as it was typed
-//! less the whitespace at its ends as the old site takes it off. A name all in lower
-//! case or all in capitals looks like a mistake with the caps lock on and is refused.
-//! A tournament is found at an address made from its name, and a name with no letter or
-//! digit makes none, so it is refused too, so that the admin is told beside the name.
+//! less the whitespace at its ends. A name all in lower case or all in capitals looks
+//! like a mistake with the caps lock on and is refused. A tournament is found at an
+//! address made from its name, and a name with no letter or digit makes none, so it is
+//! refused too, so that the admin is told beside the name.
 
 use std::fmt;
 
-use crate::text::unicode::case::as_the_old_site_cases;
+use crate::text::unicode::case::as_unicode_17_cases;
 use crate::text::{can_make_a_slug, characters_in, trim};
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
@@ -20,16 +20,16 @@ const MOST_CHARACTERS: usize = 254;
 // so say nothing about how the name was typed: a name is all in one case only when it
 // has a letter that has one, which is where its other case differs from it.
 //
-// Asked of the text as the old site cases it (common/unicode/case.rs), whose Unicode is older
-// than the standard library's.
+// Asked of the text as Unicode 17.0 cases it (common/unicode/case.rs), which is older than
+// the standard library's.
 fn is_all_lower_case(text: &str) -> bool {
-    let text = as_the_old_site_cases(text);
+    let text = as_unicode_17_cases(text);
     let lower = text.to_lowercase();
     text == lower && lower != text.to_uppercase()
 }
 
 fn is_all_capitals(text: &str) -> bool {
-    let text = as_the_old_site_cases(text);
+    let text = as_unicode_17_cases(text);
     let upper = text.to_uppercase();
     text == upper && upper != text.to_lowercase()
 }

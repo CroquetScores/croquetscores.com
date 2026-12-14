@@ -1,6 +1,5 @@
 //! The offer to come in with Google, made by the register page and the sign in page alike, and
-//! what either may be told when Google did not let the reader in (auth/google.rs), as
-//! `googleOffer.ts` is for the TypeScript site.
+//! what either may be told when Google did not let the reader in (auth/google.rs).
 //!
 //! Here rather than with the way to Google, which sends a reader back to those pages and so names
 //! them: a page that named the way to Google in turn would have each of the two standing on the

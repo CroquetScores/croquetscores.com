@@ -1,9 +1,6 @@
 //! What the specs of the website alone share: the site started as a process, its test control,
 //! the browser, the world every scenario holds, and the steps and helpers more than one feature
-//! uses. Each module is the Rust of the file of `specs/web/support` named as it is, in Rust's
-//! casing, except `http`, `hooks`, `features` and `network`, which the TypeScript harness has no
-//! need of, and `ids`, `matching` and `page_reads`, which hold what the Rust steps each wrote for
-//! themselves where Playwright for TypeScript or the TypeScript steps needed nothing written.
+//! uses.
 pub mod admin_steps;
 pub mod answers;
 pub mod browser;

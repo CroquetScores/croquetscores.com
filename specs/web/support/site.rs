@@ -1,8 +1,8 @@
-//! The site the scenarios talk to, started as a process of its own over a database of its own,
-//! and known only by its address. Nothing of the site's code is loaded here: what is started is a
+//! The site the scenarios talk to, started as a process of its own over a database of its own, and
+//! known only by its address. Nothing of the site's code is loaded here: what is started is a
 //! program, and what it is told is settings, as a person deploying it would tell it. The program
-//! is the Rust site, built from the same workspace as this runner and found beside it, so that the
-//! site a run holds to these scenarios is the one in the working tree. The TypeScript harness's was `specs/web/support/site.ts`.
+//! is the site, built from the same workspace as this runner and found beside it, so that the site
+//! a run holds to these scenarios is the one in the working tree.
 //!
 //! One site and one database serve every scenario of a run, and each scenario begins by telling
 //! the site to forget what the last one left ([`forget`]), since starting a site takes longer than
@@ -72,7 +72,7 @@ static ANOTHER: tokio::sync::Mutex<Option<Another>> = tokio::sync::Mutex::const_
 /// reads from where its own scenario began ([`mark_the_log`]).
 static LOGGED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
-/// The root of the repository, where the site is run from, as the TypeScript one is.
+/// The root of the repository, where the site is run from.
 ///
 /// # Panics
 ///

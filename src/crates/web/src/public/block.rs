@@ -1,8 +1,7 @@
-//! A block's grid, at the block's own address, as `block.ts` is for the TypeScript site: its
-//! results as the old site showed them. A row for each player in the block's order, and a column
-//! for each in the same order, so that where a player's row meets their opponent's column are the
-//! games between them; then each player's totals and their place (block.feature). What every view
-//! of a competition shares is `competition_pages.rs`'s.
+//! A block's grid, at the block's own address: its results. A row for each player in the block's
+//! order, and a column for each in the same order, so that where a player's row meets their
+//! opponent's column are the games between them; then each player's totals and their place
+//! (block.feature). What every view of a competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 

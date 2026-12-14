@@ -3,7 +3,7 @@ Feature: A player's page lists the tournaments they have played in
 
   A player has a page at "/players" followed by their slug, as
   "/players/sam-someone", which a search leads to (`search.feature`,
-  `websitePlayers.feature`). It is the person's and not a tournament's: a
+  `website_players.feature`). It is the person's and not a tournament's: a
   player who has played in a dozen tournaments has one page, at the address
   their world ranking name makes, and a tournament's own page for them stays
   where it was, at the tournament's address followed by "players" and their
@@ -11,7 +11,7 @@ Feature: A player's page lists the tournaments they have played in
 
   The page is headed by the player's name, as the tournament that started most
   recently wrote their world ranking name, and has a table of the tournaments
-  they have played in (`PlayerOfWebsite.feature`): two columns, "Date" and
+  they have played in (`player_of_website.feature`): two columns, "Date" and
   "Tournament", with a row for each tournament, once, however many of its
   competitions they are in. The date is the days the tournament runs, written
   as the home page's lists write them with the year after, as "03-05 Oct 2026",
@@ -20,22 +20,22 @@ Feature: A player's page lists the tournaments they have played in
   address followed by "players" and the player's slug there, as
   "/2026/ac/spring-open/players/sam-someone".
 
-  The rows begin with the tournament that started most recently first, which
-  is the table sorted by its dates from the newest to the oldest, and says so.
-  The headings are links that sort the table, as
+  The rows begin with the tournament that started most recently first, which is
+  the table sorted by its dates from the newest to the oldest, and says so. The
+  headings are links that sort the table, as
   "/players/sam-someone?sort=tournament&order=asc&keep=tournaments" and
   "/players/sam-someone?sort=date&order=asc&keep=tournaments": forms of the
   page's own, so that they need no scripting. What the address says beside the
-  sorting is how the page knows the heading was pressed and the sorting is
-  to be remembered on the device (`rememberedSorting.feature`); the address a
-  reader is left at has the sorting and not that, and can be kept or sent. A heading the table is not
-  sorted by sorts it its way first: Tournament from A to Z, and Date from the
-  newest to the oldest. The heading the table is sorted by sorts it the other
-  way. Names are put in order by their letters with case and accents set
-  aside; tournaments are put in order by the day they start and then by the
-  day they finish. The headings say which way the table is sorted, to a reader
-  who cannot see it, and show an arrow beside the one it is sorted by. The
-  order the page begins with is the page's own address, with no sort. A sort
+  sorting is how the page knows the heading was pressed and the sorting is to be
+  remembered on the device (`remembered_sorting.feature`); the address a reader
+  is left at has the sorting and not that, and can be kept or sent. A heading
+  the table is not sorted by sorts it its way first: Tournament from A to Z, and
+  Date from the newest to the oldest. The heading the table is sorted by sorts
+  it the other way. Names are put in order by their letters with case and
+  accents set aside; tournaments are put in order by the day they start and then
+  by the day they finish. The headings say which way the table is sorted, to a
+  reader who cannot see it, and show an arrow beside the one it is sorted by.
+  The order the page begins with is the page's own address, with no sort. A sort
   the page does not have is that order, and is not a page that is not there. An
   order that is not one is ascending.
 

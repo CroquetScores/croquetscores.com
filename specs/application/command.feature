@@ -14,10 +14,8 @@ Feature: What every command says about itself
 
   A command cannot be made without saying when it was asked for: it is given a
   moment, and nothing that might not be one. That is why the mediator does not
-  ask: by the time a command reaches it, it can say when. The TypeScript site
-  refuses a command made without a moment, with "Command.RequestedAtMissing",
-  since nothing there stops one being made; here nothing can be made without
-  one, so there is nothing to refuse, and no scenario of it.
+  ask: by the time a command reaches it, it can say when. A command cannot be
+  made without a moment, so there is nothing to refuse, and no scenario of it.
 
   When it was asked for is a read-only date, and who asked, when anybody did, is
   an account's id, read as one. Neither is anything else that could be passed

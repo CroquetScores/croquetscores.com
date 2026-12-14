@@ -1,12 +1,12 @@
 Feature: The tournaments played in countries the world rankings do not list
 
-  The world rankings keep a list of the events they have ranked for
-  Association Croquet and another for Golf Croquet, and each names the
-  countries it has (`specs/infrastructure/file_world_ranking_countries.feature`). The import takes a
-  tournament's country from them where it can (`WorldRankingEvents.feature`),
-  so a tournament played in a country the list of its own sport does not name
-  is one whose country is worth an administrator's checking
-  (`countries.feature`). The application answers them.
+  The world rankings keep a list of the events they have ranked for Association
+  Croquet and another for Golf Croquet, and each names the countries it has
+  (`specs/infrastructure/file_world_ranking_countries.feature`). The import
+  takes a tournament's country from them where it can
+  (`file_world_ranking_countries.feature`), so a tournament played in a country
+  the list of its own sport does not name is one whose country is worth an
+  administrator's checking (`countries.feature`). The application answers them.
 
   A tournament is judged by the list of its own sport: a country only the
   Golf Croquet list names is not one an Association Croquet tournament was
@@ -14,11 +14,11 @@ Feature: The tournaments played in countries the world rankings do not list
   cannot be judged, so its tournaments are not answered.
 
   Each is answered with its name, the code of its country, the country's
-  name, and where it is found, as "2026/ac/spring-open", which is also where
-  the old site had it. They are answered in order of their country's name,
-  those of one country by the day they started and then by name, so that the
-  order does not change from one visit to the next. An archived tournament is
-  not answered, since it is not one a reader is sent to.
+  name, and where it is found, as "2026/ac/spring-open". They are answered in
+  order of their country's name, those of one country by the day they started
+  and then by name, so that the order does not change from one visit to the
+  next. An archived tournament is not answered, since it is not one a reader
+  is sent to.
 
   Only an administrator can ask: anybody else is refused with
   `Account.NotAnAdministrator`.

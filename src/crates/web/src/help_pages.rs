@@ -74,8 +74,7 @@ fn resolved(folder: &str, target: &str) -> String {
             _ => parts.push(part),
         }
     }
-    // A path that ends in a slash keeps it, as Node's path.posix.normalize keeps it for the
-    // TypeScript site, so that a link to a folder leads where it leads there.
+    // A path that ends in a slash keeps it, so that a link to a folder leads to the folder.
     let ending = if target.ends_with('/') { "/" } else { "" };
     if parts.is_empty() {
         format!(".{ending}")

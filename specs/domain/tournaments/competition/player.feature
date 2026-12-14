@@ -10,26 +10,26 @@ Feature: A player in a competition
   A player in a competition has an order, which is where they come when the
   competition lists its players, lowest first. A player entered is given the
   order the tournament player has in the tournament, or the order just after
-  it where that is taken (`enterPlayer.feature`), so that the competition
+  it where that is taken (`enter_player.feature`), so that the competition
   starts with its players in the tournament's order. The orders are spaced
   10,000 apart there, so that a player can later be put between two others
   without either of them moving. A player who withdraws is put last: the
   competition gives them the order after every player there, 10,000 more than
   the highest order there is, so that they come after every player still
-  playing (`withdrawPlayer.feature`). Their order still counts, so that no
+  playing (`withdraw_player.feature`). Their order still counts, so that no
   order is ever given twice to two players in the one competition. A player
   removed is gone, and their order with them. An order is a whole number from
   1 up.
 
   A player may carry results forward into the competition: the matches, games
-  and hoops they bring from play it did not score (`CarryForward.feature`).
+  and hoops they bring from play it did not score (`carry_forward.feature`).
   It is the player's in this competition and no other, since the same person
   can bring something to one competition and nothing to the next. A player
   entered carries nothing forward, and is given a carry forward afterwards,
   which says all six counts again, so a count left out of it is taken away.
   The player given one is the same player, with the same order. Whether a
   competition has any standings for a carry forward to begin is the
-  competition's to say (`changeCarryForward.feature`).
+  competition's to say (`change_carry_forward.feature`).
 
   A player can withdraw: they stay in the competition, with their games, but
   play no more of it. A withdrawn player can have their withdrawal reversed,
@@ -43,7 +43,7 @@ Feature: A player in a competition
   entered again as anybody can. A player who has any games in use in the
   competition cannot be removed, since the games would then be against
   somebody who is no longer there; an archived game does not count
-  (`removePlayer.feature`). A withdrawn player cannot be removed either, since 
+  (`remove_player.feature`). A withdrawn player cannot be removed either, since 
   withdrawing is what is done to somebody who has played, and their withdrawal
   is reversed first. The games are the competition's to know, not the 
   player's, so the competition says whether the player has any when it asks 
@@ -52,7 +52,7 @@ Feature: A player in a competition
   A player whose tournament player is archived is removed from the
   competition whether or not they have withdrawn, since an archived
   tournament player is in no competition, and there is nobody to reverse the
-  withdrawal first (`removeArchivedPlayer.feature`). One with games still
+  withdrawal first (`remove_archived_player.feature`). One with games still
   cannot be.
 
   Asking for what a player already is — withdrawing one who has withdrawn,
@@ -66,14 +66,11 @@ Feature: A player in a competition
 
   Two players in a competition are the same player when their ids are.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
-  said in milliseconds), except the scenarios "A player can be made after a player whose order
-  was refused" and "A player whose withdrawal is reversed can be given the carry forward refused
-  them", which are the port's own and have no counterpart in the old site's specs: they hold the
-  step definitions to forgetting a refusal once something is asked after it. The port has to
-  keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a
-  line break \n.
+  A moment is said in milliseconds. The scenarios "A player can be made after a
+  player whose order was refused" and "A player whose withdrawal is reversed can
+  be given the carry forward refused them" hold the step definitions to
+  forgetting a refusal once something is asked after it. A character that cannot
+  be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Rule: A player in a competition is one of the tournament's players
 

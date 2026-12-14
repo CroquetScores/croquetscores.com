@@ -1,6 +1,5 @@
 //! The API keys page, in a real browser. A label is typed as a reader types it, the box for
-//! writing is ticked, and the dialog submitted by its button. The TypeScript steps were
-//! `specs/web/public/api-keys/apiKeys.steps.ts`.
+//! writing is ticked, and the dialog submitted by its button.
 use std::time::Duration;
 
 use cucumber::{given, then, when};
@@ -590,8 +589,8 @@ async fn the_key_on_the_page_was_made_on_a_date_written_for(
         .expect("the date read")
         .expect("The date says no moment.");
     // Written for the region by the browser's own knowledge of how each region writes a date,
-    // asked of it with the region named, as the TypeScript steps ask Node's: the crate has no
-    // such knowledge of its own, and both are the same table of the world's regions.
+    // asked of it with the region named: the crate has no such knowledge of its own, and the
+    // browser's is the same table of the world's regions as the site's.
     let expected: String = world
         .page()
         .evaluate(

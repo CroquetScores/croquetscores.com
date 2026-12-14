@@ -1,11 +1,10 @@
 //! The pool the site's connections to its database are taken from (`pool.feature`).
 //!
 //! A database named localhost is on the computer the site runs on, so `127.0.0.1` reaches the same
-//! one. It is said that way because localhost is looked up as `::1` before `127.0.0.1` where a computer
-//! lists them in that order, Windows with Docker Desktop among them, and nothing answers on `::1`, so
-//! every new connection waits there first. That was about a fifth of the time the TypeScript site's
-//! scenarios spent, and the address is read here as that site reads it, so that one setting names
-//! one database to both.
+//! one. It is said that way because localhost is looked up as `::1` before `127.0.0.1` where a
+//! computer lists them in that order, Windows with Docker Desktop among them, and nothing answers
+//! on `::1`, so every new connection waits there first. That was about a fifth of the time the
+//! scenarios spent.
 //!
 //! Only localhost, and only by name: any other host was chosen by whoever set the site up. Not done
 //! for production alone because nothing here says which is which, and it is the same computer either
@@ -14,8 +13,8 @@
 //!
 //! Nor where the connection is encrypted: it may check the name it connects to against the name its
 //! certificate was made out to, and a certificate made out to localhost does not match `127.0.0.1`.
-//! Every mode but `disable` is left, the ones that check no name included, as the TypeScript site
-//! leaves them: a wait is better than working out which modes a driver checks under.
+//! Every mode but `disable` is left, the ones that check no name included: a wait is better than
+//! working out which modes a driver checks under.
 
 use std::time::Duration;
 
@@ -29,8 +28,8 @@ use url::Url;
 /// or a rebuild, can say its own.
 pub const DEFAULT_CONNECTION_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// How many connections a pool holds when the site is not told. It is the TypeScript site's number,
-/// said here so that the setting means the same to both when it is left out.
+/// How many connections a pool holds when the site is not told. Ten, said here so that the setting
+/// means the same when it is left out.
 pub const DEFAULT_CONNECTION_LIMIT: u32 = 10;
 
 /// What a pool is made with besides its address.
@@ -52,15 +51,15 @@ impl Default for PoolSettings {
 }
 
 // The settings an address asks for encryption by: the one Postgres's own programs read, the two
-// ways the Rust driver spells it, and the TypeScript driver's own, which the Rust one passes over
-// and which still says what whoever wrote the address meant.
+// ways the Rust driver spells it, and `ssl`, which the Rust driver passes over and which still
+// says what whoever wrote the address meant.
 //
 // Any of them asking is enough where a setting is written twice, since the driver takes the last
-// and the TypeScript site reads the first, and a wait costs less than a connection refused.
+// and another reader the first, and a wait costs less than a connection refused.
 //
-// Only the address is read, as the TypeScript site reads only the address: a mode named by the
-// PGSSLMODE of the environment, which the driver falls back on, is not seen here. Whoever wants
-// localhost connected to by name says so in the address.
+// Only the address is read: a mode named by the PGSSLMODE of the environment, which the driver
+// falls back on, is not seen here. Whoever wants localhost connected to by name says so in the
+// address.
 fn asks_for_encryption(url: &Url) -> bool {
     url.query_pairs().any(|(name, value)| match &*name {
         "sslmode" | "ssl-mode" => value != "disable",
@@ -97,9 +96,8 @@ pub fn connected_to(address: &str) -> String {
 /// is: the driver starts the pool's upkeep as the pool is made, and panics where there is no
 /// runtime to start it on.
 ///
-/// The TypeScript site's pool is also told what to do when a connection sitting idle fails, since
-/// its driver ends the process otherwise. This driver discards such a connection and opens another
-/// when one is next wanted, so there is nothing to be told.
+/// This driver discards such a connection and opens another when one is next wanted, so there is
+/// nothing to be told.
 ///
 /// # Errors
 ///

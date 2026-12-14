@@ -1,11 +1,10 @@
 Feature: The IP address a request is counted as coming from
 
   Two of the site's limits count by the IP address a request came from: how
-  often one address may ask for a way back in (the TypeScript site's
-  `forgotPassword.feature`), and how often signing in may fail from one (its
-  `signIn.feature`). Each is worth exactly as much as the address it counts,
-  and where that address is read from depends on what sits in front of the
-  site.
+  often one address may ask for a way back in, and how often signing in may
+  fail from one (its `sign_in.feature`). Each is worth exactly as much as the
+  address it counts, and where that address is read from depends on what
+  sits in front of the site.
 
   With nothing in front, it is the address the connection came in on, and that
   is the truth of it: whoever is asking is at the other end.
@@ -22,10 +21,9 @@ Feature: The IP address a request is counted as coming from
 
   So the site is told which proxy to believe, and believes a forwarded address
   from that proxy and from nowhere else. It is a setting on whatever serves the
-  site, like the host the site answers to (the TypeScript site's
-  `crossSite.feature`), and it belongs on the same deployment checklist. In
-  development nothing sits in front, so it stays blank, and the connection's
-  address is the reader's.
+  site, like the host the site answers to, and it belongs on the same
+  deployment checklist. In development nothing sits in front, so it stays
+  blank, and the connection's address is the reader's.
 
   The setting names the proxy rather than answering yes or no, because yes is
   the dangerous answer: yes believes every sender, which is the state described
@@ -36,8 +34,7 @@ Feature: The IP address a request is counted as coming from
   with, the host it was addressed to among it, which is a second reason to name
   what is believed rather than to trust whatever connects. The host it was
   addressed to decides which website a request is for, and so what the site
-  does with it is the TypeScript site's `unknownHost.feature`'s and
-  `crossSite.feature`'s.
+  does with it.
 
   Only the setting being refused is here, which is the config loader's. Where the
   address is read from is asked of the running site, in

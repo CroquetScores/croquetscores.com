@@ -1,6 +1,5 @@
 //! The box on the forms that ask a reader to agree to the terms for those who write: ticked as a
-//! reader ticks it, and asked of what it is labelled and where its link leads. The TypeScript
-//! harness's was `specs/web/support/termsBox.ts`.
+//! reader ticks it, and asked of what it is labelled and where its link leads.
 use cucumber::{given, then, when};
 use serde::Deserialize;
 
@@ -9,8 +8,7 @@ use super::world::WebWorld;
 
 const BOX: &str = r#"section.dialog input[type="checkbox"][name="termsOfUse"]"#;
 
-// Said as a Given by the features and defined as a When by the TypeScript harness, so it is
-// given both.
+// Said as a Given by some features and as a When by others, so it is given both.
 #[given("the terms of use are agreed to")]
 #[when("the terms of use are agreed to")]
 async fn the_terms_of_use_are_agreed_to(world: &mut WebWorld) {

@@ -21,24 +21,19 @@ Feature: The part of an address that names a thing
   that making a slug would have given is read as one. Whether a slug is taken
   already is not the slug's to know, and is asked by whatever it names.
 
-  This is the old site's behaviour, and the port has to give the same slug for a
-  name and refuse the same writings, since what it makes is read by the old site
-  after a rollback. The names after
-  the first six are the ones that were not obvious, taken from what the old site
-  made of them.
+  The names after the first six are the ones that were not obvious.
 
-  The port is on a newer Unicode than the old site, which knows 17.0 and no more.
-  A character added to Unicode since is nothing to the old site, not a letter, a
-  mark or a number, so it is where a name is broken, as a space is. The port is held
-  to the same: it takes such a character for what the old site does, before it takes
-  a name apart, and not for the letter that its own, newer, tables make of it. Which
-  characters are part of a word is taken from the old site's own runtime and not
-  from a library's table, for the same reason: a library a version behind would
-  have refused a slug the old site made, and one ahead would have made one the old
-  site refuses. When the old site's runtime moves to a newer Unicode, what it does
-  not know moves with it, and the tables are made again, and the characters named in
-  the examples below are found again by making a slug of every code point there is on
-  both and listing those that differ.
+  A slug is made by Unicode 17.0 and no later, since a slug is kept and a name
+  has to make the slug it always made. A character added to Unicode since is
+  nothing to a slug, not a letter, a mark or a number, so it is where a name is
+  broken, as a space is. It is taken for that before a name is taken apart, and
+  not for the letter that Rust's own, newer, tables make of it. Which characters
+  are part of a word is taken from Unicode 17.0's own tables and not from a
+  library's, for the same reason: a library a version behind would refuse a slug
+  the site made, and one ahead would make one the site refuses. Were the site to
+  move to a newer Unicode, the tables would be made again, and the characters
+  named in the examples below found again by making a slug of every code point
+  there is under both and listing those that differ.
 
   Rule: A slug is made from a name
 
@@ -88,11 +83,11 @@ Feature: The part of an address that names a thing
 
       Examples:
         | name         | slug     | because                                            |
-        | a՘b       | a-b      | Armenian, and a letter to the port's own tables    |
-        | a₝b       | a-b      | a subscript, and a letter to the port's own tables |
-        | a꟝b       | a-b      | Latin, and a letter to the port's own tables       |
-        | a𝚦b      | a-b      | mathematical, and a letter to the port's own tables |
-        | a𝿟b      | a-b      | in a block of them, and one the port's own tables decompose |
+        | a՘b       | a-b      | Armenian, and a letter to Rust's own tables        |
+        | a₝b       | a-b      | a subscript, and a letter to Rust's own tables     |
+        | a꟝b       | a-b      | Latin, and a letter to Rust's own tables           |
+        | a𝚦b      | a-b      | mathematical, and a letter to Rust's own tables     |
+        | a𝿟b      | a-b      | in a block of them, and one Rust's own tables decompose     |
         | a𝿿b      | a-b      | the last of that block                             |
         | Cup ꟝      | cup      | one at the end leaves no hyphen                    |
         | Zoë ֋ Open | zoe-open | one between words is a break                       |
@@ -101,7 +96,7 @@ Feature: The part of an address that names a thing
       When a slug is made from the name "𝿟𝿑"
       Then it is refused for breaking "Slug.Empty"
 
-    Scenario Outline: Each character found by comparing every one with the old site is a break
+    Scenario Outline: Each character found by comparing Unicode 17.0 with Rust's tables is a break
       When a slug is made from the name with the character <code point> between two letters
       Then the slug is written "a-b"
 

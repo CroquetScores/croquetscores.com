@@ -2,8 +2,8 @@
 Feature: The page where an administrator judges a national or an international tournament
 
   The administrator is emailed when a tournament is added or edited as a
-  national or an international event (`CreateTournament.feature`,
-  `UpdateTournament.feature`), and the email links to this page, at
+  national or an international event (`create_tournament.feature`,
+  `update_tournament.feature`), and the email links to this page, at
   /admin/administrator/notable-tournament?url=2026/ac/spring-open, where the
   tournament is named as it is anywhere else, by its year, its sport and its
   slug. It is one of the administrator's pages (`administrator.feature`), and
@@ -18,7 +18,7 @@ Feature: The page where an administrator judges a national or an international t
   button takes the status away: "Remove national event status" or "Remove
   international event status", whichever the tournament has. It asks first,
   in a modal dialog, since the tournament's managers are emailed
-  (`RemoveNotableStatus.feature`) and that cannot be taken back. Yes takes the
+  (`remove_notable_status.feature`) and that cannot be taken back. Yes takes the
   status away; Cancel leaves everything as it was. Once the status is gone the
   page says the tournament is neither, and offers no button, as it does for a
   tournament that never had one.

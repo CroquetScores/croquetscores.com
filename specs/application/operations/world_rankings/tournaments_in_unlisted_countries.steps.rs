@@ -18,14 +18,14 @@ mod confirming;
 #[path = "../../../infrastructure/support/database.rs"]
 #[allow(dead_code)]
 mod database;
+#[path = "../../../infrastructure/support/imported_passwords.rs"]
+#[allow(dead_code)]
+mod imported_passwords;
 #[path = "../../../infrastructure/support/kept_accounts.rs"]
 #[allow(dead_code)]
 mod kept_accounts;
 #[path = "../../support/listing_tournaments_in_unlisted_countries.rs"]
 mod listing_tournaments_in_unlisted_countries;
-#[path = "../../../infrastructure/support/old_site.rs"]
-#[allow(dead_code)]
-mod old_site;
 #[path = "../../support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;

@@ -3,7 +3,7 @@ Feature: The API takes a game in an Advantage competition as hoops and targets
 
   A game in a competition played as Advantage Golf Croquet is entered as the
   hoops and the target of each side, and kept as the scoring fractions they
-  make (`AddGame.feature`), so a request to add or correct one carries
+  make (`add_game.feature`), so a request to add or correct one carries
   `winnerHoops`, `winnerTarget`, `loserHoops` and `loserTarget`, and one for
   any other competition carries the scores as it always did. The competition
   says which it is, and a request that is the other kind is refused, with
@@ -12,7 +12,7 @@ Feature: The API takes a game in an Advantage competition as hoops and targets
 
   What a scoring fraction refuses is told to the caller by its code, as any
   refusal is, so that the dialog can say it beside the field it is about
-  (`ScoringFraction.feature`). A competition's games are listed with the hoops
+  (`scoring_fraction.feature`). A competition's games are listed with the hoops
   and targets each was entered as, which the dialog that corrects one begins
   on. Nobody but the tournament's managers and scorers can do any of this,
   as for any other game.
@@ -93,7 +93,7 @@ Feature: The API takes a game in an Advantage competition as hoops and targets
   Rule: A w typed after a side's hoops or its target declares that side the winner
 
     The four are sent as they were typed, and the site reads the hoops and the
-    target from them (`AddGame.feature`).
+    target from them (`add_game.feature`).
 
     Scenario Outline: A game on equal fractions is kept as the winner's where a w is typed
       When a request as "croquetscores.com" adds the game of "Sam Someone" beating "Alex Another" <winner> to 4 of 8 in "Block A"

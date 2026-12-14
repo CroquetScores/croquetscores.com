@@ -53,7 +53,7 @@ use crate::kept_accounts::{Keeping, KeptAccounts, RecordingSender, RecordingWrit
 /// The moment a scenario that names none is at.
 const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 
-/// The features write a moment as the old site's tests do, without the milliseconds.
+/// The features write a moment without the milliseconds.
 ///
 /// # Panics
 ///
@@ -589,13 +589,13 @@ async fn an_account_for(world: &mut Accounts, address: String) {
     world.register(&address, AccountId::mint()).await;
 }
 
-/// Brings an account at `address` over from the old site, and keeps it.
+/// Brings an account at `address` over in the import, and keeps it.
 ///
 /// # Panics
 ///
 /// Where `address` is not an email address, or the scenario's database cannot be made. Otherwise
 /// never in practice: only where `Account::bring_over` does, and it says why it does not.
-#[given(expr = "an account for {string} is brought over from the old site")]
+#[given(expr = "an account for {string} is brought over by the import")]
 async fn brought_over(world: &mut Accounts, address: String) {
     world.ensure().await;
     let account = Account::bring_over(
@@ -603,7 +603,7 @@ async fn brought_over(world: &mut Accounts, address: String) {
         &PersonName::new("Sam Someone").expect("a name"),
         &EmailAddress::new(&address).expect("an email address"),
         &world.hash(&address),
-        "the old site's hash",
+        "the imported hash",
         world.moment(),
     );
     world.keep(account, Some(&address)).await;
@@ -2470,7 +2470,7 @@ async fn given_up(world: &mut Accounts, kind: String, to: String) {
     assert_eq!(given_up, 1, "{kind} for {to} is not given up: {emails:?}");
 }
 
-// What the scenarios added in the Rust port ask -----------------------------------
+// What the later scenarios ask ------------------------------------------------------
 
 /// Appends the same account's registering twice, each as the first event of its stream, in a
 /// request of its own, both underway at once, and keeps how each was answered.
@@ -2717,13 +2717,13 @@ async fn reserved_for_a_new_account(world: &mut Accounts, address: String) {
     world.reserved = Some(id);
 }
 
-/// Brings the account `address` was reserved for over from the old site, and keeps it.
+/// Brings the account `address` was reserved for over in the import, and keeps it.
 ///
 /// # Panics
 ///
 /// Where no address was reserved, `address` is not an email address, or nothing keeps accounts yet.
 /// Otherwise never in practice: only where `Account::bring_over` does, and it says why it does not.
-#[given(expr = "that account is brought over from the old site at {string}")]
+#[given(expr = "that account is brought over by the import at {string}")]
 async fn that_account_brought_over(world: &mut Accounts, address: String) {
     let id = world.reserved.clone().expect("No address was reserved.");
     let account = Account::bring_over(
@@ -2731,7 +2731,7 @@ async fn that_account_brought_over(world: &mut Accounts, address: String) {
         &PersonName::new("Sam Someone").expect("a name"),
         &EmailAddress::new(&address).expect("an email address"),
         &world.hash(&address),
-        "the old site's hash",
+        "the imported hash",
         world.moment(),
     );
     world.keep(account, Some(&address)).await;

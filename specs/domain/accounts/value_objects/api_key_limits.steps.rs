@@ -42,8 +42,8 @@ impl Limits {
     }
 }
 
-/// The old site's kind of number, which is more than the digits a scenario writes: not a number
-/// at all, and infinity.
+/// A floating point number, which is more than the digits a scenario writes: not a number at
+/// all, and infinity.
 ///
 /// # Panics
 ///

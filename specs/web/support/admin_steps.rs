@@ -3,11 +3,11 @@
 //! what the site tells of them. Who and what is meant is found by the name the scenario gave: a
 //! tournament by its name, and everything in it by its name in the tournament, from what the site
 //! says the tournament holds, so that what was made through a page is found as well as what was
-//! made through the control. The TypeScript harness's was `specs/web/support/adminSteps.ts`.
+//! made through the control.
 //!
 //! What is looked for in what the site says is said as an error rather than a panic where it is
 //! looked for again and again ([`retried`]), so that what was made a moment ago through a page is
-//! given the time to be kept, as the TypeScript harness gives it by catching what it threw.
+//! given the time to be kept.
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -236,8 +236,7 @@ async fn has_paired_the_players(
 }
 
 // A player of the tournament who represents a club, whatever else they are called. Counted over
-// the whole run, as the TypeScript harness counts in its module, so that no two are called the
-// same.
+// the whole run, so that no two are called the same.
 static REPRESENTED: AtomicU32 = AtomicU32::new(0);
 
 #[given(expr = "a player of {string} represents {string}")]

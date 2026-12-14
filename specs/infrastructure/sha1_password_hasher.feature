@@ -1,11 +1,11 @@
-Feature: Checking a password the way the old site did
+Feature: Checking a password against an imported SHA-1 hash
 
-  The accounts brought over from the old site bring hashes the old site made,
-  and a password can only be checked against one by doing exactly what the old
-  site did. This is that, and nothing more: it is used only to check a password
-  against a hash imported from the old site, and goes when none are left.
+  The accounts brought over by the import bring hashes the sites they came from
+  made, and a password can only be checked against one by doing exactly what
+  those sites did. This is that, and nothing more: it is used only to check a
+  password against an imported hash, and goes when none are left.
 
-  The old site hashed a password with SHA-1, over the account's own salt
+  Those sites hashed a password with SHA-1, over the account's own salt
   followed by the password with a salt shared by the whole site added to its
   end, the password written as UTF-16 with the low byte first. The account's
   salt is sixteen random bytes. It kept the two together in one string of 52
@@ -13,21 +13,21 @@ Feature: Checking a password the way the old site did
   hash, then the other 20 of the salt. The site-wide salt is a setting, like
   any other secret, and is never written into the repository.
 
-  The old site did nothing to a password before hashing it: no trimming, no
-  change of case, and no treating an accent the same however it was typed. So
-  neither does this. A password with an accent in it matches only as it was
-  typed on the old site, which is why the new site's way of taking accents is
-  not applied before it.
+  They did nothing to a password before hashing it: no trimming, no change of
+  case, and no treating an accent the same however it was typed. So neither
+  does this. A password with an accent in it matches only as it was typed
+  before the import, which is why the site's way of taking accents is not
+  applied before it.
 
   The pairs of passwords and hashes here were made by the .NET Framework
-  itself, with the old site's own code and a salt made up for these scenarios,
-  so that the scenarios hold this to what the old site did rather than to
+  itself, with those sites' own code and a salt made up for these scenarios,
+  so that the scenarios hold this to what those sites did rather than to
   somebody's reading of it, and the real site-wide salt stays out of them.
 
   Background:
-    Given the old site's hasher, with the site-wide salt "{00000000-5CE4-4A10-8000-000000000001}"
+    Given the SHA-1 hasher, with the site-wide salt "{00000000-5CE4-4A10-8000-000000000001}"
 
-  Rule: A password matches the hash the old site made of it
+  Rule: A password matches the imported hash of it
 
     Scenario: A password matches its old hash
       When "correct horse battery staple" is checked against the old hash "AAECmBF4MaltcWJT64kXAT85IblmL+A=AwQFBgcICQoLDA0ODw=="
@@ -45,7 +45,7 @@ Feature: Checking a password the way the old site did
       When "correct horse battery staple " is checked against the old hash "AAECmBF4MaltcWJT64kXAT85IblmL+A=AwQFBgcICQoLDA0ODw=="
       Then it does not match
 
-  Rule: A password with an accent matches only as it was typed on the old site
+  Rule: A password with an accent matches only as it was typed before the import
 
     Scenario: An accent typed as part of its letter matches the hash made that way
       When "café au lait" with its accent typed as part of the letter is checked against the old hash "AAEChO7uo/Kk+9LYlDio7vpD8JoYS6Y=AwQFBgcICQoLDA0ODw=="
@@ -62,23 +62,23 @@ Feature: Checking a password the way the old site did
   Rule: The site-wide salt is part of every hash
 
     Scenario: A password checked with a different site-wide salt does not match
-      Given the old site's hasher, with the site-wide salt "{00000000-5CE4-4A10-8000-000000000002}"
+      Given the SHA-1 hasher, with the site-wide salt "{00000000-5CE4-4A10-8000-000000000002}"
       When "correct horse battery staple" is checked against the old hash "AAECmBF4MaltcWJT64kXAT85IblmL+A=AwQFBgcICQoLDA0ODw=="
       Then it does not match
 
-    Scenario: The old site's hasher cannot be made without a site-wide salt
-      When the old site's hasher is made with no site-wide salt
-      Then it is refused with "OldSitePassword.SaltMissing"
+    Scenario: The SHA-1 hasher cannot be made without a site-wide salt
+      When the SHA-1 hasher is made with no site-wide salt
+      Then it is refused with "Sha1Password.SaltMissing"
 
     Scenario: A site-wide salt of only spaces is no salt
-      When the old site's hasher is made with the site-wide salt "   "
-      Then it is refused with "OldSitePassword.SaltMissing"
+      When the SHA-1 hasher is made with the site-wide salt "   "
+      Then it is refused with "Sha1Password.SaltMissing"
 
-  Rule: An old hash that is not the old site's shape cannot be read
+  Rule: An old hash that is not an imported hash's shape cannot be read
 
     Scenario Outline: An old hash of the wrong shape is refused
       When the old hash "<hash>" is read
-      Then it is refused with "OldSitePassword.Unreadable"
+      Then it is refused with "Sha1Password.Unreadable"
 
       Examples:
         | hash                                                  |

@@ -127,8 +127,8 @@ fn by_who_beat_who<'a>(
         .iter()
         .map(|player| (player.id.as_str(), 0))
         .collect();
-    // Both read before either is written, as the TypeScript does, so that a match somebody is
-    // said to have won against themselves counts against them as it does there.
+    // Both read before either is written, so that a match somebody is said to have won
+    // against themselves counts against them as it does there.
     for decided in matches {
         let (Some(&won), Some(&lost)) = (
             net.get(decided.winner.as_str()),

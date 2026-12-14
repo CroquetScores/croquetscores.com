@@ -1,12 +1,12 @@
 @postgres
 Feature: Finding what players represent that a name typed may be
 
-  A player's dialog asks what the player represents (`player.feature` of the
-  TypeScript site): a club, a region, a country, or anything else a manager
-  cares to write. The same clubs are written again and again across a season's
-  tournaments, and written a little differently each time, so the field offers
-  what players have been added representing as it is typed, and a manager
-  takes the club as it has been written before rather than typing it out.
+  A player's dialog asks what the player represents: a club, a region, a
+  country, or anything else a manager cares to write. The same clubs are
+  written again and again across a season's tournaments, and written a little
+  differently each time, so the field offers what players have been added
+  representing as it is typed, and a manager takes the club as it has been
+  written before rather than typing it out.
 
   This is what is asked: the things players represent, from every tournament
   on the site, whatever its sport and whoever manages it, whose words the

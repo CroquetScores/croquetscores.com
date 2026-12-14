@@ -31,7 +31,7 @@ Feature: Registering an account
       email and finds the address is theirs already wants the way in rather
       than the way to register. It is a link to the site's own sign in page,
       made from the site's address by the writer, which is where every link to
-      a page of this site's is made (`emailWriter.feature`); registering mints
+      a page of this site's is made (`email_writer.feature`); registering mints
       nothing for it, because there is nothing to confirm and nothing to
       expire. Nothing about the account changes.
 

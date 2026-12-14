@@ -3,8 +3,7 @@
 //! a bar looked at too soon is not yet there, and would read as one with nothing in it.
 //!
 //! Whether a section is marked as the page being read is asked as the public side's section bar
-//! is (`navigation.steps.rs`), since it is the same bar. The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/TournamentSections.steps.ts`.
+//! is (`navigation.steps.rs`), since it is the same bar.
 use cucumber::then;
 use playwright_rs::BoundingBox;
 
@@ -27,7 +26,7 @@ async fn drawn(world: &WebWorld) {
 }
 
 // Measured once it is on the page, since Playwright for Rust does not wait for it before it
-// measures, as Playwright for TypeScript does.
+// measures, as Playwright for JavaScript does.
 async fn box_of(world: &WebWorld, label: &str) -> BoundingBox {
     drawn(world).await;
     let found = world.page().locator(section(label));

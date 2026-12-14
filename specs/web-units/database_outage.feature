@@ -2,7 +2,7 @@ Feature: The administrator is told when the database cannot be reached
 
   When a request finds the database gone, the site answers the reader that it
   is unavailable, and the administrator is told by email. What answers the
-  reader is said elsewhere (`databaseUnavailable.feature`); this is the
+  reader is said elsewhere (`database_unavailable.feature`); this is the
   telling.
 
   Every other email the site sends goes through the email queue, which is in

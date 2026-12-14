@@ -3,13 +3,13 @@ Feature: A test of a tournament played by teams, for anybody to read
 
   A test is a match between two teams of a tournament played by teams, its
   matches each between a player of one team and a player of the other. Its
-  pages show it two ways, as the old site's did: as a grid of its matches
-  (`test.feature`) and in order of play (`orderOfPlay.feature`). The
-  application answers both: the test, found by its slug, with its two teams,
-  the first first, by their names and their short names; what each of its
-  matches is the best of; each match played, with its two sides and its
-  games; how many matches, games and hoops each team has; and every game of
-  the test in use, in the order they were added, each with when it was added.
+  pages show it two ways: as a grid of its matches (`test.feature`) and in
+  order of play (`order_of_play.feature`). The application answers both: the
+  test, found by its slug, with its two teams, the first first, by their
+  names and their short names; what each of its matches is the best of; each
+  match played, with its two sides and its games; how many matches, games and
+  hoops each team has; and every game of the test in use, in the order they
+  were added, each with when it was added.
 
   A match is answered once any game of it is played, in the order the first
   game of each was added. Its first side is always the first team's player

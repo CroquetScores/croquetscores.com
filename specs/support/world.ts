@@ -1,6 +1,6 @@
-// Shared by every in-process scenario, which since the TypeScript site was
-// taken out are only those of the repository's own tooling: the scripts that
-// run the scenarios, and the guard Claude Code runs before an edit. The specs
+// Shared by every in-process scenario, which are only those of the
+// repository's own tooling: the scripts that run the scenarios, and the guard
+// Claude Code runs before an edit. The specs
 // of `specs/web` have a world of their own and do not load this.
 import { setWorldConstructor, World } from "@cucumber/cucumber";
 

@@ -1,8 +1,8 @@
-//! A sport's page in a year, as `yearSport.ts` is for the TypeScript site: the twelve months of the
-//! year, each closed, and the way to load one month's tournaments of the sport alone when it is
-//! pressed, with the filter that narrows them to a country and a region of it, and the years there
-//! are tournaments of the sport in as the secondary navigation, with this one marked among them
-//! (yearSport.feature). It is a year's page with a sport of its own, so it is drawn by year.rs.
+//! A sport's page in a year: the twelve months of the year, each closed, and the way to load one
+//! month's tournaments of the sport alone when it is pressed, with the filter that narrows them to
+//! a country and a region of it, and the years there are tournaments of the sport in as the
+//! secondary navigation, with this one marked among them (`year_sport.feature`). It is a year's
+//! page with a sport of its own, so it is drawn by year.rs.
 //!
 //! The sport is the page's, named by its address, so the filter offers none to choose, and every
 //! year leads to the sport's page in that year. An address whose sport is no sport, or one the

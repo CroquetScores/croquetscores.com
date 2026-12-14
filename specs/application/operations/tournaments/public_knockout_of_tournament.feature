@@ -3,8 +3,8 @@ Feature: A knockout of a tournament, for anybody to read
 
   A knockout's pages show it three ways, as a block's do: as a grid, its
   draw drawn out round by round (`knockout.feature`), as a summary
-  (`knockoutSummary.feature`) and in order of play
-  (`orderOfPlay.feature`). The application answers all three: the
+  (`knockout_summary.feature`) and in order of play
+  (`order_of_play.feature`). The application answers all three: the
   knockout, found by its slug, with its name; its rounds, first round first,
   each with what its matches are the best of and its matches in the order of
   the draw; and every game of the knockout in use, in the order they were
@@ -13,7 +13,7 @@ Feature: A knockout of a tournament, for anybody to read
   A knockout's draw is its players in the order they were entered or moved
   to, place 1 meeting place 2, place 3 meeting place 4, and so on, and the
   winners of neighbouring matches meeting in the next round
-  (`KnockoutPlay.feature`). A match is answered with its two sides, each a
+  (`knockout_play.feature`). A match is answered with its two sides, each a
   player, a bye, an empty place or a place not yet known, since who plays in
   a later round is not known until the matches before it are decided. A
   place is empty where the draw is not yet full: a place of the first round
@@ -26,9 +26,9 @@ Feature: A knockout of a tournament, for anybody to read
   withdrawn.
 
   A knockout's games are never answered as withdrawn: a game of its own
-  cannot be withdrawn (`withdrawGame.feature`), and a withdrawn player's
+  cannot be withdrawn (`withdraw_game.feature`), and a withdrawn player's
   games there count, unlike a block's or a Swiss's, since each decided a
-  match that stands (`withdrawPlayer.feature`, `KnockoutPlay.feature`).
+  match that stands (`withdraw_player.feature`, `knockout_play.feature`).
 
   A match is answered with its games, oldest first, each with which side won
   it and both scores as they were typed, and with its winner once it is
@@ -37,7 +37,7 @@ Feature: A knockout of a tournament, for anybody to read
   withdrawn. A match not yet decided has no winner.
 
   The pages are a section of the tournament's, so the tournament is answered
-  with it as with a block (`PublicBlockOfTournament.feature`): its name,
+  with it as with a block (`public_block_of_tournament.feature`): its name,
   where it is found now, and its competitions in use with where each is
   found.
 
@@ -59,26 +59,26 @@ Feature: A knockout of a tournament, for anybody to read
   "Pat Fourth", so that Sam meets Alex and Chris meets Pat.
 
   The tournament's subtitle is answered with it, in Markdown as it is kept
-  (`TournamentSubtitle.feature`), since every page of a tournament shows it
+  (`tournament_subtitle.feature`), since every page of a tournament shows it
   beneath its name in the header (`layout.feature`). A tournament with no
   subtitle is answered with none.
 
   So are its manager's notes, each by its id with when it last changed
-  (`PublicManagerNotesOfTournament.feature`), since every page of a
+  (`public_manager_notes_of_tournament.feature`), since every page of a
   tournament marks its Notes section while a reader has a note there they
   have not read as it is now (`notes.feature`).
 
   So are its commentaries, each by its id with when it last changed
-  (`CommentariesByTournament.feature`), since every page of a tournament
+  (`commentaries_by_tournament.feature`), since every page of a tournament
   marks its Commentary section the same way (`commentaries.feature`).
 
   What a page shows of a knockout is kept as the events say it, so that
   answering it does not rebuild the tournament or the competition from their
   streams. The draw, the byes, who has withdrawn and in what order, and the
-  games that count are all kept, and the matches are played out of them as they are
-  everywhere else (`KnockoutPlay.feature`). The application is given no
-  event store to answer it with, only the read models, so no scenario here
-  takes the streams away to show it.
+  games that count are all kept, and the matches are played out of them as they
+  are everywhere else (`knockout_play.feature`). The application is given no
+  event store to answer it with, only the read models, so no scenario here takes
+  the streams away to show it.
 
   These scenarios run against Postgres, with the application's event store and
   read models.
@@ -300,7 +300,7 @@ Feature: A knockout of a tournament, for anybody to read
     the order they are in says nothing of when they withdrew, and the order
     they withdrew in is kept beside it. Of two drawn together who have both
     withdrawn, the one who withdrew first lost the match then, and the other
-    had won it by the time they withdrew too (`KnockoutPlay.feature`), so the
+    had won it by the time they withdrew too (`knockout_play.feature`), so the
     page sends through whoever the competition sends through, whichever of
     them was drawn first.
 
@@ -321,7 +321,7 @@ Feature: A knockout of a tournament, for anybody to read
   Rule: A losers knockout's places are those of the matches its players lost
 
     A losers knockout takes the losers of a round of another knockout, each
-    in the place of the match they lost (`AddLosersKnockout.feature`), so a
+    in the place of the match they lost (`add_losers_knockout.feature`), so a
     place whose match is not yet decided is somebody not yet known, not an
     empty place of a draw not yet full, and the place of a match that was a
     bye, which nobody lost, is a bye.
@@ -498,7 +498,7 @@ Feature: A knockout of a tournament, for anybody to read
 
     Its page says so (`knockout.feature`). Its matches are decided by the
     games won, and a game in an Advantage knockout is won by the higher scoring
-    fraction (`AddGame.feature`), so nothing else about how it is answered
+    fraction (`add_game.feature`), so nothing else about how it is answered
     changes.
 
     Scenario: A knockout played as Advantage is answered as such

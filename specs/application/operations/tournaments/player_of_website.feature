@@ -1,11 +1,10 @@
 @postgres
 Feature: A player of the website, with the tournaments they are in
 
-  The public site has a page for each player at "/players/sam-someone"
-  (`websitePlayer.feature` of the TypeScript site), which a search finds them
-  at (`search.feature`). The application answers it: the player's name, and
-  each tournament they are in, once, so that a reader sees where a person has
-  played.
+  The public site has a page for each player at "/players/sam-someone", which
+  a search finds them at (`search.feature`). The application answers it: the
+  player's name, and each tournament they are in, once, so that a reader sees
+  where a person has played.
 
   A player is found by their slug, which is the address their world ranking
   name makes (`search.feature`): a player in a dozen tournaments is one player,
@@ -34,9 +33,7 @@ Feature: A player of the website, with the tournaments they are in
   A player's page is for anybody, so nobody need be signed in to ask, and every
   scenario here asks with nobody signed in.
 
-  The TypeScript site refuses a slug that is not text as
-  `PlayerOfWebsite.NotText`. Here a slug is text by its type, so there is
-  nothing to refuse.
+  Here a slug is text by its type, so there is nothing to refuse.
 
   These scenarios run against Postgres, with the application's event store and
   read models.
@@ -201,8 +198,7 @@ Feature: A player of the website, with the tournaments they are in
   Rule: Each tournament is answered with whether it is national or international
 
     The player's page sets the row of a national or an international
-    tournament in bold (`websitePlayer.feature` of the TypeScript site), so
-    each tournament says which it is.
+    tournament in bold, so each tournament says which it is.
 
     Scenario: A tournament that is national is answered as national
       Given the tournament has been made national

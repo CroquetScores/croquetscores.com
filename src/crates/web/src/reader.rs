@@ -7,11 +7,10 @@
 //! with it that a reader is signed in without anybody having signed in.
 //!
 //! It is asked once, as a request arrives, so that a page asking twice asks the database once.
-//! The TypeScript site does that with a decoration of Fastify's request and a hook as the
-//! request arrives; here it is a layer over the router, which keeps what it was told in the
-//! request's extensions, where a route reads it through the functions below. A layer rather
-//! than an extractor each route calls, since an extractor is run again by every route that asks,
-//! and the account menu and the page it is on would each read the session.
+//! It is a layer over the router, which keeps what it was told in the request's extensions,
+//! where a route reads it through the functions below. A layer rather than an extractor each
+//! route calls, since an extractor is run again by every route that asks, and the account menu
+//! and the page it is on would each read the session.
 //!
 //! Like `security_headers.rs`, the layer covers only the routes and the fallback already on the
 //! router when it is laid, so it is laid over the router once its pages are on it.
@@ -81,9 +80,8 @@ impl Reader for NobodySignedIn {
     }
 }
 
-/// What a request's extensions, and its answer's, keep of what the way of telling said. A request it was never
-/// laid over has none, and is read as the TypeScript site reads an undecorated one: nobody, and
-/// known to be nobody.
+/// What a request's extensions, and its answer's, keep of what the way of telling said. A
+/// request it was never laid over has none, and is read as nobody, and known to be nobody.
 #[derive(Debug, Clone, Default)]
 struct Told {
     reader: Option<SignedInReader>,
@@ -123,8 +121,7 @@ async fn told_by(reader: &dyn Reader, request: Request, next: Next) -> Response 
             let mut response = next.run(Request::from_parts(parts, body)).await;
             // Kept on the answer as well, since whatever is laid outside this layer, such as
             // what answers a failure with a page and its account menu, sees the answer and not
-            // the request this layer handed on. Fastify's error handler is handed the request,
-            // which is why the TypeScript site needs no such thing.
+            // the request this layer handed on.
             response.extensions_mut().insert(told);
             response
         }
@@ -132,10 +129,9 @@ async fn told_by(reader: &dyn Reader, request: Request, next: Next) -> Response 
     };
     // Added to what the page said rather than in place of it, since both may set a cookie: a
     // renewed session's beside a page's own, such as signing out or choosing a theme. What was said
-    // here goes first, as Fastify sends what a hook set before what the handler set, so that where
-    // both set the same cookie the page's, read last by the browser, is the one kept: signing out
-    // takes away the cookie the session was just renewed in. Sent with a failure too, as Fastify
-    // sends what a hook said before it threw.
+    // here goes first, before what the handler set, so that where both set the same cookie the
+    // page's, read last by the browser, is the one kept: signing out takes away the cookie the
+    // session was just renewed in. Sent with a failure too.
     let page_said = std::mem::take(response.headers_mut());
     let headers = response.headers_mut();
     for said in [said_back, page_said] {
@@ -155,7 +151,7 @@ async fn told_by(reader: &dyn Reader, request: Request, next: Next) -> Response 
 
 /// The answer to a request whose reader could not be found out: not the page, but the failure,
 /// for whatever answers failures to answer as it would be anywhere else. A layer has to answer
-/// with something, where Fastify's hook throws and leaves the answer to its error handler.
+/// with something.
 fn not_found(failure: Failure) -> Response {
     // Sessions are in the database, so a database that cannot be reached leaves the site not
     // knowing who is asking, which is not the same as nobody. What answers the failure has only

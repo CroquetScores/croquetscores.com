@@ -5,7 +5,7 @@ Feature: An administrator deletes a tournament in a modal dialog
   website, where it does not belong. The administrator presses Delete, the
   trash can beside the tournament's name (`view.feature`), and a dialog opens
   over the page with the email its managers are to be sent, written out for
-  them to change (`DeleteTournament.feature`).
+  them to change (`delete_tournament.feature`).
 
   It is a modal dialog, as the test dialog is (`test.feature`): it sits over
   the page, nothing outside it can be pressed, it has no address, and it has a

@@ -20,7 +20,7 @@ impl Field for ExpectedMatchesField {
 /// Every rule a number of matches can break.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExpectedMatchesCode {
-    /// It is not a whole number the old site's language holds exactly.
+    /// It is not a whole number an `f64` holds exactly.
     NotWhole,
     /// It is less than 1.
     TooSmall,

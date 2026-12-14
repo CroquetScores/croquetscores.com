@@ -4,7 +4,7 @@ Feature: The API holds each caller to an allowance
   Every request under `/api/v1` counts against an allowance, so that one app
   cannot take the site's database from the others. A caller with a key counts
   against the key's own allowance, a minute's and a day's, which an
-  administrator can raise for one partner (`apiKeys.feature`): a key starts
+  administrator can raise for one partner (`api_keys.feature`): a key starts
   with 60 a minute and 10,000 a day. A caller with no key counts against its
   address, with a smaller allowance of 10 a minute and 500 a day. A key that
   does not work, or a request for one that none was sent with, counts against

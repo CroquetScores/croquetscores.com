@@ -1,5 +1,5 @@
 //! The site's search and the page of its results, drawn by the server with no scripting
-//! (`search.feature`). The TypeScript was `specs/web/public/search/search.steps.ts`.
+//! (`search.feature`).
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
@@ -27,9 +27,9 @@ fn results(world: &WebWorld, kind: &str) -> Locator {
 }
 
 /// Does what `act` does, and returns once the page has gone to another address because of it and
-/// that page has loaded: what Playwright's `waitForNavigation` waits for beside a press in the
-/// TypeScript steps, which playwright-rs has no word for. The navigation is waited for from before
-/// `act` starts, so that one quick enough to finish before it returns is not missed.
+/// that page has loaded: what Playwright's `waitForNavigation` waits for, which playwright-rs has
+/// no word for. The navigation is waited for from before `act` starts, so that one quick enough to
+/// finish before it returns is not missed.
 ///
 /// # Panics
 ///

@@ -1,7 +1,7 @@
-//! Telling a reader there is something new to read, as `whatsNew.ts` tells them for the
-//! TypeScript site. There are two pages of what's new in the help, one for everybody and one for
-//! the people who run tournaments, and each is announced by an alert on the page its readers start
-//! from (whatsNew.feature): the home page and the admin's first page.
+//! Telling a reader there is something new to read. There are two pages of what's new in the help,
+//! one for everybody and one for the people who run tournaments, and each is announced by an alert
+//! on the page its readers start from (`whats_new.feature`): the home page and the admin's first
+//! page.
 //!
 //! What a reader has said is kept in cookies, as the theme is, because the public side has no
 //! script to keep it and a reader who is not signed in has no account to keep it on. A cookie for
@@ -159,9 +159,8 @@ fn release(value: Option<&str>) -> Option<&str> {
 /// # Errors
 ///
 /// Where the page is there and cannot be read, which is a fault of the build or of the disk. The
-/// page that asked fails with it, as the TypeScript site's does, rather than leaving out an alert
-/// in silence: a build that wrote a page it cannot read is better found by the first reader than
-/// by none.
+/// page that asked fails with it, rather than leaving out an alert in silence: a build that wrote
+/// a page it cannot read is better found by the first reader than by none.
 pub async fn release_of(
     library: &HelpLibrary,
     first_language: Option<&str>,

@@ -1,5 +1,5 @@
 -- A tournament's players are kept with the id the site gave the world ranking
--- player of the name they are known by (TournamentContents.feature), so that
+-- player of the name they are known by (tournament_contents.feature), so that
 -- an app can follow a player by it where a name could be written two ways.
 -- A column for each sport's id, since a player is of one sport and the other is
 -- left empty: `ac_world_ranking_id` and `gc_world_ranking_id`, as the rankings'

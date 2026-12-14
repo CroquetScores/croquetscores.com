@@ -3,18 +3,18 @@ Feature: A doubles pair is added from two of the tournament's players in a modal
 
   A manager of a doubles tournament makes its pairs from the players it
   already has, by pressing "Add Pair" on the tournament's Players tab
-  (`players-tab.feature`), beside Add Player. That opens the pair dialog over
+  (`players_tab.feature`), beside Add Player. That opens the pair dialog over
   the page. It asks for a first player and a second player, each chosen from
   the tournament's players in use, in the tournament's order, and Add Pair
-  makes the pair of them in one go (`AddPair.feature`).
+  makes the pair of them in one go (`add_pair.feature`).
 
   The pair is a player of the tournament as any other is, and is listed among
   them, named from the two: "Sam Someone & Alex Another", or where both have the
-  same last name, "Peter & Rosie Landrebe" (`pairName.feature`). The two it is
-  made of are left as they are. What the pair represents is made from what
-  they do (`pairRepresenting.feature`): what one of them represents, what both
-  represent once, or both, as "Canterbury Croquet Club / Melbourne". Players set aside are not offered, since they
-  are in no competition until restored.
+  same last name, "Peter & Rosie Landrebe" (`pair_name.feature`). The two it is
+  made of are left as they are. What the pair represents is made from what they
+  do (`pair_representing.feature`): what one of them represents, what both
+  represent once, or both, as "Canterbury Croquet Club / Melbourne". Players set
+  aside are not offered, since they are in no competition until restored.
 
   Add Pair is offered only to a manager, and only where there are two players
   to choose from, since a pair is made of two.
@@ -31,12 +31,12 @@ Feature: A doubles pair is added from two of the tournament's players in a modal
   is still open, and is offered to be chosen like any other player.
 
   The second player is chosen from the players but the first, since a player
-  is not paired with themselves (`AddPair.feature`), so the same player cannot
+  is not paired with themselves (`add_pair.feature`), so the same player cannot
   be chosen twice. Until a first player is chosen the second is chosen from
   every player, and a first player chosen who was chosen as the second leaves
   the second to be chosen again.
 
-  What is refused is said by the refusal's code (`AddPair.feature`): a name the
+  What is refused is said by the refusal's code (`add_pair.feature`): a name the
   tournament already has, as a pair made twice, is said above the fields. What
   was chosen stays chosen so that it can be put right, and the dialog stays
   open.

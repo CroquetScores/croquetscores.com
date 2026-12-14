@@ -1,49 +1,47 @@
 @browser @postgres
 Feature: A Swiss's grid ranks its players with their results
 
-  Each competition of a tournament is a section of it, found at the
-  tournament's address followed by the competition's slug, as
-  "/2026/ac/spring-open/competitions/zed". A Swiss there is shown three ways,
-  as a block and a knockout are (`block.feature`, `knockout.feature`): its
-  grid, at the Swiss's address followed by "grid", its summary
-  (`swissSummary.feature`) and its order of play (`orderOfPlay.feature`), each
-  offering all three on the line of the Swiss's name. The view a reader chose
-  last is the one the Swiss's own address shows, the grid where they have
-  chosen none, since it is one choice for every competition.
+  Each competition of a tournament is a section of it, found at the tournament's
+  address followed by the competition's slug, as
+  "/2026/ac/spring-open/competitions/zed". A Swiss there is shown three ways, as
+  a block and a knockout are (`block.feature`, `knockout.feature`): its grid, at
+  the Swiss's address followed by "grid", its summary (`swiss_summary.feature`)
+  and its order of play (`order_of_play.feature`), each offering all three on
+  the line of the Swiss's name. The view a reader chose last is the one the
+  Swiss's own address shows, the grid where they have chosen none, since it is
+  one choice for every competition.
 
-  The grid is a table as the old site's was (`PublicSwissOfTournament.feature`):
-  a row for each player, ranked, headed by the player as the tournament's
-  other pages show one, their name leading to their own page, what they
-  represent and their flag, and saying so where they have withdrawn, their
-  name struck through. Beside
-  them are the games they have played, headed "Games", the games they have
-  won, headed "Wins", the share of their games they have won, headed "Win %"
-  and written to one decimal place, as "75.0%", and their results, headed
-  "Results". A player who has played no game has no wins or share to show,
-  and those are left empty.
+  The grid is a table (`public_swiss_of_tournament.feature`): a row for each
+  player, ranked, headed by the player as the tournament's other pages show one,
+  their name leading to their own page, what they represent and their flag, and
+  saying so where they have withdrawn, their name struck through. Beside them
+  are the games they have played, headed "Games", the games they have won,
+  headed "Wins", the share of their games they have won, headed "Win %" and
+  written to one decimal place, as "75.0%", and their results, headed "Results".
+  A player who has played no game has no wins or share to show, and those are
+  left empty.
 
   A player's results are each game they played, in the order the games were
-  added, each said as the old site said it: the opponent, by the first letter
-  of their first name and their last name, as "C. Denny", their last name
-  being their last word with a letter in it, so that a number added to tell
-  two players of one name apart, as "Andrew Hobbs (2)", is left out; and the
-  margin. A doubles pair is each player so said, joined by an ampersand, as
-  "T. Murphy & A. Sharpe"; where the last name is said once in the pair's name,
-  as in "Rosie & Pete Landrebe", it is said once in the result too, as
-  "R. & P. Landrebe" (`pairName.feature`). The margin is
-  "+4" for a game won by 4, "-1" for one lost by 1 and "0" for one drawn,
-  with the opponent's whole name for whatever reads the page aloud. Where
-  the scorer wrote peeling after either score, as "tp" in "26tp", it follows
-  the margin, the winner's first and then the loser's, as it does in the
-  rankings text file (`rankingsTextFile.feature`), so that a game won 26tp to
-  17 is "+9tp" to the winner and "-9tp" to the loser. Each is
-  marked won, lost or drawn by more than its colour, the sign of its margin
-  saying which. A withdrawn game was played, so it is among the results, but
-  it counts for nothing (`withdrawGame.feature`), so it is marked as
-  withdrawn, struck through, and left out of the games, wins and win share.
-  So is every game of a withdrawn player, theirs and their opponents', since
-  what they played must not rank those they met above those they did not
-  (`PublicSwissOfTournament.feature`).
+  added, each said: the opponent, by the first letter of their first name and
+  their last name, as "C. Denny", their last name being their last word with a
+  letter in it, so that a number added to tell two players of one name apart,
+  as "Andrew Hobbs (2)", is left out; and the margin. A doubles pair is each
+  player so said, joined by an ampersand, as "T. Murphy & A. Sharpe"; where the
+  last name is said once in the pair's name, as in "Rosie & Pete Landrebe", it
+  is said once in the result too, as "R. & P. Landrebe" (`pair_name.feature`).
+  The margin is "+4" for a game won by 4, "-1" for one lost by 1 and "0" for
+  one drawn, with the opponent's whole name for whatever reads the page aloud.
+  Where the scorer wrote peeling after either score, as "tp" in "26tp", it
+  follows the margin, the winner's first and then the loser's, as it does in
+  the rankings text file (`rankings_text_file.feature`), so that a game won 26tp
+  to 17 is "+9tp" to the winner and "-9tp" to the loser. Each is marked won,
+  lost or drawn by more than its colour, the sign of its margin saying which. A
+  withdrawn game was played, so it is among the results, but it counts for
+  nothing (`withdraw_game.feature`), so it is marked as withdrawn, struck
+  through, and left out of the games, wins and win share. So is every game of a
+  withdrawn player, theirs and their opponents', since what they played must
+  not rank those they met above those they did not
+  (`public_swiss_of_tournament.feature`).
 
   On a phone the results wrap within their column, and where the table is
   still wider than the window it scrolls across within the page, as a
@@ -394,7 +392,7 @@ Feature: A Swiss's grid ranks its players with their results
     The page says beneath its results that it is played as Advantage Golf
     Croquet, and does not say how many hoops it is played to, since each game
     has its own targets. A game is kept as the scoring fractions its sides made
-    (`AddGame.feature`), so the margin of a result is the percentage points
+    (`add_game.feature`), so the margin of a result is the percentage points
     between them, shown with a percent sign and with nothing of what follows
     each score's number, which for an Advantage game is its hoops and target
     and not a peeling: "C. Third +20%".

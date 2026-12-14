@@ -10,7 +10,7 @@ Feature: Several players are entered in a competition through the website's own 
   stand in for the session.
 
   It was offered to apps for a while, and is not now
-  (`competitionPlayers.feature`). What the tournament refuses is answered with
+  (`competition_players.feature`). What the tournament refuses is answered with
   its code, as the website's interface answers any refusal.
 
   No browser is needed: these scenarios send plain requests.

@@ -2,10 +2,10 @@
 Feature: A competition is added to a tournament, and changed, in a modal dialog
 
   A manager adds the competitions to a tournament from its Competitions tab,
-  by pressing "Add Competition" (`competitions-tab.feature`). It opens the
+  by pressing "Add Competition" (`competitions_tab.feature`). It opens the
   competition dialog over the page. It asks for what a competition is: its
-  name, its kind, and the shape its kind has (`AddBlock.feature`,
-  `AddKnockout.feature`, `AddSwiss.feature`).
+  name, its kind, and the shape its kind has (`add_block.feature`,
+  `add_knockout.feature`, `add_swiss.feature`).
 
   It is a modal dialog, as the player dialog is (`player.feature`): it sits
   over the page it was opened from, nothing outside it can be pressed or
@@ -14,12 +14,12 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
   not already kept, and the reader is back on Add Competition.
 
   A competition in use is changed in the same dialog, from Edit on the
-  competition (`competitions-tab.feature`), so that adding and changing
+  competition (`competitions_tab.feature`), so that adding and changing
   cannot come to ask different things. Opened from Edit, it is titled "Edit
   Competition", its button is Save, and it begins on what the competition is:
   its name and its shape. Its kind is not asked: a block is not made a
-  knockout by changing it (`UpdateBlock.feature`, `UpdateKnockout.feature`,
-  `UpdateSwiss.feature`), so the dialog does not offer what it could only
+  knockout by changing it (`update_block.feature`, `update_knockout.feature`,
+  `update_swiss.feature`), so the dialog does not offer what it could only
   refuse. Save keeps the change and closes the dialog, since a competition is
   changed one at a time, and the reader is back on the Edit they pressed.
 
@@ -58,12 +58,12 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
   already has, however it is capitalised, a best-of that is not a whole
   number of at least one, and a round of a knockout that is the best of an
   even number, since a match of a knockout has to have a winner
-  (`KnockoutDraw.feature`). A refusal about no one field is said above the
+  (`knockout_draw.feature`). A refusal about no one field is said above the
   fields. Nothing refused is kept, and the dialog stays open.
 
   Every kind asks how it is played and counted, after its shape: "Played with
   handicaps", "Allows drawn results" and "Counts toward world rankings"
-  (`competitionRules.feature`). A new competition is not played with handicaps
+  (`competition_rules.feature`). A new competition is not played with handicaps
   and does not allow drawn results, and counts towards the world rankings
   unless the reader says it does not, as adding one has it. Counting is asked
   only where it can be: in Association Croquet or Golf Croquet, for a
@@ -73,7 +73,7 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
 
   A competition in Golf Croquet is asked whether it is played as "Advantage
   Golf Croquet" (`advantage.feature`), above "Played with handicaps", where
-  the website offers it (`advantageGolfCroquet.feature`). What the website
+  the website offers it (`advantage_golf_croquet.feature`). What the website
   offers is asked of the site, not worked out here, so that the choice is
   there only where a request that makes it would be answered (the API's
   `advantage.feature`). A competition that already is Advantage is asked,
@@ -97,7 +97,7 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
   rather than any one field, so it is said above the fields.
 
   Every kind asks the most hoops a game in it is played to, "Maximum hoops",
-  after how it is played and counted (`maximumHoops.feature`). It begins on
+  after how it is played and counted (`maximum_hoops.feature`). It begins on
   the usual for the sport, 26, or 13 in Golf Croquet, and a competition being
   changed begins on its own. It is a whole number of at least one, and
   emptied it says there is no most, which is different from the usual, so an
@@ -152,7 +152,7 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
 
     A knockout, beneath its best-ofs, offers Add Losers Knockout, whether it is
     being added or changed. It opens the dialog the Losers tab opens
-    (`losers-tab.feature`) over this one, for the losers of one of the
+    (`losers_tab.feature`) over this one, for the losers of one of the
     knockout's rounds. It is not offered for a block or a Swiss, nor for a
     knockout with only a final.
 
@@ -228,8 +228,8 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
   Rule: A losers knockout's places are not changed by hand
 
     A losers knockout has as many places as the round it takes losers from has
-    matches (`AddLosersKnockout.feature`), so the dialog that changes one shows
-    its places but does not let them be chosen.
+    matches (`add_losers_knockout.feature`), so the dialog that changes one
+    shows its places but does not let them be chosen.
 
     Scenario: The places of a losers knockout are not chosen
       Given the knockout is to have a draw of 8 places
@@ -378,7 +378,7 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
   Rule: A block asks how its players level on matches won are told apart
 
     A block's players level on the share of matches they have won are told
-    apart by its tie break (`TieBreak.feature`), which differs from one
+    apart by its tie break (`tie_break.feature`), which differs from one
     tournament's regulations to another's. The dialog asks for it under "Tie
     Breaks", as a choice of the three there are, beginning on net games then
     net hoops then who beat who, which is how blocks were told apart before

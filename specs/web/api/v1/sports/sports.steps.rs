@@ -1,6 +1,6 @@
-//! The public API's list of the sports a site offers (`sports.feature`), asked as an app asks: plain
-//! requests, with the key as a bearer token when it has one. The TypeScript was
-//! `specs/web/api/v1/sports/sports.steps.ts`.
+//! The public API's list of the sports a site offers (`sports.feature`), asked
+//! as an app asks: plain requests, with the key as a bearer token when it has
+//! one.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 

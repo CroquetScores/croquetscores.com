@@ -1,8 +1,7 @@
-//! A Swiss's grid, as `swiss.ts` is for the TypeScript site: a table as the old site's was, a row
-//! for each player ranked, with their games, their wins, the share of their games they have won
-//! and their results, each game they played said as the opponent's initial and last name and the
-//! margin, as "C. Denny +4" (swiss.feature). What every view of a competition shares is
-//! `competition_pages.rs`'s.
+//! A Swiss's grid: a table, a row for each player ranked, with their games, their wins, the share
+//! of their games they have won and their results, each game they played said as the opponent's
+//! initial and last name and the margin, as "C. Denny +4" (swiss.feature). What every view of a
+//! competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 
@@ -17,10 +16,10 @@ use crate::escape::escape;
 use crate::language::Speaking;
 use crate::public::tournament_pages::{Marking, PlayerShown, player_shown};
 
-/// A player's name as the old site's results said it: the first letter of their first name and
-/// their last name, as "C. Denny", their last name being their last word with a letter in it, so
-/// that a number added to tell two players of one name apart, as "Andrew Hobbs (2)", is left out.
-/// A player of one such word is that word.
+/// A player's name: the first letter of their first name and their last name, as "C. Denny",
+/// their last name being their last word with a letter in it, so that a number added to tell two
+/// players of one name apart, as "Andrew Hobbs (2)", is left out. A player of one such word is
+/// that word.
 ///
 /// A doubles pair is each of its players so said, joined by an ampersand, as "T. Murphy & A.
 /// Sharpe". Where the pair's name says its last name once, so does the result, as "R. & P.
@@ -62,8 +61,7 @@ fn short_name_of_player(name: &str) -> String {
     }
 }
 
-// A margin as the old site wrote it: a plus for a game won, a minus for one lost, and none for one
-// drawn.
+// A margin: a plus for a game won, a minus for one lost, and none for one drawn.
 fn margin_of(margin: i64) -> String {
     if margin > 0 {
         format!("+{margin}")
@@ -72,12 +70,12 @@ fn margin_of(margin: i64) -> String {
     }
 }
 
-// A result, said as the old site said it, with the opponent's whole name for whatever reads the
-// page aloud, and marked won, lost or drawn by its class as well as by the sign of its margin. The
-// game's peeling follows the margin, as "+9tp". In an Advantage Swiss the margin is of percentage
-// points and says so, as "+20%", with no peeling: what follows an Advantage score's number is its
-// hoops and target, which are not the scorer's own mark to be passed on. A withdrawn game is
-// struck through, and said to be withdrawn, since it counts for nothing.
+// A result, said, with the opponent's whole name for whatever reads the page aloud, and marked
+// won, lost or drawn by its class as well as by the sign of its margin. The game's peeling follows
+// the margin, as "+9tp". In an Advantage Swiss the margin is of percentage points and says so, as
+// "+20%", with no peeling: what follows an Advantage score's number is its hoops and target, which
+// are not the scorer's own mark to be passed on. A withdrawn game is struck through, and said to
+// be withdrawn, since it counts for nothing.
 fn result_shown(result: &ResultOfSwiss, advantage: bool, speaking: &Speaking<'_>) -> String {
     let marked = if result.withdrawn {
         " data-withdrawn"
@@ -111,8 +109,9 @@ fn result_shown(result: &ResultOfSwiss, advantage: bool, speaking: &Speaking<'_>
 }
 
 // The share of the games they have played that a player has won, to one decimal place, as
-// "66.7%", or nothing where they have played none. Rounded half up, as the TypeScript site's
-// `toFixed` rounds a share that falls halfway, as one game won of sixteen does.
+// "66.7%", or nothing where they have played none. Rounded half up, as JavaScript's
+// `toFixed` rounds a share that falls halfway, as one game won of sixteen does, as it always
+// has been.
 fn share_of(player: &PlayerOfSwiss) -> String {
     if player.games_played <= 0 {
         return String::new();

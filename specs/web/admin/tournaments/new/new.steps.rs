@@ -1,6 +1,5 @@
 //! The new tournament page (`new.feature`), and the steps that read and fill in any of the admin's
-//! forms, which the features of the other forms say in the same words. The TypeScript was
-//! `specs/web/admin/tournaments/new/new.steps.ts`.
+//! forms, which the features of the other forms say in the same words.
 //!
 //! The admin draws the form itself, after asking the API what the website offers, so a step reads
 //! it once it is drawn, and asks again for a while before taking what it reads as failing: a field
@@ -64,8 +63,8 @@ where
     retried(check).await;
 }
 
-/// Waits for `found` to be on the page for half a second at most, as the TypeScript's reads with
-/// `{ timeout: 500 }` do, so that one not drawn yet is asked about again rather than waited out.
+/// Waits for `found` to be on the page for half a second at most, so that one not drawn yet is
+/// asked about again rather than waited out.
 async fn soon(found: &Locator) -> Result<(), String> {
     said(
         found
@@ -296,10 +295,8 @@ async fn the_forms_country_list_has_lines_drawn_in_it(world: &mut WebWorld, coun
     .await;
 }
 
-// Run in the page, where there is a document. The country list is the one that offers Australia.
-// A function, where the TypeScript's is an expression that calls one: Playwright for JavaScript
-// evaluates a string that is not a function as it is, and playwright-rs calls whatever it is given
-// with the element.
+// Run in the page, where there is a document. The country list is the one that offers Australia. A
+// function, since playwright-rs calls whatever it is given with the element.
 const DRAWN_SCRIPT: &str = r#"() => {
   const select = [...document.querySelectorAll("select")].find((each) =>
     each.textContent.includes("Australia"),

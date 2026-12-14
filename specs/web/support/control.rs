@@ -1,8 +1,6 @@
 //! What a scenario asks of the site that no page lets it ask: accounts to be there, a reader to be
 //! signed in, the time to be something. Spoken to the site's test control by address, with the
-//! token the run made up, so that nothing of the site's code is loaded here. The TypeScript
-//! harness's was `specs/web/support/control.ts`, and each function here is named as its own is
-//! there, in Rust's casing.
+//! token the run made up, so that nothing of the site's code is loaded here.
 use std::sync::Mutex;
 
 use serde::Deserialize;
@@ -156,8 +154,8 @@ pub struct AccountToMake {
     pub confirmed: Option<bool>,
     /// Whether it has none, as an account made by signing in with Google has.
     pub no_password: Option<bool>,
-    /// Whether it is one the old site had, its password kept the way the old site kept it.
-    pub from_the_old_site: Option<bool>,
+    /// Whether it is one brought over by the import, its password kept the way the import kept it.
+    pub imported: Option<bool>,
     /// The roles it is given, where it is given any.
     pub roles: Option<Vec<String>>,
 }
@@ -182,8 +180,8 @@ pub async fn make_account(account: &AccountToMake) {
     if let Some(no_password) = account.no_password {
         body.insert("noPassword".to_owned(), json!(no_password));
     }
-    if let Some(from_the_old_site) = account.from_the_old_site {
-        body.insert("fromTheOldSite".to_owned(), json!(from_the_old_site));
+    if let Some(imported) = account.imported {
+        body.insert("imported".to_owned(), json!(imported));
     }
     if let Some(roles) = &account.roles {
         body.insert("roles".to_owned(), json!(roles));

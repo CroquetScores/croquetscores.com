@@ -1,6 +1,5 @@
 //! A reader signed in having their account forgotten, in a real browser: asking from the page,
-//! following the link that arrives, and pressing the button it shows. The TypeScript steps were
-//! `specs/web/public/forget-account/forgetAccount.steps.ts`.
+//! following the link that arrives, and pressing the button it shows.
 use cucumber::{given, then, when};
 use url::Url;
 

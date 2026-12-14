@@ -2,10 +2,9 @@
 //! every game of it in use, a knockout's each with its round, and a test's under the match each is
 //! in.
 //!
-//! Asked of the read models alone, and not of the events. The TypeScript site's read model of a
-//! competition's games keeps who each game names besides; this one does not, so who they are, and
-//! a test's first team, are read of what the tournament's pages read, which keeps every player,
-//! archived ones among them, as a game names whoever played it.
+//! Asked of the read models alone, and not of the events. Who each game names, and a test's first
+//! team, are read of what the tournament's pages read, which keeps every player, archived ones
+//! among them, as a game names whoever played it.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -125,8 +124,8 @@ impl GamesForAppsHandler {
     // Whoever a game of the competition can name, by the id it names them by: a player of the
     // competition by the id it gives them, and a player of a team by their own, in a test. With
     // each the team they are of, which a test's matches are sided by. Every team's players are
-    // mapped, where the TypeScript maps only the test's two teams': a game names only players of
-    // its own teams, so the others are never looked up, and leaving them in saves a filter.
+    // mapped: a game names only players of its own teams, so the others are never looked up, and
+    // leaving them in saves a filter.
     async fn who_played(
         &self,
         tournament: &str,

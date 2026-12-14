@@ -1,6 +1,6 @@
 //! What a manager sends the website's own interface about Advantage Golf Croquet, and what it
 //! answers (`advantage.feature`): whether it is offered, and the competitions and tests that are
-//! played as Advantage. The TypeScript was `specs/web/api/site/advantage/advantage.steps.ts`.
+//! played as Advantage.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Map, Value, json};
@@ -464,7 +464,7 @@ async fn the_answer_is_that_it_is(world: &mut WebWorld, which: String) {
 
 /// The competitions the tournament the scenario calls `tournament` holds now, as the site keeps
 /// them. Read as plain JSON rather than by `support::kept`, whose reading of a competition's rules
-/// takes the most hoops to be a whole number, which the Rust site writes as `13.0`, and refuses the
+/// takes the most hoops to be a whole number, which the site writes as `13.0`, and refuses the
 /// whole tournament for it; nothing here reads the most hoops.
 ///
 /// # Panics

@@ -15,12 +15,12 @@ Feature: The tournaments' read models keep when each row last changed
   theirs under the same name (`manager_notes_by_tournament.feature`,
   `commentaries_by_tournament.feature`).
 
-  An event that says it happened after the moment it is written, as the
-  events imported from the old sites do, with the day a tournament starts,
-  moves a row to the moment it is written and no later. A moment still to
-  come would have the row told of by every answer of what changed since,
-  whenever it was asked. That is the one time a moment is not the event's,
-  so a rebuild gives these rows the moment of the rebuild.
+  An event that says it happened after the moment it is written, as
+  imported events do, with the day a tournament starts, moves a row to the
+  moment it is written and no later. A moment still to come would have the
+  row told of by every answer of what changed since, whenever it was
+  asked. That is the one time a moment is not the event's, so a rebuild
+  gives these rows the moment of the rebuild.
 
   The one place a rebuild cannot give what the live projection did is a block's
   and a Swiss's standings (`competition_standings.feature`). A line moves only
@@ -179,8 +179,7 @@ Feature: The tournaments' read models keep when each row last changed
 
     The addresses a tournament has had cannot say it, since one it moves back
     to is held from the moment it was first given, so the years are kept
-    beside them (`changedYear.feature` of the TypeScript site says what is
-    made of them).
+    beside them.
 
     Scenario: A tournament that has not moved has no year before
       Then the years of "Spring Open" are 2026 and no year before

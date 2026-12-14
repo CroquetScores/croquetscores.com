@@ -1,6 +1,6 @@
 //! The language the specs use to find words that did not come from a catalogue: English with
-//! every phrase marked where it begins and ends, as `testLocale.ts` is for the TypeScript site. A
-//! word on a page in it that is not marked came from somewhere other than a catalogue.
+//! every phrase marked where it begins and ends. A word on a page in it that is not marked came
+//! from somewhere other than a catalogue.
 //!
 //! Made from the English catalogue rather than written by hand, so a word with no English entry
 //! cannot be in it either. A site offers it only when it has the test control (`test_control.rs`),
@@ -66,7 +66,7 @@ pub fn marked(text: &str) -> String {
 // The words between the end of one tag and the start of the next, marked, with the whitespace
 // either side of them kept out of the marks and put back around them, so that a paragraph's
 // indenting stays where it was. Words before the first tag or after the last are in no tag and
-// are left as they are, as the TypeScript site's pattern leaves them.
+// are left as they are.
 fn marked_between_tags(markup: &str) -> String {
     let mut written = String::with_capacity(markup.len());
     let mut rest = markup;

@@ -2,9 +2,9 @@
 //!
 //! Between 1 and 10 characters, counted as a reader counts them: enough for a country's
 //! code or a short word, and two of them either side of " v " still fit the section bar
-//! on a phone. Kept as it was typed, less the whitespace at its ends as the old site
-//! takes it off. Unlike a tournament's name, one all in capitals is not refused: it is
-//! most often a code, and a code is written in capitals.
+//! on a phone. Kept as it was typed, less the whitespace at its ends. Unlike a
+//! tournament's name, one all in capitals is not refused: it is most often a code, and
+//! a code is written in capitals.
 //!
 //! A team is found at an address made from its short name, and an address is made of
 //! letters and digits, so one with neither is refused.
@@ -67,7 +67,7 @@ static SHORT_NAMES: Validator<String, TeamShortNameField, TeamShortNameCode> = V
         },
         // The team is found at an address made from its short name, and an address is
         // made of letters and digits: one with neither would leave the team nowhere to
-        // be found. Letters and digits as the old site's runtime knows them.
+        // be found. Letters and digits.
         ShortNameRule {
             field: TeamShortNameField::ShortName,
             code: TeamShortNameCode::NoLetterOrDigit,

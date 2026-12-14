@@ -1,6 +1,5 @@
 //! The games of an Advantage competition, as the admin sends and reads them
-//! (`advantage_games.feature`): hoops and targets in place of scores. The TypeScript was
-//! `specs/web/api/site/advantage/advantageGames.steps.ts`.
+//! (`advantage_games.feature`): hoops and targets in place of scores.
 use std::collections::HashMap;
 
 use cucumber::{given, then, when};

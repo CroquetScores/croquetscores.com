@@ -1,7 +1,6 @@
-//! What a tournament holds, said in plain data for the test control, as `testControlKept.ts` says
-//! it for the TypeScript site: names and ids and the few facts about each that a scenario says
-//! were kept. No domain type leaves the site, so the specs that ask need to know none. The fields
-//! are named as the TypeScript control names them, since the same steps read both.
+//! What a tournament holds, said in plain data for the test control: names and ids and the few
+//! facts about each that a scenario says were kept. No domain type leaves the site, so the specs
+//! that ask need to know none. The fields are named, since the same steps read both.
 
 use croquetscores_domain::tournaments::competition::Competition;
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCount;
@@ -215,7 +214,7 @@ pub fn plain_competition(competition: &Competition) -> Value {
     json!({ "players": players, "games": games })
 }
 
-/// The note `note`, as plain data, as the TypeScript control's `notesOf` says each.
+/// The note `note`, as plain data.
 ///
 /// # Panics
 ///
@@ -229,9 +228,9 @@ pub fn plain_note(note: &ManagerNote) -> Value {
     }))
 }
 
-// `plain` without the fields it has nothing for, as the TypeScript control leaves out what is
-// undefined, rather than saying they are nothing. A most of hoops that is nothing is said, since
-// the TypeScript control says it as null, and it is in the rules, which this does not reach into.
+// `plain` without the fields it has nothing for, rather than saying they are nothing. A most of
+// hoops that is nothing is said, as null, since it is in the rules, which this does not reach
+// into.
 fn without_nothing(mut plain: Value) -> Value {
     if let Value::Object(fields) = &mut plain {
         fields.retain(|_, value| !value.is_null());

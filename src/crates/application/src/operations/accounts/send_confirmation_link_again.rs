@@ -191,8 +191,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for SendConfirmationLinkAgainH
         // account, so that it is a retry only of an asking for that same account: the id is
         // whatever the address the button was pressed on says, and one claimed by an asking for
         // another account must not pass for this one. The account is read first so that what is
-        // remembered is an account's id and nothing longer. The TypeScript site writes it the same
-        // way.
+        // remembered is an account's id and nothing longer.
         let at = command.stamp().requested_at();
         let asked = format!(
             "send-confirmation-link-again:{}#{}",

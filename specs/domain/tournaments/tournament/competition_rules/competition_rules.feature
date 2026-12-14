@@ -10,7 +10,7 @@ Feature: How a competition is played and counted
   A competition is not played with handicaps, and does not allow drawn
   results, unless it is said to. A game on equal points with no mark saying
   who won is kept only in a competition that allows drawn results
-  (`Game.feature`). A knockout needs a winner of every match, so it has the
+  (`score.feature`). A knockout needs a winner of every match, so it has the
   field like the others, but a drawn game still does not decide a match.
 
   A competition counts towards the world rankings only when its sport has
@@ -28,12 +28,10 @@ Feature: How a competition is played and counted
 
   Where the tournament's sport is later changed to one without world rankings,
   a competition keeps what it says, and it is the rankings that are not
-  available for the sport (`PublicRankingsOfTournament.feature`).
+  available for the sport (`public_rankings_of_tournament.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

@@ -1,43 +1,34 @@
 Feature: Reading every event the site has kept, and keeping it as it was
 
-  The site keeps what happened as events, each as JSON under a name, and it is
-  being replaced by one written in Rust. What was kept is never rewritten, and
-  the old site has to be able to read all of it again after a rollback, so the
-  new one must read every event the old one kept and write back what it read as
-  the same thing. "The same" is as Postgres holds it as jsonb: the same keys
-  with the same values, in whatever order, with a key that was left out still
-  left out and a key that was null still null.
+  The site keeps what happened as events, each as JSON under a name. What was
+  kept is never rewritten, so the site must read every event it has kept and
+  write back what it read as the same thing. "The same" is as Postgres holds it
+  as jsonb: the same keys with the same values, in whatever order, with a key
+  that was left out still left out and a key that was null still null.
 
-  This is the specification of the Rust domain crate alone, and it is being
-  written one rule at a time. So far it holds the names events are kept under,
-  that an event is written back as it was kept, what an event may leave out and
-  what it may not, that a key nobody told the port about is refused, who caused
-  an event and when it happened, and the few words the old site checks. What
-  else a field holds is not looked into, as the old site does not.
+  This is the specification of the domain crate alone, and it is being written
+  one rule at a time. So far it holds the names events are kept under, that an
+  event is written back as it was kept, what an event may leave out and what it
+  may not, that a key the site has no field for is refused, who caused an event
+  and when it happened, and the few words the site checks. What else a field
+  holds is not looked into.
 
-  The old site ignores a key it does not know, and is not held to the refusal.
-  Reading is done two ways for that. The first refuses such a key, which is for
-  the tests and for checking the port against what is kept, since a key nobody
-  told the port about means it is missing something. The second is for
-  production: it reads what the port has a field for and says which keys it had
-  none for, so that they can be logged, because a rollback to the old site may
-  append a field the port does not know, and refusing that event would make
-  everything built from it unreadable.
+  Reading is done two ways. The first refuses a key the site has no field for,
+  which is for the tests and for checking the site against what is kept, since
+  such a key means the site is missing something. The second is for
+  production: it reads what the site has a field for and says which keys it had
+  none for, so that they can be logged, because refusing an event kept with
+  such a key would make everything built from it unreadable.
 
   A name is kept for good, so each kind is known by the name it was kept under,
   written exactly, and a name nothing was kept under is refused and never
   passed through as though it were something.
 
-  The names below were taken from the old site's registry when this was written,
-  and nothing yet compares them with it again. A kind added there is not seen
-  here until somebody does, so the Rust list can lag behind the old one.
-
   Rule: Each kind of event is known by the name it was kept under
 
-    78 kinds are known, which are every kind the old site's registry named
-    when this was written. A name is known whole and exactly: there is no kind
-    that is the same name in another case, or with a version the old site never
-    wrote. A name belongs to one kind and a kind has one name.
+    78 kinds are known. A name is known whole and exactly: there is no kind
+    that is the same name in another case, or with a version that was never
+    written. A name belongs to one kind and a kind has one name.
 
     Scenario Outline: A name is given back as it was kept
       Given the name "<name>"
@@ -468,12 +459,11 @@ Feature: Reading every event the site has kept, and keeping it as it was
       When the event is read
       Then it is refused with "EventRegistry.Unreadable"
 
-  Rule: A key the port does not know is refused
+  Rule: A key the site has no field for is refused
 
-    The old site ignores a key it has no field for, and an event written back
-    without it would no longer say what it was kept saying. So it is refused,
-    rather than read and quietly dropped, since a key nobody told the port about
-    means the port is missing something.
+    An event written back without such a key would no longer say what it was
+    kept saying. So it is refused, rather than read and quietly dropped, since
+    such a key means the site is missing something.
 
     Scenario Outline: A key no field is named for
       Given the kept event "<name>" as in its example
@@ -489,12 +479,12 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | competition-game-added | foo      |
         | manager-note-deleted   | text     |
 
-  Rule: An event with a key the port does not know can be read all the same, and says which
+  Rule: An event with a key the site has no field for can be read all the same, and says which
 
-    A rollback to the old site may append a field the port does not know. So
-    there is a second way to read an event, for production, which reads what
-    the port has a field for and gives back the keys it had none for, to be
-    said in a log. It is the same as the first in everything else: what is
+    There is a second way to read an event, for production, which reads what
+    the site has a field for and gives back the keys it had none for, to be
+    said in a log, so that one such event does not make everything built from
+    it unreadable. It is the same as the first in everything else: what is
     wrong with an event is refused as before. Reading is not writing: an event
     that was kept is not written again from what is read, so a key left out of
     what is written back from one read this way loses nothing that was kept. The
@@ -577,10 +567,8 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
   Rule: When an event happened is a moment, in UTC, to the millisecond
 
-    Every moment kept is written as `2026-09-17T09:00:00.000Z`. The old site
-    would read others that a date can be made of, and the port does not:
-    nothing was ever kept in another form, so another form is not an event of
-    the site's.
+    Every moment kept is written as `2026-09-17T09:00:00.000Z`. Nothing was
+    ever kept in another form, so another form is not an event of the site's.
 
     Scenario: A leap day is a moment
       Given the kept event "account-signed-in" as in its example
@@ -633,13 +621,13 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | account                                         | there is no slash |
         |                                                 | it is nothing |
 
-  Rule: A word the old site checks is one of the words it knows
+  Rule: A word the site checks is one of the words it knows
 
     Three fields are checked for what they say, where every other is only
     checked for being text: a role, a tie break and the direction a game is
     moved in. What any other text says is not looked into.
 
-    Scenario Outline: A word the old site knows
+    Scenario Outline: A word the site knows
       Given the kept event "<name>" as in its example
       And its "<field>" is the text "<word>"
       When the event is read
@@ -657,7 +645,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | competition-game-moved   | direction | up |
         | competition-game-moved   | direction | down |
 
-    Scenario Outline: A word the old site does not know is refused
+    Scenario Outline: A word the site does not know is refused
       Given the kept event "<name>" as in its example
       And its "<field>" is the text "<word>"
       When the event is read

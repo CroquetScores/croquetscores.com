@@ -1,7 +1,7 @@
 //! Links signed with a key of the site's: what a link carries is written into it in the open, in
 //! base64url, and signed with HMAC-SHA-256, so that a link read back carries exactly what the site
-//! put in it, or is no link of the site's. Made and read as the TypeScript site makes and reads them,
-//! so that a link sent by either is followed on the other.
+//! put in it, or is no link of the site's. Made and read as every link already sent was, so that a
+//! link sent before is still followed.
 
 use std::str::FromStr;
 

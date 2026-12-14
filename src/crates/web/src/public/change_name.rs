@@ -1,7 +1,6 @@
-//! Where a reader signed in changes what their account is called, as `changeName.ts` is for the
-//! TypeScript site. It opens with the name the account has now, and sends the reader back to their
-//! profile once it is changed. Nothing is emailed: what an account is called says nothing about who
-//! can reach it.
+//! Where a reader signed in changes what their account is called. It opens with the name the
+//! account has now, and sends the reader back to their profile once it is changed. Nothing is
+//! emailed: what an account is called says nothing about who can reach it.
 //!
 //! It needs no scripting.
 

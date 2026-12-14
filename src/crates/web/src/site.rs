@@ -1,6 +1,6 @@
 //! Which website a request is for, and so what the site it is served by is called, both read
 //! from the host the request was addressed to (site.feature). One server answers for every
-//! website (`Website.feature`), so neither is set once for the server: a page asks for them
+//! website (`website.feature`), so neither is set once for the server: a page asks for them
 //! where it needs them.
 //!
 //! What the site is called is the site's own name rather than a word of anybody's language: it
@@ -8,18 +8,15 @@
 //! A catalogue that spelled it out would be a second place the site is called something, and
 //! the two would come to disagree.
 //!
-//! The TypeScript site places a request with a decoration of Fastify's request and a hook as it
-//! arrives; here it is a layer over the router, which keeps the website in the request's
-//! extensions, where a page reads it through the functions below. A layer rather than an
-//! extractor each page calls, since the refusal of a request for no website has to come before
-//! anything else is done for it: a layer runs before the layers laid beneath it and before any
-//! page's extractors, and answers in the page's place, where an extractor would leave the
-//! refusing to every page and to the fallback, and the one that forgot would serve a page as no
-//! website at all.
+//! It is a layer over the router, which keeps the website in the request's extensions, where a
+//! page reads it through the functions below. A layer rather than an extractor each page calls,
+//! since the refusal of a request for no website has to come before anything else is done for
+//! it: a layer runs before the layers laid beneath it and before any page's extractors, and
+//! answers in the page's place, where an extractor would leave the refusing to every page and
+//! to the fallback, and the one that forgot would serve a page as no website at all.
 //!
-//! Fastify reads the host for `site.ts`, the forwarded one included where a proxy is trusted.
-//! axum reads no host of its own, so that is done here, from the proxies `trusted_proxy.rs`
-//! believes and from nothing else.
+//! axum reads no host of its own, so that is done here, the forwarded one included where a
+//! proxy is trusted, from the proxies `trusted_proxy.rs` believes and from nothing else.
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -34,7 +31,7 @@ use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
 
 use crate::trusted_proxy::Believed;
 
-/// Where the health check is (`maintenance.ts` says why it is let through).
+/// Where the health check is (`maintenance.rs` says why it is let through).
 const HEALTH_CHECK: &str = "/api/site/health";
 
 /// What the site `website` serves is called.
@@ -116,7 +113,7 @@ const MISDIRECTED_PAGE: &str = r#"<!doctype html>
 
 /// The router given, with every request it answers placed on the website its host names, and
 /// one that names none answered 421 Misdirected Request before anything else is done for it
-/// (`unknownHost.feature`). A host forwarded to the site is read only from one of
+/// (`unknown_host.feature`). A host forwarded to the site is read only from one of
 /// `trusted_proxies`.
 ///
 /// A layer runs before the layers laid beneath it, so this is laid over every part that reads
@@ -148,11 +145,9 @@ async fn placing(believed: Option<&Believed>, mut request: Request, next: Next) 
         let mut response = next.run(request).await;
         // Kept on the answer as well, since whatever is laid outside this layer, such as what
         // answers a failure with a page, sees the answer and not the request this layer handed
-        // on. Fastify's error handler is handed the request, which is why the TypeScript site
-        // needs no such thing. The refusal below and the health check let through for no
-        // website carry none, as the TypeScript site's requests are undecorated: what reads it
-        // from an answer asks first whether there is one, rather than through the functions
-        // above.
+        // on. The refusal below and the health check let through for no website carry none:
+        // what reads it from an answer asks first whether there is one, rather than through
+        // the functions above.
         response.extensions_mut().insert(placed);
         return response;
     }
@@ -182,8 +177,8 @@ pub(crate) fn host_of(request: &Request, believed: Option<&Believed>) -> Option<
     });
     if from_believed {
         // Each proxy on the way adds the host it was sent, after what was there, so the last
-        // is the one the proxy nearest the site wrote. Read as Fastify reads it, across every
-        // header of the name, as Node joins them.
+        // is the one the proxy nearest the site wrote. Read across every header of the name,
+        // joined with commas.
         //
         // A header that is not text makes the whole of it so, rather than being passed over:
         // what was left would end in what came before it, which the proxy did not write.
@@ -199,8 +194,8 @@ pub(crate) fn host_of(request: &Request, believed: Option<&Believed>) -> Option<
             return Some(last.trim().to_owned());
         }
     }
-    // An empty Host header is no host, and the address is read in its place, as Fastify reads
-    // one: a request whose own is neither is placed on nothing.
+    // An empty Host header is no host, and the address is read in its place: a request whose
+    // own is neither is placed on nothing.
     request
         .headers()
         .get(HOST)

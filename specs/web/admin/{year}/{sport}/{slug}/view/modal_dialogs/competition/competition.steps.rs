@@ -1,8 +1,7 @@
-//! The competition dialog (`competition.feature`), open over a tournament's Competitions tab. What it
-//! shares with the player dialog, being a modal dialog of the same kind, is said once for both in
-//! `player.steps.rs`; these are what it adds: the kind, the places and rounds, and what was kept.
-//! The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/competition/competition.steps.ts`.
+//! The competition dialog (`competition.feature`), open over a tournament's Competitions tab.
+//! What it shares with the player dialog, being a modal dialog of the same kind, is said once for
+//! both in `player.steps.rs`; these are what it adds: the kind, the places and rounds, and what
+//! was kept.
 use std::fmt::Debug;
 
 use cucumber::{given, then, when};
@@ -128,7 +127,7 @@ async fn the_kind_chosen_is(world: &mut WebWorld, kind: String) {
 async fn the_kind_is_at_least_pixels_tall(world: &mut WebWorld, kind: String, pixels: u32) {
     opened(world).await;
     // The label the kind's button is in, measured once it is on the page, since Playwright for
-    // Rust does not wait for it before it measures, as Playwright for TypeScript does.
+    // Rust does not wait for it before it measures, as Playwright for JavaScript does.
     let label = field_of(world, &kind).locator("xpath=..");
     attached(&label).await;
     let drawn = label
@@ -450,8 +449,8 @@ fn compared<T: PartialEq + Debug>(found: &T, wanted: &T, what: &str) -> Result<(
     }
 }
 
-// What the rules of a competition say, once they say what the scenario says: the tab settled,
-// then asked again until they do, as the TypeScript's competition is found and its rules compared.
+// What the rules of a competition say, once they say what the scenario says: the tab settled, then
+// asked again until they do.
 async fn rule_is<T: PartialEq + Debug>(
     world: &WebWorld,
     tournament: &str,
@@ -818,7 +817,7 @@ async fn is_typed_in_the_losers_dialog(world: &mut WebWorld, name: String) {
         .unwrap_or_else(|failure| panic!("{name} could not be typed: {failure}"));
 }
 
-// The button's words read as a pattern, as the TypeScript reads them, and not escaped.
+// The button's words read as a pattern, and not escaped.
 #[given(expr = "{string} is pressed in the losers dialog")]
 #[when(expr = "{string} is pressed in the losers dialog")]
 async fn is_pressed_in_the_losers_dialog(world: &mut WebWorld, button: String) {

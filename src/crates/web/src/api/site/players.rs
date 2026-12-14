@@ -1,10 +1,8 @@
 //! A tournament's players, as its manager adds, pairs and corrects them, and as a world ranking
-//! officer changes their world ranking names (tournamentPlayers.feature). Ported from the
-//! routes of `src/web/api/site/index.ts` beneath `/tournaments/:id/players` and `/pairs`.
+//! officer changes their world ranking names (`tournament_players.feature`).
 //!
 //! A tournament is named in the address by the part of its id after the slash, and a player by the
-//! part of theirs after `tournament-player/`. Who may do what is the tournament's to decide, as on
-//! the TypeScript site.
+//! part of theirs after `tournament-player/`. Who may do what is the tournament's to decide.
 
 use std::sync::Arc;
 
@@ -52,8 +50,7 @@ pub fn register_players(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> 
         )
 }
 
-// Whatever is not a list of text is as good as nothing written, and is refused as that is, as
-// `index.ts` reads it.
+// Whatever is not a list of text is as good as nothing written, and is refused as that is.
 fn texts(value: Option<&Value>) -> Vec<String> {
     value.and_then(Value::as_array).map_or_default(|each| {
         each.iter()
@@ -64,7 +61,7 @@ fn texts(value: Option<&Value>) -> Vec<String> {
 
 // Several players added at once, all or none, in the order they are sent, as the players dialog
 // sends them: the fields named, and each player's values. Answered with their ids in that order.
-// The body is read before the reader is asked, as Fastify reads it before any handler.
+// The body is read before the reader is asked.
 async fn add_players(
     State(mediator): State<Arc<Mediator>>,
     Path(id): Path<String>,

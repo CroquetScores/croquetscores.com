@@ -3,7 +3,7 @@ Feature: Many players are added to a tournament at once, in a modal dialog
 
   A manager who has a list of players, from a spreadsheet or an entry form,
   need not add them one at a time. Beside "Add Player" on the Players tab is
-  "Add Players" (`players-tab.feature`), which opens a modal dialog
+  "Add Players" (`players_tab.feature`), which opens a modal dialog
   (`player.feature` says what a modal dialog is) with one box that takes
   several lines of text. The box has no caption and no explanation drawn
   beside it, since the title says what the dialog is for, and so more of the
@@ -22,11 +22,11 @@ Feature: Many players are added to a tournament at once, in a modal dialog
   empty. Every value is trimmed, and a line with nothing on it is ignored.
 
   Each value is held to what the Add Player dialog holds it to
-  (`TournamentPlayer.feature`, `WorldRankingName.feature`): a name that could
-  be a person's, a flag the site knows, which is written as the name of the place it is the
-  flag of, in the reader's language, as the player dialog offers it, such as
-  "New Zealand", and a handicap written as a sign, up to two digits and a
-  fraction of one digit. A player given no world ranking name is known by
+  (`tournament_player.feature`, `world_ranking_name.feature`): a name that could
+  be a person's, a flag the site knows, which is written as the name of the
+  place it is the flag of, in the reader's language, as the player dialog offers
+  it, such as "New Zealand", and a handicap written as a sign, up to two digits
+  and a fraction of one digit. A player given no world ranking name is known by
   their name, as they are when added one at a time.
 
   The whole list is checked before any of it is kept, and a list with

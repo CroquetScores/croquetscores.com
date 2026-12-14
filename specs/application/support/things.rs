@@ -222,7 +222,7 @@ fn the_account(world: &mut Things, written: String) {
 )]
 #[given(expr = "the moment {string}")]
 fn the_moment(world: &mut Things, written: String) {
-    // The feature writes a moment as the old site's tests do, without the milliseconds.
+    // The feature writes a moment without the milliseconds.
     let written = written.replace('Z', ".000Z");
     world.moment = Some(ReadOnlyDate::from_str(&written).expect("a moment"));
 }

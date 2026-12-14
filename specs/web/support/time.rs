@@ -1,6 +1,6 @@
 //! Time passing, as a scenario says it: the site's clock is put on by what is said, from wherever
 //! it reads now, which for a scenario that has said nothing is the machine's. A link made before
-//! is as old as it has been let to get. The TypeScript harness's was `specs/web/support/time.ts`.
+//! is as old as it has been let to get.
 use cucumber::given;
 use jiff::SignedDuration;
 

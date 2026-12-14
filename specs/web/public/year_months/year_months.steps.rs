@@ -1,7 +1,6 @@
 //! The months of a year's page, and what pressing one does. What the tournaments beneath a month
 //! share with the other lists is said in `specs/web/support/tournament_lists.rs`, and opening
-//! the page in `year.steps.rs` and `year_sport.steps.rs`. The TypeScript steps were
-//! `specs/web/public/year-months/yearMonths.steps.ts`.
+//! the page in `year.steps.rs` and `year_sport.steps.rs`.
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -419,7 +418,7 @@ async fn there_is_no_way_to_show_or_hide_all_the_months(world: &mut WebWorld) {
 
 // Once only, and a moment late, so that it is the last of the months asked for when a sorting
 // asks for them all, and no month loaded after it sets right what it left. The moment is counted
-// from now, as the TypeScript steps count it.
+// from now.
 #[given("the next asking for December is answered with a server error")]
 async fn the_next_asking_for_december_is_answered_with_a_server_error(world: &mut WebWorld) {
     let (late, held_back) = oneshot::channel();

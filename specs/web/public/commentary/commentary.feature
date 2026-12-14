@@ -7,33 +7,32 @@ Feature: A commentary's page shows its comments, and its writer adds to them
   the tournament's pages is, with the commentary's title as the heading of
   its content, and its writer's name beneath the title. The title is plain
   text, drawn as the words it is: Markdown in it is not drawn, so
-  "**Day one**" is shown with its asterisks (`CommentaryTitle.feature`). Its
+  "**Day one**" is shown with its asterisks (`commentary_title.feature`). Its
   sections are the tournament's, with Commentary marked as the section being
   read.
 
   Its comments are shown in the order they were written, the first written
   first, so that it reads from the start as the play did
-  (`PublicCommentaryOfTournament.feature`). Each shows what it says, drawn
+  (`public_commentary_of_tournament.feature`). Each shows what it says, drawn
   from its Markdown, so that a word made bold is bold and a link is a link,
   and when it was written, said as how long ago a game was added is on the
   tournament's page (`tournament.feature`). A comment that has been edited
-  says so. A comment is drawn as the old site drew one. A line beginning with
-  a number and a full stop or a bracket, as "5. Sam roquets Alex", is drawn
-  as it was written, not as an item of a numbered list: a commentator numbers
-  turns, and a list would number "5." and "7." as 5 and 6. Where a numbered
-  list would begin is told as Markdown tells it, so a block of code, in a
-  list's item or in a quotation as anywhere, is drawn exactly as it was
-  written, a line beginning with a number among it. A web address
-  written out with its "https://", and an email address, are drawn as links,
-  without the Markdown a link is otherwise written in, since that is how a
-  commentator types one on a phone. A link in a comment is marked as one the site does not vouch for,
-  so that search engines give it nothing, which is what a link put in a
-  commentary to sell something is after. Nothing in a comment is drawn as
-  HTML: a comment is kept as it was typed, HTML and all
-  (`CommentText.feature`), and the Markdown is drawn with HTML turned off, so
-  that whatever HTML was typed is shown as the characters it is and runs
-  nothing. A commentary's title is shown as the characters it is too, its
-  HTML among them.
+  says so. A line beginning with a number and a full stop or a bracket, as
+  "5. Sam roquets Alex", is drawn as it was written, not as an item of a
+  numbered list: a commentator numbers turns, and a list would number "5."
+  and "7." as 5 and 6. Where a numbered list would begin is told as Markdown
+  tells it, so a block of code, in a list's item or in a quotation as
+  anywhere, is drawn exactly as it was written, a line beginning with a
+  number among it. A web address written out with its "https://", and an
+  email address, are drawn as links, without the Markdown a link is otherwise
+  written in, since that is how a commentator types one on a phone. A link in
+  a comment is marked as one the site does not vouch for, so that search
+  engines give it nothing, which is what a link put in a commentary to sell
+  something is after. Nothing in a comment is drawn as HTML: a comment is
+  kept as it was typed, HTML and all (`comment_text.feature`), and the
+  Markdown is drawn with HTML turned off, so that whatever HTML was typed is
+  shown as the characters it is and runs nothing. A commentary's title is
+  shown as the characters it is too, its HTML among them.
 
   The commentary's writer, and only its writer, is offered a box beneath the
   last comment to write the next one in, four lines tall, which is enough to
@@ -48,19 +47,19 @@ Feature: A commentary's page shows its comments, and its writer adds to them
   it. Enter alone starts a new line, as it does in any box of several lines.
 
   The writer is offered too, beside each comment, a pencil, named Edit, which
-  leads to the comment's own page (`editComment.feature`), so that the writer
+  leads to the comment's own page (`edit_comment.feature`), so that the writer
   can scroll back through the commentary and correct any comment in it; and
   beside the pencil a trash can, named Delete, which deletes the comment. A
-  deleted comment cannot be brought back (`deleteComment.feature`), so the
+  deleted comment cannot be brought back (`delete_comment.feature`), so the
   trash can asks first, in a modal dialog over the commentary (`STYLE.md`
   §5c) that shows the comment and offers Delete comment and Cancel. Only
   Delete comment takes it away, and the commentary is shown again without
   it; Cancel and Escape close the dialog and take nothing away. A browser
   with scripting off has no modal dialog to open, so there the trash can
-  leads to a page of its own that asks the same (`editComment.feature`).
+  leads to a page of its own that asks the same (`edit_comment.feature`).
   The writer is offered as well a pencil to the right of the commentary's
   title, which leads to the page that changes it
-  (`changeTitle.feature`). Anybody else, signed in or not, is
+  (`change_title.feature`). Anybody else, signed in or not, is
   offered neither the box nor a pencil nor a trash can: they read.
 
   Where there is scripting, a comment written in the box is added in place:

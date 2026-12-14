@@ -1,7 +1,6 @@
-//! How an app says which key it is, as `apiKey.ts` reads it for the TypeScript site: the key sent
-//! with each request, as a bearer token in the Authorization header, which is where a program is
-//! expected to put one and where nothing logs it as it logs an address. Never in the address,
-//! which proxies, browsers and logs all keep.
+//! How an app says which key it is: the key sent with each request, as a bearer token in the
+//! Authorization header, which is where a program is expected to put one and where nothing logs
+//! it as it logs an address. Never in the address, which proxies, browsers and logs all keep.
 //!
 //! What is answered to a key that is missing and to one that does not work differs, since an app
 //! can mend the first by sending one and can only be told of the second; and it says no more of
@@ -17,7 +16,7 @@ use crate::api::v1::read_as_node_does;
 use crate::help_search::is_javascript_space;
 
 /// The key `headers` carry, or nothing where they carry none: `Bearer`, in any case, one space or
-/// more, the key, and nothing after it but space, as the TypeScript site's pattern reads it.
+/// more, the key, and nothing after it but space.
 #[must_use]
 pub fn key_of(headers: &HeaderMap) -> Option<String> {
     let header = read_as_node_does(headers.get(AUTHORIZATION)?);

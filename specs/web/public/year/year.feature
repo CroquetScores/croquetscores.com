@@ -7,9 +7,9 @@ Feature: A year's page lists its months, and a month the tournaments starting in
   navigation, and beneath the upcoming tournaments is the way to this year's.
   A year's page is at the year's own address, as "/2026", and lists the
   months of the year, each of which holds every tournament starting in it that
-  is not archived, played or not (`TournamentsInYear.feature`). A month's
+  is not archived, played or not (`tournaments_in_year.feature`). A month's
   tournaments are loaded when it is pressed, and what pressing a month does is
-  said in `yearMonths.feature`. Every scenario here presses the month its
+  said in `year_months.feature`. Every scenario here presses the month its
   tournaments start in before reading them.
 
   Each month's list looks and behaves as the home page's lists do: a table of
@@ -21,7 +21,7 @@ Feature: A year's page lists its months, and a month the tournaments starting in
   a country, a region of it and a sport, which is in the page's address.
   Narrowing a page closes its months, since it is the page loaded again. A
   sorting pressed is not in the address but is remembered by the device
-  (`yearMonths.feature`). The
+  (`year_months.feature`). The
   tournament's public page does not exist yet, so a row leads to an address
   that answers `404` until the feature that provides it lands.
 

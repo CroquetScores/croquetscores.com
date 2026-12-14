@@ -6,10 +6,8 @@
 //! or not the database is there. Keeping a copy is then a convenience that may fail without
 //! anything else noticing.
 //!
-//! A line is read as the TypeScript site's logger writes one, which is how the Rust port's writes
-//! one too (`log_lines`): an object on a line of its own, with `level`, `time` and `msg`. What is
-//! kept of it is what the TypeScript site keeps, so that either site's entries are in the one
-//! table and read by either.
+//! A line is read as it is written (`log_lines`): an object on a line of its own, with `level`,
+//! `time` and `msg`.
 //!
 //! Whatever installs it under the server's logger has to keep the database driver's own lines
 //! about the statements this makes from being written back to it: the driver says a slow statement
@@ -147,8 +145,8 @@ const SEVEN_DAYS: i64 = 7 * 24 * AN_HOUR;
 // What may wait to be kept. Past this a line is let go, still in the file, rather than growing
 // memory against a burst or a database that is slow.
 const MOST_WAITING: usize = 10_000;
-// The moments furthest from 1970 that a time in milliseconds can name, as the TypeScript site's
-// dates have it. A time beyond them is no time, and the line is kept as written now.
+// The moments furthest from 1970 that a time in milliseconds can name. A time beyond them is no
+// time, and the line is kept as written now.
 const LAST_MILLISECOND: f64 = 8.64e15;
 
 // A link a reader was sent carries a signature that lets whoever holds it act as the reader, so it

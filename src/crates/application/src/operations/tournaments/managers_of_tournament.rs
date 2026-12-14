@@ -91,7 +91,7 @@ impl<E: EventStore<Event = Event>> ManagersOfTournamentHandler<E> {
 /// created it first, as its managers, an administrator and a world ranking officer of its sport
 /// list them. A forgotten account is not answered, though the tournament still counts it among
 /// its managers until somebody takes it off, and nor is one never confirmed, which has no name to
-/// answer it by: only a confirmed account signs in, so only one brought over from the old site
+/// answer it by: only a confirmed account signs in, so only one brought over by the import
 /// could be one.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for ManagersOfTournamentHandler<E> {

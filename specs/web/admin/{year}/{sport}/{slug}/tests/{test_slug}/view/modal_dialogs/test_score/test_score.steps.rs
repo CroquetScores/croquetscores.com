@@ -1,8 +1,6 @@
 //! The score dialog over a test's page (`test_score.feature`). It is a competition's score dialog,
 //! read by its steps (`score_modal_dialog.steps.rs`); these are what a test adds: its players
-//! offered under their teams' names, and the games kept in it. The TypeScript is
-//! `specs/web/admin/{year}/{sport}/{slug}/tests/{test-slug}/view/modal-dialogs/test-score/
-//! test-score.steps.ts`.
+//! offered under their teams' names, and the games kept in it.
 use cucumber::{given, then};
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
 use regex::Regex;

@@ -98,7 +98,7 @@ Dit is die belangrikste veranderinge vir mense wat toernooie bestuur. Die [hulp 
 
 ### Spelers
 
-- **Spelers word een keer in die toernooi ingevoer.** Op die ou webwerf is spelers binne elke kompetisie bygevoeg. Nou is die toernooi se **Spelers**-oortjie waar jy hulle byvoeg, regstel, rangskik en argiveer, en 'n speler wat daar reggestel word, word in elke kompetisie waarin hy is en op elke openbare bladsy reggestel. Sien [Spelers](../tournament-managers/standard-tournament/players.md).
+- **Spelers word een keer in die toernooi ingevoer.** Voorheen is spelers binne elke kompetisie bygevoeg. Nou is die toernooi se **Spelers**-oortjie waar jy hulle byvoeg, regstel, rangskik en argiveer, en 'n speler wat daar reggestel word, word in elke kompetisie waarin hy is en op elke openbare bladsy reggestel. Sien [Spelers](../tournament-managers/standard-tournament/players.md).
 
 - **Baie spelers kan gelyk bygevoeg word.** Druk op die **Spelers**-oortjie op **Voeg spelers by**, langs **Voeg speler by**, en plak 'n lys met 'n reël vir elke speler. Elke speler op die lys word bygevoeg. Die eerste ry van die lys noem die velde.
 
@@ -138,7 +138,7 @@ Dit is die belangrikste veranderinge vir mense wat toernooie bestuur. Die [hulp 
 
 - **Bestuurdernotas: gebruik hulle in plaas van 'n kommentaar om spelers te vertel wat hulle moet weet.** Die formaat, 'n verandering in die speelvolgorde, die tyd van middagete. 'n Nota word op die toernooi se **Notas**-oortjie geskryf, met 'n titel en 'n beskrywing in Markdown, en jy kan dit vooraf bekyk voordat jy dit byvoeg. Spelers vind notas op die toernooi se openbare Notas-bladsy. 'n Nota wat hulle nie gelees het nie, is met 'n asterisk gemerk, en so ook die Notas-afdeling op elke bladsy van die toernooi, totdat hulle dit oopmaak. 'n Nota wat jy wysig, word weer gemerk vir almal wat dit gelees het. Sien [Notas](../tournament-managers/standard-tournament/notes.md).
 
-- **Die ou webwerf se toernooinotas is nou die Onderskrif.** Wat jy daar geskryf het, word as die toernooi se onderskrif bewaar, en word steeds onder die toernooi se naam op elke openbare bladsy gewys. Dit word in Markdown geskryf en kan tot 2000 karakters wees. Dit is vir wat lesers moet weet op watter bladsy hulle ook al is. Gebruik 'n nota vir nuus wat verander soos die toernooi vorder.
+- **Wat voorheen 'n toernooi se notas was, is nou sy Onderskrif.** Wat jy daar geskryf het, word as die toernooi se onderskrif bewaar, en word steeds onder die toernooi se naam op elke openbare bladsy gewys. Dit word in Markdown geskryf en kan tot 2000 karakters wees. Dit is vir wat lesers moet weet op watter bladsy hulle ook al is. Gebruik 'n nota vir nuus wat verander soos die toernooi vorder.
 
 ### Wat die publiek sien
 

@@ -7,7 +7,7 @@ import { idInAddress } from "../../../../../../api.js";
 import "../../../../../../listed.css";
 import { useListed } from "../../../../../../useListed.js";
 
-// The Teams tab (teams-tab.feature) of a tournament played by teams: the teams
+// The Teams tab (teams_tab.feature) of a tournament played by teams: the teams
 // in use in the tournament's order, each with its short name and the flag it
 // flies, offering Edit, View, Archive, Up and Down, and after them the
 // archived ones, struck through, offering Restore alone. Add Team and Edit

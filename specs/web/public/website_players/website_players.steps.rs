@@ -1,5 +1,4 @@
-//! The page of players, drawn by the server with no scripting (`website_players.feature`). The
-//! TypeScript steps were `specs/web/public/website-players/websitePlayers.steps.ts`.
+//! The page of players, drawn by the server with no scripting (`website_players.feature`).
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use url::Url;
@@ -26,8 +25,7 @@ fn found(world: &WebWorld) -> Locator {
         .locator("main .players-search-found .player-name")
 }
 
-/// `found` narrowed to what says `words` and nothing more, as the TypeScript steps narrow it with
-/// a pattern of the words escaped.
+/// `found` narrowed to what says `words` and nothing more, with a pattern of the words escaped.
 fn saying_exactly(found: &Locator, words: &str) -> Locator {
     found.locator(exactly(words))
 }

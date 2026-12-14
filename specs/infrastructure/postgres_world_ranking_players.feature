@@ -27,13 +27,13 @@ Feature: Keeping the world ranking players in Postgres
   player whose country the rankings change has changed. A golf croquet player given with no country is from
   England, which the scenarios do not mind.
 
-  A tournament's players are kept with the id the site gave the rankings'
-  player of the name they are known by (`TournamentContents.feature`, which is not yet in the Rust port), so
-  keeping a sport's players looks for the id again of every player of a
-  tournament of that sport. A player the rankings did not know when the tournament was told of
-  them is found once the rankings do, one the rankings go on listing keeps
-  their number, and a name that comes to be two players is looked for again by
-  who the player represents and where the tournament is played.
+  A tournament's players are kept with the id the site gave the rankings' player
+  of the name they are known by, so keeping a sport's players looks for the id
+  again of every player of a tournament of that sport. A player the rankings did
+  not know when the tournament was told of them is found once the rankings do,
+  one the rankings go on listing keeps their number, and a name that comes to be
+  two players is looked for again by who the player represents and where the
+  tournament is played.
 
   Keeping is done inside the import's transaction, so a reader asking for the
   players while it is under way still finds the ones kept before, until it is

@@ -142,15 +142,14 @@ for program in "${programs_wanted[@]}"; do
 done
 
 # The service has to run the site from where the programs are put below. One
-# still pointed at rust/target, where they were put before the workspace moved
-# to src/, would be restarted on the old programs over the new commit's
-# migrations, and would still answer its health address, so nothing would say
-# that the commit is not what is running. Refused before anything is changed;
-# deploying.md §9 step 3 says how to point it.
+# pointed anywhere else would be restarted on other programs over the new
+# commit's migrations, and would still answer its health address, so nothing
+# would say that the commit is not what is running. Refused before anything is
+# changed; server-setup.md §6, step 6, says what the service runs.
 service_runs=$(systemctl show --property=ExecStart --value croquetscores 2>/dev/null || true)
 if [[ $service_runs != *"$site/src/target/release/croquetscores-site"* ]]; then
   rm -rf "$programs"
-  say "The service croquetscores does not run $site/src/target/release/croquetscores-site, where this puts the site. Point it there first (deploying.md §9, step 3)." >&2
+  say "The service croquetscores does not run $site/src/target/release/croquetscores-site, where this puts the site. Point it there first (server-setup.md §6, step 6)." >&2
   exit 1
 fi
 

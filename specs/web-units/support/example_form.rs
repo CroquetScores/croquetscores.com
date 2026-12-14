@@ -1,7 +1,7 @@
-// An example form, for the scenarios about how a form behaves once what it sends is refused
-// (specs/web-units/support/exampleForm.ts). It asks for the validator's example range, a start, an
-// end and a step, and a passphrase, and sends them in an example request of its own. It means
-// nothing: whatever a form does when refused, this one does too.
+// An example form, for the scenarios about how a form behaves once what it sends is refused. It
+// asks for the validator's example range, a start, an end and a step, and a passphrase, and sends
+// them in an example request of its own. It means nothing: whatever a form does when refused, this
+// one does too.
 //
 // Its fields are named for the request's, so each rule the request breaks goes beneath the field
 // the domain says it reads, and every word it shows comes from the reader's language
@@ -20,8 +20,7 @@
 // them. It serves two example pages that fail beside the form (example_failures.rs). The
 // scenarios only ever send it something that breaks a rule, so nothing it sends gets as far as a
 // transaction, and no database is needed: its mediator has the application's validation and
-// nothing else. The TypeScript scenarios add the form to the application they share, which stands
-// over a database; this site needs none, and so has none.
+// nothing else. This site needs no database, and so has none.
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -118,9 +117,9 @@ impl Command for ExampleFormCommand {
 }
 
 // The example passphrase and its rules, which exist only to exercise a rule written for something
-// smaller than the request carrying it (specs/support/examplePassphrase.ts). The candidate is the
-// passphrase alone, so its rules know nothing of any request and call what they read "value";
-// whatever validates a request carrying one says which of the request's fields it is in.
+// smaller than the request carrying it. The candidate is the passphrase alone, so its rules know
+// nothing of any request and call what they read "value"; whatever validates a request carrying
+// one says which of the request's fields it is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Value;
 
@@ -412,8 +411,7 @@ async fn sent(mediator: &Mediator, assets: &Assets, request: Request) -> Respons
     };
     let typed = typed_from(&parts.headers, &body);
     // Nothing typed is nothing asked for; anything else is read as a whole number, and what
-    // cannot be read as one is nothing asked for too, which the TypeScript form reads as a number
-    // that is none. No scenario types one.
+    // cannot be read as one is nothing asked for too. No scenario types one.
     let number_of = |name: &str| {
         typed
             .get(name)

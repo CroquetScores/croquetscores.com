@@ -154,8 +154,9 @@ impl<S: Rebuildable> Scenario<S> {
         self.refusal = asking(aggregate, &by, at).err();
     }
 
-    // What was kept, written over after the fact, so that a stream is one the old site would
-    // have refused. Said of the last thing kept, which is what the scenario has just made.
+    // What was kept, written over after the fact, so that a stream is one the site would
+    // have refused to keep. Said of the last thing kept, which is what the scenario has just
+    // made.
     /// The last thing kept in the stream.
     ///
     /// # Panics

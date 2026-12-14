@@ -2,12 +2,12 @@
 Feature: A sport's page in a year lists its months, and a month the tournaments of it starting then
 
   A year's page lists the months of the year, and a month's tournaments are
-  loaded when it is pressed (`year.feature`, `yearMonths.feature`). A reader
+  loaded when it is pressed (`year.feature`, `year_months.feature`). A reader
   who plays one sport wants that sport's tournaments alone, and goes to its
   page in the year instead: at the year and the sport's code, as "/2026/ac",
   which is where the tournament's own address begins. Its months hold every
   tournament of the sport starting in the month that is not archived, played
-  or not (`TournamentsInYear.feature`). Every scenario here presses the month
+  or not (`tournaments_in_year.feature`). Every scenario here presses the month
   its tournaments start in before reading them.
 
   Each month looks and behaves as a year's does: a table of the tournament's
@@ -25,7 +25,7 @@ Feature: A sport's page in a year lists its months, and a month the tournaments 
   after another sport goes to its page. Narrowing stays on the sport's page.
 
   The secondary navigation is the years there are tournaments of the sport
-  in, newest first (`TournamentYears.feature`), each leading to the sport's
+  in, newest first (`tournament_years.feature`), each leading to the sport's
   page in that year, fitted to the window as the home page's are, and the year
   being read is marked. A year with none of the sport's tournaments in it
   still has a page, saying there are none, and is not among the years, so no

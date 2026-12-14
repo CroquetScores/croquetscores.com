@@ -39,7 +39,7 @@ use croquetscores_web::server::ApplicationEventStore;
 use cucumber::{World, given, then, when};
 
 /// The key a change is to, which is not the one the site has. Written out rather than made at
-/// random, so that a scenario that fails can be run again, as the TypeScript steps write theirs.
+/// random, so that a scenario that fails can be run again.
 const A_NEW_KEY: &str = "a-new-site-key-for-the-scenarios";
 
 type Accounts = AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>;
@@ -233,7 +233,7 @@ async fn has_an_account_confirmed_called(world: &mut Changing, address: String, 
 }
 
 /// Not an encryption anything made, so reading it with the site's key is refused as having been
-/// changed. Put straight into the scenario's own database, as the TypeScript steps put it.
+/// changed. Put straight into the scenario's own database.
 ///
 /// # Panics
 ///
@@ -313,7 +313,7 @@ async fn the_new_key_reads(world: &mut Changing, address: String) {
 ///
 /// Where the scenario has not built the application or no account was given for `address`, or where
 /// asking with the old key fails or answers that it does not read the account's key.
-#[then(expr = "the account for {string} has a key that the old site's key reads")]
+#[then(expr = "the account for {string} has a key that the site's old key reads")]
 async fn the_old_key_reads(world: &mut Changing, address: String) {
     let old_key = world.old_key();
     assert!(
@@ -332,7 +332,7 @@ async fn the_old_key_reads(world: &mut Changing, address: String) {
 /// As `refused_with` does: where the scenario has not built the application or no account was given
 /// for `address`; or where the old key reads the account's key, or is refused with another code, or
 /// fails some other way.
-#[then(expr = "the account for {string} has a key that the old site's key refuses with {string}")]
+#[then(expr = "the account for {string} has a key that the site's old key refuses with {string}")]
 async fn the_old_key_refuses(world: &mut Changing, address: String, code: String) {
     let old_key = world.old_key();
     world.refused_with(&address, &old_key, &code).await;

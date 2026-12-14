@@ -2,9 +2,9 @@ Feature: Who an account asks as
 
   Whatever asks for something to be done is known by the id of the account
   asking, and that is what every event records as its cause. An account that
-  holds the Administrator role (`addRole.feature`) asks as an administrator:
+  holds the Administrator role (`add_role.feature`) asks as an administrator:
   the same id, known to be an administrator's, so that what it asks of a
-  tournament is let through as a manager's would be (`onlyManagers.feature`)
+  tournament is let through as a manager's would be (`only_managers.feature`)
   without the tournament having to know anything of anybody's roles. An
   account asks as an administrator only while it holds the role: one never
   given it, and one it was taken from, asks as itself and nothing more, and
@@ -15,17 +15,14 @@ Feature: Who an account asks as
   Ranking Officer role asks as a world ranking officer, the same id known to
   be one, and known to look after the rankings of the sport or sports it holds
   a role for, so that it may change the world ranking name of any player in a
-  tournament of one (`changeWorldRankingName.feature`) without the tournament
+  tournament of one (`change_world_ranking_name.feature`) without the tournament
   having to know anything of anybody's roles. An account holding a World
   Ranking Officer role and the Administrator role asks as an administrator,
   who may do that and more.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  A moment is said in milliseconds, and what an account is given beside its
+  address, a name or a hash or a reference, is said on its own. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

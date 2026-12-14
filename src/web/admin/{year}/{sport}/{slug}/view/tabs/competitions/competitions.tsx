@@ -14,7 +14,7 @@ import { sectionsChanged } from "../../../sectionsChanged.js";
 import { useListed } from "../../../../../../useListed.js";
 import { Pencil } from "../../../../../../Pencil.js";
 
-// The Competitions tab (competitions-tab.feature): the competitions in use in
+// The Competitions tab (competitions_tab.feature): the competitions in use in
 // the tournament's order, each offering Edit, View, Archive, Up and Down, and
 // after them the archived ones, offering Restore alone. Add Competition and
 // Edit open the competition dialog. Whatever is pressed, and whenever the

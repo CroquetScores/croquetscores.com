@@ -1,7 +1,6 @@
-//! Reading a page for the test locale's marks (`languages.rs`), as
-//! `specs/web-units/support/marks.ts` reads one. Here rather than with `language.feature`'s steps,
-//! whose rules first needed them, because every page whose words are held to the reader's language
-//! reads them the same way, and one reader of them is one answer.
+//! Reading a page for the test locale's marks (`languages.rs`). Here rather than with
+//! `language.feature`'s steps, whose rules first needed them, because every page whose words are
+//! held to the reader's language reads them the same way, and one reader of them is one answer.
 use crate::browser::Browsing;
 use crate::scenario_languages::{CLOSES, OPENS};
 
@@ -14,9 +13,9 @@ pub fn is_marked(text: &str) -> bool {
 /// ends: one that is not came from somewhere other than a catalogue. What the reader typed is in
 /// the fields rather than in the text, and is not looked at.
 ///
-/// The TypeScript reader leaves out whatever matches the names it is given, since a name, such as
-/// the site's own, is not a word of anybody's language. Nothing read here yet has a name in it, so
-/// that comes with the first feature that reads one.
+/// Whatever matches the names it is given is left out, since a name, such as the site's own, is
+/// not a word of anybody's language. Nothing read here yet has a name in it, so that comes with
+/// the first feature that reads one.
 const TEXTS_WITHIN: &str = r#"(selector) => {
   const root = document.querySelector(selector);
   if (!root) return null;

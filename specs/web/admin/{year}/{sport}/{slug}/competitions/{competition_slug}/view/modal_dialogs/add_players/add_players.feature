@@ -2,22 +2,22 @@
 Feature: Several of the tournament's players are added to a competition in a modal dialog
 
   A manager sets up a competition quickly by pressing "Add Several" on the
-  competition's Players tab (`competition-players-tab.feature`), beside Add
+  competition's Players tab (`competition_players_tab.feature`), beside Add
   Player. That opens the add players dialog over the page. It lists every
   player of the tournament who is not already in the competition, in the
   tournament's order, each with a box to tick, and has a box above them to tick
   every one. Add Selected enters the ones ticked in one go
-  (`EnterPlayers.feature`) and closes the dialog, and the list behind it is
+  (`enter_players.feature`) and closes the dialog, and the list behind it is
   asked for again, as it is after anything else is done on the tab.
 
   Add Several is offered only where there are two or more players to choose
   from, since choosing one is what the drop-down is for.
 
-  It is a modal dialog, as the carry forward dialog is (`carry-forward.feature`):
-  it sits over the page, nothing outside it can be reached while it is open,
-  and Cancel and Escape close it and keep nothing. A player is entered in the
-  tournament's order whatever order they were ticked in
-  (`EnterPlayers.feature`). Pressing Add Selected with nobody ticked does
+  It is a modal dialog, as the carry forward dialog is
+  (`carry_forward.feature`): it sits over the page, nothing outside it can be
+  reached while it is open, and Cancel and Escape close it and keep nothing. A
+  player is entered in the tournament's order whatever order they were ticked in
+  (`enter_players.feature`). Pressing Add Selected with nobody ticked does
   nothing.
 
   A player who cannot be entered, such as one already put in the competition

@@ -1256,8 +1256,8 @@ fn it_was_updated_with_the_sport(world: &mut Tournaments, sport: String) {
     );
 }
 
-/// What was kept, written over after the fact, so that a stream is one the old site would have
-/// refused. Said of the last thing kept, which is what the scenario has just made.
+/// What was kept, written over after the fact, so that a stream is one the site would have
+/// refused to keep. Said of the last thing kept, which is what the scenario has just made.
 ///
 /// # Panics
 ///

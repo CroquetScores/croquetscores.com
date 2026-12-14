@@ -1,8 +1,8 @@
-//! The page of the tournaments starting from one day to another, as `tournamentsInDays.ts` is for
-//! the TypeScript site, which the From and To of the filter on the home page, a year's and a
-//! sport's open (tournamentsInDays.feature). It is a table as a year's month is, filtered by the
-//! country, region and sport the reader chose, a hundred to a page, with the years there are
-//! tournaments in as the secondary navigation and none marked, since a range is not a year.
+//! The page of the tournaments starting from one day to another, which the From and To of the
+//! filter on the home page, a year's and a sport's open (`tournaments_in_days.feature`). It is a
+//! table as a year's month is, filtered by the country, region and sport the reader chose, a
+//! hundred to a page, with the years there are tournaments in as the secondary navigation and none
+//! marked, since a range is not a year.
 //!
 //! Paging is by links, as sorting is, so it needs no scripting and the page a reader is on is in
 //! the address. The sorting is of the whole range, which the application answers a page of at a
@@ -70,10 +70,10 @@ fn page_of(fields: &[(String, String)]) -> f64 {
     one_of(fields, "page").map_or(1.0, |written| number_of(&written))
 }
 
-// What JavaScript's Number makes of `written`, as the TypeScript site reads the page with it, so
-// that both sites take the same addresses for the same page: a decimal, an exponent or a
-// hexadecimal, binary or octal whole number, with space round it, and Infinity, and anything else
-// not a number. Rust's own reading would also take "inf" and "NaN", and none of the prefixed ones.
+// What JavaScript's Number makes of `written`, as the page has always read it, so that the
+// addresses that led to it still do: a decimal, an exponent or a hexadecimal, binary or octal
+// whole number, with space round it, and Infinity, and anything else not a number. Rust's own
+// reading would also take "inf" and "NaN", and none of the prefixed ones.
 fn number_of(written: &str) -> f64 {
     let written = written.trim();
     let prefixed = [

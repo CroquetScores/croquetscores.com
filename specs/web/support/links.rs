@@ -1,5 +1,5 @@
 //! A link with what it carries changed and its signature left alone, which is what a link somebody
-//! has tampered with looks like. The TypeScript harness's was `specs/web/support/links.ts`.
+//! has tampered with looks like.
 //!
 //! Here because what a link is made of is the site's, and shared because two features want one:
 //! confirming, and the page a link opens.

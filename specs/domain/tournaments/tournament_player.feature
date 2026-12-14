@@ -12,19 +12,19 @@ Feature: A player in a tournament
   be.
 
   A player is a person, and never a bye. A knockout's byes are entered in it
-  as byes (`enterPlayer.feature`), offered wherever players are entered in a
+  as byes (`enter_player.feature`), offered wherever players are entered in a
   knockout, so a tournament player standing in for one would be a bye the
   knockout could not tell was one: it would be drawn, and played, as a
   person. So a name that is "bye", in capitals or not, once the whitespace at
   either end is taken off, is refused with `TournamentPlayer.NamedBye`,
   whether the player is made with it or updated to it. So is "bye" numbered,
-  as the old sites' managers numbered theirs: "Bye 2", "Bye-2" and "Bye (2)",
-  with a whole number of one digit or more. Nothing else is a bye. A name
-  that only begins with the word, as "Bye / Bassett" does, is the name of a
-  person, and there is one: Bob Bye.
+  as tournament managers have numbered theirs: "Bye 2", "Bye-2" and "Bye
+  (2)", with a whole number of one digit or more. Nothing else is a bye. A
+  name that only begins with the word, as "Bye / Bassett" does, is the name
+  of a person, and there is one: Bob Bye.
 
-  A player is found at an address made from their name (`addPlayer.feature`),
-  and an address is made of letters and digits (`Slug.feature`), so a name
+  A player is found at an address made from their name (`add_player.feature`),
+  and an address is made of letters and digits (`slug.feature`), so a name
   with neither in it, in any script, such as "— ! —", would leave the player
   nowhere to be found. It is refused with `TournamentPlayer.NoLetterOrDigit`,
   whether the player is made with it or updated to it. A person's name is not
@@ -42,7 +42,7 @@ Feature: A player in a tournament
   It is optional, since many tournaments have no handicaps. It is kept in the
   tournament's events as written. What the pages and the API show of it is the
   number it is, so "+4" is shown as "4" and "4.0" as "4"
-  (`TournamentContents.feature`).
+  (`tournament_contents.feature`).
   Whitespace at either end is taken off, and what is nothing but whitespace
   is no handicap. A handicap written any other way is refused with
   `TournamentPlayer.HandicapMalformed`, whether the player is made with it or
@@ -56,14 +56,14 @@ Feature: A player in a tournament
   country and fly the flag of another.
 
   A player may have a world ranking name, the name the world rankings know
-  them by (`WorldRankingName.feature`). It is optional, and a player given
+  them by (`world_ranking_name.feature`). It is optional, and a player given
   none, or one left blank, has none. It is kept as it was made: a player whose
   name is corrected keeps the world ranking name they had, since the rankings
   still know them by it.
 
   A player has an order, which is where they come when the tournament lists
   its players, lowest first. How the orders are given is the tournament's to
-  say (`addPlayer.feature`), since it is the one that knows every player's; a
+  say (`add_player.feature`), since it is the one that knows every player's; a
   player only asks that theirs is a whole number from 1 up. Moving a player
   gives them a new order and archiving one puts them last, and the player is
   the same player afterwards. An archived player is out of the way and can
@@ -93,10 +93,8 @@ Feature: A player in a tournament
   Two players are the same player when their ids are, whatever they are
   called.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A player has a person's name
 

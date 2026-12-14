@@ -278,8 +278,8 @@ impl Tournaments {
     // written with the later of what is there and the event's moment, so that writing it twice,
     // or in another order, leaves what writing it once did. The moment is no later than now,
     // which is when the row is written, since an event may say it happened after it was written,
-    // as those imported from the old sites did, and a row given that moment would be told of by
-    // every answer of what has changed since.
+    // as imported ones did, and a row given that moment would be told of by every answer of what
+    // has changed since.
     async fn tournament_changed(
         &self,
         tournament: &str,

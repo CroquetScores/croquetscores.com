@@ -15,13 +15,13 @@ Feature: Accounts by their Google account
 
   The hash is made with the key email addresses are hashed with, of the subject
   with "google-subject:" before it, so that no subject hashes to the same as any
-  address. It is the hash the TypeScript site makes, so that each finds the
-  Google accounts the other linked; the scenario below holds it to a value
-  worked out apart from either.
+  address. The scenario below holds it to a value worked out apart from the
+  code, so that a change to how it is made, which would lose every Google
+  account already linked, is found out.
 
   Rule: A Google account is kept as a keyed hash of its subject
 
-    Scenario: The subject is kept as the keyed hash both sites make
+    Scenario: The subject is kept as its keyed hash
       Given the accounts by Google account read model, with the key "a key"
       When an account is linked to the Google account "google-subject-1"
       Then the Google account is kept as "83d269de73d01a715a100d8c329d48731469f0788bfb0b98825f05384a582488"

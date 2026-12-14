@@ -11,10 +11,6 @@ Feature: What a forgotten account is called
   to a Google account that none is known by, and a key of its that its maker typed a label for
   is labelled with its id's uuid.
 
-  This is the old site's behaviour. The old site has no scenarios of its own for it, so these are
-  written against its code, which was asked each of them, and the port has to keep the same and
-  refuse the same, since what it keeps is read by the old site after a rollback.
-
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
 

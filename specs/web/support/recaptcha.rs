@@ -1,8 +1,7 @@
 //! Never Google's script in a scenario's browser: a stand-in the scenario can see into, or nothing
 //! at all. Its token says whether it was asked for before or after the reader typed anything,
 //! which is what a scenario about when the token is asked for looks at. What the site makes of the
-//! token is the site's, told by the control (control.rs). The TypeScript harness's was
-//! `specs/web/support/recaptcha.ts`.
+//! token is the site's, told by the control (control.rs).
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 

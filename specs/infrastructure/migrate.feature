@@ -8,10 +8,10 @@ Feature: Migrating the database
   which keeps events, by the Postgres event store's scenarios, and not here.
   What is here is what is true of the runner whatever there is to run.
 
-  The files are the TypeScript site's own, read from where it keeps them, and
-  what has been applied is written down as that site writes it: in the table
-  it made, by the name of the file. So either runner finds what the other
-  applied, and neither applies it again.
+  What has been applied is written down in the table schema_migrations, by
+  the name of the file, as it has been since the first migration. So a
+  database migrated before finds what was applied to it, and nothing is
+  applied again.
 
   These scenarios run against Postgres, since what is applied and what is
   written down is the whole of what is worth knowing here.
@@ -31,17 +31,17 @@ Feature: Migrating the database
       When the migrations are applied
       Then no migration is applied
 
-  Rule: What the TypeScript site applied is not applied again
+  Rule: What schema_migrations says was applied is not applied again
 
-    Scenario: A database the TypeScript site migrated has nothing to apply
-      Given a database migrated as the TypeScript site migrates one
+    Scenario: A database migrated already has nothing to apply
+      Given a database migrated already, as schema_migrations records it
       When the migrations are applied
       Then no migration is applied
 
-    Scenario: A migration added since the TypeScript site migrated is the only one applied
+    Scenario: A migration added since a database was migrated is the only one applied
       Given a database with no tables
       And a folder of migrations
-      And the migration "0001-first.sql" applied as the TypeScript site applies one
+      And the migration "0001-first.sql" applied already, as schema_migrations records it
       And the migration "0002-second.sql" making the table "second"
       When the migrations are applied
       Then the only migration applied is "0002-second.sql"

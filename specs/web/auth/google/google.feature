@@ -5,7 +5,7 @@ Feature: Registering with Google
   they already have, rather than by email address. Pressing it sends them to
   Google to say who they are, and Google sends them back here. What the site
   then does with who Google says they are — signing in to the account at that
-  address, linking it, or making one — is `SignInWithGoogle.feature`'s. What
+  address, linking it, or making one — is `sign_in_with_google.feature`'s. What
   is here is the page, the round trip, and where the reader lands: signed in,
   in the admin. The admin is open to every reader whose email address is
   confirmed, and an account made by registering with Google is confirmed.
@@ -510,7 +510,7 @@ Feature: Registering with Google
     never one worked out from anything the request says of itself. Development
     is its own address for this, though it keeps croquetscores.com's data: a
     reader who signed in from there comes back to it, not to croquetscores.com
-    (`Website.feature`).
+    (`website.feature`).
 
     Scenario Outline: The way back is the website's own address
       Given a site served as "<host>"

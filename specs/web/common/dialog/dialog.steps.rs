@@ -36,8 +36,7 @@ async fn evaluated<T: serde::de::DeserializeOwned>(world: &WebWorld, expression:
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
 }
 
-// The expressions below run in the browser, where document exists, written out as text as the
-// TypeScript harness writes them.
+// The expressions below run in the browser, where document exists, written out as text.
 async fn style_of(world: &WebWorld, selector: &str, property: &str) -> String {
     evaluated(
         world,

@@ -1,5 +1,5 @@
 -- What each account is called, kept so that a page that names who wrote
--- something asks the read model and not the account's events (AccountNames.feature).
+-- something asks the read model and not the account's events (account_names.feature).
 -- An account's events include every time its owner signed in, so replaying them
 -- for a name on every request was a cost the page should not carry.
 --

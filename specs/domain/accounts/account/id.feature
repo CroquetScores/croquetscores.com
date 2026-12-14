@@ -4,8 +4,8 @@ Feature: What an account is known by
   in its plain form: thirty-six characters of lowercase hex and hyphens. What an
   id is in general is specified in specs/domain/id.feature, with an example
   kind. This says that an account's id is that kind of id, written `account`,
-  since every event says which account caused it and the events kept before
-  there was a Rust site are read by it.
+  since every event says which account caused it and the events kept from the
+  first are read by it.
 
   Rule: An account's id begins with account
 

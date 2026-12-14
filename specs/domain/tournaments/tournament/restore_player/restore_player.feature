@@ -13,10 +13,8 @@ Feature: Restoring a tournament's archived player
   An archived tournament can only be restored (`restore.feature`), so
   restoring a player in one is refused: the tournament is restored first.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -102,7 +100,7 @@ Feature: Restoring a tournament's archived player
       When the player "Sam Someone" is restored
       Then it is refused for breaking "Tournament.Archived"
 
-  Rule: A stream where a player is restored is read as the old site reads it
+  Rule: How a stream where a player is restored is read
 
     Scenario: A restoring kept of a player the tournament does not have is passed over
       Given a stream where a tournament was created as "Spring Open"

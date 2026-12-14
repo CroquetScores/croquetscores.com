@@ -643,7 +643,6 @@ const WRITTEN: &[(&str, &str)] = &[
     ("WorldRankingLists.Unreadable", "القايمة مش مكتوبة بالشكل اللي التصنيف العالمي بيكتب بيه قوايمه: فيه سطر مش مفهوم، أو مفيهاش حد، أو مش مكتوبة بـ UTF-8."),
     ("admin.countries.title", "الدول"),
     ("admin.countries.none", "مفيش بطولة بتتلعب في دولة القوايم مش ذاكراها"),
-    ("admin.countries.oldSite", "الموقع القديم"),
     ("admin.countries.otherwise", "حصلت مشكلة في الموقع."),
     ("admin.logs.title", "السجلات"),
     ("admin.logs.severity", "الخطورة"),

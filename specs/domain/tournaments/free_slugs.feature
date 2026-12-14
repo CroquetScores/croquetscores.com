@@ -12,10 +12,6 @@ Feature: Finding a slug that nothing else of its kind has
   told which slugs the tournament's other things have and says them here: this is
   only the search, and it knows no more of a thing than its slug and its id.
 
-  This is the old site's behaviour, and the port has to find the same slug, since a
-  slug is kept in the event that adds a thing and the link to it is read by the old
-  site after a rollback.
-
   Rule: A thing is found at its own slug where nothing else has it
 
     Scenario: Nothing is taken

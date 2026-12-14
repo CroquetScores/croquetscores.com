@@ -30,8 +30,8 @@ Feature: Sending an email by writing it to a file
   and a subject is filled in from outside the site — the name of a service,
   say — so either, written as they came, could put a script in a file that
   runs when whoever is working on the site opens it. The body is already
-  HTML, written by the email writer, which makes whatever fills it in text
-  (`emailWriter.feature` of the TypeScript site), and is written as it is.
+  HTML, written by the email writer, which makes whatever fills it in text,
+  and is written as it is.
 
   Background:
     Given a file email sender writing to a folder of the scenario's own

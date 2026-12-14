@@ -22,10 +22,8 @@ Feature: A player's scoring fraction in an Advantage Golf Croquet game
   site works it out the same way, so that a game is never put down with a
   percentage that differs from the table's.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A scoring fraction is a percentage rounded to the nearest whole number, halves up
 
@@ -85,7 +83,7 @@ Feature: A player's scoring fraction in an Advantage Golf Croquet game
   Rule: A scoring fraction is written as a game keeps it, and read back from it
 
     A game in an Advantage competition is kept as the text of its scores
-    (`Score.feature`), so that everything that reads a score reads its points,
+    (`score.feature`), so that everything that reads a score reads its points,
     which are the percentage, and a block's players are ordered by the
     percentages they have made. It is written as the percentage and then, in
     brackets, the hoops over the target, as "83% (5/6)", which is how the site
@@ -143,7 +141,7 @@ Feature: A player's scoring fraction in an Advantage Golf Croquet game
 
     A game stopped by the clock can leave the two sides on the same scoring
     fraction, and then somebody has to say who won it, as a game on equal points
-    does with "6w" (`Score.feature`). In an Advantage game the winner is
+    does with "6w" (`score.feature`). In an Advantage game the winner is
     declared by a "w" typed after either the hoops or the target, and the
     scoring fraction is then the winner's, written with a space and a "w" after
     it, as "50% (3/6) w". It is read back the same way, so that a correction

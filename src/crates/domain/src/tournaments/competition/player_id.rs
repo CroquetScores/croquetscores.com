@@ -17,9 +17,8 @@ impl IdKind for CompetitionPlayerKind {
 /// What a player in a competition is known by.
 pub type CompetitionPlayerId = Id<CompetitionPlayerKind>;
 
-// A player of a team, as a test's games know them: by their id in their team, since a test's players
-// are its teams' and are not entered in it. The TypeScript site writes them so, and both sites read
-// the one store.
+// A player of a team, as a test's games know them: by their id in their team, since a test's
+// players are its teams' and are not entered in it. They have always been written so.
 impl From<&TeamPlayerId> for CompetitionPlayerId {
     fn from(player: &TeamPlayerId) -> Self {
         Self::of(player.value().to_owned())

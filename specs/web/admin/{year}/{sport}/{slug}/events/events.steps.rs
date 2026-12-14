@@ -1,6 +1,6 @@
 //! The page where an administrator reads the events kept of a tournament (`events.feature`), in a
 //! real browser. The page draws once the API has answered, so every step waits for what it looks
-//! at. The TypeScript was `specs/web/admin/{year}/{sport}/{slug}/events/events.steps.ts`.
+//! at.
 use std::time::Duration;
 
 use cucumber::{then, when};

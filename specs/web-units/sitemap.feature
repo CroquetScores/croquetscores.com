@@ -5,7 +5,7 @@ Feature: A sitemap lists every page a search engine should find
   tournament that is linked to from the home page or a year and misses one
   that is not, and does not know what else is there. A sitemap says what is
   there: one file, at "/sitemap.xml", that the robots file points to
-  (`searchEngines.feature`), listing the pages that are for a reader to find.
+  (`search_engines.feature`), listing the pages that are for a reader to find.
 
   It lists the home page, each year that has a tournament in it, each sport in
   a year that has one, and each tournament's page: the pages a reader lands on
@@ -22,10 +22,10 @@ Feature: A sitemap lists every page a search engine should find
   for good (`tournament.feature`), and is not a page of its own to find.
 
   A sitemap is for the websites that are found. Where search engines are not
-  welcome, and on a try website or a developer's computer whatever the setting says
-  (`searchEngines.feature`), there is none: asking for it is a page that is not
-  there, since a list of what to find on a website that is not to be found
-  would say the opposite of the robots file.
+  welcome, and on a try website or a developer's computer whatever the setting
+  says (`search_engines.feature`), there is none: asking for it is a page that
+  is not there, since a list of what to find on a website that is not to be
+  found would say the opposite of the robots file.
 
   Only the splitting of a sitemap is here. It needs fifty thousand pages, which
   are made up for the scenario since a running site cannot be given that many

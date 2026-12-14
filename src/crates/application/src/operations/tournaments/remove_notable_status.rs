@@ -124,8 +124,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for RemoveNotableStatusHandler
         )
         .await?;
         // Neither: nothing to take away, and nobody to tell it of. Asked before the tournament is
-        // changed, so that one archived is refused only where there is a status to take away, as
-        // the old site refused it.
+        // changed, so that one archived is refused only where there is a status to take away.
         let kind = if tournament.international() {
             "Email.InternationalStatusRemoved"
         } else if tournament.national() {

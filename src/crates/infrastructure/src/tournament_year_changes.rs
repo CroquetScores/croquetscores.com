@@ -38,11 +38,10 @@ impl TournamentYearChanges {
 
 #[async_trait]
 impl Asked for TournamentYearChanges {
-    // The moment asked about is compared with what is kept to the microsecond, as the TypeScript
-    // read model compares it, so it is bound as the text that moment is written as. When each came
-    // into its year is read as milliseconds, as a moment is held, and the microseconds Postgres
-    // keeps dropped rather than rounded, as the TypeScript site's driver drops them, so that both
-    // say the same moment to an app.
+    // The moment asked about is compared with what is kept to the microsecond, so it is bound as
+    // the text that moment is written as. When each came into its year is read as milliseconds, as
+    // a moment is held, and the microseconds Postgres keeps dropped rather than rounded, so that
+    // an app is told the moment it was told before.
     /// Those on `website` that have come into another year than the one they were in, after `since`
     /// where that is given, the first to come into it first, and those that came into it at the
     /// same moment by their ids, so that a list cut into pages cuts it in the same place each time.

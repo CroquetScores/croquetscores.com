@@ -3,8 +3,8 @@ Feature: The page where an administrator sees and sets the site's database acces
 
   The page at /admin/administrator/database-status is one of the
   administrator's pages (`administrator.feature`), under their section bar
-  (`AdministratorSections.feature`). It does what `npm run db:access` does
-  (`databaseAccess.feature`) from the browser: it says whether the site may
+  (`administrator_sections.feature`). It does what `npm run db:access` does
+  (`database_access_cli.feature`) from the browser: it says whether the site may
   use its database, turns that off for maintenance with the words readers are
   to be told and the minutes expected, moves the expected return, and turns it
   on again.
@@ -13,7 +13,7 @@ Feature: The page where an administrator sees and sets the site's database acces
   place of the usual sentence that the site is down for maintenance
   (`maintenance.feature`). They are optional: with none, readers are told the
   usual sentence. They are kept with the switch and not in the database
-  (`FileDatabaseAccess.feature`), since the database is what is not being
+  (`file_database_access.feature`), since the database is what is not being
   used. The minutes are as the script takes them, a whole number from 1 to
   1440, counted from the moment they are given.
 

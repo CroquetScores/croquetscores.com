@@ -71,10 +71,10 @@ Feature: Refusing changes asked for by another site
     other: a form on try.croquetscores.com cannot change anything on
     croquetscores.com, though the two are one server and one database.
 
-    The host is the one the site reads for the request (`Website.feature`),
+    The host is the one the site reads for the request (`website.feature`),
     which behind a proxy it was told to trust is the host the reader typed, and
     not the proxy's own. A request addressed to no website at all is refused
-    before it is judged (`unknownHost.feature`).
+    before it is judged (`unknown_host.feature`).
 
     Scenario Outline: An origin of the website addressed is let through
       Given a POST request addressed to "<host>"

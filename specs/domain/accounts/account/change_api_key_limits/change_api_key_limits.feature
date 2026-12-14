@@ -1,7 +1,7 @@
 Feature: Changing the limits of a key of an account
 
   A key carries limits of its own, so that one can be raised without any other
-  changing (`ChangeApiKeyLimits.feature`). They are changed by an
+  changing (`change_api_key_limits.feature`). They are changed by an
   administrator, who is who the event is caused by, as a role is caused by
   whoever gave it. Whether that account may is not the account's to know.
 
@@ -9,12 +9,9 @@ Feature: Changing the limits of a key of an account
   the account never made is refused with `Account.NoSuchApiKey`, and a
   forgotten account is refused with `Account.Forgotten`.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  A moment is said in milliseconds, and what an account is given beside its
+  address, a name or a hash or a reference, is said on its own. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

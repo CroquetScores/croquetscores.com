@@ -2,26 +2,26 @@
 Feature: A group of a tournament's tests has a page of how its teams stand
 
   A test of a tournament played by teams can be in a group, as "Block A"
-  (`TestGroup.feature`), and a group is one of the tournament's sections, in
+  (`test_group.feature`), and a group is one of the tournament's sections, in
   place of its tests (`tournament.feature`). It leads to the group's own page,
   at the tournament's address followed by "groups" and the group's slug, as
-  "/2026/ac/spring-tests/groups/block-a", as the old site's
-  "WCF GC World Team Championship Tiers 2 & 3" had a page for Block A, Block B
-  and each of its other groups.
+  "/2026/ac/spring-tests/groups/block-a", as the "WCF GC World Team
+  Championship Tiers 2 & 3" has a page for Block A, Block B and each of its
+  other groups.
 
   The page shows how the teams of the group stand, in a table as the
-  tournament's summary is (`teamSummary.feature`), with the group's teams
+  tournament's summary is (`team_summary.feature`), with the group's teams
   alone and counting the group's tests alone
-  (`PublicGroupOfTournament.feature`). The table's first heading, above the
-  teams, is the group's name, as the old site's was, and the page is headed by
-  it for whatever reads the page aloud, without showing it twice.
+  (`public_group_of_tournament.feature`). The table's first heading, above the
+  teams, is the group's name, and the page is headed by it for whatever reads
+  the page aloud, without showing it twice.
 
-  Above the table, in a row of their own as the old site's were, the page
-  offers Summary, which is this page, and then each of the group's tests in
-  use, in the tournament's order, each said as its teams' short names, as
-  "AUS vs ENG", and leading to the test's page. Summary is marked as the one
-  being read. A test's page offers the same, with the test marked
-  (`test.feature`). Its sections are the tournament's, with the group marked.
+  Above the table, in a row of their own, the page offers Summary, which is
+  this page, and then each of the group's tests in use, in the tournament's
+  order, each said as its teams' short names, as "AUS vs ENG", and leading to
+  the test's page. Summary is marked as the one being read. A test's page
+  offers the same, with the test marked (`test.feature`). Its sections are
+  the tournament's, with the group marked.
 
   A slug no group of the tournament's tests in use makes is not a page, nor
   is a group of a Standard tournament, of an archived tournament, or of any

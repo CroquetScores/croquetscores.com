@@ -14,11 +14,11 @@ use croquetscores_web::languages::german::GERMAN;
 use cucumber::{World, given, then, when};
 use regex::Regex;
 
-/// The test locale: English with every phrase marked where it begins and ends, as the TypeScript
-/// scenarios' is (`specs/web-units/support/languages.ts`). It is made from the English catalogue
-/// rather than written by hand, so a word with no English entry cannot be in it either; a word in
-/// an email in the test locale that is not marked came from somewhere other than a catalogue. It
-/// is made here, beside the only feature that asks for it yet, and nobody else is offered it.
+/// The test locale: English with every phrase marked where it begins and ends. It is made from
+/// the English catalogue rather than written by hand, so a word with no English entry cannot be
+/// in it either; a word in an email in the test locale that is not marked came from somewhere
+/// other than a catalogue. It is made here, beside the only feature that asks for it yet, and
+/// nobody else is offered it.
 const TEST_LOCALE_TAG: &str = "en-XA";
 const OPENS: &str = "⟦";
 const CLOSES: &str = "⟧";
@@ -68,10 +68,10 @@ fn test_locale() -> Language {
     }
 }
 
-/// English first, which the rest fall back to, and the test locale. German is offered too, unlike
-/// in the TypeScript scenarios, so that an email written in English only is asked for in a
-/// language the site does offer and has not got its words: asked for in one it does not offer, it
-/// would be written in English whatever the writer did with a word a language lacks.
+/// English first, which the rest fall back to, and the test locale. German is offered too, so
+/// that an email written in English only is asked for in a language the site does offer and has
+/// not got its words: asked for in one it does not offer, it would be written in English whatever
+/// the writer did with a word a language lacks.
 ///
 /// # Panics
 ///

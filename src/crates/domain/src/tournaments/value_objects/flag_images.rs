@@ -3,7 +3,7 @@
 //! Written down once from that folder rather than read from it, since the domain reads no
 //! files. `flags.feature` holds this list and the folder to each other, so an image added or
 //! taken away there without the same here is found by a failing scenario rather than by a
-//! page. Made from the old site's own list.
+//! page. Written down once, as the list was first kept.
 
 /// Where each image is, from the folder of images.
 pub const FLAG_IMAGES: [&str; 245] = [

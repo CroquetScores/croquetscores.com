@@ -134,7 +134,7 @@ Mae Croquet Scores wedi'i ailysgrifennu'n llwyr. Gobeithio y bydd y fersiwn newy
 
 - **Mae seren (\*) yn nodi'r hyn nad ydych wedi'i ddarllen.** Mae gan nodyn un nes i chi ei agor, ac eto os caiff ei newid ar ôl i chi ei ddarllen. Tra bod unrhyw nodyn heb ei ddarllen, mae gan yr adran Nodiadau un hefyd, ar bob tudalen o'r twrnamaint, fel y gallwch weld bod newyddion heb orfod mynd i edrych. Mae sylwebaethau'n cael eu nodi yn yr un modd. Mae eich porwr yn cofio'r hyn rydych wedi'i ddarllen, felly nid oes angen i chi fewngofnodi. Mae ffôn neu gyfrifiadur arall yn dechrau heb ddim wedi'i ddarllen.
 
-- **Mae sylwebaeth yn haws ei dilyn.** Ar yr hen wefan, roedd pob sylw newydd yn taflu'r dudalen i lawr i'r gwaelod, felly roedd pawb a oedd yn edrych yn ôl drwy sylwadau cynharach yn colli eu lle. Nawr dim ond os ydych eisoes ar y gwaelod, yn darllen y diweddaraf, y mae'r dudalen yn symud i lawr at sylw newydd. Os ydych wedi sgrolio'n ôl i ddarllen sylwadau cynharach, mae'n eich gadael lle'r ydych.
+- **Mae sylwebaeth yn haws ei dilyn.** Cyn hyn, roedd pob sylw newydd yn taflu'r dudalen i lawr i'r gwaelod, felly roedd pawb a oedd yn edrych yn ôl drwy sylwadau cynharach yn colli eu lle. Nawr dim ond os ydych eisoes ar y gwaelod, yn darllen y diweddaraf, y mae'r dudalen yn symud i lawr at sylw newydd. Os ydych wedi sgrolio'n ôl i ddarllen sylwadau cynharach, mae'n eich gadael lle'r ydych.
 
 - **Mae bloc yn dangos safle pob chwaraewr.** Mae'r golofn olaf yn rhoi safle pob chwaraewr: 1, neu =2 lle na ellir gwahanu chwaraewyr a'u bod yn rhannu'r ail safle. Lle mae chwaraewyr yn gyfartal ar y gemau y maent wedi'u hennill, mae llinell oddi tano yn dweud sut y gwahanwyd hwy.
 

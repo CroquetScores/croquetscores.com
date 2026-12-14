@@ -127,8 +127,7 @@ impl PublicPlayersOfTournamentHandler {
 
 /// An address no tournament of the website has been found at, or whose tournament is archived, is
 /// refused as `PublicPlayersOfTournament.NoSuchTournament`. Names are compared as a reader looks
-/// down a list for one, as the TypeScript site compares them, so that capitals and accents do not
-/// put a name out of its place.
+/// down a list for one, so that capitals and accents do not put a name out of its place.
 #[async_trait]
 impl QueryHandler for PublicPlayersOfTournamentHandler {
     type Query = PublicPlayersOfTournament;

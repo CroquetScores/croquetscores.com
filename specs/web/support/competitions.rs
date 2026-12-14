@@ -1,7 +1,7 @@
 //! The competitions, players and games a scenario says are already there, added by the site's own
 //! control as the manager who made the tournament, and known by the names the scenario gave them.
 //! What the site hands back is an id for each, which is all that is kept; the rest is what the
-//! pages say. The TypeScript harness's was `specs/web/support/competitions.ts`.
+//! pages say.
 use std::collections::HashMap;
 
 use cucumber::given;
@@ -33,8 +33,8 @@ pub async fn made(what: &str, path: &str, body: Value) -> Option<String> {
     (answer.status == 201).then(|| answer.json::<Made>().id)
 }
 
-// What was made, by the id the site gave it, which the TypeScript harness asserts is there by
-// keeping it; a site that made nothing it can name is a failure here rather than a step later.
+// What was made, by the id the site gave it; a site that made nothing it can name is a failure
+// here rather than a step later.
 async fn made_id(what: &str, path: &str, body: Value) -> String {
     made(what, path, body)
         .await

@@ -1,7 +1,7 @@
-//! A player's page, as `player.ts` is for the TypeScript site: their games, the most recently
-//! added first, each said as they played it, and the competitions they are entered in, the last of
-//! the tournament's first (player.feature). Its sections are the tournament's, with Players marked,
-//! since a player is one of the tournament's players.
+//! A player's page: their games, the most recently added first, each said as they played it, and
+//! the competitions they are entered in, the last of the tournament's first (player.feature). Its
+//! sections are the tournament's, with Players marked, since a player is one of the tournament's
+//! players.
 //!
 //! A player of a tournament played by teams is one of a team's, and their competitions are the
 //! tests their team plays in, each said as the section bar says it. A player who is archived, a
@@ -34,7 +34,7 @@ use crate::public::tournament_pages::{
 use crate::site::website_of;
 
 // The page, by the tournament's year, sport and name, and the player's slug. The year is not held
-// to being one by the route, as Fastify's pattern holds it, so the page says so itself.
+// to being one by the route, so the page says so itself.
 const PLAYER_PATH: &str = "/{year}/{sport}/{slug}/players/{player}";
 
 // What answers the page as one that is not there.

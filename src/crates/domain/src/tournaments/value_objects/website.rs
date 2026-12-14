@@ -6,11 +6,11 @@
 //! counting. The fifth is `localhost:3000`, where development serves.
 //!
 //! A website is known by its host, written as a browser's address bar writes it.
-//! The five are written out rather than worked out from the host, so that `try.`
-//! in front of a host nobody set up does not make a try website of it, and a
-//! website is one of the five and nothing else, so there is no way to make a sixth.
-//! What the old site reads from the host it reads here the same way, since the
-//! website of an event is kept with it and read by the old site after a rollback.
+//! The five are written out rather than worked out from the host, so that `try.` in
+//! front of a host nobody set up does not make a try website of it, and a website
+//! is one of the five and nothing else, so there is no way to make a sixth. The
+//! website is read from the host the way it always has been, since the website of
+//! an event is kept with it.
 
 use std::fmt;
 use std::str::FromStr;
@@ -35,7 +35,7 @@ pub enum WebsiteError {
 }
 
 impl WebsiteError {
-    /// The code of the rule broken, which is the old site's.
+    /// The code of the rule broken.
     #[must_use]
     pub fn code(self) -> &'static str {
         match self {
@@ -103,7 +103,7 @@ impl Website {
     /// name and not by its port. Nothing else is taken for it.
     ///
     /// A host that is nothing once it is spelled, such as `.` or `:443`, is no host
-    /// at all, and is `Missing` and not `Unknown`, as it is on the old site.
+    /// at all, and is `Missing` and not `Unknown`.
     ///
     /// # Errors
     ///
@@ -215,7 +215,7 @@ impl FromStr for Website {
 
 // The host and the port of what ends in a colon and digits, and nothing before
 // the last colon is asked about: `example.com:8080`, `[::1]:5173`. The digits are
-// the ASCII ones only, as the old site's pattern takes them.
+// the ASCII ones only.
 fn without_port(host: &str) -> Option<(&str, &str)> {
     let at = host.rfind(':')?;
     let port = &host[at + 1..];

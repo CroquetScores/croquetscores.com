@@ -1,9 +1,9 @@
 //! The name an account is known by.
 //!
 //! Between 3 and 254 characters, counted as a reader counts them, kept as it was typed,
-//! less the whitespace at its ends as the old site takes it off. Nothing is asked of a
-//! name but its length: people's names are not a shape rules can be written for, and
-//! every rule written for them turns somebody away.
+//! less the whitespace at its ends. Nothing is asked of a name but its length: people's
+//! names are not a shape rules can be written for, and every rule written for them
+//! turns somebody away.
 
 use std::fmt;
 

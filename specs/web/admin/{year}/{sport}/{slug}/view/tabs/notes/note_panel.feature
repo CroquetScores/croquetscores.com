@@ -2,11 +2,11 @@
 Feature: A manager's note is added to a tournament, or edited, in a panel on its Notes tab
 
   A manager adds a note to a tournament from its Notes tab, by pressing "Add
-  Note", and edits one by pressing its title (`notes-tab.feature`). Either
+  Note", and edits one by pressing its title (`notes_tab.feature`). Either
   shows the note panel in the tab, in place of the list of notes. It asks
   for what a note is, as an issue on GitHub does: a title
-  (`ManagerNoteTitle.feature`), and a description in Markdown
-  (`ManagerNoteDescription.feature`), which is not required, since a title
+  (`manager_note_title.feature`), and a description in Markdown
+  (`manager_note_description.feature`), which is not required, since a title
   may say all a note has to.
 
   It is a panel on the page rather than a modal dialog over it. A note is
@@ -21,8 +21,8 @@ Feature: A manager's note is added to a tournament, or edited, in a panel on its
   different things. Shown by "Add Note", it is headed "Add Note", begins
   empty and its button is Add. Shown for a note, it is headed "Edit Note",
   begins as the note is and its button is Save. The list the note is chosen
-  from holds no description (`ManagerNotesOfTournament.feature`), so the
-  panel asks for the note when it is shown (`ManagerNoteToEdit.feature`),
+  from holds no description (`manager_notes_of_tournament.feature`), so the
+  panel asks for the note when it is shown (`manager_note_to_edit.feature`),
   and offers nothing to type in or save until it has it: a Save pressed
   before then would keep an empty description over the note's own, and
   that cannot be undone. Where the note cannot be had, as when another
@@ -53,7 +53,7 @@ Feature: A manager's note is added to a tournament, or edited, in a panel on its
   note does not have either.
 
   A description may be up to 750,000 characters
-  (`ManagerNoteDescription.feature`), and a character can take more than one
+  (`manager_note_description.feature`), and a character can take more than one
   byte to send: an accented letter, as "ö", takes two. So a description is
   sent whole and kept even where it is more than a mebibyte, the most
   anything else sent to the site may be. 525,000 such letters are 1,050,000

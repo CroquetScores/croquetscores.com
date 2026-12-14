@@ -1,4 +1,4 @@
-//! The steps of `site_fit_for_production.feature`: the Rust site program, started as a deployment
+//! The steps of `site_fit_for_production.feature`: the site program, started as a deployment
 //! starts it, sending its email queue, limiting the pages an address asks for, and keeping its
 //! log in the database. The site is asked with plain requests, since what is read is what it
 //! answers and what it keeps, and never how a browser draws it.

@@ -3,10 +3,8 @@ Feature: Withdrawing a player from a knockout
   A withdrawn player keeps their place in the knockout's draw, so they still fill it. In a
   knockout their games count, since each decided a match that stands (`knockout_play.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

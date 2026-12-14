@@ -1,8 +1,7 @@
 //! A tournament, a competition of it and a team of it, found by the address the tournament is at,
-//! as `2026/ac/spring-open`, as the admin asks for them (tournamentAtAddress.feature): the
+//! as `2026/ac/spring-open`, as the admin asks for them (`tournament_at_address.feature`): the
 //! tournament as the form that changes it begins, and changed; as its page shows it; and every
 //! event kept of it, for an administrator; and a competition and a team as their pages show them.
-//! Ported from the routes of `src/web/api/site/index.ts` beneath `/tournaments/at/`.
 //!
 //! An address the tournament had is as good as the one it has now, since the application finds a
 //! tournament at either: the admin keeps the address it was opened at while a change moves it.
@@ -143,7 +142,7 @@ async fn tournament_to_change(
 // The tournament found at an address changed, and answered with where it is found afterwards,
 // which is somewhere else when its year or its sport changed. Found at the address it was asked at
 // both times, which still leads to it after it has moved. The body is read before the reader is
-// asked, as Fastify reads it before any handler of the TypeScript site's.
+// asked.
 async fn change_tournament(
     State(mediator): State<Arc<Mediator>>,
     Path((year, sport, slug)): Path<AtAddress>,

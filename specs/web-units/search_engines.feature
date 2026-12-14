@@ -9,10 +9,9 @@ Feature: Search engines are kept away until the site is told they are welcome
   So the site keeps search engines away unless it is told they are welcome,
   which is the one answer that cannot be left behind by mistake: a deployment
   that forgets the setting is merely hard to find, which is noticed, where the
-  other way round the half-finished site is found, which is noticed by
-  nobody. It is a setting on whatever serves the site, like the host the site
-  answers to (the TypeScript site's `crossSite.feature`), and it belongs on the
-  same deployment checklist.
+  other way round the half-finished site is found, which is noticed by nobody.
+  It is a setting on whatever serves the site, like the host the site answers
+  to, and it belongs on the same deployment checklist.
 
   Two things say it. The robots file is what well-behaved crawlers read first,
   and says to keep away from everything. And every answer carries a header

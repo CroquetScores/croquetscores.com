@@ -5,9 +5,9 @@ import { knows, say } from "../../words.js";
 import "./countries.css";
 
 // The tournaments played in a country the world rankings' list of their sport
-// does not name (countries.feature): a row for each, the country, the
-// tournament, and a link to where the old site shows it, in the order the API
-// sends them, which is by country, then the day they started, then name.
+// does not name (countries.feature): a row for each, the country and the
+// tournament, whose name leads to its page, in the order the API sends them,
+// which is by country, then the day they started, then name.
 
 interface TournamentInUnlistedCountry {
   readonly name: string;
@@ -15,11 +15,6 @@ interface TournamentInUnlistedCountry {
   readonly countryName: string;
   readonly address: string;
 }
-
-// Where the old site shows a tournament, which is the address the tournament
-// has on the site too, at the old site's own host.
-const oldSiteOf = (address: string): string =>
-  `https://croquetscores.com/${address}`;
 
 export const Countries = (): React.JSX.Element => {
   const [tournaments, setTournaments] = useState<
@@ -65,12 +60,8 @@ export const Countries = (): React.JSX.Element => {
           {tournaments.map((tournament) => (
             <li key={tournament.address} className="country-tournament-row">
               <span className="country-name">{tournament.countryName}</span>
-              <span className="country-tournament">{tournament.name}</span>
-              <a
-                className="country-old-site"
-                href={oldSiteOf(tournament.address)}
-              >
-                {say("admin.countries.oldSite")}
+              <a className="country-tournament" href={`/${tournament.address}`}>
+                {tournament.name}
               </a>
             </li>
           ))}

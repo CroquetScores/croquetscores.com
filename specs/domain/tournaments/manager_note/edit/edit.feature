@@ -3,21 +3,19 @@ Feature: Editing a manager's note
   A note can be put right, or brought up to date as the day goes on: the
   order of play changed again, lunch moved. Editing a note gives it the
   title and the description it is to have now, each asked what any is asked
-  (`ManagerNoteTitle.feature`, `ManagerNoteDescription.feature`). It keeps
+  (`manager_note_title.feature`, `manager_note_description.feature`). It keeps
   when it was written, and keeps when it was last edited, since an edited
   note is news to a reader who read it before it was (`notes.feature`).
 
   Who may edit a note is the tournament's to say, as who may add one is
-  (`writeManagerNotes.feature`): any of its managers, whoever wrote it. A
+  (`write_manager_notes.feature`): any of its managers, whoever wrote it. A
   note deleted is gone for good (`delete.feature`), so editing one is refused.
   An edit that changes nothing records nothing, since nothing happened, and
   so does not make the note news again.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to record the same events and refuse the same, since a note's
-  stream is kept by one and read by the other after a rollback. A moment is given as
-  a count of milliseconds since the start of 1970, so that nothing here is about
-  reading text, and is said as it is written, to the millisecond.
+  A moment is given as a count of milliseconds since the start of 1970, so that
+  nothing here is about reading text, and is said as it is written, to the
+  millisecond.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -63,7 +61,7 @@ Feature: Editing a manager's note
     A note's slug is made when it is added, and is not made again when its
     title is edited, so that every link to it still finds it, as a
     commentary keeps its slug when its title is changed
-    (`changeTitle.feature`).
+    (`change_title.feature`).
 
     Scenario: An edited note is found where it was before
       Given the manager note is rebuilt from its stream

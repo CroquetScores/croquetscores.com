@@ -3,19 +3,18 @@
 //!
 //! A route that fails answers with the failure and nothing else ([`Failed`]), and one that finds
 //! nothing at its address with [`not_there`]: each a bare status, carrying among the answer's
-//! extensions what went wrong, for the layer here to turn into what the caller is shown. Fastify
-//! hands a thrown error to the one handler registered for it; a route here answers rather than
-//! throws, so the mapping is a layer laid outside the routes, which sees every answer and says
-//! the ones that carry a failure. A failure a layer meets is answered the same way, as the reader's
-//! is (`ReaderNotFound`, reader.rs).
+//! extensions what went wrong, for the layer here to turn into what the caller is shown. A route
+//! here answers rather than throws, so the mapping is a layer laid outside the routes, which sees
+//! every answer and says the ones that carry a failure. A failure a layer meets is answered the
+//! same way, as the reader's is (`ReaderNotFound`, reader.rs).
 //!
 //! It is laid outside what decides the reader's language and theme, who they are and which
 //! website they asked, since an error page is a page of the site like any other and is drawn with
 //! all of them. Each of those keeps what it decided on the answer as well as the request, which is
 //! what this reads them from: the request has gone by the time the answer comes back.
 //!
-//! What `apiError.ts` holds, the one shape of the public API's errors, is here too, as
-//! [`api_error`]: the API's routes and this both say it, and neither stands on the other.
+//! The one shape of the public API's errors is here too, as [`api_error`]: the API's
+//! routes and this both say it, and neither stands on the other.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -114,17 +113,15 @@ pub fn not_there() -> Response {
 /// its address. Said once here so that no route has to remember to, and its query is held to the
 /// same, since a route that searches hands what it was asked to the database in the same way.
 ///
-/// The escape is looked for rather than the character, as the TypeScript site does, since an
-/// address can carry the character only escaped. It is laid on the routes and their fallback,
-/// beneath what places the request on a website, since the page that says nothing is there is
-/// drawn with that.
+/// The escape is looked for rather than the character, since an address can carry the
+/// character only escaped. It is laid on the routes and their fallback, beneath what places
+/// the request on a website, since the page that says nothing is there is drawn with that.
 ///
 /// It is over the limits some routes carry, the site's files' and the API's daily allowance among
-/// them, so such an address is not counted against them, where the TypeScript site counts it
-/// before its hook refuses it. That is left so on purpose: a limit is there to spare what a route
-/// does, and an address refused here reaches no route, no file and no database, so there is
-/// nothing for one to spare. Laying this beneath each limit instead would mean laying it on every
-/// route that has one, which a route added later could forget.
+/// them, so such an address is not counted against them. That is left so on purpose: a limit is
+/// there to spare what a route does, and an address refused here reaches no route, no file and no
+/// database, so there is nothing for one to spare. Laying this beneath each limit instead would
+/// mean laying it on every route that has one, which a route added later could forget.
 pub fn not_there_with_null_characters<S>(routes: Router<S>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -184,7 +181,7 @@ impl WithStatus {
 
     /// The same, logged as information and not as a warning: for a route that knows the failure
     /// is usually a program scanning the site and nothing to look at, as Google's way back with
-    /// no cookie is. The marker `loggedAsInformation` is in the TypeScript site.
+    /// no cookie is.
     #[must_use]
     pub fn logged_as_information(mut self) -> Self {
         self.logged_as_information = true;
@@ -213,7 +210,7 @@ pub struct FailedRequest<'a> {
 }
 
 /// What tells the administrator of a request the site failed on. Its telling is the error
-/// report's own (`errorReport.feature`); what the mapping asks of it is only this.
+/// report's own (`error_report.feature`); what the mapping asks of it is only this.
 pub trait ErrorReport: Send + Sync + 'static {
     /// Tells the administrator that the site failed on `failed`, under `reference`, logging to
     /// `log` whatever goes wrong. Does not wait, so that a slow mail provider cannot hold up the
@@ -228,13 +225,13 @@ pub trait Logger: Send + Sync + 'static {
     fn write(&self, severity: Severity, message: &str, details: Value);
 }
 
-/// The server's logger, which is `tracing`, and which writes each line as the TypeScript site's
-/// writes one (`log_lines.rs`). The details are carried whole under `details`, since a field of
-/// a line is named when it is written, and what a failure carries is known only when it fails.
+/// The server's logger, which is `tracing` (`log_lines.rs`). The details are carried whole
+/// under `details`, since a field of a line is named when it is written, and what a failure
+/// carries is known only when it fails.
 ///
 /// The failure's code and the reason it was refused for, where it has them, are written as fields
-/// of the line's own as well, under `err`, as the TypeScript site's logger writes an error's own
-/// properties, so that a line can be found by them (google.feature) without the details being read.
+/// of the line's own as well, under `err`, so that a line can be found by them (google.feature)
+/// without the details being read.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ServerLogger;
 
@@ -271,8 +268,8 @@ impl Logger for ServerLogger {
     }
 }
 
-/// The log of one request: every line says which request it was about, as Fastify's logger of a
-/// request does, so that what one request logged can be found among the rest.
+/// The log of one request: every line says which request it was about, so that what one request
+/// logged can be found among the rest.
 ///
 /// Its `Debug` writes out the request it names, and leaves out the logger, which has nothing to
 /// show.
@@ -389,7 +386,7 @@ where
 // and the moment it arrived.
 struct Asked {
     method: Method,
-    // The path, and the query where there was one, as Fastify's `request.url` is.
+    // The path, and the query where there was one.
     url: String,
     path: String,
     requested_at: Option<RequestedAt>,
@@ -441,11 +438,9 @@ const UNREADABLE: &str = "FST_ERR_CTP_";
 // not the caller's: the mediator's, the event store's and the database's are the server failing,
 // and must reach the log as that.
 //
-// The TypeScript site names them by their classes. Every refusal in the Rust port is the one
-// `Refused`, so they are named by their codes here, which is all one says. A rule a value broke
-// once what it needed of the tournament was known, which the TypeScript site's `ValidationError`
-// carries whatever its code, is a type of its own for each kind of value here, and is added as the
-// routes that meet one are.
+// Every refusal is the one `Refused`, so they are named by their codes here, which is all one
+// says. A rule a value broke once what it needed of the tournament was known is a type of its own
+// for each kind of value here, and is added as the routes that meet one are.
 const THE_CALLERS_KINDS: &[&str] = &[
     "Tournament",
     "Team",
@@ -720,8 +715,7 @@ impl Mapping {
             // A body that could not be read is the caller's mistake, as a broken rule is, and a
             // warning is for what somebody should look at. Programs that scan the site send a few
             // dozen of these in minutes, which buried the warnings worth reading. Named by the
-            // prefix of the codes request_body.rs refuses a body with, which are Fastify's, as the
-            // TypeScript site names them.
+            // prefix of the codes request_body.rs refuses a body with.
             if let Some(code) = chosen.code.filter(|code| code.starts_with(UNREADABLE)) {
                 log.write(
                     Severity::Info,
@@ -968,8 +962,7 @@ fn said_to(asked: &Asked, said: &Said<'_>, site: Value, also: Map<String, Value>
 }
 
 // The answer, made of what the failed one carried, so that what was said back on the way, a
-// renewed session's cookie among it, is still sent, as Fastify sends what a hook said before the
-// failure was met.
+// renewed session's cookie among it, is still sent.
 fn answer(
     mut parts: Parts,
     status: StatusCode,
@@ -988,8 +981,7 @@ fn answer(
 // exactly as every other page is, and the shell it wears carries whether the reader is signed in.
 // So it is sent with what every other page is sent with: a cache between the site and its readers
 // that kept one would hand the next reader a page saying they are somebody. The page that says to
-// wait is for the one who asked, now, and is kept by nobody, as the TypeScript site's hooks make
-// every 429 no-store.
+// wait is for the one who asked, now, and is kept by nobody.
 fn page_answer(parts: Parts, status: StatusCode, page: String) -> Response {
     let mut response = answer(parts, status, "text/html; charset=utf-8", page);
     let headers = response.headers_mut();
@@ -1020,9 +1012,9 @@ fn json_answer(parts: Parts, status: StatusCode, body: &Value) -> Response {
     response
 }
 
-// `text` as JavaScript's encodeURIComponent writes it, which is how the TypeScript site writes the
-// subject and body of the message it offers: every byte of what is not a letter, a digit or one of
-// the marks left as they are written as a percent and its two hexadecimal digits.
+// `text` as JavaScript's encodeURIComponent writes it, which is how the subject and body of the
+// message offered are written: every byte of what is not a letter, a digit or one of the marks
+// left as they are written as a percent and its two hexadecimal digits.
 pub(crate) fn encode_uri_component(text: &str) -> String {
     const LEFT_AS_THEY_ARE: &[u8] = b"-_.!~*'()";
     let mut encoded = String::with_capacity(text.len());

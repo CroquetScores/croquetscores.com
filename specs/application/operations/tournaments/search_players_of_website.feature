@@ -2,14 +2,13 @@
 Feature: Searching the players of the website, for anybody
 
   The public site has a page at "/players" that is a search for players, each
-  found leading to a page of their own at "/players/sam-someone"
-  (`websitePlayers.feature` of the TypeScript site). It does not list the
-  players: a page of every player the website has, on a website that has had
-  tens of thousands of them, is a page nobody reads, and so it shows its search
-  box and what a text typed in it finds, and nothing before one is typed. The
-  application answers it: the players whose names a text is found in, each
-  once, with the name they are known by and where their page is found, which is
-  everything a row of that page shows or leads to.
+  found leading to a page of their own at "/players/sam-someone". It does not
+  list the players: a page of every player the website has, on a website that
+  has had tens of thousands of them, is a page nobody reads, and so it shows
+  its search box and what a text typed in it finds, and nothing before one is
+  typed. The application answers it: the players whose names a text is found
+  in, each once, with the name they are known by and where their page is found,
+  which is everything a row of that page shows or leads to.
 
   The search is of players by name and nothing else. The site's search in the
   header is there as it is on every page, and finds tournaments and
@@ -59,9 +58,7 @@ Feature: Searching the players of the website, for anybody
   refused as `Website.Unknown`. They are for anybody, so nobody need be signed
   in to ask, and every scenario here asks with nobody signed in.
 
-  The TypeScript site refuses a website or a text that is not text as
-  `SearchPlayersOfWebsite.NotText`. Here both are text by their type, so there
-  is nothing to refuse.
+  Here both are text by their type, so there is nothing to refuse.
 
   These scenarios run against Postgres, with the application's event store and
   read models.

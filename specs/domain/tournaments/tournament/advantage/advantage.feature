@@ -4,7 +4,7 @@ Feature: Whether a competition is played as Advantage Golf Croquet
   Advantage Golf Croquet, since one tournament can hold an Advantage block
   beside a level one. In Advantage the two players of a game have different
   targets, so a game is decided by each player's scoring fraction
-  (`ScoringFraction.feature`) and not by hoops. A block, a knockout, a Swiss
+  (`scoring_fraction.feature`) and not by hoops. A block, a knockout, a Swiss
   and a test each have it. The tournament itself has none.
 
   A competition is not played as Advantage unless it is said to be.
@@ -35,10 +35,8 @@ Feature: Whether a competition is played as Advantage Golf Croquet
   A competition kept before Advantage could be said was not played as it. The
   event that added it says nothing of it, and it is read as not Advantage.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -208,8 +206,8 @@ Feature: Whether a competition is played as Advantage Golf Croquet
     An archived game is a game kept, since it can be restored, and counts as
     much as any other. A withdrawn game does too. Whatever asks says whether
     the competition has any, as it says how many matches a test has started
-    (`updateTest.feature`), and that it counts these is the application's
-    to hold to (`UpdateBlock.feature`).
+    (`update_test.feature`), and that it counts these is the application's
+    to hold to (`update_block.feature`).
 
     An update that leaves it as it was is not refused for having games, so a
     block with games can still be renamed.

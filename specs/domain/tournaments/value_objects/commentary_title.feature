@@ -4,11 +4,11 @@ Feature: The title a commentary is known by
   it has a title, as "Day one on the croquet lawns", which heads its page and
   is what a reader chooses it by from the tournament's list of them. A title
   is between 1 and 100 characters, counted as a reader counts them, as a
-  team's name is (`TeamName.feature`). It is held to 100, as the old site
-  held it, so that it fits a line of the list on a phone.
+  team's name is (`team_name.feature`). It is held to 100, so that it fits a
+  line of the list on a phone.
 
   A title is plain text, kept as it was typed. It is not written in
-  Markdown, as a comment is (`CommentText.feature`), and HTML typed in it is
+  Markdown, as a comment is (`comment_text.feature`), and HTML typed in it is
   kept too, as a comment's is: a title is drawn as the characters it is
   wherever it is shown, so "**Day one**" is shown with its asterisks rather
   than in bold, and "<b>Day one</b>" with its angle brackets
@@ -20,7 +20,7 @@ Feature: The title a commentary is known by
 
   A commentary is found at a slug made from its title
   (`start.feature`), and a title with no letter or digit in it,
-  such as "???" or a trophy drawn as an emoji, makes no slug (`Slug.feature`),
+  such as "???" or a trophy drawn as an emoji, makes no slug (`slug.feature`),
   so it is refused as a title rather than left to fail where the commentary
   is started. A slug takes the accents off letters, so a title of nothing but
   an accent makes none either, and is refused the same: what is asked is
@@ -31,12 +31,9 @@ Feature: The title a commentary is known by
   in, so that is the tournament's to refuse and not the title's
   (`start.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same text and refuse the same, since what it keeps is
-  read by the old site after a rollback. What is taken off at either end is what the
-  old site takes off (`trim.feature`), and the length is counted as the old site
-  counts it (`characters_in.feature`). A character that cannot be seen is written \u
-  and four hexadecimal digits, and a line break \n.
+  What is taken off at either end is what `trim.feature` takes off, and the
+  length is counted as `characters_in.feature` counts it. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Rule: A commentary title is between 1 and 100 characters
 
@@ -133,6 +130,6 @@ Feature: The title a commentary is known by
       When the commentary title "\u0085" is made
       Then it is refused for breaking "CommentaryTitle.NoLetterOrDigit"
 
-    Scenario: Whitespace that is only whitespace to the old site's language is taken off too
+    Scenario: Every whitespace character `trim.feature` names is taken off too
       When the commentary title "\ufeffDay one\ufeff" is made
       Then the commentary title is written "Day one"

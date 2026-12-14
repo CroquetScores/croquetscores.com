@@ -1,5 +1,4 @@
-//! Registering and signing in with Google: sending the reader there, and taking them back, as
-//! `google.ts` is for the TypeScript site.
+//! Registering and signing in with Google: sending the reader there, and taking them back.
 //!
 //! The way back is a request anybody can make, and a page elsewhere could send a reader's browser
 //! along it carrying a code of its own choosing, leaving the reader signed in to somebody else's
@@ -327,8 +326,7 @@ fn kept(value: &str) -> String {
     )
 }
 
-// Taken away, with the path it was kept with and the date that has gone, as the TypeScript site's
-// clearing writes it.
+// Taken away, with the path it was kept with and the date that has gone.
 fn gone() -> HeaderValue {
     HeaderValue::from_static(
         "google-sign-in=; Max-Age=0; Path=/auth/google; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax",

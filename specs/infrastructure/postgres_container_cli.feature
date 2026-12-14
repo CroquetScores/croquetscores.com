@@ -48,8 +48,7 @@ Feature: Making a Postgres container
   asked. The database is empty: it has none of the site's tables, which
   `npm run db:migrate` makes where it is to be one of the site's.
 
-  It is told what the TypeScript site's script is told, and answers in its
-  words, the name it is run by there, db:create-container, among them.
+  It says how it is used by the name it is run by, db:create-container.
 
   These scenarios run the script's own function with the arguments as the
   command line gives them, against a Docker the scenario can read, make

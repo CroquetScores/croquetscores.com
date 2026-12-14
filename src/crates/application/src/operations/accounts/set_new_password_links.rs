@@ -23,8 +23,8 @@ pub const SET_NEW_PASSWORD_LINK_HOURS: i64 = 1;
 
 /// What the link is written down as once a setting has spent it: the part the site signed, and
 /// nothing around it. The page that shows the form and the submission it sends carry the same link
-/// in different addresses, and both must name one link. Written as the TypeScript site writes it,
-/// since the two share the requests already carried out.
+/// in different addresses, and both must name one link. Written, since the two share the requests
+/// already carried out.
 #[must_use]
 pub fn spent(link: &str) -> String {
     let signed = link

@@ -1,8 +1,7 @@
 //! The script that turns the site's database access on and off (`database_access_cli.feature`).
 //!
 //! It uses the switch and nothing else: no database, so that it works whether the database is there
-//! or not. What it is given and what it says are what the TypeScript site's script is given and
-//! says, so that an administrator who knows one knows the other.
+//! or not.
 
 use croquetscores_application::database_access::{
     DatabaseAccess, DatabaseAccessCode, DatabaseAccessRefused, MOST_MINUTES_OFF, MOST_WORDS,
@@ -78,9 +77,9 @@ pub(crate) fn flags_of(words: &[String], allowed: &str) -> Option<Flags> {
 }
 
 // What is not a number is not a whole number, which is the switch's to say
-// (file_database_access.feature), so the rules are in one place. Read as the TypeScript site reads
-// a number from text, so that the same words do the same in either site's script: no number at all
-// where it is blank.
+// (file_database_access.feature), so the rules are in one place. Read as JavaScript reads a number
+// from text, as the switch's minutes always have been, so that words that worked before still do:
+// no number at all where it is blank.
 pub(crate) fn minutes_of(text: &str) -> f64 {
     let text = trim(text);
     if text.is_empty() {
@@ -89,11 +88,11 @@ pub(crate) fn minutes_of(text: &str) -> f64 {
     number_of(text)
 }
 
-// A number as the TypeScript site reads one from text that is not blank: a whole number in
-// hexadecimal, octal or binary after 0x, 0o or 0b with no sign, or a decimal with a sign, a point
-// and an exponent where it has them. What Rust's own reading takes besides, as "inf" and "nan", is
-// infinite or no number, which the switch refuses as not whole just as it does what the TypeScript
-// site reads as no number, so it is not looked for.
+// A number as JavaScript reads one from text that is not blank: a whole number in hexadecimal,
+// octal or binary after 0x, 0o or 0b with no sign, or a decimal with a sign, a point and an
+// exponent where it has them. What Rust's own reading takes besides, as "inf" and "nan", is
+// infinite or no number, which the switch refuses as not whole just as it does what JavaScript
+// reads as no number, so it is not looked for.
 fn number_of(text: &str) -> f64 {
     let lowered = text.get(..2).map(str::to_ascii_lowercase);
     let radix = match lowered.as_deref() {
@@ -108,7 +107,7 @@ fn number_of(text: &str) -> f64 {
             return f64::NAN;
         }
         // Added up as the number the computer holds. Past 2^53 that can come out a little
-        // differently from the TypeScript site's, which is refused as more than a day either way.
+        // differently from JavaScript's, which is refused as more than a day either way.
         return digits
             .chars()
             .try_fold(0.0_f64, |sum, each| {
@@ -195,7 +194,7 @@ pub async fn run_database_access(
         return Ok(failed(refusal_said(refused.code())));
     }
     // Whole and from 1 to the most, or the switch would have refused it, so it is said as the
-    // whole number it is, as the TypeScript site says it.
+    // whole number it is.
     Ok(DatabaseAccessOutcome {
         exit: Exit::Success,
         said: if off {

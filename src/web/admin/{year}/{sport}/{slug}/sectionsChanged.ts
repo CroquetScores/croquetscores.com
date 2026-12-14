@@ -1,5 +1,5 @@
 // How the section bar learns that the competitions it leads to have changed
-// (TournamentSections.feature). The tabs that add, change, move and archive
+// (tournament_sections.feature). The tabs that add, change, move and archive
 // them and the bar are neighbours on one page and share nothing but the
 // window, so the tab says so there and the bar asks again.
 //

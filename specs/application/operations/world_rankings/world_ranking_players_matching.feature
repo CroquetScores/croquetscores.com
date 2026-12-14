@@ -2,11 +2,11 @@
 Feature: Finding the world ranking players a name typed may be
 
   A player's name and their world ranking name are typed into the player
-  dialogs (`player.feature`, `team-player.feature` of the TypeScript site), and in a tournament of
-  association or golf croquet each offers the players the world rankings know
-  as it is typed, from the names imported for the tournament's sport
-  (`import_world_ranking_players.feature`). Beside the world ranking name, a
-  tick or a question mark says whether the world rankings know it.
+  dialogs, and in a tournament of association or golf croquet each offers the
+  players the world rankings know as it is typed, from the names imported for
+  the tournament's sport (`import_world_ranking_players.feature`). Beside the
+  world ranking name, a tick or a question mark says whether the world rankings
+  know it.
 
   This is what is asked for both: the players whose names the typing may be
   the start of, and whether what was typed is a name the world rankings know.

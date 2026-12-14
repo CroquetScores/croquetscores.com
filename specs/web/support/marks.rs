@@ -1,7 +1,7 @@
 //! Reading a page for the test locale's marks (languages.rs). Here rather than in the steps of
 //! `language.feature`, whose rules first needed them, because every page whose words are held to
 //! the reader's language reads them the same way, the admin's among them, and one reader of them
-//! is one answer. The TypeScript harness's was `specs/web/support/marks.ts`.
+//! is one answer.
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -27,8 +27,8 @@ pub fn is_marked(text: &str) -> bool {
     text.starts_with(OPENS) && text.ends_with(CLOSES)
 }
 
-// Every piece of text a reader sees within the selector, read as the TypeScript harness reads
-// it. What the reader typed is in the fields rather than in the text, and is not looked at.
+// Every piece of text a reader sees within the selector, read. What the reader typed is in
+// the fields rather than in the text, and is not looked at.
 const TEXTS_WITHIN: &str = r#"({ selector, names }) => {
     const root = document.querySelector(selector);
     if (!root) return null;

@@ -26,7 +26,7 @@ Feature: A page says what it is, in its title and in what a link to it shows
   the home page, having nothing to say of itself that its title does not.
 
   The preview is the title, the description, the page's address as it names it
-  (`canonicalLink.feature`), the site's name, and the language the page is in.
+  (`canonical_link.feature`), the site's name, and the language the page is in.
   It carries no picture: the site has none of a tournament, and one that was
   the same on every page would not tell a shared link from the next.
 
@@ -40,7 +40,7 @@ Feature: A page says what it is, in its title and in what a link to it shows
       When the page "/2026/ac/spring-open" is asked for at "croquetscores.com"
       Then its title is "Spring Open — Croquet Scores"
 
-    Scenario: A tournament's title on the other site names that site
+    Scenario: A tournament's title on the other website names that website
       Given a tournament "Beach Open" of Gateball in 2026 on gateballscores.com
       When the page "/2026/gb/beach-open" is asked for at "gateballscores.com"
       Then its title is "Beach Open — Gateball Scores"

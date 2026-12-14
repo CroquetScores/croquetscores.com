@@ -1,4 +1,4 @@
-//! What knows the Rust site only by its address. The specs of the website alone are the runner in
+//! What knows the site only by its address. The specs of the website alone are the runner in
 //! `specs/web/web.rs`, this crate's one test target, which starts the site with [`site`] and
 //! names nothing else of the crate but what its steps hold the help's pictures to. The program
 //! `croquetscores-help-screenshots` is [`help_screenshots`], which starts the site the same way.

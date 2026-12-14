@@ -2,7 +2,7 @@
 Feature: A game's score is added to a competition, or corrected, in a modal dialog
 
   A manager or a scorer adds the scores of a competition's games from its
-  Scores tab, by pressing "Add Score" (`scores-tab.feature`). That opens the
+  Scores tab, by pressing "Add Score" (`scores_tab.feature`). That opens the
   score dialog over the page. It asks for what a game is: who won and their
   score, and who lost and theirs.
 
@@ -12,19 +12,19 @@ Feature: A game's score is added to a competition, or corrected, in a modal dial
   its own way out, Cancel, and Escape does what Cancel does. Cancelling keeps
   nothing that was not already kept, and the reader is back on Add Score.
 
-  The dialog reads as the result is said aloud, a row at a time: the winner
-  and their score, then "beat", then the loser and their score, then Add
-  Game, then Cancel. The winner and the loser are each chosen from the
-  competition's players who are playing, in the competition's order, with no
-  one chosen to begin with, so that a game is never put down against a
-  player the reader did not choose. In a knockout, choosing the winner
-  chooses who they are drawn against as the loser, where the reader sees it
-  and can choose another. A withdrawn player is not offered, since they play
-  no more of the competition, and nor is a bye, which is nobody. A score is typed as the scorer wrote
-  it down: its number of points, and whatever follows, which is kept, as
-  "26tp" (`Score.feature`). A game won on equal points says who won it by a
-  mark after the winner's score, as "6w". So each score is typed on a
-  phone's keyboard of letters rather than a keypad of numbers.
+  The dialog reads as the result is said aloud, a row at a time: the winner and
+  their score, then "beat", then the loser and their score, then Add Game, then
+  Cancel. The winner and the loser are each chosen from the competition's
+  players who are playing, in the competition's order, with no one chosen to
+  begin with, so that a game is never put down against a player the reader did
+  not choose. In a knockout, choosing the winner chooses who they are drawn
+  against as the loser, where the reader sees it and can choose another. A
+  withdrawn player is not offered, since they play no more of the competition,
+  and nor is a bye, which is nobody. A score is typed as the scorer wrote it
+  down: its number of points, and whatever follows, which is kept, as "26tp"
+  (`score.feature`). A game won on equal points says who won it by a mark after
+  the winner's score, as "6w". So each score is typed on a phone's keyboard of
+  letters rather than a keypad of numbers.
 
   Scores come in a batch, read off a board or a card at the end of a round,
   so Add Game does not close the dialog. It adds the game, says in words which
@@ -39,11 +39,11 @@ Feature: A game's score is added to a competition, or corrected, in a modal dial
   score that does not begin with a digit, the same player chosen as both, a
   loser's score marked as the winner's, and a winner's score that is fewer
   than the loser's, or equal to it with no mark where the tournament does
-  not allow drawn games (`Game.feature`). A refusal about no one field, such
+  not allow drawn games (`score.feature`). A refusal about no one field, such
   as a knockout refusing two players who are not drawn to meet, is said above
   the fields, and so is a knockout refusing any game while a place in its
   draw is left empty. Add Score does not open the dialog on a knockout whose
-  draw is not filled (`scores-tab.feature`), so that is met only where a
+  draw is not filled (`scores_tab.feature`), so that is met only where a
   place is emptied while the dialog is open. Nothing refused is kept, and the
   dialog stays open.
 
@@ -53,19 +53,19 @@ Feature: A game's score is added to a competition, or corrected, in a modal dial
   is Save rather than Add Game.
 
   Whether its players can be changed is whether the score could be archived
-  (`scores-tab.feature`). A score that could be archived could be taken away
-  and added again with other players, so the dialog lets them be chosen
-  again, from those playing, as when adding, and the reader begins on the
-  winner. The score's own players are offered too, even one who has
-  withdrawn since, so that the dialog begins on the score as it is. Nobody
-  is not offered, since the score already has its players. A score that cannot be archived is one in a knockout whose winner
-  has played on, and changing who won it would leave that next game played
-  by somebody who had not got there. So its players are shown as they are
-  and cannot be changed, its scores alone can be, and the reader begins on
-  the winner's score. A correction is
-  one score, not a batch, so Save closes the dialog, and the Scores tab
-  beneath asks for its list again. Cancelling keeps the score as it was.
-  Either way the reader is back on the Edit they pressed.
+  (`scores_tab.feature`). A score that could be archived could be taken away and
+  added again with other players, so the dialog lets them be chosen again, from
+  those playing, as when adding, and the reader begins on the winner. The
+  score's own players are offered too, even one who has withdrawn since, so that
+  the dialog begins on the score as it is. Nobody is not offered, since the
+  score already has its players. A score that cannot be archived is one in a
+  knockout whose winner has played on, and changing who won it would leave that
+  next game played by somebody who had not got there. So its players are shown
+  as they are and cannot be changed, its scores alone can be, and the reader
+  begins on the winner's score. A correction is one score, not a batch, so Save
+  closes the dialog, and the Scores tab beneath asks for its list again.
+  Cancelling keeps the score as it was. Either way the reader is back on the
+  Edit they pressed.
 
   What a correction refuses is said as what adding refuses is: a score left
   empty, one that does not begin with a digit, the same player chosen as
@@ -239,8 +239,8 @@ Feature: A game's score is added to a competition, or corrected, in a modal dial
     The knockout's draw is four places, each round the best of 1: Sam
     Someone plays Alex Another in the first round, and Chris Third plays
     whoever is in the fourth place. A game is added only once every place is
-    filled (`addGame.feature`), and Add Score opens the dialog only then
-    (`scores-tab.feature`), so a bye fills the fourth where nobody else does.
+    filled (`add_game.feature`), and Add Score opens the dialog only then
+    (`scores_tab.feature`), so a bye fills the fourth where nobody else does.
 
     Background:
       Given "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
@@ -502,7 +502,7 @@ Feature: A game's score is added to a competition, or corrected, in a modal dial
     "26w/o" is written. A
     competition has a better way to say that. A player who is
     withdrawn plays no more of it, and the games they have not played are
-    decided without them (`competition-players-tab.feature`), where a walkover
+    decided without them (`competition_players_tab.feature`), where a walkover
     typed as a score is a game that was never played counted as one that was.
     So pressing Add Game on such a score does not add it yet. It asks, in a
     second dialog over the first, naming the loser, what to do: Withdraw
@@ -1498,7 +1498,7 @@ Feature: A game's score is added to a competition, or corrected, in a modal dial
     The two players of an Advantage game have different targets, so the dialog
     asks, in place of each score, the hoops that side made and its target, and
     the site works out the scoring fractions and keeps the game as them
-    (`AddGame.feature`). The scorer is never asked for a percentage.
+    (`add_game.feature`). The scorer is never asked for a percentage.
 
     Each side is a row of three fields on one line: the player, then "Hoops",
     then "Target", so the winner's row is "Winner", "Hoops" and "Target" and
@@ -1511,8 +1511,8 @@ Feature: A game's score is added to a competition, or corrected, in a modal dial
     letters and not a keypad of numbers.
 
     A "w" typed after the winner's hoops or after the winner's target declares
-    that side the winner, as "6w" does for a score (`Score.feature`), and can
-    only be used where the two scoring fractions are equal (`AddGame.feature`).
+    that side the winner, as "6w" does for a score (`score.feature`), and can
+    only be used where the two scoring fractions are equal (`add_game.feature`).
     It is typed in either field, whichever the scorer is in when they think of
     it. Where the winner is ahead it is refused beside the field it was typed in
     (`Game.WinnerMarkedNotLevel`), and so is a "w" after the loser's

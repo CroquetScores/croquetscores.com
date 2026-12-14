@@ -1,5 +1,4 @@
-//! A competition's games, recorded and corrected by asking (competitionGames.feature), as
-//! `competitionGames.ts` answers it for the TypeScript site:
+//! A competition's games, recorded and corrected by asking (`competition_games.feature`):
 //!
 //! `POST /api/v1/tournaments/{id}/competitions/{competition}/games`, and
 //! `POST /api/v1/tournaments/{id}/competitions/{competition}/games/{game}/correct`,
@@ -89,8 +88,7 @@ pub async fn correct_game(
     changed(corrected, &asked.headers)
 }
 
-// A game as the score dialog sends it, as `competitionGames.ts` reads it for adding and correcting
-// alike.
+// A game as the score dialog sends it, for adding and correcting alike.
 fn game_from(body: &Value) -> GameRequest {
     let player = |field: &str| game_player_of(&text_of(body, field));
     let score = |field: &str| Some(text_of(body, field)).filter(|said| !said.is_empty());

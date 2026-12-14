@@ -228,8 +228,8 @@ impl Asked for TournamentsByWebsite {
 
     // When each last changed is kept in the tournaments' table, the greater of its own events and
     // its competitions', so it is read from there and never from the events. Read as milliseconds,
-    // as a moment is held, and the microseconds Postgres keeps dropped rather than rounded, as the
-    // TypeScript site's driver drops them, so that both say the same moment to an app.
+    // as a moment is held, and the microseconds Postgres keeps dropped rather than rounded, so
+    // that both say the same moment to an app.
     /// As `starting_between`, each with when anything was last kept of it or of any of its
     /// competitions, and those starting on the same day with the same name by their ids, so that a
     /// list cut into pages cuts it in the same place each time.

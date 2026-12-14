@@ -3,8 +3,8 @@ Feature: The scorers tab of a tournament's page
 
   The Scorers tab is where a manager sees who enters the tournament's scores,
   makes somebody a scorer and takes one off (`view.feature`). A scorer enters
-  scores and does nothing else to the tournament (`addScorer.feature`). It is
-  the Managers tab for scorers (`managers-tab.feature`), and differs from it
+  scores and does nothing else to the tournament (`add_scorer.feature`). It is
+  the Managers tab for scorers (`managers_tab.feature`), and differs from it
   only where a scorer differs from a manager.
 
   Somebody is made a scorer by their email address, since that is what the
@@ -14,14 +14,14 @@ Feature: The scorers tab of a tournament's page
   code, whether nobody has registered it, it is waiting to be confirmed, or
   its account has been forgotten, so that the manager learns no more about
   somebody else's address than that it cannot be made a scorer
-  (`AddScorer.feature`). A manager is not made a scorer, since a manager can
+  (`add_scorer.feature`). A manager is not made a scorer, since a manager can
   already do everything a scorer can, so a manager's address is refused
   beneath the field too, the reader's own among them. Making a scorer of
   somebody who already is one changes nothing. Once somebody is made a scorer
   the field is emptied, and the reader is back in it, for the next.
 
   The scorers are listed by name, in the order they were made
-  (`ScorersOfTournament.feature`). A tournament need not have any, and one
+  (`scorers_of_tournament.feature`). A tournament need not have any, and one
   with none says so. A forgotten account is not listed, as no query answers
   one unless it is expressly asked to. So a forgotten account cannot be taken
   off from here either; it can never sign in again, so one left among the
@@ -297,7 +297,7 @@ Feature: The scorers tab of a tournament's page
     is no longer a manager the list is refused too, with the same code, so
     the scenario is of the tournament archived, whose list is still answered.
     That a refused Remove takes nobody off is the command's to say
-    (`RemoveScorer.feature`). The accounts page says its
+    (`remove_scorer.feature`). The accounts page says its
     refusals the same way (`accounts.feature`), since the two are drawn by
     the same code.
 

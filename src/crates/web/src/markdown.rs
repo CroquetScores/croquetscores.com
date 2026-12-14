@@ -1,6 +1,6 @@
-//! How the site reads Markdown as markdown-it reads it for the TypeScript site, and draws what
-//! its writers write in it: a tournament's subtitle (layout.rs), a manager's note (note.rs) and a
-//! commentary's comments (commentary.rs, markdown.feature).
+//! How the site reads Markdown, as markdown-it read it, so that what was written before is drawn
+//! as it was, and draws what its writers write in it: a tournament's subtitle (layout.rs), a
+//! manager's note (note.rs) and a commentary's comments (commentary.rs, markdown.feature).
 //!
 //! The help is read by the same reader (`help_pages.rs`), and both are made to read as markdown-it
 //! does in the same ways, which is why that reading is here and shared rather than in either.
@@ -11,16 +11,15 @@ use pulldown_cmark::{CowStr, Event, LinkType, Options, Parser, Tag, TagEnd};
 use pulldown_cmark_escape::{escape_href, escape_html};
 use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
 
-/// Tables and struck through words, which markdown-it reads as it is set for the TypeScript
-/// site. Not the reader's own bookmarks for headings: it takes any words in braces for one, and
-/// `help_pages.feature` shows those that are not a bookmark as written.
+/// Tables and struck through words, which markdown-it read as it was set. Not the reader's own
+/// bookmarks for headings: it takes any words in braces for one, and `help_pages.feature` shows
+/// those that are not a bookmark as written.
 pub(crate) const OPTIONS: Options = Options::ENABLE_TABLES.union(Options::ENABLE_STRIKETHROUGH);
 
-/// Whether an address would run something, or read a file of the reader's, when followed.
-/// markdown-it refuses these for the TypeScript site and this reader refuses nothing, so they
-/// are refused here, by markdown-it's own test: nothing a writer writes should be able to run on
-/// the site. A picture held in its own address is the one thing of the kind let through, as it
-/// is there.
+/// Whether an address would run something, or read a file of the reader's, when followed. This
+/// reader refuses nothing, so they are refused here, by markdown-it's own test: nothing a writer
+/// writes should be able to run on the site. A picture held in its own address is the one thing
+/// of the kind let through, as it is there.
 pub(crate) fn is_dangerous(address: &str) -> bool {
     let address = address.trim().to_lowercase();
     let refused = ["vbscript:", "javascript:", "file:", "data:"];
@@ -32,8 +31,7 @@ pub(crate) fn is_dangerous(address: &str) -> bool {
 }
 
 /// `source` with a backslash written where this reader would read it otherwise than markdown-it
-/// reads it for the TypeScript site: before each tag, and before each definition of a link
-/// whose address is refused.
+/// read it: before each tag, and before each definition of a link whose address is refused.
 ///
 /// Markup written in Markdown is shown as the characters it is, since nothing a writer writes
 /// should be able to run on the site. markdown-it can be told so, and then reads a tag as words
@@ -204,13 +202,11 @@ const NOT_VOUCHED_FOR: &str = "nofollow ugc noopener noreferrer";
 /// page needs, whatever was kept. A line break is a line break, since what is drawn is typed on
 /// a phone by somebody who has never heard that Markdown wants two spaces before one. A web
 /// address written out with its scheme, and an email address, are drawn as links without the
-/// Markdown a link is otherwise written in, as the old site drew them; a name with no scheme, as
-/// "example.com", is left as it is, as it was there, since a word with a full stop in it is not
-/// always an address. Every link is one the site does not vouch for.
+/// Markdown a link is otherwise written in; a name with no scheme, as "example.com", is left as
+/// it is, as it was there, since a word with a full stop in it is not always an address. Every
+/// link is one the site does not vouch for.
 ///
-/// The TypeScript site hands back a Markdown to draw with, so that each place that draws one
-/// can add to its own; here it is drawn at once, and a place that adds to it will be given what
-/// it needs when it comes.
+/// It is drawn at once, and a place that adds to it will be given what it needs when it comes.
 ///
 /// # Panics
 ///
@@ -222,10 +218,10 @@ pub fn markdown_without_html(markdown: &str) -> String {
 
 /// What a commentary's comment says, drawn as [`markdown_without_html`] draws, but that a line
 /// beginning with a number and a full stop or a bracket, as "5. Sam roquets Alex", begins no
-/// numbered list, as the old site had it: a commentator numbers turns, and a list would number
-/// "5." and "7." as 5 and 6 (commentary.feature). Where a numbered list would begin is told as
-/// Markdown tells it, so that a line in a block of code, in a list's item or a quotation as
-/// anywhere, is drawn exactly as it was written.
+/// numbered list: a commentator numbers turns, and a list would number "5." and "7." as 5 and
+/// 6 (commentary.feature). Where a numbered list would begin is told as Markdown tells it, so
+/// that a line in a block of code, in a list's item or a quotation as anywhere, is drawn
+/// exactly as it was written.
 ///
 /// # Panics
 ///
@@ -236,12 +232,11 @@ pub fn comment_drawn(text: &str) -> String {
 }
 
 /// `source` with a backslash written before the full stop or the bracket of each numbered list's
-/// item, so that it is read as the words it is and begins no list, as the TypeScript site keeps
-/// markdown-it's rule for lists from a line that begins with a turn's number. The reader is asked
-/// where each item is, so a line in a block of code is never one, and the whole is read again
-/// after each is escaped, since a line that no longer begins a list can be read otherwise, as the
-/// lines that follow it can: a line indented beneath an item can begin a block of code once the
-/// item is words.
+/// item, so that it is read as the words it is and begins no list, as a line that begins with a
+/// turn's number was always read. The reader is asked where each item is, so a line in a block of
+/// code is never one, and the whole is read again after each is escaped, since a line that no
+/// longer begins a list can be read otherwise, as the lines that follow it can: a line indented
+/// beneath an item can begin a block of code once the item is words.
 ///
 /// Items of one line each, one after another with nothing but blank lines between them, are
 /// escaped together, since each is then a line of words that begins with a number, and nothing

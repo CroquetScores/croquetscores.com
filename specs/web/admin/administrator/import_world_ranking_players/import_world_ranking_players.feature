@@ -3,8 +3,8 @@ Feature: The page where an administrator imports the world ranking players
 
   The page at /admin/administrator/import-world-ranking-players is one of the
   administrator's pages (`administrator.feature`), under their section bar
-  (`AdministratorSections.feature`). It is where an administrator imports the
-  players the world rankings know (`ImportWorldRankingPlayers.feature`).
+  (`administrator_sections.feature`). It is where an administrator imports the
+  players the world rankings know (`import_world_ranking_players.feature`).
 
   It is headed Import World Ranking Players, and offers Import, which starts
   the import. Nothing is imported until Import is pressed: opening the page

@@ -1,5 +1,5 @@
-//! Waiting for the browser to take the reader where a page's autofocus says
-//! (`specs/web-units/support/autofocus.ts`).
+//! Waiting for the browser to take the reader where a page's autofocus
+//! says.
 //!
 //! A browser does not move focus as the page loads: it gathers what asks for autofocus and moves
 //! focus when it next draws the page, which can come after the load a step waits for. A step that

@@ -1,5 +1,5 @@
 //! `npm run ssh`: signs the administrator in to the server from their own computer, at the address
-//! `DEPLOY_SSH_HOST` sets (`ssh_cli.feature`), as `scripts/ssh.mjs` does for the TypeScript site.
+//! `DEPLOY_SSH_HOST` sets (`ssh_cli.feature`).
 //!
 //! Run on the administrator's own computer, by the npm script, through cargo
 //! (`scripts/rust-program.mjs`).

@@ -1,7 +1,7 @@
-//! The page of players, as `websitePlayers.ts` is for the TypeScript site: a search for the
-//! website's players by name and nothing else (websitePlayers.feature). It lists nobody before a
-//! search is made, since a website that has had tens of thousands of players has a list nobody
-//! reads. Its box is a form of its own, sent as any is, so the page needs no scripting.
+//! The page of players: a search for the website's players by name and nothing else
+//! (`website_players.feature`). It lists nobody before a search is made, since a website that has
+//! had tens of thousands of players has a list nobody reads. Its box is a form of its own, sent
+//! as any is, so the page needs no scripting.
 
 use std::collections::HashMap;
 use std::sync::Arc;

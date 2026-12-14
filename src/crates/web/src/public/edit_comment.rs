@@ -1,9 +1,9 @@
-//! A comment's own pages, where the commentary's writer edits it or deletes it, as `editComment.ts`
-//! is for the TypeScript site (editComment.feature): at the commentary's address followed by
-//! "comments", the comment id's own characters and "edit", so that the address says which comment
-//! it is whatever the comment says. The edit page holds what the comment says now in a box four
-//! lines tall, as the box a comment is written in is. A sound edit is kept and the writer taken
-//! back to the commentary; one refused is said beneath the box with what was typed put back.
+//! A comment's own pages, where the commentary's writer edits it or deletes it
+//! (`edit_comment.feature`): at the commentary's address followed by "comments", the comment id's
+//! own characters and "edit", so that the address says which comment it is whatever the comment
+//! says. The edit page holds what the comment says now in a box four lines tall, as the box a
+//! comment is written in is. A sound edit is kept and the writer taken back to the commentary; one
+//! refused is said beneath the box with what was typed put back.
 //!
 //! A comment is deleted from the trash can beside it on the commentary, which asks first in a modal
 //! dialog where there is scripting (commentary.rs); where there is none, the trash can leads to the

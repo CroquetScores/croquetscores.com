@@ -3,8 +3,8 @@ Feature: The page where an administrator reads the server's log
 
   The page at /admin/administrator/logs is one of the administrator's pages
   (`administrator.feature`), under their section bar
-  (`AdministratorSections.feature`). It shows the server's log as it is kept
-  in the database (`LogEntries.feature`), so that an administrator can look
+  (`administrator_sections.feature`). It shows the server's log as it is kept
+  in the database (`log_entries.feature`), so that an administrator can look
   up what happened without being on the machine, most often from the
   reference a reader was shown on an error page.
 
@@ -28,7 +28,7 @@ Feature: The page where an administrator reads the server's log
   width empty and push the log down the page. On a phone they stay stacked.
 
   A Prune button removes every entry written more than an hour ago
-  (`PruneLog.feature`), and the page then says how many were removed. It asks
+  (`prune_log.feature`), and the page then says how many were removed. It asks
   first, since nothing brings an entry back.
 
   A reader who is not an administrator is told the page is not found, as they

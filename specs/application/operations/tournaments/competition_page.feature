@@ -42,10 +42,7 @@ Feature: A competition's page in the admin, as its managers and scorers see it
   account is not refused for being forgotten, as a change is: it is asked
   about as its id alone.
 
-  The TypeScript site refuses a request with something other than text in
-  place of the address, the slug or the account with
-  `CompetitionPage.NotText`. Here each is text by its type, so there is no
-  such request to refuse.
+  Here each is text by its type, so there is no such request to refuse.
 
   Players, entries and games are not yet operations of their own, so the
   scenarios make them as the tournament's manager would. They run against

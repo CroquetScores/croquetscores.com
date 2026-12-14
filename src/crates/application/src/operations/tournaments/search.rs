@@ -55,7 +55,7 @@ impl QueryHandler for SearchHandler {
     async fn handle(&self, query: &Search) -> Result<SearchFound, Failure> {
         let words = words_of_search(&query.text);
         // Nothing to find by is nothing found, rather than everything, and is answered before the
-        // website is read, as the TypeScript site answers it.
+        // website is read.
         if words.is_empty() {
             return Ok(SearchFound::default());
         }

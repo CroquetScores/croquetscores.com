@@ -1,16 +1,15 @@
 //! Which of a tournament's notes and commentaries a reader has read, as each was when they read it,
-//! kept in their browser rather than by their account, as `read.ts` is for the TypeScript site:
-//! most readers never sign in, and what is new to a player is new on the phone in their hand
-//! (notes.feature, commentaries.feature). A note or a commentary is read once its page is opened
-//! (note.rs, commentary.rs), and is new again once it changes, since what was read is no longer all
-//! it says.
+//! kept in their browser rather than by their account: most readers never sign in, and what is new
+//! to a player is new on the phone in their hand (notes.feature, commentaries.feature). A note or a
+//! commentary is read once its page is opened (note.rs, commentary.rs), and is new again once it
+//! changes, since what was read is no longer all it says.
 //!
 //! Each kind is kept in a cookie of its own, holding a short entry for each thing read: the first
 //! twelve hex digits of its id, which tell one from another as surely as a reader needs, and when
 //! it last changed, in milliseconds written in base 36. A browser keeps no more than about 4,000
 //! characters of a cookie, so only the most recently read are kept: one read so long ago that it
-//! was forgotten is marked as new again, which is no harm. The cookies are the TypeScript site's,
-//! entry for entry, so that a reader moved from one site to the other has read what they had.
+//! was forgotten is marked as new again, which is no harm. The cookies are written entry for
+//! entry as they always have been, so that what a reader has read is still known.
 
 use axum::http::header::SET_COOKIE;
 use axum::http::{HeaderMap, HeaderValue};

@@ -3,31 +3,31 @@ Feature: A tournament's rankings are a file to send to the world rankings
 
   A tournament's results are sent to the world rankings as a file, which is
   found at the tournament's address followed by "rankings", as
-  "/2026/ac/spring-open/rankings", the address the old site gave it, so that
-  a link a manager kept goes on working. It is not a page: opening it saves a
-  file, and which kind depends on the sport, since each sport's rankings
-  officers read their own. Association Croquet's is a text file
-  (`rankingsTextFile.feature`), Golf Croquet's and American 6
-  Wicket's a spreadsheet (`rankingsWorkbook.feature`). What goes into either is the application's
-  (`PublicRankingsOfTournament.feature`).
+  "/2026/ac/spring-open/rankings", the address it has always had, so that a link
+  a manager kept goes on working. It is not a page: opening it saves a file, and
+  which kind depends on the sport, since each sport's rankings officers read
+  their own. Association Croquet's is a text file
+  (`rankings_text_file.feature`), Golf Croquet's and American 6 Wicket's a
+  spreadsheet (`rankings_workbook.feature`). What goes into either is the
+  application's (`public_rankings_of_tournament.feature`).
 
-  Anybody who knows the address may have it, signed in or not, as the old
-  site allowed: it holds only what the tournament's pages already show.
+  Anybody who knows the address may have it, signed in or not: it holds
+  only what the tournament's pages already show.
 
   Only a tournament with a competition that counts towards the world rankings
   has a file, since those are the only results the rankings are ever sent, and
-  only those competitions are in it (`PublicRankingsOfTournament.feature`).
+  only those competitions are in it (`public_rankings_of_tournament.feature`).
   Not one of a sport with no world rankings, as Ricochet and Gateball have
   none, nor one none of whose competitions counts: each is played under
   handicap or allows drawn games, which cannot count
   (`Tournament.NoWorldRankings`, `Tournament.HandicapInWorldRankings`,
-  `Tournament.DrawsInWorldRankings`), or its manager has said it is not to.
-  The old site gave a file for every tournament and left it to the officers
-  to throw out what they could not use. Here a tournament that does not count
-  has a page at the address instead, which says that there are no rankings
-  for it and why, so that a manager who follows a link they kept, or an
-  officer who is sent it, is told what is the matter rather than shown an
-  error or handed a file that would be refused.
+  `Tournament.DrawsInWorldRankings`), or its manager has said it is not to. A
+  file is given for every tournament, and it is left to the officers to throw
+  out what they cannot use. Here a tournament that does not count has a page
+  at the address instead, which says that there are no rankings for it and
+  why, so that a manager who follows a link they kept, or an officer who is
+  sent it, is told what is the matter rather than shown an error or handed a
+  file that would be refused.
 
   The file is called after the tournament, so that what a reader saves says
   what it is: the tournament's name, with every character a file name

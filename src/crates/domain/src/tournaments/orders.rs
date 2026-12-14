@@ -6,11 +6,11 @@
 //! Every kind of thing listed this way keeps the same rules about the number and
 //! does the same sum to find where something goes, so they are written here once.
 //!
-//! An order is a whole number in what the old site's platform holds exactly
-//! (an `f64`, so at most 2^53 - 1), and kept here as one once `check_order` has
-//! said so. What `order_after` and `order_past` give is not checked, as the old
-//! site's do not give it: it is for whoever keeps the order to check it, and a
-//! list that has reached the end of the numbers gives one that is refused.
+//! An order is a whole number that an `f64` holds exactly, so at most 2^53 - 1,
+//! as orders have always been kept, and kept here as one once `check_order` has
+//! said so. What `order_after` and `order_past` give is not checked: it is for
+//! whoever keeps the order to check it, and a list that has reached the end of
+//! the numbers gives one that is refused.
 
 use std::fmt;
 use std::str::FromStr;
@@ -19,13 +19,12 @@ use std::str::FromStr;
 /// later be put between two others without either of them moving.
 pub const ORDER_STEP: i64 = 10_000;
 
-/// The most the old site's platform holds exactly: 2^53 - 1. One beyond that is
-/// not reliably the number it was given, so two orders could be told apart by
-/// nothing.
+/// The most an `f64` holds exactly: 2^53 - 1. One beyond that is not reliably
+/// the number it was given, so two orders could be told apart by nothing.
 const MOST_HELD_EXACTLY: f64 = 9_007_199_254_740_991.0;
 
-/// Why a number is not an order. Named as the old site names the rule: the
-/// owner puts its own name before it, as in `Team.OrderNotWhole`.
+/// Why a number is not an order. Named for the rule: the owner puts its
+/// own name before it, as in `Team.OrderNotWhole`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OrderError {
     /// It is not a whole number the platform holds exactly.
@@ -81,9 +80,7 @@ pub fn check_order(order: f64) -> Result<i64, OrderError> {
 /// so that no order is ever given twice.
 ///
 /// The orders are those that passed `check_order`. After the highest there is,
-/// 2^53 - 1, this gives one that `check_order` refuses as not whole; the old
-/// site's gives the same, a little different in its last digit where it is
-/// rounded, since it is a floating-point number there and a whole one here.
+/// 2^53 - 1, this gives one that `check_order` refuses as not whole.
 ///
 /// # Panics
 ///
@@ -145,9 +142,9 @@ impl FromStr for Direction {
 /// room.
 ///
 /// `at` is a place in `ordered`, which is what whoever moves something always
-/// has. A place that is not there is answered as the old site answers it, and
-/// not refused: moving it up past the end gives the order of something put
-/// last, which can be one already given, and moving it down gives nothing.
+/// has. A place that is not there is answered, and not refused: moving it up
+/// past the end gives the order of something put last, which can be one
+/// already given, and moving it down gives nothing.
 ///
 /// # Panics
 ///

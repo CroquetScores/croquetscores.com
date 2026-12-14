@@ -1,6 +1,6 @@
 //! Where a reader signed in sees the keys an app acts for them with, in place of their password,
-//! and revokes one, as `apiKeys.ts` is for the TypeScript site. The page lists the keys they have
-//! made that have not been revoked, with a trash can before each, and a button to add another.
+//! and revokes one. The page lists the keys they have made that have not been revoked, with a
+//! trash can before each, and a button to add another.
 //!
 //! Adding one is a dialog over the list, asking for a label and whether the app may also write.
 //! When the key is made the dialog is gone: the answer is the list again, with the new key above
@@ -76,7 +76,7 @@ pub const REVOKE_API_KEY_PATH: &str = "/account/api-keys/revoke";
 /// Where the script asks what tournaments the site has, as the name is typed.
 pub const TOURNAMENT_NAMES_PATH: &str = "/account/api-keys/tournaments";
 
-// The trash can's path, as `iconPaths.ts` draws it.
+// The trash can's path.
 const TRASH_CAN_PATH: &str =
     "M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z";
 

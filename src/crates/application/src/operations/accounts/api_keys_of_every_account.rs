@@ -79,10 +79,10 @@ impl<E: EventStore<Event = Event>> ApiKeysOfEveryAccountHandler<E> {
 /// can ask, so that nobody else learns by asking which keys there are or whose.
 ///
 /// The keys are found in the read model and read of their accounts, each account loaded once, which
-/// is a handful of accounts with keys, as the TypeScript site has it. A key revoked works for nobody
-/// and is not listed, and neither are the keys of an account forgotten: the read model deletes their
-/// rows, and the account is asked again besides, since the read model is kept as events are
-/// projected and is only as current as whatever asks it makes it.
+/// is a handful of accounts with keys. A key revoked works for nobody and is not listed, and
+/// neither are the keys of an account forgotten: the read model deletes their rows, and the account
+/// is asked again besides, since the read model is kept as events are projected and is only as
+/// current as whatever asks it makes it.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for ApiKeysOfEveryAccountHandler<E> {
     type Query = ApiKeysOfEveryAccount;

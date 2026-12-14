@@ -4,7 +4,7 @@ Feature: Withdrawing a competition's game, and reversing it
   withdraws partway through a block that is played twice over, as the
   Australian President's Eights is, has the games of the second time round
   withdrawn, so that the players they did not get to play again are not left
-  behind those they did. It is not archived (`archiveGame.feature`), which is
+  behind those they did. It is not archived (`archive_game.feature`), which is
   for a game entered by mistake: a withdrawn game was played, so it is still
   listed as played, and still sent to the world rankings with the player's
   other results. It no longer counts in the competition, so it no longer
@@ -20,13 +20,13 @@ Feature: Withdrawing a competition's game, and reversing it
 
   A withdrawn game's withdrawal can be reversed, and it then counts again,
   where it could be added now: refused as adding it would be, as restoring an
-  archived game is (`restoreGame.feature`). So it is refused where the two
+  archived game is (`restore_game.feature`). So it is refused where the two
   players have since played their match again without it, and where either of
   them has withdrawn, whose withdrawal is reversed first.
 
   A game of a player who has withdrawn is not withdrawn on its own: it
   already counts for nothing, on both sides, with every other game they
-  played (`withdrawPlayer.feature`), so withdrawing it would say nothing a
+  played (`withdraw_player.feature`), so withdrawing it would say nothing a
   reader could see, and is refused for breaking `CompetitionPlayer.Withdrawn`.
 
   An archived game is set aside, and is neither withdrawn nor has its
@@ -41,12 +41,10 @@ Feature: Withdrawing a competition's game, and reversing it
 
   A scenario that does not say what order a tournament player has gives the
   tournament players it names orders 10,000 apart, in the order it first
-  names them (`enterPlayer.feature`).
+  names them (`enter_player.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -131,8 +129,8 @@ Feature: Withdrawing a competition's game, and reversing it
 
   Rule: A withdrawn game no longer counts towards its match
 
-    A withdrawn game is taken out of the standings, so it is not one of the games its match is
-    decided by (`withdrawGame.feature`).
+    A withdrawn game is taken out of the standings, so it is not one of the
+    games its match is decided by (`withdraw_game.feature`).
 
     Scenario: A withdrawn game no longer decides its match
       Given the competition is a block, each match the best of 3

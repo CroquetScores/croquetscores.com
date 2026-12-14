@@ -134,7 +134,7 @@ Croquet Scores har skrivits om helt och hållet. Jag hoppas att du gillar den ny
 
 - **En asterisk (\*) markerar det du inte har läst.** En anteckning har en tills du öppnar den, och får en igen om den ändras efter att du har läst den. Så länge någon anteckning är oläst har avsnittet Anteckningar också en, på varje sida i turneringen, så att du ser att det finns nyheter utan att behöva gå och titta. Kommentarer markeras på samma sätt. Din webbläsare minns vad du har läst, så du behöver inte logga in. En annan telefon eller dator börjar utan något läst.
 
-- **Kommentarerna är lättare att följa.** På den gamla webbplatsen kastade varje ny kommentar ner sidan till botten, så den som bläddrade bakåt bland tidigare kommentarer tappade bort var hen var. Nu flyttas sidan bara ner till en ny kommentar om du redan är längst ner och läser den senaste. Om du har bläddrat tillbaka för att läsa tidigare kommentarer lämnar den dig där du är.
+- **Kommentarerna är lättare att följa.** Förut kastade varje ny kommentar ner sidan till botten, så den som bläddrade bakåt bland tidigare kommentarer tappade bort var hen var. Nu flyttas sidan bara ner till en ny kommentar om du redan är längst ner och läser den senaste. Om du har bläddrat tillbaka för att läsa tidigare kommentarer lämnar den dig där du är.
 
 - **Ett block visar var varje spelare placerar sig.** Sista kolumnen anger varje spelares placering: 1, eller =2 när spelare inte kan skiljas åt och delar andraplatsen. När spelare står lika på antalet vunna matcher berättar en rad under hur de skildes åt.
 

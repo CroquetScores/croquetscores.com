@@ -38,9 +38,8 @@ pub type Typed = HashMap<String, String>;
 /// A browser sends what was typed in each field as text, once, encoded as a form. Anything else
 /// under a field's name, the field sent twice or a body that is not a form's at all, was not typed
 /// into the form, and counts as nothing typed there rather than as something for the form to fail
-/// on when writing it back. The TypeScript site is handed the body as Fastify read it, which reads
-/// a body of JSON too and keeps whatever in it is text; here only a form's body is read, since
-/// nothing a browser sends from a form is anything else.
+/// on when writing it back. Only a form's body is read, since nothing a browser sends from a form
+/// is anything else.
 #[must_use]
 pub fn typed_from(headers: &HeaderMap, body: &[u8]) -> Typed {
     let is_a_form = headers
@@ -66,10 +65,10 @@ pub fn typed_from(headers: &HeaderMap, body: &[u8]) -> Typed {
 }
 
 /// What was typed, from what a page's form was sent with as the site's reader of bodies read it
-/// (`request_body.rs`): each field sent once as text, as `typedFrom` keeps it for the TypeScript
-/// site. A field sent twice is read there as the list of what it was sent, and a body that is not
-/// a form's may hold anything, and neither was typed into the form, so they count as nothing typed
-/// rather than as something for the form to fail on when writing it back.
+/// (`request_body.rs`): each field sent once as text. A field sent twice is read there as the list
+/// of what it was sent, and a body that is not a form's may hold anything, and neither was typed
+/// into the form, so they count as nothing typed rather than as something for the form to fail on
+/// when writing it back.
 #[must_use]
 pub fn typed_in(said: &Value) -> Typed {
     said.as_object().map_or_default(|fields| {

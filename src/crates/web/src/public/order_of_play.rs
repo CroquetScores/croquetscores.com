@@ -1,8 +1,8 @@
-//! A competition's order of play, as `orderOfPlay.ts` is for the TypeScript site, the same
-//! whatever the competition: every game of it in use, in the order it was played, the oldest
-//! first, so that it reads as it unfolded (orderOfPlay.feature). A game is shown as the
-//! tournament's page shows one, but for the competition beside it, since every game here is the
-//! competition's. What every view of a competition shares is `competition_pages.rs`'s.
+//! A competition's order of play, the same whatever the competition: every game of it in use,
+//! in the order it was played, the oldest first, so that it reads as it unfolded
+//! (`order_of_play.feature`). A game is shown as the tournament's page shows one, but for the
+//! competition beside it, since every game here is the competition's. What every view of a
+//! competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 

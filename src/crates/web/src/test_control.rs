@@ -9,27 +9,26 @@
 //! composition root lays none over it (server.rs), so there is nothing that could answer for one.
 //! And a site that was given a token hands a call to the control only when the call carries it.
 //!
-//! What `testControl.ts` does with a Fastify hook over a plugin of routes is a layer here, as the
-//! control of the event store is (`test_control_event_store.rs`): a call without the token goes on to
-//! the router as if nothing had seen it, and is answered by whatever the router answers for an
-//! address it does not have. A guard inside the control's own routes would have to imitate that
-//! answer, and could be told from it the moment the two differed.
+//! It is a layer, as the control of the event store is (`test_control_event_store.rs`): a call
+//! without the token goes on to the router as if nothing had seen it, and is answered by whatever
+//! the router answers for an address it does not have. A guard inside the control's own routes
+//! would have to imitate that answer, and could be told from it the moment the two differed.
 //!
 //! What the control can do comes with the rule of its feature that says it. So far it can be asked
 //! the time the site believes it is, have that time set and put back, be made to forget what the
 //! site kept, be told of sign ins that failed and asked how many there were, be told of askings for
 //! a way back in, be asked whether an account is there and what it is called, with the making of an
-//! account that asking stands on, bring an account over from the old site, give an account a role
+//! account that asking stands on, bring an account over as the import did, give an account a role
 //! and take one away, link an account to a Google account, ask an account to forget itself, forget
 //! one, give a session for one, say whose a session is, whether the sessions hold a cookie and how
 //! many an account has, ask for a way back in to one, say whether a password is an account's, be
 //! told of emails written to an account, tell what email the site has queued, put an entry in the
 //! server's log, tell the API it may not read the events, which is the control of the event store's
 //! to do (`test_control_event_store.rs`), laid beneath this one with it, take down the services the
-//! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what it
-//! was asked to judge (`test_control_reader_check.rs`), say which countries the world rankings'
-//! lists name (`test_control_world_ranking_countries.rs`), say which players the world rankings hold,
-//! archive one, give one another number and tell which they hold
+//! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what
+//! it was asked to judge (`test_control_reader_check.rs`), say which countries the world rankings'
+//! lists name (`test_control_world_ranking_countries.rs`), say which players the world rankings
+//! hold, archive one, give one another number and tell which they hold
 //! (`test_control_world_ranking_players.rs`), turn database access off and on, and say which it is,
 //! and make a tournament for an account, on a website or another, change it, archive it and restore
 //! it, add players and blocks to it, enter a player in a block, add a game to that and archive one,
@@ -40,8 +39,7 @@
 //! competition, pairing two players, renaming or archiving a team's player, changing what a player
 //! carries forward, removing a player from a competition and adding a losers knockout, is the
 //! control's too (`test_control_rearranging.rs`). Making a manager or a scorer is sent to the
-//! operations the API has on every site (server.rs), as the TypeScript control sends it to the
-//! site's own.
+//! operations the API has on every site (server.rs).
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -140,17 +138,16 @@ use crate::test_control_world_ranking_players;
 /// The header a call to the test control carries its token in.
 pub const TEST_CONTROL_HEADER: &str = "x-test-control";
 
-// Where every call to the control is made, beneath, as the TypeScript site has it.
+// Where every call to the control is made, beneath.
 const PREFIX: &str = "/__test";
 
 /// Whether `headers`, those a call came with, carry the token `expected`.
 ///
-/// Carried once: a call with the header twice is refused, whichever of the two is right, as the
-/// TypeScript site refuses one, which Node hands over as the two joined into one.
+/// Carried once: a call with the header twice is refused, whichever of the two is right.
 ///
 /// Compared in a time that does not depend on how much of it is right, so that how long a refusal
-/// takes says nothing of the token. Its length is not hidden, as it is not by the TypeScript
-/// site's, since a token long enough not to be guessed is not found by knowing how long it is.
+/// takes says nothing of the token. Its length is not hidden, since a token long enough not to be
+/// guessed is not found by knowing how long it is.
 #[must_use]
 pub fn same_token(headers: &HeaderMap, expected: &str) -> bool {
     let mut carried = headers.get_all(TEST_CONTROL_HEADER).iter();
@@ -318,7 +315,7 @@ impl TestControl {
 
     /// The control, able from now on to say what the site's build is named, and that the site has
     /// been deployed again, by `build`, the one the admin's page and the API name, and to say it
-    /// has not again when the site forgets what it kept (newerBuild.feature).
+    /// has not again when the site forgets what it kept (`newer_build.feature`).
     pub fn name_the_build_with(&mut self, build: Arc<AdminBuild>) {
         self.build = build;
     }
@@ -334,16 +331,16 @@ impl TestControl {
         self.tournaments = true;
     }
 
-    /// The control, able from now on to say what a tournament holds, as plain data, by `kept`, as
-    /// the TypeScript control says it (`test_control_kept.rs`).
+    /// The control, able from now on to say what a tournament holds, as plain data, by `kept`
+    /// (`test_control_kept.rs`).
     pub fn say_what_tournaments_hold_with(&mut self, kept: Arc<dyn TournamentsToControl>) {
         self.kept = Some(kept);
     }
 
     /// The control, able from now on to turn database access off and on by `access`, the switch the
-    /// site reads, and to say which it is. Forgetting what the site kept does not turn it on, as it
-    /// does not in the TypeScript site, since the switch is kept outside the database: whoever
-    /// turned it off turns it on, as the specs of the website alone do before every scenario.
+    /// site reads, and to say which it is. Forgetting what the site kept does not turn it on, since
+    /// the switch is kept outside the database: whoever turned it off turns it on, as the specs of
+    /// the website alone do before every scenario.
     pub fn switch_database_access_with(&mut self, access: Arc<dyn DatabaseAccess>) {
         self.database_access = Some(access);
     }
@@ -375,11 +372,11 @@ impl TestControl {
     /// called, to give one a role and take it away, to link one to a Google account, to ask one to
     /// forget itself, to ask for a way back in to one, to say whether a password is one's, to be
     /// told of emails written to one, to tell what email the site has queued, and to put an entry
-    /// in the server's log, finding and changing what it needs to by `accounts`, as the TypeScript
-    /// control's accounts and readers find and change them. An account is made, asked to forget
-    /// itself, and asked for a way back in to, by the commands the site's own pages send, sent to
-    /// the mediator the control is laid over the site with ([`register_test_control`]), which the
-    /// composition root registers their handlers with (server.rs).
+    /// in the server's log, finding and changing what it needs to by `accounts`. An account is
+    /// made, asked to forget itself, and asked for a way back in to, by the commands the site's own
+    /// pages send, sent to the mediator the control is laid over the site with
+    /// ([`register_test_control`]), which the composition root registers their handlers with
+    /// (server.rs).
     pub fn find_accounts_with(&mut self, accounts: Arc<dyn AccountsToControl>) {
         self.accounts = Some(accounts);
     }
@@ -878,7 +875,7 @@ async fn hand_on(mut request: Request) -> Response {
     }
 }
 
-// The time the site believes it is, as the TypeScript site writes it: in UTC, to the millisecond.
+// The time the site believes it is: in UTC, to the millisecond.
 fn now(clock: &Clock) -> Response {
     let now = clock()
         .timestamp()
@@ -891,8 +888,8 @@ fn now(clock: &Clock) -> Response {
         .into_response()
 }
 
-// Whether the site may use its database, as the TypeScript site tells it: `{"off": false}`, or
-// `{"off": true}` with when it is expected back and the words readers are told, where there are any.
+// Whether the site may use its database: `{"off": false}`, or `{"off": true}` with when it is
+// expected back and the words readers are told, where there are any.
 async fn database_access_told(access: Arc<dyn DatabaseAccess>) -> Response {
     let told = match access.current().await {
         DatabaseAccessState::On => serde_json::json!({ "off": false }),
@@ -922,8 +919,8 @@ async fn database_access_told(access: Arc<dyn DatabaseAccess>) -> Response {
 // site believes it is, with `{"minutes": 30}`, and words for readers where `"words"` gives them, or
 // moves the expected return to that many minutes from now where `"move"` is true, as an
 // administrator does. A body that says neither is refused as one nothing can be written of, and
-// minutes or words the switch will not take are refused with the switch's own code, as the
-// TypeScript site refuses them. Answered with an empty object, as that site answers.
+// minutes or words the switch will not take are refused with the switch's own code. Answered with
+// an empty object, as that site answers.
 async fn switch_database_access(
     access: Arc<dyn DatabaseAccess>,
     clock: Clock,
@@ -952,19 +949,17 @@ async fn switch_database_access(
     }
 }
 
-// More than a moment could ever be written in. The TypeScript site's limit on a body, which is
-// Fastify's, as the event store's control has it (test_control_event_store.rs).
+// More than a moment could ever be written in. The API's limit on a body, as the event store's
+// control has it (test_control_event_store.rs).
 const BODY_LIMIT: usize = 1024 * 1024;
 
 // Sets the time to the moment the body names, as `{"now": "2031-03-04T05:06:07Z"}`.
 //
-// A body that names no moment, or that is not one the site can read, is refused as having none,
-// as the TypeScript site refuses a body that has no `now` written as text. So is a body not said to
-// be JSON, or too large to be read, which the TypeScript site answers with a failure of Fastify's
-// own: either way the call is refused and the clock is not moved. What is taken as a moment is an
-// instant written with its offset, which every moment the specs set is. The TypeScript site takes
-// whatever JavaScript's `Date` makes something of, which is more than that; that a time that is
-// not one, such as "yesterday", is refused is the clock's own rule's to say, and it says it.
+// A body that names no moment, or that is not one the site can read, is refused as having none. So
+// is a body not said to be JSON, or too large to be read: either way the call is refused and the
+// clock is not moved. What is taken as a moment is an instant written with its offset, which every
+// moment the specs set is. That a time that is not one, such as "yesterday", is refused is the
+// clock's own rule's to say, and it says it.
 async fn set_the_clock(clock: SettableClock, request: Request) -> Response {
     let said = body_of(request).await;
     let Some(Value::String(moment)) = said.as_ref().and_then(|said| said.get("now")) else {
@@ -977,17 +972,15 @@ async fn set_the_clock(clock: SettableClock, request: Request) -> Response {
     StatusCode::NO_CONTENT.into_response()
 }
 
-// Puts the time back to the machine's, from which it goes on, as the TypeScript site does, and
-// answers with nothing. Nothing else is put back, as forgetting what the site kept puts it back
-// with the rest.
+// Puts the time back to the machine's, from which it goes on, and answers with nothing. Nothing
+// else is put back, as forgetting what the site kept puts it back with the rest.
 fn put_the_clock_back(clock: &SettableClock) -> Response {
     clock.reset();
     StatusCode::NO_CONTENT.into_response()
 }
 
-// What a call to the control says in its body: read only when it is sent as JSON, as the
-// TypeScript site reads it, and up to that site's limit. A body that is not JSON, or is too large,
-// says nothing.
+// What a call to the control says in its body: read only when it is sent as JSON, and up to that
+// site's limit. A body that is not JSON, or is too large, says nothing.
 pub(crate) async fn body_of(request: Request) -> Option<Value> {
     let (parts, body) = request.into_parts();
     said_in(&parts.headers, body).await
@@ -1007,7 +1000,7 @@ async fn said_in(headers: &HeaderMap, body: Body) -> Option<Value> {
     serde_json::from_slice(&bytes).ok()
 }
 
-// A call refused for what it asked, answered with the code alone, as the TypeScript site answers.
+// A call refused for what it asked, answered with the code alone.
 pub(crate) fn refused(code: &str) -> Response {
     (
         StatusCode::BAD_REQUEST,
@@ -1020,15 +1013,13 @@ pub(crate) fn refused(code: &str) -> Response {
 // Sign ins that failed, said to have happened, which the site counts against its limits on signing
 // in: `{"emailAddress": "…", "times": 2, "minutesAgo": 5}` writes that many, that many minutes
 // before the time the site believes it is, so that a scenario about a limit need not fail to sign
-// in that many times first. They are written as the TypeScript site writes them, straight into the
-// table the limits read. A failure is counted against an account's address, in the form it is
-// compared in, or against the address of the reader it came from (`"ipAddress"`), which the specs
-// of the website alone say of the reader they are; whichever is not said is written as nothing.
+// in that many times first. They are written, straight into the table the limits read. A failure
+// is counted against an account's address, in the form it is compared in, or against the address
+// of the reader it came from (`"ipAddress"`), which the specs of the website alone say of the
+// reader they are; whichever is not said is written as nothing.
 //
 // A call that does not say how many, how long ago, or against what, is refused as one nothing can
-// be written of, as the TypeScript site refuses it. How many and how long ago are whole numbers,
-// and how many is not below none, where the TypeScript site takes any number and writes none for
-// one below one.
+// be written of. How many and how long ago are whole numbers, and how many is not below none.
 async fn write_failed_sign_ins(pool: PgPool, clock: Clock, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let text = |name: &str| said.get(name).and_then(Value::as_str);
@@ -1079,13 +1070,12 @@ async fn write_failed_sign_ins(pool: PgPool, clock: Clock, request: Request) -> 
 // Askings for a way back in, said to have been made, which the site counts against its limit on
 // askings from one address: `{"ipAddress": "…", "times": 3, "minutesAgo": 5}` writes that many,
 // that many minutes before the time the site believes it is, so that a scenario about the limit
-// need not ask that many times first. They are written as the TypeScript site writes them, straight
-// into the table the limit reads, as the sign ins that failed are.
+// need not ask that many times first. They are written, straight into the table the limit reads, as
+// the sign ins that failed are.
 //
 // A call that does not say from where, how many, or how long ago, is refused as one nothing can be
-// written of, as the TypeScript site refuses it. How many and how long ago are whole numbers, and
-// how many is not below none, as of the sign ins that failed, where the TypeScript site takes any
-// number and writes none for one below one.
+// written of. How many and how long ago are whole numbers, and how many is not below none, as of
+// the sign ins that failed.
 async fn write_askings(pool: PgPool, clock: Clock, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let (Some(ip_address), Some(times), Some(minutes_ago)) = (
@@ -1124,7 +1114,7 @@ async fn write_askings(pool: PgPool, clock: Clock, request: Request) -> Response
 }
 
 // How many sign ins have failed against the address `?emailAddress=…` names, as `{"count": 2}`,
-// however long ago, as the TypeScript site counts them.
+// however long ago.
 async fn count_failed_sign_ins(pool: PgPool, request: Request) -> Response {
     let named = address_asked(&request);
     let address = match EmailAddress::new(&named) {
@@ -1167,8 +1157,7 @@ fn field_in(request: &Request, name: &str) -> Option<String> {
 }
 
 // An address a scenario wrote wrongly, or did not write, which is the scenario's mistake and not
-// a fault of the site's: answered as the request being wrong, with the rule it broke said beside,
-// as the TypeScript site's control answers any value it cannot make.
+// a fault of the site's: answered as the request being wrong, with the rule it broke said beside.
 fn not_an_address(broken: &str) -> Response {
     (
         StatusCode::BAD_REQUEST,
@@ -1178,7 +1167,7 @@ fn not_an_address(broken: &str) -> Response {
         .into_response()
 }
 
-/// What the control says what a tournament holds by, as the TypeScript control's `keptOf` says it.
+/// What the control says what a tournament holds by.
 #[async_trait]
 pub trait TournamentsToControl: Send + Sync + 'static {
     /// What the tournament whose id is `id` holds, as plain data, or where `name` is given the one
@@ -1217,7 +1206,7 @@ pub trait TournamentsToControl: Send + Sync + 'static {
 
 /// What the test control finds of accounts and their readers, which the composition root answers
 /// from what the site keeps (server.rs), so that nothing here names where that is. The server's log
-/// is among it, as it is among what the TypeScript control's accounts and readers are given.
+/// is among it.
 #[async_trait]
 pub trait AccountsToControl: Send + Sync + 'static {
     /// The account `address` belongs to, where it has one.
@@ -1319,14 +1308,14 @@ pub trait AccountsToControl: Send + Sync + 'static {
         at: ReadOnlyDate,
     ) -> Result<(), Failure>;
 
-    /// Brings an account over from the old site for `address`, called `name`, with `password` as
-    /// the old site would have kept it, at `at`, as the import of the old site's accounts brings
-    /// one over.
+    /// Brings an account over for `address` as the import did, called `name`, with `password` as
+    /// the import would have kept it, at `at`.
     ///
     /// # Errors
     ///
-    /// A refusal where the site has no salt of the old site's, or the name breaks the rules for
-    /// one; and the failure of whatever keeps the accounts, or of what hashes the password.
+    /// A refusal where the site has no salt for the imported passwords, or the name breaks the
+    /// rules for one; and the failure of whatever keeps the accounts, or of what hashes the
+    /// password.
     ///
     /// # Panics
     ///
@@ -1430,37 +1419,34 @@ pub struct AccountAsKept {
     pub confirmed: bool,
 }
 
-// What an account is called, and the password it has, where the scenario has not said: the
-// TypeScript control's, the password being one that passes the site's rules for one.
+// What an account is called, and the password it has, where the scenario has not said, the
+// password being one that passes the site's rules for one.
 const CALLED: &str = "Sam Someone";
 const PASSWORD: &str = "correct horse battery staple";
 
-// The language and the website an account is made from, as the TypeScript control makes it.
+// The language and the website an account is made from.
 const LANGUAGE: &str = "en";
 const WEBSITE: &str = "croquetscores.com";
 
 // An account, made as the site makes one: registered, and confirmed by the link the registering
 // queued for it, with a name and a password, as `{"emailAddress": "…"}` says. It is called what
 // `"name"` says, where that is written and not blank, and is left unconfirmed where `"confirmed"`
-// is `false`, as the TypeScript control reads both. Sent as the site's own pages send the commands,
-// to its mediator, so that the account is one the site could have: its events kept through the
-// store, and what is personal in them sealed with the account's own key.
+// is `false`. Sent as the site's own pages send the commands, to its mediator, so that the account
+// is one the site could have: its events kept through the store, and what is personal in them
+// sealed with the account's own key.
 //
-// Where `"fromTheOldSite"` is `true` it is brought over from the old site instead, with the
-// password `"password"` says where that is written and not blank, as the import brings one over,
-// since no page of the site's makes such an account. It is confirmed whatever `"confirmed"` says,
-// since the old site's accounts all were, and the TypeScript control reads it first and nothing
-// after. Where `"noPassword"` is `true` instead, it is made the one way the site makes an account
-// with no password, by signing in with Google, with an address Google has verified, as the
-// TypeScript control reads it second.
+// Where `"imported"` is `true` it is brought over by the import instead, with the password
+// `"password"` says where that is written and not blank, as the import brings one over, since no
+// page of the site's makes such an account. It is confirmed whatever `"confirmed"` says, since
+// the imported accounts all were. Where `"noPassword"` is `true` instead, it is made the one way
+// the site makes an account with no password, by signing in with Google, with an address Google
+// has verified.
 //
-// What else the TypeScript control's body can say of an account (the password of one made the
-// site's way, the roles it holds) comes with the rules that say it. An
-// account the site refuses to make is refused with the reason, as the TypeScript control refuses
-// it, since a scenario that asked for one wrongly is told why. A fault of the site's, such as its
-// database out of reach, is answered as one, where the TypeScript control answers it as a refusal
-// too, so that it is not read as the scenario's mistake, as the counting of accounts answers a
-// fault.
+// What else the body can say of an account (the password of one made the site's way, the roles
+// it holds) comes with the rules that say it. An account the site refuses to make is refused
+// with the reason, since a scenario that asked for one wrongly is told why. A fault of the
+// site's, such as its database out of reach, is answered as one, so that it is not read as the
+// scenario's mistake, as the counting of accounts answers a fault.
 async fn make_an_account(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1487,7 +1473,7 @@ async fn make_an_account(
             .filter(|password| !password.trim().is_empty())
             .unwrap_or(PASSWORD),
         confirmed: said.get("confirmed").and_then(Value::as_bool) != Some(false),
-        from_the_old_site: said.get("fromTheOldSite").and_then(Value::as_bool) == Some(true),
+        imported: said.get("imported").and_then(Value::as_bool) == Some(true),
         no_password: said.get("noPassword").and_then(Value::as_bool) == Some(true),
     };
     match make(&mediator, accounts.as_ref(), &to_make).await {
@@ -1502,7 +1488,7 @@ struct AccountToMake<'a> {
     name: &'a str,
     password: &'a str,
     confirmed: bool,
-    from_the_old_site: bool,
+    imported: bool,
     no_password: bool,
 }
 
@@ -1512,10 +1498,10 @@ async fn make(
     to_make: &AccountToMake<'_>,
 ) -> Result<(), Failure> {
     let address = to_make.address;
-    if to_make.from_the_old_site {
-        // An address that is not one is the scenario's mistake, refused with its code as the
-        // TypeScript control refuses it, and not a fault of the site's. Registering has no such
-        // need, since the mediator refuses it by the command's own rules before it is handled.
+    if to_make.imported {
+        // An address that is not one is the scenario's mistake, refused with its code, and not
+        // a fault of the site's. Registering has no such need, since the mediator refuses it by
+        // the command's own rules before it is handled.
         return accounts
             .bring_over(
                 &EmailAddress::new(address).map_err(as_refusal)?,
@@ -1573,18 +1559,17 @@ async fn make(
 // A tournament, made as the site's own form makes one, for the account `{"manager": "…"}` names,
 // as `{"tournament": {…}}` says it in the form's own words (`tournament_said`), on the website
 // `"website"` names by its host. Answered with what the site made, as `{"id": "…", "address":
-// "…"}`, as the TypeScript control answers it, so that a scenario can name it afterwards and find
-// it where it is. The manager is found first, as the TypeScript control finds it, so that a body
-// that says neither is refused for the manager.
+// "…"}`, so that a scenario can name it afterwards and find it where it is. The manager is found
+// first, so that a body that says neither is refused for the manager.
 //
-// Stamped with the moment the site believes it is, as the TypeScript control stamps it, and not
-// the machine's, as a page's command is stamped, since nothing it makes is held to a link made by
-// the machine's clock, as an account's confirming is.
+// Stamped with the moment the site believes it is, and not the machine's, as a page's command is
+// stamped, since nothing it makes is held to a link made by the machine's clock, as an account's
+// confirming is.
 //
-// Made on the website accounts are made on where the body names none, as the TypeScript control
-// makes it; a website said as something other than text is taken as not said, as it is there. A
-// host that is no website's is refused by the command's own rules. Made at the moment `"at"`
-// names, where it names one (`stamped`).
+// Made on the website accounts are made on where the body names none; a website said as
+// something other than text is taken as not said, as it is there. A host that is no website's
+// is refused by the command's own rules. Made at the moment `"at"` names, where it names one
+// (`stamped`).
 async fn make_a_tournament(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1621,9 +1606,9 @@ async fn make_a_tournament(
 
 // A tournament, changed as the site's own form changes one, to be everything `{"tournament":
 // {…}}` says, in the words it is made with (`tournament_said`): the tournament `{"id": "…"}`
-// names, by the account `"manager"` names. Answered with nothing, as the TypeScript control
-// answers it, and stamped as a tournament is made, at the moment `"at"` names where it names one.
-// Its website is not among what is said, since a tournament keeps the one it was made on.
+// names, by the account `"manager"` names. Answered with nothing, and stamped as a tournament is
+// made, at the moment `"at"` names where it names one. Its website is not among what is said,
+// since a tournament keeps the one it was made on.
 async fn update_a_tournament(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1657,10 +1642,9 @@ async fn update_a_tournament(
 
 // A team added to the tournament `{"tournament": "…"}` names by its id, as `{"team": {…}}` says it
 // in the dialog's own words: its `name` and `shortName`, and where it is said the `flag` it flies,
-// by the account `"manager"` names. Answered with its id, as `{"id": "…"}`, as the TypeScript
-// control answers it, and stamped as a tournament is made. The moment `"at"` names, which that
-// control also reads, is read by no scenario converted yet, so it comes with the rules that say
-// it, as a tournament's does.
+// by the account `"manager"` names. Answered with its id, as `{"id": "…"}`, and stamped as a
+// tournament is made. The moment `"at"` names, which that control also reads, is read by no
+// scenario converted yet, so it comes with the rules that say it, as a tournament's does.
 async fn add_a_team(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1740,9 +1724,9 @@ enum Part {
 
 // Somebody made a manager or a scorer of the tournament `"tournament"` names, by the email address
 // `"emailAddress"` says, as the website's page for a tournament's people asks it, by the account
-// `"manager"` names. Answered with nothing, as the TypeScript control answers it, and stamped as a
-// tournament is made. The moment `"at"` names, which that control also reads, is read by no
-// scenario converted yet, so it comes with the rules that say it, as a tournament's does.
+// `"manager"` names. Answered with nothing, and stamped as a tournament is made. The moment `"at"`
+// names, which that control also reads, is read by no scenario converted yet, so it comes with the
+// rules that say it, as a tournament's does.
 async fn give_a_part(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1780,8 +1764,8 @@ async fn give_a_part(
 // A team changed, as the site's own dialog changes one: the team `"team"` names by its id, of the
 // tournament `"tournament"` names, to what `{"details": {…}}` says it is in the dialog's own words,
 // its `name`, `shortName` and where it is said its `flag`, by the account `"manager"` names.
-// Answered with nothing, as the TypeScript control answers it, and stamped as a tournament is
-// changed, at the moment `"at"` names where it names one.
+// Answered with nothing, and stamped as a tournament is changed, at the moment `"at"` names where
+// it names one.
 async fn change_a_team(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1818,8 +1802,8 @@ async fn change_a_team(
 }
 
 // A team archived, as the site's own tab archives one: the team `"team"` names by its id, of the
-// tournament `"tournament"` names, by the account `"manager"` names. Answered with nothing, as the
-// TypeScript control answers it, and stamped as a tournament is made.
+// tournament `"tournament"` names, by the account `"manager"` names. Answered with nothing, and
+// stamped as a tournament is made.
 async fn archive_a_team(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1852,7 +1836,7 @@ async fn archive_a_team(
 // `finishes`, `format`, `sport`, `country`, and where they are said its `region`, `subtitle`,
 // `levelTestsDrawn`, `national` and `international`; or nothing, where it says no tournament. A
 // field said as something other than text is taken as not said, and refused by the command's own
-// rules where they ask for it, as the TypeScript control leaves it to them.
+// rules where they ask for it.
 fn tournament_said(said: &Value) -> Option<TournamentRequest> {
     let tournament = said.get("tournament").filter(|told| told.is_object())?;
     let text = |name: &str| {
@@ -1884,10 +1868,9 @@ fn tournament_said(said: &Value) -> Option<TournamentRequest> {
     })
 }
 
-// A commentary, started as the site's own dialog starts one, on the tournament
-// `{"tournament": "…"}` names by its id, called what `"title"` says, by the account `"manager"`
-// names. Answered with its id, as `{"id": "…"}`, as the TypeScript control answers it, and stamped
-// at the moment `"at"` names, as a tournament is made.
+// A commentary, started as the site's own dialog starts one, on the tournament `{"tournament":
+// "…"}` names by its id, called what `"title"` says, by the account `"manager"` names. Answered
+// with its id, as `{"id": "…"}`, and stamped at the moment `"at"` names, as a tournament is made.
 async fn start_a_commentary(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1916,11 +1899,10 @@ async fn start_a_commentary(
     }
 }
 
-// A comment, added as the site's own commentary page adds one, to the commentary
-// `{"commentary": "…"}` names on the tournament `"tournament"` names, both by their ids, saying
-// what `"text"` says, by the account `"manager"` names, which has to be the commentary's writer.
-// Answered with its id, as `{"id": "…"}`, as the TypeScript control answers it, and stamped at the
-// moment `"at"` names, as a tournament is made.
+// A comment, added as the site's own commentary page adds one, to the commentary `{"commentary":
+// "…"}` names on the tournament `"tournament"` names, both by their ids, saying what `"text"`
+// says, by the account `"manager"` names, which has to be the commentary's writer. Answered with
+// its id, as `{"id": "…"}`, and stamped at the moment `"at"` names, as a tournament is made.
 async fn add_a_comment(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1953,8 +1935,8 @@ async fn add_a_comment(
 
 // A comment, edited as the site's own commentary page edits one, to say what `"text"` says: the
 // comment `{"comment": "…"}` names in the commentary and on the tournament the body names, as
-// adding one names them, by the account `"manager"` names. Answered with nothing, as the
-// TypeScript control answers it, and stamped at the moment `"at"` names, as a tournament is made.
+// adding one names them, by the account `"manager"` names. Answered with nothing, and stamped at
+// the moment `"at"` names, as a tournament is made.
 async fn edit_a_comment(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -1988,8 +1970,8 @@ async fn edit_a_comment(
 }
 
 // A comment, deleted as the site's own commentary page deletes one: the comment the body names, as
-// editing one names it, by the account `"manager"` names. Answered with nothing, as the TypeScript
-// control answers it, and stamped at the moment `"at"` names, as a tournament is made.
+// editing one names it, by the account `"manager"` names. Answered with nothing, and stamped at
+// the moment `"at"` names, as a tournament is made.
 async fn delete_a_comment(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2248,8 +2230,7 @@ fn competition_contents(
 
 // One of a competition's players moved up or down a place, as its manager moves them: the player
 // `"player"` names, in the competition and tournament `"competition"` and `"tournament"` name, the
-// way `"direction"` says, by the account `"manager"` names. Answered with nothing, as the
-// TypeScript control answers it.
+// way `"direction"` says, by the account `"manager"` names. Answered with nothing.
 async fn move_an_entered_player(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2278,7 +2259,7 @@ async fn move_an_entered_player(
 }
 
 // A tournament archived, as its manager archives it: the tournament `{"id": "…"}` names, by the
-// account `"manager"` names. Answered with nothing, as the TypeScript control answers it.
+// account `"manager"` names. Answered with nothing.
 async fn archive_a_tournament(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2300,8 +2281,8 @@ async fn archive_a_tournament(
 }
 
 // A Swiss added to the tournament `"tournament"` names, called what `"name"` says, each of its
-// matches the best of `"bestOf"`, one where the body says none, as the TypeScript control has it,
-// and played by the rules `"rules"` says ([`rules_said`]). Answered with its id, as `{"id": "…"}`.
+// matches the best of `"bestOf"`, one where the body says none, and played by the rules `"rules"`
+// says ([`rules_said`]). Answered with its id, as `{"id": "…"}`.
 async fn add_a_swiss(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2335,9 +2316,9 @@ async fn add_a_swiss(
 }
 
 // A knockout added to the tournament `"tournament"` names, called what `"name"` says, of `"places"`
-// places, four where the body says none, each round the best of the games `"rounds"` says, one
-// each of two rounds where it says none, as the TypeScript control has it, played by the rules
-// `"rules"` says. With no losers' knockouts, which are added after it. Answered with its id.
+// places, four where the body says none, each round the best of the games `"rounds"` says, one each
+// of two rounds where it says none, played by the rules `"rules"` says. With no losers' knockouts,
+// which are added after it. Answered with its id.
 async fn add_a_knockout(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2379,7 +2360,7 @@ async fn add_a_knockout(
 // A test between two of the tournament's teams, which is a competition of its own, added to the
 // tournament `{"tournament": "…"}` names by its id, by the account `"manager"` names, as
 // `{"test": {…}}` says it in the dialog's own words ([`test_said`]). Answered with its id, as
-// `{"id": "…"}`, as the TypeScript control answers it.
+// `{"id": "…"}`.
 async fn add_a_test(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2408,7 +2389,7 @@ async fn add_a_test(
 // A test changed, as the test's dialog changes one: the test `{"id": "…"}` names by its whole id,
 // of the tournament `{"tournament": "…"}` names, to be everything `{"test": {…}}` says, in the
 // words it is added with ([`test_said`]), by the account `"manager"` names. Answered with nothing,
-// as the TypeScript control answers it, and stamped at the moment `"at"` names, as a test is added.
+// and stamped at the moment `"at"` names, as a test is added.
 async fn change_a_test(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2459,7 +2440,7 @@ fn test_said(test: &Value) -> TestRequest {
 
 // A player archived, as the players tab archives one: the player `{"player": "…"}` names by
 // their id, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
-// Answered with nothing, as the TypeScript control answers it.
+// Answered with nothing.
 async fn archive_a_player(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2489,7 +2470,7 @@ async fn archive_a_player(
 }
 
 // A tournament archived restored, as its manager restores it: the tournament `{"id": "…"}` names,
-// by the account `"manager"` names. Answered with nothing, as the TypeScript control answers it.
+// by the account `"manager"` names. Answered with nothing.
 async fn restore_a_tournament(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2512,9 +2493,8 @@ async fn restore_a_tournament(
 
 // A manager's note added to the tournament `{"tournament": "…"}` names by its id, by the account
 // `"manager"` names: its `"title"`, and what it says, `"description"`, which is nothing where it
-// is not text, as the TypeScript control reads it. Written at the moment `"at"` names, where it
-// names one (`stamped`), as the TypeScript control writes it, so that which note is the newest is
-// as the scenario set them up. Answered with its id, as `{"id": "…"}`.
+// is not text. Written at the moment `"at"` names, where it names one (`stamped`), so that which
+// note is the newest is as the scenario set them up. Answered with its id, as `{"id": "…"}`.
 async fn add_a_note(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2606,8 +2586,7 @@ fn described(said: &Value) -> &str {
 
 // A player's world ranking name changed, as the player dialog changes it alone: to the name
 // `{"name": "…"}` gives, of the player `{"player": "…"}` names, of the tournament
-// `{"tournament": "…"}` names, by the account `"manager"` names. Answered with nothing, as the
-// TypeScript control answers it.
+// `{"tournament": "…"}` names, by the account `"manager"` names. Answered with nothing.
 async fn change_a_world_ranking_name(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2640,7 +2619,7 @@ async fn change_a_world_ranking_name(
 
 // A competition archived, as its manager archives it: the competition `{"competition": "…"}`
 // names, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
-// Answered with nothing, as the TypeScript control answers it.
+// Answered with nothing.
 async fn archive_a_competition(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2671,7 +2650,7 @@ async fn archive_a_competition(
 
 // A competition restored, as its manager restores it: the competition `{"competition": "…"}`
 // names, of the tournament `{"tournament": "…"}` names, by the account `"manager"` names.
-// Answered with nothing, as the TypeScript control answers it.
+// Answered with nothing.
 async fn restore_a_competition(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2700,10 +2679,10 @@ async fn restore_a_competition(
     }
 }
 
-// The rules a competition is made with, as the dialog says them, which the TypeScript control
-// passes on as they were sent: whether it is played with handicaps, allows draws, counts to the
-// world rankings or is Advantage, each left unsaid where it is not a yes or a no, and its most
-// hoops, which a null says there is no most of. Nothing at all where nothing, or a null, is sent.
+// The rules a competition is made with, as the dialog says them: whether it is played with
+// handicaps, allows draws, counts to the world rankings or is Advantage, each left unsaid where
+// it is not a yes or a no, and its most hoops, which a null says there is no most of. Nothing at
+// all where nothing, or a null, is sent.
 fn rules_said(rules: &Value) -> Option<CompetitionRulesSaid> {
     let yes_or_no = |name: &str| rules.get(name).and_then(Value::as_bool);
     rules.is_object().then(|| CompetitionRulesSaid {
@@ -2722,7 +2701,7 @@ fn rules_said(rules: &Value) -> Option<CompetitionRulesSaid> {
 // A player added to the tournament `{"tournament": "…"}` names by its id, who is not yet in any
 // competition, as `{"player": {…}}` says them in the dialog's own words: their `name`, and where
 // they are said their `representing`, `handicap`, `flag` and `worldRankingName`. Answered with
-// their id, as `{"id": "…"}`, as the TypeScript control answers it.
+// their id, as `{"id": "…"}`.
 async fn add_a_player(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2758,8 +2737,7 @@ async fn add_a_player(
 
 // A player of the tournament `"tournament"` names by its id corrected, as the site's own dialog
 // corrects one: the player `"player"` names by their id, said again as `"details"` says, every
-// field of them, since a correction says everything. Answered with nothing, as the TypeScript
-// control answers it.
+// field of them, since a correction says everything. Answered with nothing.
 async fn change_a_player(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2799,10 +2777,10 @@ async fn change_a_player(
 
 // A block added to the tournament `{"tournament": "…"}` names by its id, called what `"name"` says,
 // with no players until some are entered. Each of its matches is the best of `"bestOf"` and each
-// pair meets `"rounds"` times, one of each where the body says nothing, as the TypeScript control
-// has it, and its players level on matches won are told apart as `"tieBreak"` says, where it says.
-// It is played by the rules `"rules"` says ([`rules_said`]), and by the tournament's where it says
-// none. Answered with its id, as `{"id": "…"}`.
+// pair meets `"rounds"` times, one of each where the body says nothing, and its players level on
+// matches won are told apart as `"tieBreak"` says, where it says. It is played by the rules
+// `"rules"` says ([`rules_said`]), and by the tournament's where it says none. Answered with its
+// id, as `{"id": "…"}`.
 async fn add_a_block(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2929,8 +2907,8 @@ async fn add_a_game(
 // page: archiving or withdrawing a game, which `{"game": "…"}` names by its id, or withdrawing a
 // player, which `{"player": "…"}` names by their id in the competition, in the competition and the
 // tournament the body names, as entering a player names them, by the account `"manager"` names.
-// `named` is which of them the body names and what it is called where it names none, and `command` makes what is sent of the four ids and
-// the moment. Answered with nothing, as the TypeScript control answers each.
+// `named` is which of them the body names and what it is called where it names none, and `command`
+// makes what is sent of the four ids and the moment. Answered with nothing.
 async fn in_a_competition<C: Command<Answer = ()>>(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -2965,8 +2943,7 @@ async fn in_a_competition<C: Command<Answer = ()>>(
 
 // The id of the account the address `"manager"` names in `said`, as it is written, which the
 // control sends a command as. An address that is not written, that breaks the rules for one, or
-// that has no account, is refused, as the TypeScript control refuses each, so that the scenario
-// that named it is told why.
+// that has no account, is refused, so that the scenario that named it is told why.
 pub(crate) async fn manager_named(
     accounts: &dyn AccountsToControl,
     said: &Value,
@@ -2985,7 +2962,7 @@ pub(crate) async fn manager_named(
 }
 
 // What the field `name` of `said` says, as text that is not blank, or refused as `what` being
-// needed, as the TypeScript control refuses a field it needs and is not given.
+// needed.
 pub(crate) fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a str, Failure> {
     said.get(name)
         .and_then(Value::as_str)
@@ -2998,11 +2975,10 @@ pub(crate) fn needed<'a>(said: &'a Value, name: &str, what: &str) -> Result<&'a 
         })
 }
 
-/// The moment `"at"` names, as the TypeScript control reads it, or the moment the site believes it
-/// is where it names none. The harness sends the moment a scenario set up at with every call that
-/// makes or changes a tournament, so that what is made is said to have changed exactly then and not
-/// a few milliseconds after the clock was set, which a scenario asking what changed since that very
-/// moment would see.
+/// The moment `"at"` names, or the moment the site believes it is where it names none. The harness
+/// sends the moment a scenario set up at with every call that makes or changes a tournament, so
+/// that what is made is said to have changed exactly then and not a few milliseconds after the
+/// clock was set, which a scenario asking what changed since that very moment would see.
 ///
 /// # Panics
 ///
@@ -3023,7 +2999,7 @@ pub(crate) fn stamped(said: &Value, clock: &Clock) -> Result<ReadOnlyDate, Failu
         })
 }
 
-// What the control made, answered as made, with `told` of it, as the TypeScript control answers.
+// What the control made, answered as made, with `told` of it.
 pub(crate) fn made_as(told: &Value) -> Response {
     (
         StatusCode::CREATED,
@@ -3038,9 +3014,9 @@ fn request_id() -> String {
     uuid::Uuid::new_v4().to_string()
 }
 
-// By the machine's clock and not the site's, as the TypeScript control makes an account: the link
-// it is confirmed by is good for a time from when it was made, and a scenario that has set the
-// site's clock into the past must not find it already stale.
+// By the machine's clock and not the site's: the link it is confirmed by is good for a time from
+// when it was made, and a scenario that has set the site's clock into the past must not find it
+// already stale.
 fn by_the_machine() -> Result<ReadOnlyDate, Failure> {
     Ok(ReadOnlyDate::from_millis(
         Timestamp::now().as_millisecond(),
@@ -3048,9 +3024,8 @@ fn by_the_machine() -> Result<ReadOnlyDate, Failure> {
 }
 
 // A call the control could not carry out for a refusal, answered as the request being wrong, with
-// the reason, as the TypeScript control answers it, since a scenario that asked wrongly is told
-// why. A fault of the site's, such as its database out of reach, is answered as one, where the
-// TypeScript control answers it as a refusal too, so that it is not read as the scenario's mistake.
+// the reason, since a scenario that asked wrongly is told why. A fault of the site's, such as its
+// database out of reach, is answered as one, so that it is not read as the scenario's mistake.
 pub(crate) fn not_carried_out(failure: Failure) -> Response {
     match failure.downcast_ref::<Refused>() {
         Some(refusal) => wrong_request(refusal.message()),
@@ -3070,9 +3045,8 @@ fn wrong_request(reason: &str) -> Response {
 
 // Whether the site has an account for the address `?emailAddress=…` names, as `{"count": 1}` or
 // `{"count": 0}`. An address that breaks the rules for one never had an account, and is counted as
-// none, as the TypeScript control counts it. A failure to read the accounts is a failure, where the
-// TypeScript control counts that as none too: a fault answered as nothing being there would let a
-// scenario that asks whether an account is gone pass on a site that could not tell.
+// none. A failure to read the accounts is a failure: a fault answered as nothing being there would
+// let a scenario that asks whether an account is gone pass on a site that could not tell.
 async fn count_accounts(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let found = match EmailAddress::new(&address_asked(&request)) {
         Ok(address) => accounts.account_at(&address).await,
@@ -3090,10 +3064,9 @@ async fn count_accounts(accounts: Arc<dyn AccountsToControl>, request: Request) 
 
 // What the account for the address `?emailAddress=…` names is called, and whether it is confirmed,
 // as `{"id": "…", "name": "…", "confirmed": true}`, with a name of `null` for an account not yet
-// confirmed, as the TypeScript control tells it. An address that breaks the rules for one is the
-// scenario's mistake, answered as the request being wrong, and one with no account is answered as
-// not found, with the reason, as the TypeScript control answers both. A failure to read the account
-// is a failure.
+// confirmed. An address that breaks the rules for one is the scenario's mistake, answered as the
+// request being wrong, and one with no account is answered as not found, with the reason. A failure
+// to read the account is a failure.
 async fn name_an_account(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let asked = address_asked(&request);
     let address = match EmailAddress::new(&asked) {
@@ -3121,16 +3094,15 @@ async fn name_an_account(accounts: Arc<dyn AccountsToControl>, request: Request)
     }
 }
 
-// Gives the account for `{"emailAddress": "…"}` the role `"role"` names, as a role is kept, or takes
-// it away where `"taken"` is `true`, as the TypeScript control reads both, and answers with nothing
-// once it is done. A name that is no role is refused before the address is read, as the TypeScript
-// control refuses it, and so is an address that breaks the rules for one, one with no account, and
-// an account that refuses the change, each with the reason.
+// Gives the account for `{"emailAddress": "…"}` the role `"role"` names, as a role is kept, or
+// takes it away where `"taken"` is `true`, and answers with nothing once it is done. A name that is
+// no role is refused before the address is read, and so is an address that breaks the rules for
+// one, one with no account, and an account that refuses the change, each with the reason.
 //
-// Through the account itself, as the TypeScript control does it, and not by the command an
-// administrator gives a role with, since that command is asked by an administrator and the control
-// has none to ask it: the change is recorded as made by an account minted for it, which no account
-// is. At the machine's time, as the TypeScript control records it, as an account is made.
+// Through the account itself, and not by the command an administrator gives a role with, since
+// that command is asked by an administrator and the control has none to ask it: the change is
+// recorded as made by an account minted for it, which no account is. At the machine's time, as an
+// account is made.
 async fn change_a_role(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let named = said.get("role").and_then(Value::as_str);
@@ -3163,14 +3135,13 @@ async fn change_a_role(accounts: Arc<dyn AccountsToControl>, request: Request) -
 // Links the account for `{"emailAddress": "…"}` to the Google account Google knows as `"subject"`,
 // as signing in with Google would have left it, and answers with nothing once it is done. An
 // address that breaks the rules for one, one with no account, and an account that refuses the link
-// are each refused with the reason, as the TypeScript control refuses them, so that a scenario that
-// links a second Google account is told the account refused it. A subject that is not written, or
-// is blank, is read as nothing, as the TypeScript control reads it: what the control is told to
-// link is the scenario's to say.
+// are each refused with the reason, so that a scenario that links a second Google account is told
+// the account refused it. A subject that is not written, or is blank, is read as nothing: what the
+// control is told to link is the scenario's to say.
 //
-// Through the account itself, as the TypeScript control does it, and not by the command signing in
-// with Google sends, since that command asks for what Google said of the reader, which the control
-// has none of. At the machine's time, as a role is changed.
+// Through the account itself, and not by the command signing in with Google sends, since that
+// command asks for what Google said of the reader, which the control has none of. At the machine's
+// time, as a role is changed.
 async fn link_a_google_account(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let written = said
@@ -3199,12 +3170,12 @@ async fn link_a_google_account(accounts: Arc<dyn AccountsToControl>, request: Re
 // Asks the account for `{"emailAddress": "…"}` to forget itself, as the page for forgetting an
 // account asks it, so that the link to confirm it is emailed, and answers with nothing once it is
 // asked. An address that breaks the rules for one, and one with no account, are refused with the
-// reason, as the TypeScript control refuses them. A refusal of the command's is answered the same
-// way, and a fault of the site's as one, as an account is made.
+// reason. A refusal of the command's is answered the same way, and a fault of the site's as one,
+// as an account is made.
 //
 // Found by its address first, and then asked by the command the site's own page sends, to the
-// mediator, as the TypeScript control asks it, since the command is of the account a reader is
-// signed in to and names it by its id. At the machine's time, as an account is made.
+// mediator, since the command is of the account a reader is signed in to and names it by its
+// id. At the machine's time, as an account is made.
 async fn ask_to_forget(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -3243,14 +3214,13 @@ async fn ask_to_forget(
 // Forgets the account for `{"emailAddress": "…"}`, as forgetting one is done: asked for, and
 // confirmed with the link the asking emailed, and answers with nothing once it is forgotten. An
 // address that breaks the rules for one, one with no account, and a forgetting the account refuses,
-// as the site's last administrator refuses it, are refused with the reason, as the TypeScript
-// control refuses them; a fault of the site's is answered as one, as an account is made.
+// as the site's last administrator refuses it, are refused with the reason; a fault of the site's
+// is answered as one, as an account is made.
 //
 // Found by its address first, and then asked and confirmed by the commands the site's own pages
-// send, to the mediator, as the TypeScript control does it, with the link of the newest email
-// asking to confirm the forgetting, and not merely the newest email, as the TypeScript control
-// follows it. At the machine's time, as an account is made, so that the link is not stale to a
-// scenario that has set the site's clock into the past.
+// send, to the mediator, with the link of the newest email asking to confirm the forgetting,
+// and not merely the newest email. At the machine's time, as an account is made, so that the
+// link is not stale to a scenario that has set the site's clock into the past.
 async fn forget_an_account(
     mediator: Arc<Mediator>,
     accounts: Arc<dyn AccountsToControl>,
@@ -3303,17 +3273,15 @@ async fn forget_an_account(
 const CONFIRM_FORGETTING: &str = "Email.ConfirmForgetting";
 
 // A session for the account for `{"emailAddress": "…"}`, which a browser holds as its cookie,
-// answered as `{"session": "…"}` once it is started, as the TypeScript control answers it. Started
-// at the site's time, as the TypeScript control starts it, and not the machine's: a session is
-// used by the site's clock, and one started by another would be stale, or not yet started, to a
-// scenario that has set it.
+// answered as `{"session": "…"}` once it is started. Started at the site's time, and not the
+// machine's: a session is used by the site's clock, and one started by another would be stale, or
+// not yet started, to a scenario that has set it.
 //
-// An address with no account is answered as an address that is not there, which the TypeScript
-// control answers with that status and a reason beside it. The answer is handed on to the rest of
-// the site instead, so that it is the site's own page for an address that is not there, since the
-// step that says so here holds the answer to the whole of that page (test_control.steps.rs), and
-// not to its status alone. An address that breaks the rules for one has no account either, and is
-// answered the same way; a fault of the site's is answered as one.
+// An address with no account is answered as an address that is not there. The answer is handed on
+// to the rest of the site instead, so that it is the site's own page for an address that is not
+// there, since the step that says so here holds the answer to the whole of that page
+// (test_control.steps.rs), and not to its status alone. An address that breaks the rules for one
+// has no account either, and is answered the same way; a fault of the site's is answered as one.
 async fn start_a_session(
     accounts: Arc<dyn AccountsToControl>,
     clock: Clock,
@@ -3344,15 +3312,14 @@ async fn start_a_session(
     }
 }
 
-// How many sessions an account has, as `{"count": 0}`, as the TypeScript control tells it, as a
-// scenario about signing out asks. The account is named by `?accountId=…` where that field is
-// given, even empty, as the TypeScript control reads it, since a forgotten account still has its
-// id when its address no longer finds it; and otherwise by `?emailAddress=…`. An address with no
-// account is answered as not found, with `TestControl.NoAccount`, as the TypeScript control answers
-// it, and an id with no account has no sessions, and is counted as none. An address or an id that
-// cannot be read as one is the scenario's mistake, answered as the request being wrong, with the
-// rule it broke, as counting the failures to sign in answers an address. A failure to read the
-// accounts or the sessions is a failure.
+// How many sessions an account has, as `{"count": 0}`, as a scenario about signing out asks. The
+// account is named by `?accountId=…` where that field is given, even empty, since a forgotten
+// account still has its id when its address no longer finds it; and otherwise by `?emailAddress=…`.
+// An address with no account is answered as not found, with `TestControl.NoAccount`, and an id with
+// no account has no sessions, and is counted as none. An address or an id that cannot be read as
+// one is the scenario's mistake, answered as the request being wrong, with the rule it broke, as
+// counting the failures to sign in answers an address. A failure to read the accounts or the
+// sessions is a failure.
 async fn count_sessions(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let account = if let Some(id) = field_in(&request, "accountId") {
         match AccountId::from_str(&id) {
@@ -3380,13 +3347,12 @@ async fn count_sessions(accounts: Arc<dyn AccountsToControl>, request: Request) 
     }
 }
 
-// Whether what the site keeps of its sessions holds the cookie `?cookie=…` as it is, as
-// `{"holds": true}` or `{"holds": false}`, as the TypeScript control tells it, which ought always
-// to be the second: the site keeps a hash of it, so that
-// what is kept is not what is sent. A failure to read the sessions is a failure.
-// What the tournament `?id=…` names holds, or where no id is given the one `?name=…` names, as
-// plain data, as the TypeScript control says it; refused as `TestControl.NoTournament` where there
-// is no such tournament. A failure to read it is a failure.
+// Whether what the site keeps of its sessions holds the cookie `?cookie=…` as it is, as `{"holds":
+// true}` or `{"holds": false}`, which ought always to be the second: the site keeps a hash of it,
+// so that what is kept is not what is sent. A failure to read the sessions is a failure. What the
+// tournament `?id=…` names holds, or where no id is given the one `?name=…` names, as plain data;
+// refused as `TestControl.NoTournament` where there is no such tournament. A failure to read it is
+// a failure.
 async fn what_a_tournament_holds(
     kept: Arc<dyn TournamentsToControl>,
     request: Request,
@@ -3409,9 +3375,8 @@ async fn what_a_tournament_holds(
     }
 }
 
-// The notes of the tournament `?id=…` names, as a list of `{"title": "…", "description": "…"}`, as
-// the TypeScript control tells them: none where it names no tournament. A failure to read them is
-// a failure.
+// The notes of the tournament `?id=…` names, as a list of `{"title": "…", "description": "…"}`:
+// none where it names no tournament. A failure to read them is a failure.
 async fn what_notes_a_tournament_holds(
     kept: Arc<dyn TournamentsToControl>,
     request: Request,
@@ -3426,9 +3391,9 @@ async fn what_notes_a_tournament_holds(
     }
 }
 
-// What the competition `?id=…` names holds, its players and its games, as plain data, as the
-// TypeScript control tells it: one nobody has entered or played in has kept nothing yet, and is
-// told as holding nothing. A failure to read it is a failure.
+// What the competition `?id=…` names holds, its players and its games, as plain data: one
+// nobody has entered or played in has kept nothing yet, and is told as holding nothing. A
+// failure to read it is a failure.
 async fn what_a_competition_holds(
     kept: Arc<dyn TournamentsToControl>,
     request: Request,
@@ -3458,8 +3423,8 @@ async fn whether_sessions_hold(accounts: Arc<dyn AccountsToControl>, request: Re
 }
 
 // The account the session the cookie `?cookie=…` names belongs to, as the browser holds it, as
-// `{"accountId": "…"}`, or `{"accountId": null}` where it is no session the site keeps, as the
-// TypeScript control tells it. A failure to read the sessions is a failure.
+// `{"accountId": "…"}`, or `{"accountId": null}` where it is no session the site keeps. A
+// failure to read the sessions is a failure.
 async fn account_of_a_session(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let cookie = asked_in(&request, "cookie");
     match accounts.account_of_session(&cookie).await {
@@ -3474,11 +3439,10 @@ async fn account_of_a_session(accounts: Arc<dyn AccountsToControl>, request: Req
 
 // Asks for a way back in to the account for `{"emailAddress": "…"}`, as the page for a forgotten
 // password asks for one, so that the link to set a new password is emailed, and answers with
-// nothing once it is asked. The address is sent as it was written, as the page sends what was typed,
-// so an address that breaks the rules for one is refused by the command, with the reason, as the
-// TypeScript control refuses it; and one with no account is answered as the page answers it, by an
-// email that says so, which is the command's to write. A fault of the site's is answered as one,
-// as an account is made.
+// nothing once it is asked. The address is sent as it was written, as the page sends what was
+// typed, so an address that breaks the rules for one is refused by the command, with the reason;
+// and one with no account is answered as the page answers it, by an email that says so, which is
+// the command's to write. A fault of the site's is answered as one, as an account is made.
 //
 // At the machine's time, as an account is made, so that the link is not stale to a scenario that
 // has set the site's clock into the past.
@@ -3507,10 +3471,9 @@ async fn ask_for_a_way_back_in(mediator: Arc<Mediator>, request: Request) -> Res
 
 // Whether `{"password": "…"}` is the password of the account for `{"emailAddress": "…"}`, and
 // whether its hash was made some older way and is to be made again, as `{"matches": true, "remake":
-// false}`, as the TypeScript control tells it. An address with no account, or a call that names no
-// password, is answered as not found, as the TypeScript control answers both. So is an address that
-// breaks the rules for one, which has no account, where the TypeScript control fails. A failure to
-// read the account, or to check the password, is a failure.
+// false}`. An address with no account, or a call that names no password, is answered as not found.
+// So is an address that breaks the rules for one, which has no account. A failure to read the
+// account, or to check the password, is a failure.
 async fn check_a_password(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let written = said
@@ -3537,11 +3500,11 @@ async fn check_a_password(accounts: Arc<dyn AccountsToControl>, request: Request
 // An entry of the server's log, as the logger keeps a line: `{"severity": "Error", "message": "…",
 // "writtenAt": "…"}`, with a `"reference"` where it carries one, so that a scenario about reading
 // the log need not make the site fail first. A call that does not say what it said, when, or at a
-// severity the log writes in, is refused as one nothing can be written of, as the TypeScript site
-// refuses it. When is a moment with its offset, as "2031-03-04T05:06:07Z", which is narrower than
-// what the TypeScript control reads with `new Date`: a moment without one would be read in the
-// zone of whatever machine runs the site, and say something different on each. A severity is named as the log names it, and only so: a name that is not one is
-// refused rather than read as the nearest, since a scenario that named it meant something else.
+// severity the log writes in, is refused as one nothing can be written of. When is a moment with
+// its offset, as "2031-03-04T05:06:07Z": a moment without one would be read in the zone of
+// whatever machine runs the site, and say something different on each. A severity is named as the
+// log names it, and only so: a name that is not one is refused rather than read as the nearest,
+// since a scenario that named it meant something else.
 async fn add_a_log_entry(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let said = body_of(request).await.unwrap_or(Value::Null);
     let text = |name: &str| said.get(name).and_then(Value::as_str);
@@ -3572,8 +3535,7 @@ async fn add_a_log_entry(accounts: Arc<dyn AccountsToControl>, request: Request)
     }
 }
 
-// A call about an account there is none of, answered with the code alone, as the TypeScript
-// control answers it.
+// A call about an account there is none of, answered with the code alone.
 fn no_account() -> Response {
     (
         StatusCode::NOT_FOUND,
@@ -3590,12 +3552,11 @@ fn no_account() -> Response {
 // are recorded as the site records an email it writes to the account, by what the site keeps them
 // with, so that the limit counts them as it counts those.
 //
-// An address with no account, and a call that does not say what kind, how many, or how long ago, are
-// refused as one nothing can be written of, as the TypeScript control refuses them. So is an address
-// that breaks the rules for one, with the rule it broke beside, where the TypeScript control fails.
-// How many and how long ago are whole numbers, and how many is not below none, as of the sign ins
-// that failed, where the TypeScript control takes any number and writes none for one below one. A
-// failure to find the account, or to record the emails, is a failure.
+// An address with no account, and a call that does not say what kind, how many, or how long ago,
+// are refused as one nothing can be written of. So is an address that breaks the rules for one,
+// with the rule it broke beside. How many and how long ago are whole numbers, and how many is not
+// below none, as of the sign ins that failed. A failure to find the account, or to record the
+// emails, is a failure.
 async fn write_emails(
     accounts: Arc<dyn AccountsToControl>,
     clock: Clock,
@@ -3641,10 +3602,9 @@ async fn write_emails(
 }
 
 // What the site has queued, oldest first, as `{"emails": [{"to": "…", "kind": "…", "link": "…",
-// "givenUp": false, "fill": {…}}]}`, with what an email does not have left out, as the TypeScript
-// control writes it. Only those to the address `?to=…` names, written as it was queued, where the
-// call names one, and every one where it does not, as the TypeScript control tells them. A failure
-// to read the queue is a failure.
+// "givenUp": false, "fill": {…}}]}`, with what an email does not have left out. Only those to the
+// address `?to=…` names, written as it was queued, where the call names one, and every one where
+// it does not. A failure to read the queue is a failure.
 async fn emails_queued(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
     let to = request.uri().query().and_then(|query| {
         url::form_urlencoded::parse(query.as_bytes())
@@ -3686,12 +3646,10 @@ async fn emails_queued(accounts: Arc<dyn AccountsToControl>, request: Request) -
 
 // Forgets what the site kept, then puts the clock back, the stand-in for the services back as it
 // was made, the world rankings' lists back to naming no country, the build back to the one the
-// admin was built to, and lets the API read the events again, in that order, as the TypeScript
-// site does: a scenario begins by having the site forget what the last one left, the time it set,
-// the services it took down, the countries it listed, the deploy it said happened and what it
-// refused included. What else the TypeScript site puts back with them
-// (its `onReset`) is what other parts of its control can change, which come to this one with the
-// rules that say them.
+// admin was built to, and lets the API read the events again, in that order: a scenario begins by
+// having the site forget what the last one left, the time it set, the services it took down, the
+// countries it listed, the deploy it said happened and what it refused included. What else other
+// parts of the control can change comes to this one with the rules that say it.
 async fn forget(
     pool: PgPool,
     clock: SettableClock,
@@ -3726,11 +3684,8 @@ const KEPT_ACROSS_SCENARIOS: [&str; 3] = [
     "help_search_state",
 ];
 
-// Left alone as well, and here on purpose where the TypeScript site is not: a table whose name
-// begins with `import` is what the import from the old sites keeps, and is never emptied, by
-// anything but the import (AI.md section 9). The TypeScript site's forgetting empties them with the
-// rest; that is said of it in the pull request that brought this, and left for whoever looks after
-// the TypeScript site.
+// Left alone as well, on purpose: a table whose name begins with `import` is what the import keeps,
+// and is never emptied, by anything but the import (AI.md section 9).
 const NEVER_TOUCHED: &str = "import";
 
 // Whether the table called `name` is emptied when the site forgets.
@@ -3743,9 +3698,9 @@ fn forgotten(name: &str) -> bool {
 //
 // Every name is one Postgres gave, read from pg_tables, and is quoted as a name is, so nothing
 // written by a caller reaches the statement. One statement, so that no table waits on another's
-// foreign key. Without the cascade the TypeScript site asks for: every table the forgetting empties
-// is in the statement already, so a cascade could only reach a table it leaves alone, such as one
-// the import keeps, and a statement that would have to empty one of those fails instead.
+// foreign key. Without a cascade: every table the forgetting empties is in the statement already,
+// so a cascade could only reach a table it leaves alone, such as one the import keeps, and a
+// statement that would have to empty one of those fails instead.
 async fn forget_everything(pool: &PgPool) -> Result<(), Failure> {
     let names: Vec<String> =
         sqlx::query_scalar("select tablename::text from pg_tables where schemaname = 'public'")
@@ -3773,15 +3728,15 @@ async fn forget_everything(pool: &PgPool) -> Result<(), Failure> {
 /// answered as an address that is not there is, and so that another part of the control laid
 /// beneath this one, as the control of the event store is (`test_control_event_store.rs`), is
 /// reached whichever order the two are laid in. That covers a call to one of its addresses in a
-/// way it does not answer, which the router alone would answer as one it does not allow, and the
-/// TypeScript site answers as an address that is not there.
+/// way it does not answer, which the router alone would answer as one it does not allow, and
+/// which is answered as an address that is not there.
 ///
 /// What the control makes is sent to `mediator`, the one the site's routes send to, so that it is
 /// made as a page of the site would make it.
 ///
 /// Where the control has been given a store whose reads can be refused, the control of the event
 /// store is laid beneath it, answering to the same token, and every request to the API is marked
-/// beneath that, as the TypeScript site registers both for a site with the control.
+/// beneath that.
 ///
 /// # Panics
 ///

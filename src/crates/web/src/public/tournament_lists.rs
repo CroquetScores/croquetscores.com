@@ -1,17 +1,17 @@
-//! What the pages that list a website's tournaments share, as `tournamentLists.ts` is for the
-//! TypeScript site: so far the home page's two lists (home.rs), a year's months, each a table
-//! named by the month's own button (year.rs), and the tournaments from one day to another, whose
-//! dates say their year (`tournaments_in_days.rs`). Each list is a table of the tournaments' dates,
-//! sports, flags and names that can be sorted by its dates or its names; every list on a page is
-//! narrowed together by a country, a region of it and a sport, which a tournament's flag narrows
-//! to its own country; and the years there are tournaments in are the secondary navigation.
+//! What the pages that list a website's tournaments share: so far the home page's two lists
+//! (home.rs), a year's months, each a table named by the month's own button (year.rs), and the
+//! tournaments from one day to another, whose dates say their year (`tournaments_in_days.rs`). Each
+//! list is a table of the tournaments' dates, sports, flags and names that can be sorted by its
+//! dates or its names; every list on a page is narrowed together by a country, a region of it and a
+//! sport, which a tournament's flag narrows to its own country; and the years there are tournaments
+//! in are the secondary navigation.
 //!
 //! None of it needs scripting. A column is sorted by a link and the lists narrowed by a form sent
 //! with GET, so that everything the reader chose is in the page's address: it can be linked to, it
 //! is there when the page is opened again, and going back undoes it.
 //!
-//! What the TypeScript site's lists have that no page here draws yet, a list in the order it was
-//! given and a year marked as this one on a phone, comes with the page that draws it.
+//! A list in the order it was given, and a year marked as this one on a phone, come with the
+//! page that draws them.
 
 use std::collections::HashMap;
 
@@ -128,7 +128,7 @@ pub(crate) fn sorting_written(sorting: Sorting) -> String {
 
 // Anything that is not a sorting this page would write is taken as no sorting at all rather than
 // refused: sorting is a convenience, and an address that says something odd about it still says
-// what the reader came for. Read by its first two parts, as the TypeScript site reads it.
+// what the reader came for. Read by its first two parts.
 pub(crate) fn sorting_read(written: Option<&str>) -> Option<Sorting> {
     let mut parts = written.unwrap_or_default().split('-');
     let column = match parts.next() {
@@ -1181,8 +1181,7 @@ const GAP: u32 = 50;
 const EARLIER: u32 = 1200;
 const INSETS: u32 = 2 * 150 + 10;
 
-// `hundredths` of a rem, written as the TypeScript site writes the number, with no trailing
-// noughts.
+// `hundredths` of a rem, written with no trailing noughts.
 fn rem(hundredths: u32) -> String {
     let (whole, part) = (hundredths / 100, hundredths % 100);
     match part {
@@ -1303,9 +1302,8 @@ pub fn years_of(
 // Sending the page ---------------------------------------------------------------------------
 
 // The kinds of refusal that are a filter that cannot be: the operations' own, and the filter's and
-// what it is made of, as the TypeScript site takes a refusal of a tournament operation or a broken
-// rule. Named, rather than every refusal taken, since the database being out of reach is a refusal
-// too, and that is the site's to answer as it answers every page.
+// what it is made of. Named, rather than every refusal taken, since the database being out of
+// reach is a refusal too, and that is the site's to answer as it answers every page.
 const THE_FILTERS_KINDS: &[&str] = &[
     "RecentResults",
     "UpcomingTournaments",

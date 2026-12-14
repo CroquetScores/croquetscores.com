@@ -3,10 +3,10 @@
 //! reads the server's clock needs the application built, as what sends the email queue does not,
 //! and a scenario of either says what the clock reads in the same words.
 //!
-//! The zone is the clock's, and not the process's as it is in the TypeScript steps, which set `TZ`:
-//! setting the environment is unsafe code in Rust, which the workspace forbids, and it would be
-//! shared by every scenario running beside this one. It is where the zone could reach the site in
-//! any case, since the site reads the time only from its clock (`requested_at.rs`).
+//! The zone is the clock's, and not the process's, set by `TZ`: setting the environment is unsafe
+//! code in Rust, which the workspace forbids, and it would be shared by every scenario running
+//! beside this one. It is where the zone could reach the site in any case, since the site reads the
+//! time only from its clock (`requested_at.rs`).
 //!
 //! Included by the runners that set the clock, as `scenario_clock`. It defines no steps, since a
 //! step belongs to one world.
@@ -42,9 +42,9 @@ impl std::fmt::Debug for ScenarioClock {
     }
 }
 
-// Reading a fixed moment until the scenario sets it, as the TypeScript clock does, so that a step
-// which sets the clock and a step which builds what reads it can come in either order; and in UTC
-// until it is told otherwise, so that no scenario passes or fails by where it was run.
+// Reading a fixed moment until the scenario sets it, so that a step which sets the clock and a
+// step which builds what reads it can come in either order; and in UTC until it is told
+// otherwise, so that no scenario passes or fails by where it was run.
 impl Default for ScenarioClock {
     fn default() -> Self {
         Self(Arc::new(Mutex::new(Reading {

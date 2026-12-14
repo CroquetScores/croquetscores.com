@@ -5,7 +5,7 @@ import { Field, type Refusal } from "../../Field.js";
 import { knows, say } from "../../words.js";
 
 // The page where an administrator sees and sets whether the site may use its
-// database (databaseStatus.feature): what it is now, and beneath that a form
+// database (database_status.feature): what it is now, and beneath that a form
 // that turns access off with the minutes expected and the words readers are
 // told, or, where it is off, moves the return, changes the words, or turns
 // access on again.

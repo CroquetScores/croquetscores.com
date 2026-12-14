@@ -11,9 +11,8 @@ use crate::{
     controlled, read_whole, told_id, with_the_field,
 };
 
-/// A world ranking player given as `body` says, of the sport it names. Not asserted, as the
-/// TypeScript steps do not assert it, since whether it was given is the scenario's own Then where
-/// it is a When.
+/// A world ranking player given as `body` says, of the sport it names. Not asserted, since
+/// whether it was given is the scenario's own Then where it is a When.
 ///
 /// # Panics
 ///
@@ -128,8 +127,7 @@ async fn a_golf_croquet_player_is_archived(world: &mut TestControlSite, name: St
     controlled(world, WORLD_RANKING_PLAYERS_ARCHIVED, body).await;
 }
 
-// Association croquet's, which the control takes a call that names no sport to mean, as the
-// TypeScript step calls it.
+// Association croquet's, which the control takes a call that names no sport to mean.
 /// Asks the control to archive the association croquet world ranking player `name`.
 ///
 /// # Panics
@@ -366,7 +364,7 @@ fn the_moment_archived(world: &mut TestControlSite, name: String, moment: String
 }
 
 // Not to the millisecond, since the clock a scenario sets goes on from there, as a clock does, and
-// a call is made a few milliseconds after it was set, as the TypeScript step allows.
+// a call is made a few milliseconds after it was set.
 /// Checks that the moment `told` is within five seconds of `moment`.
 ///
 /// # Panics

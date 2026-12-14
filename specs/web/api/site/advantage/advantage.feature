@@ -1,16 +1,16 @@
 @postgres
 Feature: The API takes Advantage for a competition only where it is offered
 
-  A manager says a competition is played as Advantage Golf Croquet when they
-  add it or change it, as they say its other rules, in the same request
-  (`advantage.feature` says what that makes of the competition). Where the
-  site offers Advantage Golf Croquet the request is answered like any other.
-  Where it does not (`advantageGolfCroquet.feature` says where), a request that
-  says a competition is Advantage is refused with `Advantage.NotOffered`, and
-  nothing is kept, since the manager who sent it meant something the site is
-  not doing, and to quietly drop it would be to keep a competition they did
-  not ask for. A request that does not say Advantage is answered as it always
-  was, wherever it is sent.
+  A manager says a competition is played as Advantage Golf Croquet when they add
+  it or change it, as they say its other rules, in the same request
+  (`advantage.feature` says what that makes of the competition). Where the site
+  offers Advantage Golf Croquet the request is answered like any other. Where it
+  does not (`advantage_golf_croquet.feature` says where), a request that says a
+  competition is Advantage is refused with `Advantage.NotOffered`, and nothing
+  is kept, since the manager who sent it meant something the site is not doing,
+  and to quietly drop it would be to keep a competition they did not ask for. A
+  request that does not say Advantage is answered as it always was, wherever it
+  is sent.
 
   What is refused is making a competition Advantage, and not leaving one as
   it is. A site that offered Advantage and no longer does still has its

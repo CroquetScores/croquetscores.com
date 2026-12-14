@@ -529,8 +529,8 @@ async fn no_email_is_sent(world: &mut ErrorReports) {
     assert!(sent.is_empty(), "{sent:?} was sent.");
 }
 
-// By the subject, as the TypeScript steps tell it: the words of an email that says the site failed
-// say that it failed, and no other email the administrator is sent does.
+// By the subject: the words of an email that says the site failed say that it failed, and no other
+// email the administrator is sent does.
 /// Checks that the first email to `address` says in its subject that the site failed.
 ///
 /// # Panics

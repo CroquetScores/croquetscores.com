@@ -132,7 +132,7 @@ Croquet Scores has been completely rewritten. I hope you like the new version.
 
 - **An asterisk (\*) marks what you have not read.** A note has one until you open it, and again if it is changed after you read it. While any note is unread, the Notes section has one too, on every page of the tournament, so you can see there is news without going to look. Commentaries are marked in the same way. Your browser remembers what you have read, so you do not need to sign in. Another phone or computer starts with nothing read.
 
-- **Commentary is easier to follow.** On the old site, every new comment threw the page down to the bottom, so anyone looking back through earlier comments lost their place. Now the page only moves down to a new comment if you are already at the bottom, reading the latest. If you have scrolled back to read earlier comments, it leaves you where you are.
+- **Commentary is easier to follow.** Before, every new comment threw the page down to the bottom, so anyone looking back through earlier comments lost their place. Now the page only moves down to a new comment if you are already at the bottom, reading the latest. If you have scrolled back to read earlier comments, it leaves you where you are.
 
 - **A block shows where each player is placed.** The last column gives each player's place: 1, or =2 where players cannot be told apart and share second. Where players are level on the matches they have won, a line beneath says how they were told apart.
 

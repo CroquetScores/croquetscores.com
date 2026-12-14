@@ -2,7 +2,7 @@
 Feature: The notes of a tournament, as a manager lists them
 
   A manager lists a tournament's notes on the admin's Notes tab
-  (`notes-tab.feature`) to find one, edit it and delete it, so the
+  (`notes_tab.feature`) to find one, edit it and delete it, so the
   application answers with every note the tournament has, each with its id,
   its title, when it was written, and when it last changed. They are
   answered the most recently written first, as readers see them
@@ -10,7 +10,7 @@ Feature: The notes of a tournament, as a manager lists them
   comes back to put right.
 
   A list is not where a note is read, so it is answered from the read model
-  of the tournament's notes (`ManagerNotesByTournament.feature`), which holds
+  of the tournament's notes (`manager_notes_by_tournament.feature`), which holds
   no description. The note a manager edits is asked for by itself, with its
   description, once they choose it (`manager_note_to_edit.feature`).
 

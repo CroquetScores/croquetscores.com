@@ -1,6 +1,6 @@
 -- What the notes and commentary pages of a tournament show that the read
 -- models did not yet keep, so that those pages ask the events nothing
--- (ManagerNotesByTournament.feature, CommentariesByTournament.feature): what
+-- (manager_notes_by_tournament.feature, commentaries_by_tournament.feature): what
 -- each note says and when it was last edited, and each commentary's comments.
 --
 -- Written event by event from each stream, as 0004, 0007 and 0009 are. Nothing here

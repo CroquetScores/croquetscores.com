@@ -1,6 +1,5 @@
 //! What cuts a competition's grid or draw into pieces that fit the paper just before the page is
-//! printed, and puts the page back once it is, as `printPieces.ts` is for the TypeScript site
-//! (competitionPrint.feature). The script is the TypeScript site's, word for word.
+//! printed, and puts the page back once it is (`competition_print.feature`).
 //!
 //! A browser prints what runs past the edge of the paper as nothing, and goes on with none of it on
 //! a page beside, so a block with many players or a knockout with many rounds loses its right-hand

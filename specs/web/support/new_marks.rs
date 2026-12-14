@@ -1,6 +1,5 @@
-//! What the steps that read the red asterisk marking something new share, whichever page it is
-//! on: the notes' (`notes.feature`) and the commentaries' (`commentaries.feature`). The TypeScript
-//! harness's was `specs/web/support/newMarks.ts`.
+//! What the steps that read the red asterisk marking something new share, whichever page it is on:
+//! the notes' (`notes.feature`) and the commentaries' (`commentaries.feature`).
 use playwright_rs::Locator;
 
 use super::world::WebWorld;

@@ -1,6 +1,5 @@
 //! What the page for registering asks about whoever filled its form in, and what it shows them
-//! with, as `ReaderCheck` in the TypeScript site's `register.ts` is: whether they are a person, and
-//! the key Google's script is asked for with.
+//! with: whether they are a person, and the key Google's script is asked for with.
 //!
 //! It is the web tier's, and not the application's, because it is what a page wants: the
 //! application is never asked whether a reader is a person. The composition root hands the site

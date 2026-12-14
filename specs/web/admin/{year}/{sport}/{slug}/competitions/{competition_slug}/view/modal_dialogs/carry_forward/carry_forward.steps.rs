@@ -1,8 +1,6 @@
 //! The carry forward dialog (`carry_forward.feature`), open over a competition's Players tab. What
 //! finds a field, types in it, presses a button and reads a modal dialog is shared with the
-//! admin's other dialogs; these are what this one adds. The TypeScript is
-//! `specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/modal-dialogs/
-//! carry-forward/carry-forward.steps.ts`.
+//! admin's other dialogs; these are what this one adds.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 

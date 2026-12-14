@@ -3,7 +3,7 @@ Feature: The name a team is known by
   A team has a name: the whole of what it is called, as "New Zealand" or
   "Canterbury Croquet Club", read on the team's own page and wherever a team
   is chosen from a list. It is between 1 and 254 characters, counted as a
-  reader counts them, as a competition's name is (`CompetitionName.feature`):
+  reader counts them, as a competition's name is (`competition_name.feature`):
   a team can be called by a letter alone as a block can.
 
   Whitespace at either end of a name is taken off before anything is asked of
@@ -12,14 +12,11 @@ Feature: The name a team is known by
 
   Two teams in the same tournament called the same thing could not be told
   apart, but a name does not know which tournament it is in, so that is the
-  tournament's to refuse and not the name's (`addTeam.feature`).
+  tournament's to refuse and not the name's (`add_team.feature`).
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same text and refuse the same, since what it keeps is
-  read by the old site after a rollback. What is taken off at either end is what the
-  old site takes off (`trim.feature`), and the length is counted as the old site
-  counts it (`characters_in.feature`). A character that cannot be seen is written \u
-  and four hexadecimal digits.
+  What is taken off at either end is what `trim.feature` takes off, and the
+  length is counted as `characters_in.feature` counts it. A character that
+  cannot be seen is written \u and four hexadecimal digits.
 
   Rule: A team name is between 1 and 254 characters
 
@@ -60,7 +57,7 @@ Feature: The name a team is known by
       When a team name of 254 characters with spaces around it is made
       Then it is not refused
 
-  Rule: Whitespace that is only whitespace to the old site's language is taken off too
+  Rule: Every whitespace character `trim.feature` names is taken off too
 
     Scenario: A team name of nothing but the byte order mark is missing
       When the team name "\ufeff" is made

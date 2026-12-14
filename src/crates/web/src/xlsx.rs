@@ -1,8 +1,7 @@
 //! A spreadsheet written as the smallest .xlsx that Excel, `LibreOffice` and Google Sheets all
-//! open, as `xlsx.ts` writes it for the TypeScript site: one worksheet of text and whole numbers,
-//! with cells that can be bold or a day. It is written by hand rather than with a library because
-//! that is all the rankings file needs, and a library to write it would be a dependency for one
-//! file.
+//! open: one worksheet of text and whole numbers, with cells that can be bold or a day. It is
+//! written by hand rather than with a library because that is all the rankings file needs, and a
+//! library to write it would be a dependency for one file.
 //!
 //! An .xlsx is a zip of XML parts. The zip is written with nothing compressed, since the file is a
 //! few kilobytes and a reader opens a stored entry as it does a deflated one.

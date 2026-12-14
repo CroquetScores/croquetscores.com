@@ -1,6 +1,6 @@
 # exporting-tournaments.md — Publishing the tournaments as files, every hour
 
-The tournaments of both websites are written to a folder of JSON files, one for each tournament, and that folder is a Git repository (`CroquetScores/data.croquetscores.com`) that anybody can read. The script writes the files and then stages, commits and pushes them, so a run is the whole of publishing. The reasons, and every rule it keeps, are in `specs/infrastructure/maintenance/exportTournamentsCli.feature`; this is how to set it up and look after it.
+The tournaments of both websites are written to a folder of JSON files, one for each tournament, and that folder is a Git repository (`CroquetScores/data.croquetscores.com`) that anybody can read. The script writes the files and then stages, commits and pushes them, so a run is the whole of publishing. The reasons, and every rule it keeps, are in `specs/infrastructure/maintenance/export_tournaments_cli.feature`; this is how to set it up and look after it.
 
 It runs **on the Kamatera server**, as `deploy`, from cron, on the hour. It needs the same settings the site has (the database and the mail server), which `withsettings` gives it (server-setup.md §6, step 5), and a key that can **push** to the data repository.
 

@@ -1,6 +1,5 @@
 //! What a reader asks of the website's own interface for a tournament, a competition or a team
-//! found by an address, and for changing a tournament (`tournament_at_address.feature`). The
-//! TypeScript was `specs/web/api/site/tournament-at-address/tournamentAtAddress.steps.ts`.
+//! found by an address, and for changing a tournament (`tournament_at_address.feature`).
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Map, Value, json};

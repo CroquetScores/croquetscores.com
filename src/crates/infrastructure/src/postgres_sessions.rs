@@ -1,11 +1,10 @@
 //! Sessions in Postgres: a row for each, against a hash of the id its browser holds, in the table
-//! the first migration made, which the TypeScript site keeps them in too.
+//! the first migration made.
 //!
 //! The hash is a plain SHA-256, unkeyed. An id is 32 random bytes, so there is nothing to guess at
 //! by hashing candidates the way there is with an email address; the hash is here so that a stolen
-//! table holds nothing that can be sent back as a cookie. It is written as the TypeScript site
-//! writes it, in base64 for URLs without padding, so that a session either site started is one the
-//! other can read.
+//! table holds nothing that can be sent back as a cookie. It is written in base64 for URLs without
+//! padding, as every session already kept was.
 //!
 //! A session lasts 90 days from its last use. Its last use is written at most once an hour, so that
 //! reading a page is a read and not a write: the 90 days are counted from within an hour of the last
@@ -75,8 +74,8 @@ impl Sessions for PostgresSessions {
         Ok(id)
     }
 
-    /// Unused for 90 days is over, and used a moment less is not, as the TypeScript site counts
-    /// them: a session is found only where its last use is after 90 days before `at`.
+    /// Unused for 90 days is over, and used a moment less is not: a session is found only where
+    /// its last use is after 90 days before `at`.
     async fn reader_of(&self, id: &str, at: ReadOnlyDate) -> Result<Option<AccountId>, Failure> {
         let at = at.to_millis();
         let hash = hash_of(id);

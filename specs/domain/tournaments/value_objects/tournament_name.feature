@@ -19,7 +19,7 @@ Feature: The name a tournament is known by
 
   A tournament is found at an address made from its name
   (`tournament-address`), and a name with no letter or digit in it, such as
-  "?????", makes none (`Slug.feature`), so it is refused as a name rather than
+  "?????", makes none (`slug.feature`), so it is refused as a name rather than
   left to fail where the tournament is created. A slug takes the accents off
   letters, so a name of nothing but accents makes none either, and is refused
   the same: what is asked is whether a slug can be made of the name, as the
@@ -29,12 +29,9 @@ Feature: The name a tournament is known by
   played every year. What tells them apart is their address, and that is the
   tournament's to make, not the name's.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same text and refuse the same, since what it keeps is
-  read by the old site after a rollback. What is taken off at either end is what the
-  old site takes off (`trim.feature`), and the length is counted as the old site
-  counts it (`characters_in.feature`). A character that cannot be seen is written \u
-  and four hexadecimal digits.
+  What is taken off at either end is what `trim.feature` takes off, and the
+  length is counted as `characters_in.feature` counts it. A character that
+  cannot be seen is written \u and four hexadecimal digits.
 
   Rule: A tournament name is between 3 and 254 characters
 
@@ -150,12 +147,13 @@ Feature: The name a tournament is known by
 
   Rule: A letter Unicode 17.0 gave no case, or does not know, has none
 
-    The old site's runtime is on Unicode 17.0. Some letters have gained a capital or a
-    small form since, and some characters were added; to the old site they have no case,
-    so a name of them is not all in lower case or in capitals, and the port, whose own
-    Unicode is newer, has to say the same.
+    A name's case is taken from Unicode 17.0, since that is what the names
+    already kept were checked by. Some letters have gained a capital or a small
+    form since, and some characters were added; to Unicode 17.0 they have no
+    case, so a name of them is not all in lower case or in capitals, though
+    Rust's own, newer, Unicode would say it is.
 
-    Scenario Outline: A name of characters the old site gives no case is accepted
+    Scenario Outline: A name of characters Unicode 17.0 gives no case is accepted
       When the tournament name "<name>" is made
       Then it is not refused
 
@@ -166,7 +164,7 @@ Feature: The name a tournament is known by
         | \\uab4b\\uab4b\\uab4b | a small letter that had no capital before 18.0   |
         | 2026 \\ua7dd    | a letter that 17.0 does not know                 |
 
-  Rule: Whitespace that is only whitespace to the old site's language is taken off too
+  Rule: Every whitespace character `trim.feature` names is taken off too
 
     Scenario: A tournament name of nothing but the byte order mark is missing
       When the tournament name "\ufeff" is made

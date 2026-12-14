@@ -32,10 +32,8 @@ Feature: Which tournaments a reader asks to see
 
   Where a scenario names no website, the filter is made on croquetscores.com.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: Whatever is left out is not narrowed by
 

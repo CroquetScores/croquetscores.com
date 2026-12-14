@@ -1,6 +1,6 @@
-//! What the page for somebody who has come to take the site over asks (inCaseOfEmergency.feature):
-//! when the account may next ask, and the asking itself, emailed to the people who hold the site's
-//! passwords. Ported from the routes of `src/web/api/site/index.ts` at `/emergency-access`.
+//! What the page for somebody who has come to take the site over asks
+//! (`in_case_of_emergency.feature`): when the account may next ask, and the asking itself, emailed
+//! to the people who hold the site's passwords.
 //!
 //! Any account signed in may ask, since the people it is for have no part in any tournament, and
 //! nobody who is not signed in may, as every route of `/api/site` refuses them.
@@ -69,7 +69,7 @@ async fn ask_for_emergency_access(
     requested_at: RequestedAt,
     request: Request,
 ) -> Result<Response, Failed> {
-    // The body read before the reader is asked, as Fastify reads it before any handler.
+    // The body read before the reader is asked.
     let (parts, body) = request.into_parts();
     let said = said_in(&parts.headers, body).await?;
     let reader = match signed_in_or_refused(&parts.extensions) {

@@ -1,6 +1,6 @@
 -- What finding who a key is needs, kept beside the hash of the key, so that
 -- every request under the API asks the read model and nothing else
--- (AccountsByApiKey.feature): whether the key may read and whether it may
+-- (accounts_by_api_key.feature): whether the key may read and whether it may
 -- write, the one tournament it is limited to, and the requests it may make a
 -- minute and a day.
 --

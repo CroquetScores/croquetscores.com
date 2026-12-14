@@ -2,12 +2,11 @@
 Feature: The players of a tournament, as a manager lists them
 
   A manager lists a tournament's players to find one, correct them, put them
-  in order, archive them and restore them (`players-tab.feature` of the
-  TypeScript site). So the application answers with every player the
-  tournament has, archived ones among them. Each is answered with their id,
-  their name, their world ranking name, what they represent, their handicap
-  and the flag they fly, if any, whether they are archived, and whether they
-  have played any game in use.
+  in order, archive them and restore them. So the application answers with
+  every player the tournament has, archived ones among them. Each is
+  answered with their id, their name, their world ranking name, what they
+  represent, their handicap and the flag they fly, if any, whether they are
+  archived, and whether they have played any game in use.
 
   They are answered in the tournament's order, lowest first
   (`add_player.feature`), since that is the order a manager puts them in by

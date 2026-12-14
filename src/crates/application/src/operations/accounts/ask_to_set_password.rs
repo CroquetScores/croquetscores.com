@@ -209,8 +209,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for AskToSetPasswordHandler<E>
         // because its answer was lost sends one email rather than two. Remembered together with
         // the account, as sending the link to confirm an address again is, so that an id another
         // kind of request claimed, or one claimed for another account, is not taken for this
-        // asking: the id is whatever the address the form was sent to says. The TypeScript site
-        // writes it the same way.
+        // asking: the id is whatever the address the form was sent to says.
         let at = command.stamp().requested_at();
         let asked = format!(
             "ask-to-set-password:{}#{}",

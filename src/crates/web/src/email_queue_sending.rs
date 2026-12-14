@@ -6,12 +6,9 @@
 //! watch and restart; and here in the web tier because it reads the server's clock, and nothing
 //! below the web tier reads one.
 //!
-//! `emailQueueSending.ts` starts and stops the sending with Fastify's hooks, as the server starts
-//! listening and as it closes. axum has no hooks of its own to hang it on, so the sending has a
-//! start and a stop of its own: whatever serves the site (src/bin/site.rs) starts it once it is
-//! listening, and stops it, and waits on the stop, before it says it has stopped. A router built
-//! and sent requests in process is not up, and sends nothing, as an application a TypeScript
-//! scenario injects into without listening does not.
+//! The sending has a start and a stop of its own: whatever serves the site (src/bin/site.rs)
+//! starts it once it is listening, and stops it, and waits on the stop, before it says it has
+//! stopped. A router built and sent requests in process is not up, and sends nothing.
 
 use std::future::Future;
 use std::panic::AssertUnwindSafe;
@@ -106,19 +103,19 @@ pub fn start_sending(queue: Arc<dyn QueueToSend>, clock: Clock) -> EmailQueueSen
 // the next round tries it again, where ending the rounds over it would leave nothing sent until
 // the server was next started.
 async fn send_round(queue: &dyn QueueToSend, clock: &Clock) {
-    // A panic is caught as well as a failure, since the TypeScript site's rounds go on whatever a
-    // round throws. The queue the round panicked in is asked again by the next, so a queue that
-    // keeps behind a lock what a panic could leave half done would fail every round after; the
-    // Postgres one keeps its connection behind tokio's locks, which a panic does not spoil, and
-    // the transaction a round panicked in is rolled back as it is dropped.
+    // A panic is caught as well as a failure, so that the rounds go on whatever a round throws.
+    // The queue the round panicked in is asked again by the next, so a queue that keeps behind a
+    // lock what a panic could leave half done would fail every round after; the Postgres one
+    // keeps its connection behind tokio's locks, which a panic does not spoil, and the
+    // transaction a round panicked in is rolled back as it is dropped.
     let round = AssertUnwindSafe(async { queue.send_due(moment_of(&clock())).await });
     match round.catch_unwind().await {
         Ok(Ok(())) => {}
         // The database or the mail provider could not be reached.
         Ok(Err(failure)) => {
-            // Its message under `err`, where the TypeScript site's logger writes it, so that it is
-            // found under the same name whichever site wrote it (log_lines.rs in the
-            // infrastructure). Not its type or its stack, which a failure here does not carry.
+            // Its message under `err`, so that it is found under the name every failure is
+            // (log_lines.rs in the infrastructure). Not its type or its stack, which a failure
+            // here does not carry.
             tracing::error!(err.message = %failure, "The email queue could not be sent.");
         }
         Err(panicked) => {

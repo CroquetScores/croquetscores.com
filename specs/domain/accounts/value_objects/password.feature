@@ -15,14 +15,12 @@ Feature: What a password must be, before it is hashed
   the password is kept without it, whatever typed it: every form trims it as
   it is typed as well, and the password trims it again, so that a password
   reaching here any other way is treated the same. So a password that begins
-  or ends with a space loses it, which leaves an account imported from the
-  old site, whose password did, to set a new one; that is specified with the
-  register page. A password that is nothing but whitespace is missing.
+  or ends with a space loses it, which leaves an imported account, whose
+  password did, to set a new one; that is specified with the register page. A
+  password that is nothing but whitespace is missing.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: A password is at least 12 characters
 
@@ -69,7 +67,7 @@ Feature: What a password must be, before it is hashed
       When the password "              " is made
       Then it is refused for breaking "Password.Missing"
 
-  Rule: Whitespace that is only whitespace to the old site's language is taken off too
+  Rule: Every whitespace character `trim.feature` names is taken off too
 
     Scenario: A password of nothing but the byte order mark is missing
       When the password "\ufeff" is made

@@ -1,7 +1,6 @@
 //! `npm run summarise:log`: reads the last day of the server's log at Warn and more severe, has
 //! Claude write a summary of it, and emails the summary to `ADMINISTRATOR_EMAIL_ADDRESS`
-//! (`summarise_log_cli.feature`), as `scripts/summarise-log.mjs` does for the TypeScript site.
-//! Cron runs it each Australian morning.
+//! (`summarise_log_cli.feature`). Cron runs it each Australian morning.
 //!
 //! `ANTHROPIC_API_KEY` is read here and not in the site's settings: the site never speaks to
 //! Claude, so a setting it had to be given or refuse to start would be one more way for a site to

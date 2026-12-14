@@ -2,19 +2,17 @@
 Feature: Searching the website for tournaments, players and competitions
 
   The public site has a search box in its header, which leads to a page of what
-  was found (`search.feature` of the TypeScript site). The application answers
-  it: the tournaments, the players and the competitions of the website being
-  read whose names the text typed is found in, each with where it is found,
-  which is everything a row of that page shows or leads to. A competition is
-  answered with the tournament it is in, since the same name is typed into a
-  great many tournaments.
+  was found. The application answers it: the tournaments, the players and the
+  competitions of the website being read whose names the text typed is found
+  in, each with where it is found, which is everything a row of that page shows
+  or leads to. A competition is answered with the tournament it is in, since
+  the same name is typed into a great many tournaments.
 
   A player is found by their world ranking name, which every player has
   (`add_player.feature`) and which is the name they are known by from one
   tournament to the next, and not by the name a tournament typed for them. A
   player is answered once, however many tournaments they have played in, and
-  leads to a page of their own at "/players/sam-someone"
-  (`SearchPlayersOfWebsite.feature` of the TypeScript site). Two players are the
+  leads to a page of their own at "/players/sam-someone". Two players are the
   same person when their world ranking names make the same address: when they
   differ only in case, accents and what separates their words. The name shown is
   the world ranking name as the tournament that started most recently wrote it.
@@ -119,9 +117,8 @@ Feature: Searching the website for tournaments, players and competitions
   Rule: A tournament is answered with whether it is national or international
 
     The page of results sets the row of a national or an international
-    tournament in bold (`search.feature` of the TypeScript site), so the answer
-    says which a tournament is. A competition is answered with neither: it is
-    not national or international of itself.
+    tournament in bold, so the answer says which a tournament is. A competition
+    is answered with neither: it is not national or international of itself.
 
     Scenario: A tournament that is national is answered as national
       Given the tournament is to be national

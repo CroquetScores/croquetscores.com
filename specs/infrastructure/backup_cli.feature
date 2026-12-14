@@ -48,7 +48,7 @@ Feature: Backing up the website's events, accounts' keys and world ranking playe
   good, and a file written before then still has it. The account stays readable in every file
   made before it was forgotten, for as long as the file is kept.
 
-  The website is not turned off for it (`databaseAccess.feature`). pg_dump
+  The website is not turned off for it (`database_access_cli.feature`). pg_dump
   reads the tables as they were at one moment, so a copy is a true copy of
   them at that moment whether or not they were being written to as the copy
   was made.
@@ -62,10 +62,6 @@ Feature: Backing up the website's events, accounts' keys and world ranking playe
 
   It exits with success where everything worked, and with failure where
   anything did not, so that the scheduler can show it, whatever the email did.
-
-  The file, what it is called and what is said of it are the TypeScript
-  site's script's, so that a folder may hold copies either made and either
-  restores them.
 
   These scenarios run the script's own function, over a folder of the
   scenario's own, a pg_dump that the scenario can make write a file or fail,

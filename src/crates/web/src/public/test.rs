@@ -1,9 +1,8 @@
-//! A test's grid, as `test.ts` is for the TypeScript site (test.feature), drawn as the old site
-//! drew it: what each match is the best of, then a table headed by the two teams by their names,
-//! the first on the left and each over its own side, a row for each match played in the order it
-//! began, the first team's player on the left and the second's on the right with the match's games
-//! between them, and beneath the matches each team's games and hoops on its own side. What every
-//! view of a competition shares is `competition_pages.rs`'s.
+//! A test's grid (test.feature): what each match is the best of, then a table headed by the two
+//! teams by their names, the first on the left and each over its own side, a row for each match
+//! played in the order it began, the first team's player on the left and the second's on the right
+//! with the match's games between them, and beneath the matches each team's games and hoops on its
+//! own side. What every view of a competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;

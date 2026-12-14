@@ -12,10 +12,10 @@
 //! expects to add to. What each thing can have done to it, and the events that
 //! records, are the thing's own, and it says them by being a [`State`].
 //!
-//! The old site does this by a class that each thing extends. A thing here is a
-//! [`State`] held by an [`AggregateRoot`], which is generic over the kind of event so
-//! that what it does is specified without a real kind of event: a real thing's events
-//! are the `Event` of `events.rs`, and an example's are its own.
+//! A thing here is a [`State`] held by an [`AggregateRoot`], which is generic over
+//! the kind of event so that what it does is specified without a real kind of event:
+//! a real thing's events are the `Event` of `events.rs`, and an example's are its
+//! own.
 
 use std::fmt::Debug;
 

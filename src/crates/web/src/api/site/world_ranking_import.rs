@@ -1,6 +1,5 @@
 //! The players the world rankings know, imported as an administrator asks from the page for it
-//! (importWorldRankingPlayers.feature). Ported from the route of `src/web/api/site/index.ts` at
-//! `/world-ranking-players/import`.
+//! (`import_world_ranking_players.feature`).
 //!
 //! It is answered as it goes, a line of JSON for each thing the import says, so that the page can
 //! show each as it comes rather than all of them once both lists have been read. A refusal before
@@ -54,7 +53,7 @@ async fn import(
     requested_at: RequestedAt,
     request: Request,
 ) -> Result<Response, Failed> {
-    // The body read before the reader is asked, as Fastify reads it before any handler.
+    // The body read before the reader is asked.
     let (parts, body) = request.into_parts();
     said_in(&parts.headers, body).await?;
     let reader = match signed_in_or_refused(&parts.extensions) {
@@ -146,7 +145,7 @@ enum Importing {
     Ended(Result<(), Failure>),
 }
 
-// A thing the import says, as the TypeScript site writes it: a line of JSON.
+// A thing the import says: a line of JSON.
 fn line_of(report: &ImportReport) -> String {
     let said = match report {
         ImportReport::Reading { sport } => json!({ "kind": "reading", "sport": sport.code() }),

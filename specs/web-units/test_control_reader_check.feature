@@ -14,19 +14,15 @@ Feature: A site with the test control never asks reCAPTCHA or Have I Been Pwned
   a scenario can say what the site does when it cannot reach one. A site given
   no token has no stand-in, and asks the services themselves.
 
-  The TypeScript site's stand-in (`testControlReaderCheck.ts`) has no feature
-  of its own: what its control's routes say is in `testControl.feature`, and
-  what it does is said only through them. This says what it does, since the
-  routes of the control are where a scenario tells it, and not where it is
-  asked.
+  This says what it does, since the routes of the control are where a
+  scenario tells it, and not where it is asked.
 
   Rule: Only a site given a token judges readers by the stand-in
 
     The key a page shows is what tells which judges: reCAPTCHA's own, the
-    scenarios' own, or none. A site given no token and not both of
-    reCAPTCHA's keys has nothing to judge a reader with, and takes every reader
-    for a person, as the TypeScript site does: one key alone cannot judge
-    anybody.
+    scenarios' own, or none. A site given no token and not both of reCAPTCHA's
+    keys has nothing to judge a reader with, and takes every reader for a
+    person: one key alone cannot judge anybody.
 
     Scenario: A site given a token shows the scenarios' own key
       Given a site given the token "open sesame"

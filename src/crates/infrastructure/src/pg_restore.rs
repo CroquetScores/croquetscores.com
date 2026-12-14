@@ -1,8 +1,8 @@
 //! Asking `pg_restore`, the program Postgres comes with, to put the data of a file `pg_dump` wrote
 //! into a database (`pg_restore.feature`).
 //!
-//! What is asked of it is what the TypeScript site asks, argument for argument, so that either
-//! site restores a file the other backed up in the same way.
+//! What is asked of it is the same every time, argument for argument, so that every backup
+//! made the same way is restored the same way.
 
 use std::str::FromStr;
 
@@ -50,9 +50,9 @@ pub fn pg_restore_program_for(pg_dump: Option<&str>) -> Option<String> {
         .get(..PG_DUMP.len())
         .filter(|start| start.eq_ignore_ascii_case(PG_DUMP))
         .map(|_| &file[PG_DUMP.len()..])?;
-    // What follows the name is kept, as ".exe" is, whatever it is, as the TypeScript site keeps it:
-    // a setting that names some other program beginning with pg_dump has the backup wrong before
-    // it has the restore wrong, and is not this to put right.
+    // What follows the name is kept, as ".exe" is, whatever it is: a setting that names some other
+    // program beginning with pg_dump has the backup wrong before it has the restore wrong, and is
+    // not this to put right.
     Some(format!("{folder}pg_restore{after_the_name}"))
 }
 

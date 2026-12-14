@@ -8,7 +8,7 @@
 //! Memory is a weaker place to count from. A site that is restarted forgets, and where more than
 //! one copy is running each counts for itself, so an outage may send a few more than the limit
 //! says. That was accepted, over a count that could not be kept when it matters
-//! (`databaseUnavailable.feature`).
+//! (`database_unavailable.feature`).
 //!
 //! Whatever goes wrong with the telling is logged and not shown: the reader is owed the answer to
 //! what they asked, which is that it cannot be done just now. And a try that failed counts as a
@@ -39,10 +39,7 @@ pub const COULD_NOT_TELL: &str = "Could not tell the administrator the database 
 
 /// Where a failure to tell the administrator is written.
 ///
-/// Handed in with each request, as the TypeScript site uses the request's own logger, so that a
-/// line says which request it was about. The web tier has no log of its own yet: the answer to a
-/// failure (`errors.ts`, to come) will hand in one that writes to the server's logger, under the
-/// request it is answering.
+/// Handed in with each request, so that a line says which request it was about.
 pub trait Log: Send + Sync + 'static {
     /// Writes `failure` as an error, saying `message` of it.
     fn error(&self, failure: &Failure, message: &str);
@@ -58,8 +55,7 @@ pub struct TellingTheAdministrator {
     /// The address the email is sent from: the site's own.
     pub from: String,
     /// How many minutes to wait between telling them. Never none, which would tell them of every
-    /// request turned away, when the mail provider can least afford it; the TypeScript site's
-    /// setting refuses it as it is read.
+    /// request turned away, when the mail provider can least afford it.
     pub interval_minutes: NonZeroU32,
     /// What writes the email.
     pub writer: Arc<dyn EmailWriter>,

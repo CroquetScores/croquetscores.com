@@ -5,15 +5,15 @@ Feature: A game's score is added to a test, or corrected, in a modal dialog
   page, by pressing "Add Score", and corrects one from its Edit
   (`view.feature` beneath the test). Either opens the score dialog over the
   page. It is the score dialog of a competition
-  (`score-modal-dialog.feature`), reading as the result is said aloud — the
+  (`score_modal_dialog.feature`), reading as the result is said aloud — the
   winner and their score, "beat", the loser and theirs — with Add Game that
   keeps it open for the next game of a batch, Save that closes it on a
   correction, and Cancel and Escape that keep nothing. What is said there is
   said here unless this says otherwise, and is not said again.
 
   What is a test's own is who is offered. A test's players are its two teams'
-  (`PlayersOfTest.feature`), and a game in it is between a player of each
-  (`gamesInATest.feature`). So the winner is chosen from both teams' players
+  (`players_of_test.feature`), and a game in it is between a player of each
+  (`games_in_a_test.feature`). So the winner is chosen from both teams' players
   in use, under each team's name, the test's first team first and each
   team's players in the team's order, with no one chosen to begin with.
   Once the winner is chosen, the loser is offered from the other team alone,
@@ -24,16 +24,17 @@ Feature: A game's score is added to a test, or corrected, in a modal dialog
   begins with the loser can. An archived player plays no game, and is not
   offered.
 
-  A test has no draw, so choosing the winner chooses nobody as the loser, as
-  in a block. A test starts no more matches than it is expected to have
-  (`gamesInATest.feature`), and a game that would start another is about the
+  A test has no draw, so choosing the winner chooses nobody as the loser, as in
+  a block. A test starts no more matches than it is expected to have
+  (`games_in_a_test.feature`), and a game that would start another is about the
   test rather than either player, so `Competition.ExpectedMatchesReached` is
-  said above the fields too. Two players who meet play a match of the test's best-of
-  (`gamesInATest.feature`), and a game of a match already decided is about
-  neither player alone, so `Competition.MatchDecided` is said above the
-  fields, as a knockout's refusal of two players not drawn to meet is. Edit can change a
-  score's players as well as its scores, since every score in a test could be
-  archived (`scores-tab.feature`), and is asked of them what adding asks.
+  said above the fields too. Two players who meet play a match of the test's
+  best-of (`games_in_a_test.feature`), and a game of a match already decided is
+  about neither player alone, so `Competition.MatchDecided` is said above the
+  fields, as a knockout's refusal of two players not drawn to meet is. Edit can
+  change a score's players as well as its scores, since every score in a test
+  could be archived (`scores_tab.feature`), and is asked of them what adding
+  asks.
 
   A player archived while the dialog is open is refused as the player refuses
   it (`TeamPlayer.Archived`), beneath the field they were chosen in.
@@ -41,7 +42,7 @@ Feature: A game's score is added to a test, or corrected, in a modal dialog
   The admin draws the dialog itself, so every scenario here runs scripts, and
   it is read on a phone's width, as the rest of the admin is. Unless a
   scenario says otherwise, a team's short name is the first three letters of
-  its name in capitals (`Team.feature`).
+  its name in capitals (`team.feature`).
 
   Background:
     Given a viewport 375 pixels wide
@@ -293,9 +294,9 @@ Feature: A game's score is added to a test, or corrected, in a modal dialog
 
   Rule: Teams the site fails to answer are said above the fields
 
-    As the score dialog says players it fails to read (`score-modal-dialog.feature`):
-    as an error of the site's, with the words that the players could not be
-    read, rather than offering nobody.
+    As the score dialog says players it fails to read
+    (`score_modal_dialog.feature`): as an error of the site's, with the words
+    that the players could not be read, rather than offering nobody.
 
     Scenario: Teams the site fails to answer are said above the fields
       Given the page of the test "AUS v ENG" in "Spring Tests" is open
@@ -318,7 +319,7 @@ Feature: A game's score is added to a test, or corrected, in a modal dialog
   Rule: A game in an Advantage test asks for hoops and targets
 
     A test played as Advantage Golf Croquet is asked what any Advantage
-    competition is (`score-modal-dialog.feature`): in place of each score, the
+    competition is (`score_modal_dialog.feature`): in place of each score, the
     hoops that side made and its target, each side a row of its player, "Hoops"
     and "Target" on one line. The players are chosen as they are in any test,
     from both teams under each team's name, and the loser from the other team

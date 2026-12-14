@@ -1,5 +1,4 @@
-//! The profile page, in a real browser, read as a reader reads it. The TypeScript was
-//! `specs/web/public/profile/profile.steps.ts`.
+//! The profile page, in a real browser, read as a reader reads it.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use url::Url;

@@ -4,34 +4,31 @@ Feature: A tournament played by teams has a summary of how its teams stand
   A tournament played by teams has a Summary section after Recent
   (`tournament.feature`), leading to the tournament's address followed by
   "summary", as "/2026/ac/spring-tests/summary". It shows how the teams stand
-  as the old site's summary did (`PublicTeamSummaryOfTournament.feature`), in
-  one table, whose first heading, above the teams, is the tournament's name,
-  as the old site's was. The name is not shown again above the table, since
-  the table says it; the page is still headed by it for whatever reads the
-  page aloud.
+  (`public_team_summary_of_tournament.feature`), in one table, whose first
+  heading, above the teams, is the tournament's name. The name is not shown
+  again above the table, since the table says it; the page is still headed by
+  it for whatever reads the page aloud.
 
-  The table has a row for each team, ranked, said by its name, as
-  "Australia", where the section bar says a test by its teams' short names,
-  since the summary is where a reader looks for each team as a whole, and
-  beside it, grouped under "Tests", "Games" and "Hoops", the tests it has won,
-  lost and drawn, headed "Wins", "Losses" and "Draws"; the games it has won
-  and lost, headed "Wins" and "Losses"; and its hoops for, against and net,
-  headed "For", "Against" and "Net". Where any of the tournament's tests has
-  matches the best of more than 1, the matches it has won and lost, headed
-  "Wins" and "Losses" under "Matches", come after its tests, as the teams are
-  ranked by them after their tests; where every test's matches are the best
-  of 1, a match is its one game, and is not said twice. The numbers are written as the reader's
-  language writes them, so that a thousand or more is grouped as the old site
-  grouped it, as "1,970".
+  The table has a row for each team, ranked, said by its name, as "Australia",
+  where the section bar says a test by its teams' short names, since the summary
+  is where a reader looks for each team as a whole, and beside it, grouped under
+  "Tests", "Games" and "Hoops", the tests it has won, lost and drawn, headed
+  "Wins", "Losses" and "Draws"; the games it has won and lost, headed "Wins" and
+  "Losses"; and its hoops for, against and net, headed "For", "Against" and
+  "Net". Where any of the tournament's tests has matches the best of more than
+  1, the matches it has won and lost, headed "Wins" and "Losses" under
+  "Matches", come after its tests, as the teams are ranked by them after their
+  tests; where every test's matches are the best of 1, a match is its one game,
+  and is not said twice. The numbers are written as the reader's language writes
+  them, so that a thousand or more is grouped, as "1,970".
 
   On a phone the table scrolls across within the page where it is wider than
   the window, so that the page itself is no wider than the window. Its
   sections are the tournament's, with Summary marked.
 
-  A tournament with a test in a group has no summary either, as the old
-  site's had none: each group's page shows how the teams of that group stand
-  (`group.feature`), and the tournament offers no Summary
-  (`tournament.feature`).
+  A tournament with a test in a group has no summary either: each group's
+  page shows how the teams of that group stand (`group.feature`), and the
+  tournament offers no Summary (`tournament.feature`).
 
   A Standard tournament has no summary, and its address followed by
   "summary" is not a page; nor is an archived tournament's, or any the website
@@ -41,7 +38,7 @@ Feature: A tournament played by teams has a summary of how its teams stand
   A tournament in the Interstate Shield format also shows its net matches
   and its net games, headed "Net", the net matches last under "Matches" and
   the net games last under "Games", and ranks its teams by the net matches
-  (`PublicTeamSummaryOfTournament.feature`). Every other tournament's table
+  (`public_team_summary_of_tournament.feature`). Every other tournament's table
   is as above. The summary's disclosure of how the teams are ranked stays on
   both, since an organisation is free to rank its teams as it sees fit.
   The Shield is never played in groups, so its teams are always ranked here

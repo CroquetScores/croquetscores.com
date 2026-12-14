@@ -6,15 +6,14 @@
 //!
 //! The composition root does not yet lay what a request meets before the routes: the placing, the
 //! languages, the themes, what knows the reader and the switch for maintenance wait for whatever
-//! first serves the site from a socket. So they are laid here, in the order the TypeScript site
-//! lays them, over the example routes, as `sitemap.steps.rs` lays the placing.
+//! first serves the site from a socket. So they are laid here, in the order the site lays them,
+//! over the example routes, as `sitemap.steps.rs` lays the placing.
 //!
 //! The switch is held in memory, since what it is kept in is `file_database_access.feature`'s to
 //! say, and a file would be something written outside the scenario's own database. What says who
-//! the reader is stands for the sessions, which are not in Rust yet: it reads which account the
-//! reader is signed in to from a cookie of its own, and asks the application for that account's
-//! profile, which is what the TypeScript site asks of a session, and which uses the database as a
-//! session does.
+//! the reader is stands for the sessions: it reads which account the reader is signed in to from
+//! a cookie of its own, and asks the application for that account's profile, which uses the
+//! database as a session does.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -281,8 +280,7 @@ impl Log for LogNothing {
 }
 
 /// What the example page is handed: what it reads with, and what tells the administrator when what
-/// it reads with cannot reach the database, as the answer to a failure will (`errors.ts`, being
-/// converted beside this).
+/// it reads with cannot reach the database, as the answer to a failure will (`errors.rs`).
 #[derive(Clone)]
 struct ExamplePage {
     unit_of_work: Arc<UnitOfWork>,
@@ -434,8 +432,8 @@ impl Maintained {
     }
 
     /// The site, put together from what the scenario said, with the layers a request meets before
-    /// the routes laid over them in the order the TypeScript site lays them: placed on a website,
-    /// spoken to, its theme read, refused while access is off, and then its reader known.
+    /// the routes laid over them in the order the site lays them: placed on a website, spoken to,
+    /// its theme read, refused while access is off, and then its reader known.
     ///
     /// # Panics
     ///
@@ -471,7 +469,7 @@ impl Maintained {
             routes = routes.route(API_PATH, post(the_example_command));
         }
         if self.status_route {
-            // Stands for the route of databaseStatus.feature, which is not in Rust yet: what it
+            // Stands for the route of database_status.feature, which is not in Rust yet: what it
             // answers is its own, and here only whether it is reached is asked.
             routes = routes.route(
                 STATUS_PATH,
@@ -720,10 +718,9 @@ async fn database_access_is_turned_on(world: &mut Maintained) {
 }
 
 /// The database, taken away the way a database is lost: it stops accepting connections, and the
-/// ones it has are ended. Done to the real database rather than to a stand-in, as the TypeScript
-/// harness does it (`specs/web-units/support/databaseOutage.ts`), so that the site is held to what
-/// Postgres says when it is down. Each scenario has a database of its own, so taking it away is
-/// nobody else's loss, and it is dropped once the scenario is over all the same.
+/// ones it has are ended. Done to the real database rather than to a stand-in, so that the site is
+/// held to what Postgres says when it is down. Each scenario has a database of its own, so taking
+/// it away is nobody else's loss, and it is dropped once the scenario is over all the same.
 ///
 /// # Panics
 ///

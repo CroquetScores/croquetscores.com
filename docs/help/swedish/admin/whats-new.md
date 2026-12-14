@@ -98,7 +98,7 @@ Det här är de viktigaste ändringarna för den som arrangerar turneringar. [Hj
 
 ### Spelare
 
-- **Spelarna läggs in en gång, i turneringen.** På den gamla webbplatsen lades spelarna till inne i varje tävling. Nu är turneringens flik **Spelare** platsen där du lägger till, rättar, ordnar och arkiverar dem. En spelare som rättas där blir rättad i alla tävlingar som spelaren är med i och på alla publika sidor. Se [Spelare](../tournament-managers/standard-tournament/players.md).
+- **Spelarna läggs in en gång, i turneringen.** Förut lades spelarna till inne i varje tävling. Nu är turneringens flik **Spelare** platsen där du lägger till, rättar, ordnar och arkiverar dem. En spelare som rättas där blir rättad i alla tävlingar som spelaren är med i och på alla publika sidor. Se [Spelare](../tournament-managers/standard-tournament/players.md).
 
 - **Många spelare kan läggas till samtidigt.** På fliken **Spelare** trycker du på **Lägg till flera spelare**, bredvid **Lägg till spelare**, och klistrar in en lista med en rad för varje spelare. Alla spelare på listan läggs till. Listans första rad namnger fälten.
 
@@ -138,7 +138,7 @@ Det här är de viktigaste ändringarna för den som arrangerar turneringar. [Hj
 
 - **Arrangörsanteckningar: använd dem i stället för en kommentar för att berätta för spelarna vad de behöver veta.** Formatet, en ändring i spelordningen, tiden för lunch. En anteckning skrivs på turneringens flik **Anteckningar**, med en rubrik och en beskrivning i Markdown, och du kan förhandsgranska den innan du lägger till den. Spelarna hittar anteckningarna på turneringens publika sida Anteckningar. En anteckning de inte har läst är markerad med en asterisk, och det är avsnittet Anteckningar på varje sida i turneringen också, tills de öppnar det. En anteckning som du redigerar markeras på nytt för alla som hade läst den. Se [Anteckningar](../tournament-managers/standard-tournament/notes.md).
 
-- **Den gamla webbplatsens turneringsanteckningar är nu Underrubriken.** Det du skrev där bevaras som turneringens underrubrik och visas fortfarande under turneringens namn på varje publik sida. Den skrivs i Markdown och kan vara upp till 2000 tecken. Den är till för det som läsarna bör veta oavsett vilken sida de är på. Använd en anteckning för nyheter som ändras medan turneringen pågår.
+- **Det som förut var en turnerings anteckningar är nu dess Underrubrik.** Det du skrev där bevaras som turneringens underrubrik och visas fortfarande under turneringens namn på varje publik sida. Den skrivs i Markdown och kan vara upp till 2000 tecken. Den är till för det som läsarna bör veta oavsett vilken sida de är på. Använd en anteckning för nyheter som ändras medan turneringen pågår.
 
 ### Vad allmänheten ser
 

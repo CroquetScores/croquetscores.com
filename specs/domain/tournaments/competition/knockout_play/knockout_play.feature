@@ -16,10 +16,8 @@ Feature: How a knockout has been played so far
   The scenarios are about a knockout of four places, each round the best of 1, with three
   players: Sam Someone meets Alex Another in the first round, and Chris Third has a bye.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given a knockout draw of 4 places, each round the best of 1

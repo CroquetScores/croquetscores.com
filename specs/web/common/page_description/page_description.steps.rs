@@ -47,8 +47,8 @@ async fn its_description_does_not_name(world: &mut WebWorld, text: String) {
     );
 }
 
-// The country as the language's own words say it. Written out here as the TypeScript step writes
-// it, since this specs crate reads nothing of the site's words.
+// The country as the language's own words say it. Written out here, since this specs crate reads
+// nothing of the site's words.
 #[then(expr = "its description names the country as it is said in {string}")]
 async fn its_description_names_the_country_as_it_is_said_in(
     world: &mut WebWorld,

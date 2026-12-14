@@ -1,7 +1,7 @@
 Feature: A site with the control can refuse the API a read of the events
 
   The API is to answer from the read models and never from the events
-  (`readModelsOnly.feature`), and nothing but a scenario keeps it so. A site
+  (`read_models_only.feature`), and nothing but a scenario keeps it so. A site
   with the test control can be told that a request to the API may not read the
   events, and the read then fails the request that made it.
 

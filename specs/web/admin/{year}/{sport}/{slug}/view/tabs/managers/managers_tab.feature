@@ -3,7 +3,7 @@ Feature: The managers tab of a tournament's page
 
   The Managers tab is where a manager sees who runs the tournament with them,
   makes somebody else a manager and takes one off (`view.feature`). A manager
-  can do everything that can be done to a tournament (`addManager.feature`),
+  can do everything that can be done to a tournament (`add_manager.feature`),
   so this is where a tournament is handed on, or shared.
 
   Somebody is made a manager by their email address, since that is what the
@@ -13,13 +13,13 @@ Feature: The managers tab of a tournament's page
   code, whether nobody has registered it, it is waiting to be confirmed, or
   its account has been forgotten, so that the manager learns no more about
   somebody else's address than that it cannot be made a manager
-  (`AddManager.feature`). A scorer made a manager stops being a scorer, and
+  (`add_manager.feature`). A scorer made a manager stops being a scorer, and
   leaves the Scorers tab. Making a manager of somebody who already is one
   changes nothing. Once somebody is made a manager the field is emptied, and
   the reader is back in it, for the next.
 
   The managers are listed by name, in the order they were made, whoever
-  created the tournament first (`ManagersOfTournament.feature`). The reader's
+  created the tournament first (`managers_of_tournament.feature`). The reader's
   own name is said to be theirs. A forgotten account is not listed, as no
   query answers one unless it is expressly asked to. So a forgotten account
   cannot be taken off from here either; it can never sign in again, so one
@@ -31,7 +31,7 @@ Feature: The managers tab of a tournament's page
   they are wanted back. Since what Remove does is gone rather than set aside,
   every Remove asks first, in a modal dialog (`STYLE.md`) that names who will
   be taken off and offers Remove and Cancel. Cancel takes nobody off. A
-  tournament always has a manager (`removeManager.feature`), so the last one
+  tournament always has a manager (`remove_manager.feature`), so the last one
   is not offered Remove.
 
   A reader can take themselves off, and the dialog then says what that will
@@ -464,7 +464,7 @@ Feature: The managers tab of a tournament's page
     is no longer a manager the list is refused too, with the same code, so
     the scenario is of the tournament archived, whose list is still answered.
     That a refused Remove takes nobody off is the command's to say
-    (`RemoveManager.feature`). The accounts page says its
+    (`remove_manager.feature`). The accounts page says its
     refusals the same way (`accounts.feature`), since the two are drawn by
     the same code.
 

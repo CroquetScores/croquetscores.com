@@ -1,7 +1,7 @@
-//! A whole number written as a reader's language writes it, as the TypeScript site's
-//! `Intl.NumberFormat` writes one: its digits grouped as the language groups them, "1,234" in
-//! English and "1.234" in German, and in the language's own digits where it has them. Both are
-//! made from the same data, Unicode's CLDR, so the two sites write a number alike.
+//! A whole number written as a reader's language writes it, as `Intl.NumberFormat` writes one:
+//! its digits grouped as the language groups them, "1,234" in English and "1.234" in German,
+//! and in the language's own digits where it has them. Both are made from the same data,
+//! Unicode's CLDR, so a number is written as it always has been.
 
 use icu_decimal::input::Decimal;
 use icu_decimal::options::DecimalFormatterOptions;

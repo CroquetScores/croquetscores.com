@@ -3,9 +3,9 @@
 //!
 //! A limit is a whole number of requests above none: a key that may make none is a key that does
 //! nothing, which revoking says better, and one that could make a fraction of a request is a
-//! mistake in whoever typed it. The numbers are the old site's kind of number, so that one that
-//! is not a number at all, or is infinite, is refused as it is there, and one too large to be
-//! counted exactly is kept as it was given.
+//! mistake in whoever typed it. The numbers are JavaScript's kind of number, as the limits were
+//! first kept, so that one that is not a number at all, or is infinite, is refused, and one too
+//! large to be counted exactly is kept as it was given.
 
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
@@ -50,8 +50,8 @@ struct Given {
     per_day: f64,
 }
 
-// A whole number of requests above none, as the old site's `Number.isInteger` says whole. Not
-// a number at all and infinity have no fraction that is nought, so neither is.
+// A whole number of requests above none, as JavaScript's `Number.isInteger` says whole. Not a
+// number at all and infinity have no fraction that is nought, so neither is.
 fn is_allowance(given: f64) -> bool {
     given.fract() == 0.0 && given > 0.0
 }

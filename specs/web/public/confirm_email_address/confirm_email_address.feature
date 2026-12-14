@@ -14,7 +14,7 @@ Feature: A reader confirms their email address by the link sent to it
   registering takes an address and nothing else, because whoever registers has
   not yet shown the address is theirs, so an account is named, and given its
   password, by whoever turns out to read mail at the address
-  (`ConfirmEmailAddress.feature` says more). So the page is a form rather than
+  (`confirm_email_address.feature` says more). So the page is a form rather than
   a button, and what a reader typed that breaks a rule is said back to them
   beneath the field it is about, as every other form does.
 
@@ -25,12 +25,12 @@ Feature: A reader confirms their email address by the link sent to it
   told so and pointed to sign in.
 
   The link is judged before the form is shown, and not only when it is
-  submitted. A reader whose link has expired is owed that on arrival rather
-  than after filling in a name and a password that were never going to be
-  kept. So following a link asks the application what that link is worth
-  (`WhatAConfirmationLinkIsWorth.feature`), and the answer decides which page
-  arrives; submitting sends the confirmation, and is answered the same way by
-  what confirming refuses. The two say the same thing because they ask the
+  submitted. A reader whose link has expired is owed that on arrival rather than
+  after filling in a name and a password that were never going to be kept. So
+  following a link asks the application what that link is worth
+  (`what_a_confirmation_link_is_worth.feature`), and the answer decides which
+  page arrives; submitting sends the confirmation, and is answered the same way
+  by what confirming refuses. The two say the same thing because they ask the
   same question of the same place.
 
   A link that has expired says so, and points to the new confirmation link

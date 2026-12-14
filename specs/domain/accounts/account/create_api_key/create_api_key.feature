@@ -1,7 +1,7 @@
 Feature: Making a key for an account
 
   An account can make a key, so that an app can act for it without being given
-  its password (`CreateApiKey.feature`). The account is given the key's id, a
+  its password (`create_api_key.feature`). The account is given the key's id, a
   hash of the key, a label, what the key may do, the one tournament it is
   limited to where there is one, and the limits it carries, and records them as
   an event. It is never given the key, and so cannot record it: the key is
@@ -17,12 +17,9 @@ Feature: Making a key for an account
   forgotten account is refused with `Account.Forgotten`, as it is for
   everything else.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  A moment is said in milliseconds, and what an account is given beside its
+  address, a name or a hash or a reference, is said on its own. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

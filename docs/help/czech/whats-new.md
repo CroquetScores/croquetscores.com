@@ -134,7 +134,7 @@ Croquet Scores bylo celé napsáno znovu. Doufám, že se vám nová verze bude 
 
 - **Hvězdička (\*) označuje, co jste nečetli.** Poznámka ji má, dokud ji neotevřete, a znovu, pokud se po přečtení změní. Dokud je jakákoli poznámka nepřečtená, má hvězdičku i oddíl Poznámky, na každé stránce turnaje, takže vidíte, že jsou novinky, aniž byste je museli jít hledat. Komentáře jsou označeny stejně. Váš prohlížeč si pamatuje, co jste přečetli, takže se nemusíte přihlašovat. Jiný telefon nebo počítač začíná s tím, že nic přečtené není.
 
-- **Komentář se lépe sleduje.** Na starém webu každý nový komentář srazil stránku úplně dolů, takže kdo se vracel k dřívějším komentářům, ztratil místo. Teď se stránka k novému komentáři posune jen tehdy, když už jste dole a čtete ten nejnovější. Pokud jste se vrátili ke starším komentářům, nechá vás tam, kde jste.
+- **Komentář se lépe sleduje.** Dříve každý nový komentář srazil stránku úplně dolů, takže kdo se vracel k dřívějším komentářům, ztratil místo. Teď se stránka k novému komentáři posune jen tehdy, když už jste dole a čtete ten nejnovější. Pokud jste se vrátili ke starším komentářům, nechá vás tam, kde jste.
 
 - **Blok ukazuje, na kterém místě je každý hráč.** Poslední sloupec uvádí umístění každého hráče: 1, nebo =2, kde hráče nelze rozlišit a dělí se o druhé místo. Kde jsou hráči shodní v počtu vyhraných zápasů, řádek pod tím říká, jak byli rozlišeni.
 

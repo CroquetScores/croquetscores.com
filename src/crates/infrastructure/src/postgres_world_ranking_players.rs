@@ -263,7 +263,7 @@ type KeptRow = (String, i64, String, Option<String>, i64, Option<i64>);
 // is not (two golf croquet players of one name in different countries), so that two reads in a row
 // put the players in the same order and a page never repeats or skips one. The moments are read as
 // milliseconds, as a moment is held, and the microseconds Postgres keeps dropped rather than
-// rounded, as the TypeScript site's driver drops them, so that both say the same moment to an app.
+// rounded, so that an app is told the moment it was told before.
 #[async_trait]
 impl WorldRankingPlayersKept for PostgresWorldRankingPlayers {
     /// Every player kept for `sport`, archived or not, in the order of their names and then of

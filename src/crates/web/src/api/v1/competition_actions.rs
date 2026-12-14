@@ -1,6 +1,6 @@
 //! What is done to one of a tournament's competitions by asking, with no more said than which
-//! (competitionActions.feature), as `competitionActions.ts` answers it for the TypeScript site:
-//! `POST /api/v1/tournaments/{id}/competitions/{competition}/{action}`, with the tournament and the
+//! (`competition_actions.feature`): `POST
+//! /api/v1/tournaments/{id}/competitions/{competition}/{action}`, with the tournament and the
 //! competition each named by the part of its id after its kind, so that each is one segment of the
 //! address. Each was at `/api/site/tournaments/{id}/competitions/{competition}`, and is only here
 //! now.
@@ -35,8 +35,7 @@ pub fn doing(action: Action) -> MethodRouter<Arc<Mediator>> {
     )
 }
 
-// One handler for the four, as `competitionActions.ts` has one, since they differ only in the
-// command sent.
+// One handler for the four, since they differ only in the command sent.
 async fn competition_changed(
     action: Action,
     State(mediator): State<Arc<Mediator>>,

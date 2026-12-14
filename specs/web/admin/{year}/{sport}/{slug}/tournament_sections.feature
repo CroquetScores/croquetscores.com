@@ -10,7 +10,7 @@ Feature: The section bar of a tournament and its competitions
 
   Tournament comes first, since the competitions are the tournament's, and the
   competitions follow in the tournament's order, the order its Competitions
-  tab lists them in (`competitions-tab.feature`). Only the competitions in use
+  tab lists them in (`competitions_tab.feature`). Only the competitions in use
   are there: an archived competition's page refuses to open
   (`Tournament.CompetitionArchived`), so leading to it would lead nowhere.
 
@@ -25,10 +25,10 @@ Feature: The section bar of a tournament and its competitions
   the competitions are the tournament's own and hiding any would hide them.
 
   A tournament played by teams has tests where a Standard one has
-  competitions (`addTest.feature`), and a test is one of its competitions, so
+  competitions (`add_test.feature`), and a test is one of its competitions, so
   its bar is the same bar: Tournament, then each test in use, in the
   tournament's order, by its name, its teams' short names, as "AUS v ENG",
-  which is what a short name is for (`TeamShortName.feature`). Each leads to
+  which is what a short name is for (`team_short_name.feature`). Each leads to
   the test's page, under "tests" rather than "competitions" (`view.feature`
   beneath the test), and the test is marked there.
 

@@ -20,7 +20,7 @@ Feature: Adding a player to a tournament
   between two others without either of them moving (`move_player.feature`). An
   archived player keeps an order and it still counts, so no order is given
   twice. A player entered in a competition takes their order there from this
-  one (`enterPlayer.feature`), so that a competition's players start in the
+  one (`enter_player.feature`), so that a competition's players start in the
   order the tournament has them in.
 
   A player is found within their tournament by a slug made from their name,
@@ -28,7 +28,7 @@ Feature: Adding a player to a tournament
   that are not the same can still make the same slug, as "Sam Someoné" and
   "Sam Someone" do, and a slug another player has, archived or not, is
   followed by "-01", then "-02", up to "-99", as a team's is
-  (`addTeam.feature`); should all of them be taken, the slug is followed by
+  (`add_team.feature`); should all of them be taken, the slug is followed by
   the player id's own characters. A player keeps their slug when their name is
   corrected (`update_player.feature`), so that a link to them still finds them,
   and an archived player keeps theirs.
@@ -40,7 +40,7 @@ Feature: Adding a player to a tournament
   their name where they were added with none. It is what a player is known by
   from one tournament to the next, since a name a tournament typed may be spelt
   as another's was not, and it is what the public site finds players by
-  (`Search.feature`, `SearchPlayersOfWebsite.feature`).
+  (`search.feature`, `search_players_of_website.feature`).
 
   Only association croquet and golf croquet have world rankings of their own
   to take a name from (`sport.feature`). In every other sport a player is
@@ -48,10 +48,8 @@ Feature: Adding a player to a tournament
   player is added with or updated to is kept there as it is here, and where
   none is given it is their name, and follows it when it is corrected.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -304,7 +302,7 @@ Feature: Adding a player to a tournament
   Rule: A player cannot be added to a tournament played by teams
 
     A tournament played by teams is played between its teams' players
-    (`addTeamPlayer.feature`), and a player of the tournament's own would play
+    (`add_team_player.feature`), and a player of the tournament's own would play
     for nobody in it.
 
     Scenario: Adding a player to a tournament played by teams is refused
@@ -315,10 +313,9 @@ Feature: Adding a player to a tournament
 
   Rule: A stream with a player added that cannot be read is refused
 
-    The old site refuses to read what was kept when a player added in it has an id, a
-    name, a flag, a slug, an order or a moment that is not what adding one would have made,
-    and so does this, whole, rather than making half of a tournament from what could be
-    read.
+    What was kept is refused, whole, when a player added in it has an id, a
+    name, a flag, a slug, an order or a moment that is not what adding one would
+    have made, rather than making half of a tournament from what could be read.
 
     Scenario Outline: A player added that cannot be read is refused
       Given a stream where a tournament was created as "Spring Open"
@@ -339,9 +336,9 @@ Feature: Adding a player to a tournament
 
   Rule: A stream where a player is added under an id the tournament has keeps one player under it
 
-    Nothing asked of a tournament adds a player under an id it has (`Tournament.PlayerAlreadyAdded`),
-    but a stream kept by something else could say it, and the old site reads it as the later
-    player in place of the earlier.
+    Nothing asked of a tournament adds a player under an id it has
+    (`Tournament.PlayerAlreadyAdded`), but a stream kept by something else could
+    say it, and it is read as the later player in place of the earlier.
 
     Scenario: A player added again under the same id is the one player under it
       Given a stream where a tournament was created as "Spring Open"

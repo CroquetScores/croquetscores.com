@@ -4,7 +4,7 @@ Feature: What every page is set in
   Every page the site serves is set in the same shell: the site's own bars
   around whatever the page itself says. What the bars say in the reader's
   language is `language.feature`'s; this is what the shell puts round a page
-  according to the website it is served as (`Website.feature`).
+  according to the website it is served as (`website.feature`).
 
   Rule: A try website says on every page that it is a safe place to learn
 
@@ -157,7 +157,7 @@ Feature: What every page is set in
     not take a phone's screen from what the page itself says once reading has
     started.
 
-    A subtitle is written in Markdown (`TournamentSubtitle.feature`) and drawn
+    A subtitle is written in Markdown (`tournament_subtitle.feature`) and drawn
     from it, so that a word made bold is bold and a link is a link. A web
     address written out is a link too, as it is in a comment
     (`commentary.feature`). A link in the subtitle is marked as one the site
@@ -249,7 +249,7 @@ Feature: What every page is set in
 
     A reader who reports a problem can say which build they were looking at,
     and an operator who has just deployed can see on any page that the new
-    build is the one being served (`buildVersion.feature` says what the number
+    build is the one being served (`build_version.feature` says what the number
     is). It is a number in the footer's own line, small, after the copyright.
 
     It is not in any language: a number is the same in every one of them, and
@@ -260,11 +260,6 @@ Feature: What every page is set in
     Where the site has no version, as in development, the footer says nothing
     of one. It does not say "unknown", which would be one more thing on every
     page for the sake of saying that nothing is known.
-
-    While the TypeScript site and the Rust site are run side by side, the Rust
-    site says "-rust" after the number, so that a page says which of the two
-    drew it. These scenarios know the site only by its address, so the version
-    may be followed by that and need not be.
 
     Scenario: The footer carries the version
       Given a viewport 1200 pixels wide
@@ -437,11 +432,11 @@ Feature: What every page is set in
 
     The footer's first row is for the donation, the plea and the copyright,
     which are read. Privacy, Terms of use, Report a bug and Add to home screen
-    (`homeScreenLink.feature`) are for finding, not for reading, so they are on
-    a row of their own beneath it, side by side in that order and at the right,
-    where the theme and language choices beneath them end. The row of links
-    comes before the choices, which are settings rather than links and stay
-    last.
+    (`home_screen_link.feature`) are for finding, not for reading, so they are
+    on a row of their own beneath it, side by side in that order and at the
+    right, where the theme and language choices beneath them end. The row of
+    links comes before the choices, which are settings rather than links and
+    stay last.
 
     Where there is not room for all four side by side, as on a phone, they
     wrap, but are still beneath the first row and at the right. A try website
@@ -556,7 +551,7 @@ Feature: What every page is set in
     The admin is the one place it is not. Those who use it are the site's own
     managers at their work, so counting them would only add their visits to
     the readers', and what they open there is theirs and not the public's.
-    The admin draws its own page and not the shell's (`adminPage.ts`), which
+    The admin draws its own page and not the shell's (`admin_page.rs`), which
     is what keeps it out.
 
     Scenario: A page carries the web analytics

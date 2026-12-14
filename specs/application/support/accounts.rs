@@ -55,7 +55,7 @@ pub use lookup::Lookup;
 /// The moment a scenario that names none is at.
 const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 
-// The features write a moment as the old site's tests do, without the milliseconds.
+// The features write a moment without the milliseconds.
 /// The moment `written`, as a feature writes it.
 ///
 /// # Panics
@@ -183,7 +183,7 @@ pub trait KeepsAccounts: Send + Sync {
     /// Implementations may panic where the application's password hasher has not been stood up yet.
     fn passwords_checked(&self) -> usize;
 
-    /// What an account brought over from the old site with `password` is kept with: the old site's
+    /// What an account brought over by the import with `password` is kept with: an imported
     /// hash of it, imported as the site imports one.
     ///
     /// # Panics
@@ -191,8 +191,8 @@ pub trait KeepsAccounts: Send + Sync {
     /// Implementations may panic where importing the hash fails.
     async fn brought_over_with(&self, password: &str) -> String;
 
-    /// Whether `hash` is still the old site's, imported and not yet made again.
-    fn is_the_old_sites(&self, hash: &str) -> bool;
+    /// Whether `hash` is still an imported one, not yet made again.
+    fn is_imported(&self, hash: &str) -> bool;
 
     /// Takes every kept event away, as nothing on the site does, so that a scenario can show what
     /// is answered without them: what the read models keep, and nothing the events would say.
@@ -1258,7 +1258,7 @@ pub struct Accounts {
     pub while_checking: Opaque<Arc<Mutex<Option<WhileChecking>>>>,
     pub waiting: Vec<(String, String)>,
     pub answers: Vec<Option<AccountId>>,
-    pub old_site_passwords: Vec<(String, String)>,
+    pub passwords_imported: Vec<(String, String)>,
     /// Setting a new password's, in `support/setting_new_password.rs`: the last setting sent, for
     /// the same setting sent again.
     pub setting: Option<Setting>,
@@ -1393,7 +1393,7 @@ impl Accounts {
         )
     }
 
-    /// The application's password hasher, which checks today's hashes and the old site's.
+    /// The application's password hasher, which checks today's hashes and imported ones.
     ///
     /// # Panics
     ///

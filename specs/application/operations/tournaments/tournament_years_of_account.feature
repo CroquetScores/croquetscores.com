@@ -26,9 +26,7 @@ Feature: The years of an account's tournaments
   answered as an account with no tournaments. A website there is not is
   refused as the website refuses it.
 
-  The TypeScript site refuses an account or a website that is not text as
-  `TournamentYearsOfAccount.NotText`. Here each is text by its type, so there
-  is nothing to refuse.
+  Here each is text by its type, so there is nothing to refuse.
 
   These scenarios run against Postgres, with the application's event store and
   read models.

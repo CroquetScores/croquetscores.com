@@ -1,5 +1,4 @@
-//! A reader at the sign in page, in a real browser. The TypeScript steps were
-//! `specs/web/public/sign-in/signIn.steps.ts`.
+//! A reader at the sign in page, in a real browser.
 //!
 //! Signing in is done by filling the form in and pressing its button, as a reader does, so that
 //! what these scenarios prove is that the page works and not that the operation behind it does —
@@ -19,7 +18,7 @@ const SIGN_IN: &str = "/account/sign-in";
 const DIALOG: &str = "section.dialog";
 
 /// A value written into an address as JavaScript's `encodeURIComponent` writes it, which is how
-/// the TypeScript steps write where to go back to: a space as `%20`, not as a form's `+`.
+/// the admin writes where to go back to: a space as `%20`, not as a form's `+`.
 fn encode_uri_component(value: &str) -> String {
     value
         .bytes()

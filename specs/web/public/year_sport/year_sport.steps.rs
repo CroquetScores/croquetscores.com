@@ -1,6 +1,5 @@
 //! What is a sport's page in a year's own. What its list shares with the home page's and a
-//! year's is said in `specs/web/support/tournament_lists.rs`. The TypeScript steps were
-//! `specs/web/public/year-sport/yearSport.steps.ts`.
+//! year's is said in `specs/web/support/tournament_lists.rs`.
 use cucumber::{given, then, when};
 
 use crate::support::control::encoded;

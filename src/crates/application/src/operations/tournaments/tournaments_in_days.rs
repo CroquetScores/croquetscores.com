@@ -23,7 +23,7 @@ use crate::query_handler::QueryHandler;
 /// How many tournaments a page holds.
 pub const TOURNAMENTS_TO_A_PAGE: usize = 100;
 
-// The largest page a number counts exactly, as the old site's check of a whole number allowed.
+// The largest page a number counts exactly.
 const LARGEST_PAGE: f64 = 9_007_199_254_740_991.0;
 
 /// What the list can be sorted by, and which way, as the request names them: the column `date` or
@@ -99,9 +99,8 @@ type Comparing = Box<dyn Fn(&TournamentOfWebsite, &TournamentOfWebsite) -> Order
 
 // How the list is to be ordered, or nothing for the order it begins in. The sorting is asked
 // about before the language, so that a request wrong in both is refused for its sorting, and the
-// language is asked about however the list is sorted, as the old site asked it. A day is written
-// year first, so the writing sorts as the day does; names are ordered as the reader's language
-// orders them.
+// language is asked about however the list is sorted. A day is written year first, so the
+// writing sorts as the day does; names are ordered as the reader's language orders them.
 fn ordering_of(query: &TournamentsInDays) -> Result<Option<Comparing>, Failure> {
     let sorting = query
         .sorting

@@ -30,10 +30,8 @@ Feature: The archived tournaments, for an app
   list has changed. Where none are answered, nothing is said of when the list
   last changed.
 
-  The TypeScript site refuses a website that is not text as
-  `TournamentsArchived.NotText`; here it is text by its type, so there is
-  nothing of that to refuse. Anything else that cannot be asked is refused by
-  its own code rather than asked of the read model.
+  Anything else that cannot be asked is refused by its own code rather than
+  asked of the read model.
 
   The archived tournaments are for anybody, so nobody need be signed in to
   ask, and every scenario here asks with nobody signed in. Where a scenario

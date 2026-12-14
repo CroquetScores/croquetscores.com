@@ -1,7 +1,7 @@
 @postgres
 Feature: An app lists the formats a tournament may be played in
 
-  An app that makes a tournament (`createTournament.feature`) says which format
+  An app that makes a tournament (`create_tournament.feature`) says which format
   it is played in, so it needs to know which there are. It asks the API at
   `/api/v1/tournaments/formats`, as the site's own page for a new tournament
   asks for its choices, and is told, for each format, its `code`, which is what

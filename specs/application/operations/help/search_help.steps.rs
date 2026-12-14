@@ -1,9 +1,9 @@
 //! The steps of `search_help.feature`, carried out against
 //! `src/crates/application/src/operations/help/search_help.rs`, through a mediator with the
-//! handler registered on it, over a stand-in for the index. The port's site does not search the
-//! help yet, so nothing else registers it. What was answered, or what asking failed with, is kept
-//! for the scenario. Not a harness of cargo's: cucumber reads the feature and calls these, and
-//! there are no tests besides (`AI.md` section 1).
+//! handler registered on it, over a stand-in for the index. Registered here, for these scenarios
+//! alone. What was answered, or what asking failed with, is kept for the scenario. Not a harness
+//! of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! (`AI.md` section 1).
 use std::fmt;
 use std::sync::{Arc, Mutex};
 

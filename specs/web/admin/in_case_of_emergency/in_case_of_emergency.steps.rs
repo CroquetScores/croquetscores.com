@@ -1,7 +1,6 @@
 //! The page for asking to take over the site (`in_case_of_emergency.feature`), in a real browser.
 //! The words are read with the test locale's marks taken off, since what is asked is what the page
-//! says and not which phrases it came from. The TypeScript was
-//! `specs/web/admin/in-case-of-emergency/inCaseOfEmergency.steps.ts`.
+//! says and not which phrases it came from.
 use cucumber::{given, then, when};
 use jiff::Timestamp;
 use playwright_rs::Locator;
@@ -436,8 +435,8 @@ async fn the_answer_is_refused_with(world: &mut WebWorld, code: String) {
 }
 
 // The words a refusal is said in, read and not only its code: the admin is sent words only for
-// the codes it is told of (adminPage.ts), and one it is not told of is said as "Something went
-// wrong on the site.", which has the right code.
+// the codes it is told of, and one it is not told of is said as "Something went wrong on the
+// site.", which has the right code.
 async fn refusal_reads(world: &WebWorld, place: &str, words: &str) {
     let refusal = world.page().locator(place);
     shown(&refusal, "The refusal").await;

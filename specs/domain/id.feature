@@ -20,12 +20,10 @@ Feature: Telling one thing from another
   There is nothing to say of that here beyond that nothing is given that
   changes one.
 
-  This is the same behaviour as the old site's, which is specified in
-  specs/domain/common/id. What each kind of id is called belongs to the thing
-  it names, and this feature is written with an example kind, which exists only
-  to exercise what every kind of id has in common. A writing is text by its
-  type here, so the scenario of a writing that is not text at all has nothing
-  to say.
+  What each kind of id is called belongs to the thing it names, and this
+  feature is written with an example kind, which exists only to exercise what
+  every kind of id has in common. A writing is text by its type here, so the
+  scenario of a writing that is not text at all has nothing to say.
 
   Rule: An id says what kind of thing it names
 

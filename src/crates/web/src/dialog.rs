@@ -252,7 +252,7 @@ fn label_of(label: &str, link: Option<&Link>) -> String {
             escape(&link.href)
         )
     };
-    // Only the first place the words are found, as the TypeScript site's replace does.
+    // Only the first place the words are found.
     if written.contains(&words) {
         written.replacen(&words, &anchor(&words), 1)
     } else {

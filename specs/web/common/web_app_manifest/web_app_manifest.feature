@@ -9,7 +9,7 @@ Feature: A reader can put the site on their phone's home screen
   a small file, the web app manifest, and a link to it from every page.
 
   Each website says it for itself. Croquet Scores and Gateball Scores are two
-  websites on one server (`crossSite.feature`), and a reader who has both on
+  websites on one server (`cross_site.feature`), and a reader who has both on
   their home screen has to be able to tell them apart by name and by icon. So
   the manifest is not one of the site's files under the assets path
   (`assets.feature`), which are the same for every website and kept for a
@@ -17,7 +17,7 @@ Feature: A reader can put the site on their phone's home screen
   answers for that one.
 
   What the site is called in it is the site's own name and not a word of any
-  language, as in a page's title (`pageDescription.feature`), so the manifest
+  language, as in a page's title (`page_description.feature`), so the manifest
   does not change with the reader's language and needs no cookie to be read.
 
   A try website does not offer any of it. It is a safe place to learn the site
@@ -35,7 +35,7 @@ Feature: A reader can put the site on their phone's home screen
   in the footer of every page, the admin's among them. It is there only for a
   reader the browser has said can install the site, so that it is never a
   button that does nothing, and it is an addition to the page like the text size
-  (`textSize.feature`): without scripting there is no button, and the browser's
+  (`text_size.feature`): without scripting there is no button, and the browser's
   own menu still offers the same. A browser that never says it can, such as
   Safari on an iPhone, gets no button, and is told how to do it in the help
   instead.

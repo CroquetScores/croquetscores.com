@@ -22,10 +22,8 @@ Feature: The format a tournament is played in
   Which formats a site offers is not the format's to say. That is the set of
   formats, and is specified with it.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same and refuse the same, since what it keeps is read by
-  the old site after a rollback. A character that cannot be seen is written \u and four
-  hexadecimal digits, and a line break \n.
+  A character that cannot be seen is written \u and four hexadecimal digits, and
+  a line break \n.
 
   Rule: There are five formats
 
@@ -105,7 +103,8 @@ Feature: The format a tournament is played in
   Rule: The Eire Cup and the Interstate Shield have no groups
 
     Their regulations have none, so a test in either is in no group
-    (`addTest.feature`). The other formats are played in groups as often as not.
+    (`add_test.feature`). The other formats are played in groups as often as
+    not.
 
     Scenario Outline: <name> has no groups
       Given the format "<name>"
@@ -130,7 +129,7 @@ Feature: The format a tournament is played in
 
     Croquet Australia's rules for the Shield rank its teams by net matches,
     where every other format ranks them by matches won
-    (`PublicTeamSummaryOfTournament.feature`).
+    (`public_team_summary_of_tournament.feature`).
 
     Scenario: The Interstate Shield is ranked by net matches
       Given the format "Interstate Shield"

@@ -25,17 +25,17 @@ pub fn now() -> ReadOnlyDate {
 }
 
 /// The folder of the repository the program was built from, which a setting that names a file
-/// is read from where it is not absolute, as the site reads it (server.rs) and the TypeScript
-/// scripts read it, whichever folder the program is run from.
+/// is read from where it is not absolute, as the site reads it (server.rs), whichever folder
+/// the program is run from.
 pub fn repository_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
 /// A setting as the environment gives it, trimmed as the site's settings are (config.rs), or
-/// nothing where it is not set, is not text, or is only space, as the TypeScript site takes it.
-/// Read from the environment alone, as the site's own programs read theirs (`site.rs`,
-/// `migrate.rs`): no `.env` is read here. The npm scripts that run these programs read it for
-/// them, with `node --env-file-if-exists=.env` (`scripts/rust-program.mjs`).
+/// nothing where it is not set, is not text, or is only space. Read from the environment alone,
+/// as the site's own programs read theirs (`site.rs`, `migrate.rs`): no `.env` is read here.
+/// The npm scripts that run these programs read it for them, with `node
+/// --env-file-if-exists=.env` (`scripts/rust-program.mjs`).
 pub fn setting(name: &str) -> Option<String> {
     let value = std::env::var(name).ok()?;
     let value = trim(&value);
@@ -54,7 +54,7 @@ pub fn say(line: &str) {
 
 /// Runs `program` with `args` on this program's own terminal, so that whoever ran it can answer
 /// what it asks, and gives the status it ended with. One that could not be run at all is said, and
-/// is 1, as the TypeScript scripts take it.
+/// is 1.
 pub fn run_attached(program: &str, args: &[String]) -> i32 {
     match Command::new(program).args(args).status() {
         Ok(status) => status.code().unwrap_or(1),

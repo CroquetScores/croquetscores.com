@@ -1,5 +1,5 @@
 //! Where the link registering emails is followed, and where the account gets its name and its
-//! password, as `confirmEmailAddress.ts` is for the TypeScript site.
+//! password.
 //!
 //! Following the link confirms nothing. Mail systems follow the links in an email to check them
 //! before anybody reads it, and a link that confirmed when it was followed would confirm an

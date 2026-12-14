@@ -141,7 +141,7 @@ fn what_it_is_given_is_not_an_order(world: &mut Orderings) {
     // Said as a number that may not be whole, as it is checked when it arrives.
     #[expect(
         clippy::cast_precision_loss,
-        reason = "as on the old site, an order a float cannot hold is rounded, and that is checked"
+        reason = "an order a float cannot hold is rounded, and that is checked"
     )]
     let checked = check_order(given as f64);
     assert_eq!(checked, Err(OrderError::NotWhole), "{given} is an order");

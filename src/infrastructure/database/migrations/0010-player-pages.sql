@@ -1,5 +1,5 @@
 -- What the players' pages of a tournament show that the read models did not yet
--- keep, so that they ask the events nothing (TournamentPages.feature): the
+-- keep, so that they ask the events nothing (tournament_pages.feature): the
 -- slug that finds each player of a team within the tournament, as the
 -- tournament's own players' are kept by 0007.
 --

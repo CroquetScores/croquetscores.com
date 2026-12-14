@@ -1,6 +1,5 @@
-//! The public API's list of the tournaments whose year has changed (`changed_year.feature`), asked as
-//! an app asks: plain requests, with the key as a bearer token when it has one. The TypeScript was
-//! `specs/web/api/v1/changed-year/changedYear.steps.ts`.
+//! The public API's list of the tournaments whose year has changed (`changed_year.feature`), asked
+//! as an app asks: plain requests, with the key as a bearer token when it has one.
 use cucumber::{given, then, when};
 use serde_json::{Map, Value, json};
 

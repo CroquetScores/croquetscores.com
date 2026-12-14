@@ -1,8 +1,7 @@
 //! Sending an email by writing it to a file, where whoever is working on the site can open it in a
 //! browser and follow its links. It stands in for a mail provider until there is one, and always
 //! in development and the scenarios: nothing leaves the machine. The files are named and written
-//! as the TypeScript site names and writes them, so that whatever reads one site's reads the
-//! other's.
+//! as they always have been, so that whatever reads them goes on reading them.
 
 use std::path::PathBuf;
 

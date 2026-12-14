@@ -1,8 +1,8 @@
 //! What is done to one of a tournament's players by asking, with no more said than which
-//! (tournamentPlayerActions.feature), as `tournamentPlayerActions.ts` answers it for the
-//! TypeScript site: `POST /api/v1/tournaments/{id}/players/{player}/{action}`, with each part named
-//! by the part of its id after its kind, so that each is one segment of the address. Each was at
-//! `/api/site`, and is only here now.
+//! (`tournament_player_actions.feature`): `POST
+//! /api/v1/tournaments/{id}/players/{player}/{action}`, with each part named by the part of its id
+//! after its kind, so that each is one segment of the address. Each was at `/api/site`, and is only
+//! here now.
 
 use std::sync::Arc;
 
@@ -34,8 +34,7 @@ pub fn doing(action: Action) -> MethodRouter<Arc<Mediator>> {
     )
 }
 
-// One handler for the four, as `tournamentPlayerActions.ts` has one, since they differ only in the
-// command sent.
+// One handler for the four, since they differ only in the command sent.
 async fn player_changed(
     action: Action,
     State(mediator): State<Arc<Mediator>>,

@@ -6,20 +6,20 @@
 //! is taken out and what it held is kept, a script or a style with what it holds, a comment or a
 //! declaration whole, and "javascript:" and "vbscript:" wherever they are written.
 //!
-//! What is taken out is what the old site's patterns find, and they are set down here as they
-//! are there. Where the old site's language ignores case it does so for ASCII letters alone, so
-//! each letter is written in both cases here rather than the crate being asked to ignore case,
-//! which it does for all of Unicode: a letter that is no ASCII one, such as the Kelvin sign, is
-//! not a `k`. Where the old site's `\s` is meant, so is the whitespace it trims (`trim.rs`).
+//! What is taken out is what the patterns first written for it find, and they are set down here
+//! as they were written. Where those patterns ignore case they do so for ASCII letters alone,
+//! so each letter is written in both cases here rather than the crate being asked to ignore
+//! case, which it does for all of Unicode: a letter that is no ASCII one, such as the Kelvin
+//! sign, is not a `k`. Where `\s` is meant, so is the whitespace trimmed (`trim.rs`).
 
 use std::sync::LazyLock;
 
 use regex::Regex;
 
-// The old site's `\s`: the white space and line terminators its language has, which are those it
-// takes off the ends of what is typed (`trim::is_whitespace`), written out once for a class of
-// them and a class of everything but them. A scenario holds it to the characters it is: each one
-// between the letters of a scheme.
+// JavaScript's `\s`: the white space and line terminators it has, which are those taken off the
+// ends of what is typed (`trim::is_whitespace`), written out once for a class of them and a
+// class of everything but them. A scenario holds it to the characters it is: each one between
+// the letters of a scheme.
 macro_rules! space_class {
     () => {
         r"\x{9}-\x{D}\x{20}\x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}"

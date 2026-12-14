@@ -12,9 +12,8 @@
 //! may paste in the whole of a tournament's conditions of play. The limit is there
 //! so that a note has an end, not to keep it short.
 //!
-//! Whitespace at either end is taken off as the old site takes it off. Whitespace
-//! within it is kept as it was written, since a line break or an indent can be
-//! Markdown.
+//! Whitespace at either end is taken off. Whitespace within it is kept as it was
+//! written, since a line break or an indent can be Markdown.
 
 use std::fmt;
 

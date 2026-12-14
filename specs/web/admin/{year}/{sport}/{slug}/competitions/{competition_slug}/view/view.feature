@@ -3,26 +3,25 @@ Feature: A competition's page in the admin
 
   /admin/{year}/{sport}/{slug}/competitions/{competition slug} is where a
   manager runs one of a tournament's competitions, having pressed its name or
-  View on the tournament's Competitions tab (`competitions-tab.feature`), and
+  View on the tournament's Competitions tab (`competitions_tab.feature`), and
   where a scorer enters its scores. It is headed by the competition's name,
   and what there is to run is in two tabs, in this order: Players and Scores.
 
   The tabs are laid out and chosen as the tournament's are (`view.feature`
   beneath the tournament): they are a tab control in the panel, beneath the
-  competition's name, not in the section bar, which leads to the tournament
-  and its competitions (`TournamentSections.feature`), the one being read is
+  competition's name, not in the section bar, which leads to the tournament and
+  its competitions (`tournament_sections.feature`), the one being read is
   marked, and they have no addresses, so choosing Scores leaves the address as
   it was. The page opens on Players, which is first because the players are
   entered before anything is played, until a game has been entered, and then on
   Scores: a manager who comes back to a competition that has games in it is
-  there to enter more, as they were on the old site, where it was the first
-  thing they saw.
+  there to enter more.
 
   Each tab says what it holds in a feature of its own
-  (`competition-players-tab.feature` and `scores-tab.feature`).
+  (`competition_players_tab.feature` and `scores_tab.feature`).
 
   A knockout's manager is offered a third tab, Losers, after Scores, for the
-  knockouts that take the losers of its rounds (`losers-tab.feature`). No
+  knockouts that take the losers of its rounds (`losers_tab.feature`). No
   other kind of competition has it.
 
   A manager of the tournament sees both tabs. A scorer sees Scores alone,

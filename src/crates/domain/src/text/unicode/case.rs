@@ -1,10 +1,10 @@
-//! What lower case and upper case are to the old site, which is Unicode 17.0.
+//! What lower case and upper case are in Unicode 17.0.
 //!
 //! The standard library's case mapping is of a newer Unicode, which maps 41
-//! characters that the old site's runtime leaves as they are: letters that gained a
-//! capital or a small form after 17.0, and characters 17.0 does not know at all. A
-//! tournament's name is refused all in lower case or all in capitals, so a name with
-//! one of these in it is cased by the old site's mapping and not the newer one.
+//! characters that 17.0 leaves as they are: letters that gained a capital or a small
+//! form after 17.0, and characters 17.0 does not know at all. A tournament's name is
+//! refused all in lower case or all in capitals, so a name with one of these in it
+//! is cased by 17.0's mapping and not the newer one.
 //!
 //! Made by listing every code point except the surrogates and keeping those whose
 //! lower case or upper case, taken alone, the standard library of Rust 1.100.1 (the
@@ -38,12 +38,12 @@ const _: () = assert!(
     "the ranges are not in order, or overlap, or end before they begin"
 );
 
-/// `text` with every character that is cased differently by the standard library
-/// than by the old site put aside, which is for a question of whether the text is in
-/// lower case or in upper case, or has a case at all: a character the old site does not
-/// case is left as it was, and one put aside is one that stays as it was whichever
-/// case is asked for.
-pub(crate) fn as_the_old_site_cases(text: &str) -> Cow<'_, str> {
+/// `text` with every character that is cased differently by the standard library than
+/// by Unicode 17.0 put aside, which is for a question of whether the text is in lower
+/// case or in upper case, or has a case at all: a character 17.0 does not case is left
+/// as it was, and one put aside is one that stays as it was whichever case is asked
+/// for.
+pub(crate) fn as_unicode_17_cases(text: &str) -> Cow<'_, str> {
     if !text
         .chars()
         .any(|character| ranges::contains(RANGES, character))
@@ -63,18 +63,17 @@ pub(crate) fn as_the_old_site_cases(text: &str) -> Cow<'_, str> {
     )
 }
 
-// The few of those that the old site knows as cased letters, which a capital sigma beside
+// The few of those that Unicode 17.0 knows as cased letters, which a capital sigma beside
 // them has to see: whether it is the last letter of a word is asked of its neighbours.
 const CASED_IN_17: [char; 4] = ['\u{277}', '\u{27C}', '\u{AB4B}', '\u{AB4C}'];
 
 // A letter that is cased and lowers to itself, set beside a stretch of text in the
 // place of a character put aside, so that a capital sigma at the edge of the stretch
-// is asked about what the old site would have asked about, and taken off again.
+// is asked about what 17.0 would ask about, and taken off again.
 const STAND_IN: char = '\u{250}';
 
-/// `text` in lower case as the old site's `toLowerCase` makes it: what the standard
-/// library makes, except that a character it knows a lower case of and the old site does
-/// not is left as it is.
+/// `text` in lower case by Unicode 17.0: what the standard library makes, except that a
+/// character it knows a lower case of and 17.0 does not is left as it is.
 pub(crate) fn lowercase(text: &str) -> String {
     if !text
         .chars()

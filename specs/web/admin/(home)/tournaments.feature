@@ -14,8 +14,8 @@ Feature: The admin lists the reader's tournaments
   going there.
 
   A reader cannot both manage and score a tournament: a manager is not made a
-  scorer, and a scorer made a manager stops being one (`addScorer.feature`,
-  `addManager.feature`). So each row offers what one part allows, never a mix
+  scorer, and a scorer made a manager stops being one (`add_scorer.feature`,
+  `add_manager.feature`). So each row offers what one part allows, never a mix
   of both. What a manager does to a tournament and what a scorer does are
   both done from the tournament's own page in the admin, so Manage and Scores
   go where its name does, and Edit goes to the page that edits it.
@@ -39,7 +39,7 @@ Feature: The admin lists the reader's tournaments
   the reader has a tournament in on this website, newest first. Finding them
   from each tournament's events would mean reading every tournament there is,
   so they are kept by a projection as tournaments are created and changed,
-  along with the list itself (`TournamentsByAccount.feature`).
+  along with the list itself (`tournaments_by_account.feature`).
 
   Every word the list says is in the reader's language, as the rest of the
   admin's is (`admin.feature`), and so are the dates, whose months the browser
@@ -78,7 +78,7 @@ Feature: The admin lists the reader's tournaments
   Rule: A new tournament is started from above the list
 
     Any reader who is signed in can create a tournament, and becomes its first
-    manager (`CreateTournament.feature`), so every one of them is offered to,
+    manager (`create_tournament.feature`), so every one of them is offered to,
     whatever year is chosen and whether or not it has tournaments in it. It is
     above the tournaments rather than beneath them, where a long list would
     push it off a phone's screen.
@@ -274,9 +274,9 @@ Feature: The admin lists the reader's tournaments
 
     An account that holds the AC World Ranking Officer or the GC World Ranking
     Officer role may change the world ranking name of any player in a
-    tournament of that role's sport (`changeWorldRankingName.feature`), and
+    tournament of that role's sport (`change_world_ranking_name.feature`), and
     only association croquet and golf croquet have players known by name to
-    the world rankings (`Sport.feature`). So its list is of the tournaments it
+    the world rankings (`sport.feature`). So its list is of the tournaments it
     manages or scores, of any sport, offering what its part allows, and every
     tournament of the sport or sports it holds a role for on the website
     besides, each
@@ -284,7 +284,7 @@ Feature: The admin lists the reader's tournaments
     tournament of the other of the two is not in it, since the officers of one
     sport are not those of the other. Whether any of a tournament's
     competitions counts towards the world rankings is each competition's to
-    say (`competitionRules.feature`), and the officer narrows the list by it
+    say (`competition_rules.feature`), and the officer narrows the list by it
     (the rule below). The years are those any of them is in.
 
     Scenario: A tournament of a sport with world rankings is listed for a world ranking officer
@@ -1037,7 +1037,7 @@ Feature: The admin lists the reader's tournaments
   Rule: The list is narrowed to the tournaments starting from one day to another
 
     The public pages have From and To before their Filter button and open a
-    page of the tournaments in the days chosen (`tournamentsInDays.feature`).
+    page of the tournaments in the days chosen (`tournaments_in_days.feature`).
     This list has no button, since a choice is made as it is chosen, and no
     page to open, since it is already of the reader's own tournaments, so
     From and To narrow the list where it is. They are beside the country, the

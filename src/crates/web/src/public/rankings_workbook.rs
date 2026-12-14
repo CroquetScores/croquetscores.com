@@ -1,7 +1,7 @@
 //! Golf Croquet's and American 6 Wicket's rankings as a spreadsheet of who beat whom, laid out as
-//! the old site laid it out and `rankingsWorkbook.ts` lays it out for the TypeScript site, since
-//! the rankings officers' own software reads it by position (rankingsWorkbook.feature). It is in
-//! English whatever language the reader chose, since the people who read it do not choose it.
+//! it always has been, since the rankings officers' own software reads it by position
+//! (`rankings_workbook.feature`). It is in English whatever language the reader chose, since the
+//! people who read it do not choose it.
 
 use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
     Rankings, RankingsToRead,
@@ -68,8 +68,7 @@ fn dates_of(starts: &str, finishes: &str) -> String {
 }
 
 // A name is cut at its first space: before it the first name, and after it, in capitals, the
-// family name, as the old site cut it. A name of one word is a family name with no first name to
-// give.
+// family name. A name of one word is a family name with no first name to give.
 fn names_of(name: &str) -> (String, String) {
     match name.split_once(' ') {
         None => ("Unknown".to_owned(), name.to_uppercase()),

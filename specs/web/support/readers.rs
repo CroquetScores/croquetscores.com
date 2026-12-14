@@ -1,7 +1,7 @@
 //! Who is signed in, for the scenarios that need somebody to be. The account is made by the
 //! site's own control and signed in to for real, with a session the browser holds as it would
 //! after signing in, so that a scenario about what a signed-in reader sees is about a reader the
-//! site could have. The TypeScript harness's was `specs/web/support/readers.ts`.
+//! site could have.
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use cucumber::{given, then, when};
@@ -312,22 +312,16 @@ async fn the_reader_is_told_to_try_again_later(world: &mut WebWorld) {
     );
 }
 
-// An account the old site had, brought over with its password kept the old way.
-#[given(
-    expr = "{string} has an account brought over from the old site, with the password {string}"
-)]
-async fn has_an_account_brought_over_from_the_old_site(
-    world: &mut WebWorld,
-    address: String,
-    password: String,
-) {
+// An account brought over by the import, with its password kept the old way.
+#[given(expr = "{string} has an account brought over by the import, with the password {string}")]
+async fn has_an_imported_account(world: &mut WebWorld, address: String, password: String) {
     world
         .account_names
         .insert(address.clone(), "Sam Someone".to_owned());
     make_account(&AccountToMake {
         email_address: address,
         password: Some(password),
-        from_the_old_site: Some(true),
+        imported: Some(true),
         ..AccountToMake::default()
     })
     .await;

@@ -8,10 +8,6 @@ Feature: What a key may do
   A scope is read from what was kept exactly as it is written, in the same case and the same
   words, and nothing else is one: not another case, not another word, and not nothing.
 
-  This is the old site's behaviour. The old site has no scenarios of its own for it, so these are
-  written against its code, which was asked each of them, and the port has to keep the same and
-  refuse the same, since what it keeps is read by the old site after a rollback.
-
   Rule: There are two scopes
 
     Scenario Outline: A scope as it is kept is a scope

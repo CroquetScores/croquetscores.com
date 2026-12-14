@@ -1,11 +1,9 @@
 @postgres
 Feature: Keeping the help searchable in Postgres
 
-  Everything the application wants of searching the help is specified with
-  the TypeScript site's searching, which the Rust port does not have yet. What
-  is here is what
-  keeping the index in Postgres adds: how a page is weighed, how the index is
-  made again, and what it does when nothing was built.
+  What is here is what keeping the index in Postgres adds: how a page is
+  weighed, how the index is made again, and what it does when nothing was
+  built.
 
   A title says more about a page than a heading, and a heading more than a
   paragraph, so a word in a title ranks a page above the same word further
@@ -18,11 +16,8 @@ Feature: Keeping the help searchable in Postgres
   index half of one build and half of another. A reader searching while it
   happens sees all of the old index or all of the new.
 
-  The index is the table the TypeScript site keeps it in, and its fingerprint
-  is made as that site makes it, so that the help either site made is found
-  by the other and not made again. Making it from the built help is the
-  application's; reading the built help from its files is the site's, and is
-  not yet in the Rust port, so these scenarios give it the pages.
+  Making it from the built help is the application's; reading the built help
+  from its files is the site's, so these scenarios give it the pages.
 
   Rule: A word in a title ranks a page above the same word in its text
 
@@ -181,7 +176,7 @@ Feature: Keeping the help searchable in Postgres
       When the index is made
       Then the index was made again
 
-    Scenario: The fingerprint is the one the TypeScript site makes of the same help
+    Scenario: The fingerprint of the same help is always the same
       Given an index of the help
       And the english page "a" titled "Players" with the heading "Adding a player" saying 'Add a player — née "Smith".'
       And the english page "B" titled "Scores" saying "Add a score."

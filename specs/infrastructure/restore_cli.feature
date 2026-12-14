@@ -41,9 +41,6 @@ Feature: Restoring what a backup file holds into a database made new
   what it was asked and what it found are read and so that it can be made to
   fail (`pg_restore.feature`).
 
-  What it is told, what it makes and what it says are the TypeScript site's
-  script's, so a file either site's backup wrote is restored by either.
-
   Background:
     Given the name of a database that is not there
     And a dump file

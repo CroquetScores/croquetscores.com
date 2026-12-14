@@ -1,8 +1,7 @@
 //! The steps for a modal dialog (STYLE.md section 5c), which more than one of the admin's pages
 //! opens: the Managers and Scorers tabs ask in one before taking somebody off, and the Players tab
 //! before archiving a player in competitions. Here rather than beside any one of them, since they
-//! are the dialog's and not the page's. The TypeScript harness's was
-//! `specs/web/support/modalDialog.ts`.
+//! are the dialog's and not the page's.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
@@ -43,9 +42,9 @@ fn buttons_of(world: &WebWorld) -> Locator {
 }
 
 /// `source` written as Playwright reads a regular expression in a selector, between slashes, as
-/// the TypeScript harness's `RegExp` is written when it is handed to `hasText`: a slash escaped
-/// as the expression's own source escapes it, and quotes and `>>` escaped as Playwright escapes
-/// them, so that they are read as part of the pattern.
+/// a `RegExp` is written when it is handed to `hasText`: a slash escaped as the expression's
+/// own source escapes it, and quotes and `>>` escaped as Playwright escapes them, so that they
+/// are read as part of the pattern.
 pub fn pattern_in_selector(source: &str) -> String {
     let mut written = String::with_capacity(source.len() + 2);
     written.push('/');
@@ -174,8 +173,7 @@ async fn the_dialogs_button_is(world: &mut WebWorld, place: String, words: Strin
 #[when(expr = "{string} is pressed in the modal dialog")]
 async fn is_pressed_in_the_modal_dialog(world: &mut WebWorld, words: String) {
     opened(world).await;
-    // The words are read as a pattern, as the TypeScript harness reads them, the whole of the
-    // button's words and nothing more.
+    // The words are read as a pattern, the whole of the button's words and nothing more.
     world
         .page()
         .locator(format!(

@@ -64,8 +64,7 @@ impl Command for UpdatePlayer {
 }
 
 /// What a player's correction must carry, asked on the way in as adding a player asks it, and
-/// named as the field `player`, as the TypeScript names it, so that a page shows it where it shows
-/// an adding's.
+/// named as the field `player`, so that a page shows it where it shows an adding's.
 #[derive(Debug, Default)]
 pub struct UpdatePlayerValidator;
 

@@ -1,9 +1,8 @@
 //! `croquetscores-check-routes [<folder or record>...]`, after a run of the site's scenarios:
 //! names every route of the site that no scenario of the run asked, and fails where there is one
-//! (`route_check.feature`), in place of `scripts/check-route-hits.mjs` for the TypeScript site.
-//! It is given where the runs kept what they asked, folders of records or records, so that the
-//! shards of a run in CI can be put together by naming each; by default the folder the runs keep
-//! them in, `reports/route-hits`.
+//! (`route_check.feature`). It is given where the runs kept what they asked, folders of records
+//! or records, so that the shards of a run in CI can be put together by naming each; by default
+//! the folder the runs keep them in, `reports/route-hits`.
 //!
 //! The site's routes are its own, got by starting the site program built beside this one and
 //! asking it for them (`--list-routes`). What is knowingly not asked is in

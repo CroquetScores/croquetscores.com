@@ -6,7 +6,7 @@ import { whenSectionsChange } from "./sectionsChanged.js";
 import "./tournamentSections.css";
 
 // The section bar of a tournament's page and its competitions' pages
-// (TournamentSections.feature): Tournament first, then each competition in
+// (tournament_sections.feature): Tournament first, then each competition in
 // use, in the tournament's order, the page being read marked. An archived
 // competition is left out, since its page refuses to open. A tournament played
 // by teams has tests where a Standard one has competitions, and a test is one

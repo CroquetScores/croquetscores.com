@@ -1,8 +1,7 @@
 //! The page where an administrator judges a national or an international tournament
 //! (`notable_tournament.feature`), in a real browser. What it shows is filled in once the API has
 //! answered, so every step waits for what it looks at. The dialog it asks in is the modal
-//! dialog's, whose steps are shared (`support/modal_dialog.rs`). The TypeScript was
-//! `specs/web/admin/administrator/notable-tournament/notableTournament.steps.ts`.
+//! dialog's, whose steps are shared (`support/modal_dialog.rs`).
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::WaitForOptions;
@@ -19,7 +18,7 @@ fn button_called(world: &WebWorld, words: &str) -> Locator {
 }
 
 /// Waits for the page to say what it says where there is nothing to offer, which it says once it
-/// has something to show, for up to three seconds as the TypeScript does.
+/// has something to show, for up to three seconds.
 ///
 /// # Panics
 ///

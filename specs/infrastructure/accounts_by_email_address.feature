@@ -5,7 +5,7 @@ Feature: Finding an account by its email address
   way back in asks which account an address belongs to. Neither can replay
   every account's events to find out, so a read model keeps the answer: a
   table of accounts by email address, kept by a projection as accounts are
-  registered or brought over from the old site, and asked by a query.
+  registered or brought over by the import, and asked by a query.
 
   The table does not hold the address. It holds a keyed hash of the address in
   lower case — an HMAC, whose key is a setting like any other secret — which is
@@ -50,7 +50,7 @@ Feature: Finding an account by its email address
   not forgotten, and asking the table that is one query, where loading the
   account would replay every event it has, a sign-in among them for every
   time its owner signed in. An account is confirmed when its address is, or
-  when it came over from the old site, where every account was, and is never
+  when it came over in the import, where every account was, and is never
   unconfirmed afterwards.
 
   The projection is safe to run twice, as rebuilding the read model does:
@@ -77,27 +77,27 @@ Feature: Finding an account by its email address
       When the account for "nobody@example.com" is looked for
       Then nothing is found
 
-  Rule: An account brought over from the old site is found the same way
+  Rule: An account brought over by the import is found the same way
 
-    An account that came over from the old site never registered here, so it
+    An account that came over in the import never registered here, so it
     has no registering to project. It has an address all the same, and is
     found by it exactly as a registered account is: its owner signs in with
     the password they already had, and signing in finds the account by the
     address they type.
 
     Scenario: An account brought over is found by its address
-      Given an account for "someone@example.com" is brought over from the old site
+      Given an account for "someone@example.com" is brought over by the import
       When the account for "someone@example.com" is looked for
       Then it is found
 
     Scenario: It is found by its address in another case
-      Given an account for "someone@example.com" is brought over from the old site
+      Given an account for "someone@example.com" is brought over by the import
       When the account for "Someone@Example.COM" is looked for
       Then it is found
 
     Scenario: An account brought over holds the address of one already registered
       Given an account for "someone@example.com" is registered
-      And an account for "someone@example.com" is brought over from the old site
+      And an account for "someone@example.com" is brought over by the import
       Then the read model holds 1 row
 
   Rule: The table does not hold the address
@@ -137,7 +137,7 @@ Feature: Finding an account by its email address
 
   Rule: A moved account is found by its new address, and its old one is free
 
-    An account that moves to another address (`changeEmailAddress.feature`)
+    An account that moves to another address (`change_email_address.feature`)
     keeps its one row, with the new address's hash in place of the old: it is
     the same account, found somewhere else. The old address is then no row's,
     and free to be registered again. Moving to an address that has an account
@@ -247,7 +247,7 @@ Feature: Finding an account by its email address
       Then it is found
 
     Scenario: An account brought over is found as one that can be given something
-      Given an account for "someone@example.com" is brought over from the old site
+      Given an account for "someone@example.com" is brought over by the import
       When the confirmed account for "someone@example.com" is looked for
       Then it is found
 
@@ -274,7 +274,7 @@ Feature: Finding an account by its email address
 
     Scenario: An account brought over onto the address reserved for it is found as one that can be given something
       Given the address "someone@example.com" is reserved for a new account
-      And that account is brought over from the old site at "someone@example.com"
+      And that account is brought over by the import at "someone@example.com"
       When the confirmed account for "someone@example.com" is looked for
       Then it is found
 
@@ -360,7 +360,7 @@ Feature: Finding an account by its email address
       And nothing is found
 
     Scenario: An account brought over rebuilt is found as one that can be given something
-      Given an account for "someone@example.com" is brought over from the old site
+      Given an account for "someone@example.com" is brought over by the import
       When the read model is rebuilt from the events
       And the confirmed account for "someone@example.com" is looked for
       Then it is rebuilt without failing

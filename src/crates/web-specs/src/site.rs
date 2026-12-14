@@ -1,9 +1,8 @@
-//! The Rust site started as a process of its own over a database of its own, as somebody
-//! deploying it would start it: a program, told its settings, and known afterwards only by its
-//! address. Shared by the runner of `specs/web`, whose `support/site.rs` keeps one site for a
-//! whole run, and by `croquetscores-help-screenshots`, which starts one to photograph. Written
-//! once here so that the two start the site the same way and are told of a change to how it starts
-//! by the same failure.
+//! The site started as a process of its own over a database of its own, as somebody deploying it
+//! would start it: a program, told its settings, and known afterwards only by its address. Shared
+//! by the runner of `specs/web`, whose `support/site.rs` keeps one site for a whole run, and by
+//! `croquetscores-help-screenshots`, which starts one to photograph. Written once here so that the
+//! two start the site the same way and are told of a change to how it starts by the same failure.
 use std::collections::HashMap;
 use std::hash::BuildHasher;
 use std::path::Path;
@@ -96,8 +95,7 @@ pub fn settings_file(folder: &Path) -> HashMap<String, String> {
     settings
 }
 
-/// The environment this process was started in, over what the `.env` in `folder` says, as the
-/// TypeScript tools read their settings.
+/// The environment this process was started in, over what the `.env` in `folder` says.
 #[must_use]
 pub fn environment(folder: &Path) -> HashMap<String, String> {
     let mut environment = settings_file(folder);
@@ -187,11 +185,11 @@ pub fn settings_for_a_site(
             files.join(".database-access").display().to_string(),
         ),
         ("TEST_CONTROL_TOKEN", token),
-        // Written out here and not read from the site: what an account brought over from the old
-        // site was hashed with, in the site's hands.
+        // Written out here and not read from the site: what an imported account was hashed with,
+        // in the site's hands.
         (
             "OLD_SITE_PASSWORD_SALT",
-            "the old site's site-wide salt".to_owned(),
+            "the imported passwords' site-wide salt".to_owned(),
         ),
         // The browser reaches the site on 127.0.0.1, which is trusted to say which website it
         // addressed, as something in front of the site would.
@@ -222,8 +220,6 @@ pub fn settings_for_a_site(
         ("SMTP_PASSWORD", String::new()),
         ("GOOGLE_CLIENT_ID", String::new()),
         ("GOOGLE_CLIENT_SECRET", String::new()),
-        ("FACEBOOK_APP_ID", String::new()),
-        ("FACEBOOK_APP_SECRET", String::new()),
     ]
 }
 

@@ -35,7 +35,7 @@ const A_NAME: &str = "Sam Someone";
 /// The id the one key a scenario about keys makes is given, so that steps can name it.
 const A_KEY_ID: &str = "api-key/7c9e6679-7425-40de-944b-e07fc1f90ae7";
 const A_KEY_HASH: &str = "the-hash-of-a-key";
-const AN_OLD_SITE_HASH: &str = "$old-site$stand-in";
+const AN_IMPORTED_HASH: &str = "$old-site$stand-in";
 /// Somebody other than the account, for a scenario that does not say who asked because who did is
 /// not what it is about.
 const SOMEBODY_ELSE: &str = "account/9b2f6a4e-1d3c-4e5f-8a7b-6c5d4e3f2a1b";
@@ -389,7 +389,7 @@ fn a_stream_where_an_account_was_brought_over(world: &mut Accounts, written: Str
         password_hash: world
             .password_hash
             .clone()
-            .unwrap_or_else(|| AN_OLD_SITE_HASH.to_owned()),
+            .unwrap_or_else(|| AN_IMPORTED_HASH.to_owned()),
     });
     world.push(event);
 }
@@ -653,8 +653,8 @@ fn number_of(count: f64) -> Number {
     Number::from(count as i64)
 }
 
-// What was kept, written over after the fact, so that a stream is one the old site would have
-// refused. Said of the last thing kept, which is what the scenario has just made.
+// What was kept, written over after the fact, so that a stream is one the site would have
+// refused to keep. Said of the last thing kept, which is what the scenario has just made.
 /// The last thing kept in the stream.
 ///
 /// # Panics
@@ -801,7 +801,7 @@ fn an_account_is_brought_over_at(world: &mut Accounts, written: String) {
     let password_hash = world
         .password_hash
         .clone()
-        .unwrap_or_else(|| AN_OLD_SITE_HASH.to_owned());
+        .unwrap_or_else(|| AN_IMPORTED_HASH.to_owned());
     let called = name(world.name.as_deref().expect("no name was given"));
     world.account = Some(Account::bring_over(
         world.id().clone(),

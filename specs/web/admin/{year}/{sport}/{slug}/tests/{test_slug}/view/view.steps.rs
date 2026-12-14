@@ -4,8 +4,7 @@
 //! (`score_modal_dialog.steps.rs`).
 //!
 //! The page is taken as open once it has drawn its heading: the test's name, or what it says in
-//! its place where the reader cannot see it. The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/tests/{test-slug}/view/view.steps.ts`.
+//! its place where the reader cannot see it.
 use cucumber::{given, then, when};
 use playwright_rs::{BoundingBox, Locator};
 
@@ -207,7 +206,7 @@ async fn the_players_and_the_scores_are_no_wider(world: &mut WebWorld) {
 }
 
 // Measured once it is on the page, since Playwright for Rust does not wait for it before it
-// measures, as Playwright for TypeScript does.
+// measures, as Playwright for JavaScript does.
 async fn box_soon(found: &Locator) -> Result<BoundingBox, String> {
     attached_within(found, 500.0).await?;
     read(found.bounding_box().await, "It could not be measured")?

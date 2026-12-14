@@ -1,24 +1,24 @@
-//! `/api/v1`: JSON, for apps, as `src/web/api/v1/index.ts` is for the TypeScript site. The public
-//! API, which became v1 when everyone concerned accepted it (#684): a breaking change is a new
-//! version beside it, never an edit. Its routes arrive here as the features that ask them are
-//! converted (#1178).
+//! `/api/v1`: JSON, for apps. The public API, which became v1 when everyone concerned accepted it
+//! (#684): a breaking change is a new version beside it, never an edit. Its routes arrive here as
+//! the features that ask them are converted (#1178).
 //!
 //! Every request to it is counted against the caller's allowances, a minute's and then a day's
 //! (`rate_limit.rs`), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
-//! which dayWithNoKey.feature asks with no key to see the day's allowance used up. A tournament is
-//! created at the same address (`create_tournament.rs`), archived and restored
-//! (`tournament_actions.rs`), and its competitions added (`add_competition.rs`), and moved, archived
-//! and restored (`competition_actions.rs`), its scorers and managers made and taken off here too
-//! (`tournament_people.rs`), its players, its teams and their players added (`tournament_players.rs`,
-//! `tournament_teams.rs`), and moved, archived and restored (`tournament_player_actions.rs`,
-//! `team_actions.rs`, `team_player_actions.rs`), its tests added (`tournament_tests.rs`), its managers'
-//! notes added (`manager_notes.rs`), its competitions' players entered (`competition_players.rs`), and
-//! moved, withdrawn, taken back and removed (`competition_player_actions.rs`), and their games added
-//! and corrected (`competition_games.rs`), and moved, archived, restored, withdrawn and taken back
-//! (`competition_game_actions.rs`), by whoever the request is for (writer.rs).
+//! which `day_with_no_key.feature` asks with no key to see the day's allowance used up. A
+//! tournament is created at the same address (`create_tournament.rs`), archived and restored
+//! (`tournament_actions.rs`), and its competitions added (`add_competition.rs`), and moved,
+//! archived and restored (`competition_actions.rs`), its scorers and managers made and taken off
+//! here too (`tournament_people.rs`), its players, its teams and their players added
+//! (`tournament_players.rs`, `tournament_teams.rs`), and moved, archived and restored
+//! (`tournament_player_actions.rs`, `team_actions.rs`, `team_player_actions.rs`), its tests added
+//! (`tournament_tests.rs`), its managers' notes added (`manager_notes.rs`), its competitions'
+//! players entered (`competition_players.rs`), and moved, withdrawn, taken back and removed
+//! (`competition_player_actions.rs`), and their games added and corrected (`competition_games.rs`),
+//! and moved, archived, restored, withdrawn and taken back (`competition_game_actions.rs`), by
+//! whoever the request is for (writer.rs).
 //!
-//! Fastify counts in a hook laid over every route of the API. Here each route counts as it begins
+//! The count is a layer laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
 //! the routes' state and not a layer's: the same order, before anything the route does, with one
 //! line in each route to say so.
@@ -110,8 +110,7 @@ pub fn register_api_v1(
         .merge(competition_change_routes())
         // An address nothing is at, under the API, whatever is asked of it: counted as any other
         // request is, and answered in the API's shape (errors.rs). The API's own address with
-        // nothing after it is not one of these, as it is not in the TypeScript site, where the
-        // wildcard needs a slash to match.
+        // nothing after it is not one of these: the wildcard needs a slash to match.
         .route(&format!("{API_V1_PATH}/"), any(nothing_here))
         .route(&format!("{API_V1_PATH}/{{*{REST}}}"), any(nothing_here))
         .layer(Extension(allowances))
@@ -312,8 +311,8 @@ fn at_each_action(
 }
 
 // A route that answers only the methods it was made with, and answers the rest as an address
-// nothing is at, counted, as Fastify's wildcard answers them: a method an address does not take
-// says nothing to an app that "not found" does not.
+// nothing is at, counted: a method an address does not take says nothing to an app that "not
+// found" does not.
 fn counted_only_by(route: MethodRouter<Arc<Mediator>>) -> MethodRouter<Arc<Mediator>> {
     route.fallback(nothing_here)
 }
@@ -333,9 +332,9 @@ async fn nothing_here(
 /// The request with `parts` counted, as [`counted`] counts it, and then refused as an address
 /// nothing is at where one of the ids in it has a slash in it. Every id in an address is one
 /// segment, so that the id a route builds from it is the one asked for: an encoded slash read as
-/// part of an id would make "a%2Fb" the id "tournament/a/b". It is counted first, as the
-/// TypeScript site counts it, so that asking for such an address is no way round the allowance.
-/// The rest of an address nothing is at is not an id, and is not looked at.
+/// part of an id would make "a%2Fb" the id "tournament/a/b". It is counted first, so that asking
+/// for such an address is no way round the allowance. The rest of an address nothing is at is
+/// not an id, and is not looked at.
 ///
 /// # Errors
 ///
@@ -373,8 +372,8 @@ pub fn with_headers(mut response: Response, headers: &HeaderMap) -> Response {
     response
 }
 
-/// A header's value read a byte to a character, as Node reads a header, so that one that is not
-/// text is read as the TypeScript site reads it rather than taken for none.
+/// A header's value read a byte to a character, so that one that is not text is still read
+/// rather than taken for none.
 #[must_use]
 pub fn read_as_node_does(value: &HeaderValue) -> String {
     value

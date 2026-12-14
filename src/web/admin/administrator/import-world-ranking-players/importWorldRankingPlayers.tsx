@@ -5,7 +5,7 @@ import { refusalOf } from "../../api.js";
 import "./importWorldRankingPlayers.css";
 
 // The page where an administrator imports the players the world rankings
-// know (importWorldRankingPlayers.feature): Import, and beneath it the
+// know (import_world_ranking_players.feature): Import, and beneath it the
 // import's log, a line for each thing the import says, shown as it says it.
 // Nothing is read until Import is pressed.
 

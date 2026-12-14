@@ -1,5 +1,5 @@
 -- What the public pages of a tournament show that the read models did not yet
--- keep, so that a page asks the events nothing (TournamentPages.feature): the
+-- keep, so that a page asks the events nothing (tournament_pages.feature): the
 -- tournament's subtitle, each player's slug and flag, and what a competition
 -- is played as, and a test's group.
 --

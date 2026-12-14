@@ -1,6 +1,6 @@
-//! `croquetscores-build-help`: turns the Markdown of docs/help into what the site reads, in dist/help
-//! (`help_build.feature`), in place of `scripts/build-help.mjs` for the TypeScript site. Says what
-//! is wrong with the help, every problem a line, and ends in failure where anything is.
+//! `croquetscores-build-help`: turns the Markdown of docs/help into what the site reads, in
+//! dist/help (`help_build.feature`). Says what is wrong with the help, every problem a line, and
+//! ends in failure where anything is.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.

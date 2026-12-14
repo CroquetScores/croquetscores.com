@@ -81,9 +81,9 @@
   --notice: #ffeb3b;
   --notice-ink: #16181c;
   /* Where nothing can be, such as where a player meets themselves in a block's
-     grid: blacked out, as the old site had it. */
+     grid: blacked out. */
   --void: #16181c;
-  /* A score that won its game, as the old site had it: red. */
+  /* A score that won its game: red. */
   --score-won: #b3261e;
   /* The thick line round a table and between its groups of columns. */
   --table-rule: #066b00;
@@ -899,7 +899,7 @@ body > .site-footer {
 }
 
 /* Closed until the glass is pressed, which only a page with scripting does
-   (layout.ts): without it nothing could open the field. */
+   (layout.rs): without it nothing could open the field. */
 .site-search-closed input {
   display: none;
 }
@@ -1382,7 +1382,7 @@ body > .site-footer {
   align-items: flex-start;
   align-self: start;
   /* No shorter than a pointer can be sure of pressing, as every tab is asked
-     to be (TournamentSections.feature), though its words are set tight. */
+     to be (tournament_sections.feature), though its words are set tight. */
   min-height: 24px;
   line-height: var(--leading-tight);
 }
@@ -2003,7 +2003,7 @@ main {
 }
 
 /* The word between the other way in and the fields. Written in lower case and
-   drawn in capitals, for the reason given where it is written (dialog.ts). */
+   drawn in capitals, for the reason given where it is written (dialog.rs). */
 .dialog-or {
   max-width: none;
   margin: 0;
@@ -2096,7 +2096,7 @@ main {
 }
 
 /* The years of the home page and of a year's page, fitted to the window with
-   no scripting to measure them (tournamentLists.ts). Every tab is as wide as every other and so is the drop-down
+   no scripting to measure them (tournament_lists.rs). Every tab is as wide as every other and so is the drop-down
    list, so how many fit is known from the bar's width alone: the newest is
    always a tab and never in the list, and the page's own rules show each
    further tab, and leave it out of the list, once the bar is wide enough. */
@@ -2219,7 +2219,7 @@ main {
    does not make a row the box it reaches over, and the link reached over the
    page, header and all. Several ways of telling Safari from the rest were
    tried and each left some Safari wrong. A script follows the name's link from
-   the rest of the row, in every browser (tournamentLists.ts). */
+   the rest of the row, in every browser (tournament_lists.rs). */
 .tournament-list td {
   position: relative;
 }
@@ -2840,8 +2840,8 @@ main {
 /* A tournament's commentaries, set as its players are: headed in the section
    bar's colours and banded, each title leading to the commentary and its
    writer's name lighter beside it, since the titles are what a reader is
-   choosing between. What the old site said of commentary comes beneath, the
-   full width of the panel, as the commentaries are. */
+   choosing between. What is said of commentary comes beneath, the full width
+   of the panel, as the commentaries are. */
 .commentaries {
   display: flex;
   flex-direction: column;
@@ -3649,8 +3649,8 @@ a.player-name[data-withdrawn] {
   }
 }
 
-/* In the site's small type, near the old site's, so that a draw of 16 places
-   fits a wide screen as it did there. */
+/* In the site's small type, so that a draw of 16 places fits a wide
+   screen. */
 .knockout {
   display: flex;
   width: max-content;
@@ -3681,7 +3681,7 @@ a.player-name[data-withdrawn] {
   padding-inline-end: var(--space-3);
 }
 
-/* The bracket, as the old site drew it: a line from the middle of each match
+/* The bracket: a line from the middle of each match
    of a pair out to the right, joined down the side, that leads on to the
    match their winners meet in. */
 .knockout-pair::after {
@@ -3727,8 +3727,8 @@ a.player-name[data-withdrawn] {
   border-bottom: 0;
 }
 
-/* A match is a box with its two sides in it, as on the old site, its cells
-   with no lines between them. */
+/* A match is a box with its two sides in it, its cells with no lines between
+   them. */
 .knockout-match {
   border: 1px solid var(--ink-muted);
   border-collapse: collapse;
@@ -3765,7 +3765,7 @@ a.player-name[data-withdrawn] {
   white-space: nowrap;
 }
 
-/* After the first round a long name wraps, as on the old site, so that a
+/* After the first round a long name wraps, so that a
    draw of 16 places fits a wide screen. Only the first round's matches need
    be of one height: they set the column's height, and a later match is set
    by the middle of its share, whatever its height. */
@@ -3784,7 +3784,7 @@ a.player-name[data-withdrawn] {
   font-size: var(--text-base);
 }
 
-/* Plain, as the old site's were, but for leading to the player's page, which
+/* Plain, but for leading to the player's page, which
    a line beneath says when it is pointed at. */
 .knockout .player-name,
 .knockout-summary .player-name {
@@ -3821,7 +3821,7 @@ a.player-name[data-withdrawn] {
   color: var(--ink-muted);
 }
 
-/* Unmarked by colour, as the old site's were, but a game won is bold, so that
+/* Unmarked by colour, but a game won is bold, so that
    a reader can still tell a match's winner at a glance, and the result is
    said aloud for whoever cannot see it. */
 .knockout-won {
@@ -3979,7 +3979,7 @@ a.player-name[data-withdrawn] {
 }
 
 /* A thick line round the whole table and between its groups, Tests, Games
-   and Hoops, so that each group reads as one, as on the old site. */
+   and Hoops, so that each group reads as one. */
 .team-summary {
   border-collapse: collapse;
   border: 3px solid var(--table-rule);
@@ -4019,7 +4019,7 @@ a.player-name[data-withdrawn] {
   white-space: nowrap;
 }
 
-/* A test's grid, as the old site drew it: the two teams' players either side
+/* A test's grid: the two teams' players either side
    of their games, the first team on the left, and each team's totals beneath
    on its own side; headed in the section bar's colours and its rows banded,
    no wider than a medium screen, and scrolling across within the page where
@@ -4162,7 +4162,7 @@ a.player-name[data-withdrawn] {
 /* A page printed is the competition's name and its results, and nothing that
    is for finding the page: the site's bars, the views, the button. Black on
    white with no panel, since ink is spent on a tint nobody reads against. The
-   paper's shape is the page's, named by the heading (competitionPages.ts),
+   paper's shape is the page's, named by the heading (competition_pages.rs),
    because a block's grid and a knockout's draw are wide and want the paper
    across, and a Swiss's table and a test's are long and want it up. */
 @page landscape {
@@ -4178,7 +4178,7 @@ a.player-name[data-withdrawn] {
 /* What the paper is wide enough for, which the page cannot ask the printer,
    so it is less than any paper it is likely to be printed on is, less the
    margins: Letter across is 11in, 279mm, and the margin set above is 10mm on
-   each side (printPieces.ts). */
+   each side (print_pieces.rs). */
 :root {
   --print-width: 259mm;
 }
@@ -4214,7 +4214,7 @@ a.player-name[data-withdrawn] {
   }
 
   /* What is wider than the paper is cut into pieces just before it is printed
-     (printPieces.ts), the whole of it not printed, and each piece after the
+     (print_pieces.rs), the whole of it not printed, and each piece after the
      first on a page of its own. */
   [data-print-split] {
     display: none;
@@ -4272,7 +4272,7 @@ a.player-name[data-withdrawn] {
   }
 }
 
-/* The months of a year's page (yearMonths.ts): twelve to press, each opening
+/* The months of a year's page (year.rs): twelve to press, each opening
    its tournaments beneath it. The toggle is a button, and as tall as anything
    else pressed with a thumb. Open, it is the same green as the table's column
    headings and touches them, so that the two read as one heading. */

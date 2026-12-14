@@ -2,15 +2,15 @@
 //! each says.
 //!
 //! A name is kept for good: it is what the events table holds in its `name`
-//! column, so each is written here exactly as the TypeScript site's registry
-//! names it, `-v2` and all, and nothing here renames, merges or tidies one.
+//! column, so each is written here exactly, `-v2` and all, and nothing here
+//! renames, merges or tidies one.
 //!
 //! What an event says is kept in the `data` column as JSON, and an event read
 //! from it is written back as the same JSON, or is refused: what the kind has
 //! no field for is not dropped quietly, since an event written back without it
 //! would no longer say what it was kept saying. The fields of each kind are the
-//! ones the TypeScript site's registry reads and its class writes, which agree
-//! for every kind, and nothing here adds, renames or drops one.
+//! ones its events have always been kept with, and nothing here adds, renames
+//! or drops one.
 
 use std::fmt;
 use std::str::FromStr;
@@ -27,9 +27,8 @@ use fields::{account, direction, moment, present, role, tie_break};
 /// different numbers here as they are in the table.
 pub use serde_json::Number;
 
-/// Why an event could not be read. Named by a code, as the TypeScript site's
-/// registry names its refusals, because the code is the contract and a
-/// sentence is for whoever reads a log.
+/// Why an event could not be read. Named by a code, because the code is the
+/// contract and a sentence is for whoever reads a log.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReadError {
     /// Nothing was kept under this name. Refused, and never passed through as
@@ -45,13 +44,13 @@ pub enum ReadError {
         /// What was wrong with it, for whoever reads a log.
         reason: String,
     },
-    /// What was kept says a key the kind has no field for. The old site ignores
-    /// one, and this refuses it, since a key nobody told the port about means
-    /// the port is missing something, and writing the event back would lose it.
+    /// What was kept says a key the kind has no field for. This refuses it, since
+    /// a key nobody told the site about means the site is missing something, and
+    /// writing the event back would lose it.
     ///
     /// Production does not refuse one: it reads with `Event::from_stored_leniently`,
-    /// which gives the keys back to be logged, because a rollback to the old site
-    /// may append a key this does not know (`events.feature`).
+    /// which gives the keys back to be logged, so that one such event does not make
+    /// everything built from it unreadable (`events.feature`).
     UnknownKey {
         /// The kind it was kept as.
         kind: Kind,
@@ -61,7 +60,7 @@ pub enum ReadError {
 }
 
 impl ReadError {
-    /// The code of the refusal, which is the same text the TypeScript site uses.
+    /// The code of the refusal.
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
@@ -102,9 +101,8 @@ fn withheld(kind: &str, field: &str) -> bool {
 /// The struct for one kind of event, built a field at a time so that each can
 /// say how it is read and written by its kind of field, which a derive cannot
 /// be told from a name alone. Every event says who caused it and when.
-// The kinds of field a kind of event can name, and the reader of the old site
-// each one mirrors (src/domain/aggregates/**/events/*Events.ts), which is what
-// decides what is accepted:
+// The kinds of field a kind of event can name, each of which decides what is
+// accepted:
 //
 //   text            text()                       a text
 //   number          number(), whole()            a number, whole or not
@@ -231,7 +229,7 @@ macro_rules! kinds {
             }
         )+
 
-        /// A kind of event: one for each name the TypeScript site's registry knows.
+        /// A kind of event: one for each name events are kept by.
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub enum Kind {
             $(
@@ -241,7 +239,7 @@ macro_rules! kinds {
         }
 
         impl Kind {
-            /// Every kind there is, in the order the TypeScript registry names them.
+            /// Every kind there is, in the order they were first named.
             pub const ALL: &'static [Kind] = &[$(Kind::$kind,)+];
 
             /// The name events of this kind are kept under.
@@ -332,9 +330,8 @@ macro_rules! kinds {
 
             /// The event that was kept under `name` as `data`, with the keys it
             /// says that the kind has no field for, in alphabetical order, to be
-            /// said in a log. A rollback to the old site may append a field the
-            /// port does not know, and refusing that event would make everything
-            /// built from it unreadable.
+            /// said in a log. Refusing that event would make everything built from
+            /// it unreadable.
             ///
             /// Reading is not writing: a key left out of what [`Event::data`]
             /// gives back loses nothing that was kept, since an event that was

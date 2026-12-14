@@ -1,20 +1,20 @@
 Feature: Adding a player to a tournament's team
 
-  A team keeps its own players (`Team.feature`), and a player is added to a
+  A team keeps its own players (`team.feature`), and a player is added to a
   team through its tournament, with an id of their own, given by whatever adds
   them, and a person's name. A player in a team represents their team and
-  flies no flag of their own (`TeamPlayer.feature`), so neither is asked for.
+  flies no flag of their own (`team_player.feature`), so neither is asked for.
   What a player in a team is, and what is asked of each of those, is specified
-  with the player (`TeamPlayer.feature`); this says what the tournament and
+  with the player (`team_player.feature`); this says what the tournament and
   the team ask.
 
   The team is found by its id, and an id that is no team's in the tournament
-  is refused. An archived team can only be restored (`Team.feature`), so
+  is refused. An archived team can only be restored (`team.feature`), so
   adding a player to one is refused.
 
   No two players in a tournament's teams have the same id, whichever team
   each is in, since a game in a test names its players by their ids
-  (`gamesInATest.feature`) and a test is between two teams. No two players in
+  (`games_in_a_test.feature`) and a test is between two teams. No two players in
   the one team have the same name, since a reader choosing a player from the
   team could not tell them apart; a name is the same name however it is
   capitalised, and an archived player keeps theirs. Two teams can each have a
@@ -42,10 +42,8 @@ Feature: Adding a player to a tournament's team
   An archived tournament can only be restored (`restore.feature`), so adding a
   player to a team in one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -286,11 +284,11 @@ Feature: Adding a player to a tournament's team
       When the player "Sam Someone" is added to the team "Australia"
       Then the team "Australia"'s player "Sam Someone" has the world ranking name "Samuel Someone"
 
-  Rule: A stream where a team player is added is read as the old site reads it
+  Rule: How a stream where a team player is added is read
 
-    The old site passes over a player kept as added to a team the tournament does not have, and
-    adds one kept to an archived team as it is kept, since what is kept was asked of the team
-    when it was recorded. So does this.
+    A player kept as added to a team the tournament does not have is passed
+    over, and one kept as added to an archived team is added as it is kept,
+    since what is kept was asked of the team when it was recorded. So does this.
 
     Scenario: A player kept as added to a team the tournament does not have is passed over
       And the player "Sam Someone" was kept as added to the team "Australia"

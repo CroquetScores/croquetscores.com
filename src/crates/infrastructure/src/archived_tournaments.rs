@@ -41,14 +41,12 @@ impl ArchivedTournaments {
 // The tournaments of a website that are archived, after a moment where one is given. Compared in
 // whole milliseconds, as the moment is answered to an app: a moment kept with microseconds, as one
 // clamped to the database's clock or set by a migration is, would otherwise be later than itself as
-// it was answered, and be answered again to an app that asks from it. The TypeScript site compares
-// the microseconds, and answers such a tournament again.
+// it was answered, and be answered again to an app that asks from it.
 const ARCHIVED: &str = "website = $1 and archived and archived_at is not null
     and ($2::bigint is null or floor(extract(epoch from archived_at) * 1000)::bigint > $2::bigint)";
 
 // A moment is read as milliseconds, as a moment is held, and the microseconds Postgres keeps
-// dropped rather than rounded, as the TypeScript site's driver drops them, so that both say the
-// same moment to an app.
+// dropped rather than rounded, so that an app is told the moment it was told before.
 fn millis_of(moment: &str) -> String {
     format!("floor(extract(epoch from {moment}) * 1000)::bigint")
 }

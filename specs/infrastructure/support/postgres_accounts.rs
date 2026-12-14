@@ -106,11 +106,11 @@ use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
-use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
@@ -121,8 +121,8 @@ use crate::accounts::{
     Accounts, KeepsAccounts, KeepsCommentaries, KeepsManagerNotes, KeepsTournaments, SeenEmail,
 };
 use crate::database::ScenarioDatabase;
+use crate::imported_passwords::{SCENARIOS_SITE_SALT, old_hash_of};
 use crate::kept_accounts::{KeptAccounts, Store, a_key};
-use crate::old_site::{SCENARIOS_SITE_SALT, old_hash_of};
 use crate::opaque::Opaque;
 
 #[path = "postgres_accounts/games_in_a_request.rs"]
@@ -155,7 +155,7 @@ mod server_log_rows;
 mod postgres_world_rankings;
 
 /// What signing in checks and hashes its passwords with: the application's hasher, which checks
-/// today's hashes and the old site's, and the argon2 it checks with, which counts every check, real
+/// today's hashes and imported ones, and the argon2 it checks with, which counts every check, real
 /// ones and those against no hash alike.
 struct SigningIn {
     argon2: Arc<Argon2id>,
@@ -191,19 +191,15 @@ impl PostgresAccounts {
     /// # Panics
     ///
     /// Where Argon2 or its hashing thread fails while the hasher is made ready. The scenarios' salt
-    /// for the old site's hashes is always one it takes.
+    /// for the imported hashes is always one it takes.
     async fn hasher(&self) -> Arc<ImportedPasswordHasher> {
         let signing_in = self
             .signing_in
             .get_or_init(|| async {
                 let argon2 = Arc::new(Argon2id::default());
-                let old_site = Arc::new(
-                    OldSitePasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt"),
-                );
-                let hasher = Arc::new(ImportedPasswordHasher::new(
-                    Arc::clone(&argon2),
-                    Some(old_site),
-                ));
+                let sha1 =
+                    Arc::new(Sha1PasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt"));
+                let hasher = Arc::new(ImportedPasswordHasher::new(Arc::clone(&argon2), Some(sha1)));
                 hasher.prepare().await.expect("prepared");
                 SigningIn { argon2, hasher }
             })
@@ -412,7 +408,7 @@ impl KeepsAccounts for PostgresAccounts {
         self.signing_in().argon2.asked()
     }
 
-    /// What an account brought over from the old site with `password` is kept with: the old site's
+    /// What an account brought over by the import with `password` is kept with: an imported
     /// hash of it, imported as the site imports one.
     ///
     /// # Panics
@@ -426,7 +422,7 @@ impl KeepsAccounts for PostgresAccounts {
             .expect("imported")
     }
 
-    fn is_the_old_sites(&self, hash: &str) -> bool {
+    fn is_imported(&self, hash: &str) -> bool {
         hash.starts_with(IMPORTED)
     }
 

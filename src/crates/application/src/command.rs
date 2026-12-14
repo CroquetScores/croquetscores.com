@@ -2,11 +2,10 @@
 //!
 //! Both are decided once, at the edge, and handed down with the command. Nothing below the web
 //! layer reads a clock or wonders who is signed in, and a command cannot be made without being
-//! given the moment it was asked for. The TypeScript site refuses one made without a moment
-//! (`Command.RequestedAtMissing`), since nothing there stops it being made; here the type does.
-//! The stamp holds the two where nothing outside can reach them, so a behaviour that moved either
-//! between a command being checked and its events being stamped would leave one request recorded
-//! as two.
+//! given the moment it was asked for. A command cannot be made without a moment; the type sees to
+//! it. The stamp holds the two where nothing outside can reach them, so a behaviour that moved
+//! either between a command being checked and its events being stamped would leave one request
+//! recorded as two.
 
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;

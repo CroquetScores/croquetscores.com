@@ -264,9 +264,9 @@ impl<E: EventStore<Event = Event>> AskToChangeEmailAddressHandler<E> {
 /// asking without the address written into it. An address that has an account already is sent an
 /// email saying so, at the address as its account has it, and nothing is recorded. Either way it
 /// answers the same, so that which addresses have accounts is not found out by asking to move to
-/// them. The two do different work, as the TypeScript site's do: only a reader who knows the
-/// account's password gets that far, and the check of it, slow on purpose and differing by more
-/// from one asking to the next than the two differ, is over before either begins.
+/// them. The two do different work: only a reader who knows the account's password gets that far,
+/// and the check of it, slow on purpose and differing by more from one asking to the next than the
+/// two differ, is over before either begins.
 ///
 /// The new address is one the reader typed, and need not be theirs, so what is written to it is
 /// counted as every other email the site writes to somebody is: by the address and by its account

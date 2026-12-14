@@ -1,7 +1,6 @@
 //! Somebody known to the site by an email address. Registered with nothing but the address, and
 //! given a name and a password only once somebody has shown they read mail there; or brought
-//! over from the old site already named, confirmed and with the old site's hash of their
-//! password.
+//! over by the import already named, confirmed and with an imported hash of their password.
 //!
 //! Every event it records gives the account's own id as its cause: nobody but whoever the account
 //! is can register it, confirm it, sign in to it, give it a password or have it forgotten. Its
@@ -46,12 +45,11 @@ pub enum AccountError {
     /// cannot tell which keys another account has.
     NoSuchApiKey,
     /// A stream that did not begin by registering the account, or bringing it over, is not an
-    /// account's. The old site finds this out when something asks the account where it is
-    /// reached, and throws. Here it is found out when the account is rebuilt, and refused.
+    /// account's. Here it is found out when the account is rebuilt, and refused.
     NotRegistered,
     /// A kept event says something an account cannot be made from: an address, a name, a role, a
-    /// scope, limits or a moment that is not one. Not a code of the old site's, which throws a
-    /// validation refusal or a type error.
+    /// scope, limits or a moment that is not one. Not a code of its own: nothing else refuses
+    /// it.
     Unreadable {
         /// What was wrong with it, for whoever reads a log.
         reason: String,
@@ -59,7 +57,7 @@ pub enum AccountError {
 }
 
 impl AccountError {
-    /// The code of the refusal, which is the old site's where it has one.
+    /// The code of the refusal.
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
@@ -181,18 +179,19 @@ fn role(written: &str) -> Result<Role, AccountError> {
     Role::from_str(written).map_err(|_| unreadable("the role", written))
 }
 
-// A number as the old site's language holds it, which is what limits are made of.
+// A number as JavaScript's `Number` holds it, which is what limits are made of, since that is how
+// they were first kept.
 fn limits_of(per_minute: &Number, per_day: &Number) -> Result<ApiKeyLimits, AccountError> {
     let as_number = |number: &Number| number.as_f64().unwrap_or(f64::NAN);
     ApiKeyLimits::new(as_number(per_minute), as_number(per_day))
         .map_err(|why| unreadable("the limits", why))
 }
 
-// A limit written as the old site writes a number: a whole one without its fraction.
+// A limit written as JavaScript writes a number: a whole one without its fraction.
 fn number_of(limit: f64) -> Number {
     #[expect(
         clippy::cast_possible_truncation,
-        reason = "a whole number that fits is written as one, as the old site's language writes it"
+        reason = "a whole number that fits is written as one, as JavaScript writes it"
     )]
     if limit.fract() == 0.0 && limit.abs() < 9.0e15 {
         Number::from(limit as i64)
@@ -283,8 +282,7 @@ impl AccountState {
                 self.roles.retain(|held| *held != role);
             }
             // A key id is made new each time, so one made twice is not a case the account decides:
-            // as on the old site the later says what the key is, and it is as unrevoked as a key
-            // is when it is made.
+            // the later says what the key is, and it is as unrevoked as a key is when it is made.
             Event::ApiKeyCreated(created) => {
                 let scope = ApiKeyScope::from_str(&created.scope)
                     .map_err(|why| unreadable("the scope", why))?;
@@ -324,9 +322,9 @@ impl AccountState {
                     key.limits = limits;
                 }
             }
-            // What follows being forgotten in a stream is not asked about here, as on the old
-            // site: nothing is appended to a forgotten account's stream, which the version it is
-            // appended at sees to, so a stream is not read that does.
+            // What follows being forgotten in a stream is not asked about here: nothing is
+            // appended to a forgotten account's stream, which the version it is appended at sees
+            // to, so a stream is not read that does.
             Event::AccountForgotten(_) => {
                 self.forgotten = true;
                 // A key is a way in, and none of a forgotten account's may be left one.
@@ -389,9 +387,9 @@ impl Account {
         account
     }
 
-    /// An account the old site had, begun as it was there: called `name`, confirmed, and with
-    /// `password_hash` as the old site made it, so that its owner gets in with the password they
-    /// already have.
+    /// An account brought over by the import, begun as it was before: called `name`, confirmed,
+    /// and with `password_hash` as it was imported, so that its owner gets in with the password
+    /// they already have.
     ///
     /// # Panics
     ///
@@ -464,7 +462,7 @@ impl Account {
         self.state().password_hash.as_deref()
     }
 
-    /// When the account was registered here, or nothing for one brought over from the old site,
+    /// When the account was registered here, or nothing for one brought over by the import,
     /// whose own beginning that site's export does not give: the moment it was brought over would
     /// make a long-standing member look new.
     #[must_use]
@@ -648,8 +646,7 @@ impl Account {
 
     /// That the account is now at `address`, whose keyed hash is `email_address_hash`. Every move
     /// asked for before it is spent by it. The address it has already, however it is written,
-    /// records nothing, and spends nothing either, as on the old site: a link asked for before
-    /// is as good after.
+    /// records nothing, and spends nothing either: a link asked for before is as good after.
     ///
     /// # Errors
     ///
@@ -858,7 +855,7 @@ impl Account {
     /// Never in practice: what is recorded is what an account can apply.
     #[expect(
         clippy::too_many_arguments,
-        reason = "each is a thing the change is told, as the old site's method is told it"
+        reason = "each is a thing the change is told"
     )]
     pub fn create_api_key(
         &mut self,

@@ -1,5 +1,4 @@
-//! A tournament's Rankings tab (`rankings_tab.feature`). The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/view/tabs/rankings/rankings-tab.steps.ts`.
+//! A tournament's Rankings tab (`rankings_tab.feature`).
 //!
 //! Read from the tab's own panel, in the words English gives each key with the test locale's
 //! marks taken off, so that a step says the same thing whatever language the page is in.
@@ -43,7 +42,7 @@ async fn links_called(world: &WebWorld, name: &str) -> usize {
         .unwrap_or_else(|failure| panic!("The tab could not be read: {failure}"))
 }
 
-/// Where the link called `name` leads, read once it is on the page, as Playwright for TypeScript
+/// Where the link called `name` leads, read once it is on the page, as Playwright for JavaScript
 /// waits for it before it reads.
 ///
 /// # Panics
@@ -82,7 +81,7 @@ async fn the_tabs_link_leads_to(world: &mut WebWorld, name: String, path: String
 async fn the_tabs_link_is_at_least_pixels_tall(world: &mut WebWorld, name: String, pixels: u32) {
     let link = link_called(world, &name);
     // Measured once it is on the page, since Playwright for Rust does not wait for it before it
-    // measures, as Playwright for TypeScript does.
+    // measures, as Playwright for JavaScript does.
     attached(&link).await;
     let found = link
         .bounding_box()

@@ -1,6 +1,5 @@
-//! A competition's players, entered by asking (competitionPlayers.feature), as
-//! `competitionPlayers.ts` answers it for the TypeScript site:
-//! `POST /api/v1/tournaments/{id}/competitions/{competition}/players`, with the tournament and the
+//! A competition's players, entered by asking (`competition_players.feature`): `POST
+//! /api/v1/tournaments/{id}/competitions/{competition}/players`, with the tournament and the
 //! competition each named by the part of its id after its kind, so that each is one segment of the
 //! address. It was at `/api/site/tournaments/{id}/competitions/{competition}/players`, and is only
 //! here now. Entering several at once is not: the website's own dialog asks for it at `/api/site`

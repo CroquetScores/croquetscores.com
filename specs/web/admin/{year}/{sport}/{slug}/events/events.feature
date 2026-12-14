@@ -5,7 +5,7 @@ Feature: A tournament's events, in the admin
   event that was kept of a tournament, having pressed Events beside it in the
   list (`tournaments.feature`). It is for finding out how a tournament came to
   be as it is, so it shows what was kept and not what the pages make of it
-  (`EventsOfTournament.feature` says which events, and in what order).
+  (`events_of_tournament.feature` says which events, and in what order).
 
   It is headed by the tournament's name and lists the events oldest first, one
   to a row: when it happened, the kind of event it is, and the stream it was

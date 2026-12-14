@@ -11,8 +11,8 @@
 //! refused. That is asked of the slug itself and not of the title, since a slug
 //! takes accents off.
 //!
-//! Whitespace at either end is taken off as the old site takes it off, so that a
-//! title of nothing but spaces is missing.
+//! Whitespace at either end is taken off, so that a title of nothing but spaces
+//! is missing.
 
 use std::fmt;
 

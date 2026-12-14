@@ -1,9 +1,8 @@
-//! A year's page, as `year.ts` and `yearMonths.ts` are for the TypeScript site: the twelve months
-//! of the year, each closed, and the way to load one month's tournaments alone when it is pressed
-//! (year.feature, yearMonths.feature), with the filter that narrows them to a country, a region of
-//! it and a sport, and the years there are tournaments in as the secondary navigation, with this
-//! one marked among them. How a month's tournaments are drawn, narrowed and sorted is shared with
-//! the home page (`tournament_lists.rs`).
+//! A year's page: the twelve months of the year, each closed, and the way to load one month's
+//! tournaments alone when it is pressed (year.feature, `year_months.feature`), with the filter that
+//! narrows them to a country, a region of it and a sport, and the years there are tournaments in as
+//! the secondary navigation, with this one marked among them. How a month's tournaments are drawn,
+//! narrowed and sorted is shared with the home page (`tournament_lists.rs`).
 //!
 //! A year holds hundreds of tournaments and a reader is after a month's, so the page does not list
 //! them. Loading a year whole on every visit would ask the database for a great deal nobody reads,
@@ -46,7 +45,7 @@ use crate::public::tournament_lists::{
 use crate::site::website_of;
 
 // The page, by its year, and a month's tournaments under it, by the month. Neither is held to
-// being a year or a month by the route, as Fastify's pattern holds it, so each says so itself.
+// being a year or a month by the route, so each says so itself.
 const YEAR_PATH: &str = "/{year}";
 const MONTH_PATH: &str = "/{year}/months/{month}";
 
@@ -396,8 +395,8 @@ pub(crate) async fn month_of(
 
 // What presses on a month, and what sorts the months' tables, do not load the page. A press on a
 // row beyond its link follows the name's link, as the rows of every other table do, since a script
-// put in by innerHTML is not run and so the table's own cannot do it. As `yearMonths.ts` writes
-// it, word for word, comments and all, so that both sites send the same page.
+// put in by innerHTML is not run and so the table's own cannot do it. Word for word, comments and
+// all, as it has always been sent.
 const MONTHS_SCRIPT: &str = r#"
     <script>
       (function () {
@@ -408,9 +407,9 @@ const MONTHS_SCRIPT: &str = r#"
         // opened afterwards begins sorted so too.
         var sorting = null;
         // "keep" is what tells the server the reader pressed a column, to be
-        // remembered by their device (rememberedSorting.ts), and "forget" that
-        // they put the usual order back, as opposed to a month opened with the
-        // sorting it already had.
+        // remembered by their device, and "forget" that they put the usual
+        // order back, as opposed to a month opened with the sorting it already
+        // had.
         function searchFor(pressed) {
           var query = new URLSearchParams(window.location.search);
           if (sorting !== null) query.set("tournaments", sorting);

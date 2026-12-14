@@ -1,12 +1,11 @@
-//! The tournaments a scenario says are already there, made by the site's own control as an
-//! account that is there, and changed the way the form changes one: everything it is, said again,
-//! with what the scenario changed. Known by the name the scenario gave them, and nothing but an id
-//! and a name is kept of them here, the rest being what the site says. The TypeScript harness's was
-//! `specs/web/support/tournaments.ts`.
+//! The tournaments a scenario says are already there, made by the site's own control as an account
+//! that is there, and changed the way the form changes one: everything it is, said again, with what
+//! the scenario changed. Known by the name the scenario gave them, and nothing but an id and a name
+//! is kept of them here, the rest being what the site says.
 //!
-//! What the TypeScript harness leaves undefined, as a region a tournament is in none of, is
-//! `null` here, and is left out of what the site is told, as `JSON.stringify` leaves an
-//! undefined out: a request that said `null` would say something the scenario did not.
+//! What is not given, as a region a tournament is in none of, is `null` here, and is left
+//! out of what the site is told: a request that said `null` would say something the
+//! scenario did not.
 
 // The steps that say who changed a tournament ignore who it was, since the control is told as its
 // manager, and cucumber's attribute hands every captured argument on by its name in code of its
@@ -59,8 +58,7 @@ fn refused(what: &str, answer: &Answer) -> ! {
     );
 }
 
-// Each of `more` said over what is there, in order, as the TypeScript harness's spreads say it,
-// with what is left undefined left out.
+// Each of `more` said over what is there, in order, with what is not given left out.
 fn spread(onto: &mut Map<String, Value>, more: &Map<String, Value>) {
     for (key, value) in more {
         onto.insert(key.clone(), value.clone());
@@ -362,9 +360,9 @@ async fn has_renamed_the_tournament(
     renamed: String,
 ) {
     change_tournament(world, &name, &changes(json!({ "name": renamed }))).await;
-    // Known by both names, as the TypeScript harness knows it. There the two names hold one
-    // object, so a change made by either is seen by both; here each holds a copy, which is the
-    // same until a scenario changes it by one name and then by the other, which none does.
+    // Known by both names. There the two names hold one object, so a change made by either is
+    // seen by both; here each holds a copy, which is the same until a scenario changes it by
+    // one name and then by the other, which none does.
     let found = found_named(world, &name).clone();
     world.tournaments.insert(renamed, found);
 }

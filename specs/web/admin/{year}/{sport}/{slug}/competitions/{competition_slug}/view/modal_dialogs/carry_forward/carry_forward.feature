@@ -3,9 +3,9 @@ Feature: What a competition's player carries forward is changed in a modal dialo
 
   A manager says what a player brings into a competition from play it did not
   score by pressing "Carry Forward" on the player's row of the competition's
-  Players tab (`competition-players-tab.feature`). That opens the carry
+  Players tab (`competition_players_tab.feature`). That opens the carry
   forward dialog over the page. It asks for the six counts of a carry forward
-  (`CarryForward.feature`): matches won and lost, games won and lost, and
+  (`carry_forward.feature`): matches won and lost, games won and lost, and
   hoops for and against.
 
   It is a modal dialog, as the player dialog is (`player.feature`): it sits
@@ -32,13 +32,13 @@ Feature: What a competition's player carries forward is changed in a modal dialo
   typed on a phone's keypad of numbers.
 
   What is refused is said beneath the count it is about, by the refusal's code
-  (`CarryForward.feature`): a count below 0, or one that is not a whole
-  number. A count is read as the digits typed, so one typed any other way,
-  such as "1e2", is not taken as the number it could be read as, but refused
-  as not a whole number. What was typed stays typed so that it can be put right, the reader
-  is taken to the first count refused, nothing refused is kept, and the dialog
-  stays open. A refusal about no one count, such as a competition archived
-  while the dialog was open, is said above the fields.
+  (`carry_forward.feature`): a count below 0, or one that is not a whole number.
+  A count is read as the digits typed, so one typed any other way, such as
+  "1e2", is not taken as the number it could be read as, but refused as not a
+  whole number. What was typed stays typed so that it can be put right, the
+  reader is taken to the first count refused, nothing refused is kept, and the
+  dialog stays open. A refusal about no one count, such as a competition
+  archived while the dialog was open, is said above the fields.
 
   The admin draws the dialog itself, so every scenario here runs scripts, and
   it is read on a phone's width, as the rest of the admin is.

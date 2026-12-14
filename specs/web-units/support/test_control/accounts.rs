@@ -31,7 +31,7 @@ async fn the_accounts_are_counted(world: &mut TestControlSite, address: String) 
     world.asked = Some(path);
 }
 
-/// What a counting answered, which the TypeScript steps read without its status, as these do.
+/// What a counting answered, read without its status.
 ///
 /// # Panics
 ///
@@ -122,8 +122,8 @@ async fn the_name_of_the_account_is_asked_for(world: &mut TestControlSite, addre
     world.asked = Some(path);
 }
 
-// Asserted here, as the TypeScript steps assert it, since a role taken away from an account that
-// was never given it would be taken away from nothing, and the scenario would say nothing.
+// Asserted here, since a role taken away from an account that was never given it would be taken
+// away from nothing, and the scenario would say nothing.
 /// Has the control give the account for `address` the role `role`, and checks that it did.
 ///
 /// # Panics
@@ -141,8 +141,7 @@ async fn the_role_is_given_through_the_control(
     world.answer = Some(answer);
 }
 
-// Not asserted, as the TypeScript steps do not assert it, since it is what the scenario's `Then`
-// is about.
+// Not asserted, since it is what the scenario's `Then` is about.
 /// Asks the control to take the role `role` away from the account for `address`.
 ///
 /// # Panics
@@ -171,8 +170,8 @@ async fn with_a_role(world: &mut TestControlSite, body: Value) -> Answer {
         .await
 }
 
-// Asserted where it sets a scenario up, where the TypeScript steps do not assert it, since a second
-// Google account refused for want of a first would read as the refusal the scenario is about.
+// Asserted where it sets a scenario up, since a second Google account refused for want of a first
+// would read as the refusal the scenario is about.
 /// Has the control link the account for `address` to the Google account `subject`, and checks that
 /// it did.
 ///
@@ -223,8 +222,8 @@ async fn linked(world: &mut TestControlSite, address: &str, subject: &str) -> An
         .await
 }
 
-// Asserted, as the TypeScript steps assert it, since the email the scenario then looks for would
-// be missing for a refusal as much as for a link not sent.
+// Asserted, since the email the scenario then looks for would be missing for a refusal as much
+// as for a link not sent.
 /// Has the control ask for the account for `address` to be forgotten, and checks that it did.
 ///
 /// # Panics
@@ -247,8 +246,7 @@ async fn forgetting_is_asked_for_through_the_control(world: &mut TestControlSite
     world.answer = Some(answer);
 }
 
-// Asserted, as the TypeScript steps assert it, since a scenario that says an account was forgotten
-// says it of one that was.
+// Asserted, since a scenario that says an account was forgotten says it of one that was.
 /// Has the control forget the account for `address`, and checks that it did.
 ///
 /// # Panics
@@ -266,10 +264,10 @@ async fn forgotten_through_the_control(world: &mut TestControlSite, address: Str
     world.answer = Some(answer);
 }
 
-// Not asserted, as the TypeScript steps do not assert it, since a scenario may ask for a session
-// the site has none to give. The session given, where one is, is kept for the steps that ask
-// whose it is, and for the profile page. With the token of a site given one, and with none where
-// the site was given none, since a site given none is asked as any reader would ask it.
+// Not asserted, since a scenario may ask for a session the site has none to give. The session
+// given, where one is, is kept for the steps that ask whose it is, and for the profile page.
+// With the token of a site given one, and with none where the site was given none, since a site
+// given none is asked as any reader would ask it.
 /// Asks the control for a session for `address`, and keeps the session it gives.
 ///
 /// # Panics
@@ -339,8 +337,8 @@ async fn the_profile_page_is_asked_for_with_no_session(world: &mut TestControlSi
     the_profile_page_is_asked_for(world, None).await;
 }
 
-/// Sent somewhere else, by any of the ways a site sends a reader on, as the TypeScript step holds
-/// it: where to is the profile page's to say, in its own feature.
+/// Sent somewhere else, by any of the ways a site sends a reader on: where to is the profile
+/// page's to say, in its own feature.
 ///
 /// # Panics
 ///
@@ -379,7 +377,7 @@ async fn an_account_is_made_through_the_control(world: &mut TestControlSite, add
 }
 
 /// With the token of a site given one, and the cookie written into the query of `path`, one of the
-/// control's addresses for sessions, as a form's field is, as the TypeScript steps ask it.
+/// control's addresses for sessions, as a form's field is.
 ///
 /// # Panics
 ///
@@ -468,8 +466,7 @@ fn account_told(world: &TestControlSite) -> Value {
         .expect("the answer names an account, or none")
 }
 
-/// Held to the account's id as the control tells it when asked what the account is called, as the
-/// TypeScript steps hold it.
+/// Held to the account's id as the control tells it when asked what the account is called.
 ///
 /// # Panics
 ///
@@ -484,8 +481,7 @@ async fn the_account_told_is(world: &mut TestControlSite, address: String) {
 }
 
 /// The id of the account for `address`, as the control tells it when asked what the account is
-/// called, as the TypeScript steps find it. Asked without keeping the answer, which is the step's
-/// that asks.
+/// called. Asked without keeping the answer, which is the step's that asks.
 ///
 /// # Panics
 ///
@@ -514,8 +510,7 @@ fn no_account_is_told(world: &mut TestControlSite) {
     assert_eq!(account_told(world), Value::Null);
 }
 
-/// With the token of a site given one, and the address written into the query as `to`, as the
-/// TypeScript steps ask it.
+/// With the token of a site given one, and the address written into the query as `to`.
 ///
 /// # Panics
 ///
@@ -531,8 +526,7 @@ async fn the_emails_queued_are_asked_for(world: &mut TestControlSite, address: S
     world.asked = Some(path);
 }
 
-// Not asserted, as the TypeScript steps do not assert it, since it is what the scenario's `Then` is
-// about.
+// Not asserted, since it is what the scenario's `Then` is about.
 /// Tells the control that `times` askings for a way back in were made from `ip_address` `minutes`
 /// minutes ago.
 ///
@@ -558,8 +552,8 @@ async fn askings_are_said_to_have_been_made(
     );
 }
 
-// Asserted, as the TypeScript steps assert it, since the email the scenario then looks for would
-// be missing for a refusal as much as for a link not sent.
+// Asserted, since the email the scenario then looks for would be missing for a refusal as much
+// as for a link not sent.
 /// Has the control ask for a way back in to the account for `address`, and checks that it did.
 ///
 /// # Panics
@@ -601,9 +595,8 @@ async fn the_password_is_checked_for(
     );
 }
 
-/// What the control said of a password. Its status is asserted, where the TypeScript steps read the
-/// body alone, so that an account the control did not find fails as that and not as a field
-/// missing.
+/// What the control said of a password. Its status is asserted, so that an account the control did
+/// not find fails as that and not as a field missing.
 ///
 /// # Panics
 ///
@@ -615,8 +608,7 @@ fn checked(world: &TestControlSite) -> Value {
     serde_json::from_slice(&answer.body).expect("the answer tells of a password")
 }
 
-// Both asserted together, as the TypeScript step asserts them, since each is half of what the step
-// says.
+// Both asserted together, since each is half of what the step says.
 /// Checks that the control told the password matches and does not need making again.
 ///
 /// # Panics
@@ -651,8 +643,7 @@ fn the_password_is_told_not_to_match(world: &mut TestControlSite) {
     assert_eq!(said["matches"].as_bool(), Some(false), "{said}");
 }
 
-// Not asserted, as the TypeScript steps do not assert it, since it is what the scenario's `Then` is
-// about.
+// Not asserted, since it is what the scenario's `Then` is about.
 /// Tells the control that `times` emails of the kind `kind` were written to `address` `minutes`
 /// minutes ago.
 ///
@@ -684,8 +675,8 @@ async fn emails_are_said_to_have_been_written(
     );
 }
 
-/// The emails the control told of. Its status is asserted, where the TypeScript steps read the body
-/// alone, so that a call the control did not answer fails as that and not as a list missing.
+/// The emails the control told of. Its status is asserted, so that a call the control did not
+/// answer fails as that and not as a list missing.
 ///
 /// # Panics
 ///
@@ -701,8 +692,8 @@ fn emails_told(world: &TestControlSite) -> Vec<Value> {
         .expect("a list of emails")
 }
 
-// Three assertions to one step, as the TypeScript step has them, since the step names one email of
-// one kind with one link, and each is part of the one thing it says.
+// Three assertions to one step, since the step names one email of one kind with one link, and each
+// is part of the one thing it says.
 /// Checks that the control told of one email, of the kind `kind`, with a link in it.
 ///
 /// # Panics
@@ -758,9 +749,8 @@ fn an_email_of_the_kind_is_among_those_told(world: &mut TestControlSite, kind: S
     );
 }
 
-/// What the control told of an account. Its status is asserted, where the TypeScript steps read the
-/// body alone, so that an account the control did not find fails as that and not as a field
-/// missing.
+/// What the control told of an account. Its status is asserted, so that an account the control did
+/// not find fails as that and not as a field missing.
 ///
 /// # Panics
 ///
@@ -772,7 +762,7 @@ fn told(world: &TestControlSite) -> Value {
     serde_json::from_slice(&answer.body).expect("the answer tells of an account")
 }
 
-/// Told as text, which an id always is, where the TypeScript step asks only that one is there.
+/// Told as text, which an id always is.
 ///
 /// # Panics
 ///

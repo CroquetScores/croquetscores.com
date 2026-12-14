@@ -8,10 +8,6 @@ Feature: What one of an account's keys is known by
   A key's id is not the key. The id is shown in lists and used to revoke, so it says nothing
   that would let anybody act as the key.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, and the port
-  has to read and write the same ids, since an id is kept in every event that names the thing
-  and read by the old site after a rollback.
-
   Rule: An api key id names a key
 
     Scenario: A new api key id begins with "api-key/"

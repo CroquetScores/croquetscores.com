@@ -1,6 +1,6 @@
 //! Where the API tells of a thing, which is the `href` every answer of it gives, and where the
-//! public site shows it, which is its `uri`, as `hrefs.ts` says them for the TypeScript site. Held
-//! here so that a list and the thing it lists say the same of it.
+//! public site shows it, which is its `uri`. Held here so that a list and the thing it lists say
+//! the same of it.
 
 use croquetscores_application::world_ranking_lists::WorldRankingSport;
 

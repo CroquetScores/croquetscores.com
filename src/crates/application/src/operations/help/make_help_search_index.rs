@@ -31,18 +31,19 @@ impl std::error::Error for Unread {
     }
 }
 
-// Where a page is, in the units the TypeScript site's strings are made of, which is what its sort
-// compares. Not by locale, which orders the same words differently from one machine or release to
-// the next, and not by Rust's own order of characters, which differs above U+FFFF: the sites keep
-// one index, and a fingerprint each made differently would have each make it again after the other.
+// Where a page is, in UTF-16 units, which is what the sort compares, so that the fingerprint is the
+// one already kept. Not by locale, which orders the same words differently from one machine or
+// release to the next, and not by Rust's own order of characters, which differs above U+FFFF: the
+// sites keep one index, and a fingerprint each made differently would have each make it again after
+// the other.
 fn place_of(page: &HelpPageToSearch) -> Vec<u16> {
     format!("{}/{}", page.tag, page.name)
         .encode_utf16()
         .collect()
 }
 
-// The pages as the TypeScript site writes them before it hashes them, in the order of its keys,
-// which a map would not keep.
+// The pages as they are written before they are hashed, in the order of their keys, which a map
+// would not keep, so that the fingerprint is the one already kept.
 fn written(pages: &[HelpPageToSearch]) -> String {
     let each = pages.iter().map(|page| {
         format!(

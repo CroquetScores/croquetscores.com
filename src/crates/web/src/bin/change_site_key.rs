@@ -1,8 +1,7 @@
 //! `npm run db:change-site-key`, with the new key in `NEW_ACCOUNT_ENCRYPTION_KEY` and the key the
 //! site is using now in `ACCOUNT_ENCRYPTION_KEY`, as it is for the site: keeps every account's key,
 //! and every email waiting with no account, with the new key, in one transaction, so that a change
-//! that fails leaves every key as it was (`changing_the_site_key.feature`), as
-//! `scripts/change-site-key.mjs` does for the TypeScript site. It rewrites no event.
+//! that fails leaves every key as it was (`changing_the_site_key.feature`). It rewrites no event.
 //!
 //! The new key comes from the environment and not from an argument, which would be kept in the
 //! shell's history and shown to anyone listing processes.

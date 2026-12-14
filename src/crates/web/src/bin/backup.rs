@@ -1,8 +1,8 @@
 //! `npm run db:backup`: has `pg_dump` write the events, the accounts' keys and the world ranking
 //! players of the website's database (`WEBSITE_DATABASE_URL`, which is only read) to a file of
 //! `DATABASE_BACKUP_FOLDER`, named for the moment it began, and emails
-//! `ADMINISTRATOR_EMAIL_ADDRESS` how it went (`backup_cli.feature`), as `scripts/backup.mjs` does
-//! for the TypeScript site. Run from a scheduled task on the administrator's own computer.
+//! `ADMINISTRATOR_EMAIL_ADDRESS` how it went (`backup_cli.feature`). Run from a scheduled task on
+//! the administrator's own computer.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.

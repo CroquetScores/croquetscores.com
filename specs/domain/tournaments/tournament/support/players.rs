@@ -255,8 +255,7 @@ fn the_player_was_updated_to_be_known_as(world: &mut Tournaments, name: String, 
     });
 }
 
-/// Kept as nothing asked of the tournament would have kept it, which is what the old site is held
-/// to reading.
+/// Kept as nothing asked of the tournament would have kept it, which the site is held to reading.
 ///
 /// # Panics
 ///
@@ -451,7 +450,7 @@ fn the_last_thing_kept_has_the_player(world: &mut Tournaments, thing: String, ke
         let written = kept.parse::<f64>().expect("an order");
         Number::from_f64(written)
             .map(|number| {
-                // A whole number is written as one, as the old site writes it.
+                // A whole number is written as one, as the events keep it.
                 if number.as_f64().is_some_and(|value| value.fract() == 0.0) {
                     #[expect(
                         clippy::cast_possible_truncation,

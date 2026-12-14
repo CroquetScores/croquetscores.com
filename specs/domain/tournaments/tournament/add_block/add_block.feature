@@ -4,22 +4,22 @@ Feature: Adding a block to a tournament
   players who each play the others, ranked by what they win. A block is added
   with an id of its own, given by whatever adds it, a competition name, and
   how many games each match in it is the best of. A block's best-of may be
-  even, as a best-of may (`BestOf.feature`). It may also say how many rounds
-  it is played in (`Rounds.feature`), each pair of its players meeting in as
+  even, as a best-of may (`best_of.feature`). It may also say how many rounds
+  it is played in (`rounds.feature`), each pair of its players meeting in as
   many matches as there are rounds, and a block always says.
 
   What the tournament holds of each competition is a reference to it
-  (`CompetitionReference.feature`), and this says what the tournament gives
+  (`competition_reference.feature`), and this says what the tournament gives
   the reference of a competition it adds. What is said here is said of every
-  kind of competition, and adding a knockout (`addKnockout.feature`) or a
-  Swiss (`addSwiss.feature`) says again only enough of it to show that it
+  kind of competition, and adding a knockout (`add_knockout.feature`) or a
+  Swiss (`add_swiss.feature`) says again only enough of it to show that it
   holds for them too.
 
   No two competitions in a tournament have the same id. No two have the same
   name either, since a player looking for their games could not tell them
   apart; a name is the same however it is capitalised, and an archived
   competition keeps the name it was renamed to when it was archived
-  (`archiveCompetition.feature`), as an archived player keeps theirs, so the
+  (`archive_competition.feature`), as an archived player keeps theirs, so the
   name it had is free to use again.
 
   A competition is found within its tournament by a slug made from its name,
@@ -34,16 +34,14 @@ Feature: Adding a block to a tournament
   lowest first. The first competition added is given 10,000, and each after it
   10,000 more than the highest order there is, so that a competition can later
   be put between two others without either of them moving. An archived
-  competition is listed after them all (`archiveCompetition.feature`), but
+  competition is listed after them all (`archive_competition.feature`), but
   keeps its order and still counts, so no order is given twice.
 
   An archived tournament can only be restored (`restore.feature`), so adding a
   competition to one is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -124,8 +122,8 @@ Feature: Adding a block to a tournament
   Rule: A block goes by the tie break it is added with
 
     A block's players who are level on matches won are told apart by its tie
-    break (`TieBreak.feature`). A block added with none goes by net games then
-    net hoops then who beat who (`TieBreak.feature`).
+    break (`tie_break.feature`). A block added with none goes by net games then
+    net hoops then who beat who (`tie_break.feature`).
 
     Scenario: A block added with no tie break goes by net games then net hoops then who beat who
       Given a stream where a tournament was created as "Spring Open"
@@ -285,11 +283,11 @@ Feature: Adding a block to a tournament
 
   Rule: A block cannot be added to a tournament played by teams
 
-    A tournament played by teams is played as tests (`addTest.feature`), whose
+    A tournament played by teams is played as tests (`add_test.feature`), whose
     games are between teams' players, and a block's players are the
     tournament's own, which it has none of (`add_player.feature`). The same is
-    said of a knockout (`addKnockout.feature`) and a Swiss
-    (`addSwiss.feature`).
+    said of a knockout (`add_knockout.feature`) and a Swiss
+    (`add_swiss.feature`).
 
     Scenario: Adding a block to a tournament played by teams is refused
       Given a stream where a tournament was created in the format "Teams"
@@ -299,9 +297,9 @@ Feature: Adding a block to a tournament
 
   Rule: A stream with a block added that cannot be read is refused
 
-    The old site refuses to read what was kept when a block added in it has an id, a name, a
-    slug, an order, a best-of, a number of rounds, a tie break or a moment that is not what
-    adding one would have made, and so does this, whole, rather than making half of a
+    What was kept is refused, whole, when a block added in it has an id, a name,
+    a slug, an order, a best-of, a number of rounds, a tie break or a moment
+    that is not what adding one would have made, rather than making half of a
     tournament from what could be read.
 
     Scenario Outline: A block added that cannot be read is refused
@@ -326,8 +324,9 @@ Feature: Adding a block to a tournament
   Rule: A stream where a competition is added under an id the tournament has keeps one competition under it
 
     Nothing asked of a tournament adds a competition under an id it has
-    (`Tournament.CompetitionAlreadyAdded`), but a stream kept by something else could say it,
-    and the old site reads it as the later competition in place of the earlier.
+    (`Tournament.CompetitionAlreadyAdded`), but a stream kept by something else
+    could say it, and it is read as the later competition in place of the
+    earlier.
 
     Scenario: A block added again under the same id is the one competition under it
       Given a stream where a tournament was created as "Spring Open"

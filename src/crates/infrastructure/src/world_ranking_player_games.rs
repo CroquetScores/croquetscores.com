@@ -1,7 +1,6 @@
 //! The games of each world ranking player of a sport, read from what the competitions' and
-//! tournaments' read models already keep, as `WorldRankingPlayerGames.ts` reads them for the
-//! TypeScript site (`worldRankingPlayerGames.feature` of the API), so nothing is projected for it
-//! and nothing is asked of the events.
+//! tournaments' read models already keep (`world_ranking_player_games.feature` of the API),
+//! so nothing is projected for it and nothing is asked of the events.
 //!
 //! A tournament's players are kept with the id of the world ranking player they are
 //! (`ac_world_ranking_id` or `gc_world_ranking_id`, by the sport), which is found by the name the
@@ -160,8 +159,7 @@ impl WorldRankingPlayerGamesKept for WorldRankingPlayerGames {
         // latest it knows. One restored after is not told again, since nothing marks the moment.
         //
         // The moments are read as milliseconds and the microseconds Postgres keeps are dropped
-        // rather than rounded, as the TypeScript site's driver drops them, so that both say the
-        // same moment to an app.
+        // rather than rounded, so that an app is told the moment it was told before.
         let rows: Vec<GameRow> = sqlx::query_as(AssertSqlSafe(format!(
             "with mine as (
                select e.competition_id, e.entry_id as side_id

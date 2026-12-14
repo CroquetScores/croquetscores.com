@@ -1,6 +1,5 @@
 //! Whether a failure is the database being out of reach, as opposed to the database being there
-//! and refusing what it was asked (`database_unavailable.feature`), as `unreachable.ts` tells it for
-//! the TypeScript site.
+//! and refusing what it was asked (`database_unavailable.feature`).
 //!
 //! The second is a mistake in what the site asked, and calling it unreachable would tell a reader
 //! to try again later about something trying again will not mend. So this names what is
@@ -24,7 +23,7 @@ const SQL_STATES: [&str; 9] = [
 // What Postgres says, under a code too general to be taken for this on its own: 55000 is any
 // object not being in the state a statement needs, and this is what it says for a database that
 // has been closed to connections, which is not 57P03 whatever its name would suggest. Found by
-// taking one away, as the TypeScript site found it, and not read from the documentation.
+// taking one away, and not read from the documentation.
 const POSTGRES_SAYINGS: [&str; 4] = [
     "is not currently accepting connections",
     "the database system is starting up",

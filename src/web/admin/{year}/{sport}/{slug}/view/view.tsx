@@ -22,13 +22,13 @@ import { standardHelp, teamsHelp } from "../../../../helpAddress.js";
 
 // A tournament's page (view.feature): headed by its name, with what there is
 // to run in six tabs beneath it, and the section bar leading to its
-// competitions' pages above (TournamentSections.feature). The tabs are parts
+// competitions' pages above (tournament_sections.feature). The tabs are parts
 // of the one page
 // rather than pages of their own, so they have no addresses: the page opens on
 // the first the reader is offered, and choosing another leaves the address as
 // it was. A manager is offered all six, where the tournament counts towards
 // the world rankings, and one fewer where it does not, since only one that
-// counts has a rankings file (rankings-tab.feature). A scorer is offered the
+// counts has a rankings file (rankings_tab.feature). A scorer is offered the
 // Competitions tab alone. A tournament played by teams has teams and tests where a Standard
 // one has players and competitions, so its tabs are Teams, Tests, Notes,
 // Managers, Scorers and Rankings, and a scorer is offered Tests alone. Each tab says
@@ -132,7 +132,7 @@ const offeredTo = ({
     ? [playedByTeams ? "teams" : "players"]
     : [];
   // The managers besides, to write to them, and to read and not change them
-  // (managers-tab.feature): the one tab of the managers' an officer has,
+  // (managers_tab.feature): the one tab of the managers' an officer has,
   // whether or not it scores.
   const managers: readonly Tab[] = mayWriteToManagers ? ["managers"] : [];
   // The rankings last, for an officer, who takes the games from the file for

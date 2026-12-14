@@ -1,6 +1,6 @@
-//! Sending an email by handing it to a mail server over SMTP (`smtp_email_sender.feature`), which
-//! is how the old site and the TypeScript site send their email, through Brevo's relay. It is what
-//! stands in for the file email sender wherever the email is to leave the machine.
+//! Sending an email by handing it to a mail server over SMTP (`smtp_email_sender.feature`),
+//! through Brevo's relay. It is what stands in for the file email sender wherever the email is to
+//! leave the machine.
 
 use std::time::{Duration, SystemTime};
 

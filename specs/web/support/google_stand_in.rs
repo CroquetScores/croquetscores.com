@@ -1,6 +1,5 @@
 //! What stands in for Google in a scenario: a server of the run's own that plays Google's part in
-//! OpenID Connect, saying whatever the scenario has Google say. The TypeScript harness's was
-//! `specs/web/support/googleStandIn.ts`.
+//! OpenID Connect, saying whatever the scenario has Google say.
 //!
 //! It answers where Google answers — the page a reader is sent to, the endpoint a code is
 //! exchanged at, and the keys a token is checked with — and signs what it says with a key made for
@@ -73,7 +72,7 @@ enum NameSaid {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[expect(
     dead_code,
-    reason = "a way the stand-in can misbehave, as the TypeScript one can, that no scenario asks for yet"
+    reason = "a way the stand-in can misbehave that no scenario asks for yet"
 )]
 pub enum Signing {
     /// With a key the stand-in does not publish.
@@ -86,7 +85,7 @@ pub enum Signing {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[expect(
     dead_code,
-    reason = "a way the stand-in can misbehave, as the TypeScript one can, that no scenario asks for yet"
+    reason = "a way the stand-in can misbehave that no scenario asks for yet"
 )]
 pub enum Nonce {
     /// Another one.
@@ -99,7 +98,7 @@ pub enum Nonce {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[expect(
     dead_code,
-    reason = "a way the stand-in can misbehave, as the TypeScript one can, that no scenario asks for yet"
+    reason = "a way the stand-in can misbehave that no scenario asks for yet"
 )]
 pub enum Keys {
     /// Not at all: it hangs up.
@@ -612,8 +611,8 @@ async fn serve(mut stream: TcpStream, at: String) {
     let Some(request) = read_request(&mut stream).await else {
         return;
     };
-    // What went wrong in answering is said back, as the TypeScript harness says it, so that the
-    // site's refusal and the log name it.
+    // What went wrong in answering is said back, so that the site's refusal and the log name
+    // it.
     let said = answer(&request, &at).unwrap_or_else(|failure| Answer::Said {
         status: 500,
         headers: Vec::new(),

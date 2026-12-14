@@ -1,13 +1,12 @@
 @postgres
 Feature: A commentary on a tournament, for anybody to read
 
-  A commentary's page shows its title, its writer and its comments
-  (`commentary.feature` of the TypeScript site). The application answers
-  them: the commentary's title; the name its writer is called now, since a
-  commentary is one writer's account of the play (`start.feature`); and
-  every comment in it that has not been deleted, in the order it was written,
-  the first written first, so that it reads from the start as the play did
-  (`add_comment.feature`).
+  A commentary's page shows its title, its writer and its comments. The
+  application answers them: the commentary's title; the name its writer is
+  called now, since a commentary is one writer's account of the play
+  (`start.feature`); and every comment in it that has not been deleted, in
+  the order it was written, the first written first, so that it reads from
+  the start as the play did (`add_comment.feature`).
 
   Each comment is answered with what a reader is shown of it: its id, which
   editing or deleting it names; what it says, in Markdown, as it was typed;
@@ -42,14 +41,12 @@ Feature: A commentary on a tournament, for anybody to read
 
   The tournament's subtitle is answered with it, in Markdown as it is kept
   (`tournament_subtitle.feature`), since every page of a tournament shows it
-  beneath its name in the header (`layout.feature` of the TypeScript site).
-  A tournament with no subtitle is answered with none.
+  beneath its name in the header. A tournament with no subtitle is answered
+  with none.
 
-  So are its manager's notes, each by its id with when it last changed
-  (`PublicManagerNotesOfTournament.feature` of the TypeScript site), since
-  every page of a tournament marks its Notes section while a reader has a
-  note there they have not read as it is now (`notes.feature` of the
-  TypeScript site).
+  So are its manager's notes, each by its id with when it last changed,
+  since every page of a tournament marks its Notes section while a reader
+  has a note there they have not read as it is now.
 
   So are its commentaries, each by its id with when it last changed
   (`commentaries_by_tournament.feature`), since every page of a tournament

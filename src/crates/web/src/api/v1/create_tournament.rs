@@ -1,6 +1,6 @@
-//! `POST /api/v1/tournaments`: a tournament created (createTournament.feature), as
-//! `createTournament.ts` answers it for the TypeScript site. What the new tournament page sends, and
-//! the same for an app. It was at `/api/site/tournaments`, and is only here now.
+//! `POST /api/v1/tournaments`: a tournament created (`create_tournament.feature`).
+//! What the new tournament page sends, and the same for an app. It was at
+//! `/api/site/tournaments`, and is only here now.
 
 use std::sync::Arc;
 

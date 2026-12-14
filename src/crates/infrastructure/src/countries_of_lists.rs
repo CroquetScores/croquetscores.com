@@ -5,12 +5,12 @@
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::country::Country;
 
-// Kept as the old sites had it, stray spaces and all, since the lookups match against it as it is,
-// and the golf croquet list's codes were found in it.
+// Kept, stray spaces and all, since the lookups match against it as it is, and the golf croquet
+// list's codes were found in it.
 //
-// Each country's two-letter code, three-letter code and name in capitals, prepared by the old
-// sites from http://www.worldatlas.com/aatlas/ctycodes.htm. The countries of the United Kingdom at
-// the end have a three-letter code alone.
+// Each country's two-letter code, three-letter code and name in capitals, prepared from
+// http://www.worldatlas.com/aatlas/ctycodes.htm. The countries of the United Kingdom at the end
+// have a three-letter code alone.
 const COUNTRIES: &[(Option<&str>, &str, &str)] = &[
     (Some("AF"), "AFG", "AFGHANISTAN"),
     (Some("AL"), "ALB", "ALBANIA"),
@@ -255,7 +255,7 @@ const COUNTRIES: &[(Option<&str>, &str, &str)] = &[
     (None, "WAL", "WALES"),
 ];
 
-// The flags the old sites showed for these, whatever the table above says.
+// The flags shown for these, whatever the table above says.
 const FLAGS_BY_REPRESENTING: &[(&str, &str)] = &[
     ("nz", "nz"),
     ("usa", "us"),
@@ -281,9 +281,9 @@ fn country_named(
     COUNTRIES.iter().find(|(_, _, called)| *called == upper)
 }
 
-// The name of the flag the old sites showed beside a player representing `representing`, or
-// nothing where they showed none: one of the few they knew by name, or a country found by its
-// three-letter code, its two-letter code, or its name, in any case.
+// The name of the flag shown beside a player representing `representing`, or nothing where
+// there is none: one of the few known by name, or a country found by its three-letter code,
+// its two-letter code, or its name, in any case.
 fn old_flag_of(representing: &str) -> Option<String> {
     let lower = representing.to_lowercase();
     if let Some((_, flag)) = FLAGS_BY_REPRESENTING

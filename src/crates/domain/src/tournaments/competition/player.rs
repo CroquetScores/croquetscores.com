@@ -22,7 +22,7 @@ pub enum CompetitionPlayerError {
 }
 
 impl CompetitionPlayerError {
-    /// The code of the rule broken, named as the old site names it.
+    /// The code of the rule broken, named.
     #[must_use]
     pub fn code(self) -> &'static str {
         match self {

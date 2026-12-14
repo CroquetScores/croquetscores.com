@@ -18,7 +18,7 @@ async fn asked(world: &mut WebWorld, url: &str) {
         .await
         .unwrap_or_else(|failure| panic!("{url} was not answered: {failure}"));
     let headers = response.headers().clone();
-    // Read to the end, as the TypeScript harness reads it, so the connection is left clean.
+    // Read to the end, so the connection is left clean.
     let _ = response.bytes().await;
     world.keep(Headers(headers));
 }

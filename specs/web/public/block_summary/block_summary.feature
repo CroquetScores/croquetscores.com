@@ -11,7 +11,7 @@ Feature: A block's summary ranks its players
   their name, leading to their own page, what they represent and their flag.
   A withdrawn player's row says they have withdrawn, and their name is struck
   through, since their games count for nothing
-  (`PublicBlockOfTournament.feature`). Beside them are the matches they have
+  (`public_block_of_tournament.feature`). Beside them are the matches they have
   won, headed "Wins", and the matches they have lost, headed "Losses", then,
   where a match is the best of more than one game, their net games, headed
   "Net Games", and their net hoops, headed "Net Hoops", each of two words on two
@@ -22,9 +22,9 @@ Feature: A block's summary ranks its players
   as Advantage Golf Croquet, net hoops are headed "Net SF%" in place, as they
   are on the grid (`block.feature`).
 
-  The rows are the players ranked (`PublicBlockOfTournament.feature`): by the
+  The rows are the players ranked (`public_block_of_tournament.feature`): by the
   share of their decided matches they have won, and those level on that as the
-  block's tie break says (`placingsOfBlock.feature`). Beneath the table the
+  block's tie break says (`placings_of_block.feature`). Beneath the table the
   page says it is ranked by the share of matches won, and that a tournament's
   own regulations may place its players otherwise, since a ranking that claimed
   to be the final placings would be wrong for any tournament whose
@@ -32,7 +32,7 @@ Feature: A block's summary ranks its players
 
   At the end of each row is the player's place, headed "#": "1" for the first,
   and "=2" where others share second, as players do who cannot be told apart
-  (`placingsOfBlock.feature`). A withdrawn player has no place, so theirs is
+  (`placings_of_block.feature`). A withdrawn player has no place, so theirs is
   blank. Beneath the table, where any players are level on the matches they
   have won, the page says how they are told apart, as the grid does
   (`block.feature`).

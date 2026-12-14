@@ -1,6 +1,5 @@
 //! The pair dialog (`pair.feature`), open over a tournament's Players tab. What opens the tab and
-//! reads its list is the tab's (`players_tab.steps.rs`); these are what this dialog adds. The
-//! TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/pair/pair.steps.ts`.
+//! reads its list is the tab's (`players_tab.steps.rs`); these are what this dialog adds.
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

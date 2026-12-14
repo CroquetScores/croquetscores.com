@@ -12,13 +12,11 @@ Feature: Adding a knockout that takes the losers of another knockout's round
   in the knockout, so the last round cannot be named.
 
   Players are not set in a losers knockout by hand: they are put there as the
-  matches of the round are decided (`enterLoser.feature` of the
+  matches of the round are decided (`enter_loser.feature` of the
   competition's). A knockout added in the usual way is not a losers knockout.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

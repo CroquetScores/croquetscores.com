@@ -37,8 +37,7 @@ struct Help {
 }
 
 /// The tag and the rules of a language, by the name of its folder of the help. Only the languages
-/// the scenarios write in: the Rust port has no list of the site's languages yet, and these are
-/// what the TypeScript site's list says of them.
+/// the scenarios write in, as the site's list of its languages says of them.
 ///
 /// # Panics
 ///

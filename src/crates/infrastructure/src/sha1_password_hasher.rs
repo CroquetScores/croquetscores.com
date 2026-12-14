@@ -1,13 +1,13 @@
-//! Checking a password the way the old site did, for the accounts brought over from it, and nothing
-//! more: it is used only to check a password against a hash imported from the old site, and goes
-//! when none are left.
+//! Checking a password against an imported SHA-1 hash, for the accounts brought over by the import,
+//! and nothing more: it is used only to check a password against an imported hash, and goes when
+//! none are left.
 //!
-//! The old site hashed a password with SHA-1, over the account's own salt followed by the password
-//! with a salt shared by the whole site added to its end, the password written as UTF-16 with the low
-//! byte first. The account's salt is sixteen random bytes. It kept the two together in one string of
-//! 52 characters: the first 4 characters of the salt in base64, then the 28 of the hash, then the
-//! other 20 of the salt. The old site did nothing to a password before hashing it, so neither does
-//! this.
+//! The sites the import came from hashed a password with SHA-1, over the account's own salt
+//! followed by the password with a salt shared by the whole site added to its end, the password
+//! written as UTF-16 with the low byte first. The account's salt is sixteen random bytes. It kept
+//! the two together in one string of 52 characters: the first 4 characters of the salt in base64,
+//! then the 28 of the hash, then the other 20 of the salt. They did nothing to a password before
+//! hashing it, so neither does this.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -16,7 +16,7 @@ use base64::engine::general_purpose::STANDARD;
 use croquetscores_domain::refused::Refused;
 use sha1::{Digest, Sha1};
 
-/// An old hash as the old site kept it, taken apart.
+/// An old hash, taken apart.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OldHash {
     /// The account's salt, in base64.
@@ -30,7 +30,7 @@ fn is_base64(text: &str) -> bool {
         .all(|byte| byte.is_ascii_alphanumeric() || byte == b'+' || byte == b'/')
 }
 
-/// Whether `salt` is shaped as the old site's salts are: sixteen bytes in base64.
+/// Whether `salt` is shaped as the imported passwords' salts are: sixteen bytes in base64.
 #[must_use]
 pub fn is_old_salt(salt: &str) -> bool {
     salt.len() == 24 && salt.ends_with("==") && is_base64(&salt[..22])
@@ -51,20 +51,20 @@ fn same(one: &[u8], other: &[u8]) -> bool {
             == 0
 }
 
-/// The old site's hasher, with its site-wide salt, counting the passwords put through it.
+/// The SHA-1 hasher, with its site-wide salt, counting the passwords put through it.
 #[derive(Debug)]
-pub struct OldSitePasswordHasher {
+pub struct Sha1PasswordHasher {
     site_salt: String,
     asked: AtomicUsize,
 }
 
-impl OldSitePasswordHasher {
-    /// The old site's hasher with the site-wide salt `site_salt`, a setting like any other secret.
+impl Sha1PasswordHasher {
+    /// The SHA-1 hasher with the site-wide salt `site_salt`, a setting like any other secret.
     ///
     /// # Errors
     ///
-    /// `OldSitePassword.SaltMissing` when there is none, or it is only spaces: every hash the old
-    /// site made has it in, and none could be checked without it.
+    /// `Sha1Password.SaltMissing` when there is none, or it is only spaces: every imported hash
+    /// has it in, and none could be checked without it.
     pub fn new(site_salt: Option<&str>) -> Result<Self, Refused> {
         match site_salt {
             Some(salt) if !salt.trim().is_empty() => Ok(Self {
@@ -72,20 +72,19 @@ impl OldSitePasswordHasher {
                 asked: AtomicUsize::new(0),
             }),
             _ => Err(Refused::new(
-                "OldSitePassword.SaltMissing",
-                "OldSitePassword.SaltMissing",
+                "Sha1Password.SaltMissing",
+                "Sha1Password.SaltMissing",
             )),
         }
     }
 
-    /// `kept`, as the old site kept it, taken apart into its salt and its hash.
+    /// `kept`, taken apart into its salt and its hash.
     ///
     /// # Errors
     ///
-    /// `OldSitePassword.Unreadable` for anything the old site could not have kept.
+    /// `Sha1Password.Unreadable` for anything the import could not have kept.
     pub fn read(&self, kept: &str) -> Result<OldHash, Refused> {
-        let unreadable =
-            || Refused::new("OldSitePassword.Unreadable", "OldSitePassword.Unreadable");
+        let unreadable = || Refused::new("Sha1Password.Unreadable", "Sha1Password.Unreadable");
         if kept.len() != 52 || !kept.is_ascii() {
             return Err(unreadable());
         }
@@ -97,13 +96,14 @@ impl OldSitePasswordHasher {
         Ok(OldHash { salt, hash })
     }
 
-    /// The hash the old site would have made of `password` with the account's `salt`, in base64.
+    /// The hash the SHA-1 hasher would have made of `password` with the account's `salt`, in
+    /// base64.
     #[must_use]
     pub fn hash_of(&self, password: &str, salt: &str) -> String {
         self.asked.fetch_add(1, Ordering::Relaxed);
         let mut sha1 = Sha1::new();
-        // A salt that is not base64 is not the old site's, and adds nothing, so the hash made is
-        // one nothing matches.
+        // A salt that is not base64 is not an imported one, and adds nothing, so the hash made
+        // is one nothing matches.
         sha1.update(STANDARD.decode(salt).unwrap_or_default());
         let salted = format!("{password}{}", self.site_salt);
         for unit in salted.encode_utf16() {
@@ -112,11 +112,11 @@ impl OldSitePasswordHasher {
         STANDARD.encode(sha1.finalize())
     }
 
-    /// Whether `password` is the one the old site hashed as `kept`.
+    /// Whether `password` is the one hashed as `kept`.
     ///
     /// # Errors
     ///
-    /// `OldSitePassword.Unreadable` for anything the old site could not have kept.
+    /// `Sha1Password.Unreadable` for anything the import could not have kept.
     pub fn check(&self, password: &str, kept: &str) -> Result<bool, Refused> {
         let OldHash { salt, hash } = self.read(kept)?;
         Ok(same(

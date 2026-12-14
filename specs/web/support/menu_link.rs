@@ -1,5 +1,4 @@
-//! The link in the header's navigation by its word. The TypeScript harness's was
-//! `specs/web/support/menuLink.ts`.
+//! The link in the header's navigation by its word.
 
 /// The selector for the link in the header's navigation called `label`. A link drawn as a
 /// picture, as the way home is, keeps its word in a span for a reader who cannot see the picture,

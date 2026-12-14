@@ -1,12 +1,12 @@
 Feature: Moving a competition's player up or down
 
-  A competition lists its players lowest order first (`enterPlayer.feature`),
+  A competition lists its players lowest order first (`enter_player.feature`),
   and that order is the order a knockout is drawn in and a block is listed in.
   A manager puts them in the order that suits the competition by moving one up
   or down a place at a time.
 
   A player is moved as a tournament's competition is
-  (`moveCompetition.feature`): given the order halfway between the orders of
+  (`move_competition.feature`): given the order halfway between the orders of
   the two they now come between, rounded down, so that nothing else moves, and
   a player dragged further than a place will be put the same way. Moving up is
   putting them just before the player above, and moving down just after the
@@ -20,16 +20,16 @@ Feature: Moving a competition's player up or down
   players playing does not show them where the others are, so moving a place
   passes over them: the player above or below is the nearest one who has not
   withdrawn. A withdrawn player is put last when they withdraw
-  (`withdrawPlayer.feature`), but a player entered after them can come after
+  (`withdraw_player.feature`), but a player entered after them can come after
   them, so one can lie between two players playing. Their order still counts,
   so the room between two players ends at a withdrawn one lying between them.
   A withdrawn player can only have their withdrawal reversed
-  (`CompetitionPlayer.feature`), so moving one is refused.
+  (`competition/player.feature`), so moving one is refused.
 
   Moving the first player up, or the last down, records nothing, because there
   is nowhere for them to go.
 
-  A knockout is drawn in the competition's order (`addGame.feature`), so once
+  A knockout is drawn in the competition's order (`add_game.feature`), so once
   it has a game in use, moving a player is refused. An archived game fixes
   nothing. Whatever asks
   says what kind of competition it is; the scenarios here are about a block
@@ -37,18 +37,16 @@ Feature: Moving a competition's player up or down
 
   A scenario that does not say what order a tournament player has gives the
   tournament players it names orders 10,000 apart, in the order it first
-  names them (`enterPlayer.feature`).
+  names them (`enter_player.feature`).
 
-  A bye is nobody (`enterPlayer.feature`), and every bye has the same id, so
+  A bye is nobody (`enter_player.feature`), and every bye has the same id, so
   a bye is moved by its place in the competition's order rather than by its
   id: the bye with the order it has. It moves as a player does, past players
   and byes alike, and a knockout with a game has its byes fixed as it has its
   players.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

@@ -1,5 +1,5 @@
-//! A question put to the help, and the pages that answer it, as `helpSearch.ts` answers it for the
-//! TypeScript site (`help_search.feature`, and helpSearch.feature against the running site).
+//! A question put to the help, and the pages that answer it (`help_search.feature`, and
+//! `help_search.feature` against the running site).
 //!
 //! Asked by the API, for the panel's script, and by the first page of the help, for its form, and
 //! answered here once for both, so that the two cannot give different answers.
@@ -44,8 +44,8 @@ pub const HELP_SEARCH_FIELD: &str = "question";
 /// Where the API answers a question.
 pub const HELP_SEARCH_API_PATH: &str = "/api/site/help/search";
 
-/// Why a question was not answered: there was none, or it was too long to be one. Named by the
-/// codes the TypeScript site names them by, which is what a program is answered with.
+/// Why a question was not answered: there was none, or it was too long to be one. Named by
+/// codes, which is what a program is answered with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HelpQuestionRefused {
     /// No question was asked.
@@ -195,8 +195,7 @@ pub fn help_address(name: &str) -> String {
 /// Only a request that asks something is counted: opening the help is not asking it, and a reader
 /// is never turned away from the help for reading it. The address is the one `trusted_proxies` say
 /// a request is to be read as coming from (`trusted_proxy.rs`), and the count is kept in this
-/// process by the machine's clock, as the site's files are counted (assets.rs) and as the
-/// TypeScript site's rate limiter counts these.
+/// process by the machine's clock, as the site's files are counted (assets.rs) and.
 ///
 /// A layer, and so it covers only the routes already on the router: laid once the help and the
 /// API are on it.
@@ -222,10 +221,9 @@ where
 }
 
 /// The question a request to the first page of the help asks by its form, from the query of its
-/// address: nothing where nothing was typed, or where the field was sent more than once, which
-/// Fastify reads as a list and the TypeScript site as no question. Read here once, for the page
-/// that searches and for the limit that counts the searches, so that they cannot disagree about
-/// which requests ask a question.
+/// address: nothing where nothing was typed, or where the field was sent more than once. Read
+/// here once, for the page that searches and for the limit that counts the searches, so that
+/// they cannot disagree about which requests ask a question.
 #[must_use]
 pub fn question_asked(query: Option<&str>) -> String {
     let mut typed = form_urlencoded::parse(query.unwrap_or_default().as_bytes())
@@ -240,9 +238,7 @@ pub fn question_asked(query: Option<&str>) -> String {
 /// Whether a request by `method` to `path`, with `query` after it, asks the help a question: by the
 /// API, or by the form on the first page, which answers it at /help with any number of slashes
 /// after it, written as they are or as codes, and when asked only for its headers as well, since
-/// the search is run all the same. The TypeScript site's limit counts only GET at /help itself, so
-/// that a question asked at /help/ or by HEAD is answered there and not counted; this counts every
-/// request that is answered.
+/// the search is run all the same. This counts every request that is answered.
 #[must_use]
 pub fn asks_a_question(method: &Method, path: &str, query: Option<&str>) -> bool {
     (method == Method::POST && path == HELP_SEARCH_API_PATH)
@@ -322,10 +318,9 @@ async fn limited(
 }
 
 // Refused as a failure whose status it chose, so that it is answered as errors.rs answers any
-// other, a page with the site's shell or the API's shape, as the TypeScript site's limit is
-// answered by its handler of errors; with no code, since the TypeScript site gives it none; and
-// logged as information, since an address that has used its allowance is nothing to look at. The
-// answer that says to wait is for the one who asked, now, and is kept by nothing.
+// other, a page with the site's shell or the API's shape; with no code; and logged as
+// information, since an address that has used its allowance is nothing to look at. The answer
+// that says to wait is for the one who asked, now, and is kept by nothing.
 fn told_to_wait(wait: Duration) -> Response {
     // In whole seconds, rounded up, so that a reader who waits as long as they are told is let
     // through.

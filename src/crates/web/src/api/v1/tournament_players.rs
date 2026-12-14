@@ -1,7 +1,7 @@
-//! A tournament's players, added by asking (tournamentPlayers.feature), as `tournamentPlayers.ts`
-//! answers it for the TypeScript site: `POST /api/v1/tournaments/{id}/players`, with the tournament
-//! named by the part of its id after `tournament/`, so that it is one segment of the address. It was
-//! at `/api/site/tournaments/{id}/players`, and is only here now.
+//! A tournament's players, added by asking (`tournament_players.feature`): `POST
+//! /api/v1/tournaments/{id}/players`, with the tournament named by the part of its id after
+//! `tournament/`, so that it is one segment of the address. It was at
+//! `/api/site/tournaments/{id}/players`, and is only here now.
 
 use std::sync::Arc;
 

@@ -100,8 +100,7 @@ impl TournamentsArchivedHandler {
     }
 }
 
-// Each refused in the order the TypeScript site checks them, so that a request wrong in two ways is
-// told the same of it by both.
+// Each refused in a fixed order, so that a request wrong in two ways is always told the same of it.
 fn checked(query: &TournamentsArchived) -> Result<(), Failure> {
     if !is_whole(query.page) {
         return Err(refused(

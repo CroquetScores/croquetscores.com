@@ -1,8 +1,8 @@
 //! `GET /api/v1/ac/world-ranking-players/{id}/games` and the same at `/gc/`: the games a world
-//! ranking player has played, for apps (`ac/world-ranking-player-games/worldRankingPlayerGames.feature`
-//! and its golf croquet twin in `gc/`), as `worldRankingPlayerGames.ts` answers them for the
-//! TypeScript site. Asked and answered as the list of the players is (`world_ranking_players.rs`), so
-//! that an app that reads one reads the other.
+//! ranking player has played, for apps
+//! (`ac/world-ranking-player-games/world_ranking_player_games.feature` and its golf croquet
+//! twin in `gc/`). Asked and answered as the list of the players is
+//! (`world_ranking_players.rs`), so that an app that reads one reads the other.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -186,7 +186,7 @@ async fn games(
 }
 
 // The query `asked` makes of the games of `player_id`, or the answer that refuses it, each checked
-// in the order the TypeScript site checks them.
+// in a fixed order.
 fn asked_of(
     sport: WorldRankingSport,
     player_id: String,

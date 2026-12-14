@@ -1,7 +1,6 @@
 //! The public API's answers about a competition: its standings and its games (`standings.feature`,
-//! `games.feature`), and the competition itself (`competition.feature`), asked as an app asks: plain
-//! requests, with the key as a bearer token when it has one. The TypeScript was
-//! `specs/web/api/v1/competition/competition.steps.ts`.
+//! `games.feature`), and the competition itself (`competition.feature`), asked as an app asks:
+//! plain requests, with the key as a bearer token when it has one.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 

@@ -9,8 +9,6 @@ Feature: Putting things in order, and moving them
   number and does the same sum to find where something goes, so they are
   stated here once rather than for each kind.
 
-  This is the old site's behaviour, and the port has to give the same order for
-  the same list, since what is kept is read by the old site after a rollback.
   An order is checked as a number that may not be whole, because that is what
   arrives from a command, and is kept as a whole number.
 
@@ -61,8 +59,8 @@ Feature: Putting things in order, and moving them
   Rule: Something put last after the highest order there can be is given one that is refused
 
     The orders run out at the most the platform holds exactly. The sum is not
-    stopped there, as the old site's is not: it gives a number that the rules
-    for an order then refuse, so whoever keeps the order is the one to say no.
+    stopped there: it gives a number that the rules for an order then refuse,
+    so whoever keeps the order is the one to say no.
 
     Scenario: The highest order there can be
       Given something listed at 9007199254740991
@@ -72,10 +70,10 @@ Feature: Putting things in order, and moving them
   Rule: Something moved past another is given an order in the room beyond it
 
     A place that is not in the list is not something that can be moved, and
-    whoever moves something always has one that is. The old site does not refuse
-    it, and the port answers the same, so that the same list gives the same
-    order: moving up past the end gives what putting last would, which can be an
-    order already given, and moving down gives nothing.
+    whoever moves something always has one that is. It is not refused, so that
+    the same list always gives the same order: moving up past the end gives what
+    putting last would, which can be an order already given, and moving down
+    gives nothing.
 
     Scenario Outline: Moving past a neighbour with room
       Given things listed at 10000, 20000 and 30000

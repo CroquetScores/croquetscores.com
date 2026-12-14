@@ -1,8 +1,8 @@
 //! Asking `pg_dump`, the program Postgres comes with, for a copy of some tables of a database
 //! (`pg_dump.feature`).
 //!
-//! What is asked of it is what the TypeScript site asks, argument for argument, so that a file
-//! either site has made is the same kind of file, and either can restore what the other backed up.
+//! What is asked of it is the same every time, argument for argument, so that every backup is the
+//! same kind of file, and any of them can be restored.
 
 use std::collections::BTreeMap;
 use std::fmt;

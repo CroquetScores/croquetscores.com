@@ -12,11 +12,10 @@
 //! where it has none of them. A choice made in the footer is kept in a cookie and outranks the
 //! browser, as the theme's does.
 //!
-//! It is decided once, as a request arrives. The TypeScript site does that with a decoration of
-//! Fastify's request and a hook; here it is a layer over the router, which keeps what it decided
-//! in the request's extensions, and the answer's, where [`speaking_of`] reads it. A layer, as
-//! `reader.rs` is one, so that a page and what answers its failure, which is laid outside the
-//! pages and sees only the answer, are drawn in the same language.
+//! It is decided once, as a request arrives. It is a layer over the router, which keeps what it
+//! decided in the request's extensions, and the answer's, where [`speaking_of`] reads it. A
+//! layer, as `reader.rs` is one, so that a page and what answers its failure, which is laid
+//! outside the pages and sees only the answer, are drawn in the same language.
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -60,10 +59,8 @@ pub struct Language {
 /// # Panics
 ///
 /// Where two entries are for the same thing, since one of them would otherwise be lost without
-/// a word said. The TypeScript catalogues refuse a key written twice by hand, being object
-/// literals, but not one written by hand that a name taken from the domain then overwrites;
-/// here neither is let through, and every language's feature reads its catalogue, so a
-/// catalogue with one fails there before a page could.
+/// a word said. No key written twice is let through, and every language's feature reads its
+/// catalogue, so a catalogue with one fails there before a page could.
 pub fn words<K: Into<String>, V: Into<String>>(entries: impl IntoIterator<Item = (K, V)>) -> Words {
     let mut words = Words::new();
     for (key, said) in entries {
@@ -135,8 +132,7 @@ impl Speaking<'_> {
     /// # Panics
     ///
     /// Where neither the language nor the one it falls back to has words for `key`, which is a
-    /// mistake in whatever asked, as the TypeScript site's `say` throws for it. Whoever cannot
-    /// be sure asks `knows` first.
+    /// mistake in whatever asked. Whoever cannot be sure asks `knows` first.
     #[must_use]
     pub fn say(&self, key: &str, fill: &HashMap<&str, &str>) -> String {
         let words = self
@@ -146,10 +142,10 @@ impl Speaking<'_> {
     }
 }
 
-// Each `{name}` in `words` filled from `fill`. A name is the ASCII letters, digits and
-// underscores the TypeScript site's `\w` takes, so a brace around anything else, such as a
-// Greek word, is left as written; and a brace that does not close a name is passed over one
-// character at a time, so that `{{name}` still fills the second.
+// Each `{name}` in `words` filled from `fill`. A name is ASCII letters, digits and
+// underscores, as `\w` takes them, so a brace around anything else, such as a Greek word,
+// is left as written; and a brace that does not close a name is passed over one character
+// at a time, so that `{{name}` still fills the second.
 fn filled_in(words: &str, fill: &HashMap<&str, &str>) -> String {
     let mut said = String::with_capacity(words.len());
     let mut rest = words;
@@ -184,9 +180,9 @@ pub const LANGUAGE_COOKIE: &str = "language";
 // equals, the order the browser gave them is kept. A browser that will take anything has asked
 // for nothing in particular, so `*` is left out.
 fn asked_for(headers: &HeaderMap) -> Vec<String> {
-    // Read across every header of the name, as Node joins them for the TypeScript site, and
-    // leniently, as Node reads a header byte by byte: a tag written beyond plain ASCII names no
-    // language the site offers, and is no reason to lose those beside it that do.
+    // Read across every header of the name, and leniently, byte by byte: a tag written beyond
+    // plain ASCII names no language the site offers, and is no reason to lose those beside it
+    // that do.
     let header = headers
         .get_all(ACCEPT_LANGUAGE)
         .iter()
@@ -212,9 +208,8 @@ fn asked_for(headers: &HeaderMap) -> Vec<String> {
 
 // A weight as HTTP has a browser write it, digits and a point. Anything else is one nobody can
 // read, and counts for nothing; Rust would otherwise read "inf" and "NaN" as numbers, which no
-// browser means as a weight. The TypeScript site reads it with JavaScript's Number, which takes a
-// weight written with an exponent, such as 5e-1, as well; no browser writes one, and HTTP does
-// not allow it, so it is read here as the nonsense it would be.
+// browser means as a weight. A weight written with an exponent, such as 5e-1, is not taken: no
+// browser writes one, and HTTP does not allow it, so it is read here as the nonsense it would be.
 fn weight_of(written: &str) -> f64 {
     let written = written.trim();
     let readable = !written.is_empty()
@@ -320,8 +315,7 @@ async fn spoken_to(offered: Arc<[Language]>, mut request: Request, next: Next) -
     request.extensions_mut().insert(spoken.clone());
     let mut response = next.run(request).await;
     // Kept on the answer as well, since whatever is laid outside this layer, such as what answers
-    // a failure with a page, sees the answer and not the request this layer handed on. Fastify's
-    // error handler is handed the request, which is why the TypeScript site needs no such thing.
+    // a failure with a page, sees the answer and not the request this layer handed on.
     response.extensions_mut().insert(spoken);
     response
 }
@@ -330,12 +324,11 @@ async fn spoken_to(offered: Arc<[Language]>, mut request: Request, next: Next) -
 ///
 /// # Panics
 ///
-/// Where the request was never spoken to: see [`speak_to_requests`]. The TypeScript site answers
-/// a request that failed before its hook in the site's first language, since Fastify can fail to
-/// read a request before any hook is run. Nothing reaches a route here without passing the
-/// layers over it, so a request with none was put on a router without the layer laid over it: a
-/// mistake in putting the site together, and not something a reader sent, and there is no
-/// language here to fall back to, since the languages offered are kept with what was decided.
+/// Where the request was never spoken to: see [`speak_to_requests`]. Nothing reaches a route
+/// here without passing the layers over it, so a request with none was put on a router without
+/// the layer laid over it: a mistake in putting the site together, and not something a reader
+/// sent, and there is no language here to fall back to, since the languages offered are kept
+/// with what was decided.
 #[must_use]
 pub fn speaking_of(extensions: &Extensions) -> Speaking<'_> {
     let spoken = extensions

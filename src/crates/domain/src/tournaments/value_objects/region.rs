@@ -59,8 +59,8 @@ struct Candidate {
 
 type RegionRule = FieldRule<Candidate, RegionField, RegionCode>;
 
-// Letters of any alphabet, since the old site made its codes from the regions' own names,
-// "cór" and "únlr" among them.
+// Letters of any alphabet, since the codes were made from the regions' own names, "cór"
+// and "únlr" among them.
 static REGIONS: Validator<Candidate, RegionField, RegionCode> = Validator::new(
     &[
         RegionRule {
@@ -119,7 +119,7 @@ impl Region {
         })
     }
 
-    /// How it is known within its country: the code the old site gave it.
+    /// How it is known within its country: the code it was first given.
     #[must_use]
     pub fn code(&self) -> &str {
         &self.code

@@ -1,8 +1,8 @@
-//! The public API's list of the golf croquet world ranking players (`world_ranking_players.feature`),
-//! asked as an app asks: plain requests, with the key as a bearer token when it has one. What the
-//! answers about a page, a mark and a date say is read by the steps the tournaments' list already
-//! has (`tournaments.steps.rs`), which are not about tournaments in how they read. The TypeScript was
-//! `specs/web/api/v1/gc/world-ranking-players/worldRankingPlayers.steps.ts`.
+//! The public API's list of the golf croquet world ranking players
+//! (`world_ranking_players.feature`), asked as an app asks: plain requests, with the key as a
+//! bearer token when it has one. What the answers about a page, a mark and a date say is read by
+//! the steps the tournaments' list already has (`tournaments.steps.rs`), which are not about
+//! tournaments in how they read.
 use std::collections::HashMap;
 
 use cucumber::{given, then, when};
@@ -346,7 +346,7 @@ async fn says_where_the_api_tells_of_its_games(world: &mut WebWorld, name: Strin
 
 #[then(expr = "the golf croquet world ranking player {string} says it is not archived")]
 async fn says_it_is_not_archived(world: &mut WebWorld, name: String) {
-    // Said as null, and not left out, as the TypeScript's strict equality with null holds it.
+    // Said as null, and not left out.
     assert_eq!(field_of(world, &name, "archivedAt"), Some(&Value::Null));
 }
 
@@ -354,7 +354,7 @@ async fn says_it_is_not_archived(world: &mut WebWorld, name: String) {
 // running from the moment the scenario set it.
 #[then(expr = "the golf croquet world ranking player {string} says it is archived")]
 async fn says_it_is_archived(world: &mut WebWorld, name: String) {
-    // Anything but null, as the TypeScript's strict inequality with null allows.
+    // Anything but null.
     let archived = field_of(world, &name, "archivedAt");
     assert_ne!(archived, Some(&Value::Null), "{archived:?}");
 }

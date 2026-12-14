@@ -3,8 +3,7 @@ Feature: The help's pictures are taken of the site in each language
 
   The guide for tournament managers shows the screens it talks about, and
   each language's guide shows them in its own words. The pictures are taken
-  by the program croquetscores-help-screenshots, in place of
-  scripts/help-screenshots.mjs for the TypeScript site, run by hand with the
+  by the program croquetscores-help-screenshots, run by hand with the
   language folders of docs/help to take them in, such as "welsh".
 
   It works the way a manager does. It makes a database of its own and runs

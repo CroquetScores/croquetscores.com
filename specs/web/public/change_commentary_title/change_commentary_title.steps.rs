@@ -1,6 +1,5 @@
 //! The pencil beside a commentary's title, in a real browser. The page it leads to is a dialog,
-//! typed in and sent as the page that starts a commentary is (`start_commentary.steps.rs`). The
-//! TypeScript steps were `specs/web/public/change-commentary-title/changeCommentaryTitle.steps.ts`.
+//! typed in and sent as the page that starts a commentary is (`start_commentary.steps.rs`).
 use cucumber::then;
 use playwright_rs::AriaRole;
 use playwright_rs::Locator;

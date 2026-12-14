@@ -1,7 +1,6 @@
 //! The player dialog (`player.feature`), open over a tournament's page. What finds a field, presses
 //! a button and reads a modal dialog is shared with the admin's other forms and dialogs; these are
-//! what the player dialog adds. The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/player/player.steps.ts`.
+//! what the player dialog adds.
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -381,7 +380,7 @@ async fn the_list_of_flags_has_lines_drawn_in_it(world: &mut WebWorld, count: us
 }
 
 // A line is drawn after a flag when the next thing in the list is one. The flag is read as a
-// pattern, as the TypeScript reads it, and not escaped.
+// pattern, and not escaped.
 #[then(expr = "a line is drawn in the list of flags after {string}")]
 async fn a_line_is_drawn_in_the_list_of_flags_after(world: &mut WebWorld, flag: String) {
     flags_offered(world).await;
@@ -578,7 +577,7 @@ async fn every_word_in_the_player_dialog_but_the_players_name(world: &mut WebWor
 // Laid out ----------------------------------------------------------------------
 
 // Measured once it is on the page, since Playwright for Rust does not wait for it before it
-// measures, as Playwright for TypeScript does.
+// measures, as Playwright for JavaScript does.
 async fn box_of(found: &Locator, what: &str) -> Option<BoundingBox> {
     attached(found).await;
     found
@@ -684,7 +683,7 @@ pub async fn player_called(
 }
 
 // What is kept of a player, once it is as the scenario says: the tab settled, then asked again
-// until it is, as the TypeScript's player is found and its part compared.
+// until it is.
 async fn kept_as<T: PartialEq + std::fmt::Debug>(
     world: &WebWorld,
     tournament: &str,

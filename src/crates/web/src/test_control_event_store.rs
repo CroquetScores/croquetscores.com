@@ -10,11 +10,11 @@
 //! ([`ReadsRefusable`]), and named by the composition root (server.rs). What is here says which
 //! requests are the API's, and lets a scenario say whether to refuse.
 //!
-//! What `testControlEventStore.ts` does with a Fastify hook and a plugin of routes is two layers
-//! here, as the security headers are (`security_headers.rs`). The control is a layer and not a route
-//! so that a call without the token goes on to the router as if nothing had seen it, and is
-//! answered by whatever the router answers for an address it does not have: a route of its own
-//! would have to imitate that answer, and could be told from it the moment the two differed.
+//! It is two layers, as the security headers are (`security_headers.rs`). The control is a layer
+//! and not a route so that a call without the token goes on to the router as if nothing had seen
+//! it, and is answered by whatever the router answers for an address it does not have: a route
+//! of its own would have to imitate that answer, and could be told from it the moment the two
+//! differed.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -45,8 +45,7 @@ pub trait ReadsRefusable: Send + Sync + 'static {
 // Where the control is called, under the prefix every call to the control is made to.
 const API_READS: &str = "/__test/event-store/api-reads";
 
-// More than whether to refuse could ever be written in. The TypeScript site's limit on a body,
-// which is Fastify's.
+// More than whether to refuse could ever be written in. The API's limit on a body.
 const BODY_LIMIT: usize = 1024 * 1024;
 
 /// The router given, with each request to the API marked for everything it goes on to do until its
@@ -75,7 +74,7 @@ where
 }
 
 // The path alone, and whole segments of it: /api/v1-notes is not the API, and a query string does
-// not make a request something else. The path is as it was sent, as Fastify's url is.
+// not make a request something else. The path is as it was sent.
 fn is_to_the_api(path: &str) -> bool {
     path == "/api/v1" || path.starts_with("/api/v1/")
 }
@@ -111,8 +110,7 @@ where
 }
 
 // Whether to refuse, as the body says it in JSON, and nothing done where it does not say. A body
-// that is not JSON, or too large to be read, says nothing, which the TypeScript site answers with a
-// failure of Fastify's own rather than this one: either way the call is refused and nothing is
+// that is not JSON, or too large to be read, says nothing: the call is refused and nothing is
 // changed, which is all a scenario needs to be told.
 async fn told(store: &dyn ReadsRefusable, json: bool, body: Body) -> Response {
     let read = if json {

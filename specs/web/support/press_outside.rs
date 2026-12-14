@@ -1,5 +1,4 @@
-//! A press of the page itself, and of nothing on it. The TypeScript harness's was
-//! `specs/web/support/pressOutside.ts`.
+//! A press of the page itself, and of nothing on it.
 use super::world::WebWorld;
 
 /// Presses the corner of the window, two pixels in: a place no menu's panel reaches and where a

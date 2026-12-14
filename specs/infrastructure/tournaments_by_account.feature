@@ -2,11 +2,10 @@
 Feature: Finding the tournaments an account has a part in
 
   The admin lists the tournaments a reader manages or scores, one year at a
-  time, and offers the years they have tournaments in (the TypeScript site's
-  `tournaments.feature` of the admin). Neither can replay every tournament's
-  events to find out, so a read model keeps the answer: a table of
-  tournaments by account, kept by a projection as tournaments are created and
-  changed, and asked by a query.
+  time, and offers the years they have tournaments in. Neither can replay
+  every tournament's events to find out, so a read model keeps the answer: a
+  table of tournaments by account, kept by a projection as tournaments are
+  created and changed, and asked by a query.
 
   A tournament has a row for each account with a part in it, saying whether
   that account manages it or scores it. What the list shows of a tournament,
@@ -35,11 +34,10 @@ Feature: Finding the tournaments an account has a part in
 
   An account that administers the site is listed every tournament on the
   website, as a manager of each, since it may do to every one what a manager
-  may (the TypeScript site's `administrators.feature`). What the list shows of
-  a tournament is held once for it whoever has a part in it, so every
-  tournament is asked for from that, in the same order and by the same year
-  as an account's own, and its years are those any tournament on the website
-  starts in.
+  may. What the list shows of a tournament is held once for it whoever has a
+  part in it, so every tournament is asked for from that, in the same order
+  and by the same year as an account's own, and its years are those any
+  tournament on the website starts in.
 
   The API asks what a key may do in a tournament by the tournament's id and
   the account the key acts as (`what_a_key_may_do_in_tournament.feature`):
@@ -56,16 +54,15 @@ Feature: Finding the tournaments an account has a part in
   is what an id that is no tournament's is too.
 
   One recorded as made a scorer while it managed the tournament is held as a
-  scorer, though the tournament still counts it as a manager, because the
-  TypeScript site holds it so and the two sites keep the one table, so they
-  must write the same rows. Neither site lets a manager be made a scorer, so
-  only something recorded before that was refused, or brought over from the
-  old site, could say it; mending it is for both sites at once.
+  scorer, though the tournament still counts it as a manager, as the rows
+  already kept hold it. The site does not let a manager be made a scorer, so
+  only something recorded before that was refused, or brought over by the
+  import, could say it.
 
   A row last changed when the account was given the part it has, and no later
-  than now, since an event may say it happened after it was written, as those
-  imported from the old sites did. An account given the part it already has
-  is not changed by it.
+  than now, since an event may say it happened after it was written, as
+  imported ones did. An account given the part it already has is not changed
+  by it.
 
   The projection is safe to run twice, as rebuilding the read models does.
   Each tournament is one stream and nothing in one tournament's row depends on
@@ -315,11 +312,10 @@ Feature: Finding the tournaments an account has a part in
   Rule: The country, the region and the sport of a tournament are held, for the admin to narrow its list by
 
     The admin narrows a reader's list by country, region and sport, and
-    offers only those the list holds (the TypeScript site's
-    `tournaments.feature` of the admin). So what is held of a tournament
+    offers only those the list holds. So what is held of a tournament
     includes the country it is played in and the region of it, where it has
-    one. Its sport is the one its address says, as it is for a
-    world ranking officer's list, and is not held a second time.
+    one. Its sport is the one its address says, as it is for a world
+    ranking officer's list, and is not held a second time.
 
     Scenario: The tournament's country is held
       Given a tournament "Spring Open" to start on "2026-10-03"
@@ -562,12 +558,10 @@ Feature: Finding the tournaments an account has a part in
   Rule: A tournament is held as counting towards the world rankings when a competition in use does
 
     A world ranking officer narrows its list by whether a tournament counts
-    towards the world rankings (the TypeScript site's `tournaments.feature` of
-    the admin), and the list cannot ask each tournament's competitions, so the
-    read model keeps the answer.
-    Each competition says for itself, so one that counts makes the
-    tournament count, and one that is archived is out of use, so it does not
-    count for it until it is restored.
+    towards the world rankings, and the list cannot ask each tournament's
+    competitions, so the read model keeps the answer. Each competition says
+    for itself, so one that counts makes the tournament count, and one that is
+    archived is out of use, so it does not count for it until it is restored.
 
     Scenario: A tournament with no competition does not count
       Given a tournament "Spring Open" to start on "2026-10-03"

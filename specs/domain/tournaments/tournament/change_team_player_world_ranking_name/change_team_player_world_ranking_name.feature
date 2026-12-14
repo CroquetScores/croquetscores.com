@@ -1,23 +1,21 @@
 Feature: Changing a player in a team's world ranking name alone
 
-  A player in a team may have a world ranking name, as a tournament's player
-  may (`TeamPlayer.feature`), and it is changed alone as theirs is
+  A player in a team may have a world ranking name, as a tournament's player may
+  (`team_player.feature`), and it is changed alone as theirs is
   (`change_world_ranking_name.feature`): by the tournament's managers, or by an
   account asking as a world ranking officer, whatever part it has in the
-  tournament, where its sport is ranked across the world; anybody else, a scorer among them, is refused for breaking
-  `Tournament.NotAManagerOrRankingOfficer`. Changing it changes nothing else
-  about the player, is recorded as the player in a team being updated, and
-  records nothing where it changes nothing.
+  tournament, where its sport is ranked across the world; anybody else, a scorer
+  among them, is refused for breaking `Tournament.NotAManagerOrRankingOfficer`.
+  Changing it changes nothing else about the player, is recorded as the player
+  in a team being updated, and records nothing where it changes nothing.
 
   The team and the player are found by their ids: a team the tournament does
   not have is refused for breaking `Tournament.NoSuchTeam`, and a player the team
   does not have with `Team.NoSuchPlayer`. An archived player, team or
   tournament can only be restored, so changing any of theirs is refused.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

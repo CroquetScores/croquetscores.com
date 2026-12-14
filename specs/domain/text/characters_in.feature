@@ -11,12 +11,11 @@ Feature: Counting characters as a reader counts them
   It is counted one way everywhere, so that a rule on one thing's length and
   a rule on another's mean the same by a character.
 
-  This is the old site's behaviour, held to the same scenarios, and the port has
-  to count the same text the same way: a limit on a length would otherwise let
-  through, or refuse, what the old site refused or let through, and a kept
-  description that the old site accepts could not be read back. What counts as
-  one character is Unicode's rule for it, which changes between versions of
-  Unicode, and production counts by version 17.0, as does the port.
+  Text is counted as it always has been: a limit on a length would otherwise let
+  through, or refuse, what it refused or let through before, and a kept
+  description could not be read back. What counts as one character is Unicode's
+  rule for it, which changes between versions of Unicode, and the site counts by
+  version 17.0.
 
   Rule: Each character counts once, however it is kept
 
@@ -58,12 +57,12 @@ Feature: Counting characters as a reader counts them
 
   Rule: What counts as one character is by one version of Unicode
 
-    The rule for it changes between versions, so a count by another version would
-    refuse what the old site lets through, or let through what it refuses. The
-    examples above are ones that a version before 17.0 counts as two, and a version
-    after it is not known to count alike, so the version counted by is said, and a
-    change of it is a reason to compare the two again before the scenarios are made
-    to pass.
+    The rule for it changes between versions, so a count by another version
+    would refuse what the site has let through, or let through what it has
+    refused. The examples above are ones that a version before 17.0 counts as
+    two, and a version after it is not known to count alike, so the version
+    counted by is said, and a change of it is a reason to compare the two again
+    before the scenarios are made to pass.
 
     Scenario: Production counts by Unicode 17.0
       Then the version of Unicode it counts by is "17.0.0"

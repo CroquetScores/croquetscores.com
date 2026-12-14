@@ -33,10 +33,10 @@ Feature: A tournament's results, as the world rankings are sent them
   Every game played is a result but an archived one, which is set aside and
   counts for nothing anywhere. A withdrawn game, and the games of a player
   who has withdrawn, are results, though they count for nothing in the
-  tournament's own standings: the rankings were sent every game that was
-  played, as the old site sent them, and it is the rankings officers who
-  decide what a withdrawn game is worth, not this page. A match decided by a
-  bye or a walkover was not played, has no game, and so is not a result.
+  tournament's own standings: the rankings have always been sent every game
+  that was played, and it is the rankings officers who decide what a
+  withdrawn game is worth, not this page. A match decided by a bye or a
+  walkover was not played, has no game, and so is not a result.
 
   A block is answered with its winner too, which is the player the block
   places first where only one is placed first, and nobody where players

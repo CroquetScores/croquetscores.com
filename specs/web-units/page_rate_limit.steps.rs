@@ -13,8 +13,8 @@
 //! socket puts it there.
 //!
 //! What says who the reader is stands for the sessions: it reads a cookie of the scenarios' own
-//! (`support/reader.rs`). The TypeScript steps sign a reader in for real; what is said here is only
-//! that somebody is, which is all the limit asks.
+//! (`support/reader.rs`). What is said here is only that somebody is signed in, which is all the
+//! limit asks.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;

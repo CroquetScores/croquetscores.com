@@ -20,10 +20,10 @@ Feature: The fingerprints of a website's tournaments
   signed in to ask, since tournaments are public, and every scenario here asks
   with nobody signed in.
 
-  Converted from `TournamentFingerprints.feature`. A step that does something
+  A step that does something
   to a tournament or a competition does it to the one the scenario last made,
-  in the words the Rust port's other features use, so a tournament on another
-  website is made by saying first that the request came to it.
+  in the words the other features use, so a tournament on another website is
+  made by saying first that the request came to it.
 
   These scenarios run against Postgres, with the application's event store and
   read models.

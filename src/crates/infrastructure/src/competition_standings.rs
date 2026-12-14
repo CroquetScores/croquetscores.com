@@ -7,9 +7,6 @@
 //! tournament's events that say what a block is played as. Worked out afresh each time, from the
 //! rows as they are, so that it does not matter which stream is read first, and doing it twice
 //! does what once did.
-//!
-//! The TypeScript site keeps the same rows of the same database the same way, so a competition
-//! changed through either site is stood as the other would have stood it.
 use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::Arc;

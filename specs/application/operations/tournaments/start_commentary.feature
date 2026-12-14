@@ -23,13 +23,12 @@ Feature: Starting a commentary on a tournament
   (`infrastructure/commentaries_by_tournament.feature`). That the tournament
   is not archived is the tournament's to refuse.
 
-  A commentary whose writer's account has been forgotten is shown to nobody
-  (`PublicCommentariesOfTournament.feature` of the TypeScript site, not yet in
-  Rust), but it is still the tournament's, and keeps its title and its slug.
-  So its title is still refused to a new commentary, and its slug is still
-  taken. A new commentary given that slug would be found by every link kept to
-  the forgotten one, and a reader following one would read somebody else's
-  words under an address they had been given for another's.
+  A commentary whose writer's account has been forgotten is shown to nobody,
+  but it is still the tournament's, and keeps its title and its slug. So its
+  title is still refused to a new commentary, and its slug is still taken. A
+  new commentary given that slug would be found by every link kept to the
+  forgotten one, and a reader following one would read somebody else's words
+  under an address they had been given for another's.
 
   A forgotten account starts nothing, and is refused with `Account.Forgotten`.
 

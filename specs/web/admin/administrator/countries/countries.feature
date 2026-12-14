@@ -3,25 +3,24 @@ Feature: The page where an administrator reads the tournaments played in countri
 
   The page at /admin/administrator/countries is one of the administrator's
   pages (`administrator.feature`), under their section bar
-  (`AdministratorSections.feature`).
+  (`administrator_sections.feature`).
 
   The world rankings keep a list of the events they have ranked for
   Association Croquet and another for Golf Croquet, and each names the
   countries it has. A tournament played in a country the list of its own sport
-  does not name is one whose country is worth checking: the import from the
-  old sites takes a tournament's country from these lists where it can, and
-  from its time zone where it cannot, which says little of where it was
-  played. The page lists those tournaments, so that an administrator can
-  follow each to where the old site shows it and see whether the country is
-  right (`TournamentsInUnlistedCountries.feature`).
+  does not name is one whose country is worth checking: the import took a
+  tournament's country from these lists where it could, and from its time
+  zone where it could not, which says little of where it was played. The page
+  lists those tournaments, so that an administrator can follow each to its
+  page and see whether the country is right
+  (`tournaments_in_unlisted_countries.feature`).
 
   It is headed Countries, and lists a row for each tournament played in a
   country its sport's list does not name. A row says the country, by its name,
-  and the tournament, by its name, and has a link to where the old site shows
-  the tournament, at croquetscores.com. The rows are in order of the country's
-  name, those of one country by the day the tournament started and then by its
-  name. Where there is none, the page says so rather than showing an empty
-  list.
+  and the tournament, by its name, which leads to the tournament's page. The
+  rows are in order of the country's name, those of one country by the day the
+  tournament started and then by its name. Where there is none, the page says
+  so rather than showing an empty list.
 
   A tournament is judged by the list of its own sport: a country only the
   Golf Croquet list names is not one an Association Croquet tournament was
@@ -82,7 +81,7 @@ Feature: The page where an administrator reads the tournaments played in countri
       When the page at "/admin/administrator/countries" is opened
       Then the page says no tournament is played in a country the lists do not name
 
-  Rule: A row says the country and the tournament, and links to the old site
+  Rule: A row says the country and the tournament, which leads to its page
 
     Scenario: A row has the country's name
       Given the tournament is to be played in the country "fj"
@@ -90,20 +89,20 @@ Feature: The page where an administrator reads the tournaments played in countri
       When the page at "/admin/administrator/countries" is opened
       Then the first row's country is "Fiji"
 
-    Scenario: A row links to where the old site shows the tournament
+    Scenario: A row's tournament leads to its page
       Given the tournament is to be played in the country "fj"
       And the tournament is to start at "2026-10-03T00:00:00Z"
       And "organiser@example.com" has created the tournament "Fiji Open"
       When the page at "/admin/administrator/countries" is opened
-      Then the first row's link to the old site leads to "https://croquetscores.com/2026/ac/fiji-open"
+      Then the first row's tournament links to "/2026/ac/fiji-open"
 
-    Scenario: The link names the tournament's sport
+    Scenario: The tournament's link names its sport
       Given the tournament is to be played in the country "fj"
       And the tournament is to be for the sport "gc"
       And the tournament is to start at "2026-10-03T00:00:00Z"
       And "organiser@example.com" has created the tournament "Fiji Open"
       When the page at "/admin/administrator/countries" is opened
-      Then the first row's link to the old site leads to "https://croquetscores.com/2026/gc/fiji-open"
+      Then the first row's tournament links to "/2026/gc/fiji-open"
 
   Rule: The rows are in order of country, then the day the tournament started, then its name
 

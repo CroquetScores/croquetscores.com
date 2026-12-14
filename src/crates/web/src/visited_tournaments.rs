@@ -1,17 +1,17 @@
-//! The tournaments a reader's device has visited lately, which the home page lists, as
-//! `visitedTournaments.ts` keeps them for the TypeScript site (visitedTournaments.feature). Each is
-//! kept by its address, as "2026/ac/spring-open", and not by its name, so that what the page says
-//! is what the tournament is called now, and a tournament since archived is left out rather than
-//! shown stale. It is kept in a cookie for the reason the sorting and the filter are
-//! (`remembered_sorting.rs`): the server draws the home page before any script could read it.
+//! The tournaments a reader's device has visited lately, which the home page lists
+//! (`visited_tournaments.feature`). Each is kept by its address, as "2026/ac/spring-open", and not
+//! by its name, so that what the page says is what the tournament is called now, and a tournament
+//! since archived is left out rather than shown stale. It is kept in a cookie for the reason the
+//! sorting and the filter are (`remembered_sorting.rs`): the server draws the home page before
+//! any script could read it.
 //!
 //! Unlike the filter it is remembered from any request that opens a tournament's page, however the
 //! reader came to it, since a link followed from an email is a tournament visited all the same.
 //! What it changes is a list of links to public pages, which nobody is deceived by, and the cookie
 //! holds nothing of who the reader is.
 //!
-//! It is written as the TypeScript site writes it, as a query of `tournament` fields, so that a
-//! device that visited a tournament on one site finds it listed on the other.
+//! It is written, as a query of `tournament` fields, so that a device that visited a tournament
+//! on one site finds it listed on the other.
 
 use axum::http::HeaderMap;
 use url::form_urlencoded;

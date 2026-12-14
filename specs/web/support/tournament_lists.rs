@@ -2,8 +2,7 @@
 //! page's two lists (`home.feature`) and a year's (`year.feature`), each a table, narrowed together
 //! by a filter, with the years there are tournaments in as the secondary navigation. Here rather
 //! than beside either feature's steps because both say the same words, and two definitions of the
-//! same words leave cucumber unable to choose between them. The TypeScript harness's was
-//! `specs/web/support/tournamentLists.ts`.
+//! same words leave cucumber unable to choose between them.
 //!
 //! A list is named as a scenario names it, "recent results" or "year's tournaments", and every
 //! step that names one names it from the same alternatives, written out in each step's pattern
@@ -72,7 +71,7 @@ fn read<T>(result: playwright_rs::Result<T>, what: &str) -> T {
 
 // The words exactly, rather than any row whose name holds them: "Open" is in every tournament's
 // name in these scenarios. Written as Playwright reads a pattern in a selector, with the
-// characters a pattern gives a meaning to escaped as the TypeScript harness escapes them.
+// characters a pattern gives a meaning to escaped.
 fn exactly(words: &str) -> String {
     format!("/^{}$/", escaped(words))
 }
@@ -90,7 +89,7 @@ fn headings(world: &WebWorld, name: &str) -> Locator {
 }
 
 // A column's heading by its words, which follow the arrow where it has one. The words are a
-// pattern, as the TypeScript harness writes them into one.
+// pattern.
 fn heading_of(world: &WebWorld, name: &str, column: &str) -> Locator {
     headings(world, name).filter(
         FilterOptions::default().has(

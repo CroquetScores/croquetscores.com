@@ -25,11 +25,10 @@
 //! site's to commit to a year of secure connections, and a browser holds the promise for the
 //! whole year.
 //!
-//! The site is put together by handing its router to each of the web tier's parts in turn, as
-//! `securityHeaders.ts` is handed the Fastify server, so that the parts still to come (the
-//! assets, the errors, the limit on pages, maintenance) are applied the same way. Unlike a
-//! Fastify hook, a layer covers only the routes and the fallback already on the router when it
-//! is laid, so this one is laid last, over the router once everything else is on it.
+//! The site is put together by handing its router to each of the web tier's parts in turn, so
+//! that the parts still to come (the assets, the errors, the limit on pages, maintenance) are
+//! applied the same way. A layer covers only the routes and the fallback already on the router
+//! when it is laid, so this one is laid last, over the router once everything else is on it.
 
 use axum::Router;
 use axum::http::HeaderValue;

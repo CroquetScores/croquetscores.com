@@ -19,7 +19,7 @@ Feature: Registering, confirming and setting a password wait while a service the
 
   The administrator is told, so that the site is not quietly turning people
   away, at most once an hour for each service
-  (`ReportUnreachableService.feature`).
+  (`report_unreachable_service.feature`).
 
   Nothing stays suspended. Each attempt asks the service afresh, so everything
   works again the moment it answers, without anybody having to lift anything.

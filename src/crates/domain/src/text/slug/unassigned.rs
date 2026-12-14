@@ -1,14 +1,13 @@
 //! The characters Unicode 17.0 does not know: those with the general category
 //! unassigned (`\p{Cn}`).
 //!
-//! To the old site's runtime, a character added to Unicode after 17.0 is nothing: not
-//! a letter, a mark or a number, so it is where a name is broken. The port's own tables
-//! are of a newer Unicode, which would make a letter of one, and a name with it a slug
-//! the old site would not make. So the port takes one of these for a break before it
-//! takes a name apart (`slug.rs`), and what the old site's runtime knows is what is
-//! held here.
+//! In Unicode 17.0, a character added to Unicode later is nothing: not a letter, a mark
+//! or a number, so it is where a name is broken. The standard library's tables are of
+//! a newer Unicode, which would make a letter of one, and a name with it a slug no slug
+//! made before is like. So one of these is taken for a break before a name is taken
+//! apart (`slug.rs`), and what Unicode 17.0 knows is what is held here.
 //!
-//! Made with Node 22.23.3, whose Unicode is 17.0, which is what production runs, by
+//! Made with Node 22.23.3, whose Unicode is 17.0, by
 //! listing every code point except the surrogates that matches `/^\p{Cn}$/u` and
 //! joining the runs. To make it again, do that with the runtime then in use, and keep
 //! every range this has. It and the table of word characters are made together.

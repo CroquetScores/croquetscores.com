@@ -5,8 +5,8 @@
 //! where it was. Whether a slug is taken already is for whatever it names to
 //! ask, since a slug does not know what else there is.
 //!
-//! What it makes has to be what the old site makes, since the old site reads it
-//! back after a rollback and refuses what making one would not have given.
+//! What it makes has to be what was made before, since a slug already kept is
+//! read back and one making would not have given is refused.
 
 use std::fmt;
 use std::str::FromStr;
@@ -19,8 +19,8 @@ mod word;
 use unassigned::is_unassigned;
 use word::is_part_of_a_word;
 
-/// Why a writing is not a slug. Named by a code, as the old site names the rule
-/// a writing breaks.
+/// Why a writing is not a slug. Named by a code, which says the rule a writing
+/// breaks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SlugError {
     /// There is nothing in it: a name with no letter or digit makes no slug.
@@ -30,7 +30,7 @@ pub enum SlugError {
 }
 
 impl SlugError {
-    /// The code of the rule broken, which is the old site's.
+    /// The code of the rule broken.
     #[must_use]
     pub fn code(self) -> &'static str {
         match self {
@@ -49,10 +49,10 @@ impl fmt::Display for SlugError {
 impl std::error::Error for SlugError {}
 
 // What lower case and taking apart give is the standard library's and the
-// normalization crate's own Unicode, which is the toolchain's and not the old
-// site's, and a newer toolchain can give another slug for a name with a letter
-// that was cased or composed differently before. The scenarios keep one such
-// letter (U+16EA0) so that a change in it is seen.
+// normalization crate's own Unicode, which is the toolchain's and not 17.0,
+// and a newer toolchain can give another slug for a name with a letter that
+// was cased or composed differently before. The scenarios keep one such letter
+// (U+16EA0) so that a change in it is seen.
 //
 // Taken apart first, so that an accent is a mark of its own that can be taken
 // off and a ligature or a full-width letter is the plain letters it stands for,
@@ -64,10 +64,10 @@ impl std::error::Error for SlugError {}
 // such as a vowel sign in Devanagari, is part of the letter rather than
 // decoration on it, and taking it off would spell a different word.
 //
-// A character Unicode 17.0 does not know is a break before any of that, as it is to
-// the old site: its runtime knows no more, so such a character is no letter, mark or
-// number there, and left to the port's newer tables it would be taken apart into
-// letters that the old site never sees (unassigned.rs).
+// A character Unicode 17.0 does not know is a break before any of that: 17.0 knows no
+// more, so such a character is no letter, mark or number to it, and left to the
+// standard library's newer tables it would be taken apart into letters that no slug
+// made before has (unassigned.rs).
 fn slug_of(name: &str) -> String {
     let without_accents: String = name
         .chars()
@@ -105,8 +105,8 @@ pub fn folded_for_search(text: &str) -> String {
 /// of nothing but one has a letter in it as typed and none once the slug is made.
 ///
 /// Only `Slug.Empty` says no slug can be made. A slug that making one gave and reading
-/// it back refuses is a fault in the site, as it is to the old site, which rethrows it
-/// rather than tell the reader their name has no letter or digit.
+/// it back refuses is a fault in the site, which is said as one rather than telling
+/// the reader their name has no letter or digit.
 ///
 /// # Panics
 ///

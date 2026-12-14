@@ -1,7 +1,6 @@
 //! `npm run db:restore -- <database name> <dump file>`: makes a database of that name on the
-//! Postgres `DATABASE_URL` names, makes the website's tables in it, and puts into them the data of a
-//! file the backup wrote (`restore_cli.feature`), as `scripts/restore.mjs` does for the TypeScript
-//! site. Refuses a name that is already a database.
+//! Postgres `DATABASE_URL` names, makes the website's tables in it, and puts into them the data of
+//! a file the backup wrote (`restore_cli.feature`). Refuses a name that is already a database.
 //!
 //! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.

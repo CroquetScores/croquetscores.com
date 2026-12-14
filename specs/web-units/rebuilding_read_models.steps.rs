@@ -6,9 +6,8 @@
 //! Each scenario has a site of its own, built as the site runs, with the site's own events and
 //! read models and the test control, over a database of its own, since what the scenario empties
 //! and makes again is that database's. What the scenario starts from is made through the control,
-//! as the TypeScript steps make it, so that it is kept and projected as the site keeps and
-//! projects it. A page is opened in a browser, on the scenario's site served on a socket of its
-//! own.
+//! so that it is kept and projected as the site keeps and projects it. A page is opened in a
+//! browser, on the scenario's site served on a socket of its own.
 #[path = "support/application.rs"]
 #[allow(dead_code)]
 mod application;
@@ -262,8 +261,7 @@ impl RebuildProgress for Watched<'_> {
 
 /// Given the test control, which what the scenario starts with is made through, and what the
 /// site's pages send and ask, since a scenario opens a tournament's page. It believes what this
-/// machine says it forwarded, so that the browser can say which website it is addressing, as the
-/// TypeScript harness's browser says it.
+/// machine says it forwarded, so that the browser can say which website it is addressing.
 ///
 /// # Panics
 ///
@@ -319,9 +317,8 @@ async fn was_linked_to_the_google_account(
         .await;
 }
 
-/// What a tournament is when the scenario says nothing else, as the TypeScript step makes it: in
-/// croquet, from 3 to 5 October 2026, in Victoria, so that it is found at `/2026/ac/` and its
-/// name.
+/// What a tournament is when the scenario says nothing else: in croquet, from 3 to 5 October
+/// 2026, in Victoria, so that it is found at `/2026/ac/` and its name.
 ///
 /// # Panics
 ///

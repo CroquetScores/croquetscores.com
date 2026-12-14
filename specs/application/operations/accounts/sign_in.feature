@@ -25,9 +25,9 @@ Feature: Signing in with an email address and a password
   signing in took does not say which accounts sign in only with Google.
 
   Signing in is recorded on the account, as an event of its own. And an
-  account imported from the old site has its password hashed again today's way
-  the first time it signs in, since that is the first time the password is to
-  hand; from then on it is an account like any other.
+  imported account has its password hashed again today's way the first time it
+  signs in, since that is the first time the password is to hand; from then on
+  it is an account like any other.
 
   These scenarios run against Postgres, with the application's event store and
   read models, and a password hasher.
@@ -131,32 +131,32 @@ Feature: Signing in with an email address and a password
       When signing in as "someone@example.com" with the password "correct horse battery staple" is sent
       Then it is refused with "SignIn.Failed"
 
-  Rule: An account imported from the old site is hashed again today's way when it signs in
+  Rule: An imported account is hashed again today's way when it signs in
 
     Scenario: An account brought over signs in with its old password
-      Given the old site's password for "someone@example.com" was "correct horse battery staple"
-      And "someone@example.com" has an account brought over from the old site
+      Given the imported password for "someone@example.com" was "correct horse battery staple"
+      And "someone@example.com" has an account brought over by the import
       When signing in as "someone@example.com" with the password "correct horse battery staple" is sent
       Then it is answered with the account for "someone@example.com"
 
-    Scenario: An imported account that signs in no longer has the old site's hash
-      Given the old site's password for "someone@example.com" was "correct horse battery staple"
-      And "someone@example.com" has an account brought over from the old site
+    Scenario: An imported account that signs in no longer has the imported hash
+      Given the imported password for "someone@example.com" was "correct horse battery staple"
+      And "someone@example.com" has an account brought over by the import
       When signing in as "someone@example.com" with the password "correct horse battery staple" is sent
-      Then the account for "someone@example.com" no longer has the old site's hash of its password
+      Then the account for "someone@example.com" no longer has an imported hash of its password
 
     Scenario: An imported account's password still signs in once hashed again
-      Given the old site's password for "someone@example.com" was "correct horse battery staple"
-      And "someone@example.com" has an account brought over from the old site
+      Given the imported password for "someone@example.com" was "correct horse battery staple"
+      And "someone@example.com" has an account brought over by the import
       And signing in as "someone@example.com" with the password "correct horse battery staple" is sent
       When signing in as "someone@example.com" with the password "correct horse battery staple" is sent
       Then it is answered with the account for "someone@example.com"
 
     Scenario: A wrong password leaves an imported account's password as it was
-      Given the old site's password for "someone@example.com" was "correct horse battery staple"
-      And "someone@example.com" has an account brought over from the old site
+      Given the imported password for "someone@example.com" was "correct horse battery staple"
+      And "someone@example.com" has an account brought over by the import
       When signing in as "someone@example.com" with the password "not the right password" is sent
-      Then the account for "someone@example.com" still has the old site's hash of its password
+      Then the account for "someone@example.com" still has an imported hash of its password
 
   Rule: Signings in to the same account at once take turns with it
 

@@ -4,7 +4,7 @@ Feature: A reader who is signed in can change their account's email address
   The change email address page, /account/change-email-address, asks a reader
   who is signed in for the email address they want the account moved to, and
   for the password they have now. The password is asked for for the reason it
-  is asked for when changing it (`changePassword.feature`): a browser left
+  is asked for when changing it (`change_password.feature`): a browser left
   signed in would otherwise let whoever picked it up move the account to an
   address of their own, and with it every way back in. A password that is not
   the account's is said beneath its field, and sends nothing. So is an address
@@ -13,7 +13,7 @@ Feature: A reader who is signed in can change their account's email address
   Being asked for the password makes this page a way to guess it, as the
   change password page is, and a guess that lands here moves the account. So a
   wrong password here counts toward the limits signing in is held to
-  (`signIn.feature`), against the account's email address and the IP address
+  (`sign_in.feature`), against the account's email address and the IP address
   it came from, as it does there, and the right one counts for nothing. Were it
   counted on one page and not the other, whoever holds a browser left signed in
   would guess on the page that does not count. An address or an IP address
@@ -22,7 +22,7 @@ Feature: A reader who is signed in can change their account's email address
 
   Asking changes nothing yet. The account is only moved to an address once
   whoever reads mail there has said so, as an account is only confirmed at one
-  (`ConfirmEmailAddress.feature`): an address that was mistyped, or that is
+  (`confirm_email_address.feature`): an address that was mistyped, or that is
   somebody else's, must not become the account's. So asking sends a link to
   the new address, and the page says to check their email there.
 
@@ -35,7 +35,7 @@ Feature: A reader who is signed in can change their account's email address
   Following the link does not change anything by itself. It opens a page that
   says which address the account will move to, with a button that moves it:
   mail systems follow the links in an email to check them before anybody reads
-  it (`forgetAccount.feature`). The link works once, for 24 hours, as a link to
+  it (`forget_account.feature`). The link works once, for 24 hours, as a link to
   confirm an email address does, and only for the account it was sent for,
   signed in.
 
@@ -48,9 +48,9 @@ Feature: A reader who is signed in can change their account's email address
   A reader whose account has no password, because they have only ever signed
   in with Google, has none to give here. For them the page is not there:
   opening it, or posting to it, is answered as a page that does not exist is,
-  and neither the menu nor the profile leads to it (`accountMenu.feature`,
+  and neither the menu nor the profile leads to it (`account_menu.feature`,
   `profile.feature`). They set a password on the set password page first
-  (`setPassword.feature`).
+  (`set_password.feature`).
 
   Only a reader who is signed in can ask; one who is not is sent to sign in
   first. None of it needs scripting.

@@ -1,7 +1,5 @@
 //! A competition's Scores tab (`scores_tab.feature`). A score is found by its winner and its
 //! loser, and by its scores as well where the two played more than once, as the tab shows them.
-//! The TypeScript is `specs/web/admin/{year}/{sport}/{slug}/competitions/{competition-slug}/view/
-//! tabs/scores/scores-tab.steps.ts`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, BoundingBox, Locator};
@@ -729,7 +727,7 @@ async fn nothing_is_said_above_the_list_of_scores(world: &mut WebWorld) {
 }
 
 // An error rather than a panic where the page cannot be asked, as where the row has not been
-// drawn yet, so that the step that asks asks again, as the TypeScript's does on a throw.
+// drawn yet, so that the step that asks asks again.
 async fn style_of_first_in_use(
     world: &WebWorld,
     within: &str,

@@ -1,24 +1,22 @@
-//! `/api/site`: JSON, for the website's own pages, as `src/web/api/site/index.ts` is for the
-//! TypeScript site, and not for apps, which have an API of their own. Its routes arrive here as
-//! the features that ask them are converted (#1178).
+//! `/api/site`: JSON, for the website's own pages, and not for apps, which have an API of their
+//! own. Its routes arrive here as the features that ask them are converted (#1178).
 //!
 //! The first is the one errors.feature sends a body it cannot read to, changing a key's limits.
 //! It is brought whole, with the operation it sends, rather than as an address that only reads a
-//! body, so that nothing here answers otherwise than the TypeScript site would. Its own feature,
-//! apiKeys.feature, comes with the pages that make keys.
+//! body. Its own feature, `api_keys.feature`, comes with the pages that make keys.
 //!
-//! The second is the health check, which unknownHost.feature asks from an address that is no
+//! The second is the health check, which `unknown_host.feature` asks from an address that is no
 //! website's. The third is the question put to the help, which the panel at the top of the help
-//! asks as it is typed (helpSearch.feature).
+//! asks as it is typed (`help_search.feature`).
 //!
 //! A tournament's scorers and its managers are listed to its managers here, as the website's page
-//! that manages them lists them; tournamentPeople.feature reads them so to see a change made through
-//! `/api/v1`. Only the lists are here: making and taking one off is at `/api/v1` alone, and asking
-//! anything else of these addresses is answered as an address nothing is at, as Fastify answers it.
+//! that manages them lists them; `tournament_people.feature` reads them so to see a change made
+//! through `/api/v1`. Only the lists are here: making and taking one off is at `/api/v1` alone, and
+//! asking anything else of these addresses is answered as an address nothing is at.
 //!
 //! What the admin's first page asks follows: the tournaments the reader looks after in a year, the
 //! years they have any in, and the names of the website's tournaments for the form that creates
-//! one to suggest from (myTournaments.feature). A tournament, a competition and a team found by
+//! one to suggest from (`my_tournaments.feature`). A tournament, a competition and a team found by
 //! the tournament's address are in `at_address`; a tournament's players, as its manager adds,
 //! pairs and corrects them, in `players`; its teams, their players and its tests, as its manager
 //! corrects them, in `teams`; and its competitions, their players and their games, as its managers
@@ -29,11 +27,11 @@
 //! `world_ranking_import`. Asking for emergency access, which any reader signed in may, is in
 //! `emergency_access`.
 //!
-//! A tournament's players and its teams are listed to its managers here too, as the website's
-//! pages that manage them list them, each flag as the reader sees it, and a team's players as well;
-//! tournamentPlayerActions.feature, teamActions.feature and teamPlayerActions.feature read them so
-//! to see one moved, archived or restored through `/api/v1`. Adding a team comes with the feature
-//! that asks it; until then it is answered as an address nothing is at.
+//! A tournament's players and its teams are listed to its managers here too, as the website's pages
+//! that manage them list them, each flag as the reader sees it, and a team's players as well;
+//! `tournament_player_actions.feature`, `team_actions.feature` and `team_player_actions.feature`
+//! read them so to see one moved, archived or restored through `/api/v1`. Adding a team comes with
+//! the feature that asks it; until then it is answered as an address nothing is at.
 //!
 //! What the player dialogs offer as a manager types, the world ranking players a name may be and
 //! what players already added represent, and the flags a player can fly, are in `offered`.
@@ -178,7 +176,7 @@ pub fn register_api_site(
         )
 }
 
-// A tournament's scorers, as its manager lists them, in the order the TypeScript site writes them.
+// A tournament's scorers, as its manager lists them, in the order the admin reads them.
 async fn scorers(
     State(mediator): State<Arc<Mediator>>,
     Path(id): Path<String>,
@@ -204,8 +202,8 @@ async fn scorers(
     )])))
 }
 
-// A tournament's managers, as its manager lists them, and whether the reader may change them, in the
-// order the TypeScript site writes them. An email address is written only where the application
+// A tournament's managers, as its manager lists them, and whether the reader may change them,
+// in the order the admin reads them. An email address is written only where the application
 // answers one.
 async fn managers(
     State(mediator): State<Arc<Mediator>>,
@@ -245,8 +243,8 @@ async fn managers(
     ])))
 }
 
-// A tournament's players, as its manager lists them, in the order the TypeScript site writes them,
-// which puts the flag last, and each of the rest that may be nothing only where it is something.
+// A tournament's players, as its manager lists them, in the order the admin reads them, which puts
+// the flag last, and each of the rest that may be nothing only where it is something.
 async fn players(
     State(mediator): State<Arc<Mediator>>,
     Path(id): Path<String>,
@@ -300,8 +298,8 @@ async fn players(
     )])))
 }
 
-// A tournament's teams, as its manager lists them, in the order the TypeScript site writes them,
-// which puts the flag last, and only where the team flies one.
+// A tournament's teams, as its manager lists them, in the order the admin reads them, which puts
+// the flag last, and only where the team flies one.
 async fn teams(
     State(mediator): State<Arc<Mediator>>,
     Path(id): Path<String>,
@@ -345,8 +343,8 @@ async fn teams(
     )])))
 }
 
-// A team's players, as its manager lists them, in the order the TypeScript site writes them, a
-// world ranking name only where the player has one.
+// A team's players, as its manager lists them, in the order the admin reads them, a world
+// ranking name only where the player has one.
 async fn players_of_team(
     State(mediator): State<Arc<Mediator>>,
     Path((id, team)): Path<(String, String)>,
@@ -382,8 +380,7 @@ async fn players_of_team(
 }
 
 // A flag, as a reader sees it: its picture, and the name of the place it is the flag of, in the
-// reader's language. Nothing where there is no such flag, which leaves it out of what is listed, as
-// the TypeScript site leaves it out.
+// reader's language. Nothing where there is no such flag, which leaves it out of what is listed.
 fn flag_as_seen(extensions: &Extensions, assets: &Assets, code: &str) -> Option<String> {
     let flag = Flags::there_are().find(code)?;
     let name = speaking_of(extensions).say(&format!("country.{}", flag.name()), &HashMap::new());
@@ -421,16 +418,16 @@ fn done() -> Response {
     (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response()
 }
 
-// The body, read before the reader is asked, as Fastify reads it before any handler, and the
-// account the reader is signed in to, or the answer that refuses them.
+// The body, read before the reader is asked, and the account the reader is signed in to, or
+// the answer that refuses them.
 async fn said_by(request: Request) -> Result<Result<(Value, String), Response>, Failed> {
     let (parts, body) = request.into_parts();
     let said = said_in(&parts.headers, body).await?;
     Ok(signed_in_or_refused(&parts.extensions).map(|reader| (said, reader.value().to_owned())))
 }
 
-// What the address asks under `name`, where it asks it once. Asked more than once, it arrives at
-// the TypeScript site as a list, which is no text and so asks for nothing.
+// What the address asks under `name`, where it asks it once. Asked more than once, it is a list,
+// which is no text and so asks for nothing.
 fn asked_once(query: Option<&str>, name: &str) -> Option<String> {
     let mut asked = form_urlencoded::parse(query.unwrap_or_default().as_bytes())
         .filter(|(field, _)| field == name)
@@ -464,7 +461,7 @@ fn json_not_kept(status: StatusCode, written: String) -> Response {
 }
 
 // A year as an address writes one: four digits, the first not a nought. Asked more than once, it
-// is read as the TypeScript site reads it, its values joined by commas, which is never a year.
+// is read, its values joined by commas, which is never a year.
 fn year_asked(query: Option<&str>) -> Option<i32> {
     let asked = asked_in(query);
     let year = asked.get("year")?;
@@ -473,7 +470,7 @@ fn year_asked(query: Option<&str>) -> Option<i32> {
     is_a_year.then(|| year.parse().ok()).flatten()
 }
 
-// The tournaments the reader manages or scores that start in a year (myTournaments.feature). The
+// The tournaments the reader manages or scores that start in a year (my_tournaments.feature). The
 // reader's own, which is who "my" is: nothing a caller sends can name another account.
 async fn my_tournaments(
     State(mediator): State<Arc<Mediator>>,
@@ -510,8 +507,8 @@ async fn my_tournaments(
     ))
 }
 
-// A tournament as the list holds it, by the TypeScript site's names, with a region left out where
-// there is none, as JSON leaves out what is undefined, rather than said to be null.
+// A tournament as the list holds it, by the names the admin reads, with a region left out where
+// there is none rather than said to be null.
 fn listed(tournament: &TournamentOfAccount) -> Value {
     let mut said = Map::new();
     said.insert("id".into(), json!(tournament.id));
@@ -571,7 +568,7 @@ async fn tournament_names(
 }
 
 // A question put to the help, answered with the pages most likely to answer it
-// (helpSearch.feature). Open to anybody, as the help is: nothing it answers with is not on a page
+// (help_search.feature). Open to anybody, as the help is: nothing it answers with is not on a page
 // anyone can read. In the language the reader reads, and in the first language where that has
 // nothing to say, as the first page of the help answers its form.
 async fn search_help(
@@ -629,8 +626,8 @@ fn signed_in_or_refused(extensions: &Extensions) -> Result<AccountId, Response> 
 }
 
 // The limits of a key changed, the key named in the body by the id the list gave it, since an id
-// has a slash in it and an address has no place for one (apiKeys.feature). The body is read before
-// the reader is asked, as Fastify reads it before any handler of the TypeScript site's.
+// has a slash in it and an address has no place for one (api_keys.feature). The body is read before
+// the reader is asked.
 async fn change_api_key_limits(
     State(mediator): State<Arc<Mediator>>,
     requested_at: RequestedAt,

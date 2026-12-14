@@ -14,51 +14,49 @@ Feature: Changing a test
   it, as a competition renamed keeps its own. Its name is its teams' short
   names, so a test given other teams is called by theirs.
 
-  Once a test has games in use, what they were played as is fixed, and the
-  rest can still be corrected. Its games were played between its teams'
-  players, so its teams cannot be changed, and a test given other teams is
-  refused for breaking `Tournament.TestHasGames`. Its expected matches cannot be made
-  fewer than the matches already started, a match being started once its two
-  players have a game in use, since a test expected to have fewer matches
-  than it has would say it was further through than it is; that is refused
-  with `Tournament.ExpectedMatchesBelowStarted`. And each match is the best of
-  no fewer games than any two players have already played in use, since a
-  match holding more games than its best-of allows could not have been
-  played; that is refused for breaking `Tournament.BestOfBelowGamesPlayed`. A best-of
-  lowered to no fewer than that is accepted, and can leave a match decided
-  that was not, which is the best-of's to say (`gamesInATest.feature`). Its
-  days and its group can be changed whatever has been played.
+  Once a test has games in use, what they were played as is fixed, and the rest
+  can still be corrected. Its games were played between its teams' players, so
+  its teams cannot be changed, and a test given other teams is refused for
+  breaking `Tournament.TestHasGames`. Its expected matches cannot be made fewer
+  than the matches already started, a match being started once its two players
+  have a game in use, since a test expected to have fewer matches than it has
+  would say it was further through than it is; that is refused with
+  `Tournament.ExpectedMatchesBelowStarted`. And each match is the best of no
+  fewer games than any two players have already played in use, since a match
+  holding more games than its best-of allows could not have been played; that is
+  refused for breaking `Tournament.BestOfBelowGamesPlayed`. A best-of lowered to
+  no fewer than that is accepted, and can leave a match decided that was not,
+  which is the best-of's to say (`games_in_a_test.feature`). Its days and its
+  group can be changed whatever has been played.
 
   An archived game counts for nothing, here as anywhere games are counted
-  (`archiveGame.feature`): it starts no match and adds to no match's games.
+  (`archive_game.feature`): it starts no match and adds to no match's games.
   Should one be restored after the test was changed, it is asked what a game
-  added to the test as it now is would be asked (`gamesInATest.feature`).
+  added to the test as it now is would be asked (`games_in_a_test.feature`).
 
   The games are not the tournament's to know: they are kept by the test
-  (`gamesInATest.feature`). So whatever asks for a test to be updated says
+  (`games_in_a_test.feature`). So whatever asks for a test to be updated says
   how many of its matches have started, and the most games in use any two
   of its players have played, as it says which test.
 
   The test is found by its id, and an id that is no competition's in the
-  tournament is refused. A tournament played by teams has no competitions
-  but its tests (`addBlock.feature`), so every competition it has is one. An
-  archived test can only be restored (`restoreCompetition.feature`), and an archived
-  tournament only restored (`restore.feature`), so updating either is
+  tournament is refused. A tournament played by teams has no competitions but
+  its tests (`add_block.feature`), so every competition it has is one. An
+  archived test can only be restored (`restore_competition.feature`), and an
+  archived tournament only restored (`restore.feature`), so updating either is
   refused.
 
   An update that changes nothing records nothing, because nothing happened.
 
   Unless a scenario says otherwise, its tournament starts on 3 October 2026
   and finishes on 5 October 2026, a team's short name is the first three
-  letters of its name in capitals (`Team.feature`), a test starts and
+  letters of its name in capitals (`team.feature`), a test starts and
   finishes on the tournament's first day, is expected to have 1 match, each
   the best of 1, and is in no group, and the update says the test as it is
   but for what the scenario says it changes.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is said in milliseconds), and the port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a line
-  break \n.
+  A moment is said in milliseconds. A character that cannot be seen is written
+  \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

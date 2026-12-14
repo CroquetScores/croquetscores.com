@@ -2,12 +2,11 @@
 Feature: One of a tournament's manager's notes, for anybody to read
 
   Each of the notes a tournament's managers write has a page of its own,
-  where a reader reads it (`note.feature` of the TypeScript site). The
-  application answers it: its id; its title; its description if it has one,
-  in Markdown, as it was typed; where it is found now; when it was written;
-  when it was last edited if it has been; and when it last changed, which
-  with its id is what tells the page that the reader has now read it as it is
-  (`notes.feature` of the TypeScript site).
+  where a reader reads it. The application answers it: its id; its title; its
+  description if it has one, in Markdown, as it was typed; where it is found
+  now; when it was written; when it was last edited if it has been; and when
+  it last changed, which with its id is what tells the page that the reader
+  has now read it as it is.
 
   It is read from the read model of the tournament's notes, which keeps what
   each note says beside its title as the note's events say

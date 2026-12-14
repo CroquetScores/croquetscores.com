@@ -2,16 +2,15 @@
 Feature: A reader signed in can start a commentary on a tournament
 
   The page that starts a commentary is at the tournament's commentaries page
-  followed by "create", as "/2026/ac/spring-open/commentaries/create", where
-  the old site had it. It asks for a title, and nothing else: what the
-  commentary says is written on its own page once it is started
-  (`commentary.feature`). A title is held to the rules of a commentary title
-  (`CommentaryTitle.feature`), no more than 100 characters, and only where
-  it is kept. The field itself puts no limit on what is typed: a browser
-  counts what is typed, where a title is counted as a reader counts it, with
-  the spaces at either end taken out, so a limit on the field would cut
-  short a title that is not too long. That is how every other form
-  here holds a length.
+  followed by "create", as "/2026/ac/spring-open/commentaries/create". It
+  asks for a title, and nothing else: what the commentary says is written on
+  its own page once it is started (`commentary.feature`). A title is held to
+  the rules of a commentary title (`commentary_title.feature`), no more than
+  100 characters, and only where it is kept. The field itself puts no limit
+  on what is typed: a browser counts what is typed, where a title is counted
+  as a reader counts it, with the spaces at either end taken out, so a limit
+  on the field would cut short a title that is not too long. That is how
+  every other form here holds a length.
 
   A title that breaks a rule, or one another commentary on the tournament
   has (`start.feature`), is said beneath the field, and what was
@@ -21,13 +20,13 @@ Feature: A reader signed in can start a commentary on a tournament
 
   Only a reader who is signed in can start one; one who is not is sent to
   sign in first. Any account will do: the reader need not manage the
-  tournament or be known to it (`StartCommentary.feature`). Starting one
+  tournament or be known to it (`start_commentary.feature`). Starting one
   needs no scripting. An archived tournament has no such page, nor one the
   website has never had.
 
   Starting a commentary is where a reader begins to write on the site, so
   the page asks them to agree to the terms of use for those who write
-  (`termsOfUse.feature`), with a box to tick beside a link to them. A
+  (`terms_of_use.feature`), with a box to tick beside a link to them. A
   commentary is not started until it is ticked: one sent without it is
   said beneath the box, with the title typed put back. Nothing is kept of
   the agreement, which the reader gives again with each commentary they

@@ -1,7 +1,6 @@
 //! What the site answered a page opened or posted to with, so that a scenario can say a page is
 //! not there. Kept where the pages read without a browser keep theirs (looking.rs), since "the
-//! page is not found" is one step for both. The TypeScript harness's was
-//! `specs/web/support/answers.ts`.
+//! page is not found" is one step for both.
 use serde_json::{Map, Value, json};
 use url::Url;
 

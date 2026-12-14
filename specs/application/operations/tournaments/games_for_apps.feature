@@ -37,8 +37,7 @@ Feature: The games of a competition, for apps
   on another website. A competition id the tournament has no competition in
   use by is refused as `GamesForApps.NoSuchCompetition`, and so is an archived
   competition's, and the id of a competition of another tournament. An app
-  that mistyped an address has no use for a finer answer. The TypeScript site
-  refuses an id that is not text as `GamesForApps.NotText`. Here an id is text
+  that mistyped an address has no use for a finer answer. Here an id is text
   by its type, so there is nothing to refuse.
 
   What an app is told is read of the read models alone, and not of the

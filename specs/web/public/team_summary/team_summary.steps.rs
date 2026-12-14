@@ -1,5 +1,4 @@
-//! A teams' summary, in a real browser. The TypeScript steps were
-//! `specs/web/public/team-summary/teamSummary.steps.ts`.
+//! A teams' summary, in a real browser.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded: nothing here waits for it to be drawn again.
@@ -31,8 +30,8 @@ fn table_of(world: &WebWorld) -> Locator {
     world.page().locator("main .team-summary")
 }
 
-/// The row of `team`, by its name and nothing more, as the TypeScript steps find it with a
-/// pattern that names it whole.
+/// The row of `team`, by its name and nothing more, found with a pattern that names it
+/// whole.
 fn row_of(world: &WebWorld, team: &str) -> Locator {
     table_of(world)
         .locator("tbody > tr")

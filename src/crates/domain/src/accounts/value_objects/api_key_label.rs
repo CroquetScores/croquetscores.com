@@ -1,9 +1,9 @@
 //! What a key's maker calls it, such as the app it is for.
 //!
 //! Between 1 and 60 characters, counted as a reader counts them, kept as it was typed, less the
-//! whitespace at its ends as the old site takes it off. Only the length is asked, as of a name:
-//! a label is whatever its maker finds useful to tell their keys apart by, and a rule about its
-//! shape would turn somebody away for a reason they cannot see.
+//! whitespace at its ends. Only the length is asked, as of a name: a label is whatever its
+//! maker finds useful to tell their keys apart by, and a rule about its shape would turn
+//! somebody away for a reason they cannot see.
 
 use std::fmt;
 

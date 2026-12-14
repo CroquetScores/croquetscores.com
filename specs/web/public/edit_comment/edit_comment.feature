@@ -10,7 +10,7 @@ Feature: A commentary's writer can edit or delete any of its comments
   written in is, so that a correction is a small edit.
 
   An edit is held to the rules of a comment, and kept as it was typed
-  (`CommentText.feature`). One that breaks a rule is said beneath the box,
+  (`comment_text.feature`). One that breaks a rule is said beneath the box,
   and what was typed is put back. A sound one is kept, and the writer is
   taken back to the commentary, which shows the comment as edited. Ctrl and
   Enter pressed together in the box save it, as they send a comment from the
@@ -24,12 +24,12 @@ Feature: A commentary's writer can edit or delete any of its comments
   leads instead to a page of the comment's own that asks the same, at the
   commentary's address followed by "comments", the comment id's own
   characters and "delete". Deleting cannot be undone
-  (`deleteComment.feature`), so only a delete confirmed there takes the
+  (`delete_comment.feature`), so only a delete confirmed there takes the
   comment away, and the writer is then taken back to the commentary, which no
   longer shows it; calling it off goes back to the commentary as it was.
 
   Only the commentary's writer can edit or delete its comments
-  (`EditComment.feature`, `DeleteComment.feature`). A reader who is not
+  (`edit_comment.feature`, `delete_comment.feature`). A reader who is not
   signed in is sent to sign in first; one signed in to any other account is
   told the page is not found, as the page is not one there is for them. The
   page needs no scripting. A comment that has been deleted has no page.

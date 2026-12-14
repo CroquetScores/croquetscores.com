@@ -1,12 +1,10 @@
 //! The runner of the specs of the website alone: every feature under `specs/web`, carried out
 //! against the site, started as a process of its own and known only by its address
-//! (support/site.rs). The features were first written in TypeScript and carried out against the
-//! TypeScript site, and each was ported here under the same name in Rust's casing; the
-//! TypeScript copies went with that site.
+//! (support/site.rs).
 //!
 //! Every step definition is loaded into this one runner: a feature uses steps defined beside
 //! other features, so a runner to a feature would have to know which of the others each one leans
-//! on. Each module is the Rust of the TypeScript file that was named as it is, in Rust's casing.
+//! on.
 //!
 //! Run with `cargo test --test web` in `src/`, which builds the site's programs first. A feature,
 //! or several, is named by a glob after `--`, as `-- --input 'specs/web/common/**/*.feature'`,

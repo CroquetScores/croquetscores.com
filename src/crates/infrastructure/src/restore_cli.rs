@@ -1,8 +1,7 @@
 //! The script that makes a database, makes the website's tables in it, and puts a backup file's
 //! data into them (`restore_cli.feature`).
 //!
-//! It reads what either site's backup wrote, since both are `pg_dump`'s own, and is told what the
-//! TypeScript site's script is told: a name and a file.
+//! It reads what a backup wrote, which is `pg_dump`'s own, and is told a name and a file.
 
 use std::path::Path;
 
@@ -201,8 +200,8 @@ impl Run<'_> {
         // The tables are the migrations' and not the file's: the first migration refuses a
         // database that already has the world ranking players' tables, so one given them by the
         // file could never be migrated. Restoring only the events and the keys from the file
-        // first was tried on the TypeScript site and rejected: pg_restore, asked for a table by
-        // name, leaves out its keys and indexes.
+        // first was tried and rejected: pg_restore, asked for a table by name, leaves out its
+        // keys and indexes.
         world.make_tables(&address).await?;
         world.say("The website's tables were made");
         // Said before it begins, since the import is the part that takes a while, and a script

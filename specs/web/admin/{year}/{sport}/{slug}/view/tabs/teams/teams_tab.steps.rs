@@ -1,6 +1,5 @@
 //! A tournament's Teams tab (`teams_tab.feature`). Its rows are drawn as the Players tab's are, so
-//! the steps that read them are that tab's (`players_tab.steps.rs`); these are what it adds. The
-//! TypeScript was `specs/web/admin/{year}/{sport}/{slug}/view/tabs/teams/teams-tab.steps.ts`.
+//! the steps that read them are that tab's (`players_tab.steps.rs`); these are what it adds.
 use cucumber::{given, when};
 
 use crate::support::tournament_page::{Tab, open_tab};

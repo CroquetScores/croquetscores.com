@@ -1,7 +1,6 @@
-//! Which of the site's routes no scenario asked (`route_check.feature`), in place of
-//! `scripts/check-route-hits.mjs` for the TypeScript site. Given what a run of the scenarios asked
-//! the site, as the runs keep it in `reports/route-hits` (`specs/web/support/route_hits.rs`),
-//! it names every route of the site no request reached, so
+//! Which of the site's routes no scenario asked (`route_check.feature`). Given what a run of the
+//! scenarios asked the site, as the runs keep it in `reports/route-hits`
+//! (`specs/web/support/route_hits.rs`), it names every route of the site no request reached, so
 //! that a route added without a scenario is found by the pull request that adds it.
 //!
 //! A route that was asked is not a route that was asserted: a page loaded on the way to another
@@ -332,7 +331,7 @@ pub fn routes_of_the_site(site: &Path, root: &Path) -> io::Result<Vec<Route>> {
     let key = || {
         let mut bytes = [0_u8; 32];
         getrandom::fill(&mut bytes).map_err(|error| io::Error::other(error.to_string()))?;
-        // As a key of the site's is written, and as the TypeScript check made them.
+        // As a key of the site's is written.
         Ok::<_, io::Error>(STANDARD.encode(bytes))
     };
     let listed = Command::new(site)

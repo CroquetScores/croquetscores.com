@@ -4,18 +4,15 @@ Feature: Confirming an account's email address
   like every other, and says the name the account is called and the hash of
   the password it is signed in to with. The password is never part of it: only
   its hash is. An account confirmed by signing in with Google is confirmed
-  with no password at all (`SignInWithGoogle.feature`), and has none until
+  with no password at all (`sign_in_with_google.feature`), and has none until
   somebody sets one. An account is confirmed once: confirming it again records
   nothing and changes neither, so that a link followed twice leaves one event
   and not two, and a link left in an inbox is not a way to take over an
   account that has since been confirmed.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, except
-  that a step carries one thing (a moment is said in milliseconds, and what an account is
-  given beside its address, a name or a hash or a reference, is said on its own), and the
-  port has to keep the same and refuse the same, since what it keeps is read by the old site
-  after a rollback. A character that cannot be seen is written \u and four hexadecimal
-  digits, and a line break \n.
+  A moment is said in milliseconds, and what an account is given beside its
+  address, a name or a hash or a reference, is said on its own. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

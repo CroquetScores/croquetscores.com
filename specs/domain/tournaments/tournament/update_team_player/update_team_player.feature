@@ -19,14 +19,12 @@ Feature: Changing what a player in a tournament's team is
 
   An update that changes nothing records nothing, because nothing happened.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
-  said in milliseconds), except the scenario "An updated player is still updated after another
-  player in the team is changed" and those under the Rule "Updating a player by their id updates
-  that player and no other", which are the port's own and have no counterpart in the old site's
-  specs: they hold the step definitions to carrying the tournament from one step to the next,
-  and to changing only what an update gives, and only for the player it names. The port has to
-  keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a
+  A moment is said in milliseconds. The scenario "An updated player is still
+  updated after another player in the team is changed" and those under the Rule
+  "Updating a player by their id updates that player and no other" hold the step
+  definitions to carrying the tournament from one step to the next, and to
+  changing only what an update gives, and only for the player it names. A
+  character that cannot be seen is written \u and four hexadecimal digits, and a
   line break \n.
 
   Background:
@@ -346,7 +344,7 @@ Feature: Changing what a player in a tournament's team is
       When the player "Sam Someone" of the team "Australia" is updated
       Then the team "Australia"'s player "Sam Someone" has the world ranking name "Samuel Someone"
 
-  Rule: A stream where a team player is updated is read as the old site reads it
+  Rule: How a stream where a team player is updated is read
 
     Scenario: An update kept of a player the team does not have is passed over
       And the player "Sam Someone" of the team "Australia" was updated to be called "Samantha Someone"

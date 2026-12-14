@@ -82,10 +82,10 @@ pub trait HelpSearchIndex: Send + Sync + 'static {
 }
 
 /// What the help is fingerprinted with: a hash of what it says, so that the same help is seen to be
-/// the same. The application says what is hashed, since that is what has to be written exactly as
-/// the TypeScript site writes it; the hashing is the infrastructure's, as every hash is.
+/// the same. The application says what is hashed, since that is what has to be written exactly; the
+/// hashing is the infrastructure's, as every hash is.
 pub trait HelpFingerprinter: Send + Sync {
-    /// The fingerprint of `written`, as the TypeScript site makes it: SHA-256, in lower case hex.
+    /// The fingerprint of `written`: SHA-256, in lower case hex.
     fn fingerprint_of(&self, written: &str) -> String;
 }
 

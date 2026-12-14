@@ -31,11 +31,10 @@ use crate::tournaments::value_objects::manager_note_title::ManagerNoteTitle;
 pub enum ManagerNoteError {
     /// The note is deleted, and is gone for good.
     Deleted,
-    /// A stream that did not begin by adding the note is not a note's. The old site finds
-    /// this out when something asks the note which tournament it is of, and throws.
+    /// A stream that did not begin by adding the note is not a note's.
     NotAdded,
     /// A kept event says something a note cannot be made from: an id, a title, a slug or a
-    /// moment that is not one. Not a code of the old site's, which throws a type error.
+    /// moment that is not one. Not a code of its own: nothing else refuses it.
     Unreadable {
         /// What was wrong with it, for whoever reads a log.
         reason: String,
@@ -43,7 +42,7 @@ pub enum ManagerNoteError {
 }
 
 impl ManagerNoteError {
-    /// The code of the refusal, which is the old site's where it has one.
+    /// The code of the refusal.
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
@@ -123,14 +122,14 @@ impl State for ManagerNoteState {
                 self.last_edited_at = Some(last_edited_at);
             }
             Event::ManagerNoteDeleted(deleted) => {
-                // Not used, but read, because the old site refuses every kept event whose
-                // moment cannot be read (EventRegistry), a deletion's among them.
+                // Not used, but read, because a kept event whose moment cannot be read is
+                // refused, a deletion's among them.
                 ReadOnlyDate::from_str(&deleted.occurred_at)
                     .map_err(|why| unreadable("the moment", why.code()))?;
                 self.deleted = true;
             }
-            // The events of a note's stream are these three, and the old site passes over
-            // any other without a word.
+            // The events of a note's stream are these three, and any other is passed over
+            // without a word.
             _ => {}
         }
         Ok(())

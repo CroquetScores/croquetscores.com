@@ -11,15 +11,15 @@
 //! refused. That is asked of the slug itself and not of the title, since a slug
 //! takes accents off.
 //!
-//! Whitespace at either end is taken off as the old site takes it off, so that a
-//! title of nothing but spaces is missing.
+//! Whitespace at either end is taken off, so that a title of nothing but spaces
+//! is missing.
 
 use std::fmt;
 
 use crate::text::{can_make_a_slug, characters_in, trim};
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
-// As the old site held it, so that a title fits a line of the list on a phone.
+// So that a title fits a line of the list on a phone.
 const MOST_CHARACTERS: usize = 100;
 
 /// The one thing a title is made of, which its rules read.

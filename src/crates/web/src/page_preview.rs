@@ -1,8 +1,7 @@
-//! What a link to a page shows, and the one address a page is known by, put into each page as it
-//! is sent, before the head's closing tag, rather than drawn by each page as it is rendered: a
+//! What a link to a page shows, and the one address a page is known by, put into each page as it is
+//! sent, before the head's closing tag, rather than drawn by each page as it is rendered: a
 //! canonical link and a preview that every page had to remember are ones the next page forgets
-//! (canonicalLink.feature, pageDescription.feature). `pagePreview.ts` does it with a hook on what
-//! Fastify sends; here it is a layer over the router.
+//! (`canonical_link.feature`, `page_description.feature`). It is a layer over the router.
 //!
 //! The page's own words, its title and any description it gave itself, are read out of what it
 //! drew, so that what is previewed is what is on the page and the two cannot come to say
@@ -36,7 +35,7 @@ use crate::site::{Placed, site_name_for};
 
 // How each language is written in the places that read Open Graph, which want a language and a
 // country: "en_US". Kept here rather than in a language's own file, since it is for the preview
-// and no page shows it. A language not here is previewed as English, as `pagePreview.ts` does.
+// and no page shows it. A language not here is previewed as English.
 const LOCALES: &[(&str, &str)] = &[
     ("af", "af_ZA"),
     ("ar-EG", "ar_EG"),

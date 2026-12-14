@@ -4,22 +4,22 @@ Feature: A reader searches the website for tournaments, players and competitions
   Every page of the public site has a search in its header, a magnifying glass
   that opens a text field, so that a reader who knows a name need
   not find where it is kept. Pressing the glass again asks the site for what the
-  words typed are found in (`Search.feature`) and opens the results at
+  words typed are found in (`search.feature`) and opens the results at
   "/search", with what was typed in the address, as "/search?q=spring open". It
   is a form of the page's own that is sent as any is, and needs no scripting,
   as the rest of the public site does not.
 
   The results are three lists, each under a heading of its own: "Tournaments",
-  "Competitions" and "Players", in that order, since a tournament and what is
-  in it are what a reader is most often after, and there are most players. A list with nothing in it is left out, with
-  its heading, so that a reader is not shown headings with nothing under them.
-  A tournament is shown by its name and leads to its page. A player is shown
-  by their world ranking name and leads to their page at
-  "/players/sam-someone" (`websitePlayer.feature`), once, however many
-  tournaments they have played in. A competition is shown by its name with the
-  name of its tournament beside it, and leads to the competition's page. Each
-  list is in alphabetical order and has at most 100. The tournaments and the
-  competitions are then shown oldest first.
+  "Competitions" and "Players", in that order, since a tournament and what is in
+  it are what a reader is most often after, and there are most players. A list
+  with nothing in it is left out, with its heading, so that a reader is not
+  shown headings with nothing under them. A tournament is shown by its name and
+  leads to its page. A player is shown by their world ranking name and leads to
+  their page at "/players/sam-someone" (`website_player.feature`), once, however
+  many tournaments they have played in. A competition is shown by its name with
+  the name of its tournament beside it, and leads to the competition's page.
+  Each list is in alphabetical order and has at most 100. The tournaments and
+  the competitions are then shown oldest first.
 
   The tournaments and the competitions are tables, as the lists on the home
   page are (`home.feature`): the days they run, the sport, the flag of the country they
@@ -37,7 +37,7 @@ Feature: A reader searches the website for tournaments, players and competitions
   the box, so that a reader who found too much can add a word.
 
   A reader who is on the page of players has a search of players alone beside
-  the players, which finds players and nothing else (`websitePlayers.feature`);
+  the players, which finds players and nothing else (`website_players.feature`);
   this one is the site's and finds all three.
 
   Where there are more than a hundred of a kind the hundred are shown, and
@@ -629,7 +629,7 @@ Feature: A reader searches the website for tournaments, players and competitions
   Rule: A competition archived is found by its new name once it is restored
 
     Archiving a competition renames it, so that its name can be used again
-    (`archiveCompetition.feature`), and it keeps that name when it is restored.
+    (`archive_competition.feature`), and it keeps that name when it is restored.
 
     Scenario: A restored competition is found by the name archiving gave it
       Given "organiser@example.com" has archived the competition "Block A" in "Spring Open"

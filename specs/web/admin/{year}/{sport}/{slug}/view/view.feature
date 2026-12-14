@@ -9,13 +9,13 @@ Feature: A tournament's page in the admin
   comes after what is played, since a note is written about the players and
   the competitions, and before who runs the tournament. Rankings is last, as
   the one thing done once the rest is: it is where the tournament's results
-  are had as the file the world rankings are sent (`rankings-tab.feature`).
+  are had as the file the world rankings are sent (`rankings_tab.feature`).
   It is only in the page of a tournament of a sport with world rankings, the
   same as the file is (`rankings.feature`): which of its competitions count is
   each competition's to say, and the page says when none does.
 
   A scorer enters scores and does nothing else to a tournament
-  (`addScorer.feature`), and scores are entered in its competitions. So a
+  (`add_scorer.feature`), and scores are entered in its competitions. So a
   scorer is offered the Competitions tab alone, and the page opens on it: the
   players, the notes, the managers, the scorers and the rankings are the
   managers' to change or send, and a
@@ -25,7 +25,7 @@ Feature: A tournament's page in the admin
   (`STYLE.md` §5d), and the tab being read is marked. The tabs are parts of
   the one page rather than pages of their own, so they are not in the section
   bar, which is for moving between pages: it leads to the tournament and its
-  competitions (`TournamentSections.feature`). Nor do they
+  competitions (`tournament_sections.feature`). Nor do they
   have addresses: the page opens on Players, the first, and
   choosing another leaves the address as it was, and a scorer's opens on
   Competitions, the one tab they have. A link to the page is a link
@@ -33,15 +33,15 @@ Feature: A tournament's page in the admin
   than going back through its tabs.
 
   Each tab says what it holds in a feature of its own
-  (`players-tab.feature`, `competitions-tab.feature`, `notes-tab.feature`,
-  `managers-tab.feature`, `scorers-tab.feature` and `rankings-tab.feature`).
+  (`players_tab.feature`, `competitions_tab.feature`, `notes_tab.feature`,
+  `managers_tab.feature`, `scorers_tab.feature` and `rankings_tab.feature`).
 
-  A tournament whose format is played by teams (`TournamentFormat.feature`)
+  A tournament whose format is played by teams (`tournament_format.feature`)
   is found at the same address, and is run in the same page, but has teams
   and tests where a Standard tournament has players and competitions
-  (`addTeam.feature`, `addTest.feature`). So its six tabs are Teams, Tests,
-  Notes, Managers, Scorers and Rankings, in that order (`teams-tab.feature`,
-  `tests-tab.feature`), and the page opens on Teams. A scorer is offered
+  (`add_team.feature`, `add_test.feature`). So its six tabs are Teams, Tests,
+  Notes, Managers, Scorers and Rankings, in that order (`teams_tab.feature`,
+  `tests_tab.feature`), and the page opens on Teams. A scorer is offered
   Tests alone, as they are offered Competitions alone in a Standard
   tournament, and their page opens on it.
 
@@ -118,7 +118,7 @@ Feature: A tournament's page in the admin
     After Edit is a trash can, named Delete, that opens the dialog which tells
     the tournament's managers it is gone, and archives it if asked
     (`delete.feature`). It is the administrator's alone, since deleting a
-    test tournament is a judgement of the site's (`DeleteTournament.feature`):
+    test tournament is a judgement of the site's (`delete_tournament.feature`):
     a manager of the tournament is not offered it.
 
     Scenario: An administrator is offered Delete beside the tournament's name
@@ -425,7 +425,7 @@ Feature: A tournament's page in the admin
   Rule: An administrator sees every tournament's page as a manager does
 
     An account that administers the site can do anything a manager can, to
-    every tournament (`onlyManagers.feature`), so it is offered what a manager
+    every tournament (`only_managers.feature`), so it is offered what a manager
     is offered, though it is none of the tournament's managers.
 
     Scenario: An administrator's page opens on the Players tab
@@ -454,7 +454,7 @@ Feature: A tournament's page in the admin
 
     An account that holds the World Ranking Officer role may change any
     player's world ranking name in a sport ranked across the world
-    (`changeWorldRankingName.feature`). So such a tournament's page offers it
+    (`change_world_ranking_name.feature`). So such a tournament's page offers it
     the players, a Standard tournament's on the
     Players tab and one played by teams' on the Teams tab, where a manager's
     are offered, besides whatever its part in the tournament offers: every

@@ -1,16 +1,15 @@
 //! Whether search engines are asked to index the site, which is a setting and not a page's own
 //! business: a site being tried by a few people first should not be found by anybody who has not
-//! been sent there, and a result once indexed is slow to be forgotten (searchEngines.feature).
+//! been sent there, and a result once indexed is slow to be forgotten (`search_engines.feature`).
 //!
 //! Said twice, because each covers what the other does not. The robots file is what a crawler
 //! reads before it reads anything else. The header is on every answer, so a page linked to from
 //! somewhere before the crawler read the file, and a file that is no page, say the same.
 //!
-//! `searchEngines.ts` does both from one Fastify hook and one route. Here they are two parts, laid
-//! in two places by the composition root (server.rs): the robots file is a route beneath the
-//! placing of requests, since it reads the website the request was placed on, and the header is a
-//! layer over everything that answers, the errors included, so that a page that is not there and
-//! a failure say it as much as a page does.
+//! Here they are two parts, laid in two places by the composition root (server.rs): the robots
+//! file is a route beneath the placing of requests, since it reads the website the request was
+//! placed on, and the header is a layer over everything that answers, the errors included, so that
+//! a page that is not there and a failure say it as much as a page does.
 
 use std::fmt::Write as _;
 

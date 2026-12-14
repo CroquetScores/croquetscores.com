@@ -262,9 +262,9 @@ const COUNTRY_ZONES: [(&str, &str); 245] = [
     ("zw", "Africa/Harare"),
 ];
 
-// One zone to a region, by the old site's region codes (country_regions.rs). A region not named
-// here has its country's. A state in two zones has the one most of its people live in, since the
-// rest of it is a few counties.
+// One zone to a region, by the region codes (country_regions.rs). A region not named here has
+// its country's. A state in two zones has the one most of its people live in, since the rest of
+// it is a few counties.
 const REGION_ZONES: [(&str, &[(&str, &str)]); 3] = [
     (
         "au",

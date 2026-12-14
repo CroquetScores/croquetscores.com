@@ -8,7 +8,7 @@ import { type Tool, tools, written } from "./markdownTools.js";
 import { idInAddress } from "../../../../../../api.js";
 import "./notePanel.css";
 
-// The note panel (notePanel.feature), in a tournament's Notes tab in place of
+// The note panel (note_panel.feature), in a tournament's Notes tab in place of
 // its list: shown by Add Note to add a note, and by a note's title to edit it.
 // A panel on the page rather than a dialog over it, since a note is written at
 // length and a dialog is for a few fields and a decision. Adding and editing

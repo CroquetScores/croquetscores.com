@@ -38,13 +38,11 @@ Feature: Taking HTML out of what was written in Markdown
   the ends of, and the lines in between are kept as they were written, since Markdown reads
   meaning into them.
 
-  This is the old site's behaviour, held to the same scenarios in the same words, and to more,
-  written against the old site in the same way: for how a browser ends a comment, what a link
-  between angle brackets is, the letters that only look like ASCII ones, the character
-  references a scheme can be spelled in and the whitespace between its letters. The port has to
-  keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, a line
-  break \n and a backslash \\.
+  Beyond the plain cases there are scenarios for how a browser ends a comment,
+  what a link between angle brackets is, the letters that only look like ASCII
+  ones, the character references a scheme can be spelled in and the whitespace
+  between its letters. A character that cannot be seen is written \u and four
+  hexadecimal digits, a line break \n and a backslash \\.
 
   Rule: Markdown is kept as it was written
 
@@ -268,9 +266,10 @@ Feature: Taking HTML out of what was written in Markdown
 
   Rule: A letter that only looks like an ASCII one is not one
 
-    A tag begins with a letter of the alphabet a browser reads tags in, and a script is named by
-    the letters of its name alone, so a letter of another alphabet that is a capital or a small
-    form of one of those is no part of either. The old site's language is the same.
+    A tag begins with a letter of the alphabet a browser reads tags in, and a
+    script is named by the letters of its name alone, so a letter of another
+    alphabet that is a capital or a small form of one of those is no part of
+    either.
 
     Scenario: A tag that begins with a long s is no tag, and is kept
       When the text "<\u017fcript>x</\u017fcript>" has its HTML taken out
@@ -305,11 +304,11 @@ Feature: Taking HTML out of what was written in Markdown
         | &#X6A;avascript:alert(1)         |
         | &#x6A;&#X61;vascript:alert(1)    |
 
-  Rule: Whitespace between the letters of a scheme is whitespace as the old site's language has it
+  Rule: Whitespace between the letters of a scheme is whitespace as `trim.feature` has it
 
-    The old site's language takes as whitespace what it takes off the ends of what is typed
-    (`trim.feature`): the byte order mark among it, and the next line character and the
-    Mongolian vowel separator not.
+    Whitespace here is what is taken off the ends of what is typed
+    (`trim.feature`): the byte order mark among it, and the next line character
+    and the Mongolian vowel separator not.
 
     Scenario Outline: A link to a script with whitespace between its letters is taken out
       When the text "See [the draw](java<space>script:alert(1))." has its HTML taken out

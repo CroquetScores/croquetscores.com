@@ -1,11 +1,10 @@
-//! The players the world rankings know, said to be there by the test control, as the
-//! `addWorldRankingPlayer`, `archiveWorldRankingPlayer` and `renumberWorldRankingPlayer` of
-//! `server.ts` are for the TypeScript site: put in a sport's table as an import would have left
-//! them, archived as the import archives a player the rankings no longer list, and given another
-//! number as the rankings give one when they find two players of one name. So the API's lists of
-//! the players and their games (`api/v1/world_ranking_players.rs`) have something to list that no
-//! scenario has to bring over from the rankings' site. What a sport's table holds is told as plain
-//! data too, as `keptWorldRankingPlayers` tells it, so that a scenario can say what was kept.
+//! The players the world rankings know, said to be there by the test control: put in a sport's
+//! table as an import would have left them, archived as the import archives a player the rankings
+//! no longer list, and given another number as the rankings give one when they find two players of
+//! one name. So the API's lists of the players and their games (`api/v1/world_ranking_players.rs`)
+//! have something to list that no scenario has to bring over from the rankings' site. What a
+//! sport's table holds is told as plain data too, as `keptWorldRankingPlayers` tells it, so that a
+//! scenario can say what was kept.
 //!
 //! Part of the test control, and guarded as it is: put among the control's own routes
 //! (`test_control.rs`), which answer only to the token.
@@ -79,7 +78,7 @@ const NOT_WRITABLE: &str = "TestControl.NotWritable";
 type HeldPlayer = (String, String, i64, Option<String>, String, Option<String>);
 
 // The sport `"sport"` names by its code, or association croquet's where it names none and
-// `defaulted` says that is what nothing means, as the TypeScript control reads it.
+// `defaulted` says that is what nothing means.
 fn sport_in(said: &Value, defaulted: bool) -> Option<WorldRankingSport> {
     match said.get("sport") {
         None if defaulted => Some(WorldRankingSport::AssociationCroquet),
@@ -88,10 +87,9 @@ fn sport_in(said: &Value, defaulted: bool) -> Option<WorldRankingSport> {
     }
 }
 
-// The moment `"at"` names, as the TypeScript control reads it, or the moment the site believes it
-// is where it names none or one that is not a moment. The harness sends the moment the scenario set
-// up at with every call here, so that a scenario that asks what changed since that moment is not
-// told of the few milliseconds since.
+// The moment `"at"` names, or the moment the site believes it is where it names none or one that is
+// not a moment. The harness sends the moment the scenario set up at with every call here, so that a
+// scenario that asks what changed since that moment is not told of the few milliseconds since.
 fn at_of(said: &Value, clock: &Clock) -> String {
     said.get("at")
         .and_then(Value::as_str)
@@ -123,11 +121,10 @@ fn failed(failure: impl Into<Failure>) -> Response {
     crate::errors::Failed(failure.into()).into_response()
 }
 
-// The players a sport's table holds, the sport `?sport=…` names by its code, as
-// `{"names": ["…"], "players": [{"name": "…", "id": "…", "worldRankingId": 11, "country": "nz",
-// "changedAt": "…", "archivedAt": null}]}`, in the order of their names, as the TypeScript control
-// tells them: the country left out where none is kept, and each moment written as the TypeScript
-// control writes one, to the millisecond. A sport the rankings have no list of is refused.
+// The players a sport's table holds, the sport `?sport=…` names by its code, as `{"names": ["…"],
+// "players": [{"name": "…", "id": "…", "worldRankingId": 11, "country": "nz", "changedAt": "…",
+// "archivedAt": null}]}`, in the order of their names: the country left out where none is kept,
+// and each moment written, to the millisecond. A sport the rankings have no list of is refused.
 async fn list(pool: PgPool, request: Request) -> Response {
     let Some(sport) = asked_in(&request, "sport")
         .parse::<WorldRankingSport>()
@@ -172,8 +169,8 @@ async fn list(pool: PgPool, request: Request) -> Response {
     )
 }
 
-// The column `column`, a moment, written as the TypeScript control writes one, to the millisecond
-// in UTC, or nothing where it holds none. Only ever given a name written out above.
+// The column `column`, a moment, written, to the millisecond in UTC, or nothing where it holds
+// none. Only ever given a name written out above.
 fn iso_of(column: &str) -> String {
     format!(r#"to_char({column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')"#)
 }

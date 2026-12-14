@@ -1,18 +1,18 @@
-//! What every competition's pages share, as `competitionPages.ts` is for the TypeScript site:
-//! finding the competition, what is not a page and where an old address leads, the heading, the
-//! section bar with the competition marked, the views offered, which view the competition's own
-//! address shows, and what is said under its results. Each view draws only what is its own: so far
-//! a block's grid (block.rs) and its summary (`block_summary.rs`), a knockout's grid and its summary
-//! (knockout.rs), a Swiss's grid and its summary (swiss.rs), a test's grid (test.rs), and every
-//! kind's order of play (`order_of_play.rs`). A block's, a knockout's and a
-//! Swiss's pages are under the tournament's "competitions", and a test's under its "tests".
+//! What every competition's pages share: finding the competition, what is not a page and where an
+//! old address leads, the heading, the section bar with the competition marked, the views offered,
+//! which view the competition's own address shows, and what is said under its results. Each view
+//! draws only what is its own: so far a block's grid (block.rs) and its summary
+//! (`block_summary.rs`), a knockout's grid and its summary (knockout.rs), a Swiss's grid and its
+//! summary (swiss.rs), a test's grid (test.rs), and every kind's order of play
+//! (`order_of_play.rs`). A block's, a knockout's and a Swiss's pages are under the tournament's
+//! "competitions", and a test's under its "tests".
 //!
-//! A reader keeps the view they chose until they choose another, as on the old site. Opening a
-//! view at its own address is choosing it, and a competition's own address, where the section bar
-//! and every other page lead, shows the view chosen last, or the grid where none has been. The
-//! pages have no scripting, so the choice is kept in a cookie the server reads, as the theme is
-//! (theme.rs), and it is one for every competition rather than one a competition, so that a reader
-//! who wants the summary on a phone chooses it once.
+//! A reader keeps the view they chose until they choose another. Opening a view at its own address
+//! is choosing it, and a competition's own address, where the section bar and every other page
+//! lead, shows the view chosen last, or the grid where none has been. The pages have no scripting,
+//! so the choice is kept in a cookie the server reads, as the theme is (theme.rs), and it is one
+//! for every competition rather than one a competition, so that a reader who wants the summary on
+//! a phone chooses it once.
 //!
 //! A test in a group marks its group in the section bar, and offers the group's Summary and tests
 //! above its heading.
@@ -79,8 +79,8 @@ use crate::requested_at::RequestedAt;
 use crate::site::website_of;
 
 // A competition's own address, by the tournament's year, sport and name, what the tournament keeps
-// it under, and the competition's slug. The year is not held to being one by the route, as
-// Fastify's pattern holds it, so the page says so itself.
+// it under, and the competition's slug. The year is not held to being one by the route, so the
+// page says so itself.
 fn competition_path(base: Base) -> String {
     format!(
         "/{{year}}/{{sport}}/{{slug}}/{}/{{competition}}",
@@ -119,7 +119,7 @@ pub enum CompetitionView {
 // A view as it is offered.
 struct Offered {
     view: CompetitionView,
-    // What the cookie calls it, as the TypeScript site does.
+    // What the cookie calls it.
     name: &'static str,
     // Where it is found after the competition's own address.
     path: &'static str,
@@ -287,7 +287,7 @@ impl Found {
                 swiss_table(asked, true, speaking, assets)
             }
             // A Swiss's summary is its grid's table without the results, so that it is never wider
-            // than a phone (swissSummary.feature).
+            // than a phone (swiss_summary.feature).
             (Self::Swiss(asked), CompetitionView::Summary) => {
                 swiss_table(asked, false, speaking, assets)
             }
@@ -322,8 +322,8 @@ struct Drawing<'a> {
 }
 
 // The competition found at `asking`, asked of as a block, then, where it is not one, as a
-// knockout, and then as a Swiss; nothing where none is there. Each is asked in full, in the order
-// the TypeScript site asks, since the kind is only known from the answer.
+// knockout, and then as a Swiss; nothing where none is there. Each is asked in full, in turn,
+// since the kind is only known from the answer.
 async fn competition_at(
     mediator: &Mediator,
     website: &str,
@@ -481,7 +481,7 @@ fn chosen_by(request: &Parts, offered: &[CompetitionView]) -> CompetitionView {
         .unwrap_or(CompetitionView::Grid)
 }
 
-// The printer's path, as `iconPaths.ts` draws it.
+// The printer's path.
 const PRINTER_PATH: &str = "M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3Zm-3 11H8v-5h8v5Zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM18 3H6v4h12V3Z";
 
 // A printer, pressed to print the page. It is drawn hidden and shown by the script beside it, since

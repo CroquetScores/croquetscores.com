@@ -1,7 +1,6 @@
 //! Several players entered in a competition through the website's own interface
 //! (`competition_players.feature`), asked as the Add Players dialog asks: a plain request with the
-//! session the manager holds. The TypeScript was
-//! `specs/web/api/site/competition-players/competitionPlayers.steps.ts`.
+//! session the manager holds.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Value, json};

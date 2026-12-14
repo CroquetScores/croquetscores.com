@@ -4,19 +4,19 @@ Feature: A test's page shows its matches, the first team down one side
   A tournament played by teams has its tests among its sections, each said as
   its two teams' short names with "vs" between (`tournament.feature`), and
   found at the tournament's address followed by "tests" and the test's slug,
-  as "/2026/ac/spring-tests/tests/aus-v-eng". A test there is shown two ways,
-  as the old site showed one: its grid, at the test's address followed by
-  "grid", and its order of play (`orderOfPlay.feature`), each offering both on
-  the line of the test's name. A test has no summary, since its grid is
-  already as short as a summary would be. The view a reader chose last is
-  the one the test's own address shows, as a block's is (`block.feature`),
-  and the grid where they chose the summary, which a test has not.
+  as "/2026/ac/spring-tests/tests/aus-v-eng". A test there is shown two ways:
+  its grid, at the test's address followed by "grid", and its order of play
+  (`order_of_play.feature`), each offering both on the line of the test's
+  name. A test has no summary, since its grid is already as short as a summary
+  would be. The view a reader chose last is the one the test's own address
+  shows, as a block's is (`block.feature`), and the grid where they chose the
+  summary, which a test has not.
 
   The grid is headed by the test, said by its teams' names, as "Australia vs
   England", where the section bar, with less room, says it by their short
   names, and says what each match is the best of, as "Each match is the best
-  of 1". Then a table as the old site's was
-  (`PublicTestOfTournament.feature`): headed by the first team's name, "vs",
+  of 1". Then a table
+  (`public_test_of_tournament.feature`): headed by the first team's name, "vs",
   and the second team's, each over its own side; a row for each match
   played, in the order it
   began, the first team's player on the left and the second team's on the

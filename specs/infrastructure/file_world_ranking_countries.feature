@@ -1,11 +1,10 @@
 Feature: The countries the world rankings' lists name
 
-  The world rankings keep a list of the events they have ranked for
-  Association Croquet and another for Golf Croquet, each with the country the
-  event was played in (`WorldRankingEvents.feature` of the TypeScript site is where a tournament is
-  found in them). Which countries a list names is asked of the files they are
-  kept in, so that the site can tell a tournament played in a country the
-  rankings have never ranked an event in.
+  The world rankings keep a list of the events they have ranked for Association
+  Croquet and another for Golf Croquet, each with the country the event was
+  played in. Which countries a list names is asked of the files they are kept
+  in, so that the site can tell a tournament played in a country the rankings
+  have never ranked an event in.
 
   The countries are the site's own, by their codes. The two lists write them
   differently: the Association Croquet list has a list of countries of its own,

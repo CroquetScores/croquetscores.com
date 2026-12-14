@@ -53,8 +53,8 @@ export class TieBreak {
 
   /**
    * What a block goes by until it is told otherwise. It is how blocks were
-   * ordered on the old sites, but the old sites did not keep it, so an imported
-   * block is told `other` rather than this. It is not how this site ordered
+   * ordered on the sites the import came from, but those sites did not keep
+   * it, so an imported block is told `other` rather than this. It is not how this site ordered
    * them before a block could be told, which stopped at net hoops, and there
    * are no blocks kept from before it could be told.
    */

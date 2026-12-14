@@ -7,7 +7,7 @@ Feature: A tournament's page lists its games, the most recent first
   name is in the header, where every page of the tournament has it, so the
   content does not repeat it above the games: it is the list of every game
   played in it that is in use, the most recently added first
-  (`GamesOfTournament.feature`), so that a reader who comes back sees what
+  (`games_of_tournament.feature`), so that a reader who comes back sees what
   has happened since without looking for it. The list is headed "Recent" and
   drawn as the players' page draws its players, in the section bar's colours
   with every other game on a tint (`players.feature`).
@@ -42,20 +42,19 @@ Feature: A tournament's page lists its games, the most recent first
   order. A tournament played by teams has the same sections, Players among
   them, with Summary after Recent, the place its teams' standing will be
   shown; and its competitions are its tests, each said as its two teams'
-  short names as they are now, the first team's first, with "vs" between,
-  as "AUS vs ENG". A Standard tournament has no Summary, since its standing
-  is in its competitions. The players' page lists the players
-  (`players.feature`), and Commentary leads to the commentaries page, at
-  the tournament's address followed by "commentaries", as the old site had
-  it, so that a link kept from there still works (`commentaries.feature`);
-  the pages of the other sections besides this one do not exist yet, so each
-  leads to an address that answers `404` until the feature that provides it
-  lands.
+  short names as they are now, the first team's first, with "vs" between, as
+  "AUS vs ENG". A Standard tournament has no Summary, since its standing is
+  in its competitions. The players' page lists the players
+  (`players.feature`), and Commentary leads to the commentaries page, at the
+  tournament's address followed by "commentaries", so that a link kept from
+  there still works (`commentaries.feature`); the pages of the other
+  sections besides this one do not exist yet, so each leads to an address
+  that answers `404` until the feature that provides it lands.
 
   A withdrawn game, and every game of a player who has withdrawn from the
   competition it was played in, is listed, since it was played, but struck
   through and said to be withdrawn, since it counts for nothing
-  (`GamesOfTournament.feature`).
+  (`games_of_tournament.feature`).
 
   An address a tournament has moved on from leads to where it is found now,
   so that a link kept from before still works. An address no tournament of
@@ -596,17 +595,16 @@ Feature: A tournament's page lists its games, the most recent first
 
   Rule: A group of tests is one section, in place of its tests, and a tournament with one has no Summary
 
-    A test can be in a group, as "Block A" (`TestGroup.feature`), whose tests
-    are played among themselves, as on the old site, whose "WCF GC World Team
-    Championship Tiers 2 & 3" offered Block A, Block B, Tier 2 Championship
-    and the rest as its sections. So a group is one section, named as the
-    group is, leading to the group's own page (`group.feature`), in place of
-    its tests, which the group's page offers. It stands where the first of
-    its tests would, and a test in no group stands where it is, as before. A
-    tournament with a test in a group has no Summary, as the old site's had
-    none: each group's page shows how the teams of that group stand, and one
-    table of every team across groups that were never played against each
-    other would rank nothing.
+    A test can be in a group, as "Block A" (`test_group.feature`), whose tests
+    are played among themselves, as the "WCF GC World Team Championship Tiers
+    2 & 3" offers Block A, Block B, Tier 2 Championship and the rest as its
+    sections. So a group is one section, named as the group is, leading to
+    the group's own page (`group.feature`), in place of its tests, which the
+    group's page offers. It stands where the first of its tests would, and a
+    test in no group stands where it is, as before. A tournament with a test
+    in a group has no Summary: each group's page shows how the teams of that
+    group stand, and one table of every team across groups that were never
+    played against each other would rank nothing.
 
     Background:
       Given the tournament is to be played in the format "Teams"

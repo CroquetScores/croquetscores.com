@@ -13,21 +13,18 @@ Feature: What a comment says
 
   A comment is between 1 and 100,000 characters, counted as a reader counts
   them. A comment is most often a few lines written on a phone at the side of
-  a lawn, but the old sites kept comments far longer, whole reports of a
-  day's play, and they are brought over as they were written
-  (`ImportCommentaries.feature`), so that what their writers wrote can still
-  be read, and edited and kept again, here.
+  a lawn, but the sites the import came from kept comments far longer, whole
+  reports of a day's play, and they are brought over as they were written, so
+  that what their writers wrote can still be read, and edited and kept again,
+  here.
 
   Whitespace at either end is taken off, and the comment kept without it, so
   that a comment of nothing but spaces is missing. Whitespace within it is
   kept as it was written, since a line break or an indent can be Markdown.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to keep the same text and refuse the same, since what it keeps is
-  read by the old site after a rollback. What is taken off at either end is what the
-  old site takes off (`trim.feature`), and the length is counted as the old site
-  counts it (`characters_in.feature`). A character that cannot be seen is written \u
-  and four hexadecimal digits, and a line break \n.
+  What is taken off at either end is what `trim.feature` takes off, and the
+  length is counted as `characters_in.feature` counts it. A character that
+  cannot be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Rule: A comment is kept as it was typed, HTML and all
 
@@ -86,6 +83,6 @@ Feature: What a comment says
       When the comment "Day one:\n\n- Sam beat Alex" is made
       Then the comment is written "Day one:\n\n- Sam beat Alex"
 
-    Scenario: Whitespace that is only whitespace to the old site's language is taken off too
+    Scenario: Every whitespace character `trim.feature` names is taken off too
       When the comment "\ufeffWell played\ufeff" is made
       Then the comment is written "Well played"

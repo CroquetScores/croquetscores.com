@@ -1,11 +1,11 @@
 @browser @postgres
 Feature: A team is added to a tournament, or changed, in a modal dialog
 
-  A manager adds the teams to a tournament played by teams from its Teams
-  tab, by pressing "Add Team", and changes one they have added by pressing its
-  Edit (`teams-tab.feature`); its name leads to its page instead. Either opens
-  the team dialog over the page. It asks for what a team is (`Team.feature`): its name, its short
-  name, and the flag it flies, if any.
+  A manager adds the teams to a tournament played by teams from its Teams tab,
+  by pressing "Add Team", and changes one they have added by pressing its Edit
+  (`teams_tab.feature`); its name leads to its page instead. Either opens the
+  team dialog over the page. It asks for what a team is (`team.feature`): its
+  name, its short name, and the flag it flies, if any.
 
   It is a modal dialog, as the player dialog is (`player.feature`): it sits
   over the page it was opened from, nothing outside it can be pressed or
@@ -30,7 +30,7 @@ Feature: A team is added to a tournament, or changed, in a modal dialog
   as "AUS v ENG" — since a reader asked for two names would otherwise wonder
   why. The flags are offered as a player's are: by the name of the place each
   is the flag of, in the reader's language, in the order the countries are
-  offered in (`countryOrder.feature`), with a choice of none first.
+  offered in (`country_order.feature`), with a choice of none first.
 
   What is refused is said beneath the field it is about, by the refusal's
   code, and what was typed stays typed so that it can be put right: a name or
@@ -40,7 +40,7 @@ Feature: A team is added to a tournament, or changed, in a modal dialog
   likely wrong, and
   a name or a short name another of the
   tournament's teams already has, however it is capitalised
-  (`addTeam.feature`). A refusal about no one field is said above the fields.
+  (`add_team.feature`). A refusal about no one field is said above the fields.
   Nothing refused is kept, and the dialog stays open.
 
   The admin draws the dialog itself, so every scenario here runs scripts, and

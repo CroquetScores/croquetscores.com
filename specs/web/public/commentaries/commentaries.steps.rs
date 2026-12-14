@@ -1,5 +1,4 @@
-//! A tournament's list of commentaries, in a real browser. The TypeScript steps were
-//! `specs/web/public/commentaries/commentaries.steps.ts`.
+//! A tournament's list of commentaries, in a real browser.
 //!
 //! The page is drawn by the server, with no scripting, so what is read is there once the page has
 //! loaded: nothing here waits for it to be drawn again.

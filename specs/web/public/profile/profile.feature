@@ -11,11 +11,11 @@ Feature: A reader who is signed in sees their account's profile
   An account with no password, because its reader has only ever signed in with
   Google, has no password to change and none to give for moving to another
   email address, so the profile links to neither
-  (`changePassword.feature`, `changeEmailAddress.feature`). It links to
+  (`change_password.feature`, `change_email_address.feature`). It links to
   setting a password instead, which it offers nobody else
-  (`setPassword.feature`).
+  (`set_password.feature`).
 
-  The profile is the way to forgetting the account (`forgetAccount.feature`),
+  The profile is the way to forgetting the account (`forget_account.feature`),
   for an account with a password or without, since forgetting asks for none.
   It is last among the pages it links to, and it is here and not in the
   account menu: what cannot be undone is not put where a reader goes for
@@ -23,13 +23,13 @@ Feature: A reader who is signed in sees their account's profile
 
   The profile says nothing of Google: not whether a Google account is linked,
   nor how to link or unlink one. A Google account is linked by signing in
-  with Google at the account's email address (`SignInWithGoogle.feature`),
+  with Google at the account's email address (`sign_in_with_google.feature`),
   and that is enough. One linked stays linked until the account is forgotten
-  (`linkGoogleAccount.feature`).
+  (`link_google_account.feature`).
 
   Only a reader who is signed in sees it. One who is not is sent to sign in
   first, and brought back here once they have, as every page of an account's
-  own does (`forgetAccount.feature`).
+  own does (`forget_account.feature`).
 
   The account's name and email address are the account's own, not words of the
   reader's language, so they are shown as they are, whatever language the page

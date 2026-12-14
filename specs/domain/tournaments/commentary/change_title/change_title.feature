@@ -3,10 +3,10 @@ Feature: Changing a commentary's title
   A commentary's writer can change its title: a day misnamed, a word
   misspelt, a commentary that turned out to be about more than its title
   said. It is given the title it is to have now, which is asked what any
-  commentary title is asked (`CommentaryTitle.feature`).
+  commentary title is asked (`commentary_title.feature`).
 
   Only the commentary's writer can change its title, as only they can write
-  in it (`addComment.feature`). The commentary knows who its writer is, since
+  in it (`add_comment.feature`). The commentary knows who its writer is, since
   it records who started it (`start.feature`), so it asks that itself.
   Anybody else who asks is refused, a manager of the tournament among them.
 
@@ -15,20 +15,17 @@ Feature: Changing a commentary's title
   commentary is started; the commentary is told the other commentaries'
   titles by whatever changes it. A commentary keeps its slug when its title
   is changed, as a team keeps its slug when its short name is
-  (`updateTeam.feature`), so that every link to it still finds it. A title
+  (`update_team.feature`), so that every link to it still finds it. A title
   changed to what it is already records nothing, because nothing happened.
 
   Whether the tournament is archived is the tournament's to say
-  (`writeCommentary.feature`), and whatever changes a title has asked it
+  (`write_commentary.feature`), and whatever changes a title has asked it
   first.
 
-  This is the old site's behaviour, held to the same scenarios in the same words (a moment is
-  said in milliseconds), except the scenario "A commentary's title can be changed after a change
-  that was refused", which is the port's own and has no counterpart in the old site's specs: it
-  holds the step definitions to forgetting a refusal once something is asked after it. The port
-  has to keep the same and refuse the same, since what it keeps is read by the old site after a
-  rollback. A character that cannot be seen is written \u and four hexadecimal digits, and a
-  line break \n.
+  A moment is said in milliseconds. The scenario "A commentary's title can be
+  changed after a change that was refused" holds the step definitions to
+  forgetting a refusal once something is asked after it. A character that cannot
+  be seen is written \u and four hexadecimal digits, and a line break \n.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"

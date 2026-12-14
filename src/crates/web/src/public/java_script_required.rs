@@ -1,7 +1,6 @@
 //! Where a reader without scripting is sent from a page that cannot be used without it, the
-//! register page, which is guarded by reCAPTCHA, as `javaScriptRequired.ts` is for the TypeScript
-//! site. It says why, and offers the way back for when scripting is on, and the way home. It needs
-//! no scripting itself, and nobody signed in.
+//! register page, which is guarded by reCAPTCHA. It says why, and offers the way back for when
+//! scripting is on, and the way home. It needs no scripting itself, and nobody signed in.
 
 use std::collections::HashMap;
 use std::sync::Arc;

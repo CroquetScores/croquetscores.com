@@ -2,11 +2,11 @@
 Feature: An app asks what its key may do in a tournament
 
   An app that writes results asks the API what its key may do in a tournament
-  before it tries to send a score, so that it can tell the reader that they
-  are not a manager or a scorer, and not after a write is refused
-  (`WhatAKeyMayDoInTournament.feature` says what the answer is made of). It
-  asks at `/api/v1/tournaments/{id}/permissions`, with the tournament named by
-  the part of its id after "tournament/", and answers with the part the key's
+  before it tries to send a score, so that it can tell the reader that they are
+  not a manager or a scorer, and not after a write is refused
+  (`what_a_key_may_do_in_tournament.feature` says what the answer is made of).
+  It asks at `/api/v1/tournaments/{id}/permissions`, with the tournament named
+  by the part of its id after "tournament/", and answers with the part the key's
   account has there, as a manager, a scorer or neither, and whether the key may
   read and whether it may write.
 

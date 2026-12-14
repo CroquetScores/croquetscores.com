@@ -1,7 +1,6 @@
 //! The players dialog (`players.feature`), open over a tournament's page. What finds a field,
 //! presses a button, and reads a modal dialog or a player kept is shared with the player dialog
-//! and the admin's other forms; these are what this dialog adds. The TypeScript was
-//! `specs/web/admin/{year}/{sport}/{slug}/view/modal-dialogs/players/players.steps.ts`.
+//! and the admin's other forms; these are what this dialog adds.
 use cucumber::gherkin::Step;
 use cucumber::{given, then, when};
 use playwright_rs::{AriaRole, BoundingBox, Locator};
@@ -22,7 +21,7 @@ fn the_box(world: &WebWorld) -> Locator {
 struct Written(String);
 
 // Narrows a locator to what has the whole of `words` and nothing else. The words are read as a
-// pattern, as the TypeScript reads them, and not escaped.
+// pattern, and not escaped.
 fn having_only(words: &str) -> String {
     format!(
         "internal:has-text={}",
@@ -31,7 +30,7 @@ fn having_only(words: &str) -> String {
 }
 
 // Measured once it is on the page, since Playwright for Rust does not wait for it before it
-// measures, as Playwright for TypeScript does.
+// measures, as Playwright for JavaScript does.
 async fn box_of(found: &Locator, what: &str) -> Option<BoundingBox> {
     attached(found).await;
     found

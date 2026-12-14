@@ -1,6 +1,6 @@
 //! What a scenario has its browser, and its page reads, say on every request, kept on the world
 //! so that a browser made again for scripting or for a reader who comes back says the same
-//! (browser.rs). The TypeScript harness's was `specs/web/support/headers.ts`.
+//! (browser.rs).
 use super::world::WebWorld;
 
 /// Has every request from here on carry `name`, in the browser if there is one.

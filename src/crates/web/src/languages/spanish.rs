@@ -30,7 +30,7 @@ pub static SPANISH: LazyLock<Language> = LazyLock::new(|| Language {
 const WRITTEN: &[(&str, &str)] = &[
     // The site's own bars. What the site is called is not among them: a name
     // is not a word of anybody's language, so it is configured and filled into
-    // the plea that names it (site.ts).
+    // the plea that names it.
     ("site.skipToContent", "Saltar al contenido"),
     ("navigation.menu", "Menú"),
     ("navigation.label", "Principal"),
@@ -391,8 +391,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("tournament.none", "Todavía no se ha jugado ninguna partida."),
     // A tournament's players' page, when it has none.
     ("players.none", "Todavía no se ha añadido ningún jugador."),
-    // A tournament's commentaries page, in the old site's words: how a
-    // commentary is listed, and the link to start one.
+    // A tournament's commentaries page, in the words it has always
+    // had: how a commentary is listed, and the link to start one.
     ("commentaries.by", "por"),
     ("commentaries.start", "Iniciar una crónica nueva"),
     // The page that starts a commentary.
@@ -474,8 +474,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("orderOfPlay.none", "Todavía no se ha jugado ninguna partida."),
     ("orderOfPlay.column.game", "Partida"),
     ("orderOfPlay.column.date", "Fecha"),
-    // A knockout's rounds, named as the old site named them, counted back from
-    // the last, and a bye drawn in place of a player.
+    // A knockout's rounds, named, counted back from the last, and a bye drawn
+    // in place of a player.
     ("knockout.round.final", "Final"),
     ("knockout.round.semis", "Semifinales"),
     ("knockout.round.quarters", "Cuartos de final"),
@@ -521,8 +521,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("years.earlier", "Años anteriores"),
 
     // The admin's words. The admin draws them in the browser, so the server
-    // says them into its page as it sends it (adminPage.ts): these, and the
-    // tournament's refusals below.
+    // says them into its page as it sends it: these, and the tournament's
+    // refusals below.
     ("admin.newerBuild.message", "Hay disponible una versión más reciente de este sitio."),
     ("admin.newerBuild.reload", "Recargar"),
     ("admin.title", "Administración"),
@@ -679,7 +679,6 @@ const WRITTEN: &[(&str, &str)] = &[
     ("WorldRankingLists.Unreadable", "La lista no tiene el formato que usa el ranking internacional: no se ha podido leer una línea, no tiene a nadie, o no está escrita en UTF-8."),
     ("admin.countries.title", "Países"),
     ("admin.countries.none", "Ningún torneo se juega en un país que las listas no nombran"),
-    ("admin.countries.oldSite", "Sitio antiguo"),
     ("admin.countries.otherwise", "Algo ha salido mal en este sitio."),
     ("admin.logs.title", "Registros"),
     ("admin.logs.severity", "Gravedad"),

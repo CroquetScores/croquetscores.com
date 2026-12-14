@@ -20,9 +20,6 @@ Feature: Asking pg_dump for a copy of some tables of a database
   and the password is in the program's environment, as pg_dump reads it from,
   which no other user of the computer can list.
 
-  It is asked as the TypeScript site asks it, argument for argument, so that
-  a file either site has made is one the other can restore.
-
   These scenarios run no pg_dump. They say what it would be run with, and
   what is made of what it says, so that they need no Postgres of the
   version the website has. The last rule runs a program of the scenario's

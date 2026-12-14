@@ -3,8 +3,8 @@ Feature: Adding a manager's note
   A tournament's managers write notes to tell its players what they need to
   know as it is played: the format, a change to the order of play, the time
   of lunch. Each note has a title, and a description in Markdown if the title
-  does not say it all (`ManagerNoteTitle.feature`,
-  `ManagerNoteDescription.feature`), as an issue on GitHub has.
+  does not say it all (`manager_note_title.feature`,
+  `manager_note_description.feature`), as an issue on GitHub has.
 
   A note is kept by itself, under its own id, rather than as a part of its
   tournament, as a commentary is (`start.feature`). A tournament is read on
@@ -13,10 +13,10 @@ Feature: Adding a manager's note
   any page of the tournament was, where it need only be read by a reader
   reading that note. What every page says of the notes, their titles and
   when each last changed, is kept for it by a read model
-  (`ManagerNotesByTournament.feature`).
+  (`manager_notes_by_tournament.feature`).
 
   Who may write a note is the tournament's to say, since it knows its
-  managers and whether it is archived (`writeManagerNotes.feature`), and
+  managers and whether it is archived (`write_manager_notes.feature`), and
   whatever adds a note has asked it first. The note knows only which
   tournament it is of, what it says, and when it was written.
 
@@ -29,16 +29,14 @@ Feature: Adding a manager's note
   id's own characters. A deleted note's slug stays taken, so that a link
   kept to it never leads to another note. The note is told which slugs its
   tournament's other notes have by whatever adds it, which has them from the
-  read model of the tournament's notes (`ManagerNotesByTournament.feature`).
+  read model of the tournament's notes (`manager_notes_by_tournament.feature`).
 
   The note's id is given it by whatever adds it, and names its stream.
   Adding it is its first event.
 
-  This is the old site's behaviour, held to the same scenarios in the same words,
-  and the port has to record the same events and refuse the same, since a note's
-  stream is kept by one and read by the other after a rollback. A moment is given as
-  a count of milliseconds since the start of 1970, so that nothing here is about
-  reading text, and is said as it is written, to the millisecond.
+  A moment is given as a count of milliseconds since the start of 1970, so that
+  nothing here is about reading text, and is said as it is written, to the
+  millisecond.
 
   Background:
     Given the account "account/123e4567-e89b-42d3-a456-426614174000"
@@ -116,10 +114,9 @@ Feature: Adding a manager's note
 
   Rule: A stream that did not begin by adding a note is not a note's
 
-    Every note's stream begins by adding it, so one that does not was never a note's,
-    and the old site finds out when something asks the note which tournament it is
-    of. Here it is found out when the note is rebuilt, and refused, and not made into
-    half of a note.
+    Every note's stream begins by adding it, so one that does not was never a
+    note's. Here it is found out when the note is rebuilt, and refused, and not
+    made into half of a note.
 
     Scenario: A stream that begins with something other than adding is refused
       Given a stream that begins with the manager note being deleted
@@ -128,9 +125,9 @@ Feature: Adding a manager's note
 
   Rule: A stream with something in it that cannot be read is refused
 
-    The old site refuses to read what was kept when a title, a slug, a tournament or
-    a moment in it is not what it would have made, and so does this, whole, rather than
-    making half of a note from what could be read.
+    What was kept is refused, whole, when a title, a slug, a tournament or a
+    moment in it is not what making it would have made, rather than making half
+    of a note from what could be read.
 
     Scenario: A moment that cannot be read is refused
       Given a stream where the manager note "Lunch" was added

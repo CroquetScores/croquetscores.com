@@ -150,7 +150,7 @@ Feature: A question put to the help is answered with the pages that answer it
       When the form sends no question
       Then no question is read
 
-    Scenario: A question sent twice is no question, as the TypeScript site reads a list
+    Scenario: A question sent twice is no question, since it is read as a list
       When the form sends the questions "player" and "score"
       Then no question is read
 

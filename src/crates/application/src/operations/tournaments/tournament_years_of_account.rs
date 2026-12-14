@@ -70,9 +70,9 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentYearsOfAccountHand
     type Query = TournamentYearsOfAccount;
 
     async fn handle(&self, query: &TournamentYearsOfAccount) -> Result<Vec<i32>, Failure> {
-        // Not `asked_by`, which refuses a forgotten account and one with no events: the TypeScript
-        // site asks as the id alone for both, and an account with no tournaments has no years to
-        // tell anybody, so there is nothing a refusal would keep from them.
+        // Not `asked_by`, which refuses a forgotten account and one with no events: an account
+        // with no tournaments has no years to tell anybody, so there is nothing a refusal would
+        // keep from them.
         let id = AccountId::from_str(&query.account).map_err(|broken| {
             Refused::new(broken.code(), "The account asking is not an account's id.")
         })?;
@@ -81,8 +81,8 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentYearsOfAccountHand
             .load(&id)
             .await?
             .map_or(Asker::Account(id), |account| account.asker());
-        // After the account, as the TypeScript site does, so that a request wrong in both is
-        // refused for the account in both.
+        // After the account, so that a request wrong in both is refused for the account in
+        // both.
         let website = Website::from_str(&query.website).map_err(as_refusal)?;
         match asker {
             Asker::Administrator(_) => self.by_account.every_year(website).await,

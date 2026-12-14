@@ -98,7 +98,7 @@ Estas são as principais mudanças para quem organiza torneios. A [ajuda para or
 
 ### Jogadores
 
-- **Os jogadores são inscritos uma só vez, no torneio.** No site antigo, os jogadores eram adicionados dentro de cada competição. Agora a aba **Jogadores** do torneio é onde você os adiciona, corrige, ordena e arquiva, e um jogador corrigido ali fica corrigido em todas as competições em que está e em todas as páginas públicas. Veja [Jogadores](../tournament-managers/standard-tournament/players.md).
+- **Os jogadores são inscritos uma só vez, no torneio.** Antes, os jogadores eram adicionados dentro de cada competição. Agora a aba **Jogadores** do torneio é onde você os adiciona, corrige, ordena e arquiva, e um jogador corrigido ali fica corrigido em todas as competições em que está e em todas as páginas públicas. Veja [Jogadores](../tournament-managers/standard-tournament/players.md).
 
 - **Vários jogadores podem ser adicionados de uma vez.** Na aba **Jogadores**, aperte **Adicionar jogadores**, ao lado de **Adicionar jogador**, e cole uma lista com uma linha para cada jogador. Todos os jogadores da lista são adicionados. A primeira linha da lista dá o nome dos campos.
 
@@ -138,7 +138,7 @@ Estas são as principais mudanças para quem organiza torneios. A [ajuda para or
 
 - **Notas do organizador: use-as no lugar de um comentário para dizer aos jogadores o que eles precisam saber.** O formato, uma mudança na ordem de jogo, o horário do almoço. Uma nota é escrita na aba **Notas** do torneio, com um título e uma descrição em Markdown, e você pode visualizá-la antes de adicioná-la. Os jogadores encontram as notas na página pública de Notas do torneio. Uma nota que eles ainda não leram é marcada com um asterisco, e a seção Notas em todas as páginas do torneio também, até que eles a abram. Uma nota que você edita é marcada de novo para todos que já a tinham lido. Veja [Notas](../tournament-managers/standard-tournament/notes.md).
 
-- **As Notas do torneio no site antigo agora são o Subtítulo.** O que você escreveu ali é mantido como o subtítulo do torneio e continua aparecendo sob o nome do torneio em todas as páginas públicas. Ele é escrito em Markdown e pode ter até 2000 caracteres. Serve para o que os leitores devem saber em qualquer página em que estejam. Use uma nota para novidades que mudam conforme o torneio avança.
+- **O que antes eram as Notas de um torneio agora é o seu Subtítulo.** O que você escreveu ali é mantido como o subtítulo do torneio e continua aparecendo sob o nome do torneio em todas as páginas públicas. Ele é escrito em Markdown e pode ter até 2000 caracteres. Serve para o que os leitores devem saber em qualquer página em que estejam. Use uma nota para novidades que mudam conforme o torneio avança.
 
 ### O que o público vê
 

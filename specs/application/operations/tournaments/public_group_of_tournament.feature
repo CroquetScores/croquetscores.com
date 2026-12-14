@@ -3,12 +3,11 @@ Feature: How the teams of a group of a tournament's tests stand, for anybody to 
 
   A test of a tournament played by teams can be in a group, as "Block A"
   (`add_test.feature`), and the tests in the same group are played among
-  themselves, as a block of a Standard tournament is: on the old site's
-  "WCF GC World Team Championship Tiers 2 & 3" Block A and Block B were each
-  six teams playing each other, and then Tier 2 Championship, Tier 2 Shield,
-  Tier 3 and a Playoff. Each group has a page of its own showing how the
-  teams of that group stand, as the old site's did, and the application
-  answers it.
+  themselves, as a block of a Standard tournament is: in the "WCF GC World
+  Team Championship Tiers 2 & 3" Block A and Block B were each six teams
+  playing each other, and then Tier 2 Championship, Tier 2 Shield, Tier 3
+  and a Playoff. Each group has a page of its own showing how the teams of
+  that group stand, and the application answers it.
 
   A group is answered as the tournament's summary is answered
   (`public_team_summary_of_tournament.feature`), counting only the group's

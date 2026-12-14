@@ -1,4 +1,4 @@
-//! Every read model the Rust site has, made again from every event kept, in one transaction
+//! Every read model the site has, made again from every event kept, in one transaction
 //! (`rebuild_read_models.feature`); and what a rebuild says of how far it has got, which the script
 //! that runs one turns into what it says to an administrator (`rebuild_read_models_cli.feature`).
 //!
@@ -185,9 +185,9 @@ const NOT_MADE_AGAIN: &[&str] = &[
     "gc_world_ranking_players",
 ];
 
-/// Every read model the Rust site has, made again from the events `events` keeps. One read model
-/// ported later is added to the list here as it is ported: one left out would be left as it was by
-/// every rebuild, and nothing would say so.
+/// Every read model the site has, made again from the events `events` keeps. A read model added
+/// later is added to the list here: one left out would be left as it was by every rebuild, and
+/// nothing would say so.
 pub struct ReadModelsRebuild {
     unit_of_work: Arc<UnitOfWork>,
     events: PostgresEventStore<SiteEvents>,
@@ -322,9 +322,9 @@ impl Rebuilding for ReadModelsRebuild {
     // is running is not seen half done. Writes are kept back and sent together where a read model
     // writes through the unit of work, since what a rebuild costs is the asking and not the writing
     // (batching_connection.feature), and what the rebuild reads asks for its connection once they
-    // are sent. No read model the Rust site has writes that way yet: each asks for the connection
-    // and writes on it, so for now nothing is kept back, and a read model gains from it as it is
-    // changed to write through the unit of work.
+    // are sent. No read model writes that way yet: each asks for the connection and writes on it,
+    // so for now nothing is kept back, and a read model gains from it as it is changed to write
+    // through the unit of work.
     /// Makes the read models again, telling `progress` how far it has got.
     ///
     /// # Panics

@@ -1,4 +1,4 @@
-//! The application's password hasher: today's hashes, and the old site's kept safe until their
+//! The application's password hasher: today's hashes, and imported ones kept safe until their
 //! passwords are known.
 //!
 //! An old hash is never kept as it is. It is imported by hashing it again with argon2id at today's
@@ -9,7 +9,7 @@
 //! The mark says which way a hash is checked, and it is checked that way only. So a wrong password
 //! costs one check whether its account was imported or not, and nobody can tell which by timing the
 //! answer; and the old hash typed in as a password does not match, as it would if an imported hash
-//! were tried the ordinary way first, which would let anyone holding the old site's database sign in
+//! were tried the ordinary way first, which would let anyone holding an imported database sign in
 //! to every account in it without working out a password.
 //!
 //! An imported hash whose password matches should be made again, and whoever keeps it does so, so
@@ -24,7 +24,7 @@ use croquetscores_domain::refused::Refused;
 
 use crate::argon2_password_hasher::Argon2PasswordHasher;
 use crate::argon2id::Argon2id;
-use crate::old_site_password_hasher::{OldHash, OldSitePasswordHasher, is_old_salt};
+use crate::sha1_password_hasher::{OldHash, Sha1PasswordHasher, is_old_salt};
 
 /// How an imported hash begins: then the account's salt, then the argon2id hash of the old hash,
 /// which begins with a `$` of its own. Nothing made today begins this way.
@@ -37,19 +37,19 @@ const SALT_LENGTH: usize = 24;
 pub struct ImportedPasswordHasher {
     argon2: Arc<Argon2id>,
     today: Argon2PasswordHasher,
-    old_site: Option<Arc<OldSitePasswordHasher>>,
+    sha1: Option<Arc<Sha1PasswordHasher>>,
 }
 
 impl ImportedPasswordHasher {
-    /// A hasher checking with `argon2`, and with `old_site` for imported hashes. Without the old
-    /// site's hasher, its site-wide salt not set, an imported hash matches nothing and importing one
-    /// is refused; everything made today works either way.
+    /// A hasher checking with `argon2`, and with `sha1` for imported hashes. Without the
+    /// SHA-1 hasher, its site-wide salt not set, an imported hash matches nothing and
+    /// importing one is refused; everything made today works either way.
     #[must_use]
-    pub fn new(argon2: Arc<Argon2id>, old_site: Option<Arc<OldSitePasswordHasher>>) -> Self {
+    pub fn new(argon2: Arc<Argon2id>, sha1: Option<Arc<Sha1PasswordHasher>>) -> Self {
         Self {
             today: Argon2PasswordHasher::over(Arc::clone(&argon2)),
             argon2,
-            old_site,
+            sha1,
         }
     }
 
@@ -62,17 +62,18 @@ impl ImportedPasswordHasher {
         self.today.prepare().await
     }
 
-    /// `kept`, as the old site kept it, hashed again and marked as imported.
+    /// `kept`, hashed again and marked as imported.
     ///
     /// # Errors
     ///
-    /// `OldSitePassword.SaltMissing` without the old site's hasher, `OldSitePassword.Unreadable` for
-    /// anything the old site could not have kept, or argon2's own failure.
+    /// `Sha1Password.SaltMissing` without the SHA-1 hasher, `Sha1Password.Unreadable` for
+    /// anything the import could not have kept, or argon2's own failure.
     pub async fn import(&self, kept: &str) -> Result<String, Failure> {
-        let old_site = self.old_site.as_ref().ok_or_else(|| {
-            Refused::new("OldSitePassword.SaltMissing", "OldSitePassword.SaltMissing")
-        })?;
-        let OldHash { salt, hash } = old_site.read(kept)?;
+        let sha1 = self
+            .sha1
+            .as_ref()
+            .ok_or_else(|| Refused::new("Sha1Password.SaltMissing", "Sha1Password.SaltMissing"))?;
+        let OldHash { salt, hash } = sha1.read(kept)?;
         Ok(format!(
             "{IMPORTED}{salt}{}",
             self.argon2.hash(&hash).await?
@@ -80,14 +81,14 @@ impl ImportedPasswordHasher {
     }
 
     // The password as the reader typed it, through the old hasher, and the result checked against
-    // the argon2id hash of what the old site kept. No accent is taken any differently first: the old
-    // site took none.
+    // the argon2id hash of what was imported. No accent is taken any differently first: the sites
+    // the import came from took none.
     async fn check_imported(&self, password: &str, hash: &str) -> Result<PasswordCheck, Failure> {
         let marked = &hash[IMPORTED.len()..];
         let salt = marked.get(..SALT_LENGTH).unwrap_or_default();
         let wrapped = marked.get(SALT_LENGTH..).unwrap_or_default();
-        let old_site = self.old_site.as_ref().filter(|_| is_old_salt(salt));
-        let Some(old_site) = old_site else {
+        let sha1 = self.sha1.as_ref().filter(|_| is_old_salt(salt));
+        let Some(sha1) = sha1 else {
             return Ok(PasswordCheck {
                 matches: self.argon2.spend(password).await?,
                 remake: false,
@@ -95,7 +96,7 @@ impl ImportedPasswordHasher {
         };
         let matches = self
             .argon2
-            .verify(wrapped, &old_site.hash_of(password, salt))
+            .verify(wrapped, &sha1.hash_of(password, salt))
             .await?;
         Ok(PasswordCheck {
             matches,

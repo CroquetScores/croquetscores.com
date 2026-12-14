@@ -1,6 +1,6 @@
 //! What stands behind the password hasher's feature, the argon2 hasher's and the imported hasher's,
 //! and the steps the last two add to it. "A password hasher" is the application's own, which takes
-//! the old site's hashes as well as today's, with the old site's hasher given the site-wide salt
+//! the imported hashes as well as today's, with the SHA-1 hasher given the site-wide salt
 //! the scenarios' old hashes were made with. The world and the steps every hasher is held to are
 //! the application's (`specs/application/support/hashing.rs`). Included by the steps of all
 //! three features.
@@ -16,28 +16,28 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
-use croquetscores_infrastructure::old_site_password_hasher::OldSitePasswordHasher;
+use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
 use cucumber::{given, then, when};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::hashing::{Hashing, as_letter_then_accent};
 use crate::opaque::Opaque;
 
-#[path = "old_site.rs"]
-mod old_site;
+#[path = "imported_passwords.rs"]
+mod imported_passwords;
 
-use old_site::{SCENARIOS_SITE_SALT, old_hash_of};
+use imported_passwords::{SCENARIOS_SITE_SALT, old_hash_of};
 
 /// What the infrastructure stood up behind the world: the application's hasher, where it was that
 /// hasher a scenario asked for, and how often each of the hashers it checks with was asked during
-/// the last check; and the old site's hashes a scenario imports, and the hashes made some older
+/// the last check; and the imported hashes a scenario imports, and the hashes made some older
 /// way.
 #[derive(Default)]
 pub struct Hashers {
     application: Option<Arc<ImportedPasswordHasher>>,
     asked: Arc<Mutex<(usize, usize)>>,
-    // The old site's hash a scenario starts from, as the old site kept it; what importing it made;
-    // a hash made again from its password; and how importing it was refused.
+    // The imported hash a scenario starts from, as it was kept before the import; what importing
+    // it made; a hash made again from its password; and how importing it was refused.
     old_hash: Option<String>,
     imported_hash: Option<String>,
     remade: Option<String>,
@@ -60,7 +60,7 @@ fn hashers(world: &mut Hashing) -> &mut Hashers {
 struct Counting {
     hasher: Arc<ImportedPasswordHasher>,
     argon2: Arc<Argon2id>,
-    old_site: Arc<OldSitePasswordHasher>,
+    sha1: Arc<Sha1PasswordHasher>,
     asked: Arc<Mutex<(usize, usize)>>,
 }
 
@@ -76,32 +76,30 @@ impl PasswordHasher for Counting {
     ///
     /// Where a lock on the counts has been poisoned by a panic while it was held.
     async fn check(&self, password: &str, hash: Option<&str>) -> Result<PasswordCheck, Failure> {
-        let before = (self.argon2.asked(), self.old_site.asked());
+        let before = (self.argon2.asked(), self.sha1.asked());
         let checked = self.hasher.check(password, hash).await;
-        *self.asked.lock().expect("the counts") = (
-            self.argon2.asked() - before.0,
-            self.old_site.asked() - before.1,
-        );
+        *self.asked.lock().expect("the counts") =
+            (self.argon2.asked() - before.0, self.sha1.asked() - before.1);
         checked
     }
 }
 
 // Each prepared as the site prepares it, so that what a scenario times is the checking and not the
 // making of what is checked against.
-/// Stands up the application's own password hasher, which takes the old site's hashes as well as
+/// Stands up the application's own password hasher, which takes the imported hashes as well as
 /// today's, and counts what each hasher it checks with is asked.
 ///
 /// # Panics
 ///
-/// Never in practice: the scenarios' site-wide salt is one the old site's hasher takes, and
+/// Never in practice: the scenarios' site-wide salt is one the SHA-1 hasher takes, and
 /// preparing the hasher only measures what a check costs.
 #[given(expr = "a password hasher")]
 async fn a_password_hasher(world: &mut Hashing) {
     let argon2 = Arc::new(Argon2id::default());
-    let old_site = Arc::new(OldSitePasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt"));
+    let sha1 = Arc::new(Sha1PasswordHasher::new(Some(SCENARIOS_SITE_SALT)).expect("a salt"));
     let hasher = Arc::new(ImportedPasswordHasher::new(
         Arc::clone(&argon2),
-        Some(Arc::clone(&old_site)),
+        Some(Arc::clone(&sha1)),
     ));
     hasher.prepare().await.expect("prepared");
     let stood_up = Hashers {
@@ -111,7 +109,7 @@ async fn a_password_hasher(world: &mut Hashing) {
     world.hasher = Some(Opaque(Arc::new(Counting {
         hasher,
         argon2,
-        old_site,
+        sha1,
         asked: Arc::clone(&stood_up.asked),
     })));
     world.behind.put(stood_up);
@@ -352,9 +350,9 @@ fn should_be_made_again(world: &mut Hashing) {
     );
 }
 
-// The old site's hashes, imported ---------------------------------------------
+// The imported hashes, imported ---------------------------------------------
 
-/// Makes the old site's hash of `password` the old hash a scenario starts from.
+/// Makes an imported hash of `password` the old hash a scenario starts from.
 ///
 /// # Panics
 ///
@@ -363,12 +361,12 @@ fn should_be_made_again(world: &mut Hashing) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[given(expr = "the old site's hash of {string}")]
+#[given(expr = "an imported hash of {string}")]
 fn the_old_hash_of(world: &mut Hashing, password: String) {
     hashers(world).old_hash = Some(old_hash_of(&password));
 }
 
-/// Makes the old site's hash of `password`, with its accent typed after the letter, the old hash a
+/// Makes an imported hash of `password`, with its accent typed after the letter, the old hash a
 /// scenario starts from.
 ///
 /// # Panics
@@ -378,7 +376,7 @@ fn the_old_hash_of(world: &mut Hashing, password: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[given(expr = "the old site's hash of {string} with its accent typed after the letter")]
+#[given(expr = "an imported hash of {string} with its accent typed after the letter")]
 fn the_old_hash_as_letter_then_accent(world: &mut Hashing, password: String) {
     hashers(world).old_hash = Some(old_hash_of(&as_letter_then_accent(&password)));
 }
@@ -586,7 +584,7 @@ fn argon2id_was_asked_once(world: &mut Hashing) {
     assert_eq!(hashers(world).asked.lock().expect("the counts").0, 1);
 }
 
-/// Checks the old site's hasher was not asked during the last check.
+/// Checks the SHA-1 hasher was not asked during the last check.
 ///
 /// # Panics
 ///

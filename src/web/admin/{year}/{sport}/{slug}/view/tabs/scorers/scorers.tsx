@@ -3,7 +3,7 @@ import { People } from "../../../../../../people.js";
 import { standardHelp, teamsHelp } from "../../../../../../helpAddress.js";
 import { idInAddress } from "../../../../../../api.js";
 
-// The Scorers tab (scorers-tab.feature): the Managers tab for scorers, but
+// The Scorers tab (scorers_tab.feature): the Managers tab for scorers, but
 // that a tournament needs no scorer, so every one is offered Remove, and the
 // reader is a manager, so never among them.
 export const ScorersTab = ({

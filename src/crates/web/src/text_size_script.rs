@@ -16,9 +16,9 @@
 //! body is drawn, so that a page is never shown at one size and then moved to
 //! another.
 //!
-//! Written without arrow functions, const or template strings, like the other
-//! scripts on the page, for the older tablets the site is still read on. It is the TypeScript
-//! site's to the letter, since it is the same script the same browsers run.
+//! Written without arrow functions, const or template strings, like the other scripts on the
+//! page, for the older tablets the site is still read on. It is written to the letter as it
+//! always has been, since it is the same script the same browsers run.
 
 /// The script, as it is written into the head of every page drawn in the shell (layout.rs).
 pub const TEXT_SIZE_SCRIPT: &str = r#"    <script>

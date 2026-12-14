@@ -1,7 +1,6 @@
 //! What a tournament holds, as the site says it when asked by the test control, for the steps
 //! that say what was kept and cannot say so from a page. Plain data: names, ids and the few facts
-//! about each that a scenario says were kept. The TypeScript harness's was
-//! `specs/web/support/kept.ts`.
+//! about each that a scenario says were kept.
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 

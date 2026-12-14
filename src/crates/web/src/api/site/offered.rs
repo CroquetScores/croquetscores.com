@@ -1,7 +1,6 @@
 //! What the admin's player dialogs offer a manager as they type, and the flags they choose from
 //! (player.feature): the world ranking players a name typed may be, what players already added
-//! represent, and every flag a player can fly. Ported from the routes of
-//! `src/web/api/site/index.ts` at `/world-rankings/:sport/players`, `/representing` and `/flags`.
+//! represent, and every flag a player can fly.
 //!
 //! Each is answered to any reader signed in, since none says anything of a tournament: the world
 //! rankings are published, and what players represent is shown on the public pages.
@@ -54,8 +53,8 @@ pub fn register_offered(
 }
 
 // The world ranking players of a sport a name typed may be, and whether the world rankings know
-// it. Asked more than once, what was typed arrives at the TypeScript site as a list rather than
-// text, and is taken as nothing typed, as a field sent as anything but text is.
+// it. Asked more than once, what was typed is a list rather than text, and is taken as nothing
+// typed, as a field sent as anything but text is.
 async fn world_ranking_players(
     State(mediator): State<Arc<Mediator>>,
     Path(sport): Path<String>,

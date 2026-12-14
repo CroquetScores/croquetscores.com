@@ -6,13 +6,11 @@
 //! bridge from it is added where the logger is installed. What is here is the one thing `tracing`
 //! leaves to whoever uses it, which is how a line is written.
 //!
-//! A line is written as the TypeScript site's logger writes one, so that the file reads the same
-//! whichever site wrote it, and the copy kept in the database (`server_log_stream`) is one table
-//! of one kind of entry: an object on a line of its own, with `level` as the number the log writes
-//! a severity in, `time` in milliseconds, `msg`, and whatever else the line was given to carry. A
-//! name with a full stop in it, as `req.url` is, is carried as the TypeScript site nests it, a
-//! `url` within `req`. The process number and the machine's name, which the TypeScript site's
-//! logger writes on every line, are left out: there is one server, and the file it is written to
+//! A line is written so that the copy kept in the database (`server_log_stream`) is one table of
+//! one kind of entry: an object on a line of its own, with `level` as the number the log writes a
+//! severity in, `time` in milliseconds, `msg`, and whatever else the line was given to carry. A
+//! name with a full stop in it, as `req.url` is, is carried, a `url` within `req`. The process
+//! number and the machine's name are left out: there is one server, and the file it is written to
 //! already says which.
 //!
 //! `tracing` has no severity above Error, so nothing is written at Fatal.
@@ -138,7 +136,7 @@ impl Visit for Carried {
     }
 
     // A number that is none, as a division by nought gives, has no way of being written in JSON,
-    // and is written as nothing, which is what the TypeScript site's logger writes for one.
+    // and is written as nothing.
     fn record_f64(&mut self, field: &Field, value: f64) {
         self.take(
             field,
