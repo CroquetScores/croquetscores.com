@@ -368,3 +368,28 @@ Feature: Changing what a player in a tournament's team is
         | thing  | kept      |
         | name   |           |
         | moment | yesterday |
+
+  Rule: An update ties a player in a team to the world ranking player it gives, and to nobody where it gives none
+
+    As an update of a tournament's player does (`update_player.feature`).
+
+    Scenario: An update with a world ranking player ties the player to them
+      Given the tournament is rebuilt from the stream
+      And the update ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the player "Sam Someone" of the team "Australia" is updated
+      Then the team "Australia"'s player "Sam Someone" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: An update with no world ranking player leaves the player tied to nobody
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Alex Another" was added to the team "Australia"
+      And the tournament is rebuilt from the stream
+      And the update gives the player the world ranking name "Alexander Another"
+      When the player "Alex Another" of the team "Australia" is updated
+      Then the team "Australia"'s player "Alex Another" is tied to no world ranking player
+
+    Scenario: A tournament rebuilt after an update kept with no world ranking player has the player tied to nobody
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Alex Another" was added to the team "Australia"
+      And the player "Alex Another" of the team "Australia" was updated to be known in the world rankings as "Alexander Another"
+      When the tournament is rebuilt from the stream
+      Then the team "Australia"'s player "Alex Another" is tied to no world ranking player

@@ -47,15 +47,41 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
   keeps the world ranking name they have when their name is corrected, where the
   rankings know them by it. Where the rankings do not know it, there is nothing
   there to keep, so it follows the corrected name as it does while a player is
-  added, until the reader types in it themselves. In American 6 Wicket it is the
-  name and nothing else, so it is corrected with it. In a tournament of
-  association or golf croquet, the name and the world ranking name each offer,
-  as they are typed, the players the world rankings know for the tournament's
-  sport whose names the typing may be the start of
+  added, until the reader types in it themselves. A name changed so far that it
+  is somebody else's is not a correction, and the world ranking name follows it
+  as well, even where the rankings know the old one: a name with no word in
+  common with the one the player was opened with, whatever the case and the
+  accents, and with initials not counted as words, is another player's. Once
+  the name has a word in common with it again, the world ranking name goes back
+  to the one the player was opened with. This is the dialog's and not the
+  site's: the site keeps whatever world ranking name it is sent, so that a world
+  ranking officer can still set one deliberately, and the dialog shows what
+  will be kept before Save is pressed. In American 6 Wicket it is the name and
+  nothing else, so it is corrected with it. In a tournament of association or
+  golf croquet, the name and the world ranking name each offer, as they are
+  typed, the players the world rankings know for the tournament's sport whose
+  names the typing may be the start of
   (`world_ranking_players_matching.feature`), so that a manager can take a
-  player's name as the rankings spell it rather than typing it out. Choosing one
-  fills the field as typing it would, and the world ranking name follows a name
+  player's name as the rankings spell it rather than typing it out. Each is
+  offered with the country they are from, named in the reader's language, since
+  two golf croquet players of one name are two players and their countries are
+  all that tells them apart; an association croquet player the site knows no
+  country for yet is offered by their name alone. Choosing one fills the field
+  with their name as typing it would, and the world ranking name follows a name
   chosen as it follows one typed.
+
+  The two fields are tied to the world rankings differently. The name is
+  whatever was chosen or typed for it, and nothing more. A world ranking name
+  chosen from what the world ranking name offers is kept with the world ranking
+  player it was chosen as, and not only with their name, so that two players of
+  one name are told apart, and so that the player's world ranking name follows
+  the rankings when they rename that player
+  (`import_world_ranking_players.feature`). A world ranking name typed, or one
+  chosen and then typed in, is no world ranking player in particular, even
+  spelled as one, and neither is one that follows the name, since it was not
+  chosen. While a player is changed, the world ranking player they were opened
+  with stays theirs for as long as the world ranking name they were opened with
+  does, and comes back with it.
 
   Beside the world ranking name is a tick where the world rankings know it,
   and a question mark where they do not, which says why on hovering over it:
@@ -628,6 +654,85 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
       When "Samantha Someone" is typed as the "Name"
       Then "World Ranking Player Name" says "Sammy Someone"
 
+    Scenario: The world ranking name the world rankings know follows a name that is another player's
+      # Rests on the rule proposed in #1464 for when a changed name is another
+      # player's: no word in common with the old, initials not counted. It is to
+      # be confirmed before any of these is carried out.
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      When "Alex Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "Alex Another"
+
+    Scenario: A player renamed as another player has the new name as their world ranking name
+      # Rests on the rule proposed in #1464 for when a changed name is another
+      # player's: no word in common with the old, initials not counted. It is to
+      # be confirmed before any of these is carried out.
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Alex Another" is typed as the "Name"
+      When "Save" is pressed
+      Then the player "Alex Another" of "Spring Open" has the world ranking name "Alex Another"
+
+    Scenario: A name sharing only an initial with the old is another player's
+      # Rests on the rule proposed in #1464 for when a changed name is another
+      # player's: no word in common with the old, initials not counted. It is to
+      # be confirmed before any of these is carried out.
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "S. Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "S. Someone" is pressed
+      And the world ranking name is ticked
+      When "S. Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "S. Another"
+
+    Scenario: A name sharing a word with the old in other capitals and accents is a correction
+      # Rests on the rule proposed in #1464 for when a changed name is another
+      # player's: no word in common with the old, initials not counted. It is to
+      # be confirmed before any of these is carried out.
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      When "Alex SOMEONÉ" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someone"
+
+    Scenario: The world ranking name goes back when the name is a correction again
+      # Rests on the rule proposed in #1464 for when a changed name is another
+      # player's: no word in common with the old, initials not counted. It is to
+      # be confirmed before any of these is carried out.
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      And "Alex Another" is typed as the "Name"
+      When "Sam Someones" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someone"
+
+    Scenario: A world ranking name typed in does not follow a name that is another player's
+      # Rests on the rule proposed in #1464 for when a changed name is another
+      # player's: no word in common with the old, initials not counted. It is to
+      # be confirmed before any of these is carried out.
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Samuel Someones" is typed as the "World Ranking Player Name"
+      When "Alex Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someones"
+
     Scenario: A player with no world ranking name saved is given their name
       Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
       And the page of "Spring Open" is open
@@ -974,6 +1079,190 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
       And "Add Player" is pressed
       When "Kei" is typed as the "Name"
       Then "Name" does not offer "Keith Aiton"
+
+  Rule: Each world ranking player is offered with their country, named in the reader's language
+
+    The country is named, as a flag is, and not given as the rankings' code
+    for it, since a manager tells two players apart by where they are from and
+    not by three letters. Choosing a player fills the field with their name
+    alone: the country is for telling them apart, and is no part of a name.
+
+    Scenario: A golf croquet player is offered with their country
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Bil" is typed as the "Name"
+      Then "Name" offers "Bill Arliss" from "Wales"
+
+    Scenario: Two golf croquet players of one name are offered as two
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "england"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Bil" is typed as the "Name"
+      Then "Name" offers "Bill Arliss" from "England"
+      And "Name" offers "Bill Arliss" from "Wales"
+
+    Scenario: The world ranking name offers each player with their country
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Bil" is typed as the "World Ranking Player Name"
+      Then "World Ranking Player Name" offers "Bill Arliss" from "Wales"
+
+    Scenario: An association croquet player with a country is offered with it
+      Given the association croquet players include "Keith Aiton" from "england"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Kei" is typed as the "Name"
+      Then "Name" offers "Keith Aiton" from "England"
+
+    Scenario: An association croquet player with no country yet is offered by their name alone
+      Given the association croquet players include "Keith Aiton"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Kei" is typed as the "Name"
+      Then "Name" offers "Keith Aiton" with no country
+
+    Scenario: The country is named in the reader's language
+      Given a browser that asks for "es"
+      And the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And the way to add a player is pressed
+      When "Bil" is typed into the player's name
+      Then the player's name offers "Bill Arliss" from "Gales"
+
+    Scenario: Choosing a player fills the field with their name alone
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      And "Bil" is typed as the "Name"
+      When "Bill Arliss" from "Wales" is chosen as the "Name"
+      Then "Name" says "Bill Arliss"
+
+  Rule: A world ranking name chosen from the offers is tied to the world ranking player chosen
+
+    A name is not enough to say which world ranking player somebody is, since
+    two golf croquet players may have one, and the rankings may rename a player
+    later. So a world ranking name chosen from what the world ranking name
+    offers is kept with the world ranking player it was chosen as, and the
+    player keeps it when the rankings rename them
+    (`import_world_ranking_players.feature`). Anything else is no world ranking
+    player in particular: a world ranking name typed, even spelled as one, one
+    chosen and then typed in, and one that follows the name, which nobody
+    chose. A name chosen in the name is the player's name and nothing more.
+
+    Scenario: A world ranking name chosen is tied to the player chosen
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "england"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      And "Bill Arliss" is typed as the "Name"
+      And "Bil" is typed as the "World Ranking Player Name"
+      And "Bill Arliss" from "Wales" is chosen as the "World Ranking Player Name"
+      When "Add" is pressed
+      Then the player "Bill Arliss" of "Spring Open" is tied to the world ranking player "Bill Arliss" from "wales"
+
+    Scenario: Of two players of one name, the one chosen is the one tied
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "england"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      And "Bill Arliss" is typed as the "Name"
+      And "Bil" is typed as the "World Ranking Player Name"
+      And "Bill Arliss" from "England" is chosen as the "World Ranking Player Name"
+      When "Add" is pressed
+      Then the player "Bill Arliss" of "Spring Open" is tied to the world ranking player "Bill Arliss" from "england"
+
+    Scenario: A name chosen in the name ties nothing
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      And "Bil" is typed as the "Name"
+      And "Bill Arliss" from "Wales" is chosen as the "Name"
+      When "Add" is pressed
+      Then the player "Bill Arliss" of "Spring Open" is tied to no world ranking player
+
+    Scenario: A world ranking name typed ties nothing, even spelled as a player's
+      Given the association croquet players include "Keith Aiton"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      And "K. Aiton" is typed as the "Name"
+      And "Keith Aiton" is typed as the "World Ranking Player Name"
+      When "Add" is pressed
+      Then the player "K. Aiton" of "Spring Open" is tied to no world ranking player
+
+    Scenario: A world ranking name chosen and then typed in ties nothing
+      Given the association croquet players include "Keith Aiton"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      And "K. Aiton" is typed as the "Name"
+      And "Kei" is typed as the "World Ranking Player Name"
+      And "Keith Aiton" with no country is chosen as the "World Ranking Player Name"
+      And "Keith Aitken" is typed as the "World Ranking Player Name"
+      When "Add" is pressed
+      Then the player "K. Aiton" of "Spring Open" is tied to no world ranking player
+
+    Scenario: A player whose name is corrected stays tied
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Samantha Someone" is typed as the "Name"
+      When "Save" is pressed
+      Then the player "Samantha Someone" of "Spring Open" is tied to the world ranking player "Samuel Someone"
+
+    Scenario: A player renamed as another player is tied to nobody
+      # Rests on the rule proposed in #1464 for when a changed name is another
+      # player's: no word in common with the old, initials not counted. It is to
+      # be confirmed before any of these is carried out.
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Alex Another" is typed as the "Name"
+      When "Save" is pressed
+      Then the player "Alex Another" of "Spring Open" is tied to no world ranking player
+
+    Scenario: The tie comes back with the world ranking name the player was opened with
+      # Rests on the rule proposed in #1464 for when a changed name is another
+      # player's: no word in common with the old, initials not counted. It is to
+      # be confirmed before any of these is carried out.
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Alex Another" is typed as the "Name"
+      And "Sam Someones" is typed as the "Name"
+      When "Save" is pressed
+      Then the player "Sam Someones" of "Spring Open" is tied to the world ranking player "Samuel Someone"
+
+    Scenario: A world ranking officer's choice is tied as a manager's is
+      Given the association croquet players include "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "ranker@example.com" has an account, confirmed, with the password "another horse battery staple"
+      And "ranker@example.com" has been given the role "AC World Ranking Officer"
+      And the reader has signed in as "ranker@example.com" with the password "another horse battery staple"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Sam" is typed as the "World Ranking Player Name"
+      And "Samuel Someone" with no country is chosen as the "World Ranking Player Name"
+      When "Save" is pressed
+      Then the player "Sam Someone" of "Spring Open" is tied to the world ranking player "Samuel Someone"
 
   Rule: What the player represents offers what players have been added representing as it is typed
 

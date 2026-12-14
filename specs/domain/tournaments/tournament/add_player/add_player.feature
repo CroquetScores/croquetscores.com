@@ -349,3 +349,54 @@ Feature: Adding a player to a tournament
       Then the tournament's first player is "Alex Another"
       And the tournament's second player is "Pat Player"
       And the tournament has no player "Sam Someone"
+
+  Rule: A player added with a world ranking player is tied to them
+
+    A world ranking name says what the rankings call a player, and not which
+    of their players they are: two golf croquet players may have one name, and
+    the rankings rename players. So a player may be added tied to a world
+    ranking player as well, by the site's own identifier for them, which stays
+    theirs when the rankings renumber or rename them, and that is how a rename
+    is followed (`import_world_ranking_players.feature`). The tournament keeps
+    the identifier it is given and does not look it up, since which world
+    ranking players there are is not the tournament's to know.
+
+    A player added with none is tied to nobody, and so is every player added
+    before players were tied, whose addition was kept with none. Only
+    association croquet and golf croquet have world ranking players
+    (`sport.feature`), so in any other sport a player is tied to nobody,
+    whatever they were added with.
+
+    Scenario: A player added with a world ranking player is tied to them
+      Given a stream where a tournament was created as "Spring Open"
+      And the tournament is rebuilt from the stream
+      And the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the player "Sam Someone" is added
+      Then the tournament's player "Sam Someone" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: A player added with no world ranking player is tied to nobody
+      Given a stream where a tournament was created as "Spring Open"
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is added
+      Then the tournament's player "Sam Someone" is tied to no world ranking player
+
+    Scenario: A tournament rebuilt after a player was added tied has them tied
+      Given a stream where a tournament was created as "Spring Open"
+      And the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" was added to it
+      When the tournament is rebuilt from the stream
+      Then the tournament's player "Sam Someone" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: A tournament rebuilt after a player was kept as added with no world ranking player has them tied to nobody
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      When the tournament is rebuilt from the stream
+      Then the tournament's player "Sam Someone" is tied to no world ranking player
+
+    Scenario: A player added in American 6 Wicket is tied to nobody
+      Given a stream where a tournament was created as "Spring Open"
+      And it was updated with the sport "a6w"
+      And the tournament is rebuilt from the stream
+      And the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the player "Sam Someone" is added
+      Then the tournament's player "Sam Someone" is tied to no world ranking player

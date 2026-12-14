@@ -30,6 +30,11 @@ Feature: Finding the world ranking players a name typed may be
   capitalised as they spell it, with the spaces at either end left off:
   the world rankings know a player only by their name as they write it.
 
+  Each player found is found with the country they are from, as the site
+  keeps it, so that the dialogs can name it beside them: two players of one
+  name are two players, and a manager choosing between them has only the
+  country to tell them by.
+
   These scenarios run against Postgres, with the players kept in the tables
   the import keeps them in.
 
@@ -143,3 +148,48 @@ Feature: Finding the world ranking players a name typed may be
     Scenario: A name only another sport has is not known
       When the golf croquet players matching "Keith Aiton" are found
       Then the name is not known
+
+  Rule: Each player found is found with their country, and two of one name are found as two
+
+    The world rankings tell golf croquet's players apart by their name and
+    their country, so two of one name are two players, and finding them as
+    one name would leave a manager unable to choose either. Every golf croquet
+    player has a country. Association croquet's are told apart by name alone,
+    and have a country once the rankings' list has been read since they were
+    added, so one with none yet is found without one rather than not found.
+    The country is the site's own code for it, as the rankings' lists are kept
+    (`import_world_ranking_players.feature`), and naming it is for whoever
+    shows it. Two of one name are in order of those codes, so that the same
+    two are always offered the same way round.
+
+    Scenario: A golf croquet player is found with their country
+      Given the golf croquet players include "Richard Brand" from "england"
+      When the golf croquet players matching "ric" are found
+      Then "Richard Brand" from "england" is among the players found
+
+    Scenario: Two golf croquet players of one name are both found
+      Given the golf croquet players include "Richard Brand" from "england"
+      And the golf croquet players include "Richard Brand" from "wales"
+      When the golf croquet players matching "ric" are found
+      Then 2 are found
+
+    Scenario: The second of two golf croquet players of one name is found with their own country
+      Given the golf croquet players include "Richard Brand" from "england"
+      And the golf croquet players include "Richard Brand" from "wales"
+      When the golf croquet players matching "ric" are found
+      Then "Richard Brand" from "wales" is among the players found
+
+    Scenario: Two players of one name are in order of their countries
+      Given the golf croquet players include "Richard Brand" from "wales"
+      And the golf croquet players include "Richard Brand" from "england"
+      When the golf croquet players matching "ric" are found
+      Then the first found is "Richard Brand" from "england"
+
+    Scenario: An association croquet player with a country is found with it
+      Given the association croquet players include "Bianca Zane" from "england"
+      When the association croquet players matching "bia" are found
+      Then "Bianca Zane" from "england" is among the players found
+
+    Scenario: An association croquet player with no country yet is found without one
+      When the association croquet players matching "kei" are found
+      Then "Keith Aiton" is among the players found from no country
