@@ -57,6 +57,10 @@ Feature: The API answers from the read models and never from the events
       When the games of "Block A" in "Spring Open" are read with that key
       Then the API answers 200
 
+    Scenario: The players of a competition
+      When the players of "Block A" in "Spring Open" are read with that key
+      Then the API answers 200
+
   Rule: Finding who a key is does not read the events either
 
     Every request begins by finding who its key is, so a read there would fail

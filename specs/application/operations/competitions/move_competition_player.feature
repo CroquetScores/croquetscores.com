@@ -1,16 +1,26 @@
 @postgres
-Feature: Moving a competition's player up or down
+Feature: Moving a competition's player up, down or to a place
 
   A manager of the tournament moves one of a competition's players up or down
-  a place, and the account they are signed in to is who moved them. The
-  tournament, the competition and the player are each named by their id, and
-  the way to move is up or down. A way that is neither is refused with
-  `Request.Invalid` and `MoveCompetitionPlayer.NoSuchDirection`. What the
-  competition refuses, a player it does not have, one who has withdrawn, or
-  anybody in a knockout that has a game, is the competition's to refuse
+  a place, or straight to a place, and the account they are signed in to is
+  who moved them. The tournament, the competition and the player are each
+  named by their id, and the way to move is up, down or to a place, the
+  place counted from the first. A way that is none of them is refused with
+  `Request.Invalid` and `MoveCompetitionPlayer.NoSuchDirection`, and a move
+  to a place with no place said with `Request.Invalid` and
+  `MoveCompetitionPlayer.NoSuchPlace`. What the competition refuses, a player
+  it does not have, one who has withdrawn, a place past the last, or anybody
+  in a knockout that has a game, is the competition's to refuse
   (`domain/tournaments/competition/move_player`). The tournament says what
-  kind of competition it is. Moving the first up or the last down records
-  nothing, since there is nowhere for them to go.
+  kind of competition it is. Moving the first up or the last down, or a
+  player to the place they have, records nothing, since there is nowhere for
+  them to go.
+
+  A move to a place is the same command as up and down, and not one of its
+  own, since it is worked out the same way and refused for the same things:
+  a second command would be a second handler and validator doing what this
+  one does. An app that makes a draw of its own puts a player or a bye
+  straight into the place it means, rather than one place at a time.
 
   It is called moving a competition's player, rather than moving a player, so
   that it is not taken for moving a tournament's player, which puts the player
@@ -75,7 +85,30 @@ Feature: Moving a competition's player up or down
       When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" in "Block A" up
       Then nothing more is recorded of the tournament
 
-  Rule: The way to move is up or down
+  Rule: A player or a bye moved to a place is kept there
+
+    Scenario: A player moved to the first place is kept first
+      Given "organiser@example.com" has added the player "Chris Third"
+      And "organiser@example.com" has entered the player "Chris Third" in "Block A"
+      When the reader signed in to the account for "organiser@example.com" moves the player "Chris Third" in "Block A" to the first place
+      Then the first player of "Block A" is "Chris Third"
+
+    Scenario: A bye moved to the first place is kept first
+      Given "organiser@example.com" has added the knockout "Final Stage"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Final Stage"
+      And "organiser@example.com" has entered a bye in "Final Stage"
+      When the reader signed in to the account for "organiser@example.com" moves the bye in the second place of "Final Stage" to the first place
+      Then the first player of "Final Stage" is a bye
+
+    Scenario: Moving a player to the place they have records nothing
+      When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" in "Block A" to the second place
+      Then nothing more is recorded of the competition "Block A"
+
+    Scenario: A place past the last is refused as the competition refuses it
+      When the reader signed in to the account for "organiser@example.com" moves the player "Sam Someone" in "Block A" to the third place
+      Then it is refused with "Competition.NoSuchPlace"
+
+  Rule: The way to move is up, down or to a place
 
     Scenario: A way that is neither is refused
       Given the way to move is written as "sideways"
@@ -89,6 +122,12 @@ Feature: Moving a competition's player up or down
       Given the way to move is written as "UP"
       When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" in "Block A" the way written
       Then the first rule broken is "MoveCompetitionPlayer.NoSuchDirection"
+
+    Scenario: A move to a place with no place said is refused
+      When the reader signed in to the account for "organiser@example.com" moves the player "Alex Another" in "Block A" to no place
+      Then it is refused with "Request.Invalid"
+      And the first rule broken is "MoveCompetitionPlayer.NoSuchPlace"
+      And no other rule is broken
 
   Rule: What the competition refuses is the competition's to refuse
 

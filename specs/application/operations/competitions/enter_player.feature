@@ -29,12 +29,19 @@ Feature: Entering a tournament's player in one of its competitions
   The competition's players start in the order the tournament has them in,
   whatever order they are entered in.
 
+  Whoever asks may say a place instead, counted from the first, and the
+  player or bye is put in that place in the competition's order, whatever
+  the tournament's order says, so that an app that makes a draw of its own
+  gets the draw it means. A place past the end of those entered is the
+  competition's to refuse (`enter_knockout_player.feature`).
+
   A bye is entered as a tournament player is, by the tournament player whose
   id's every digit is 0, and is answered with the id in the competition whose
   every digit is 0. The tournament has no such player, and none is asked of
   it: the bye is nobody, so it has no order in the tournament either, and
-  the competition puts it last. Whether the competition can have a bye is
-  the competition's to say, since only a knockout has a draw.
+  the competition puts it last unless a place is said for it. Whether the
+  competition can have a bye is the competition's to say, since only a
+  knockout has a draw.
 
   A forgotten account enters nobody, and is refused with `Account.Forgotten`.
 
@@ -151,6 +158,31 @@ Feature: Entering a tournament's player in one of its competitions
       And "scorer@example.com" has been made a scorer of the tournament
       When the reader signed in to the account for "scorer@example.com" enters a bye in "Final Stage"
       Then it is refused with "Tournament.NotAManager"
+
+  Rule: A player or a bye can be entered in a place
+
+    Background:
+      Given "organiser@example.com" has added the player "Alex Another"
+      And "organiser@example.com" has added the knockout "Final Stage"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Final Stage"
+      And "organiser@example.com" has entered the player "Alex Another" in "Final Stage"
+
+    Scenario: A bye entered in a place is kept in that place
+      When the reader signed in to the account for "organiser@example.com" enters a bye in the second place of "Final Stage"
+      Then the second player of "Final Stage" is a bye
+
+    Scenario: The player who was in the place is kept one place later
+      When the reader signed in to the account for "organiser@example.com" enters a bye in the second place of "Final Stage"
+      Then the third player of "Final Stage" is "Alex Another"
+
+    Scenario: A player entered in a place is kept there whatever their order in the tournament
+      Given "organiser@example.com" has entered the player "Sam Someone" in "Block A"
+      When the reader signed in to the account for "organiser@example.com" enters the player "Alex Another" in the first place of "Block A"
+      Then the first player of "Block A" is "Alex Another"
+
+    Scenario: A place past the end of those entered is refused as the competition refuses it
+      When the reader signed in to the account for "organiser@example.com" enters a bye in the fourth place of "Final Stage"
+      Then it is refused with "Competition.NoSuchPlace"
 
   Rule: Only a tournament player there is, and one not archived, can be entered
 

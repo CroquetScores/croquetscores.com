@@ -236,3 +236,17 @@ Feature: Moving a competition's player up or down
       And the competition is rebuilt from its stream
       When the player "Alex Another" is moved up
       Then it is refused for breaking "CompetitionPlayer.Withdrawn"
+
+  Rule: A player can be put in a place in a block as in a knockout
+
+    Putting a player straight into a place is said in full in
+    `move_knockout_player.feature`, since it is a knockout's draw that needs
+    it. A block takes a place the same way.
+
+    Scenario: A player put in the first place of a block comes first
+      Given the tournament player "Sam Someone" was entered in it
+      And the tournament player "Alex Another" was entered in it
+      And the tournament player "Pat Player" was entered in it
+      And the competition is rebuilt from its stream
+      When the player "Pat Player" is put in the first place
+      Then the competition's first player is "Pat Player"

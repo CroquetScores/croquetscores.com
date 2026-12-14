@@ -9,6 +9,15 @@ Feature: A competition's player is moved, withdrawn and removed through the API
   by the part of its id after its kind. A bye has the same id as every other,
   so it is named by its order as well, as `order` in the address.
 
+  The action `move` puts a player or a bye straight into a place, named as
+  `place` in the address, a whole number counted from 1 among every entry in
+  the competition's order, byes and withdrawn players included, as the
+  players of a competition are listed with their places
+  (`competition/players.feature`). Whoever is there now, and those between,
+  move one place to make room. It is the same move as up and down, refused
+  for the same things, so an app that makes a draw of its own can put an
+  entry where it means it in one request rather than one place at a time.
+
   What the tournament refuses is answered with its code, as the API answers any
   refusal (`errors.feature`), and only somebody with a part in the tournament
   may ask, as `writer.feature` says of every change.
@@ -177,6 +186,81 @@ Feature: A competition's player is moved, withdrawn and removed through the API
       Given the caller is signed in as "organiser@example.com"
       When the player "Ann Archer" in "Block A" of "Spring Open" is removed at the address it was at
       Then the API answers 404
+
+  Rule: A player or a bye is put in a place
+
+    Background:
+      Given "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
+      And "organiser@example.com" has entered the player "Ann Archer" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Bob Bowler" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered a bye in "Final Stage" of "Spring Open"
+
+    Scenario: A manager puts a player in a place
+      Given the caller is signed in as "organiser@example.com"
+      When the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in the first place
+      Then the API answers 204
+
+    Scenario: A player put in a place is listed there
+      Given the caller is signed in as "organiser@example.com"
+      And the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in the first place
+      When the players of "Final Stage" in "Spring Open" are read with no key
+      Then the first player the API lists is "Bob Bowler"
+
+    Scenario: A bye put in a place is listed there
+      Given the caller is signed in as "organiser@example.com"
+      And the bye the API lists in "Final Stage" of "Spring Open" is put in the second place
+      When the players of "Final Stage" in "Spring Open" are read with no key
+      Then the second player the API lists is a bye
+
+    Scenario: A reader with no part in the tournament may not do it
+      Given the caller is signed in as "stranger@example.com"
+      When the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in the first place
+      Then the API answers 422
+      And the API's code is "Tournament.NotAManager"
+
+    Scenario: A place past the last is refused
+      Given the caller is signed in as "organiser@example.com"
+      When the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in the fourth place
+      Then the API answers 422
+      And the API's code is "Competition.NoSuchPlace"
+
+    Scenario: A place before the first is refused
+      Given the caller is signed in as "organiser@example.com"
+      When the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in the place "0"
+      Then the API answers 422
+      And the API's code is "Competition.NoSuchPlace"
+
+  Rule: A place is named by a whole number
+
+    A place is read as strictly as a bye's order is, for the same reason: a
+    word or a fraction taken for some other place would put the player where
+    nobody asked, and a move with no place has nowhere to go.
+
+    Background:
+      Given "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
+      And "organiser@example.com" has entered the player "Ann Archer" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Bob Bowler" in "Final Stage" of "Spring Open"
+
+    Scenario Outline: A place that is not a whole number is refused
+      Given the caller is signed in as "organiser@example.com"
+      When the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in the place "<place>"
+      Then the API answers 422
+      And the API's code is "Request.Invalid"
+      And the API says the field at fault is "place"
+
+      Examples:
+        | place |
+        |       |
+        | abc   |
+        | 1.5   |
+        | -1    |
+
+    Scenario: A move with no place is refused
+      Given the caller is signed in as "organiser@example.com"
+      When the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in no place
+      Then the API answers 422
+      And the API's code is "Request.Invalid"
+      And the API says the field at fault is "place"
 
   Rule: A bye is named by a whole number
 

@@ -1,17 +1,21 @@
 @postgres
-Feature: An app reads a competition and is led to its games and its standings
+Feature: An app reads a competition and is led to its games, its players and its standings
 
   An app that follows a tournament asks the API for one of its competitions, at
-  `/api/v1/tournaments/{id}/competitions/{id}`, named as the games and the
-  standings are (`games.feature`, `standings.feature`). It is told what the
-  competition is: its id, its name, which kind it is, where its page is on the
-  site (its uri, a path beginning with a slash), where the API tells of it (its
-  href) and when it last changed.
+  `/api/v1/tournaments/{id}/competitions/{id}`, named as the games, the
+  players and the standings are (`games.feature`, `players.feature`,
+  `standings.feature`). It is told what the competition is: its id, its name,
+  which kind it is, where its page is on the site (its uri, a path beginning
+  with a slash), where the API tells of it (its href) and when it last
+  changed.
 
   And it is led to what it will want of it: `games` is where the API tells of
-  its games, which every competition has, and `standings` is where it tells of
-  its standings, which only a block and a Swiss have. A knockout and a test
-  say no `standings`, so that an app that finds one knows it can ask.
+  its games, which every competition has; `players` is where it tells of its
+  players and byes in the competition's order, which a block, a Swiss and a
+  knockout have; and `standings` is where it tells of its standings, which
+  only a block and a Swiss have. A knockout and a test say no `standings`,
+  and a test no `players`, since its players are its teams', so that an app
+  that finds one knows it can ask.
 
   The conventions are those of the other reads (`tournament.feature`).
 
@@ -72,7 +76,7 @@ Feature: An app reads a competition and is led to its games and its standings
       When the competition "AUS v ENG" of "Spring Tests" is read with that key
       Then the competition read says its uri begins "/2026/ac/spring-tests/tests/"
 
-  Rule: The competition leads to its games and its standings
+  Rule: The competition leads to its games, its players and its standings
 
     Scenario: A block leads to its games
       Given "organiser@example.com" has added the block "Block A" to "Spring Open"
@@ -99,10 +103,24 @@ Feature: An app reads a competition and is led to its games and its standings
       When the competition "Knockout A" of "Spring Open" is read with that key
       Then the competition read says its games are at its own address in the API
 
+    Scenario: A knockout leads to its players
+      Given "organiser@example.com" has added the knockout "Knockout A" to "Spring Open"
+      When the competition "Knockout A" of "Spring Open" is read with that key
+      Then the competition read says its players are at its own address in the API
+
     Scenario: A knockout says no standings
       Given "organiser@example.com" has added the knockout "Knockout A" to "Spring Open"
       When the competition "Knockout A" of "Spring Open" is read with that key
       Then the competition read says no standings
+
+    Scenario: A test says no players
+      Given the tournament is to be played in the format "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And "organiser@example.com" has added the team "Australia" to "Spring Tests"
+      And "organiser@example.com" has added the team "England" to "Spring Tests"
+      And "organiser@example.com" has added the test between "Australia" and "England" to "Spring Tests"
+      When the competition "AUS v ENG" of "Spring Tests" is read with that key
+      Then the competition read says no players
 
     Scenario: A test leads to its games and says no standings
       Given the tournament is to be played in the format "Teams"
