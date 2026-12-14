@@ -8,8 +8,8 @@ Feature: The home page lists recent results and upcoming tournaments
   (`recent_results.feature`); and the upcoming tournaments, which are those
   started in the last two days and not yet finished, or starting within sixty
   days from today, the soonest started first (`upcoming_tournaments.feature`).
-  Beneath the upcoming tournaments is the way to every tournament this year,
-  for a reader after one further off or long finished.
+  Beneath the upcoming tournaments is the way to every tournament in the years
+  they start in, for a reader after one further off or long finished.
 
   Above the filter is a list, which only a reader who has opened a tournament
   lately has: the tournaments their device visited, latest first
@@ -1263,7 +1263,16 @@ Feature: The home page lists recent results and upcoming tournaments
       When the home page is opened for the sport "gb"
       Then the page is refused with "TournamentFilter.SportNotOffered"
 
-  Rule: Every tournament this year is offered beneath the upcoming tournaments
+  Rule: Every tournament in the years the upcoming tournaments start in is offered beneath them
+
+    The way beneath the upcoming tournaments is for a reader after one further
+    off or long finished, so it leads to the year the upcoming tournaments are
+    in. A tournament is in the year it starts in, which is the year whose page
+    lists it (`tournaments_in_year.feature`). Upcoming tournaments start in at
+    most two years, around the new year, and then each year is offered, the
+    earlier first, so that every tournament listed has the way to its year
+    beneath it. With nothing upcoming there is no year to go by, and this year
+    by the server's clock is offered.
 
     Scenario: This year's tournaments are offered
       Given "organiser@example.com" has created the tournament "Spring Open"
@@ -1285,27 +1294,83 @@ Feature: The home page lists recent results and upcoming tournaments
       When the home page is opened
       Then the upcoming tournaments are followed by "All tournaments in 2026"
 
-  Rule: The way to this year's tournaments keeps the filter
+    Scenario: Next year's tournaments are offered when every upcoming tournament starts next year
+      Given the server's clock reads "2026-12-20T10:00:00Z"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the tournament "Spring Open" starts on "2027-01-10"
+      When the home page is opened
+      Then the upcoming tournaments are followed by "All tournaments in 2027"
+
+    Scenario: Next year's tournaments are at next year's address
+      Given the server's clock reads "2026-12-20T10:00:00Z"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the tournament "Spring Open" starts on "2027-01-10"
+      And the home page is open
+      When "All tournaments in 2027" is pressed
+      Then the address is "/2027"
+
+    Scenario: Each year the upcoming tournaments start in is offered
+      Given the server's clock reads "2026-12-20T10:00:00Z"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the tournament "Spring Open" starts on "2027-01-10"
+      And "organiser@example.com" has created the tournament "Winter Open"
+      And the tournament "Winter Open" starts on "2026-12-28"
+      When the home page is opened
+      Then the first way beneath the upcoming tournaments is "All tournaments in 2026"
+      And the second way beneath the upcoming tournaments is "All tournaments in 2027"
+
+    Scenario: A year is offered once however many upcoming tournaments start in it
+      Given "organiser@example.com" has created the tournament "Spring Open"
+      And the tournament "Spring Open" starts on "2026-10-10"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      And the tournament "Autumn Open" starts on "2026-11-07"
+      When the home page is opened
+      Then 1 way is beneath the upcoming tournaments
+
+    # The one case where the way leads to last year rather than this one. It
+    # goes to the year whose page lists the tournament, as every other case
+    # does; offering this year instead whenever every upcoming tournament
+    # started last year would leave the tournament without the way to its
+    # year. Decided by the owner on issue #1421, and the scenario to change
+    # if that is ever decided the other way.
+    Scenario: A tournament carried over the new year is offered in the year it started
+      Given the server's clock reads "2027-01-01T10:00:00Z"
+      And "organiser@example.com" has created the tournament "New Year Open"
+      And the tournament "New Year Open" starts on "2026-12-31"
+      And the tournament "New Year Open" finishes on "2027-01-02"
+      When the home page is opened
+      Then the upcoming tournaments are followed by "All tournaments in 2026"
+
+    Scenario: The year of a tournament the filter leaves out is not offered
+      Given the server's clock reads "2026-12-20T10:00:00Z"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the tournament "Spring Open" starts on "2027-01-10"
+      And the home page is open
+      And "Scotland" is chosen as the country
+      When "Filter" is pressed
+      Then the upcoming tournaments are followed by "All tournaments in 2026"
+
+  Rule: The way to a year's tournaments keeps the filter
 
     The filter is what the reader is looking at, so moving to a year's page
     narrows it as the home page was. Sorting is not carried over: the home
     page's two lists and a year's list are not sorted alike.
 
-    Scenario: The way to this year's tournaments keeps the country
+    Scenario: The way to a year's tournaments keeps the country
       Given the home page is open
       And "Scotland" is chosen as the country
       And "Filter" is pressed
       When "All tournaments in 2026" is pressed
       Then the country chosen is "Scotland"
 
-    Scenario: The way to this year's tournaments keeps the sport
+    Scenario: The way to a year's tournaments keeps the sport
       Given the home page is open
       And "Association Croquet" is chosen as the sport
       And "Filter" is pressed
       When "All tournaments in 2026" is pressed
       Then the sport chosen is "Association Croquet"
 
-    Scenario: The way to this year's tournaments keeps the region
+    Scenario: The way to a year's tournaments keeps the region
       Given the home page is open
       And "New Zealand" is chosen as the country
       And "Filter" is pressed
@@ -1314,7 +1379,7 @@ Feature: The home page lists recent results and upcoming tournaments
       When "All tournaments in 2026" is pressed
       Then the region chosen is "Canterbury"
 
-    Scenario: The way to this year's tournaments does not keep the sorting
+    Scenario: The way to a year's tournaments does not keep the sorting
       Given the home page is open
       And "New Zealand" is chosen as the country
       And "Filter" is pressed
