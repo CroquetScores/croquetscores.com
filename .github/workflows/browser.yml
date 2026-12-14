@@ -57,6 +57,9 @@ jobs:
       - run: |
           drivers=(~/.cache/playwright-rust/*/playwright-*/)
           driver=${drivers[0]}
+          # The runner's lists of Microsoft's packages are dropped first: the libraries come from
+          # Ubuntu's, and Microsoft's server refusing the runner (HTTP 403) fails the whole install.
+          sudo grep -lr packages.microsoft.com /etc/apt/sources.list.d/ | xargs -r sudo rm -f
           "${driver}node" "${driver}package/cli.js" install --with-deps chromium
 
       - uses: actions/setup-node@v7
