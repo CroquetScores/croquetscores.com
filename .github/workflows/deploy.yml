@@ -1,14 +1,27 @@
 name: Deploy
 
-# Started by hand, from the Actions page or `gh workflow run deploy.yml`, and
-# not by a merge: a deploy is a decision, and the migration it runs cannot be
-# undone. It deploys the branch it is run on, which is main unless another is
-# chosen in "Use workflow from". The production environment below only lets
-# main read the key (deploying.md §8), so another branch is refused there and
-# not here; a branch is put up from the administrator's computer instead
-# (`npm run deploy`).
+# Started by hand, from the Actions page or by `npm run deploy`, and not by a
+# merge: a deploy is a decision, and the migration it runs cannot be undone. It
+# is always run from main, since the production environment below only lets
+# main read the key (deploying.md §8), and it deploys main's own head, the
+# commit the run was started from, and nothing else. A run started from main
+# uses main's cache, so a run that built another commit would run that
+# commit's build scripts with main's cache in reach, to read and to save into;
+# CodeQL refuses a workflow that does that, and rightly. A branch is deployed
+# by merging it into main.
 on:
   workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit expected to be main's head, as 40 hexadecimal digits. The run fails if main's head is another. Blank deploys main's head whatever it is.
+        type: string
+        required: false
+        default: ""
+      skip-database-update:
+        description: Leave the database alone, with no copy of the data first and no migration after.
+        type: boolean
+        required: false
+        default: false
 
 # One deploy at a time, and the one running is never cancelled for a newer
 # run: a deploy stopped half way is the state deploying.md §5 is about. GitHub
@@ -38,6 +51,27 @@ jobs:
       contents: read
 
     steps:
+      # The commit asked for is only ever checked against the run's own commit, and never checked
+      # out or built: what is built is the commit the run was started from. It is read from the
+      # environment rather than written into the script, so that what is typed is only ever text
+      # to compare. `npm run deploy` gives the head of main it saw, so that a merge between its
+      # look and the run's start fails the run rather than deploying a commit nobody looked at.
+      - name: Check the commit asked for
+        env:
+          REQUESTED: ${{ inputs.commit }}
+        run: |
+          if [ -z "$REQUESTED" ]; then
+            exit 0
+          fi
+          if ! [[ $REQUESTED =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The commit asked for is not 40 hexadecimal digits."
+            exit 1
+          fi
+          if [ "$REQUESTED" != "$GITHUB_SHA" ]; then
+            echo "::error::The commit asked for, $REQUESTED, is not $GITHUB_SHA, the head of main this run was started from: main has moved since, or the commit is not main's. Only main's head can be deployed. Run npm run deploy again, or merge the commit into main first."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
 
       - name: Put the checkout where the server keeps it
@@ -50,7 +84,9 @@ jobs:
         working-directory: /srv/croquetscores/site/rust
 
       # What was built for the last deploy, so that a deploy of a few changes builds only those.
-      - uses: actions/cache@v4
+      # Every run builds main's own head from main, so the cache is only ever main's code's.
+      - uses: actions/cache/restore@v4
+        id: cache
         with:
           path: |
             ~/.cargo/registry
@@ -62,6 +98,16 @@ jobs:
 
       - run: cargo build --release --locked --bins
         working-directory: /srv/croquetscores/site/rust
+
+      # Not saved again where it was found whole: a cache's key cannot be written twice.
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            /srv/croquetscores/site/rust/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       # The programs the server runs, and the commit they were built from, which the server checks
       # against the commit it is told to put up (scripts/deploy.sh).
@@ -132,21 +178,27 @@ jobs:
 
       # The programs go to the server on the standard input of the same connection, so that the
       # key still runs the deploy script and nothing else: there is no copy by scp to allow it.
+      # The commit and the flag are what the server's script is given as its command (sshd keeps
+      # it in SSH_ORIGINAL_COMMAND), and it checks both again before using either.
       - name: Deploy ${{ github.sha }}
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
-          COMMIT: ${{ github.sha }}
+          SKIP_DATABASE_UPDATE: ${{ inputs.skip-database-update }}
         # Named, because a step without a shell is run by `bash -e`, which has no
         # pipefail: the pipe to tee would then end with tee's status and a deploy
         # that failed would show as green.
         shell: bash
         run: |
+          command=("$GITHUB_SHA")
+          if [ "$SKIP_DATABASE_UPDATE" = true ]; then
+            command+=(--skip-database-update)
+          fi
           ssh -i ~/.ssh/deploy \
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             -o ServerAliveInterval=30 \
-            "deploy@$DEPLOY_HOST" "$COMMIT" <"$RUNNER_TEMP/programs.tar.gz" 2>&1 \
+            "deploy@$DEPLOY_HOST" "${command[@]}" <"$RUNNER_TEMP/programs.tar.gz" 2>&1 \
             | tee "$RUNNER_TEMP/deploy.log"
 
       # The script on the server is the one installed by hand, so a commit that

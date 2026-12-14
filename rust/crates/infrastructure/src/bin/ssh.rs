@@ -1,5 +1,5 @@
 //! `npm run ssh`: signs the administrator in to the server from their own computer, at the address
-//! the deploy script uses (`ssh_cli.feature`), as `scripts/ssh.mjs` does for the TypeScript site.
+//! `DEPLOY_SSH_HOST` sets (`ssh_cli.feature`), as `scripts/ssh.mjs` does for the TypeScript site.
 //!
 //! Run on the administrator's own computer, by the npm script, through cargo
 //! (`scripts/rust-program.mjs`).
@@ -16,8 +16,8 @@ struct Computer;
 
 #[async_trait]
 impl SshWorld for Computer {
-    // The administrator's own key, as they sign in by hand. The stay-alive is the deploy script's
-    // too, so that a long quiet session is not dropped.
+    // The administrator's own key, as they sign in by hand. The stay-alive is there so that a long
+    // quiet session is not dropped.
     async fn sign_in(&self, account: &str, host: &str) -> i32 {
         support::run_attached(
             "ssh",
