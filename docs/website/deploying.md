@@ -307,4 +307,4 @@ They take the same options as the npm scripts did, and write the same log files.
 
 ### Not yet done
 
-Neither way has run for real. The first run of each is the rehearsal: be at the server for it, and watch. The same goes for §7: once it has run, say so there.
+The Deploy workflow has run for real once, on 2026-12-14, started by `npm run deploy`, when it took the server from the Node site to the Rust one (§9). Its first attempt was refused by the script before anything was changed, since the service was not yet pointed at `src/target` (§9, step 3). Run again once it was, it copied the data, put `main` up and migrated, and the site answered on the server. The look from outside failed only because `SITE_ADDRESS` still named the beta site's address, and passed once it named the site's. Starting a deploy from Actions, Deploy, Run workflow has not been done, nor has a deploy that fails on the server and puts the old build back: be at the server for the first of each, and watch. The same goes for §7: once it has run, say so there.
