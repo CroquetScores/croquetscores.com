@@ -24,6 +24,11 @@ Feature: The standings of a competition, for the apps
   withdrawn has no place, and nor has anybody before any play has been
   counted.
 
+  A line of a block also says which row of the block's grid the player is in,
+  the first being 1, counted down the players as the block's page lists them,
+  withdrawn ones among them; a Swiss's page lists its players ranked, so a
+  line of a Swiss says nothing of it.
+
   A knockout or a test has no standings, and asking for one is refused as
   `StandingsForApps.NoStandings`. A competition the tournament has not got,
   or an archived one, is refused as `StandingsForApps.NoSuchCompetition`, and
@@ -92,6 +97,39 @@ Feature: The standings of a competition, for the apps
     Scenario: A line names the player by the id the tournament keeps them by
       When the standings of "Block A" of "Spring Open" are asked for
       Then the line of "Sam Someone" is of the player "Sam Someone" of "Spring Open"
+
+  Rule: A line of a block says which row of the block's grid the player is in
+
+    An app lays a block's players out as the site's grid does, and the lines
+    come in the order of the places, so each says its row. The row is counted
+    from the players as the block's page lists them, and is not the number the
+    competition keeps its order by: that is spaced apart and halved between,
+    and is spaced out again when there is no room left, which would change
+    every number while nobody's row had changed.
+
+    Scenario: The first player the block lists is 1
+      When the standings of "Block A" of "Spring Open" are asked for
+      Then the line of "Sam Someone" is 1 in the block's order
+
+    Scenario: A player moved up is where they were moved to
+      Given "Chris Third" has been moved up in the competition
+      When the standings of "Block A" of "Spring Open" are asked for
+      Then the line of "Chris Third" is 2 in the block's order
+
+    Scenario: A player moved past comes after the one moved
+      Given "Chris Third" has been moved up in the competition
+      When the standings of "Block A" of "Spring Open" are asked for
+      Then the line of "Alex Another" is 3 in the block's order
+
+    Scenario: A player who has withdrawn is where withdrawing put them
+      Given "Sam Someone" has withdrawn from the competition
+      When the standings of "Block A" of "Spring Open" are asked for
+      Then the line of "Sam Someone" is 3 in the block's order
+
+    Scenario: A player removed leaves no gap
+      Given "Alex Another" has been removed from the competition
+      When the standings of "Block A" of "Spring Open" are asked for
+      Then the line of "Chris Third" is 2 in the block's order
 
   Rule: A line of a block says the matches and the games the player has played
 
@@ -163,6 +201,10 @@ Feature: The standings of a competition, for the apps
     Scenario: Nothing is said of net games
       When the standings of "Zed" of "Spring Open" are asked for
       Then the line of "Sam Someone" says nothing of net games
+
+    Scenario: Nothing is said of the order the Swiss lists its players in
+      When the standings of "Zed" of "Spring Open" are asked for
+      Then the line of "Sam Someone" says nothing of the block's order
 
   Rule: A line says the player's place, and whether others share it
 
