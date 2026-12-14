@@ -3,7 +3,7 @@
 //! `support/tournament_lists.rs`'s.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
-use playwright_rs::protocol::{Cookie, FilterOptions, FulfillOptions};
+use playwright_rs::protocol::{ClickOptions, Cookie, FilterOptions, FulfillOptions, Position};
 
 use crate::common_remembered_sorting_remembered_sorting::decoded;
 use crate::support::modal_dialog::pattern_in_selector;
@@ -158,6 +158,43 @@ async fn is_removed_from_the_visited_tournaments(world: &mut WebWorld, name: Str
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{name} could not be removed: {failure}"));
+    loaded(world).await;
+}
+
+// A press that just misses the cross, where a long name that wraps has made the row, and so the
+// button's cell, taller than the button. The point is found from where the two are drawn, and the
+// step fails where the cell has no room beside the button, rather than pressing the button and
+// passing for the wrong reason.
+#[when(expr = "the cell of the button that removes {string} is pressed beside the button")]
+async fn the_cell_of_the_button_is_pressed_beside_the_button(world: &mut WebWorld, name: String) {
+    let button = remove_button(world, &name);
+    let cell = rows(world, "visited tournaments")
+        .filter(FilterOptions::default().has(world.page().locator(named_exactly(&name))))
+        .locator(".tournament-remove");
+    let (cell_box, button_box) = (box_of(&cell).await, box_of(&button).await);
+    let above = button_box.y - cell_box.y;
+    let below = (cell_box.y + cell_box.height) - (button_box.y + button_box.height);
+    let y = if above >= below {
+        above / 2.0
+    } else {
+        cell_box.height - below / 2.0
+    };
+    assert!(
+        above.max(below) >= 4.0,
+        "The cell of the button that removes {name} has no room beside the button to press."
+    );
+    cell.click(Some(
+        ClickOptions::builder()
+            .position(Position {
+                x: cell_box.width / 2.0,
+                y,
+            })
+            .build(),
+    ))
+    .await
+    .unwrap_or_else(|failure| {
+        panic!("The cell beside {name}'s button could not be pressed: {failure}")
+    });
     loaded(world).await;
 }
 

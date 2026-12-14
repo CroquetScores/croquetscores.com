@@ -265,12 +265,13 @@ Feature: The home page lists the tournaments a reader visited lately
       When "Spring Open" is removed from the visited tournaments
       Then the address is "/?country=au"
 
-    Scenario: With scripting, removing a tournament does not open it
-      Given the page at "/2026/ac/spring-open" is open
-      And the page at "/2026/ac/autumn-open" is open
+    Scenario: With scripting, a press beside the button does not open the tournament
+      Given "organiser@example.com" has created the tournament "The Northern Counties Invitation Golf Croquet Championship"
+      And a viewport 375 pixels wide
+      And the page at "/2026/ac/the-northern-counties-invitation-golf-croquet-championship" is open
       And scripting is switched on
       And the home page is open
-      When "Spring Open" is removed from the visited tournaments
+      When the cell of the button that removes "The Northern Counties Invitation Golf Croquet Championship" is pressed beside the button
       Then the address is "/"
 
     Scenario: The list is not shown once the last is removed
