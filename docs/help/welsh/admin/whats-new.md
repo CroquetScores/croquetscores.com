@@ -6,6 +6,8 @@
 
 ### Cystadlaethau
 
+- **Gellir newid math cystadleuaeth nes cadw gêm ynddi.** Mae **Golygu** bellach yn gofyn am y math, felly gellir gwneud bloc, cnoc-owt neu Swisaidd yn unrhyw un o'r lleill, â'i siâp newydd, yn lle ei harchifo a'i hychwanegu eto. Unwaith y cedwir gêm ynddi, gwrthodir y newid. Ni chynigir math cnoc-owt y collwyr.
+
 - **Gofynnir am walkover sut bynnag y'i hysgrifennir.** Mae "wo", "walkover", "walk over" a "walk-over" mewn sgôr bellach yn agor y ddeialog sy'n gofyn a ddylid tynnu'r gwrthwynebydd yn ôl, fel y gwnâi "w/o". Dyma'r geiriau Saesneg y mae'r wefan yn chwilio amdanynt. Nid yw geiriau sydd ond yn cynnwys y llythrennau, fel "two" neu "won", yn gwneud hynny.
 
 - **Mae'r tab Sgorau yn dangos pensil Golygu a bin Archifo ar ffôn.** Roedd y botymau'n cael eu tynnu fel blychau gwag.

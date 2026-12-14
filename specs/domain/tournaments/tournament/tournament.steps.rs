@@ -242,6 +242,9 @@ struct CompetitionSaid {
     rules: Option<CompetitionRulesSaid>,
     draw_places: Option<f64>,
     draw_rounds: Vec<Option<f64>>,
+    /// The kind a change of kind makes the competition: block, knockout or Swiss, as the feature
+    /// writes it.
+    kind: Option<String>,
 }
 
 /// What a scenario says a team is to be added as, or updated to, each as the feature writes it.

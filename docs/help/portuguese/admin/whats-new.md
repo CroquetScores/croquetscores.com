@@ -6,6 +6,8 @@
 
 ### Competições
 
+- **O tipo de uma competição pode ser alterado até que um jogo seja guardado nela.** **Editar** pergunta agora o tipo, por isso um grupo, um mata-mata ou um suíço pode ser transformado em qualquer um dos outros, com a nova forma, em vez de ser arquivado e adicionado de novo. Assim que um jogo é guardado nela, a alteração é recusada. O tipo de um mata-mata de perdedores não é oferecido.
+
 - **Um walkover é perguntado como quer que esteja escrito.** "wo", "walkover", "walk over" e "walk-over" num resultado abrem agora a caixa de diálogo que pergunta se o adversário deve desistir, como fazia "w/o". São as palavras inglesas que o site procura. Palavras que apenas contêm as letras, como "two" ou "won", não o fazem.
 
 - **O separador Resultados mostra o lápis de Editar e o caixote de Arquivar no telemóvel.** Os botões eram desenhados como caixas vazias.

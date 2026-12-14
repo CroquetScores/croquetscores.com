@@ -66,7 +66,7 @@ Druk op **Voeg by**. Die kompetisie word bygevoeg, die dialoog sê so, en die na
 
 ## Hoe om 'n kompetisie te verander {#changing-a-competition}
 
-**Wysig** maak dieselfde dialoog op die kompetisie oop, met die titel Wysig kompetisie, met sy naam, sy vorm en hoe dit gespeel en getel word soos hulle is. Sy soort word nie gevra nie, want 'n blok word nie 'n uitskakeling gemaak deur dit te verander nie: 'n kompetisie van die verkeerde soort word geargiveer en weer bygevoeg. Druk op **Bewaar** om die verandering te hou en die dialoog toe te maak.
+**Wysig** maak dieselfde dialoog op die kompetisie oop, met die titel Wysig kompetisie, met sy naam, sy vorm en hoe dit gespeel en getel word soos hulle is. Sy soort word ook gevra, en begin op sy eie: 'n blok, 'n uitskakeling of 'n Switsers kan enige van die ander gemaak word deur dit te kies en die nuwe vorm te gee, soos wanneer dit bygevoeg word, totdat 'n spel daarin gehou word, geargiveerdes en onttrekkings ingesluit. Daarna word die verandering geweier. 'n Verloorders-uitskakeling kry sy spelers en plekke van 'n ander uitskakeling, so sy soort word nie gevra nie, en 'n uitskakeling wie se verloorders 'n ander neem, hou sy soort, selfs nadat daardie verloorders-uitskakeling geargiveer is, want dit kan herstel word. Druk op **Bewaar** om die verandering te hou en die dialoog toe te maak.
 
 'n Uitskakeling wat 'n spel het, het spelers wat in sy rooster geplaas is, en 'n verandering aan sy plekke sou hulle skuif, so dit word geweier sodra 'n spel ingevoer is. Waarvan sy rondes die beste is, kan steeds verander word.
 

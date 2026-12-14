@@ -2,7 +2,7 @@
 Feature: A tournament's competitions, their players and their games, through the website's own interface
 
   The admin lists a tournament's competitions, suggests names for a new one,
-  changes one, lists its players and its games, says what a player carries
+  changes one or makes it another kind, lists its players and its games, says what a player carries
   forward into it, and lists the two teams of a test. A tournament and a
   competition are named in the address by the part of their ids after the
   slash.
@@ -249,6 +249,65 @@ Feature: A tournament's competitions, their players and their games, through the
       And the caller sends that key
       And the competition is to be called "Final Block"
       When the competition "Block A" of "Spring Open" is changed
+      Then the website says the reader is not signed in
+
+  Rule: A manager changes a competition's kind
+
+    A block, a knockout or a Swiss is made either of the other two, saying its
+    name and its new shape as a change does, so long as no game is kept in it.
+    A change of kind is asked for as such, apart from a change: a change of
+    the wrong kind is still refused.
+
+    Scenario: A competition's kind is changed
+      Given the caller is signed in as "organiser@example.com"
+      And the competition is to be made a knockout
+      When the kind of the competition "Block A" of "Spring Open" is changed
+      Then the website accepts it
+
+    Scenario: The new kind is the one listed afterwards
+      Given the caller is signed in as "organiser@example.com"
+      And the competition is to be made a knockout
+      And the kind of the competition "Block A" of "Spring Open" is changed
+      When the competitions of "Spring Open" are asked for
+      Then the competition "Block A" listed is a "knockout"
+
+    Scenario: A competition made a Swiss is listed as one
+      Given the caller is signed in as "organiser@example.com"
+      And the competition is to be made a Swiss
+      And the kind of the competition "Block B" of "Spring Open" is changed
+      When the competitions of "Spring Open" are asked for
+      Then the competition "Block B" listed is a "swiss"
+
+    Scenario: A competition with a score is refused
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block A" of "Spring Open"
+      And the caller is signed in as "organiser@example.com"
+      And the competition is to be made a knockout
+      When the kind of the competition "Block A" of "Spring Open" is changed
+      Then the website refuses it with "Tournament.CompetitionHasGames"
+
+    Scenario: A refused change of kind leaves the competition as it was
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block A" of "Spring Open"
+      And the caller is signed in as "organiser@example.com"
+      And the competition is to be made a knockout
+      And the kind of the competition "Block A" of "Spring Open" is changed
+      When the competitions of "Spring Open" are asked for
+      Then the competition "Block A" listed is a "block"
+
+    Scenario: A competition made the kind it already is is refused
+      Given the caller is signed in as "organiser@example.com"
+      And the competition is to be made a block
+      When the kind of the competition "Block A" of "Spring Open" is changed
+      Then the website refuses it with "Tournament.CompetitionAlreadyThatKind"
+
+    Scenario: A scorer may not change its kind
+      Given the caller is signed in as "scorer@example.com"
+      And the competition is to be made a knockout
+      When the kind of the competition "Block A" of "Spring Open" is changed
+      Then the website refuses it with "Tournament.NotAManager"
+
+    Scenario: A reader who is not signed in is told so
+      Given the competition is to be made a knockout
+      When the kind of the competition "Block A" of "Spring Open" is changed
       Then the website says the reader is not signed in
 
   Rule: A manager or a scorer lists a competition's players
