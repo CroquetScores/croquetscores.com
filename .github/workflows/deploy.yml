@@ -106,7 +106,7 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            /srv/croquetscores/site/rust/target
+            /srv/croquetscores/site/src/target
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
       # The programs the server runs, and the commit they were built from, which the server checks
