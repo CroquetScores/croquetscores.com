@@ -258,65 +258,52 @@ Disable the workflow in GitHub (Actions, Deploy, the three dots, Disable workflo
 
 ## 9. Running the Rust site
 
-Until this is done the server runs the TypeScript site, and the Rust programs a deploy brings (§8) sit beside it unused. Do it once, at a quiet time, at the server, **before deploying a commit that has taken the TypeScript site out of the repository:** from that commit on, a deploy builds no TypeScript site, and a service still pointed at one would start from what is left of the last build, or not at all.
+Until this is done the server runs the TypeScript site, with Node, and it is done once, at a quiet time, by a deploy of `main`. `main` no longer has the TypeScript site, and keeps the Rust workspace in `src/`, and the Deploy workflow deploys only `main`'s head (§8), so the server goes from the Node site to the Rust one in a single deploy, and not by way of a commit that has both. Be at the server for it.
 
-**1. Install the deploy script again** (§8, step 2), so that the server takes the programs the workflow sends. Until it is, a deploy from GitHub sends them and the old script ignores them.
-
-**2. Deploy from GitHub** (Actions, Deploy) a commit that has this section, and is from before the TypeScript site was taken out. Then `ls /srv/croquetscores/site/rust/target/release/` lists the programs, and `cat /srv/croquetscores/site/rust/target/release/commit` is the commit running.
-
-**3. Point the service at the Rust site.** `sudo systemctl edit --full croquetscores`, and change the one line:
-
-```ini
-ExecStart=/srv/croquetscores/site/rust/target/release/croquetscores-site
-```
-
-Then:
+**1. See where the server is.** As `deploy`:
 
 ```bash
-sudo systemctl daemon-reload && sudo systemctl restart croquetscores && curl -fsS http://127.0.0.1:3000/api/site/health
+cd /srv/croquetscores/site && git log -1 --oneline && systemctl show -p ExecStart croquetscores && ls ../deploy-finished && grep croquetscores-deploy ~/.ssh/authorized_keys
 ```
 
-It reads the same settings file and listens on the same port. Look at it as after any deploy (operations.md §1): the home page, a tournament, signing in, the admin. Register an account with an email address of your own and see the email to confirm it arrive, which is the Rust site sending its queue.
+The commit has to be one of `main`'s, since the script puts up only a commit that comes after the one running (§8); one that is not is got back onto `main`'s line by a deploy by hand (§2). `deploy-finished` has to be there (§2). If `grep` prints nothing, the key the workflow signs in with is not allowed yet: add its line as §8, step 2 says.
 
-**Going back** is the same line put back as it was, `ExecStart=/usr/bin/node dist/web/server.js`, and the same two commands. It is there to go back to only while the commit running is from before the TypeScript site was taken out of the repository, since only those build it.
-
-**4. Point cron at the Rust programs,** once the site has run for a day without trouble, and before deploying a commit that has taken the TypeScript site out of the repository: from that commit on, the npm scripts the old lines run build the programs with cargo, which the server does not have. `crontab -e`, and change the two lines (exporting-tournaments.md, summarising-the-log.md) to:
-
-```
-0 * * * * cd /srv/croquetscores/site && flock -n /tmp/export-tournaments.lock withsettings rust/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data > /home/deploy/export-tournaments.log 2>&1
-0 17 * * * cd /srv/croquetscores/site && withsettings rust/target/release/croquetscores-summarise-log > /home/deploy/summarise-log.log 2>&1
-```
-
-They take the same options as the npm scripts did, and write the same log files. Look at the export's log after the next hour, and at the summary the next morning.
-
-**5. Install the deploy script of the commit that took the TypeScript site out, before deploying it.** The installed script runs `npm run build` and `npm run db:migrate`, which from that commit on build the programs with cargo, which the server does not have, so a deploy by it fails at the build and puts the old build back (§8). The script of that commit builds the admin with npm and runs the programs that were sent, and does the same for any commit since the programs were first sent, so it can be installed before the deploy, from the commit, without checking it out:
+**2. Install `main`'s deploy script.** The one installed runs `npm run build`, which now builds the Rust programs with cargo, which the server does not have, so a deploy by it fails at the build and puts the old build back. `main`'s takes the programs the workflow sends, and it can be installed without checking `main` out:
 
 ```bash
-cd /srv/croquetscores/site && git fetch origin &&
-git show <the commit>:scripts/deploy.sh | sudo install -m 755 /dev/stdin /usr/local/bin/croquetscores-deploy
+git fetch origin && git show origin/main:scripts/deploy.sh | sudo install -m 755 /dev/stdin /usr/local/bin/croquetscores-deploy
 ```
 
-Then deploy that commit from GitHub as usual.
-
-**6. Move the service and cron to `src/target`, before deploying a commit that moved the Rust workspace from `rust/` to `src/`** (one that has `src/Cargo.toml`). Where the commit of step 5 is also one of those, do this in place of step 5: it ends by installing that commit's script and deploying it. A deploy of such a commit puts the programs in `src/target/release/` and not `rust/target/release/`, and a service still pointed at the old place would restart the old programs over the new commit's migrations and still answer its health address. So that script refuses to deploy, before it has changed anything, until the service is pointed at `src/target`. In `/srv/croquetscores/site`, first give the programs running now their new name as well, so that the service can be moved without stopping it:
-
-```bash
-cd /srv/croquetscores/site && mkdir -p src/target && ln -s ../../rust/target/release src/target/release && ls src/target/release/
-```
-
-`ls` lists the programs. Then `sudo systemctl edit --full croquetscores`, and change the one line to:
+**3. Point the service at the Rust site, and do not restart it.** The script refuses to deploy, before it has changed anything, until the service runs the site from where the deploy puts it, so that a service left pointing somewhere else is never restarted over the new commit's migrations. `sudo systemctl edit --full croquetscores`, and change the one line:
 
 ```ini
 ExecStart=/srv/croquetscores/site/src/target/release/croquetscores-site
 ```
 
-and restart it on the same programs, by their new name:
+Then `sudo systemctl daemon-reload`, and nothing more. The Node site goes on running, from memory, but the service now starts a program that is not there yet, so if the site crashes or the server reboots before the deploy, it does not come back. Go straight on to step 4.
+
+**4. Deploy from GitHub,** with `npm run deploy` or from Actions, Deploy (§8). It copies the data on the server, keeps the Node build as `site.previous`, checks `main` out with the Rust programs built for it, builds the admin and the help, migrates, and restarts the service, which now starts the Rust site, and then asks its health address. The Rust site reads the same settings file and listens on the same port.
+
+A failure before the migration puts the old build back by itself (§8), **but starts it with the line of step 3,** which runs a program the old build has not got, so the site stays down and the script says that going back failed. Put the line back as it was, `ExecStart=/usr/bin/node dist/web/server.js`, and start it:
 
 ```bash
-sudo systemctl daemon-reload && sudo systemctl restart croquetscores && curl -fsS http://127.0.0.1:3000/api/site/health
+sudo systemctl daemon-reload && sudo systemctl start croquetscores && curl -fsS http://127.0.0.1:3000/api/site/health
 ```
 
-`crontab -e`, and change `rust/target` to `src/target` in the two lines of step 4. Then install that commit's deploy script, as in step 5, and deploy it from GitHub. The deploy replaces the link with the programs it brings, and `site.previous` keeps the link, which still leads to the old programs, so going back (§5) works as before. Once the new commit has run for a day, `rm -rf /srv/croquetscores/site/rust` takes away the old programs, which nothing runs any more; `site.previous` goes on working until the next deploy makes it again, since it has its own copy.
+A failure in or after the migration is left for a person, as for any deploy (§5).
+
+**5. Point cron at the Rust programs, straight after the deploy.** The two lines (exporting-tournaments.md, summarising-the-log.md) run npm scripts, which in a checkout of `main` build the programs with cargo first. `crontab -e`, and change them to:
+
+```
+0 * * * * cd /srv/croquetscores/site && flock -n /tmp/export-tournaments.lock withsettings src/target/release/croquetscores-export-tournaments --folder /srv/croquetscores/data > /home/deploy/export-tournaments.log 2>&1
+0 17 * * * cd /srv/croquetscores/site && withsettings src/target/release/croquetscores-summarise-log > /home/deploy/summarise-log.log 2>&1
+```
+
+They take the same options as the npm scripts did, and write the same log files.
+
+**6. Look at it** as after any deploy (operations.md §1): the home page, a tournament, signing in, the admin, and the version in the footer. Register an account with an email address of your own and see the email to confirm it arrive, which is the Rust site sending its queue. Look at the export's log after the next hour, and at the summary the next morning.
+
+**Going back** to the Node site is the line of step 3 put back as it was, `ExecStart=/usr/bin/node dist/web/server.js`, and `sudo systemctl daemon-reload`, then the rename of §5, which puts the Node build back from `site.previous` and restarts it. It is there only until the next deploy, which makes `site.previous` again from the Rust build.
 
 ### Not yet done
 
