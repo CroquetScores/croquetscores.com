@@ -1,3 +1,8 @@
-//! Nothing: the specs of the website alone are the runner in `specs/rust/web/web.rs`, which this
-//! crate has as its one test target. A package has to have a library or a program to be one, and
-//! this one is empty so that the runner can name nothing of the site from it.
+//! What knows the Rust site only by its address. The specs of the website alone are the runner in
+//! `specs/rust/web/web.rs`, this crate's one test target, which starts the site with [`site`] and
+//! names nothing else of the crate but what its steps hold the help's pictures to. The program
+//! `croquetscores-help-screenshots` is [`help_screenshots`], which starts the site the same way.
+//! Nothing here depends on the repository's other crates, so that neither can reach for the
+//! site's code.
+pub mod help_screenshots;
+pub mod site;

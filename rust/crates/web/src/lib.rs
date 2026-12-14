@@ -46,6 +46,7 @@ pub mod remembered_sorting;
 pub mod request_body;
 pub mod request_log;
 pub mod requested_at;
+pub mod route_check;
 pub mod search_engines;
 pub mod security_headers;
 pub mod server;

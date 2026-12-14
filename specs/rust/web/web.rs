@@ -264,6 +264,8 @@ mod common_visited_tournaments_visited_tournaments;
 mod common_web_app_manifest_web_app_manifest;
 #[path = "common/whats_new/whats_new.steps.rs"]
 mod common_whats_new_whats_new;
+#[path = "help_screenshots/help_screenshots.steps.rs"]
+mod help_screenshots_help_screenshots;
 #[path = "public/api_keys/api_keys.steps.rs"]
 mod public_api_keys_api_keys;
 #[path = "public/block/block.steps.rs"]

@@ -70,6 +70,7 @@ use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::requested_at::Clock;
+use croquetscores_web::route_check::{LIST_ROUTES, routes_of};
 use croquetscores_web::server::{
     Application, Serving, build_application, give_the_accounts_their_operations,
     give_the_admin_its_accounts, give_the_admin_its_tournaments, give_the_api_its_world_rankings,
@@ -172,6 +173,11 @@ async fn make_the_help_searchable_or_say(
     languages: &[Language],
     root: &Path,
 ) {
+    // A site asked only for its routes (list_routes) answers nobody, and is given no database to
+    // make the help searchable in: asking one nobody can reach waits for the pool to give up.
+    if listing_routes() {
+        return;
+    }
     let config = &application.config;
     let tags = languages
         .iter()
@@ -193,7 +199,7 @@ async fn make_the_help_searchable_or_say(
 
 // Every route of the site, the site's files among them, put together here so that `main` reads as
 // the steps of starting the site.
-fn routes_of(
+fn site_routes(
     application: &Application,
     public_pages: &Arc<PublicPages>,
     google: Option<Arc<GoogleRoutes>>,
@@ -247,6 +253,52 @@ struct Closing {
     // What keeps the copy of the log in the database.
     log: ServerLogStream,
     pool: PgPool,
+}
+
+// Whether the site is asked for its routes rather than to serve them.
+fn listing_routes() -> bool {
+    std::env::args().any(|argument| argument == LIST_ROUTES)
+}
+
+// The site served, or its routes listed where it is asked for them instead.
+async fn served_or_listed(site: Router, port: u16, closing: Closing) -> ExitCode {
+    if listing_routes() {
+        keep_the_log(&closing.log).await;
+        list_routes(&site, closing.pool).await
+    } else {
+        serve(site, port, closing).await
+    }
+}
+
+// The site's routes said on the standard output, a line to each, and `pool` closed, for the check
+// of which routes no scenario asked (route_check.rs), which starts the site to ask for them rather
+// than to serve them. It is put together as it would be served, so that the routes are the ones
+// served.
+async fn list_routes(site: &Router, pool: PgPool) -> ExitCode {
+    pool.close().await;
+    let routes = match routes_of(site) {
+        Ok(routes) => routes,
+        Err(failure) => {
+            eprintln!("The site's routes could not be read: {failure}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut out = std::io::stdout().lock();
+    for route in routes {
+        // A list cut short would leave routes unchecked, and the check passing more easily for
+        // it, so a line that cannot be written fails the listing.
+        if let Err(failure) = writeln!(out, "{route}") {
+            eprintln!("The site's routes could not be written: {failure}");
+            return ExitCode::FAILURE;
+        }
+    }
+    match out.flush() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(failure) => {
+            eprintln!("The site's routes could not be written: {failure}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 // The site served on every address of the machine at `port`, sending the email queue while it
@@ -470,7 +522,7 @@ async fn main() -> ExitCode {
     };
     // The page that says the site is down for maintenance is drawn with the site's files too.
     let drawn_with = Arc::clone(&assets);
-    let routes = routes_of(&application, &public_pages, google, admin.clone(), assets);
+    let routes = site_routes(&application, &public_pages, google, admin.clone(), assets);
     let trusted_proxies = config.trusted_proxies.clone();
     let search_engines_welcome = config.search_engines_welcome;
     let page_requests_a_minute = config.page_requests_a_minute;
@@ -517,7 +569,7 @@ async fn main() -> ExitCode {
     // as well, as the TypeScript site's hook on every answer names it.
     let site = name_the_build(router(serving, routes), build);
 
-    serve(site, port, Closing { queue, log, pool }).await
+    served_or_listed(site, port, Closing { queue, log, pool }).await
 }
 
 // The standard output, which is where the log has always gone.
