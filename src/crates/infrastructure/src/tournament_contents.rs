@@ -138,6 +138,19 @@ fn count(written: &Number) -> Result<i32, Failure> {
 }
 
 // What a competition is played as, which every event that adds or updates one says.
+// A competition made each kind, emptied of the shape of every other kind before its own is written
+// (`project_rules`). A Swiss keeps no best-of, as one added keeps none.
+const MADE_BLOCK: &str = "update competitions
+    set name = $2, kind = $3, draw_places = null, draw_rounds = null, placed_by_order = null
+  where competition_id = $1";
+const MADE_KNOCKOUT: &str = "update competitions
+    set name = $2, kind = $3, best_of = null, rounds = null, tie_break = null
+  where competition_id = $1";
+const MADE_SWISS: &str = "update competitions
+    set name = $2, kind = $3, best_of = null, rounds = null, tie_break = null,
+        draw_places = null, draw_rounds = null, placed_by_order = null
+  where competition_id = $1";
+
 struct Rules<'a> {
     competition: &'a str,
     maximum_hoops: &'a Maybe<Number>,
@@ -281,6 +294,17 @@ impl TournamentContents {
                 Event::SwissAdded(added) => Some((&added.competition_id, &added.occurred_at)),
                 Event::SwissUpdated(updated) => {
                     Some((&updated.competition_id, &updated.occurred_at))
+                }
+                // A competition made another kind has the standings of its new kind, and one made
+                // a knockout has none, so whatever it had is taken away.
+                Event::CompetitionMadeBlock(made) => {
+                    Some((&made.competition_id, &made.occurred_at))
+                }
+                Event::CompetitionMadeKnockout(made) => {
+                    Some((&made.competition_id, &made.occurred_at))
+                }
+                Event::CompetitionMadeSwiss(made) => {
+                    Some((&made.competition_id, &made.occurred_at))
                 }
                 _ => None,
             };
@@ -660,6 +684,21 @@ impl TournamentContents {
                 self.competition_renamed(&updated.competition_id, &updated.name)
                     .await?;
             }
+            // A competition made another kind keeps its slug and its place, and nothing of the
+            // shape of the kind it was: what the kind it is made does not say is left empty, as it
+            // is of a competition added as that kind.
+            Event::CompetitionMadeBlock(made) => {
+                self.competition_made(&made.competition_id, &made.name, "block", MADE_BLOCK)
+                    .await?;
+            }
+            Event::CompetitionMadeKnockout(made) => {
+                self.competition_made(&made.competition_id, &made.name, "knockout", MADE_KNOCKOUT)
+                    .await?;
+            }
+            Event::CompetitionMadeSwiss(made) => {
+                self.competition_made(&made.competition_id, &made.name, "swiss", MADE_SWISS)
+                    .await?;
+            }
             Event::TestUpdated(updated) => {
                 self.competition_written(
                     sqlx::query(
@@ -795,6 +834,44 @@ impl TournamentContents {
                 },
                 None,
             ),
+            Event::CompetitionMadeBlock(made) => {
+                self.block_rules(&made.competition_id, &made.rounds, &made.tie_break)
+                    .await?;
+                (
+                    Rules {
+                        competition: &made.competition_id,
+                        maximum_hoops: &made.maximum_hoops,
+                        advantage: Some(made.advantage),
+                    },
+                    Some(&made.best_of),
+                )
+            }
+            // Taking nobody's losers, since only a knockout added as a losers knockout does.
+            Event::CompetitionMadeKnockout(made) => {
+                self.draw_kept(
+                    &made.competition_id,
+                    &made.places,
+                    &made.rounds,
+                    Some(false),
+                )
+                .await?;
+                (
+                    Rules {
+                        competition: &made.competition_id,
+                        maximum_hoops: &made.maximum_hoops,
+                        advantage: Some(made.advantage),
+                    },
+                    None,
+                )
+            }
+            Event::CompetitionMadeSwiss(made) => (
+                Rules {
+                    competition: &made.competition_id,
+                    maximum_hoops: &made.maximum_hoops,
+                    advantage: Some(made.advantage),
+                },
+                None,
+            ),
             Event::TestAdded(added) => {
                 self.test_rules(&added.competition_id, &added.expected_matches)
                     .await?;
@@ -921,6 +998,24 @@ impl TournamentContents {
             .bind(kind)
             .bind(slug)
             .bind(position(order)?),
+        )
+        .await
+    }
+
+    // `sql` is one of `MADE_BLOCK`, `MADE_KNOCKOUT` and `MADE_SWISS`, given the competition, its
+    // name and its kind, in that order.
+    async fn competition_made(
+        &self,
+        competition: &str,
+        name: &str,
+        kind: &str,
+        sql: &'static str,
+    ) -> Result<(), Failure> {
+        self.competition_written(
+            sqlx::query(sql)
+                .bind(competition)
+                .bind(competition_name(name)?)
+                .bind(kind),
         )
         .await
     }

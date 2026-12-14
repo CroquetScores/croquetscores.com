@@ -66,7 +66,7 @@ Tryck på **Lägg till**. Tävlingen läggs till, dialogrutan säger det, och na
 
 ## Ändra en tävling {#changing-a-competition}
 
-**Redigera** öppnar samma dialogruta på tävlingen, med rubriken Redigera tävling, med dess namn, dess form och hur den spelas och räknas som de är. Dess slag frågas inte efter, eftersom ett block inte görs till en utslagning genom att ändras: en tävling av fel slag arkiveras och läggs till igen. Tryck på **Spara** för att spara ändringen och stänga dialogrutan.
+**Redigera** öppnar samma dialogruta på tävlingen, med rubriken Redigera tävling, med dess namn, dess form och hur den spelas och räknas som de är. Dess slag frågas också efter, med dess eget förvalt: ett block, en utslagning eller en schweizer kan göras till vilken som helst av de andra genom att du väljer den och anger den nya formen, som när den läggs till, tills ett parti sparas i den, arkiverade och utdragna medräknade. Därefter avvisas ändringen. En förlorarutslagning tar sina spelare och platser från en annan utslagning, så dess slag frågas inte efter, och en utslagning vars förlorare en annan tar behåller sitt slag, även när förlorarutslagningen har arkiverats, eftersom den kan återställas. Tryck på **Spara** för att spara ändringen och stänga dialogrutan.
 
 En utslagning som har ett parti har spelare placerade i sin lottning, och en ändring av dess platser skulle flytta dem, så den godtas inte när ett parti har skrivits in. Vad varje rond spelas bäst av kan fortfarande ändras.
 

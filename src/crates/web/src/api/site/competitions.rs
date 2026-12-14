@@ -1,9 +1,9 @@
 //! A tournament's competitions, as its managers and scorers list them, each with its shape so that
 //! a change to it can start from what it is; the names the website's competitions go by, for the
-//! dialog to suggest one from; a competition changed; its players, each with what they carry
-//! forward, and what one carries forward changed; its games; and a test's two teams, each with its
-//! players in use (competitions.feature). Several of the tournament's players are entered in a
-//! competition at once here too, as its Add Players dialog enters them
+//! dialog to suggest one from; a competition changed, and made another kind; its players, each
+//! with what they carry forward, and what one carries forward changed; its games; and a test's two
+//! teams, each with its players in use (competitions.feature). Several of the tournament's players
+//! are entered in a competition at once here too, as its Add Players dialog enters them
 //! (`competition_players.feature`).
 //!
 //! A competition and a player in it are named in the address by the part of their ids after the
@@ -34,6 +34,9 @@ use croquetscores_application::operations::competitions::players_of_test::{
 };
 use croquetscores_application::operations::tournaments::add_block::BlockRequest;
 use croquetscores_application::operations::tournaments::add_swiss::SwissRequest;
+use croquetscores_application::operations::tournaments::change_competition_kind::{
+    ChangeCompetitionKind, KindRequest, KnockoutShapeRequest,
+};
 use croquetscores_application::operations::tournaments::competition_names_of_website::CompetitionNamesOfWebsite;
 use croquetscores_application::operations::tournaments::competitions_of_tournament::{
     CompetitionsOfTournament, ListedCompetition, ListedKind,
@@ -91,6 +94,18 @@ pub fn register_competitions(
                       requested_at: RequestedAt,
                       request: Request| {
                     change_competition(mediator, ids, advantage, requested_at, request)
+                },
+            )
+            .fallback(|| async { not_there() }),
+        )
+        .route(
+            &format!("{COMPETITIONS}/{{competition}}/kind"),
+            put(
+                move |mediator: State<Arc<Mediator>>,
+                      ids: Path<(String, String)>,
+                      requested_at: RequestedAt,
+                      request: Request| {
+                    change_competition_kind(mediator, ids, advantage, requested_at, request)
                 },
             )
             .fallback(|| async { not_there() }),
@@ -356,6 +371,71 @@ async fn change_competition(
                 .await?;
         }
     }
+    Ok(done())
+}
+
+// A competition made another kind, as the competition dialog sends it opened from Edit with another
+// kind chosen: the same body as a change, read the same way, but asked for as a change of kind, so
+// that a change to the competition's own kind sent here is refused rather than taken for an update.
+// Anything but a knockout or a Swiss is taken for a block, as a change takes it.
+async fn change_competition_kind(
+    State(mediator): State<Arc<Mediator>>,
+    Path((id, competition)): Path<(String, String)>,
+    advantage: AdvantageOffered,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let offered = advantage.to(request.extensions());
+    let (said, reader) = match said_by(request).await? {
+        Ok(read) => read,
+        Err(refused) => return Ok(refused),
+    };
+    let (tournament, competition) = (
+        format!("tournament/{id}"),
+        format!("competition/{competition}"),
+    );
+    if makes_advantage_not_offered(
+        &mediator,
+        offered,
+        &said,
+        &reader,
+        &tournament,
+        Some(&competition),
+    )
+    .await?
+    {
+        return Ok(advantage_not_offered());
+    }
+    let name = text_of(&said, "name");
+    let kind = match text_of(&said, "kind").as_str() {
+        "knockout" => KindRequest::Knockout(KnockoutShapeRequest {
+            name,
+            places: number_of(&said, "places"),
+            rounds: numbers_of(&said, "rounds"),
+            rules: rules_of(&said),
+        }),
+        "swiss" => KindRequest::Swiss(SwissRequest {
+            name,
+            best_of: number_of(&said, "bestOf"),
+            rules: rules_of(&said),
+        }),
+        _ => KindRequest::Block(BlockRequest {
+            name,
+            best_of: number_of(&said, "bestOf"),
+            rounds: number_of(&said, "rounds"),
+            rules: rules_of(&said),
+            tie_break: optional_text_of(&said, "tieBreak"),
+        }),
+    };
+    mediator
+        .send(ChangeCompetitionKind::new(
+            reader,
+            tournament,
+            competition,
+            kind,
+            requested_at.moment(),
+        ))
+        .await?;
     Ok(done())
 }
 

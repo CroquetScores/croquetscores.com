@@ -2299,7 +2299,8 @@ main {
 /* A long name wraps rather than being cut short or pushing out past the
    panel. It is underlined only while the pointer is on its row, since the
    whole row is pressed to reach the tournament, and not while it is on the
-   flag, which leads somewhere else. */
+   flag, which leads somewhere else, or on the button that removes a visited
+   tournament, which does something else. */
 .tournament-list .tournament-name {
   overflow-wrap: anywhere;
   text-decoration: none;
@@ -2307,7 +2308,7 @@ main {
 
 .tournament-list
   tbody
-  tr:hover:not(:has(.tournament-flag a:hover))
+  tr:hover:not(:has(.tournament-flag a:hover, .tournament-remove-button:hover))
   .tournament-name {
   text-decoration: underline;
 }
@@ -2399,6 +2400,55 @@ main {
   thead
   .tournament-flag {
   width: 3.75rem;
+}
+
+/* The button that removes a tournament from those a reader visited, at the far
+   end of its row, away from where the name begins, so that a press meant for
+   one is not taken for the other. Its column is as wide as the button, at
+   every width, since on a phone the name has the rest and is already short of
+   room. */
+.home-visited .tournament-list thead .tournament-remove {
+  width: 44px;
+}
+
+.tournament-list .tournament-remove {
+  padding: 0;
+}
+
+/* 44 pixels across and down at every width, as the theme's buttons are, since
+   it is pressed with a thumb on a phone. Drawn as plainly as the flag is, in
+   the row's ink and with nothing behind it until it is pointed at or focused,
+   so that five crosses down the list do not shout louder than the names. What
+   is behind it then is the border's colour, which neither row's stripe is. It is
+   lifted above the name's link, as the flag is, so that a press on it is never
+   a press on the name. The ring is drawn inside it, where the cell beside it
+   cannot cover it. */
+.tournament-list .tournament-remove-button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-1);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tournament-list .tournament-remove-button:hover,
+.tournament-list .tournament-remove-button:focus-visible {
+  background: var(--border);
+}
+
+.tournament-list .tournament-remove-button:focus-visible {
+  outline-offset: -3px;
 }
 
 /* The sport's code, in capitals, on the sport's own colour (--sport-*), in the
