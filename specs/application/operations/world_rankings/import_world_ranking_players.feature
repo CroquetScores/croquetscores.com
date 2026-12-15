@@ -171,6 +171,14 @@ Feature: Importing the players the world rankings know
     happened to their tournament can see that the rankings changed the name,
     and not somebody.
 
+    A tournament that cannot follow, because it cannot be read or because it
+    was changed at the same moment, is logged as an error naming the player
+    and the tournament, and passed over: the list is still kept, and every
+    other tournament still follows, since one tournament is no reason to keep
+    the rankings' names from all the rest. The one passed over keeps the old
+    world ranking name until its managers change it or the rankings rename the
+    player again.
+
     Scenario: A player tied to a renamed world ranking player takes the new name
       Given the world ranking players have been imported
       And "organiser@example.com" has created the tournament "Spring Open"
@@ -255,6 +263,19 @@ Feature: Importing the players the world rankings know
       And the world rankings answer the association croquet list with a failure
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
       Then the tournament's player "K. Aiton" has the world ranking name "Keith Aiton"
+
+    Scenario: A tournament that cannot follow is logged and passed over
+      Given the world ranking players have been imported
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the player is to have the world ranking name "Keith Aiton"
+      And the player is to be tied to the world ranking player "Keith Aiton"
+      And "organiser@example.com" has added the player "K. Aiton"
+      And the players' read models tie a tournament that cannot be read to "Keith Aiton"
+      And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
+      When the reader signed in to the account for "admin@example.com" imports the world ranking players
+      Then "Keith Aitken" is kept among the association croquet players
+      And the tournament's player "K. Aiton" has the world ranking name "Keith Aitken"
+      And an error was logged naming "Keith Aitken"
 
   Rule: A list that cannot be read leaves its sport's players as they were
 
