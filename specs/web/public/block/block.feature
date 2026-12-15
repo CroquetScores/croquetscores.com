@@ -37,10 +37,11 @@ Feature: A block's page shows its results as a grid
 
   After the players' columns come each player's totals. Where each match is a
   single game, a game won is a match won, and the totals are the player's
-  wins and their net hoops, headed "Wins" and "Net Hoops". Where a match is
-  the best of more than one game, the totals are the matches they have won,
-  their net games, the games they have won and their net hoops, headed
-  "Matches", "Net Games", "Games" and "Net Hoops", in that order, since
+  wins and their net hoops, headed "Wins" and "Net Hoops", with their matches
+  before them only where a carry forward makes the two differ, as below. Where
+  a match is the best of more than one game, the totals are the matches they
+  have won, their net games, the games they have won and their net hoops,
+  headed "Matches", "Net Games", "Games" and "Net Hoops", in that order, since
   matches decide a block before games and games before hoops. A heading of
   more than one word has a word to a line, so that its column is no wider
   than its numbers need.
@@ -69,6 +70,18 @@ Feature: A block's page shows its results as a grid
   withdrawn player's carry forward is shown, struck through as their games
   are, since it was given but counts for nothing. Where nobody carries
   anything forward, the grid has no such columns.
+
+  Where each match is a single game a game played and won is a match won, but
+  a carry forward is given as six counts, and nothing holds the match wins in
+  it to the game wins. The placings count the match wins
+  (`public_block_of_tournament.feature`), so where anybody entered in the
+  block, a withdrawn player among them, carries forward match wins other than
+  their game wins, "Wins" alone would not say why the players are placed as
+  they are. There the totals and the carried columns are "Matches", "Wins"
+  and "Net Hoops", in that order, "Matches" being the matches won, under which
+  the match wins are carried. A count not carried is taken as 0 in telling
+  whether the two differ, as the totals take it, so match wins of 0 and game
+  wins never given do not differ.
 
   The last column is each player's place, headed "#": "1" for the first, and
   "=2" where others share second, as players do who cannot be told apart
@@ -590,18 +603,21 @@ Feature: A block's page shows its results as a grid
       And "organiser@example.com" has entered the player "Alex Another" in "Block B" of "Spring Open"
 
     Scenario: The carry forward columns are headed in order
-      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      And "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
       When the page at "/2026/ac/spring-open/competitions/block-b" is opened
       Then the first carry forward column of the grid is headed "Wins"
       And the second carry forward column of the grid is headed "Net Hoops"
 
     Scenario: There are two carry forward columns
-      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      And "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
       When the page at "/2026/ac/spring-open/competitions/block-b" is opened
       Then the grid has 2 carry forward columns
 
     Scenario: A player's carried game wins are their carried wins
-      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      And "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
       When the page at "/2026/ac/spring-open/competitions/block-b" is opened
       Then the carried "Wins" of "Sam Someone" in the grid are "1"
 
@@ -609,6 +625,100 @@ Feature: A block's page shows its results as a grid
       Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of hoops against of 3
       When the page at "/2026/ac/spring-open/competitions/block-b" is opened
       Then the carried "Net Hoops" of "Sam Someone" in the grid are "-3"
+
+  Rule: Where each match is a single game and anybody carries forward match wins other than their game wins, the grid shows matches too
+
+    The placings go by matches won, so a carry forward of match wins that the
+    "Wins" column does not count would place a player where nothing on the
+    grid says why. Showing the matches beside the wins, only where the two
+    can differ, keeps the grid of most single-game blocks as narrow as it was,
+    and keeps both counts as they were given rather than taking one for the
+    other: carry forwards already given would otherwise come to be counted
+    differently from how they were placed when they were given.
+
+    Background:
+      Given the block is to be the best of 1
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block B" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Block B" of "Spring Open"
+
+    Scenario: The totals are headed in order
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the first total of the grid is headed "Matches"
+      And the second total of the grid is headed "Wins"
+      And the third total of the grid is headed "Net Hoops"
+
+    Scenario: There are three totals
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the grid has 3 totals
+
+    Scenario: The carry forward columns are headed in order
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the first carry forward column of the grid is headed "Matches"
+      And the second carry forward column of the grid is headed "Wins"
+      And the third carry forward column of the grid is headed "Net Hoops"
+
+    Scenario: There are three carry forward columns
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the grid has 3 carry forward columns
+
+    Scenario: A player's carried match wins are their carried matches
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the carried "Matches" of "Sam Someone" in the grid are "1"
+
+    Scenario: A player's carried match wins are not their carried wins
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the carried "Wins" of "Sam Someone" in the grid are ""
+
+    Scenario: A player's matches count the match wins they carry forward with what they play
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block B" of "Spring Open"
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the "Matches" of "Sam Someone" in the grid are "2"
+
+    Scenario: A player's wins do not count the match wins they carry forward
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block B" of "Spring Open"
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the "Wins" of "Sam Someone" in the grid are "1"
+
+    Scenario: Carried game wins with no match wins show the matches too
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the grid has 3 totals
+
+    Scenario: A player's matches do not count the game wins they carry forward
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the "Matches" of "Sam Someone" in the grid are "0"
+
+    Scenario: A withdrawn player's carried match wins show the matches too
+      Given "organiser@example.com" has given the player "Alex Another" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      And "organiser@example.com" has withdrawn the player "Alex Another" from "Block B" of "Spring Open"
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the grid has 3 totals
+
+    Scenario: Match wins carried as many as game wins show no matches
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 1
+      And "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of game wins of 1
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the grid has 2 totals
+
+    Scenario: Match wins carried as 0 with no game wins show no matches
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of match wins of 0
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the grid has 2 totals
+
+    Scenario: Carried hoops alone show no matches
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block B" of "Spring Open" a carry forward of hoops for of 3
+      When the page at "/2026/ac/spring-open/competitions/block-b" is opened
+      Then the grid has 2 totals
 
   Rule: The last column is each player's place
 
