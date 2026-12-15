@@ -121,6 +121,7 @@ fn said(read: &TournamentForAppsRead) -> String {
                     "representing",
                     or_null(each.representing.as_deref().map(text)),
                 ),
+                ("position", each.position.to_string()),
             ])
         })
         .collect();

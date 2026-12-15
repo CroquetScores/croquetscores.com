@@ -32,7 +32,7 @@ a dále `total`, `page`, `pageSize` a `next`, což je adresa další stránky, n
 Říká to, co seznam, a navíc:
 
 - `competitions`: u každé `id`, `name`, `kind` (`block`, `swiss`, `knockout` nebo `test`), `uri`, `href`, `changedAt` a `etag`.
-- `players`, u turnaje hraného jednotlivci: u každého `id`, `name`, `worldRankingName`, `handicap` jako číslo (nebo `null`), `representing` (nebo `null`) a `etag`.
+- `players`, u turnaje hraného jednotlivci: u každého `id`, `name`, `worldRankingName`, `handicap` jako číslo (nebo `null`), `representing` (nebo `null`), `position`, jeho místo v pořadí turnaje počítané mezi uvedenými hráči, první je 1, a `etag`. Hráči jsou uvedeni v pořadí turnaje, které je jeho nasazením, a už ne podle jména.
 - `teams`, u turnaje hraného družstvy, který nemá vlastní hráče: u každého `id`, `name`, `shortName` a jeho `players`, u každého `id`, `name` a `worldRankingName`.
 
 Klíč vytvořený pro jeden turnaj čte tento turnaj a žádný jiný, a pro jakýkoli jiný je odmítnut s `ApiKey.LimitedToAnotherTournament`. Odpověď je `304`, pokud je `ETag` nebo `Last-Modified`, které se poslaly, stále aktuální.

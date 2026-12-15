@@ -7,14 +7,15 @@ Feature: What is in a tournament, kept for the API and the pages
 
   A player is kept with their name, the name the world rankings know them by,
   which is their name where none was given, their handicap, who they
-  represent, the flag they fly, the slug their page is found by, and whether
-  they are archived. A team is kept with its name, its short name, its place
-  and whether it is archived, and each of its players as a player is. A
-  competition is kept, in the table of competitions every read model of
-  tournaments is built on (`tournaments.feature`), with its name, which kind it
-  is (a block, a Swiss, a knockout or a test), its slug, its place in the
-  tournament's order, and, for a test, its two teams. A test is called by its
-  two teams' short names, and another when either team is called another.
+  represent, the flag they fly, the slug their page is found by, their order
+  in the tournament, and whether they are archived. A team is kept with its
+  name, its short name, its place and whether it is archived, and each of its
+  players as a player is. A competition is kept, in the table of competitions
+  every read model of tournaments is built on (`tournaments.feature`), with
+  its name, which kind it is (a block, a Swiss, a knockout or a test), its
+  slug, its place in the tournament's order, and, for a test, its two teams.
+  A test is called by its two teams' short names, and another when either
+  team is called another.
 
   What the tables hold of a player is read back from them. What an app is told
   of a tournament, and of one of its competitions, is asked of the read model
@@ -193,10 +194,70 @@ Feature: What is in a tournament, kept for the API and the pages
       When the players of "Spring Open" are read back
       Then the player "Samuel Someone" is held with the slug "sam-someone"
 
+  Rule: A player is kept in the tournament's order
+
+    A manager puts a tournament's players in an order of its own
+    (`move_player.feature`), which the tournament keeps as whole numbers that
+    start 10,000 apart. Each of its events that puts a player somewhere says
+    where: a player added is put last, a player moved is given an order
+    between the two they now come between, a player archived is put last, and
+    players spaced out again are put 10,000 apart in the order they were in. A
+    player restored keeps the order they were archived with. The read model
+    keeps each player's order as the last of these says it, so that an app can
+    be told the players in the order the tournament has them.
+
+    Scenario: A player added is kept with the order they were added with
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      When the players of "Spring Open" are read back
+      Then the player "Alex Another" is held with the order 20000
+
+    Scenario: A player moved is kept with the order they were moved to
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Alex Another" is moved up
+      When the players of "Spring Open" are read back
+      Then the player "Alex Another" is held with the order 5000
+
+    Scenario: Players spaced out are kept with the orders they were spaced out to
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Alex Another" is moved up
+      And the players of "Spring Open" are spaced out
+      When the players of "Spring Open" are read back
+      Then the player "Alex Another" is held with the order 10000
+      And the player "Sam Someone" is held with the order 20000
+
+    Scenario: A player moved after the players were spaced out is kept with the order they were moved to
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the players of "Spring Open" are spaced out
+      And the player "Alex Another" is moved up
+      When the players of "Spring Open" are read back
+      Then the player "Alex Another" is held with the order 5000
+
+    Scenario: A player archived is kept with the order that puts them last
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Sam Someone" is archived
+      When the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held with the order 30000
+
+    Scenario: A player restored keeps the order they were archived with
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Sam Someone" is archived
+      And the player "Sam Someone" is restored
+      When the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held with the order 30000
+
   Rule: A tournament's players are read for an app as they are kept
 
-    An app is told of the players in use, by name in the order a reader looks
-    for one in a list.
+    An app is told of the players in use, in the tournament's order, each with
+    their place in it, the first being 1. A place is counted among the players
+    in use, so an archived player takes none, and it is not the order as kept,
+    so that it says the order plainly and stays the same when the players are
+    spaced out again.
 
     Scenario: A player is read with the world ranking name they are known by
       Given the player "Sam Someone" is to have the world ranking name "Samuel Someone"
@@ -235,11 +296,47 @@ Feature: What is in a tournament, kept for the API and the pages
       When "Spring Open" is read for an app
       Then the players read are "Sam Someone"
 
-    Scenario: The players are read by name
+    Scenario: The players are read in the tournament's order
       Given the player "Sam Someone" is added to "Spring Open"
       And the player "Alex Another" is added to "Spring Open"
       When "Spring Open" is read for an app
+      Then the players read are "Sam Someone" and "Alex Another"
+
+    Scenario: A player moved is read in their new place
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Alex Another" is moved up
+      When "Spring Open" is read for an app
       Then the players read are "Alex Another" and "Sam Someone"
+
+    Scenario: A player restored is read after the players who were in use when they were archived
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Sam Someone" is archived
+      And the player "Sam Someone" is restored
+      When "Spring Open" is read for an app
+      Then the players read are "Alex Another" and "Sam Someone"
+
+    Scenario: A player is read with their place
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      When "Spring Open" is read for an app
+      Then the player "Alex Another" is read with the place 2
+
+    Scenario: An archived player takes no place
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Sam Someone" is archived
+      When "Spring Open" is read for an app
+      Then the player "Alex Another" is read with the place 1
+
+    Scenario: A player keeps their place when the players are spaced out
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Alex Another" is moved up
+      And the players of "Spring Open" are spaced out
+      When "Spring Open" is read for an app
+      Then the player "Alex Another" is read with the place 1
 
     Scenario: A player added to another tournament is not read
       Given a tournament "Autumn Open" to start on "2026-11-03"
@@ -615,6 +712,15 @@ Feature: What is in a tournament, kept for the API and the pages
       And the player "Sam Someone" is read with the handicap "5"
       And the competitions read are "Block B" and "Block A"
 
+    Scenario: A tournament's players rebuilt are read in the order they were moved to
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Alex Another" is moved up
+      When the read model is rebuilt from the events
+      And "Spring Open" is read for an app
+      Then it is rebuilt without failing
+      And the players read are "Alex Another" and "Sam Someone"
+
     Scenario: A tournament played by teams rebuilt is read as it was
       Given "Spring Open" is played by teams
       And the team "Australia" is added to "Spring Open" with the short name "AUS"
@@ -636,6 +742,71 @@ Feature: What is in a tournament, kept for the API and the pages
       And "Spring Open" is read for an app
       Then it is rebuilt without failing
       And the competitions read are "Block A"
+
+  Rule: A player kept before their order was is given it from the events
+
+    The read model kept no order for a player before, so the players already
+    kept are given theirs from the tournament's events as the database is
+    migrated, each the order the last event that put them somewhere says, as
+    projecting those events would. An app is then told them in the tournament's
+    order without the read models being made again. The migration only reads
+    the events, and changes none.
+
+    Scenario: A player kept before their order was is given the order they were added with
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the players of "Spring Open" were kept before their order was
+      When the database is migrated to keep the players' order
+      And the players of "Spring Open" are read back
+      Then the player "Alex Another" is held with the order 20000
+
+    Scenario: A player kept before their order was is given the order they were moved to
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Alex Another" is moved up
+      And the players of "Spring Open" were kept before their order was
+      When the database is migrated to keep the players' order
+      And the players of "Spring Open" are read back
+      Then the player "Alex Another" is held with the order 5000
+
+    Scenario: Players kept before their order was are given the orders they were spaced out to
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Alex Another" is moved up
+      And the players of "Spring Open" are spaced out
+      And the players of "Spring Open" were kept before their order was
+      When the database is migrated to keep the players' order
+      And the players of "Spring Open" are read back
+      Then the player "Alex Another" is held with the order 10000
+      And the player "Sam Someone" is held with the order 20000
+
+    Scenario: A player moved after the players were spaced out is given the order they were moved to
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the players of "Spring Open" are spaced out
+      And the player "Alex Another" is moved up
+      And the players of "Spring Open" were kept before their order was
+      When the database is migrated to keep the players' order
+      And the players of "Spring Open" are read back
+      Then the player "Alex Another" is held with the order 5000
+
+    Scenario: A player archived before their order was kept is given the order that put them last
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Sam Someone" is archived
+      And the players of "Spring Open" were kept before their order was
+      When the database is migrated to keep the players' order
+      And the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held with the order 30000
+
+    Scenario: Players kept before their order was are read for an app in the tournament's order
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the player "Alex Another" is added to "Spring Open"
+      And the player "Alex Another" is moved up
+      And the players of "Spring Open" were kept before their order was
+      When the database is migrated to keep the players' order
+      And "Spring Open" is read for an app
+      Then the players read are "Alex Another" and "Sam Someone"
 
   Rule: A player is kept with the id of the world ranking player of their name
 

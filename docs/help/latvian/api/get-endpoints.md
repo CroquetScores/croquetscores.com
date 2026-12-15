@@ -32,7 +32,7 @@ un `total`, `page`, `pageSize` un `next`, kas norāda, kur ir nākamā lapa, vai
 Saka to, ko saraksts saka par to, un:
 
 - `competitions`: katra ar `id`, `name`, `kind` (`block`, `swiss`, `knockout` vai `test`), `uri`, `href`, `changedAt` un `etag`.
-- `players`, turnīram, ko spēlē atsevišķi spēlētāji: katrs ar `id`, `name`, `worldRankingName`, `handicap` kā skaitli (vai `null`), `representing` (vai `null`) un `etag`.
+- `players`, turnīram, ko spēlē atsevišķi spēlētāji: katrs ar `id`, `name`, `worldRankingName`, `handicap` kā skaitli (vai `null`), `representing` (vai `null`), `position`, viņa vieta turnīra secībā, skaitot starp uzskaitītajiem spēlētājiem, pirmā ir 1, un `etag`. Tie ir uzskaitīti turnīra secībā, kas ir tā izlikšana, un vairs ne pēc vārda.
 - `teams`, turnīram, ko spēlē komandas un kuram nav savu spēlētāju: katra ar `id`, `name`, `shortName` un savus `players`, katrs ar `id`, `name` un `worldRankingName`.
 
 Atslēga, kas izveidota vienam turnīram, lasa to un nevienu citu, un jebkuram citam tiek noraidīta ar `ApiKey.LimitedToAnotherTournament`. Atbilde ir `304`, ja nosūtītais `ETag` vai `Last-Modified` ir aktuāls.

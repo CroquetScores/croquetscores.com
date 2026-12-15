@@ -13,10 +13,11 @@ Feature: An app reads a tournament, its competitions and its players
   and when it last changed. Each competition says its id, its name, which kind
   it is, where its page is on the site (its uri) and where the API tells of it
   (its href), and when it last changed, and each player their id, name, the name the
-  world rankings know them by, their handicap, a number, and who they represent, where
-  they have one. A kind is a block, a Swiss, a knockout or a test, which is
-  the site's word for a match between two teams. A tournament played by teams
-  says its teams, each with its players, and has no players of its own.
+  world rankings know them by, their handicap, a number, who they represent, where
+  they have one, and their place in the tournament's order. A kind is a block,
+  a Swiss, a knockout or a test, which is the site's word for a match between
+  two teams. A tournament played by teams says its teams, each with its
+  players, and has no players of its own.
 
   Each competition, each player and each team carries an `etag` of its own,
   made of what it says (`tournaments.feature`).
@@ -233,6 +234,58 @@ Feature: An app reads a tournament, its competitions and its players
       When the tournament "Spring Tests" is read with that key
       Then the tournament read lists the team "Australia" with the player "Pat Player"
 
+  Rule: The players are listed in the tournament's order, each with their place
+
+    A manager puts a tournament's players in an order of its own, by seeding,
+    by club, or however the draw is to be made (`move_player.feature`), and
+    every competition's order starts from it. An app that makes a draw of its
+    own puts each player in a place in a competition
+    (`competition_players.feature`), and reads this order to see the seeding
+    the manager has set.
+
+    The players are listed first to last in that order, and each says their
+    place in it, the first being 1. The place is counted among the players
+    listed, so an archived player takes none: an archived player is out of
+    the tournament's list altogether, where a withdrawn player keeps their
+    place in a competition's draw. It is a place and not the number the site
+    keeps the order by, since that number says nothing an app can use, and it
+    changes when the site spaces the players out again although nobody has
+    moved.
+
+    Scenario: The players are listed in the tournament's order
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      When the tournament "Spring Open" is read with that key
+      Then the first player the API lists is "Sam Someone"
+      And the second player the API lists is "Alex Another"
+
+    Scenario: A player moved up is listed in their new place
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has moved the player "Alex Another" in "Spring Open" up
+      When the tournament "Spring Open" is read with that key
+      Then the first player the API lists is "Alex Another"
+
+    Scenario: A player says their place in the order
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      When the tournament "Spring Open" is read with that key
+      Then the player "Alex Another" the API lists says the place 2
+
+    Scenario: A player moved says the place they were moved to
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has moved the player "Alex Another" in "Spring Open" up
+      When the tournament "Spring Open" is read with that key
+      Then the player "Alex Another" the API lists says the place 1
+
+    Scenario: A player archived is not counted in the places
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has archived the player "Sam Someone" in "Spring Open"
+      When the tournament "Spring Open" is read with that key
+      Then the player "Alex Another" the API lists says the place 1
+
   Rule: A team carries a mark
 
     Scenario: A team carries a mark of itself
@@ -308,6 +361,15 @@ Feature: An app reads a tournament, its competitions and its players
       When the tournament "Spring Open" is read again with that key and the mark it gave
       Then the API answers 200
       And the tournament read lists the player "Sam Someone" with their id
+
+    Scenario: A player moved is answered in full
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And the tournament "Spring Open" is read with that key
+      And "organiser@example.com" has moved the player "Alex Another" in "Spring Open" up
+      When the tournament "Spring Open" is read again with that key and the mark it gave
+      Then the API answers 200
+      And the first player the API lists is "Alex Another"
 
     Scenario: The answer is kept by the app and not by anybody between
       When the tournament "Spring Open" is read with that key

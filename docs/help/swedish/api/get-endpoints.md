@@ -32,7 +32,7 @@ och `total`, `page`, `pageSize` och `next`, som är var nästa sida finns, eller
 Säger det listan säger om den, och:
 
 - `competitions`: var och en med `id`, `name`, `kind` (`block`, `swiss`, `knockout` eller `test`), `uri`, `href`, `changedAt` och `etag`.
-- `players`, för en turnering som spelas av spelare: var och en med `id`, `name`, `worldRankingName`, `handicap` som ett tal (eller `null`), `representing` (eller `null`) och `etag`.
+- `players`, för en turnering som spelas av spelare: var och en med `id`, `name`, `worldRankingName`, `handicap` som ett tal (eller `null`), `representing` (eller `null`), `position`, platsen i turneringens ordning, räknad bland de spelare som listas, där den första är 1, och `etag`. De listas i turneringens ordning, som är dess seedning, och inte längre efter namn.
 - `teams`, för en turnering som spelas av lag, som inte har några egna spelare: var och ett med `id`, `name`, `shortName` och sina `players`, var och en med `id`, `name` och `worldRankingName`.
 
 En nyckel som gjorts för en turnering läser den och ingen annan, och avvisas för varje annan med `ApiKey.LimitedToAnotherTournament`. Svaret blir `304` där den `ETag` eller `Last-Modified` som skickades är aktuell.
