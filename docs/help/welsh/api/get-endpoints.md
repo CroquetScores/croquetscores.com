@@ -69,7 +69,7 @@ Mae'n dweud `name`, `kind`, `href`, `uri` a `changedAt` y gystadleuaeth, a ble m
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Mae'n dweud y gystadleuaeth, a `standings`: ar gyfer pob chwaraewr `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (neu `null`) a `shared`, a yw'r safle'n cael ei rannu. Mae bloc yn ychwanegu `lost`, `gamesWon` a `netGames`, nad yw Swistir yn eu dweud.
+Mae'n dweud y gystadleuaeth, a `standings`: ar gyfer pob chwaraewr `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (neu `null`) a `shared`, a yw'r safle'n cael ei rannu. Mae bloc yn ychwanegu `lost`, `gamesWon` a `netGames`, a `displayOrder`, y rhes o grid y bloc y mae'r chwaraewr ynddi, a'r gyntaf yn 1; nid yw Swistir yn dweud dim o'r rhain.
 
 ## Gemau cystadleuaeth {#games}
 

@@ -1,6 +1,7 @@
 //! The standings of a block or a Swiss, for the apps, as the pages of the site show them
 //! (`standings_for_apps.feature`).
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -54,6 +55,11 @@ pub struct StandingForApps {
     pub position: Option<i64>,
     /// Whether others share that place with them, as the site marks it "=2".
     pub shared: bool,
+    /// The row of the block's grid they are in, the first being 1, in a block only. It is counted
+    /// down the players as the block's page lists them, and is not the order the competition
+    /// keeps, which is spaced apart and spaced out again when there is no room, so would change
+    /// while no row had. A Swiss's page lists its players ranked, so has no grid to match.
+    pub display_order: Option<i64>,
 }
 
 /// The standings of a competition, as its page shows them.
@@ -147,6 +153,21 @@ impl QueryHandler for StandingsForAppsHandler {
         // Who each line is, by the tournament's player the competition entered. Players set
         // aside are among them, as a line of one is still told.
         let known = self.pages.names_of_players(&query.tournament).await?;
+        // The rows of a block's grid are read from the same list its page lists them from, rather
+        // than from a narrower query of their own, so that the two are worked out alike. Like the
+        // names, it is a read apart from the standings', so a player entered or moved between the
+        // two reads is told as one of them saw it, until the app reads again.
+        let rows: HashMap<String, i64> = if block {
+            self.pages
+                .players_of(&head.id)
+                .await?
+                .into_iter()
+                .zip(1..)
+                .map(|(player, row)| (player.entry_id, row))
+                .collect()
+        } else {
+            HashMap::new()
+        };
         // A line of a player the tournament does not have is left out, as it is where the read
         // models are not whole, rather than told as nobody.
         let standings = kept
@@ -166,6 +187,10 @@ impl QueryHandler for StandingsForAppsHandler {
                     net_hoops: line.net_hoops,
                     position: line.place,
                     shared: line.shared,
+                    // A line the page does not list has no row to say, and is told without one
+                    // rather than given an invented one; both come from the same entries, so it
+                    // does not happen in practice.
+                    display_order: rows.get(&line.entry_id).copied(),
                 })
             })
             .collect();
