@@ -26,7 +26,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
   Rule: Each kind of event is known by the name it was kept under
 
-    83 kinds are known. A name is known whole and exactly: there is no kind
+    85 kinds are known. A name is known whole and exactly: there is no kind
     that is the same name in another case, or with a version that was never
     written. A name belongs to one kind and a kind has one name.
 
@@ -120,10 +120,12 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | manager-note-deleted                     |
         | tournament-player-anonymised             |
         | tournament-team-player-anonymised        |
+        | tournament-player-updated-v2             |
+        | tournament-team-player-updated-v2        |
 
     Scenario: The kinds known are the kinds there are
       When the kinds known are counted
-      Then there are 83 of them
+      Then there are 85 of them
 
     Scenario: Every kind is found under its own name
       When each kind is looked up by the name it is kept under
@@ -131,7 +133,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
     Scenario: No two kinds are kept under one name
       When the names of the kinds are counted
-      Then there are 83 different names
+      Then there are 85 different names
 
     Scenario Outline: A name nothing was kept under is refused
       Given the name "<name>"
@@ -246,10 +248,12 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | manager-note-deleted                     |
         | tournament-player-anonymised             |
         | tournament-team-player-anonymised        |
+        | tournament-player-updated-v2             |
+        | tournament-team-player-updated-v2        |
 
     Scenario: Every kind has an example
       When the examples are listed
-      Then there is an example for each of the 83 kinds
+      Then there is an example for each of the 85 kinds
 
     Scenario: Nothing else has one
       When the examples are listed
@@ -311,6 +315,15 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-team-player-added             | worldRankingPlayerId  |
         | tournament-team-player-updated           | worldRankingName      |
         | tournament-team-player-updated           | worldRankingPlayerId  |
+        | tournament-player-updated-v2             | createdBy             |
+        | tournament-player-updated-v2             | representing          |
+        | tournament-player-updated-v2             | handicap              |
+        | tournament-player-updated-v2             | flag                  |
+        | tournament-player-updated-v2             | worldRankingName      |
+        | tournament-player-updated-v2             | worldRankingPlayerId  |
+        | tournament-team-player-updated-v2        | createdBy             |
+        | tournament-team-player-updated-v2        | worldRankingName      |
+        | tournament-team-player-updated-v2        | worldRankingPlayerId  |
         | tournament-test-added                    | group                 |
         | tournament-test-added                    | maximumHoops          |
         | tournament-test-added                    | advantage             |
@@ -388,6 +401,15 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-team-player-added             | worldRankingPlayerId  |
         | tournament-team-player-updated           | worldRankingName      |
         | tournament-team-player-updated           | worldRankingPlayerId  |
+        | tournament-player-updated-v2             | createdBy             |
+        | tournament-player-updated-v2             | representing          |
+        | tournament-player-updated-v2             | handicap              |
+        | tournament-player-updated-v2             | flag                  |
+        | tournament-player-updated-v2             | worldRankingName      |
+        | tournament-player-updated-v2             | worldRankingPlayerId  |
+        | tournament-team-player-updated-v2        | createdBy             |
+        | tournament-team-player-updated-v2        | worldRankingName      |
+        | tournament-team-player-updated-v2        | worldRankingPlayerId  |
         | tournament-test-added                    | group                 |
         | tournament-test-added                    | advantage             |
         | tournament-test-updated                  | group                 |
@@ -429,6 +451,8 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-competition-made-swiss    | advantage |
         | account-signed-in             | createdBy    |
         | account-signed-in             | occurredAt   |
+        | tournament-player-updated     | createdBy    |
+        | tournament-team-player-updated | createdBy   |
 
     Scenario Outline: A field that is not what it should be is refused
       Given the kept event "<name>" as in its example
@@ -621,11 +645,33 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | yesterday-ish                 | it is not a moment |
         |                               | it is nothing |
 
-  Rule: Who caused an event is an account
+  Rule: Who caused an event is an account, where an account caused it
 
     An account is written as the word account, a slash, and a uuid in its plain
     form, which is lower case. Another kind of thing, or a uuid in capitals, is
     not an account and is not quietly made into one.
+
+    Every kind says the account that caused it but two. A player of a
+    tournament, or of one of its teams, follows the rankings when they rename
+    the world ranking player the player is tied to, and nobody asks for that
+    (`follow_world_ranking_rename.feature`). So the updates of a player that
+    can be caused by no account, `tournament-player-updated-v2` and
+    `tournament-team-player-updated-v2`, leave who caused them out where none
+    did, and say the account where one did. Nothing is written in its place,
+    since what is written there is an account. The first versions of those
+    updates cannot leave it out, as no other kind can, since every one of them
+    kept was caused by an account.
+
+    Scenario Outline: Who caused an update that can be caused by no account is an account, where it is said
+      Given the kept event "<name>" as in its example
+      And its "createdBy" is the text "site"
+      When the event is read
+      Then it is refused with "EventRegistry.Unreadable"
+
+      Examples:
+        | name                              |
+        | tournament-player-updated-v2      |
+        | tournament-team-player-updated-v2 |
 
     Scenario Outline: Who caused it is not an account
       Given the kept event "account-signed-in" as in its example

@@ -105,6 +105,23 @@ Feature: Refreshing the names the world rankings know
       When the association croquet names are refreshed
       Then the administrator of the site was not emailed about duplicate names
 
+  Rule: A player renamed by the rankings is renamed in every tournament whose players are tied to them
+
+    A refresh keeps a list as the import does, and follows a rename into the
+    tournaments as the import does (`import_world_ranking_players.feature`),
+    which says how.
+
+    Scenario: A player tied to a renamed world ranking player takes the new name
+      Given the association croquet names are refreshed at "2026-10-08T10:00:00Z"
+      And "organiser@example.com" has an account, confirmed
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the player is to have the world ranking name "Keith Aiton"
+      And the player is to be tied to the world ranking player "Keith Aiton"
+      And "organiser@example.com" has added the player "K. Aiton"
+      And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
+      When the association croquet names are refreshed at "2026-10-08T11:00:00Z"
+      Then the tournament's player "K. Aiton" has the world ranking name "Keith Aitken"
+
   Rule: Only the golf croquet list is read and kept, when it is golf croquet's that is refreshed
 
     Scenario: A player on the golf croquet list is kept

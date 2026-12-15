@@ -129,6 +129,34 @@ Feature: Keeping the world ranking players in Postgres
       When the association croquet players 3 and 4 are given
       Then the association croquet player 3 changed at "2026-10-11T10:00:00Z"
 
+  Rule: Keeping a list says which players it renamed
+
+    A player given under another name is the same player renamed, and the
+    tournaments whose players are tied to them follow the rename
+    (`application/operations/world_rankings/import_world_ranking_players.feature`),
+    so keeping a list says which of its players it renamed, by the identifier
+    of the site's own, with the name they now have. A player kept before under
+    the same name is not renamed, nor is a player kept for the first time.
+
+    Scenario: A player given under another name is said to be renamed
+      Given the association croquet player 3 called "Keith Aiton" has been given
+      When the association croquet player 3 called "Keith Aitken" is given
+      Then the keeping says the association croquet player 3 was renamed "Keith Aitken"
+
+    Scenario: A player given again under the same name is not said to be renamed
+      Given the association croquet player 3 called "Keith Aiton" has been given
+      When the association croquet player 3 called "Keith Aiton" is given
+      Then the keeping says nobody was renamed
+
+    Scenario: A new player is not said to be renamed
+      When the association croquet player 3 called "Keith Aiton" is given
+      Then the keeping says nobody was renamed
+
+    Scenario: A golf croquet player given under another name is said to be renamed
+      Given the golf croquet player 7 called "Bill Arliss" has been given
+      When the golf croquet player 7 called "Bill Arlis" is given
+      Then the keeping says the golf croquet player 7 was renamed "Bill Arlis"
+
   Rule: A name is kept for one association croquet player only
 
     A name another player already holds, archived or not, is refused as
