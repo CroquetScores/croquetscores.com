@@ -6,7 +6,8 @@ Feature: What a competition's player carries forward is changed in a modal dialo
   Players tab (`competition_players_tab.feature`). That opens the carry
   forward dialog over the page. It asks for the six counts of a carry forward
   (`carry_forward.feature`): matches won and lost, games won and lost, and
-  hoops for and against.
+  hoops for and against, except in a competition played as Advantage, where
+  it does not ask for hoops (rule below).
 
   It is a modal dialog, as the player dialog is (`player.feature`): it sits
   over the page it was opened from, nothing outside it can be pressed or
@@ -20,10 +21,10 @@ Feature: What a competition's player carries forward is changed in a modal dialo
   in begins empty rather than as 0, since the two are kept apart, and a field
   left empty carries nothing forward in that count. Every count is optional,
   so a dialog saved with every field empty carries nothing forward. Save keeps
-  all six and closes the dialog; there is one player to change, so there is
-  nothing to keep it open for. The list is asked for again, as it is after
-  anything else is done on the tab, and the reader is back on the Carry
-  Forward they pressed.
+  every count it asks for and closes the dialog; there is one player to
+  change, so there is nothing to keep it open for. The list is asked for
+  again, as it is after anything else is done on the tab, and the reader is
+  back on the Carry Forward they pressed.
 
   The six are two to a row, what was won beside what was lost: matches, then
   games, then hoops for and against. Each is labelled whole, "Match wins"
@@ -279,6 +280,60 @@ Feature: What a competition's player carries forward is changed in a modal dialo
       And "3" is typed as the "Match wins"
       When "Save" is pressed
       Then the address is "/admin/2026/ac/spring-open/competitions/block-a"
+
+  Rule: A competition played as Advantage is not asked for hoops
+
+    An Advantage competition's players are totalled in percentage points, which
+    hoops carried forward cannot be added to, so they count for nothing there
+    (`public_block_of_tournament.feature`, `public_swiss_of_tournament.feature`),
+    and the dialog does not ask for a count that would count for nothing. It
+    asks for the other four, two to a row as ever. Hoops a player already
+    carries forward, given before the competition was Advantage, are kept as
+    they were when the dialog is saved, since it did not show them to be
+    changed.
+
+    Background:
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the competition is to be played as Advantage
+      And "organiser@example.com" has added the block "Block G" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block G" of "Spring Open"
+
+    Scenario Outline: The dialog does not ask for hoops
+      Given the players of "Block G" in "Spring Open" are open
+      When "Carry Forward" is pressed on the player "Sam Someone"
+      Then the carry forward dialog does not ask for "<field>"
+
+      Examples:
+        | field         |
+        | Hoops for     |
+        | Hoops against |
+
+    Scenario Outline: The dialog still asks for matches and games
+      Given the players of "Block G" in "Spring Open" are open
+      When "Carry Forward" is pressed on the player "Sam Someone"
+      Then the carry forward dialog asks for "<field>"
+
+      Examples:
+        | field        |
+        | Match wins   |
+        | Match losses |
+        | Game wins    |
+        | Game losses  |
+
+    Scenario: Hoops already carried forward are kept when the dialog is saved
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of hoops for of 20
+      And the players of "Block G" in "Spring Open" are open
+      And "Carry Forward" is pressed on the player "Sam Someone"
+      And "3" is typed as the "Match wins"
+      When "Save" is pressed
+      Then the player "Sam Someone" in "Block G" of "Spring Open" carries forward hoops for of 20
+
+    Scenario: A count asked for is still kept when the dialog is saved
+      Given the players of "Block G" in "Spring Open" are open
+      And "Carry Forward" is pressed on the player "Sam Someone"
+      And "3" is typed as the "Match wins"
+      When "Save" is pressed
+      Then the player "Sam Someone" in "Block G" of "Spring Open" carries forward match wins of 3
 
   Rule: What is refused is said beneath the count it is about
 

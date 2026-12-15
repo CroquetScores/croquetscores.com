@@ -102,16 +102,21 @@ impl Carried {
         .any(Option::is_some)
     }
 
-    /// Each count as the totals count it.
+    /// Each count as the totals of a competition count it, `advantage` saying whether it is played
+    /// as Advantage Golf Croquet. Its net hoops are percentage points, and a hoop carried forward
+    /// is worth however many points a target the carry forward does not say makes it, so there
+    /// the hoops count for nothing (`public_block_of_tournament.feature`). They are kept all the
+    /// same, and count again in a competition no longer played as Advantage.
     #[must_use]
-    pub fn counted(&self) -> Counted {
+    pub fn counted(&self, advantage: bool) -> Counted {
+        let hoops = |count: Option<i64>| if advantage { 0 } else { count.unwrap_or(0) };
         Counted {
             match_wins: self.match_wins.unwrap_or(0),
             match_losses: self.match_losses.unwrap_or(0),
             game_wins: self.game_wins.unwrap_or(0),
             game_losses: self.game_losses.unwrap_or(0),
-            hoops_for: self.hoops_for.unwrap_or(0),
-            hoops_against: self.hoops_against.unwrap_or(0),
+            hoops_for: hoops(self.hoops_for),
+            hoops_against: hoops(self.hoops_against),
         }
     }
 }

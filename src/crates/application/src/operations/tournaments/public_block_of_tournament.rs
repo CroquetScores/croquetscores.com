@@ -224,7 +224,13 @@ impl QueryHandler for PublicBlockOfTournamentHandler {
         // block that has not had them kept has none: its players are answered as having played
         // nothing, with no place, and none is ranked.
         let standings = if block.best_of.is_some() && block.tie_break.is_some() {
-            stand_block(&kept.entries, &kept.games, best_of, tie_break)?
+            stand_block(
+                &kept.entries,
+                &kept.games,
+                best_of,
+                tie_break,
+                block.advantage,
+            )?
         } else {
             StandingsOfBlock::default()
         };

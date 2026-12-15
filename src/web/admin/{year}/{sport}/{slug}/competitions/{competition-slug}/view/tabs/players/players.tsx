@@ -31,6 +31,8 @@ interface Props {
   /** The competition's id. */
   readonly competition: string;
   readonly kind: "block" | "knockout" | "swiss";
+  /** Whether it is played as Advantage Golf Croquet (CarryForwardDialog). */
+  readonly advantage: boolean;
   /**
    * Whether the players are set by hand. A losers knockout's are not: they are
    * put there as the matches they lost are decided, so the tab only shows them.
@@ -90,6 +92,7 @@ export const CompetitionPlayersTab = ({
   tournament,
   competition,
   kind,
+  advantage,
   canSetPlayers,
 }: Props): React.JSX.Element => {
   const [listed, setListed] = useState<readonly Listed[] | undefined>();
@@ -444,6 +447,7 @@ export const CompetitionPlayersTab = ({
         <CarryForwardDialog
           tournament={tournament}
           competition={competition}
+          advantage={advantage}
           player={carrying}
           kept={() => {
             setAsking((count) => count + 1);

@@ -124,7 +124,9 @@ fn decided_matches_of(games: &[&GameKept], best_of: u32) -> Vec<DecidedMatch> {
 /// The standings of a block whose `entries`, in its order, played `games`, in the order they were
 /// added, as the best of `best_of` with `tie_break`. A game counts where it is neither archived nor
 /// withdrawn and neither of its players has withdrawn, since a player who left partway met some of
-/// the others and not the rest; and what a withdrawn player carries forward goes with them.
+/// the others and not the rest; and what a withdrawn player carries forward goes with them. A
+/// block played as Advantage, as `advantage` says, counts no hoops carried forward
+/// (`Carried::counted`).
 ///
 /// # Errors
 ///
@@ -138,6 +140,7 @@ pub fn stand_block(
     games: &[GameKept],
     best_of: u32,
     tie_break: TieBreak,
+    advantage: bool,
 ) -> Result<StandingsOfBlock, Failure> {
     let counting = counting_games(entries, games);
     let matches = decided_matches_of(&counting, best_of);
@@ -147,7 +150,7 @@ pub fn stand_block(
         let carried = if entry.withdrawn {
             Counted::default()
         } else {
-            entry.carried.counted()
+            entry.carried.counted(advantage)
         };
         let theirs: Vec<&&GameKept> = counting
             .iter()
