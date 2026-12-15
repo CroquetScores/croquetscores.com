@@ -1,5 +1,11 @@
 # Novidades
 
+## Lançado em 2026-12-15
+
+### Para desenvolvedores de aplicativos
+
+- **A classificação de um bloco diz em que linha da sua grelha está cada jogador,** como `displayOrder`, sendo a primeira 1, para que um aplicativo possa dispor os jogadores como a página do bloco. A classificação continua na ordem das posições.
+
 ## Lançado em 2026-12-14
 
 - **O site foi convertido de TypeScript para Rust, para um melhor desempenho.**
@@ -21,8 +27,6 @@
 - **A ajuda diz como encontrar outro torneio e onde perguntar sobre o ranking mundial.** Ambas estão entre as perguntas populares na primeira página da ajuda. As perguntas sobre como o ranking é calculado vão para a World Croquet Federation.
 
 ### Para desenvolvedores de aplicativos
-
-- **A classificação de um bloco diz em que linha da sua grelha está cada jogador,** como `displayOrder`, sendo a primeira 1, para que um aplicativo possa dispor os jogadores como a página do bloco. A classificação continua na ordem das posições.
 
 - **Um aplicativo pode ler os jogadores do ranking mundial de Golf Croquet e os seus jogos,** em `/api/v1/gc/world-ranking-players`, tal como os de Association Croquet em `/api/v1/ac/world-ranking-players`.
 

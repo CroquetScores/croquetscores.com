@@ -1,5 +1,11 @@
 # Hva som er nytt
 
+## Utgitt 2026-12-15
+
+### For apputviklere
+
+- **En blokks stilling sier hvilken rad i tabellen hver spiller står i,** som `displayOrder`, der den første er 1, slik at en app kan stille opp spillerne slik blokkens side gjør. Stillingen er fortsatt i rekkefølgen av plasseringene.
+
 ## Utgitt 2026-12-14
 
 - **Nettstedet er gjort om fra TypeScript til Rust, for bedre ytelse.**
@@ -21,8 +27,6 @@
 - **Hjelpen sier hvordan du finner en annen turnering, og hvor du spør om verdensrankingen.** Begge er blant de populære spørsmålene på hjelpens første side. Spørsmål om hvordan rankingen regnes ut, går til World Croquet Federation.
 
 ### For apputviklere
-
-- **En blokks stilling sier hvilken rad i tabellen hver spiller står i,** som `displayOrder`, der den første er 1, slik at en app kan stille opp spillerne slik blokkens side gjør. Stillingen er fortsatt i rekkefølgen av plasseringene.
 
 - **En app kan lese Golf Croquet-verdensrankingens spillere og kampene deres,** på `/api/v1/gc/world-ranking-players`, slik den kan lese Association Croquet-spillerne på `/api/v1/ac/world-ranking-players`.
 

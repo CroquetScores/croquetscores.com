@@ -1,5 +1,11 @@
 # Was ist neu
 
+## Veröffentlicht am 15.12.2026
+
+### Für App-Entwickler
+
+- **Die Tabelle eines Blocks sagt, in welcher Zeile seines Rasters jeder Spieler steht,** als `displayOrder`, die erste ist 1, damit eine App seine Spieler so anordnen kann wie die Seite des Blocks. Die Tabelle steht weiterhin in der Reihenfolge der Plätze.
+
 ## Veröffentlicht am 14.12.2026
 
 - **Die Website wurde von TypeScript auf Rust umgestellt, für eine bessere Leistung.**
@@ -21,8 +27,6 @@
 - **Die Hilfe sagt, wie Sie ein anderes Turnier finden und wo Sie nach der Weltrangliste fragen.** Beides gehört zu den häufigen Fragen auf der ersten Seite der Hilfe. Fragen dazu, wie die Rangliste berechnet wird, gehen an die World Croquet Federation.
 
 ### Für App-Entwickler
-
-- **Die Tabelle eines Blocks sagt, in welcher Zeile seines Rasters jeder Spieler steht,** als `displayOrder`, die erste ist 1, damit eine App seine Spieler so anordnen kann wie die Seite des Blocks. Die Tabelle steht weiterhin in der Reihenfolge der Plätze.
 
 - **Eine App kann die Spieler der Golf-Croquet-Weltrangliste und ihre Spiele lesen,** unter `/api/v1/gc/world-ranking-players`, so wie die des Association Croquet unter `/api/v1/ac/world-ranking-players`.
 

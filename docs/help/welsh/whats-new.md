@@ -1,5 +1,11 @@
 # Beth sy'n newydd
 
+## Rhyddhawyd 2026-12-15
+
+### I ddatblygwyr apiau
+
+- **Mae safleoedd bloc yn dweud ym mha res o'i grid y mae pob chwaraewr,** fel `displayOrder`, a'r gyntaf yn 1, fel y gall ap osod ei chwaraewyr fel y mae tudalen y bloc yn ei wneud. Mae'r safleoedd yn dal yn nhrefn y safleoedd.
+
 ## Rhyddhawyd 2026-12-14
 
 - **Mae'r wefan wedi'i throsi o TypeScript i Rust, er mwyn perfformio'n well.**
@@ -21,8 +27,6 @@
 - **Mae'r cymorth yn dweud sut i ddod o hyd i dwrnamaint arall, a ble i ofyn am y safleoedd byd.** Mae'r ddau ymhlith y cwestiynau poblogaidd ar dudalen gyntaf y cymorth. Mae cwestiynau am sut y cyfrifir y safleoedd yn mynd i Ffederasiwn Croquet y Byd.
 
 ### I ddatblygwyr apiau
-
-- **Mae safleoedd bloc yn dweud ym mha res o'i grid y mae pob chwaraewr,** fel `displayOrder`, a'r gyntaf yn 1, fel y gall ap osod ei chwaraewyr fel y mae tudalen y bloc yn ei wneud. Mae'r safleoedd yn dal yn nhrefn y safleoedd.
 
 - **Gall ap ddarllen chwaraewyr safleoedd byd Golf Croquet a'u gemau,** yn `/api/v1/gc/world-ranking-players`, fel y gall rai Association Croquet yn `/api/v1/ac/world-ranking-players`.
 

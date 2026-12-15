@@ -1,5 +1,11 @@
 # Co je nového
 
+## Vydáno 2026-12-15
+
+### Pro vývojáře aplikací
+
+- **Pořadí bloku říká, ve kterém řádku jeho tabulky každý hráč je,** jako `displayOrder`, přičemž první je 1, aby aplikace mohla hráče rozložit tak jako stránka bloku. Pořadí je stále seřazeno podle umístění.
+
 ## Vydáno 2026-12-14
 
 - **Web byl převeden z TypeScriptu do Rustu kvůli lepšímu výkonu.**
@@ -21,8 +27,6 @@
 - **Nápověda říká, jak najít jiný turnaj a kam se obrátit s dotazy ke světovému žebříčku.** Obojí je mezi oblíbenými otázkami na první stránce nápovědy. Dotazy na to, jak se žebříček počítá, patří Světové kroketové federaci.
 
 ### Pro vývojáře aplikací
-
-- **Pořadí bloku říká, ve kterém řádku jeho tabulky každý hráč je,** jako `displayOrder`, přičemž první je 1, aby aplikace mohla hráče rozložit tak jako stránka bloku. Pořadí je stále seřazeno podle umístění.
 
 - **Aplikace může číst hráče světového žebříčku Golf Croquet a jejich hry,** na `/api/v1/gc/world-ranking-players`, stejně jako hráče Association Croquet na `/api/v1/ac/world-ranking-players`.
 

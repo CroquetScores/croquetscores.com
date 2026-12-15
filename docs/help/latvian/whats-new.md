@@ -1,5 +1,11 @@
 # Kas jauns
 
+## Izlaists 2026-12-15
+
+### Lietotņu izstrādātājiem
+
+- **Grupas kopvērtējums saka, kurā tās tabulas rindā ir katrs spēlētājs,** kā `displayOrder`, pirmā ir 1, lai lietotne varētu izkārtot spēlētājus tāpat kā grupas lapa. Kopvērtējums joprojām ir vietu secībā.
+
 ## Izlaists 2026-12-14
 
 - **Vietne ir pārveidota no TypeScript uz Rust, lai tā darbotos labāk.**
@@ -21,8 +27,6 @@
 - **Palīdzība pastāsta, kā atrast citu turnīru un kur jautāt par pasaules rangu.** Abi ir starp populārajiem jautājumiem palīdzības pirmajā lapā. Jautājumi par to, kā rangs tiek aprēķināts, jāuzdod Pasaules kroketa federācijai.
 
 ### Lietotņu izstrādātājiem
-
-- **Grupas kopvērtējums saka, kurā tās tabulas rindā ir katrs spēlētājs,** kā `displayOrder`, pirmā ir 1, lai lietotne varētu izkārtot spēlētājus tāpat kā grupas lapa. Kopvērtējums joprojām ir vietu secībā.
 
 - **Lietotne var lasīt Golf Croquet pasaules ranga spēlētājus un viņu spēles,** adresē `/api/v1/gc/world-ranking-players`, tāpat kā Association Croquet spēlētājus adresē `/api/v1/ac/world-ranking-players`.
 
