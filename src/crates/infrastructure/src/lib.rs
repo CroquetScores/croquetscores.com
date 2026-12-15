@@ -40,6 +40,7 @@ pub mod migrate;
 mod outside_answer;
 pub mod pg_dump;
 pub mod pg_restore;
+pub mod player_event_anonymising;
 pub mod pool;
 pub mod postgres_container_cli;
 pub mod postgres_email_queue;

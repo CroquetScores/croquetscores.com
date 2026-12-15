@@ -846,6 +846,14 @@ pub struct Tournaments {
     pub answer: Option<
         croquetscores_application::operations::tournaments::create_tournament::CreatedTournament,
     >,
+    /// Anonymising players', in `support/anonymising_players.rs`: each player chosen, with what the
+    /// scenario called them, since once anonymised they are no longer called it.
+    pub players_chosen: Vec<(
+        String,
+        croquetscores_application::operations::tournaments::anonymise_players::ChosenPlayer,
+    )>,
+    /// Every event kept of the tournaments the scenario created, as it was noted.
+    pub events_noted: Vec<serde_json::Value>,
 }
 
 /// How the stand-in for the world rankings' site answers a sport's list.

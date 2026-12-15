@@ -33,8 +33,9 @@ use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTour
 use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::player_event_anonymising::PlayerEventAnonymising;
 use croquetscores_infrastructure::postgres_email_queue::{PostgresEmailQueue, QueuedEmail};
-use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::postgres_event_store::{InTurn, PostgresEventStore};
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
@@ -559,10 +560,14 @@ impl KeptAccounts {
         let keys = Arc::new(
             AccountKeys::new(Arc::clone(unit_of_work), Some(site_key)).expect("a key store"),
         );
-        let sealing = Arc::new(AccountEventSealing::new(
-            Arc::clone(&keys),
-            Arc::clone(unit_of_work),
-        ));
+        // As the site seals: an account's events sealed with its key, then a player's anonymised.
+        let sealing = Arc::new(InTurn(vec![
+            Arc::new(AccountEventSealing::new(
+                Arc::clone(&keys),
+                Arc::clone(unit_of_work),
+            )),
+            Arc::new(PlayerEventAnonymising::new(Arc::clone(unit_of_work))),
+        ]));
         let store = Arc::new(PostgresEventStore::sealed(
             Arc::clone(unit_of_work),
             SiteEvents,

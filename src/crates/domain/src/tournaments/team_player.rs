@@ -16,7 +16,9 @@ mod id;
 pub use id::{TeamPlayerId, TeamPlayerKind};
 
 use std::fmt;
+use std::str::FromStr;
 
+use super::anonymised_player::{anonymised_name_of, anonymised_slug_of};
 use super::is_named_bye::is_named_bye;
 use super::tournament_player::world_ranking_player_id_of;
 use super::value_objects::world_ranking_name::{WorldRankingName, WorldRankingNameCode};
@@ -38,6 +40,8 @@ pub enum TeamPlayerCode {
     Archived,
     /// The name is a bye's.
     NamedBye,
+    /// The player is anonymised, and their name is not said again.
+    Anonymised,
 }
 
 impl TeamPlayerCode {
@@ -50,6 +54,7 @@ impl TeamPlayerCode {
             Self::HasGames => "TeamPlayer.HasGames",
             Self::Archived => "TeamPlayer.Archived",
             Self::NamedBye => "TeamPlayer.NamedBye",
+            Self::Anonymised => "TeamPlayer.Anonymised",
         }
     }
 }
@@ -122,6 +127,7 @@ pub struct TeamPlayer {
     slug: Slug,
     order: i64,
     archived: bool,
+    anonymised: bool,
 }
 
 impl TeamPlayer {
@@ -147,6 +153,7 @@ impl TeamPlayer {
             slug,
             order,
             archived: false,
+            anonymised: false,
         })
     }
 
@@ -219,13 +226,45 @@ impl TeamPlayer {
         self.archived
     }
 
+    /// Whether they are anonymised.
+    #[must_use]
+    pub fn anonymised(&self) -> bool {
+        self.anonymised
+    }
+
+    /// The same player, anonymised, as a tournament's player is (`TournamentPlayer::anonymise`):
+    /// called, known in the world rankings and found by what an anonymised player is, from their
+    /// id, and nothing else about them changed.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the name an anonymised player is called is a person's name and a world
+    /// ranking name, and what they are found at is a slug.
+    #[must_use]
+    pub fn anonymise(&self) -> Self {
+        let name = anonymised_name_of(self.id.uuid());
+        Self {
+            name: PersonName::new(&name).expect("an anonymised player's name is a name"),
+            world_ranking_name: WorldRankingName::new(&name)
+                .expect("an anonymised player's name is a world ranking name"),
+            slug: Slug::from_str(&anonymised_slug_of(self.id.uuid()))
+                .expect("an anonymised player's slug is a slug"),
+            anonymised: true,
+            ..self.clone()
+        }
+    }
+
     /// The same player, as `details` describe them, asked what a new player is asked.
     ///
     /// # Errors
     ///
-    /// `TeamPlayer.Archived` for an archived player, and otherwise the first rule the details
+    /// `TeamPlayer.Anonymised` for an anonymised player, since an update says their name again;
+    /// `TeamPlayer.Archived` for an archived player; and otherwise the first rule the details
     /// break.
     pub fn update(&self, details: &TeamPlayerDetails<'_>) -> Result<Self, TeamPlayerError> {
+        if self.anonymised {
+            return Err(TeamPlayerError::Player(TeamPlayerCode::Anonymised));
+        }
         self.ensure_in_use()?;
         let named = Self::named_of(details)?;
         Ok(Self {
@@ -236,6 +275,7 @@ impl TeamPlayer {
             slug: self.slug.clone(),
             order: self.order,
             archived: false,
+            anonymised: false,
         })
     }
 

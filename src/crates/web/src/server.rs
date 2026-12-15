@@ -219,6 +219,9 @@ use croquetscores_application::operations::tournaments::add_test::{
     AddTestHandler, AddTestValidator,
 };
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::anonymise_players::{
+    AnonymisePlayersHandler, AnonymisePlayersValidator,
+};
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetitionHandler;
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayerHandler;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
@@ -405,10 +408,11 @@ use croquetscores_infrastructure::have_i_been_pwned_passwords::{
 use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::player_event_anonymising::PlayerEventAnonymising;
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
 use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
-use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::postgres_event_store::{InTurn, PostgresEventStore};
 use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIns;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
@@ -722,7 +726,15 @@ pub fn build_application_with<R: EventRegistry>(
         Arc::clone(&unit_of_work),
         Some(&config.account_encryption_key),
     )?);
-    let sealing = AccountEventSealing::new(Arc::clone(&account_keys), Arc::clone(&unit_of_work));
+    // And a player's name is rewritten out of their tournament's events as they are anonymised,
+    // in the same append (`player_event_anonymising.rs`).
+    let sealing = InTurn(vec![
+        Arc::new(AccountEventSealing::new(
+            Arc::clone(&account_keys),
+            Arc::clone(&unit_of_work),
+        )),
+        Arc::new(PlayerEventAnonymising::new(Arc::clone(&unit_of_work))),
+    ]);
     let kept = PostgresEventStore::sealed(Arc::clone(&unit_of_work), events, Arc::new(sealing));
     let projecting = ProjectingEventStore::new(kept, projections(&unit_of_work));
 
@@ -1839,14 +1851,15 @@ fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> 
 /// email queue, which seals with the accounts' keys and would write with `writer` and send with
 /// `sender`, as for the accounts. An administrator's judgements of a tournament are given here too,
 /// since they change it and email its managers through the same queue: its notable status removed,
-/// and a test tournament deleted (`administrator_actions.feature`). On every site, since the routes
+/// and a test tournament deleted (`administrator_actions.feature`). So is anonymising the players
+/// a person asked to have their name taken off (`anonymise_players.feature`). On every site, since the routes
 /// are on every site; the test control of a site given a token creates and updates tournaments
 /// through them too.
 ///
 /// # Errors
 ///
-/// When any of the nine operations already has a handler, the creation or the update a validator,
-/// or the mediator has been shared and takes no more.
+/// When any of the ten operations already has a handler, the creation, the update or the
+/// anonymising a validator, or the mediator has been shared and takes no more.
 ///
 /// # Panics
 ///
@@ -1925,6 +1938,15 @@ pub fn give_the_admin_its_tournaments(
                 competitions,
             )),
         ))?;
+    application
+        .mediator
+        .handle_command(AnonymisePlayersHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
+    application
+        .validation
+        .register_command(AnonymisePlayersValidator)?;
     application
         .mediator
         .handle_command(RemoveNotableStatusHandler::new(

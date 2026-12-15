@@ -1,5 +1,6 @@
 //! A tournament, and the things that are written for it.
 
+pub mod anonymised_player;
 pub mod commentary;
 pub mod competition;
 pub mod free_slugs;

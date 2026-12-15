@@ -27,8 +27,10 @@ use croquetscores_application::operations::tournaments::searching::{
 use croquetscores_application::players_representing::PlayersRepresenting;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
+use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{Slug, SlugError, folded_for_search, trim};
+use croquetscores_domain::tournaments::anonymised_player::anonymised_name_of;
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
@@ -323,6 +325,28 @@ impl SearchByWebsite {
                         &updated.name,
                         updated.world_ranking_name.as_deref(),
                         &updated.occurred_at,
+                    )
+                    .await?;
+                }
+                // Found by the name an anonymised player is called, which is their name and their
+                // world ranking name both, and so is no other player's person.
+                Event::TournamentPlayerAnonymised(anonymised) => {
+                    let name = anonymised_name_of(uuid_of(&anonymised.player_id));
+                    self.player_kept(
+                        &anonymised.player_id,
+                        &name,
+                        Some(&name),
+                        &anonymised.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::TeamPlayerAnonymised(anonymised) => {
+                    let name = anonymised_name_of(uuid_of(&anonymised.player_id));
+                    self.player_kept(
+                        &anonymised.player_id,
+                        &name,
+                        Some(&name),
+                        &anonymised.occurred_at,
                     )
                     .await?;
                 }
