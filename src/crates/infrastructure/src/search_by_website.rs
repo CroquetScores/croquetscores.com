@@ -152,12 +152,13 @@ impl SearchByWebsite {
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query(
-            "truncate search_by_website_tournament_names, search_by_website_competitions,
+        self.unit_of_work
+            .write(
+                "truncate search_by_website_tournament_names, search_by_website_competitions,
                       search_by_website_players",
-        )
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[],
+            )
+            .await?;
         Ok(())
     }
 
@@ -402,11 +403,15 @@ impl SearchByWebsite {
         name: &str,
         occurred_at: &str,
     ) -> Result<(), Failure> {
-        sqlx::query(statement)
-            .bind(id)
-            .bind(folded_for_search(name))
-            .bind(millis_of(occurred_at)?)
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write(
+                statement,
+                &[
+                    id.into(),
+                    folded_for_search(name).into(),
+                    millis_of(occurred_at)?.into(),
+                ],
+            )
             .await?;
         Ok(())
     }
@@ -425,33 +430,34 @@ impl SearchByWebsite {
         let known = world_ranking_name
             .filter(|ranked| !trim(ranked).is_empty())
             .unwrap_or(name);
-        sqlx::query(
-            "insert into search_by_website_players (player_id, folded_name, person, changed_at)
+        self.unit_of_work
+            .write(
+                "insert into search_by_website_players (player_id, folded_name, person, changed_at)
              values ($1, $2, $3, least(to_timestamp($4 / 1000.0), now()))
              on conflict (player_id) do update
                set folded_name = excluded.folded_name,
                    person = excluded.person,
                    changed_at = excluded.changed_at",
-        )
-        .bind(player)
-        .bind(folded_for_search(known))
-        .bind(person_of(known, name)?)
-        .bind(millis_of(occurred_at)?)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[
+                    player.into(),
+                    folded_for_search(known).into(),
+                    (person_of(known, name)?).into(),
+                    millis_of(occurred_at)?.into(),
+                ],
+            )
+            .await?;
         Ok(())
     }
 
     async fn player_changed(&self, player: &str, occurred_at: &str) -> Result<(), Failure> {
-        sqlx::query(
-            "update search_by_website_players
+        self.unit_of_work
+            .write(
+                "update search_by_website_players
                 set changed_at = least(to_timestamp($2 / 1000.0), now())
               where player_id = $1",
-        )
-        .bind(player)
-        .bind(millis_of(occurred_at)?)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[player.into(), millis_of(occurred_at)?.into()],
+            )
+            .await?;
         Ok(())
     }
 }

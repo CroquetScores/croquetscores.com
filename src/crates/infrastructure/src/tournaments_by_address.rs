@@ -89,8 +89,8 @@ impl TournamentsByAddress {
     ///
     /// The database's failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate tournaments_by_address, tournament_years")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate tournaments_by_address, tournament_years", &[])
             .await?;
         Ok(())
     }
@@ -116,26 +116,27 @@ impl TournamentsByAddress {
     // holder is asked for afterwards, and one that is another tournament is the failure.
     async fn hold_addresses(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         for (address, _, occurred_at) in events.iter().filter_map(placing) {
-            let mut connection = self.unit_of_work.connection()?;
             // Never later than now, as a read model's moments never are, since an event can say
             // anything.
-            sqlx::query(
-                "insert into tournaments_by_address (address, tournament_id, changed_at)
+            self.unit_of_work
+                .write(
+                    "insert into tournaments_by_address (address, tournament_id, changed_at)
                  values ($1, $2, least(to_timestamp($3 / 1000.0), now()))
                  -- Held already, the address is held as it was, its moment too, by whichever
                  -- tournament holds it, which is asked next.
                  on conflict (address) do nothing",
-            )
-            .bind(address)
-            .bind(stream)
-            .bind(millis_of(occurred_at)?)
-            .execute(connection.get())
-            .await?;
+                    &[
+                        address.into(),
+                        stream.into(),
+                        millis_of(occurred_at)?.into(),
+                    ],
+                )
+                .await?;
             let holder: Option<String> = sqlx::query_scalar(
                 "select tournament_id from tournaments_by_address where address = $1",
             )
             .bind(address)
-            .fetch_optional(connection.get())
+            .fetch_optional(self.unit_of_work.connection_after_sending().await?.get())
             .await?;
             if holder.as_deref() != Some(stream) {
                 return Err(format!("{address} already leads to another tournament.").into());
@@ -149,7 +150,7 @@ impl TournamentsByAddress {
             "select year, previous_year from tournament_years where tournament_id = $1",
         )
         .bind(stream)
-        .fetch_optional(self.unit_of_work.connection()?.get())
+        .fetch_optional(self.unit_of_work.connection_after_sending().await?.get())
         .await?;
         Ok(row.map(|(year, previous)| Years { year, previous }))
     }
@@ -178,20 +179,22 @@ impl TournamentsByAddress {
         let (Some(now), Some(at)) = (now, came_in_at) else {
             return Ok(());
         };
-        sqlx::query(
-            "insert into tournament_years (tournament_id, year, previous_year, changed_at)
+        self.unit_of_work
+            .write(
+                "insert into tournament_years (tournament_id, year, previous_year, changed_at)
              values ($1, $2, $3, least(to_timestamp($4 / 1000.0), now()))
              on conflict (tournament_id) do update
                set year = excluded.year,
                    previous_year = excluded.previous_year,
                    changed_at = excluded.changed_at",
-        )
-        .bind(stream)
-        .bind(now.year)
-        .bind(now.previous)
-        .bind(at)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[
+                    stream.into(),
+                    now.year.into(),
+                    now.previous.into(),
+                    at.into(),
+                ],
+            )
+            .await?;
         Ok(())
     }
 }

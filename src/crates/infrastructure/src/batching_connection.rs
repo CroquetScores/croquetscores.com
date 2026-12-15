@@ -14,20 +14,39 @@
 //! kept back is written the same way and sent on its own, so that a statement means the same
 //! whether or not the work it is part of is batching.
 //!
+//! A write kept back is not sent as its text: Postgres would read and plan every one afresh, and on a
+//! rebuild that took about as long as the round trips the batching saved. Its statement is prepared
+//! once, the first time it is kept back, and each write of it is kept back as that statement
+//! carried out with its values, written in as they would be in the statement itself. What was
+//! prepared is let go when the batching ends, unless the work failed in a way that leaves nothing
+//! more to be done in its transaction: then it is left on the connection, under a name never used
+//! again, until the connection is closed.
+//!
+//! A write that is not kept back is sent as its text, and planned afresh each time, which cost about
+//! a tenth of a millisecond a statement on a test machine. The site projecting the events it appends
+//! accepts that, so that a statement means the same whether or not the work is batching, rather than
+//! being written one way while the read models are made again and another way otherwise.
+//!
 //! The unit of work is what a piece of work writes through (`UnitOfWork::write`), and what holds
 //! one of these for as long as the work is batching.
 
+use std::collections::HashMap;
 use std::fmt;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use futures::TryStreamExt;
+use futures::StreamExt;
 use sqlx::{AssertSqlSafe, PgConnection};
 
 /// Kept back at most this many writes, or this many bytes of them, before sending.
 const MOST_WRITES: usize = 1000;
 const MOST_BYTES: usize = 4 * 1024 * 1024;
+
+// What tells one statement prepared here from another. Never reused, so that a statement left
+// prepared by work that failed, which cannot let go of it, is never taken for another.
+static NEXT_PREPARED: AtomicU64 = AtomicU64::new(0);
 
 // What goes between two statements of a message. The break before the semicolon is so that a
 // statement that ends in a comment does not take it into the comment.
@@ -76,6 +95,18 @@ impl From<i32> for Value {
 impl From<&str> for Value {
     fn from(value: &str) -> Self {
         Self::Text(value.to_owned())
+    }
+}
+
+impl From<&String> for Value {
+    fn from(value: &String) -> Self {
+        Self::Text(value.clone())
+    }
+}
+
+impl<T: Clone + Into<Value>> From<&Option<T>> for Value {
+    fn from(value: &Option<T>) -> Self {
+        value.clone().into()
     }
 }
 
@@ -385,18 +416,27 @@ impl std::error::Error for WriteFailed {
 /// The failure a write that must change one row is to fail the work with when it does not.
 pub type FailureOf = Box<dyn FnOnce() -> Failure + Send>;
 
+// A write kept back: what is sent, and the write it is, with its values written in, which is what a
+// failure names.
+struct Kept {
+    sent: String,
+    written: String,
+}
+
 struct Expectation {
     // Which of the statements kept back, from the first, is meant to change one row.
     statement: usize,
     failure: FailureOf,
 }
 
-/// The writes kept back so far.
+/// The writes kept back so far, and the statements prepared for them.
 #[derive(Default)]
 pub struct BatchingConnection {
-    kept: Vec<String>,
+    kept: Vec<Kept>,
     bytes: usize,
     expecting: Vec<Expectation>,
+    // The name each statement was prepared as, by its text.
+    prepared: HashMap<String, String>,
 }
 
 impl fmt::Debug for BatchingConnection {
@@ -416,32 +456,91 @@ impl BatchingConnection {
         self.kept.is_empty()
     }
 
-    /// Keeps back a write, and sends what is kept back once there is enough of it.
+    /// Keeps back a write of `sql` with `values`, `written` being the write with its values written
+    /// in, and sends what is kept back once there is enough of it.
     ///
     /// # Errors
     ///
-    /// Whatever sending fails with.
+    /// The database's failure to prepare the statement, naming the write; and whatever sending
+    /// fails with.
     pub async fn keep(
         &mut self,
         connection: &mut PgConnection,
-        statement: &str,
+        sql: &str,
+        values: &[Value],
+        written: String,
     ) -> Result<(), Failure> {
-        // Without a semicolon at the end, which the joining supplies, so that each statement is one
-        // and the answers come back in the order they were kept.
-        self.kept.push(
-            statement
-                .trim_end_matches(|character: char| character.is_whitespace() || character == ';')
-                .to_owned(),
-        );
-        self.bytes += statement.len();
+        self.keep_expecting(connection, sql, values, written, None)
+            .await
+    }
+
+    // Keeps back a write, held to `failure` where it is to change one row. The expectation is
+    // noted only once the write is certain to be kept, at the place it is kept at, so that a
+    // write whose statement could not be prepared leaves none behind for the next to be held to.
+    async fn keep_expecting(
+        &mut self,
+        connection: &mut PgConnection,
+        sql: &str,
+        values: &[Value],
+        written: String,
+        failure: Option<FailureOf>,
+    ) -> Result<(), Failure> {
+        let sent = self.carried_out(connection, sql, values, &written).await?;
+        if let Some(failure) = failure {
+            self.expecting.push(Expectation {
+                statement: self.kept.len(),
+                failure,
+            });
+        }
+        self.bytes += sent.len();
+        self.kept.push(Kept { sent, written });
         if self.kept.len() >= MOST_WRITES || self.bytes >= MOST_BYTES {
             self.flush(connection).await?;
         }
         Ok(())
     }
 
-    /// Keeps back a write that is to change exactly one row, and fails the work with `failure` when
-    /// it does not, at the latest when what is kept back is sent.
+    // The prepared statement of `sql` carried out with `values`, prepared here the first time.
+    // Prepared at once rather than kept back, since preparing writes nothing, and a statement that
+    // cannot be prepared is then refused by the call that made it.
+    async fn carried_out(
+        &mut self,
+        connection: &mut PgConnection,
+        sql: &str,
+        values: &[Value],
+        written: &str,
+    ) -> Result<String, Failure> {
+        let name = if let Some(name) = self.prepared.get(sql) {
+            name.clone()
+        } else {
+            let name = format!(
+                "batched_write_{}",
+                NEXT_PREPARED.fetch_add(1, Ordering::Relaxed)
+            );
+            // Without a semicolon at the end, which would end the preparing before the statement.
+            let statement = sql
+                .trim_end_matches(|character: char| character.is_whitespace() || character == ';');
+            sqlx::raw_sql(AssertSqlSafe(format!("prepare {name} as {statement}")))
+                .execute(&mut *connection)
+                .await
+                .map_err(|cause| -> Failure {
+                    Box::new(WriteFailed {
+                        statement: written.to_owned(),
+                        cause,
+                    })
+                })?;
+            self.prepared.insert(sql.to_owned(), name.clone());
+            name
+        };
+        if values.is_empty() {
+            return Ok(format!("execute {name}"));
+        }
+        let values: Vec<String> = values.iter().map(literal_of).collect();
+        Ok(format!("execute {name}({})", values.join(", ")))
+    }
+
+    /// Keeps back a write of `sql` with `values` that is to change exactly one row, and fails the
+    /// work with `failure` when it does not, at the latest when what is kept back is sent.
     ///
     /// Which answer is this write's is told by its place among those kept back, so every write
     /// kept back is one statement: one that held two would be answered twice, and every write
@@ -449,41 +548,49 @@ impl BatchingConnection {
     ///
     /// # Errors
     ///
-    /// Whatever sending fails with.
+    /// As `keep` fails.
     pub async fn expecting_one_row(
         &mut self,
         connection: &mut PgConnection,
-        statement: &str,
+        sql: &str,
+        values: &[Value],
+        written: String,
         failure: FailureOf,
     ) -> Result<(), Failure> {
-        self.expecting.push(Expectation {
-            statement: self.kept.len(),
-            failure,
-        });
-        self.keep(connection, statement).await
+        self.keep_expecting(connection, sql, values, written, Some(failure))
+            .await
     }
 
     /// Sends what was kept back, as one message.
     ///
     /// # Errors
     ///
-    /// The failure of the message, naming the statement that caused it where Postgres says where it
-    /// was, or the failure a write that was to change one row was given, where it did not.
+    /// The failure of the message, naming the write that caused it, or the failure a write that was
+    /// to change one row was given, where it did not.
     pub async fn flush(&mut self, connection: &mut PgConnection) -> Result<(), Failure> {
         if self.kept.is_empty() {
             return Ok(());
         }
-        let statements = std::mem::take(&mut self.kept);
+        let kept = std::mem::take(&mut self.kept);
         let expecting = std::mem::take(&mut self.expecting);
         self.bytes = 0;
         // More than one statement to a message is answered with one answer for each. What is sent
-        // is vouched for to the driver: every value in it was written in by `with_values_written`.
-        let joined = statements.join(BETWEEN);
-        let answers: Vec<_> = sqlx::raw_sql(AssertSqlSafe(joined))
-            .execute_many(connection)
-            .try_collect()
-            .await
-            .map_err(|cause| named_after(cause, statements))?;
+        // is vouched for to the driver: every value in it was written in by `literal_of`.
+        let joined = kept
+            .iter()
+            .map(|each| each.sent.as_str())
+            .collect::<Vec<_>>()
+            .join(BETWEEN);
+        let mut answers = Vec::with_capacity(kept.len());
+        {
+            let mut answering = sqlx::raw_sql(AssertSqlSafe(joined)).execute_many(connection);
+            while let Some(answer) = answering.next().await {
+                match answer {
+                    Ok(answer) => answers.push(answer),
+                    Err(cause) => return Err(named_after(cause, kept, answers.len())),
+                }
+            }
+        }
         for each in expecting {
             if answers
                 .get(each.statement)
@@ -494,10 +601,33 @@ impl BatchingConnection {
         }
         Ok(())
     }
+
+    /// Lets go of every statement prepared for what was kept back, so that nothing is left on the
+    /// connection once the batching is over.
+    ///
+    /// # Errors
+    ///
+    /// The database's failure, which is that of work that has already failed: nothing can be let go
+    /// in a transaction that has.
+    pub async fn let_go(&mut self, connection: &mut PgConnection) -> Result<(), Failure> {
+        if self.prepared.is_empty() {
+            return Ok(());
+        }
+        let statements: Vec<String> = std::mem::take(&mut self.prepared)
+            .into_values()
+            .map(|name| format!("deallocate {name}"))
+            .collect();
+        sqlx::raw_sql(AssertSqlSafe(statements.join(BETWEEN)))
+            .execute(connection)
+            .await?;
+        Ok(())
+    }
 }
 
-// A failure of the message as a whole says where in it, and so which of the statements it was.
-fn named_after(cause: sqlx::Error, statements: Vec<String>) -> Failure {
+// The write whose failure failed the message: the one Postgres says it failed at, where it says
+// where, which it does only of what it could not read; otherwise the one after those it answered,
+// since it answers each statement in turn and stops at the first that fails.
+fn named_after(cause: sqlx::Error, kept: Vec<Kept>, answered: usize) -> Failure {
     let position = cause
         .as_database_error()
         .and_then(|error| error.try_downcast_ref::<sqlx::postgres::PgDatabaseError>())
@@ -505,17 +635,24 @@ fn named_after(cause: sqlx::Error, statements: Vec<String>) -> Failure {
             Some(sqlx::postgres::PgErrorPosition::Original(position)) => Some(position),
             _ => None,
         });
-    let Some(position) = position else {
-        return Box::new(cause);
-    };
-    // Postgres counts in characters, from one.
-    let mut from = 0;
-    for statement in statements {
-        let to = from + statement.chars().count() + BETWEEN.len();
-        if position.saturating_sub(1) < to {
-            return Box::new(WriteFailed { statement, cause });
+    let failed = match position {
+        // Postgres counts in characters, from one.
+        Some(position) => {
+            let mut from = 0;
+            kept.iter().position(|each| {
+                let to = from + each.sent.chars().count() + BETWEEN.len();
+                let here = position.saturating_sub(1) < to;
+                from = to;
+                here
+            })
         }
-        from = to;
+        None => Some(answered),
+    };
+    match failed.and_then(|at| kept.into_iter().nth(at)) {
+        Some(Kept { written, .. }) => Box::new(WriteFailed {
+            statement: written,
+            cause,
+        }),
+        None => Box::new(cause),
     }
-    Box::new(cause)
 }

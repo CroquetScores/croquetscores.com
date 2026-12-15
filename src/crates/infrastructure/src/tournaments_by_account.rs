@@ -174,8 +174,8 @@ impl TournamentsByAccount {
     ///
     /// The database's failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate tournaments_by_account")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate tournaments_by_account", &[])
             .await?;
         Ok(())
     }
@@ -199,8 +199,9 @@ impl TournamentsByAccount {
                 Change::TakesPart(account, part, occurred_at) => {
                     // Only a change of part is a change of the row. Its moment is no later than
                     // now, as a read model's moments never are, since an event can say anything.
-                    sqlx::query(
-                        "insert into tournaments_by_account
+                    self.unit_of_work
+                        .write(
+                            "insert into tournaments_by_account
                            (tournament_id, account_id, part, changed_at)
                          values ($1, $2, $3, least(to_timestamp($4 / 1000.0), now()))
                          on conflict (tournament_id, account_id) do update
@@ -211,26 +212,25 @@ impl TournamentsByAccount {
                                  else coalesce(tournaments_by_account.changed_at,
                                                excluded.changed_at)
                                end",
-                    )
-                    .bind(stream)
-                    .bind(account)
-                    .bind(part.code())
-                    .bind(millis_of(occurred_at)?)
-                    .execute(self.unit_of_work.connection()?.get())
-                    .await?;
+                            &[
+                                stream.into(),
+                                account.into(),
+                                part.code().into(),
+                                millis_of(occurred_at)?.into(),
+                            ],
+                        )
+                        .await?;
                 }
                 // Only where the account has that part: taking somebody off the scorers leaves them
                 // as they are if they have since been made a manager.
                 Change::TakesNoPart(account, part) => {
-                    sqlx::query(
-                        "delete from tournaments_by_account
+                    self.unit_of_work
+                        .write(
+                            "delete from tournaments_by_account
                           where tournament_id = $1 and account_id = $2 and part = $3",
-                    )
-                    .bind(stream)
-                    .bind(account)
-                    .bind(part.code())
-                    .execute(self.unit_of_work.connection()?.get())
-                    .await?;
+                            &[stream.into(), account.into(), part.code().into()],
+                        )
+                        .await?;
                 }
             }
         }

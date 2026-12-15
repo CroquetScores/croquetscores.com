@@ -94,8 +94,8 @@ impl Tournaments {
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate tournaments, competitions")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate tournaments, competitions", &[])
             .await?;
         Ok(())
     }
@@ -183,21 +183,16 @@ impl Tournaments {
         world_rankings: bool,
         at: i64,
     ) -> Result<(), Failure> {
-        sqlx::query(
-            "insert into competitions (competition_id, tournament_id, world_rankings, changed_at)
+        self.unit_of_work.write(
+"insert into competitions (competition_id, tournament_id, world_rankings, changed_at)
              values ($1, $2, $3, least(to_timestamp($4 / 1000.0), now()))
              on conflict (competition_id) do update
                set tournament_id = excluded.tournament_id,
                    world_rankings = excluded.world_rankings,
                    changed_at = greatest(competitions.changed_at, excluded.changed_at)
              where competitions.tournament_id is null",
-        )
-        .bind(competition)
-        .bind(tournament)
-        .bind(world_rankings)
-        .bind(at)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+&[competition.into(), tournament.into(), world_rankings.into(), at.into()],
+).await?;
         Ok(())
     }
 
@@ -208,10 +203,8 @@ impl Tournaments {
         competition: &str,
         value: bool,
     ) -> Result<(), Failure> {
-        sqlx::query(sql)
-            .bind(competition)
-            .bind(value)
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write(sql, &[competition.into(), value.into()])
             .await?;
         Ok(())
     }
@@ -243,8 +236,9 @@ impl Tournaments {
                 // it twice leaves what writing it once did, which is what makes projecting the
                 // same events again change nothing.
                 Event::TournamentCreated(created) => {
-                    sqlx::query(
-                        "insert into tournaments
+                    self.unit_of_work
+                        .write(
+                            "insert into tournaments
                            (tournament_id, website, name, starts, finishes, address, country,
                             region, sport, national, international, changed_at, created_at)
                          values ($1, $3, $4, $5::date, $6::date, $7, $8, $9, $10, $11, $12,
@@ -256,59 +250,57 @@ impl Tournaments {
                                country = excluded.country, region = excluded.region,
                                sport = excluded.sport, national = excluded.national,
                                international = excluded.international",
-                    )
-                    .bind(stream)
-                    .bind(at)
-                    .bind(&created.website)
-                    .bind(&created.name)
-                    .bind(&created.starts)
-                    .bind(&created.finishes)
-                    .bind(&created.address)
-                    .bind(&created.country)
-                    .bind(region_now(&created.country, created.region.as_deref()))
-                    .bind(&created.sport)
-                    .bind(created.national)
-                    .bind(created.international)
-                    .execute(self.unit_of_work.connection()?.get())
-                    .await?;
+                            &[
+                                stream.into(),
+                                at.into(),
+                                (&created.website).into(),
+                                (&created.name).into(),
+                                (&created.starts).into(),
+                                (&created.finishes).into(),
+                                (&created.address).into(),
+                                (&created.country).into(),
+                                (region_now(&created.country, created.region.as_deref())).into(),
+                                (&created.sport).into(),
+                                created.national.into(),
+                                created.international.into(),
+                            ],
+                        )
+                        .await?;
                 }
                 Event::TournamentUpdated(updated) => {
-                    sqlx::query(
-                        "update tournaments
-                            set name = $3, starts = $4::date, finishes = $5::date, address = $6,
-                                country = $7, region = $8, sport = $9, national = $10,
-                                international = $11
+                    self.unit_of_work
+                        .write(
+                            "update tournaments
+                            set name = $2, starts = $3::date, finishes = $4::date, address = $5,
+                                country = $6, region = $7, sport = $8, national = $9,
+                                international = $10
                           where tournament_id = $1",
-                    )
-                    .bind(stream)
-                    .bind(at)
-                    .bind(&updated.name)
-                    .bind(&updated.starts)
-                    .bind(&updated.finishes)
-                    .bind(&updated.address)
-                    .bind(&updated.country)
-                    .bind(region_now(&updated.country, updated.region.as_deref()))
-                    .bind(&updated.sport)
-                    .bind(updated.national)
-                    .bind(updated.international)
-                    .execute(self.unit_of_work.connection()?.get())
-                    .await?;
+                            &[
+                                stream.into(),
+                                (&updated.name).into(),
+                                (&updated.starts).into(),
+                                (&updated.finishes).into(),
+                                (&updated.address).into(),
+                                (&updated.country).into(),
+                                (region_now(&updated.country, updated.region.as_deref())).into(),
+                                (&updated.sport).into(),
+                                updated.national.into(),
+                                updated.international.into(),
+                            ],
+                        )
+                        .await?;
                 }
                 Event::TournamentArchived(_) | Event::TournamentRestored(_) => {
                     // Archived at the moment of the archiving, which is what the API says of an
                     // archived tournament. Restored, it has none, so that one archived again says
                     // when it was archived last.
-                    sqlx::query(
-                        "update tournaments
+                    self.unit_of_work.write(
+"update tournaments
                             set archived = $3,
                                 archived_at = case when $3 then least(to_timestamp($2 / 1000.0), now()) end
                           where tournament_id = $1",
-                    )
-                    .bind(stream)
-                    .bind(at)
-                    .bind(matches!(event, Event::TournamentArchived(_)))
-                    .execute(self.unit_of_work.connection()?.get())
-                    .await?;
+&[stream.into(), at.into(), (matches!(event, Event::TournamentArchived(_))).into()],
+).await?;
                 }
                 Event::BlockAdded(added) => {
                     self.competition_added(stream, &added.competition_id, added.world_rankings, at)
@@ -399,49 +391,45 @@ impl Tournaments {
         event: &Event,
         at: i64,
     ) -> Result<(), Failure> {
-        sqlx::query(
-            "update tournaments
+        self.unit_of_work
+            .write(
+                "update tournaments
                 set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
               where tournament_id = $1",
-        )
-        .bind(tournament)
-        .bind(at)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[tournament.into(), at.into()],
+            )
+            .await?;
         if let Some(competition) = competition_of(event) {
-            sqlx::query(
-                "update competitions
+            self.unit_of_work
+                .write(
+                    "update competitions
                     set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
                   where competition_id = $1",
-            )
-            .bind(&competition)
-            .bind(at)
-            .execute(self.unit_of_work.connection()?.get())
-            .await?;
+                    &[(&competition).into(), at.into()],
+                )
+                .await?;
             // What the competition's own events said before it was known to be in this
             // tournament is the tournament's to hear of now.
-            sqlx::query(
-                "update tournaments t
+            self.unit_of_work
+                .write(
+                    "update tournaments t
                     set changed_at = greatest(t.changed_at, c.changed_at)
                    from competitions c
                   where c.competition_id = $2 and t.tournament_id = $1",
-            )
-            .bind(tournament)
-            .bind(&competition)
-            .execute(self.unit_of_work.connection()?.get())
-            .await?;
+                    &[tournament.into(), (&competition).into()],
+                )
+                .await?;
         } else if changes_what_is_told_of_competitions(event) {
             // Which of its competitions a player is entered in is not held here, so it is every
             // one of them: never earlier than it truly was.
-            sqlx::query(
-                "update competitions
+            self.unit_of_work
+                .write(
+                    "update competitions
                     set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
                   where tournament_id = $1",
-            )
-            .bind(tournament)
-            .bind(at)
-            .execute(self.unit_of_work.connection()?.get())
-            .await?;
+                    &[tournament.into(), at.into()],
+                )
+                .await?;
         }
         Ok(())
     }
@@ -449,26 +437,24 @@ impl Tournaments {
     // A competition's own events are heard of whichever order the streams come in, so its row is
     // made here where its tournament's events have not made it, with no tournament until they do.
     async fn competition_changed(&self, competition: &str, at: i64) -> Result<(), Failure> {
-        sqlx::query(
-            "insert into competitions (competition_id, changed_at)
+        self.unit_of_work
+            .write(
+                "insert into competitions (competition_id, changed_at)
              values ($1, least(to_timestamp($2 / 1000.0), now()))
              on conflict (competition_id) do update
                set changed_at = greatest(competitions.changed_at, excluded.changed_at)",
-        )
-        .bind(competition)
-        .bind(at)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
-        sqlx::query(
-            "update tournaments
+                &[competition.into(), at.into()],
+            )
+            .await?;
+        self.unit_of_work
+            .write(
+                "update tournaments
                 set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
               where tournament_id = (select tournament_id from competitions
                                       where competition_id = $1)",
-        )
-        .bind(competition)
-        .bind(at)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[competition.into(), at.into()],
+            )
+            .await?;
         Ok(())
     }
 }

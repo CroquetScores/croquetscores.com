@@ -33,13 +33,13 @@ Feature: Every read model is made again from every event kept
 
   A rebuild is well over a million writes, and what each costs is mostly the
   asking, so its writes are kept back and sent together
-  (`batching_connection.feature`). Every read model writes through the unit of
-  work, which keeps a write back while the read models are made again and
-  sends it at once while the site projects the events it appends. What a read
-  model reads part way through finds what was written before it, since a read
-  sends what was kept back first. Each read model's own feature makes it again
-  as this does, with its writes kept back, so what it holds afterwards is held
-  to that feature's scenarios.
+  (`batching_connection.feature`). What a read model writes of each event goes
+  through the unit of work, which keeps a write back while the read models are
+  made again and sends it at once while the site projects the events it
+  appends. What a read model reads part way through finds what was written
+  before it, since a read sends what was kept back first. Each read model's
+  own feature makes it again as this does, with its writes kept back, so what
+  it holds afterwards is held to that feature's scenarios.
 
   It says how many streams there are before any read model is touched, and
   each stream as it is done, so that the script can say how far it has got,

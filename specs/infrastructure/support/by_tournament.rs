@@ -513,12 +513,16 @@ async fn rebuilt(world: &mut Commentaries) {
     let read_model = Arc::clone(&standing.read_model);
     let outcome = standing
         .unit_of_work
-        .in_transaction(|| async {
-            read_model.clear().await?;
-            for (id, events) in &streams {
-                read_model.rebuild_from_stream(id, events).await?;
-            }
-            Ok(())
+        .in_transaction(|| {
+            // Its writes kept back and sent together, as a rebuild of the read models keeps
+            // them (`rebuild_read_models.feature`).
+            standing.unit_of_work.batching_writes(|| async {
+                read_model.clear().await?;
+                for (id, events) in &streams {
+                    read_model.rebuild_from_stream(id, events).await?;
+                }
+                Ok(())
+            })
         })
         .await;
     world.rebuild_failed = outcome.err().map(|failure| failure.to_string());

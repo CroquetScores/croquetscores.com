@@ -30,7 +30,10 @@ Feature: Writes made while batching are sent together
   it, and each write of it is kept back as that statement carried out with its
   values. Sent as its text, every write would be read and planned afresh, and
   making the read models again spent as long on that as on the round trips the
-  batching saved. What was prepared is let go when the batching ends.
+  batching saved. What was prepared is let go when the batching ends. Work
+  that failed may have failed its transaction, in which nothing more can be
+  done, so what it prepared is left on its connection, under names never used
+  again, until the connection is closed.
 
   These scenarios run against Postgres, since what is sent and what is found
   is the whole of what is worth knowing here.
