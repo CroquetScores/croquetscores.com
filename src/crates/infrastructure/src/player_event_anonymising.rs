@@ -46,8 +46,8 @@ pub const REWRITTEN: &[(&str, &[&str])] = &[
 
 /// The field of each of those kinds that ties the player to a world ranking player, taken out
 /// rather than rewritten, since what it holds says who in the rankings they are and there is no
-/// anonymous world ranking player to tie them to. It is left holding nothing, as it is for a player
-/// tied to nobody.
+/// anonymous world ranking player to tie them to. It is left out, as it is for a player tied to
+/// nobody, since an event's field that is there is never null.
 pub const TAKEN_OUT: &str = "worldRankingPlayerId";
 
 // The kinds that record a player being anonymised, each with the kinds of its player's events
@@ -135,8 +135,9 @@ impl Anonymised {
             data[*field] = Value::String(replacement);
             changed = true;
         }
-        if data.get(TAKEN_OUT).is_some_and(|tie| !tie.is_null()) {
-            data[TAKEN_OUT] = Value::Null;
+        if let Some(fields) = data.as_object_mut()
+            && fields.remove(TAKEN_OUT).is_some()
+        {
             changed = true;
         }
         changed

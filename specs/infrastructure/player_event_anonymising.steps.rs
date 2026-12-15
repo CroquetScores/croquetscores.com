@@ -884,7 +884,9 @@ async fn holds_no_world_ranking_player(world: &mut Anonymising, which: String) {
     }
     .expect("the event was kept");
     let data = world.data_of(at).await;
-    assert!(data["worldRankingPlayerId"].is_null(), "{data}");
+    // Left out, as a player tied to nobody's events leave it: one that is there and null is no
+    // event the site can read back.
+    assert!(data.get("worldRankingPlayerId").is_none(), "{data}");
 }
 
 #[then(regex = r"^the event that added the player still holds (.*) as it was kept$")]
