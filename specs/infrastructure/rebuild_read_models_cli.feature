@@ -23,10 +23,9 @@ Feature: Rebuilding the read models turns database access off while it runs
   so that a site that reads the switch once in a second has seen it
   (`file_database_access.feature`); the script says how many streams the event
   store has, and how many events; the read models are made again, with an
-  update as it goes; the
-  script says how long that took, in minutes; and access is turned on. It
-  says each as it is done, in words an administrator can read, and exits with
-  success.
+  update as it goes; the script says how long that took, in minutes; and
+  access is turned on. It says each as it is done, in words an administrator
+  can read, and exits with success.
 
   A rebuild can take a long time, and a script that says nothing for a quarter
   of an hour is one that is stopped by somebody who thought it had stuck. So
@@ -419,10 +418,10 @@ Feature: Rebuilding the read models turns database access off while it runs
       Then the read models were made again
 
     Scenario: The script says from how many events
-      Given the rebuild takes 10 minutes over 1234 streams
-      And each stream holds 1 event
+      Given the rebuild takes 10 minutes
+      And each stream holds 12 events
       When the rebuild script is run with "--minutes 20"
-      Then the rebuild script says every read model is made again from 1,234 events
+      Then the rebuild script says every read model is made again from 1,200 events
 
   Rule: How long it took is said in minutes
 
