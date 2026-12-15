@@ -91,6 +91,9 @@ const TEAM_MOVED: &str = "update tournament_teams
 const TEAM_PLAYER_MOVED: &str = "update tournament_team_players
     set position = $2, changed_at = least(to_timestamp($3 / 1000.0), now())
   where player_id = $1";
+const PLAYER_MOVED: &str = "update tournament_players
+    set position = $2, changed_at = least(to_timestamp($3 / 1000.0), now())
+  where player_id = $1";
 // The table of competitions keeps its moment in the tournaments' read model.
 const COMPETITION_MOVED: &str = "update competitions set position = $2 where competition_id = $1";
 
@@ -242,43 +245,10 @@ impl TournamentContents {
                     let mut connection = self.unit_of_work.connection()?;
                     look_for_ids_again(connection.get(), None, Some(stream)).await?;
                 }
-                Event::TournamentPlayerAdded(added) => {
-                    let player = player_of(
-                        &added.player_id,
-                        &TournamentPlayerDetails {
-                            name: &added.name,
-                            representing: added.representing.as_deref(),
-                            handicap: added.handicap.as_deref(),
-                            flag: added.flag.as_deref(),
-                            world_ranking_name: added.world_ranking_name.as_deref(),
-                        },
-                    )?;
-                    self.keep_player(stream, &player, Some(&added.slug), &added.occurred_at)
-                        .await?;
+                _ => {
+                    self.project_players(stream, event).await?;
+                    self.project_teams(stream, event).await?;
                 }
-                Event::TournamentPlayerUpdated(updated) => {
-                    let player = player_of(
-                        &updated.player_id,
-                        &TournamentPlayerDetails {
-                            name: &updated.name,
-                            representing: updated.representing.as_deref(),
-                            handicap: updated.handicap.as_deref(),
-                            flag: updated.flag.as_deref(),
-                            world_ranking_name: updated.world_ranking_name.as_deref(),
-                        },
-                    )?;
-                    self.keep_player(stream, &player, None, &updated.occurred_at)
-                        .await?;
-                }
-                Event::TournamentPlayerArchived(archived) => {
-                    self.set_archived(&archived.player_id, true, &archived.occurred_at)
-                        .await?;
-                }
-                Event::TournamentPlayerRestored(restored) => {
-                    self.set_archived(&restored.player_id, false, &restored.occurred_at)
-                        .await?;
-                }
-                _ => self.project_teams(stream, event).await?,
             }
             self.project_competitions(event).await?;
             self.project_rules(event).await?;
@@ -338,6 +308,93 @@ impl TournamentContents {
         .bind(level_tests_drawn.unwrap_or(false))
         .execute(self.unit_of_work.connection()?.get())
         .await?;
+        Ok(())
+    }
+
+    // Each player is written alone, as their event says, so that a tournament with many players
+    // changes one row for each event rather than every one of them.
+    async fn project_players(&self, stream: &str, event: &Event) -> Result<(), Failure> {
+        match event {
+            Event::TournamentPlayerAdded(added) => {
+                let player = player_of(
+                    &added.player_id,
+                    &TournamentPlayerDetails {
+                        name: &added.name,
+                        representing: added.representing.as_deref(),
+                        handicap: added.handicap.as_deref(),
+                        flag: added.flag.as_deref(),
+                        world_ranking_name: added.world_ranking_name.as_deref(),
+                    },
+                )?;
+                self.keep_player(
+                    stream,
+                    &player,
+                    Some((&added.slug, position(&added.order)?)),
+                    &added.occurred_at,
+                )
+                .await?;
+            }
+            Event::TournamentPlayerUpdated(updated) => {
+                let player = player_of(
+                    &updated.player_id,
+                    &TournamentPlayerDetails {
+                        name: &updated.name,
+                        representing: updated.representing.as_deref(),
+                        handicap: updated.handicap.as_deref(),
+                        flag: updated.flag.as_deref(),
+                        world_ranking_name: updated.world_ranking_name.as_deref(),
+                    },
+                )?;
+                self.keep_player(stream, &player, None, &updated.occurred_at)
+                    .await?;
+            }
+            // An archived player is put last, and one restored keeps the order they were put
+            // there with, so only archiving says where they are.
+            Event::TournamentPlayerArchived(archived) => {
+                self.write_moved(
+                    "update tournament_players
+                        set archived = true, position = $2,
+                            changed_at = least(to_timestamp($3 / 1000.0), now())
+                      where player_id = $1",
+                    &archived.player_id,
+                    position(&archived.order)?,
+                    &archived.occurred_at,
+                )
+                .await?;
+            }
+            Event::TournamentPlayerRestored(restored) => {
+                self.write_moment(
+                    "update tournament_players
+                        set archived = false,
+                            changed_at = least(to_timestamp($2 / 1000.0), now())
+                      where player_id = $1",
+                    &restored.player_id,
+                    &restored.occurred_at,
+                )
+                .await?;
+            }
+            Event::TournamentPlayerMoved(moved) => {
+                self.write_moved(
+                    PLAYER_MOVED,
+                    &moved.player_id,
+                    position(&moved.order)?,
+                    &moved.occurred_at,
+                )
+                .await?;
+            }
+            Event::TournamentPlayersSpacedOut(spaced) => {
+                for (place, player) in (1..).zip(&spaced.player_ids) {
+                    self.write_moved(
+                        PLAYER_MOVED,
+                        player,
+                        place * ORDER_STEP,
+                        &spaced.occurred_at,
+                    )
+                    .await?;
+                }
+            }
+            _ => {}
+        }
         Ok(())
     }
 
@@ -1048,15 +1105,16 @@ impl TournamentContents {
         Ok(())
     }
 
-    // The player as they are now. Their slug is only said when they are added, and is what their
-    // page is found by whatever they are renamed, so an update keeps the one they have. Their
+    // The player as they are now. Their slug and order are only said when they are added, and the
+    // slug is what their page is found by whatever they are renamed, so an update keeps the ones
+    // they have, and the order is changed only by the events that move them. Their
     // world ranking id is looked for by what they are now, in the tournament's sport and country
     // as the tournaments' read model holds them.
     async fn keep_player(
         &self,
         stream: &str,
         player: &TournamentPlayer,
-        slug: Option<&str>,
+        added: Option<(&str, i64)>,
         occurred_at: &str,
     ) -> Result<(), Failure> {
         let name = player.name().to_string();
@@ -1088,9 +1146,9 @@ impl TournamentContents {
         sqlx::query(
             "insert into tournament_players
                (player_id, tournament_id, name, world_ranking_name, handicap, representing, flag,
-                slug, changed_at, ac_world_ranking_id, gc_world_ranking_id)
+                slug, changed_at, ac_world_ranking_id, gc_world_ranking_id, position)
              values ($1, $2, $3, $4, $5::numeric, $6, $7, $8,
-                     least(to_timestamp($9 / 1000.0), now()), $10, $11)
+                     least(to_timestamp($9 / 1000.0), now()), $10, $11, $12)
              on conflict (player_id) do update
                set changed_at = excluded.changed_at,
                    name = excluded.name,
@@ -1109,30 +1167,12 @@ impl TournamentContents {
         .bind(player.handicap())
         .bind(player.representing())
         .bind(player.flag().map(ToString::to_string))
-        .bind(slug)
+        .bind(added.map(|(slug, _)| slug))
         .bind(millis_of(occurred_at)?)
         .bind(ac)
         .bind(gc)
+        .bind(added.map_or(ORDER_STEP, |(_, position)| position))
         .execute(&mut *connection.get())
-        .await?;
-        Ok(())
-    }
-
-    async fn set_archived(
-        &self,
-        player: &str,
-        archived: bool,
-        occurred_at: &str,
-    ) -> Result<(), Failure> {
-        sqlx::query(
-            "update tournament_players
-                set archived = $2, changed_at = least(to_timestamp($3 / 1000.0), now())
-              where player_id = $1",
-        )
-        .bind(player)
-        .bind(archived)
-        .bind(millis_of(occurred_at)?)
-        .execute(self.unit_of_work.connection()?.get())
         .await?;
         Ok(())
     }
@@ -1185,6 +1225,18 @@ type TournamentRow = (
     bool,
     bool,
     i64,
+);
+
+// A player in use: their id, name, world ranking name, handicap, what they represent, and their
+// order as the tournament keeps it, which a player added by a build from before it was kept has
+// none of.
+type PlayerRow = (
+    String,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    Option<i64>,
 );
 
 // A tournament's address, and a competition of it where it has the one asked for.
@@ -1303,16 +1355,15 @@ impl Asked for TournamentContents {
         .bind(tournament)
         .fetch_all(&mut *connection.get())
         .await?;
-        let players: Vec<(String, String, String, Option<String>, Option<String>)> =
-            sqlx::query_as(
-                "select player_id, name, world_ranking_name, trim_scale(handicap)::text,
-                        representing
-                   from tournament_players
-                  where tournament_id = $1 and not archived",
-            )
-            .bind(tournament)
-            .fetch_all(&mut *connection.get())
-            .await?;
+        let mut players: Vec<PlayerRow> = sqlx::query_as(
+            "select player_id, name, world_ranking_name, trim_scale(handicap)::text,
+                    representing, position::bigint
+               from tournament_players
+              where tournament_id = $1 and not archived",
+        )
+        .bind(tournament)
+        .fetch_all(&mut *connection.get())
+        .await?;
 
         let competitions = competitions
             .into_iter()
@@ -1326,20 +1377,30 @@ impl Asked for TournamentContents {
                 })
             })
             .collect::<Result<Vec<_>, Failure>>()?;
-        // By name in the order a reader looks for one in a list, which is not the database's.
-        let mut players: Vec<PlayerForApps> = players
-            .into_iter()
+        // In the tournament's order, with a player kept with none after those kept with one, and
+        // by name in the order a reader looks for one in a list where two have the same order,
+        // which the tournament never gives but nothing here can rule out. The place is counted
+        // among the players in use, so an archived player takes none.
+        players.sort_by(|one, other| {
+            (one.5.is_none(), one.5)
+                .cmp(&(other.5.is_none(), other.5))
+                .then_with(|| by_name(&one.1, &other.1))
+        });
+        let players: Vec<PlayerForApps> = (1..)
+            .zip(players)
             .map(
-                |(id, name, world_ranking_name, handicap, representing)| PlayerForApps {
-                    id,
-                    name,
-                    world_ranking_name,
-                    handicap,
-                    representing,
+                |(position, (id, name, world_ranking_name, handicap, representing, _))| {
+                    PlayerForApps {
+                        id,
+                        name,
+                        world_ranking_name,
+                        handicap,
+                        representing,
+                        position,
+                    }
                 },
             )
             .collect();
-        players.sort_by(|one, other| by_name(&one.name, &other.name));
         let teams = teams_for_apps(connection.get(), tournament).await?;
 
         Ok(Some(TournamentForAppsRead {

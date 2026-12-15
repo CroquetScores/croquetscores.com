@@ -32,7 +32,7 @@
 بتقول اللي القايمة بتقوله عنها، و:
 
 - `competitions`: كل واحدة فيها `id` و`name` و`kind` (`block` أو `swiss` أو `knockout` أو `test`) و`uri` و`href` و`changedAt` و`etag`.
-- `players`، للبطولة اللي بيلعبها لاعبين: كل واحد فيهم `id` و`name` و`worldRankingName` و`handicap` كرقم (أو `null`) و`representing` (أو `null`) و`etag`.
+- `players`، للبطولة اللي بيلعبها لاعبين: كل واحد فيهم `id` و`name` و`worldRankingName` و`handicap` كرقم (أو `null`) و`representing` (أو `null`) و`position`، مكانه في ترتيب البطولة محسوب بين اللاعبين اللي في القايمة، والأول هو 1، و`etag`. بيتعرضوا بترتيب البطولة، اللي هو تصنيفها، ومش بالاسم تاني.
 - `teams`، للبطولة اللي بتلعبها فرق وملهاش لاعبين خاصين بيها: كل فريق فيه `id` و`name` و`shortName` و`players` بتاعته، كل واحد فيهم `id` و`name` و`worldRankingName`.
 
 المفتاح اللي اتعمل لبطولة واحدة بيقرا دي ومفيش غيرها، وبيترفض لأي بطولة تانية بـ `ApiKey.LimitedToAnotherTournament`. الرد `304` لو الـ `ETag` أو الـ `Last-Modified` اللي اتبعت لسه سارٍ.
