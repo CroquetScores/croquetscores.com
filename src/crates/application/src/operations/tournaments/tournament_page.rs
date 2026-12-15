@@ -93,6 +93,25 @@ pub struct TournamentAsPaged {
     /// from one that cannot count. Empty where its sport has no world rankings, since then it has
     /// no file to leave anything out of.
     pub left_out_of_world_rankings: Vec<CompetitionLeftOut>,
+    /// The changes of its players' world ranking names that the site made to follow the rankings,
+    /// the newest first, so that a reader who finds one changed can tell it was not a manager
+    /// (`world_ranking_renames.feature`).
+    pub world_ranking_renames: Vec<RenameFollowed>,
+}
+
+/// A change of a player's world ranking name that the site made to follow the rankings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenameFollowed {
+    /// What the player is called now.
+    pub player: String,
+    /// What the team they play in is called now, for a player in a team.
+    pub team: Option<String>,
+    /// Their world ranking name before.
+    pub from: String,
+    /// Their world ranking name after.
+    pub to: String,
+    /// When it was made, as a moment is written.
+    pub at: String,
 }
 
 /// A competition the rankings file leaves out, and why.
@@ -235,6 +254,17 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentPageHandler<E> {
             counts_towards_world_rankings: sport.counts_towards_world_rankings(),
             may_delete: matches!(reader, Asker::Administrator(_)),
             left_out_of_world_rankings,
+            world_ranking_renames: tournament
+                .world_ranking_renames()
+                .into_iter()
+                .map(|renamed| RenameFollowed {
+                    player: renamed.player,
+                    team: renamed.team,
+                    from: renamed.from,
+                    to: renamed.to,
+                    at: renamed.at.to_iso_string(),
+                })
+                .collect(),
         })
     }
 }

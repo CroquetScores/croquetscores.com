@@ -16,10 +16,14 @@ use super::details::TournamentDetails;
 use super::error::TournamentError;
 use super::id::TournamentId;
 use super::id::TournamentKind;
+use super::world_ranking_renames::Renamed;
 use crate::accounts::account::AccountId;
 use crate::accounts::asker::Asker;
+use crate::accounts::value_objects::person_name::PersonName;
 use crate::aggregate_root::State;
-use crate::events::{Event, Maybe, Number, TournamentCreated, TournamentUpdated};
+use crate::events::{
+    Event, Maybe, Number, TeamPlayerUpdatedV2, TournamentCreated, TournamentUpdated,
+};
 use crate::read_only_date::ReadOnlyDate;
 use crate::text::unicode::case::lowercase;
 use crate::text::{Slug, trim};
@@ -49,6 +53,7 @@ use crate::tournaments::value_objects::tournament_formats::formats_offered;
 use crate::tournaments::value_objects::tournament_name::TournamentName;
 use crate::tournaments::value_objects::tournament_subtitle::TournamentSubtitle;
 use crate::tournaments::value_objects::website::Website;
+use crate::tournaments::value_objects::world_ranking_name::WorldRankingName;
 use crate::validation::Code;
 
 #[derive(Debug, Clone)]
@@ -129,6 +134,11 @@ pub struct TournamentState {
     // In the order they were made.
     pub(super) managers: Vec<AccountId>,
     pub(super) scorers: Vec<AccountId>,
+    // The changes of its players' world ranking names that no account caused, in the order they
+    // were recorded (`world_ranking_renames.feature`). Kept as the events are applied, as
+    // everything else here is, so that the tournament tells them from its own stream and needs no
+    // table of its own to be made again.
+    pub(super) renames: Vec<Renamed>,
 }
 
 pub(super) fn unreadable(what: &str, why: impl fmt::Display) -> TournamentError {
@@ -479,9 +489,10 @@ impl TournamentState {
             }
             Event::TournamentPlayerUpdatedV2(updated) => {
                 // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
-                moment(&updated.occurred_at)?;
+                let at = moment(&updated.occurred_at)?;
                 // What is kept of a player the tournament does not have is passed over unread.
                 if let Some(had) = self.player_written(&updated.player_id) {
+                    let from = known_by(had.world_ranking_name(), had.name());
                     let player = had
                         .update(&TournamentPlayerDetails {
                             name: &updated.name,
@@ -492,6 +503,17 @@ impl TournamentState {
                             world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
                         })
                         .map_err(|why| unreadable("the player", why.code()))?;
+                    // A manager's update is written in the same kind, with their account, so only
+                    // one no account caused is the site following the rankings.
+                    if updated.created_by.is_none() {
+                        self.renames.push(Renamed {
+                            team: None,
+                            player: updated.player_id.clone(),
+                            from,
+                            to: known_by(player.world_ranking_name(), player.name()),
+                            at,
+                        });
+                    }
                     self.player_becomes(player);
                 }
             }
@@ -1008,6 +1030,43 @@ impl TournamentState {
         Ok(())
     }
 
+    // The second version of a team player's update, whoever caused it, and kept as a rename where
+    // nobody did. Apart from the other kinds, so that `apply_to_its_team_players` stays short.
+    fn apply_a_team_player_updated(
+        &mut self,
+        updated: &TeamPlayerUpdatedV2,
+    ) -> Result<(), TournamentError> {
+        // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
+        let at = moment(&updated.occurred_at)?;
+        let known = |state: &Self| {
+            state
+                .team_written(&updated.team_id)
+                .and_then(|team| team.player_written(&updated.player_id))
+                .map(|player| known_by(player.world_ranking_name(), player.name()))
+        };
+        let from = known(self);
+        self.team_player_becomes(&updated.team_id, &updated.player_id, |had| {
+            had.update(&TeamPlayerDetails {
+                name: &updated.name,
+                world_ranking_name: updated.world_ranking_name.as_deref(),
+                world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+            })
+            .map_err(|why| unreadable("the player", why.code()))
+        })?;
+        // Only one no account caused, as in `apply_a_player_updated`. What is kept of
+        // a player the tournament does not have was passed over, and is not told either.
+        if let (None, Some(from), Some(to)) = (&updated.created_by, from, known(self)) {
+            self.renames.push(Renamed {
+                team: Some(updated.team_id.clone()),
+                player: updated.player_id.clone(),
+                from,
+                to,
+                at,
+            });
+        }
+        Ok(())
+    }
+
     fn apply_to_its_team_players(&mut self, event: &Event) -> Result<(), TournamentError> {
         match event {
             // What is kept of a player of a team the tournament does not have is passed over
@@ -1045,18 +1104,7 @@ impl TournamentState {
                     .map_err(|why| unreadable("the player", why.code()))
                 })?;
             }
-            Event::TeamPlayerUpdatedV2(updated) => {
-                // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
-                moment(&updated.occurred_at)?;
-                self.team_player_becomes(&updated.team_id, &updated.player_id, |had| {
-                    had.update(&TeamPlayerDetails {
-                        name: &updated.name,
-                        world_ranking_name: updated.world_ranking_name.as_deref(),
-                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
-                    })
-                    .map_err(|why| unreadable("the player", why.code()))
-                })?;
-            }
+            Event::TeamPlayerUpdatedV2(updated) => self.apply_a_team_player_updated(updated)?,
             Event::TeamPlayerArchived(archived) => {
                 moment(&archived.occurred_at)?;
                 self.team_player_becomes(&archived.team_id, &archived.player_id, |had| {
@@ -1268,6 +1316,13 @@ pub(super) fn written_number(number: &Number) -> f64 {
 // reader takes it.
 pub(super) fn same_name(one: &str, other: &str) -> bool {
     lowercase(one).nfc().eq(lowercase(other).nfc())
+}
+
+// The name the rankings know a player by: their world ranking name, or their name where they have
+// none, as `known_in_the_rankings` gives every player added or updated now one. Only a player kept
+// before that has none.
+fn known_by(world_ranking_name: Option<&WorldRankingName>, name: &PersonName) -> String {
+    world_ranking_name.map_or_else(|| name.to_string(), ToString::to_string)
 }
 
 // Whatever a player is added with or updated to, they have a world ranking name, since it is

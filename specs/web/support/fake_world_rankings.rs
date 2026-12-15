@@ -16,6 +16,7 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::task::JoinHandle;
 
 use super::control::ask;
+use super::http::client;
 use super::site::site_told;
 use super::world::WebWorld;
 
@@ -188,6 +189,12 @@ impl FakeWorldRankings {
             held.numbered
         };
         self.has(sport, line_naming(sport, numbered, full_name).into_bytes());
+    }
+
+    /// Adds a line naming `full_name` to `sport`'s list under the number `number`, as the
+    /// rankings number a player they already list, whose name they have changed.
+    pub fn names_as(&self, sport: WorldRankingSport, full_name: &str, number: usize) {
+        self.has(sport, line_naming(sport, number, full_name).into_bytes());
     }
 
     /// Takes every line naming `full_name` off `sport`'s list.
@@ -381,6 +388,32 @@ pub fn after(world: &WebWorld) {
 #[given(regex = r#"^the (association croquet|golf croquet) list names "([^"]*)"$"#)]
 async fn the_list_names(world: &mut WebWorld, sport: String, full_name: String) {
     fake_of(world).names(sport_called(&sport), &full_name);
+}
+
+#[given(
+    regex = r#"^the (association croquet|golf croquet) list names "([^"]*)" as the number (\d+)$"#
+)]
+async fn the_list_names_as_the_number(
+    world: &mut WebWorld,
+    sport: String,
+    full_name: String,
+    number: usize,
+) {
+    fake_of(world).names_as(sport_called(&sport), &full_name, number);
+}
+
+// Asked for as an app asks for the list from the start, with no key, which is what has the site
+// refresh the names (`world_ranking_players.feature`). The refresh's own failure is no failure of
+// the answer, so whether it read the list is what the scenario then sees of it.
+#[given("the site has refreshed the association croquet names")]
+async fn the_site_has_refreshed_the_association_croquet_names(world: &mut WebWorld) {
+    let path = "/api/v1/ac/world-ranking-players";
+    let answer = client()
+        .get(format!("{}{path}", world.base_url))
+        .send()
+        .await
+        .unwrap_or_else(|failure| panic!("{path} was not answered: {failure}"));
+    assert_eq!(answer.status().as_u16(), 200, "{path} was refused.");
 }
 
 #[given(regex = r#"^the (association croquet|golf croquet) list no longer names "([^"]*)"$"#)]

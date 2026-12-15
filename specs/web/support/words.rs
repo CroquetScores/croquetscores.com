@@ -419,6 +419,12 @@ const WORDS: &[(&str, &str)] = &[
         "admin.rankings.file",
         "The world rankings will use the tournament's results through this function, so managers do not need to do anything.",
     ),
+    ("admin.rankings.renamed", "{from} became {to}"),
+    ("admin.rankings.renamedInTeam", "({team})"),
+    (
+        "admin.rankings.renames",
+        "World ranking names changed by the site, to follow the world rankings:",
+    ),
     (
         "admin.score.playersUnread",
         "The players could not be read. Close this dialog and open it again.",
