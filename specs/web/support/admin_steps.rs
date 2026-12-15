@@ -497,7 +497,14 @@ async fn has_given_a_carry_forward(
     value: String,
 ) {
     let found = surely(player_in(world, &tournament, &competition, &player).await);
-    let mut counts = Map::new();
+    // The dialog opens on the carry forward as it is and Save keeps all six, so a count given in
+    // one step is kept beside those given before it, as a manager who opened the dialog again
+    // would keep them.
+    let mut counts: Map<String, Value> =
+        surely(carried_by(world, &player, &competition, &tournament).await)
+            .into_iter()
+            .map(|(name, carried)| (name, Value::Number(carried.into())))
+            .collect();
     counts.insert(
         count_named(&count).to_owned(),
         Value::Number(number(&value)),

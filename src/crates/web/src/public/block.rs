@@ -64,10 +64,13 @@ fn net(more: Option<i64>, less: Option<i64>) -> Option<i64> {
 }
 
 // A player's totals. Where each match is a single game a game won is a match won, so the old
-// site's wins and net hoops are all there is to say; otherwise matches decide a block before
-// games, and games before hoops, and the totals are in that order. An Advantage block's net hoops
-// are the same sum, of percentage points, and are called so.
-fn totals_of(best_of: u32, advantage: bool) -> Vec<Total> {
+// site's wins and net hoops are all there is to say, unless `matches_apart`: a carry forward's
+// match wins and game wins are given apart, and the placings count the match wins, so where they
+// differ the matches are shown before the wins to say why the players are placed as they are.
+// Otherwise matches decide a block before games, and games before hoops, and the totals are in
+// that order. An Advantage block's net hoops are the same sum, of percentage points, and are
+// called so.
+fn totals_of(best_of: u32, advantage: bool, matches_apart: bool) -> Vec<Total> {
     let net_hoops = Total {
         word: if advantage {
             "block.netSf"
@@ -77,23 +80,26 @@ fn totals_of(best_of: u32, advantage: bool) -> Vec<Total> {
         of: |player| player.net_hoops,
         carried: |carried| net(carried.hoops_for, carried.hoops_against),
     };
+    let matches = Total {
+        word: "block.matches",
+        of: |player| player.matches_won,
+        carried: |carried| carried.match_wins,
+    };
     if best_of == 1 {
-        vec![
-            // The total is the games won, so what is carried into it is the game wins.
-            Total {
-                word: "block.wins",
-                of: |player| player.games_won,
-                carried: |carried| carried.game_wins,
-            },
-            net_hoops,
-        ]
+        // The total is the games won, so what is carried into it is the game wins.
+        let wins = Total {
+            word: "block.wins",
+            of: |player| player.games_won,
+            carried: |carried| carried.game_wins,
+        };
+        if matches_apart {
+            vec![matches, wins, net_hoops]
+        } else {
+            vec![wins, net_hoops]
+        }
     } else {
         vec![
-            Total {
-                word: "block.matches",
-                of: |player| player.matches_won,
-                carried: |carried| carried.match_wins,
-            },
+            matches,
             Total {
                 word: "block.netGames",
                 of: |player| player.net_games,
@@ -209,7 +215,14 @@ fn score_in(game: &GameOfBlock, player: &str, speaking: &Speaking<'_>) -> String
 pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> String {
     let nothing = HashMap::new();
     let say = |key: &str| speaking.say(key, &nothing);
-    let totals = totals_of(asked.block.best_of, asked.block.advantage);
+    // A withdrawn player's carry forward is counted here too, as it is in whether the group is
+    // shown, so that the carry forward the grid shows is all that was given. A count never carried
+    // is taken as 0, as the totals take it, so match wins of 0 and no game wins are not apart.
+    let matches_apart = asked.players.iter().any(|player| {
+        let counted = player.carried.counted();
+        counted.match_wins != counted.game_wins
+    });
+    let totals = totals_of(asked.block.best_of, asked.block.advantage, matches_apart);
     // A withdrawn player's carry forward counts for nothing, but it was given, and is shown struck
     // through, so it is enough to show the group.
     let anybody_carries = asked
