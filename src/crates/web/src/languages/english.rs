@@ -786,6 +786,13 @@ const WRITTEN: &[(&str, &str)] = &[
     ),
     ("admin.rankings.download", "Download games for world ranking"),
     ("admin.rankings.downloadWithGameDate", "Download games for world ranking with game date"),
+    // Beneath the links: which competitions the file leaves out, and why, one reason to each.
+    ("admin.rankings.allIncluded", "All competitions are included."),
+    ("admin.rankings.notIncluded", "The following competitions are not included:"),
+    ("admin.rankings.why.handicap", "(played under handicap)"),
+    ("admin.rankings.why.drawsAllowed", "(allows drawn results)"),
+    ("admin.rankings.why.advantage", "(Advantage Golf Croquet)"),
+    ("admin.rankings.why.saidNotTo", "(not ticked to count toward world rankings)"),
     ("rankings.notAvailable", "Rankings are not available"),
     (
         "rankings.notAvailable.sport",

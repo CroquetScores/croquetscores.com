@@ -318,6 +318,7 @@ export const ViewTournament = ({ address }: Props): React.JSX.Element => {
                 <RankingsTab
                   address={asked.tournament.address}
                   sport={asked.tournament.sport}
+                  officer={asked.tournament.part === "rankingOfficer"}
                 />
               ) : null}
             </TabControl>
