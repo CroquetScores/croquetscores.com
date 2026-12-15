@@ -47,8 +47,17 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
   keeps the world ranking name they have when their name is corrected, where the
   rankings know them by it. Where the rankings do not know it, there is nothing
   there to keep, so it follows the corrected name as it does while a player is
-  added, until the reader types in it themselves. In American 6 Wicket it is the
-  name and nothing else, so it is corrected with it. In a tournament of
+  added, until the reader types in it themselves. A name changed so far that it
+  is somebody else's is not a correction, and the world ranking name follows it
+  as well, even where the rankings know the old one: a name with no word in
+  common with the one the player was opened with, whatever the case and the
+  accents, and with initials not counted as words, is another player's. Once
+  the name has a word in common with it again, the world ranking name goes back
+  to the one the player was opened with. This is the dialog's and not the
+  site's: the site keeps whatever world ranking name it is sent, so that a world
+  ranking officer can still set one deliberately, and the dialog shows what
+  will be kept before Save is pressed. In American 6 Wicket it is the name and
+  nothing else, so it is corrected with it. In a tournament of
   association or golf croquet, the name and the world ranking name each offer,
   as they are typed, the players the world rankings know for the tournament's
   sport whose names the typing may be the start of
@@ -631,6 +640,67 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
       And "Sammy Someone" is typed as the "World Ranking Player Name"
       When "Samantha Someone" is typed as the "Name"
       Then "World Ranking Player Name" says "Sammy Someone"
+
+    Scenario: The world ranking name the world rankings know follows a name that is another player's
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      When "Alex Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "Alex Another"
+
+    Scenario: A player renamed as another player has the new name as their world ranking name
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Alex Another" is typed as the "Name"
+      When "Save" is pressed
+      Then the player "Alex Another" of "Spring Open" has the world ranking name "Alex Another"
+
+    Scenario: A name sharing only an initial with the old is another player's
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "S. Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "S. Someone" is pressed
+      And the world ranking name is ticked
+      When "S. Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "S. Another"
+
+    Scenario: A name sharing a word with the old in other capitals and accents is a correction
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      When "Alex SOMEONÉ" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someone"
+
+    Scenario: The world ranking name goes back when the name is a correction again
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      And "Alex Another" is typed as the "Name"
+      When "Sam Someones" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someone"
+
+    Scenario: A world ranking name typed in does not follow a name that is another player's
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the page of "Spring Open" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Samuel Someones" is typed as the "World Ranking Player Name"
+      When "Alex Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someones"
 
     Scenario: A player with no world ranking name saved is given their name
       Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"

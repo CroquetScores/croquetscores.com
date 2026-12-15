@@ -11,9 +11,13 @@ Feature: A player is added to a team, or changed, in a modal dialog
   It is the player dialog of a Standard tournament (`player.feature`) without
   its Representing and its Flag, and asks for the world ranking name as that
   does, in a tournament of association or golf croquet alone: following the name
-  while a player is added until it is typed in, kept as the name when left
-  empty, and left as it is when a player's name is corrected, since a player in
-  a team represents their team and the team flies the flag
+  while a player is added until it is typed in, and kept as the name when left
+  empty. While a player is changed it follows the name as the player dialog's
+  does, by the same rule and the same code, so that the two cannot come to
+  differ: a world ranking name the rankings do not know follows a corrected
+  name, one they know is kept, and either follows a name that is another
+  player's, until the reader types in it. Representing and Flag are not asked,
+  since a player in a team represents their team and the team flies the flag
   (`team_player.feature`). It asks for the name the same way, so that a manager
   who has used one has used the other: titled "Add Player" with Add, or "Edit
   Player" with Save; Add keeping the dialog open and emptying it for the next,
@@ -191,14 +195,108 @@ Feature: A player is added to a team, or changed, in a modal dialog
       When the name of the player "Sam Someone" is pressed
       Then "World Ranking Player Name" says "Samuel Someone"
 
-    Scenario: A renamed player keeps their world ranking name
-      Given the player is to have the world ranking name "Samuel Someone"
+    Scenario: A renamed player keeps the world ranking name the world rankings know
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
       And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
       And the page of the team "Australia" in "Spring Tests" is open
       And the name of the player "Sam Someone" is pressed
       And "Samantha Someone" is typed as the "Name"
       When "Save" is pressed
       Then the player "Samantha Someone" of the team "Australia" of "Spring Tests" has the world ranking name "Samuel Someone"
+
+    Scenario: The world ranking name the world rankings know does not follow the name while a player is changed
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      When "Samantha Someone" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someone"
+
+    Scenario: The world ranking name the world rankings do not know follows the name while a player is changed
+      Given the association croquet players include "Keith Aiton"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is questioned
+      When "Samantha Someone" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samantha Someone"
+
+    Scenario: A renamed player whose world ranking name the world rankings do not know is kept by the new name
+      Given the association croquet players include "Keith Aiton"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is questioned
+      And "Samantha Someone" is typed as the "Name"
+      When "Save" is pressed
+      Then the player "Samantha Someone" of the team "Australia" of "Spring Tests" has the world ranking name "Samantha Someone"
+
+    Scenario: A world ranking name typed in no longer follows the name while a player is changed
+      Given the association croquet players include "Keith Aiton"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is questioned
+      And "Sammy Someone" is typed as the "World Ranking Player Name"
+      When "Samantha Someone" is typed as the "Name"
+      Then "World Ranking Player Name" says "Sammy Someone"
+
+    Scenario: The world ranking name the world rankings know follows a name that is another player's
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      When "Alex Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "Alex Another"
+
+    Scenario: A player renamed as another player has the new name as their world ranking name
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Alex Another" is typed as the "Name"
+      When "Save" is pressed
+      Then the player "Alex Another" of the team "Australia" of "Spring Tests" has the world ranking name "Alex Another"
+
+    Scenario: A name sharing only an initial with the old is another player's
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "S. Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "S. Someone" is pressed
+      And the world ranking name is ticked
+      When "S. Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "S. Another"
+
+    Scenario: The world ranking name goes back when the name is a correction again
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And the world ranking name is ticked
+      And "Alex Another" is typed as the "Name"
+      When "Sam Someones" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someone"
+
+    Scenario: A world ranking name typed in does not follow a name that is another player's
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Samuel Someones" is typed as the "World Ranking Player Name"
+      When "Alex Another" is typed as the "Name"
+      Then "World Ranking Player Name" says "Samuel Someones"
 
     Scenario: A world ranking name changed is kept
       Given "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
