@@ -23,6 +23,7 @@ use croquetscores_application::failure::as_refusal;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
 use crate::unit_of_work::UnitOfWork;
 
@@ -164,7 +165,7 @@ impl Tournaments {
                     .bind(&created.finishes)
                     .bind(&created.address)
                     .bind(&created.country)
-                    .bind(&created.region)
+                    .bind(region_now(&created.country, created.region.as_deref()))
                     .bind(&created.sport)
                     .bind(created.national)
                     .bind(created.international)
@@ -186,7 +187,7 @@ impl Tournaments {
                     .bind(&updated.finishes)
                     .bind(&updated.address)
                     .bind(&updated.country)
-                    .bind(&updated.region)
+                    .bind(region_now(&updated.country, updated.region.as_deref()))
                     .bind(&updated.sport)
                     .bind(updated.national)
                     .bind(updated.international)
@@ -404,6 +405,21 @@ fn changes_what_is_told_of_competitions(event: &Event) -> bool {
 const WORLD_RANKINGS: &str =
     "update competitions set world_rankings = $2 where competition_id = $1";
 const ARCHIVED: &str = "update competitions set archived = $2 where competition_id = $1";
+
+// The code of the region `region` of `country` is now. An event keeps the code it was recorded
+// with, and a region can have been written down again since, as Spain's provinces became its
+// communities: what is held is the region it is part of now, so that a list narrowed to that
+// region finds it, and the event is left as it was. A code the country cannot find is held as it
+// was recorded, since the tournament's own events read it, and holding it is no claim about it.
+fn region_now(country: &str, region: Option<&str>) -> Option<String> {
+    let region = region?;
+    Some(
+        Countries::there_are()
+            .find(country)
+            .and_then(|found| found.find_region(region))
+            .map_or_else(|| region.to_owned(), |found| found.code().to_owned()),
+    )
+}
 
 // When an event happened, which every event says.
 fn occurred_at(event: &Event) -> Result<i64, Failure> {
