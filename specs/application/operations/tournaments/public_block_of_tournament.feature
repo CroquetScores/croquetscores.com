@@ -49,7 +49,9 @@ Feature: A block of a tournament, for anybody to read
   with the matches they have won, their match losses with the matches they
   have lost, their game wins with their games and their net games, their
   game losses against their net games, and their hoops for less their hoops
-  against with their net hoops. A withdrawn player's carry forward counts for
+  against with their net hoops, except in a block played as Advantage, where
+  hoops carried forward count for nothing (rule below). A withdrawn player's
+  carry forward counts for
   nothing, as the games they played do (`withdraw_player.feature`): they have
   left the block, and what they brought into it goes with them.
 
@@ -1030,3 +1032,63 @@ Feature: A block of a tournament, for anybody to read
       When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
       Then the first player of the block ranked is "Chris Third"
       And the second player of the block ranked is "Sam Someone"
+
+  Rule: Hoops carried forward into an Advantage block count for nothing
+
+    An Advantage block's players are totalled in percentage points, and a
+    carry forward counts hoops, which cannot be added to them: how many points
+    a hoop is worth turns on a target the carry forward does not say. Adding
+    them as they are would put a player ahead by hoops in a block ranked so
+    that hoops do not decide it. So hoops carried forward are left out of a
+    player's net SF% and so out of how they are ranked, and the grid does not
+    show them (`block.feature`). What else a player carries forward counts as
+    it does in any block. The hoops are still answered as they were given, as
+    everything carried forward is, since they are kept, and the block would
+    count them again were it no longer Advantage.
+
+    Background:
+      Given the sport "gc"
+      And "organiser@example.com" has created the tournament "Spring Golf"
+      And the block is to be the best of 1
+      And the competition is to be Advantage
+      And "organiser@example.com" has added the block "Block G"
+      And "organiser@example.com" has added the player "Sam Someone"
+      And "organiser@example.com" has added the player "Alex Another"
+      And "organiser@example.com" has added the player "Chris Third"
+      And the competition looked at is "Block G"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Chris Third" is entered in the competition
+
+    Scenario: Hoops for carried forward do not add to net SF%
+      Given "Sam Someone" has been given a carry forward of hoops for of 40
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the block "Sam Someone" is answered with net hoops of 20
+
+    Scenario: Hoops against carried forward do not take away from net SF%
+      Given "Sam Someone" has been given a carry forward of hoops against of 30
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the block "Sam Someone" is answered with net hoops of 20
+
+    # Sam made 20 percentage points more than were made against them and Chris
+    # 100, so Chris is ranked above, whatever hoops Sam carries forward.
+    Scenario: Hoops carried forward do not rank a player
+      Given "Sam Someone" has been given a carry forward of hoops for of 100
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      And "Chris Third" has beaten "Alex Another" 3 of 3 to 0 of 3 in the competition
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the first player of the block ranked is "Chris Third"
+      And the second player of the block ranked is "Sam Someone"
+
+    Scenario: Game wins carried forward still count in an Advantage block
+      Given "Sam Someone" has been given a carry forward of game wins of 2
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the block "Sam Someone" is answered with 3 games won
+
+    Scenario: Hoops carried forward into an Advantage block are answered as they were given
+      Given "Sam Someone" has been given a carry forward of hoops for of 40
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the block "Sam Someone" is answered as carrying forward 40 hoops for

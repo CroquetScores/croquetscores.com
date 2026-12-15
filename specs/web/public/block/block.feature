@@ -55,8 +55,9 @@ Feature: A block's page shows its results as a grid
   columns are the totals', headed with the same words in the same order, and
   each holds what the carry forward adds to the total of its name: match wins
   under "Matches", game wins less game losses under "Net Games", game wins
-  under "Games", and hoops for less hoops against under "Net Hoops", or
-  "Net SF%" where the block is played as Advantage. Where each match is a
+  under "Games", and hoops for less hoops against under "Net Hoops". An
+  Advantage block's "Net SF%" has no carried column, since hoops carried
+  forward count for nothing in it (below). Where each match is a
   single game they are "Wins", which is game wins, since the total of that
   name is the games won, and "Net Hoops". So a total less what is carried is
   what was played in the block. Match losses are not shown, as no total is
@@ -907,11 +908,6 @@ Feature: A block's page shows its results as a grid
       And the third total of the grid is headed "Games"
       And the fourth total of the grid is headed "Net SF%"
 
-    Scenario: The carried net hoops are headed Net SF%
-      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of hoops for of 20
-      When the page at "/2026/gc/spring-open/competitions/block-g" is opened
-      Then the fourth carry forward column of the grid is headed "Net SF%"
-
     Scenario: A player's net SF% is shown
       Given "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in "Block G" of "Spring Open"
       When the page at "/2026/gc/spring-open/competitions/block-g" is opened
@@ -953,6 +949,73 @@ Feature: A block's page shows its results as a grid
       And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in "Block G" of "Spring Open"
       When the page at "/2026/gc/spring-open/competitions/block-g" is opened
       Then every word in the page's content but the tournament's own is in the test locale
+
+  Rule: An Advantage block shows no carried Net SF%, and counts no hoops carried forward in it
+
+    A carry forward counts hoops, and an Advantage block's last total is
+    percentage points, which hoops cannot be added to: how many points a hoop
+    is worth turns on a target the carry forward does not say. So hoops
+    carried forward count for nothing in an Advantage block
+    (`public_block_of_tournament.feature`), and the grid has no carried column
+    beneath "Net SF%" to show them in. The other carried columns are shown as
+    in any block. A player who carries forward only hoops carries forward
+    nothing the grid can show, so where nobody carries anything else, the grid
+    has no carry forward columns.
+
+    Background:
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the competition is to be played as Advantage
+      And "organiser@example.com" has added the block "Block G" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block G" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Block G" of "Spring Open"
+
+    Scenario: An Advantage block has no carried column beneath Net SF%
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of match wins of 2
+      When the page at "/2026/gc/spring-open/competitions/block-g" is opened
+      Then the grid has 3 carry forward columns
+
+    Scenario: An Advantage block's carry forward columns are headed Matches, Net Games and Games
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of match wins of 2
+      When the page at "/2026/gc/spring-open/competitions/block-g" is opened
+      Then the first carry forward column of the grid is headed "Matches"
+      And the second carry forward column of the grid is headed "Net Games"
+      And the third carry forward column of the grid is headed "Games"
+
+    Scenario: The totals of an Advantage block are still four
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of match wins of 2
+      When the page at "/2026/gc/spring-open/competitions/block-g" is opened
+      Then the grid has 4 totals
+
+    Scenario: Where each match is a single game, an Advantage block has no carried column headed Net SF%
+      Given the block is to be the best of 1
+      And the competition is to be played as Advantage
+      And "organiser@example.com" has added the block "Block Single" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block Single" of "Spring Open"
+      And "organiser@example.com" has given the player "Sam Someone" in "Block Single" of "Spring Open" a carry forward of game wins of 2
+      When the page at "/2026/gc/spring-open/competitions/block-single" is opened
+      Then no carry forward column of the grid is headed "Net SF%"
+
+    Scenario: Hoops for carried forward are not in a player's Net SF%
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of hoops for of 40
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in "Block G" of "Spring Open"
+      When the page at "/2026/gc/spring-open/competitions/block-g" is opened
+      Then the "Net SF%" of "Sam Someone" in the grid are "20"
+
+    Scenario: Hoops against carried forward are not in a player's Net SF%
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of hoops against of 30
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in "Block G" of "Spring Open"
+      When the page at "/2026/gc/spring-open/competitions/block-g" is opened
+      Then the "Net SF%" of "Sam Someone" in the grid are "20"
+
+    Scenario: Hoops alone carried forward show no carry forward
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of hoops for of 40
+      When the page at "/2026/gc/spring-open/competitions/block-g" is opened
+      Then the grid has no carry forward columns
+
+    Scenario: A block that is not Advantage still shows its carried net hoops
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block A" of "Spring Open" a carry forward of hoops for of 40
+      When the page at "/2026/gc/spring-open/competitions/block-a" is opened
+      Then the carried "Net Hoops" of "Sam Someone" in the grid are "40"
 
   Rule: A game won on equal scoring fractions shows its winner's mark
 

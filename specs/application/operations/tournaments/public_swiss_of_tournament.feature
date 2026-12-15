@@ -26,7 +26,9 @@ Feature: A Swiss of a tournament, for anybody to read
   (`change_carry_forward.feature`) is counted with what was: their game wins
   and game losses with the games they have played, their game wins with the
   games they have won, and their hoops for less their hoops against with
-  their net hoops. A withdrawn player's carry forward counts for nothing, as
+  their net hoops, except in a Swiss played as Advantage, where hoops carried
+  forward count for nothing (rule below). A withdrawn player's carry forward
+  counts for nothing, as
   the games they played do (`withdraw_player.feature`): they have left the
   Swiss, and what they brought into it goes with them.
 
@@ -549,3 +551,52 @@ Feature: A Swiss of a tournament, for anybody to read
     Scenario: A Swiss not played as Advantage is answered as not
       When the Swiss "zed" of the tournament at "2026/ac/spring-open" is asked for
       Then the Swiss answered is not played as Advantage
+
+  Rule: Hoops carried forward into an Advantage Swiss count for nothing
+
+    An Advantage Swiss's net hoops are percentage points, as an Advantage
+    block's are, which hoops carried forward cannot be added to, so they count
+    for nothing here, as they do in a block
+    (`public_block_of_tournament.feature`), where the reason is given. What
+    else a player carries forward counts as it does in any Swiss.
+
+    Background:
+      Given the sport "gc"
+      And "organiser@example.com" has created the tournament "Spring Golf"
+      And the competition is to be Advantage
+      And "organiser@example.com" has added the Swiss "Golf Swiss"
+      And "organiser@example.com" has added the player "Sam Someone"
+      And "organiser@example.com" has added the player "Alex Another"
+      And "organiser@example.com" has added the player "Chris Third"
+      And the competition looked at is "Golf Swiss"
+      And "Sam Someone" is entered in the competition
+      And "Alex Another" is entered in the competition
+      And "Chris Third" is entered in the competition
+
+    Scenario: Hoops for carried forward do not add to net hoops in an Advantage Swiss
+      Given "Sam Someone" has been given a carry forward of hoops for of 40
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      When the Swiss "golf-swiss" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the Swiss "Sam Someone" is answered with net hoops of 20
+
+    Scenario: Hoops against carried forward do not take away from net hoops in an Advantage Swiss
+      Given "Sam Someone" has been given a carry forward of hoops against of 30
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      When the Swiss "golf-swiss" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the Swiss "Sam Someone" is answered with net hoops of 20
+
+    # Sam and Chris have each won the one game they played, Sam by 20
+    # percentage points and Chris by 100, so Chris is ranked above, whatever
+    # hoops Sam carries forward.
+    Scenario: Hoops carried forward do not rank a player in an Advantage Swiss
+      Given "Sam Someone" has been given a carry forward of hoops for of 100
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      And "Chris Third" has beaten "Alex Another" 3 of 3 to 0 of 3 in the competition
+      When the Swiss "golf-swiss" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the first player of the Swiss ranked is "Chris Third"
+      And the second player of the Swiss ranked is "Sam Someone"
+
+    Scenario: Game wins carried forward still count in an Advantage Swiss
+      Given "Sam Someone" has been given a carry forward of game wins of 2
+      When the Swiss "golf-swiss" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the Swiss "Sam Someone" is answered with 2 games won
