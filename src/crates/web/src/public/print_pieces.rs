@@ -9,8 +9,9 @@
 //! laying the page out for the printer, and the page it prints is the one as they leave it.
 //!
 //! A block's grid has the column of players' names again at the left of every piece, since a score
-//! with no name beside it says whose it is to no one. A knockout is cut between one round and the
-//! next, and a round is never cut. The pieces start on pages of their own (site.css).
+//! with no name beside it says whose it is to no one, and is never cut between columns one heading
+//! spans, as its carry forward's does, since apart from that heading they say nothing. A knockout is
+//! cut between one round and the next, and a round is never cut. The pieces start on pages of their own (site.css).
 //!
 //! What the paper is wide enough for is the stylesheet's --print-width, which is less than the
 //! narrowest paper a page is likely to be printed on, with the margins it leaves, since the page
@@ -74,35 +75,101 @@ pub const PRINT_PIECES_SCRIPT: &str = r#"          <script>
                 });
               };
 
-              // A grid is drawn with a cell to every column of every row. One
-              // that is not, as a row that spans, is left whole: cut by the
-              // first row's columns it would put cells in the wrong ones, or
-              // fail, and a wide page that is cut off is no worse than before.
+              // A grid is drawn with a cell to every column of every row, a
+              // cell that spans counting for each column it spans, as the
+              // heading of a block's carry forward does. One that is not, as a
+              // cell that spans rows, is left whole: cut by its columns it
+              // would put cells in the wrong ones, or fail, and a wide page
+              // that is cut off is no worse than before.
+              var spanOf = function (row) {
+                return Array.prototype.reduce.call(row.cells, function (sum, cell) {
+                  return cell.rowSpan === 1 ? sum + cell.colSpan : NaN;
+                }, 0);
+              };
+
               var isSquare = function (table) {
-                var count = table.rows[0].cells.length;
+                var count = spanOf(table.rows[0]);
                 return Array.prototype.every.call(table.rows, function (row) {
-                  return row.cells.length === count;
+                  return spanOf(row) === count;
                 });
+              };
+
+              // The column each cell of the row starts at.
+              var startsOf = function (row) {
+                var at = 0;
+                return Array.prototype.map.call(row.cells, function (cell) {
+                  var start = at;
+                  at += cell.colSpan;
+                  return start;
+                });
+              };
+
+              // The grid's columns in the groups that are never cut apart: a
+              // column alone, or every column a cell spans, so that a heading
+              // over several columns, as the carry forward's, is never cut
+              // from them, as a knockout's round is never cut. Each group is
+              // the columns it holds, from the first.
+              var groupsOf = function (table) {
+                var ends = [];
+                each.call(table.rows, function (row) {
+                  var starts = startsOf(row);
+                  each.call(row.cells, function (cell, at) {
+                    var end = starts[at] + cell.colSpan;
+                    ends[starts[at]] = Math.max(ends[starts[at]] || 0, end);
+                  });
+                });
+                var groups = [];
+                var column = 0;
+                while (column < ends.length) {
+                  var end = ends[column];
+                  var group = [];
+                  for (; column < end; column += 1) {
+                    end = Math.max(end, ends[column] || 0);
+                    group.push(column);
+                  }
+                  groups.push(group);
+                }
+                return groups;
               };
 
               var cutGrid = function (table, room) {
                 if (!isSquare(table)) return;
-                var widths = Array.prototype.map.call(table.rows[0].cells, widthOf);
-                var runs = runsOf(widths.slice(1), widths[0], room);
+                // Widths are read from a row with a cell to each column, which
+                // the last always is, being a player's.
+                var last = table.rows[table.rows.length - 1];
+                var widths = Array.prototype.map.call(last.cells, widthOf);
+                var groups = groupsOf(table);
+                var names = groups[0];
+                var rest = groups.slice(1);
+                var sum = function (columns) {
+                  return columns.reduce(function (total, column) {
+                    return total + widths[column];
+                  }, 0);
+                };
+                var runs = runsOf(rest.map(sum), sum(names), room);
                 if (runs.length < 2) return;
-                var pieces = runs.map(function (columns) {
+                var pieces = runs.map(function (run) {
+                  var kept = {};
+                  names.forEach(function (column) {
+                    kept[column] = true;
+                  });
+                  run.forEach(function (at) {
+                    rest[at].forEach(function (column) {
+                      kept[column] = true;
+                    });
+                  });
                   var copy = table.cloneNode(false);
                   each.call(table.children, function (section) {
-                    var kept = section.cloneNode(false);
+                    var keptSection = section.cloneNode(false);
                     each.call(section.rows, function (row) {
                       var line = row.cloneNode(false);
-                      line.appendChild(row.cells[0].cloneNode(true));
-                      columns.forEach(function (at) {
-                        line.appendChild(row.cells[at + 1].cloneNode(true));
+                      var starts = startsOf(row);
+                      each.call(row.cells, function (cell, at) {
+                        if (kept[starts[at]]) line.appendChild(cell.cloneNode(true));
                       });
-                      kept.appendChild(line);
+                      keptSection.appendChild(line);
                     });
-                    copy.appendChild(kept);
+                    copy.appendChild(keptSection);
                   });
                   var scroll = document.createElement("div");
                   scroll.className = "block-grid-scroll";

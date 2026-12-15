@@ -200,11 +200,19 @@ Feature: A reader searches the website for tournaments, players and competitions
   Rule: The page names itself in the header, beneath the site's name
 
     As a tournament's pages name it there (`layout.feature`), and not in the
-    content, which begins with what was found.
+    content, which begins with what was found. As the tournament's name does,
+    the page's name scrolls away with the page, beneath the pinned bar rather
+    than in it, so that the pinned bar is the same one row on every page.
 
     Scenario: The header names the page
       When the page at "/search" is opened
       Then the header names the page "Search"
+
+    Scenario: The page named in the header scrolls away with the page
+      Given a viewport 1200 pixels wide and 400 pixels high
+      And the page at "/search?q=spring" is open
+      When the page is scrolled to its bottom
+      Then the page named in the header is out of sight
 
     Scenario: The content does not begin with the page's name
       When the page at "/search?q=spring" is opened

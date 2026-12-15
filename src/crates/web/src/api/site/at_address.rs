@@ -20,7 +20,7 @@ use croquetscores_application::operations::tournaments::competition_page::{
 use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournament;
 use croquetscores_application::operations::tournaments::team_page::TeamPage;
 use croquetscores_application::operations::tournaments::tournament_page::{
-    PartInTournament, TournamentPage,
+    PartInTournament, TournamentPage, WhyLeftOut,
 };
 use croquetscores_application::operations::tournaments::tournament_to_change::{
     ChangingTournament, TournamentToChange,
@@ -198,6 +198,20 @@ async fn tournament_page(
         PartInTournament::Scorer => "scorer",
         PartInTournament::RankingOfficer => "rankingOfficer",
     };
+    // Each reason by a word of its own, which the Rankings tab says in the reader's language.
+    let left_out: Vec<Value> = paged
+        .left_out_of_world_rankings
+        .iter()
+        .map(|competition| {
+            let why = match competition.why {
+                WhyLeftOut::Handicap => "handicap",
+                WhyLeftOut::DrawsAllowed => "drawsAllowed",
+                WhyLeftOut::Advantage => "advantage",
+                WhyLeftOut::SaidNotTo => "saidNotTo",
+            };
+            json!({ "id": competition.id, "name": competition.name, "why": why })
+        })
+        .collect();
     Ok(not_to_keep(
         StatusCode::OK,
         &said_of(vec![
@@ -219,6 +233,7 @@ async fn tournament_page(
                 json!(paged.counts_towards_world_rankings),
             ),
             ("mayDelete", json!(paged.may_delete)),
+            ("leftOutOfWorldRankings", Value::Array(left_out)),
         ]),
     ))
 }

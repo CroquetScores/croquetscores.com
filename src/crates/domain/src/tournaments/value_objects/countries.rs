@@ -5,9 +5,9 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::LazyLock;
 
-use super::country::{Country, CountryError};
+use super::country::{Country, CountryError, OnceGivenRefusal};
 use super::country_names::COUNTRY_NAMES;
-use super::country_regions::COUNTRY_REGIONS;
+use super::country_regions::{COUNTRY_REGIONS, REGION_CODES_ONCE_GIVEN};
 use super::flags::Flags;
 use crate::text::trim;
 use crate::text::unicode::case::lowercase;
@@ -23,6 +23,12 @@ pub enum CountriesCode {
     SameCodeTwice,
     /// Regions are given for a code no country has.
     RegionsForNoCountry,
+    /// A code a region was once known by is still one of the country's regions.
+    FormerCodeStillARegion,
+    /// A code a region was once known by is given for a region the country does not have.
+    FormerCodeForNoRegion,
+    /// A code a region was once known by is given twice for one country.
+    FormerCodeGivenTwice,
 }
 
 impl Code for CountriesCode {
@@ -31,6 +37,9 @@ impl Code for CountriesCode {
             Self::NoFlag => "Countries.NoFlag",
             Self::SameCodeTwice => "Countries.SameCodeTwice",
             Self::RegionsForNoCountry => "Countries.RegionsForNoCountry",
+            Self::FormerCodeStillARegion => "Countries.FormerCodeStillARegion",
+            Self::FormerCodeForNoRegion => "Countries.FormerCodeForNoRegion",
+            Self::FormerCodeGivenTwice => "Countries.FormerCodeGivenTwice",
         }
     }
 }
@@ -66,6 +75,9 @@ impl std::error::Error for CountriesError {}
 /// A region's code and name, as they are given.
 pub type RegionGiven<'a> = (&'a str, &'a str);
 
+/// A code a region was once known by, and the code of the region it is part of now.
+pub type OnceGiven<'a> = (&'a str, &'a str);
+
 // Taken as a flag's name is, so that regions given for "AU" are Australia's.
 fn as_country_code(code: &str) -> String {
     lowercase(trim(code))
@@ -79,13 +91,15 @@ pub struct Countries {
 }
 
 impl Countries {
-    /// A country for each of `names`, made from the flag among `flags` its code names and
-    /// divided into the regions `regions` gives for that code.
+    /// A country for each of `names`, made from the flag among `flags` its code names,
+    /// divided into the regions `regions` gives for that code, and finding them too by the
+    /// codes `once_given` gives for that code.
     ///
     /// # Errors
     ///
-    /// The first code no flag has, the first code named twice, the first regions given for
-    /// a code no country has, or the first name or region that cannot be a country's.
+    /// The first code no flag has, the first code named twice, the first regions or codes
+    /// once given for a code no country has, the first code once given that cannot be kept,
+    /// or the first name or region that cannot be a country's.
     ///
     /// # Panics
     ///
@@ -94,6 +108,7 @@ impl Countries {
         flags: &Flags,
         names: &[(&str, &str)],
         regions: &[(&str, &[RegionGiven<'_>])],
+        once_given: &[(&str, &[OnceGiven<'_>])],
     ) -> Result<Self, CountriesError> {
         let refuse = |code| CountriesError::Countries(ValidationError::of(code));
         // Regions given for one country more than once are put together, so that two with
@@ -132,6 +147,22 @@ impl Countries {
         {
             return Err(refuse(CountriesCode::RegionsForNoCountry));
         }
+        // Kept once every region is, since a code once given finds one of them. One given for a
+        // code no country has is refused as regions given for one are, and for the same reason.
+        for (code, given) in once_given {
+            let country = by_code
+                .get_mut(&as_country_code(code))
+                .ok_or_else(|| refuse(CountriesCode::RegionsForNoCountry))?;
+            for (former, now) in *given {
+                country.keep_once_given(former, now).map_err(|why| {
+                    refuse(match why {
+                        OnceGivenRefusal::StillARegion => CountriesCode::FormerCodeStillARegion,
+                        OnceGivenRefusal::ForNoRegion => CountriesCode::FormerCodeForNoRegion,
+                        OnceGivenRefusal::GivenTwice => CountriesCode::FormerCodeGivenTwice,
+                    })
+                })?;
+            }
+        }
         // In order as a reader looks for a name in a list, so that the Åland Islands come
         // among the countries beginning with A rather than after Zimbabwe, as comparing
         // the names character by character would put them. Where two are alike, in the
@@ -144,7 +175,7 @@ impl Countries {
     }
 
     /// The countries there are: one for every flag there is, each divided into the regions
-    /// written down for it.
+    /// written down for it, and finding them by the codes they were once known by.
     ///
     /// # Panics
     ///
@@ -154,8 +185,13 @@ impl Countries {
     #[must_use]
     pub fn there_are() -> &'static Self {
         static THERE_ARE: LazyLock<Countries> = LazyLock::new(|| {
-            Countries::new(Flags::there_are(), &COUNTRY_NAMES, &COUNTRY_REGIONS)
-                .expect("the countries there are are countries")
+            Countries::new(
+                Flags::there_are(),
+                &COUNTRY_NAMES,
+                &COUNTRY_REGIONS,
+                &REGION_CODES_ONCE_GIVEN,
+            )
+            .expect("the countries there are are countries")
         });
         &THERE_ARE
     }

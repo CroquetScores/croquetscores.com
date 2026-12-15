@@ -384,6 +384,7 @@ pub(crate) async fn month_of(
                 with_year: false,
                 this_year: None,
                 unsorted: false,
+                removed_at: None,
                 after: "",
             },
             &asked,

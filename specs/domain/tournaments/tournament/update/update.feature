@@ -179,6 +179,14 @@ Feature: Changing what a tournament is
       When the tournament is updated
       Then it is refused for breaking "Tournament.DrawnTestsWithoutTeams"
 
+    Scenario: Updating to a code a region was once known by puts it in the region it is part of now
+      Given a stream where a tournament was created in the country "es"
+      And it was created in the region "mad"
+      And the tournament is rebuilt from the stream
+      And the update puts it in the region "sev"
+      When the tournament is updated
+      Then the tournament is played in the region "and"
+
     Scenario: Updating to a region of another country is refused
       Given a stream where a tournament was created in the country "au"
       And it was created in the region "vic"
@@ -364,6 +372,10 @@ Feature: Changing what a tournament is
 
   Rule: An update that changes nothing records nothing
 
+    A tournament kept in one of Spain's provinces is already in the
+    province's community (`create.feature`), so an update that puts it there
+    changes nothing, and its creation is left saying the province.
+
     Scenario: Updating a tournament to what it already is records nothing
       Given a stream where a tournament was created as "Spring Open"
       And the tournament is rebuilt from the stream
@@ -377,6 +389,14 @@ Feature: Changing what a tournament is
       And the update calls it "Spring Open"
       When the tournament is updated
       Then it is not refused
+
+    Scenario: Updating a tournament kept in one of Spain's provinces to the province's community records nothing
+      Given a stream where a tournament was created in the country "es"
+      And it was created in the region "sev"
+      And the tournament is rebuilt from the stream
+      And the update puts it in the region "and"
+      When the tournament is updated
+      Then it has recorded 0 events
 
   Rule: A tournament kept before it could say whether it draws a level test says so with its first update
 

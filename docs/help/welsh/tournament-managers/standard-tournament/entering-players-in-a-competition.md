@@ -52,6 +52,8 @@ Mae **Cario ymlaen** yn dweud beth y mae chwaraewr yn ei ddod i gystadleuaeth o 
 
 Mae'r ddeialog yn gofyn am chwe chyfrif: gemau a enillwyd ac a gollwyd, gemau unigol a enillwyd ac a gollwyd, a chylchau dros ac yn erbyn. Mae pob cyfrif yn ddewisol. Nid yw cyfrif a adewir yn wag yn cario dim ymlaen, nad yw'r un peth â chario 0 ymlaen, fel bod pwy bynnag sy'n ei newid yn ddiweddarach yn ei weld fel y'i gadawyd. Pwyswch **Cadw** i gadw'r chwech.
 
+Ar grid y bloc, pryd bynnag y bydd unrhyw un yn y bloc yn cario rhywbeth ymlaen, dangosir yr hyn y mae pob chwaraewr yn ei gario mewn grŵp o golofnau ei hun dan y pennawd **Wedi'i gario ymlaen**, wrth ymyl y cyfansymiau y caiff ei gyfrif ynddynt, fel y gellir darllen yr hyn a chwaraewyd yn y bloc ar wahân. Dangosir cyfrif a gariwyd fel 0 fel 0, a gadewir un a adawyd yn wag yn wag. Mae'r hyn y mae chwaraewr a dynnodd yn ôl yn ei gario wedi'i groesi allan, fel ei gemau, gan nad yw'n cyfrif.
+
 ## Tynnu chwaraewr {#removing-a-player}
 
 Mae **Tynnu** yn tynnu allan chwaraewr a roddwyd i mewn trwy gamgymeriad. Mae'n parhau i fod yn un o chwaraewyr y twrnamaint, a chaiff ei gynnig eto yn y gwymplen, ond ni chedwir dim o'i le yn y gystadleuaeth, felly mae Tynnu yn gofyn yn gyntaf.

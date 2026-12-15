@@ -63,12 +63,12 @@ type EntryRow = (
     String,
     i32,
     bool,
-    i32,
-    i32,
-    i32,
-    i32,
-    i32,
-    i32,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
 );
 
 // A competition's id, then a game: its id, the winner and their score, the loser and theirs,
@@ -92,9 +92,8 @@ type GameRow = (
 const SHAPES: &str = "select competition_id, kind, best_of, tie_break
    from competitions where competition_id = any($1)";
 const ENTRIES: &str = "select competition_id, entry_id, tournament_player_id, position, withdrawn,
-        coalesce(carry_match_wins, 0), coalesce(carry_match_losses, 0),
-        coalesce(carry_game_wins, 0), coalesce(carry_game_losses, 0),
-        coalesce(carry_hoops_for, 0), coalesce(carry_hoops_against, 0)
+        carry_match_wins, carry_match_losses, carry_game_wins, carry_game_losses,
+        carry_hoops_for, carry_hoops_against
    from competition_entries where competition_id = any($1)
   order by competition_id, position";
 const GAMES: &str =
@@ -201,12 +200,12 @@ fn entries_of(rows: Vec<EntryRow>) -> HashMap<String, Vec<EntryKept>> {
                         order: i64::from(order),
                         withdrawn,
                         carried: Carried {
-                            match_wins: i64::from(match_wins),
-                            match_losses: i64::from(match_losses),
-                            game_wins: i64::from(game_wins),
-                            game_losses: i64::from(game_losses),
-                            hoops_for: i64::from(hoops_for),
-                            hoops_against: i64::from(hoops_against),
+                            match_wins: match_wins.map(i64::from),
+                            match_losses: match_losses.map(i64::from),
+                            game_wins: game_wins.map(i64::from),
+                            game_losses: game_losses.map(i64::from),
+                            hoops_for: hoops_for.map(i64::from),
+                            hoops_against: hoops_against.map(i64::from),
                         },
                     };
                     (competition, entry)

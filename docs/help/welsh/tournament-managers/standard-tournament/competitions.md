@@ -66,7 +66,7 @@ Pwyswch **Ychwanegu**. Caiff y gystadleuaeth ei hychwanegu, mae'r ddeialog yn dw
 
 ## Newid cystadleuaeth {#changing-a-competition}
 
-Mae **Golygu** yn agor yr un ddeialog ar y gystadleuaeth, dan y teitl Golygu cystadleuaeth, â'i henw, ei siâp a sut y caiff ei chwarae a'i chyfrif fel y maent. Ni ofynnir am ei math, gan na wneir bloc yn gystadleuaeth cnoc-owt trwy ei newid: caiff cystadleuaeth o'r math anghywir ei harchifo a'i hychwanegu eto. Pwyswch **Cadw** i gadw'r newid a chau'r ddeialog.
+Mae **Golygu** yn agor yr un ddeialog ar y gystadleuaeth, dan y teitl Golygu cystadleuaeth, â'i henw, ei siâp a sut y caiff ei chwarae a'i chyfrif fel y maent. Gofynnir am ei math hefyd, gan ddechrau ar ei math ei hun: gellir gwneud bloc, cnoc-owt neu Swisaidd yn unrhyw un o'r lleill trwy ei ddewis a rhoi'r siâp newydd, fel wrth ychwanegu, nes cadw gêm ynddi, gan gynnwys rhai wedi'u harchifo a rhai wedi tynnu'n ôl. Wedi hynny gwrthodir y newid. Mae cnoc-owt y collwyr yn cymryd ei chwaraewyr a'i lleoedd o gnoc-owt arall, felly ni ofynnir am ei math, ac mae cnoc-owt y mae un arall yn cymryd ei gollwyr yn cadw ei fath, hyd yn oed wedi archifo cnoc-owt y collwyr, gan y gellid ei adfer. Pwyswch **Cadw** i gadw'r newid a chau'r ddeialog.
 
 Mae gan gystadleuaeth cnoc-owt sydd â gêm chwaraewyr wedi'u gosod yn ei siart, a byddai newid i'w lleoedd yn eu symud, felly gwrthodir hynny unwaith y rhoddwyd gêm i mewn. Gellir newid yr orau o ar gyfer ei rowndiau o hyd.
 

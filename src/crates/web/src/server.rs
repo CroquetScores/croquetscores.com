@@ -227,6 +227,9 @@ use croquetscores_application::operations::tournaments::archive_tournament::Arch
 use croquetscores_application::operations::tournaments::change_commentary_title::{
     ChangeCommentaryTitleHandler, ChangeCommentaryTitleValidator,
 };
+use croquetscores_application::operations::tournaments::change_competition_kind::{
+    ChangeCompetitionKindHandler, ChangeCompetitionKindValidator,
+};
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::{
     ChangePlayerWorldRankingNameHandler, ChangePlayerWorldRankingNameValidator,
 };
@@ -2744,6 +2747,17 @@ fn give_the_api_its_players(application: &mut Application) -> Result<(), Refused
     application
         .validation
         .register_command(MovePlayerValidator)?;
+    application
+        .mediator
+        .handle_command(ChangeCompetitionKindHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+            Arc::clone(&games),
+        ))?;
+    application
+        .validation
+        .register_command(ChangeCompetitionKindValidator)?;
     application
         .mediator
         .handle_command(ArchivePlayerHandler::new(

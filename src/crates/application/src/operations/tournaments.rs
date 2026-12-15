@@ -20,6 +20,7 @@ pub mod archive_team;
 pub mod archive_team_player;
 pub mod archive_tournament;
 pub mod change_commentary_title;
+pub mod change_competition_kind;
 pub mod change_player_world_ranking_name;
 pub mod change_team_player_world_ranking_name;
 pub mod competition_games;
