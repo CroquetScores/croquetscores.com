@@ -4,7 +4,7 @@
 use croquetscores_domain::tournaments::competition::CompetitionPlayer;
 use cucumber::{given, then, when};
 
-use super::{Competitions, direction_named};
+use super::{Competitions, direction_named, place_named};
 
 /// Enters a bye in the competition, as its history.
 ///
@@ -27,6 +27,22 @@ fn a_bye_was_entered_in_it(world: &mut Competitions) {
 fn a_bye_is_entered(world: &mut Competitions) {
     let told = world.told();
     world.ask(|competition, by, at| competition.enter_bye(&told, by, at));
+}
+
+/// Asks the competition to enter a bye in the place named `place`.
+///
+/// # Panics
+///
+/// Where the competition cannot be rebuilt, as `Competitions::ask` says.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(regex = r"^a bye is entered in the (first|second|third|fourth|fifth) place$")]
+fn a_bye_is_entered_in_the_place(world: &mut Competitions, place: String) {
+    let place = i64::from(place_named(&place)) + 1;
+    let told = world.told();
+    world.ask(|competition, by, at| competition.enter_bye_in_place(place, &told, by, at));
 }
 
 /// Removes the bye with the order `order` from the competition, as its history.
@@ -66,6 +82,24 @@ fn the_bye_is_moved(world: &mut Competitions, order: i64, direction: String) {
     let direction = direction_named(&direction);
     let told = world.told();
     world.ask(|competition, by, at| competition.move_bye(order, direction, &told, by, at));
+}
+
+/// Asks the competition to put the bye with the order `order` in the place named `place`.
+///
+/// # Panics
+///
+/// Where the competition cannot be rebuilt, as `Competitions::ask` says.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(
+    regex = r"^the bye with the order (\d+) is put in the (first|second|third|fourth|fifth) place$"
+)]
+fn the_bye_is_put_in_the_place(world: &mut Competitions, order: i64, place: String) {
+    let place = i64::from(place_named(&place)) + 1;
+    let told = world.told();
+    world.ask(|competition, by, at| competition.place_bye(order, place, &told, by, at));
 }
 
 /// Checks that the competition has `count` byes.

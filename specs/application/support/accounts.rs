@@ -742,6 +742,11 @@ pub struct Tournaments {
     pub games_for_apps: Option<
         croquetscores_application::operations::tournaments::games_for_apps::GamesToTell,
     >,
+    /// Asking for the players of a competition for apps', in
+    /// `support/asking_for_players_for_apps.rs`: what the last asking told.
+    pub players_for_apps: Option<
+        croquetscores_application::operations::tournaments::players_for_apps::PlayersToTell,
+    >,
     /// Asking for a tournament for an app's, in `support/asking_for_tournaments_for_apps.rs`: the
     /// tournament last answered.
     pub for_apps: Option<

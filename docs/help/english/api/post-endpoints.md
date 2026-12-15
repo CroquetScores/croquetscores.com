@@ -101,11 +101,17 @@ Move it a place up or down in the tournament's list, or archive it, or restore i
 
 Enters one of the tournament's players in the competition. Takes `player`, the part of the tournament player's id after `tournament-player/`. Answers `201` with `id`, which is the player's id in the competition and not the tournament's.
 
+A knockout's bye is entered by sending `player` as `00000000-0000-0000-0000-000000000000`.
+
+It may also take `place`, a whole number from 1: the player or bye is put in that place in the competition's order, and whoever was there and everyone after them come one place later. Without it, a player goes where their order in the tournament puts them and a bye goes last. A place that is not a whole number from 1 is refused with `Request.Invalid`, and a place past the one after the last entered with `Competition.NoSuchPlace`. To make a draw exactly as it is meant, enter each player and bye in order, each with its place.
+
 ### Move, withdraw, bring back or remove a player {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@ Enters one of the tournament's players in the competition. Takes `player`, the p
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-Move a player a place up or down, withdraw them, reverse their withdrawal, or take them out of the competition. The `player` is the part of their id in the competition after `competition-player/`. They take no body and answer `204`.
+Move a player a place up or down, put them in another place, withdraw them, reverse their withdrawal, or take them out of the competition. The `player` is the part of their id in the competition after `competition-player/`. They take no body and answer `204`.
+
+`move` puts the player or bye in the place `place` names, a whole number from 1, counting every player and bye in the competition's order, withdrawn players among them, as [the competition's players](get-endpoints.md#competition-players) list them. A place that is not a whole number from 1 is refused with `Request.Invalid`, and a place past the last with `Competition.NoSuchPlace`.
 
 Every bye in a competition has the same id, so a bye is told apart by `order`, a whole number added to the address as `?order=2`. Anything else is refused with `Request.Invalid`.
 

@@ -101,11 +101,17 @@ Pārvieto tās vienu vietu uz augšu vai uz leju turnīra sarakstā vai arhivē,
 
 Pieteic sacensībām vienu no turnīra spēlētājiem. Pieņem `player`, turnīra spēlētāja id daļu aiz `tournament-player/`. Atbild ar `201` ar `id`, kas ir spēlētāja id sacensībās, nevis turnīrā.
 
+Izslēgšanas sacensību bye piesaka, nosūtot `player` kā `00000000-0000-0000-0000-000000000000`.
+
+Tas var pieņemt arī `place`, veselu skaitli no 1: spēlētāju vai bye ieliek šajā vietā sacensību secībā, un tas, kas tur bija, un visi pēc viņa pārvietojas vienu vietu tālāk. Bez tā spēlētājs nonāk tur, kur viņu noliek viņa secība turnīrā, un bye nonāk pēdējais. Vieta, kas nav vesels skaitlis no 1, tiek noraidīta ar `Request.Invalid`, un vieta aiz tās, kas seko pēdējam pieteiktajam, ar `Competition.NoSuchPlace`. Lai izlozi izveidotu tieši tādu, kāda tā domāta, piesakiet katru spēlētāju un bye pēc kārtas, katru ar savu vietu.
+
 ### Pārvietot, izstāties, atgriezt vai noņemt spēlētāju {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@ Pieteic sacensībām vienu no turnīra spēlētājiem. Pieņem `player`, turnīr
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-Pārvieto spēlētāju vienu vietu uz augšu vai uz leju, liek viņam izstāties, atceļ viņa izstāšanos vai izņem viņu no sacensībām. `player` ir viņa id daļa sacensībās aiz `competition-player/`. Nepieņem pamattekstu un atbild ar `204`.
+Pārvieto spēlētāju vienu vietu uz augšu vai uz leju, ieliek viņu citā vietā, liek viņam izstāties, atceļ viņa izstāšanos vai izņem viņu no sacensībām. `player` ir viņa id daļa sacensībās aiz `competition-player/`. Nepieņem pamattekstu un atbild ar `204`.
+
+`move` ieliek spēlētāju vai bye vietā, ko nosauc `place`, vesels skaitlis no 1, skaitot katru spēlētāju un bye sacensību secībā, arī izstājušos spēlētājus, kā tos uzskaita [sacensību spēlētāji](get-endpoints.md#competition-players). Vieta, kas nav vesels skaitlis no 1, tiek noraidīta ar `Request.Invalid`, un vieta aiz pēdējās ar `Competition.NoSuchPlace`.
 
 Katram bye sacensībās ir tas pats id, tāpēc bye atšķir pēc `order`, vesela skaitļa, ko adresei pievieno kā `?order=2`. Jebkas cits tiek noraidīts ar `Request.Invalid`.
 

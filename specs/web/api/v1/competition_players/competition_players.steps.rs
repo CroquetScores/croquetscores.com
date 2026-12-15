@@ -37,6 +37,57 @@ async fn the_player_is_put_into(
     told(world, Method::POST, &path, Some(body)).await;
 }
 
+// Every bye is the tournament player whose every digit is 0.
+const BYE: &str = "00000000-0000-0000-0000-000000000000";
+
+async fn a_bye_put_into(world: &mut WebWorld, place: Value, competition: &str, tournament: &str) {
+    let path = format!(
+        "{}/players",
+        competition_at(world, competition, tournament, "/api/v1")
+    );
+    let body = json!({ "player": BYE, "place": place });
+    told(world, Method::POST, &path, Some(body)).await;
+}
+
+#[given(
+    regex = r#"^a bye is put into the (first|second|third|fourth|fifth) place of "([^"]*)" of "([^"]*)"$"#
+)]
+#[when(
+    regex = r#"^a bye is put into the (first|second|third|fourth|fifth) place of "([^"]*)" of "([^"]*)"$"#
+)]
+async fn a_bye_is_put_into_the_place(
+    world: &mut WebWorld,
+    ordinal: String,
+    competition: String,
+    tournament: String,
+) {
+    let place = match ordinal.as_str() {
+        "first" => 1,
+        "second" => 2,
+        "third" => 3,
+        "fourth" => 4,
+        "fifth" => 5,
+        _ => unreachable!("the step's pattern allows no other"),
+    };
+    a_bye_put_into(world, json!(place), &competition, &tournament).await;
+}
+
+// The place as it was typed: a number where it reads as one, so that a fraction or a 0 is sent as
+// a number an app might send, and text where it does not.
+#[when(expr = "a bye is put into the place {string} of {string} of {string}")]
+async fn a_bye_is_put_into_the_place_written(
+    world: &mut WebWorld,
+    place: String,
+    competition: String,
+    tournament: String,
+) {
+    let sent = serde_json::from_str::<Value>(&place)
+        .ok()
+        .filter(Value::is_number)
+        .unwrap_or(Value::String(place));
+    a_bye_put_into(world, sent, &competition, &tournament).await;
+}
+
 #[when(expr = "the player {string} is put into {string} of {string} at the address it was at")]
 async fn the_player_is_put_into_at_the_address_it_was_at(
     world: &mut WebWorld,

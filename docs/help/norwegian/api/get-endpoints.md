@@ -63,7 +63,13 @@ Svarer med `countries`, hvert med `code` (som `au`), `name` og `regions`, hver m
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Sier konkurransens `name`, `kind`, `href`, `uri` og `changedAt`, og hvor API-et forteller om partiene dens (`games`) og, for en blokk og en sveitsisk, som er de eneste som har det, om stillingen (`standings`).
+Sier konkurransens `name`, `kind`, `href`, `uri` og `changedAt`, og hvor API-et forteller om partiene dens (`games`), om spillerne dens (`players`), som en test ikke sier fordi spillerne dens er lagenes, og, for en blokk og en sveitsisk, som er de eneste som har det, om stillingen (`standings`).
+
+## En konkurranses spillere {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Sier konkurransen og `players`, hver spiller og bye i konkurransens rekkefølge, som i en utslagsturnering er trekningen dens. Hver sier sin `place`, der den første er 1, og trukne spillere og byes telles med; `id`, id-en i konkurransen; `bye`, om det er en bye; `tournamentPlayerId` og `name` (`null` for en bye); `withdrawn`; og `order`. Hver bye har den samme id-en, så det er `order` som navngir den for [handlingene på en konkurranses spillere](post-endpoints.md#competition-player-actions).
 
 ## Stillingen i en blokk eller en sveitsisk {#standings}
 

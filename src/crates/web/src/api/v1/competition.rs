@@ -3,8 +3,9 @@
 //! (tournaments.rs): the tournament and the competition are named by the part of their ids after
 //! their kind, and an answer says whether it has changed, by its mark or by its date.
 //!
-//! Its games (games.feature) and its standings (standings.feature) are answered at `.../games`
-//! and `.../standings` by the same steps ([`answering`]).
+//! Its games (games.feature), its players (players.feature) and its standings (standings.feature)
+//! are answered at `.../games`, `.../players` and `.../standings` by the same steps
+//! ([`answering`]). Entering a player at `.../players` is `competition_players.rs`.
 
 use std::sync::Arc;
 
@@ -23,6 +24,9 @@ use croquetscores_application::operations::tournaments::games_for_apps::{
 use croquetscores_application::operations::tournaments::games_to_tell::{
     SideOfGameToTell, WhoPlayed,
 };
+use croquetscores_application::operations::tournaments::players_for_apps::{
+    PlayerForApps, PlayersForApps, PlayersToTell,
+};
 use croquetscores_application::operations::tournaments::standings_for_apps::{
     StandingForApps, StandingsForApps, StandingsToTell,
 };
@@ -33,7 +37,7 @@ use croquetscores_domain::refused::Refused;
 
 use crate::api::v1::api_key::refuse_key;
 use crate::api::v1::conditional::{marked, object, or_null, send_conditionally_by_date, text};
-use crate::api::v1::hrefs::{competition_href, games_href, standings_href, uri_of};
+use crate::api::v1::hrefs::{competition_href, games_href, players_href, standings_href, uri_of};
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted};
 use crate::api::v1::{admitted, refusal, with_headers};
 use crate::errors::Failed;
@@ -208,8 +212,9 @@ pub async fn competition(
 }
 
 // The competition as the API says it: where the site shows it, and where the API tells of its
-// games, which every competition has, and of its standings, which only a block and a Swiss have,
-// so that a competition that has none says none.
+// games, which every competition has, of its players, which a test has none of since they are its
+// teams', and of its standings, which only a block and a Swiss have, so that a competition that
+// has none says none.
 fn competition_said(read: &CompetitionToTell, named: &Named) -> (String, ReadOnlyDate) {
     let mut fields = head_of(&read.competition, named);
     fields.push(("uri", text(&uri_of(&read.address))));
@@ -217,6 +222,12 @@ fn competition_said(read: &CompetitionToTell, named: &Named) -> (String, ReadOnl
         "games",
         text(&games_href(&named.tournament, &named.competition)),
     ));
+    if read.competition.kind != "test" {
+        fields.push((
+            "players",
+            text(&players_href(&named.tournament, &named.competition)),
+        ));
+    }
     if matches!(read.competition.kind.as_str(), "block" | "swiss") {
         fields.push((
             "standings",
@@ -315,6 +326,62 @@ fn player_of(player: &WhoPlayed) -> String {
     object(&[
         ("playerId", text(&player.player_id)),
         ("name", text(&player.name)),
+    ])
+}
+
+/// The players and byes of the competition the address names, in its order, each with their place.
+///
+/// # Panics
+///
+/// Where the request was never placed on a website, as `website_of` says; or where the mediator
+/// does, as `Mediator::query` says.
+pub async fn players(
+    State(mediator): State<Arc<Mediator>>,
+    Extension(allowances): Extension<Arc<Allowances>>,
+    ids: Result<Path<(String, String)>, PathRejection>,
+    request: Request,
+) -> Response {
+    answering(
+        &mediator,
+        &allowances,
+        ids,
+        request,
+        "PlayersForApps",
+        |asking| PlayersForApps {
+            website: asking.website,
+            tournament: asking.tournament,
+            competition: asking.competition,
+        },
+        players_said,
+    )
+    .await
+}
+
+// The players as the API says them: the competition first, then each player and bye, in the
+// competition's order, with a mark of itself.
+fn players_said(read: &PlayersToTell, named: &Named) -> (String, ReadOnlyDate) {
+    let fields = vec![
+        ("competition", object(&head_of(&read.competition, named))),
+        ("players", list(&read.players, entry_of)),
+    ];
+    (object(&fields), read.competition.changed_at)
+}
+
+// One player or bye, in a fixed order. A bye is nobody, so it names no tournament player and has
+// no name, and it says its order, which is what names it to the actions on a competition's
+// players, every bye having the same id.
+fn entry_of(player: &PlayerForApps) -> String {
+    marked(&[
+        ("place", player.place.to_string()),
+        ("id", text(&player.id)),
+        ("bye", player.bye.to_string()),
+        (
+            "tournamentPlayerId",
+            or_null(player.tournament_player_id.as_deref().map(text)),
+        ),
+        ("name", or_null(player.name.as_deref().map(text))),
+        ("withdrawn", player.withdrawn.to_string()),
+        ("order", player.order.to_string()),
     ])
 }
 

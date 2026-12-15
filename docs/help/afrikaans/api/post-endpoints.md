@@ -101,11 +101,17 @@ Skuif dit een plek op of af in die toernooi se lys, of argiveer dit, of herstel 
 
 Skryf een van die toernooi se spelers in die kompetisie in. Neem `player`, die deel van die toernooispeler se id ná `tournament-player/`. Antwoord met `201` met `id`, wat die speler se id in die kompetisie is en nie die toernooi s'n nie.
 
+'n Uitklopkompetisie se bye word ingeskryf deur `player` as `00000000-0000-0000-0000-000000000000` te stuur.
+
+Dit kan ook `place` neem, 'n heelgetal vanaf 1: die speler of bye word in daardie plek in die kompetisie se volgorde gesit, en wie ook al daar was en almal ná hulle skuif een plek later. Daarsonder gaan 'n speler waar hul volgorde in die toernooi hulle plaas, en 'n bye gaan laaste. 'n Plek wat nie 'n heelgetal vanaf 1 is nie, word met `Request.Invalid` geweier, en 'n plek verby die een ná die laaste ingeskrewene met `Competition.NoSuchPlace`. Om 'n loting presies te maak soos dit bedoel is, skryf elke speler en bye in volgorde in, elkeen met sy plek.
+
 ### Skuif, onttrek, bring terug of verwyder 'n speler {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@ Skryf een van die toernooi se spelers in die kompetisie in. Neem `player`, die d
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-Skuif 'n speler een plek op of af, onttrek hulle, keer hul onttrekking om, of neem hulle uit die kompetisie. Die `player` is die deel van hul id in die kompetisie wat ná `competition-player/` kom. Hulle neem geen liggaam nie en antwoord met `204`.
+Skuif 'n speler een plek op of af, sit hulle in 'n ander plek, onttrek hulle, keer hul onttrekking om, of neem hulle uit die kompetisie. Die `player` is die deel van hul id in die kompetisie wat ná `competition-player/` kom. Hulle neem geen liggaam nie en antwoord met `204`.
+
+`move` sit die speler of bye in die plek wat `place` noem, 'n heelgetal vanaf 1, met elke speler en bye in die kompetisie se volgorde meegetel, onttrekte spelers ook, soos [die kompetisie se spelers](get-endpoints.md#competition-players) hulle lys. 'n Plek wat nie 'n heelgetal vanaf 1 is nie, word met `Request.Invalid` geweier, en 'n plek verby die laaste met `Competition.NoSuchPlace`.
 
 Elke bye in 'n kompetisie het dieselfde id, so 'n bye word onderskei deur `order`, 'n heelgetal wat as `?order=2` by die adres gevoeg word. Enigiets anders word met `Request.Invalid` geweier.
 

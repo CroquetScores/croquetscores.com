@@ -268,6 +268,7 @@ use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
 use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::players_for_apps::PlayersForAppsHandler;
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
@@ -2347,6 +2348,13 @@ fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> 
         Arc::clone(&pages) as _,
         Arc::new(CompetitionGames::new(Arc::clone(&application.unit_of_work))),
     ))?;
+    application
+        .mediator
+        .handle_query(PlayersForAppsHandler::new(
+            Arc::clone(&contents),
+            Arc::clone(&pages) as _,
+            Arc::new(CompetitionGames::new(Arc::clone(&application.unit_of_work))),
+        ))?;
     application
         .mediator
         .handle_query(StandingsForAppsHandler::new(
