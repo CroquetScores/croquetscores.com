@@ -98,18 +98,18 @@ Feature: Following the rankings' rename of a world ranking player
     Scenario: Nobody tied to the world ranking player renamed records nothing
       Given the tournament is rebuilt from the stream
       When the rename of "ac-world-ranking-id/7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b" to "Keith Aitken" is followed
-      Then it has recorded nothing
+      Then it has recorded 0 events
 
     Scenario: A player who already has the new name records nothing
       Given the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" was followed
       And the tournament is rebuilt from the stream
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
-      Then it has recorded nothing
+      Then it has recorded 0 events
 
     Scenario: A name that is no world ranking name is followed by nobody
       Given the tournament is rebuilt from the stream
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to " " is followed
-      Then it has recorded nothing
+      Then it has recorded 0 events
 
   Rule: What is archived is left as it is
 
@@ -117,10 +117,10 @@ Feature: Following the rankings' rename of a world ranking player
       Given the player "K. Aiton" was archived
       And the tournament is rebuilt from the stream
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
-      Then it has recorded nothing
+      Then it has recorded 0 events
 
     Scenario: A player of an archived tournament keeps the old name
       Given it was archived
       And the tournament is rebuilt from the stream
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
-      Then it has recorded nothing
+      Then it has recorded 0 events

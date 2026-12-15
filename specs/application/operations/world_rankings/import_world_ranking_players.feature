@@ -53,7 +53,7 @@ Feature: Importing the players the world rankings know
   and with a fake of the world rankings' site in place of the real one.
 
   Background:
-    Given the application's accounts
+    Given the application's tournaments
     And the moment "2026-10-08T10:00:00Z"
     And "admin@example.com" has an account, confirmed
     And "admin@example.com" has been given the role "Administrator"
@@ -228,7 +228,8 @@ Feature: Importing the players the world rankings know
       And "organiser@example.com" has added the team "Australia"
       And the player is to have the world ranking name "Keith Aiton"
       And the player is to be tied to the world ranking player "Keith Aiton"
-      And "organiser@example.com" has added the player "K. Aiton" to the team
+      And the player's name is to be "K. Aiton"
+      And "organiser@example.com" has added the player described to the team
       And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
       Then the team's player "K. Aiton" has the world ranking name "Keith Aitken"

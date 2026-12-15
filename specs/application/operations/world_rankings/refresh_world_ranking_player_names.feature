@@ -27,7 +27,7 @@ Feature: Refreshing the names the world rankings know
   and with a fake of the world rankings' site in place of the real one.
 
   Background:
-    Given the application's accounts
+    Given the application's tournaments
     And the moment "2026-10-08T10:00:00Z"
     And a fake of the world rankings
     And the administrator of the site is at "administrator@example.com"

@@ -39,13 +39,13 @@ Feature: Following the rankings' rename of a world ranking player a player in a 
       Given the player "K. Aiton" of the team "Australia" was archived
       And the tournament is rebuilt from the stream
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
-      Then it has recorded nothing
+      Then it has recorded 0 events
 
     Scenario: A player of an archived team keeps the old name
       Given the team "Australia" was archived
       And the tournament is rebuilt from the stream
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
-      Then it has recorded nothing
+      Then it has recorded 0 events
 
     Scenario: A tournament rebuilt after the rename of a player in a team was followed has the new name
       Given the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" was followed
