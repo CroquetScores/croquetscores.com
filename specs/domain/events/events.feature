@@ -26,7 +26,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
   Rule: Each kind of event is known by the name it was kept under
 
-    78 kinds are known. A name is known whole and exactly: there is no kind
+    81 kinds are known. A name is known whole and exactly: there is no kind
     that is the same name in another case, or with a version that was never
     written. A name belongs to one kind and a kind has one name.
 
@@ -69,6 +69,9 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-knockout-updated              |
         | tournament-swiss-added                   |
         | tournament-swiss-updated                 |
+        | tournament-competition-made-block        |
+        | tournament-competition-made-knockout     |
+        | tournament-competition-made-swiss        |
         | tournament-manager-added                 |
         | tournament-manager-removed               |
         | tournament-scorer-added                  |
@@ -118,7 +121,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
     Scenario: The kinds known are the kinds there are
       When the kinds known are counted
-      Then there are 78 of them
+      Then there are 81 of them
 
     Scenario: Every kind is found under its own name
       When each kind is looked up by the name it is kept under
@@ -126,7 +129,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
     Scenario: No two kinds are kept under one name
       When the names of the kinds are counted
-      Then there are 78 different names
+      Then there are 81 different names
 
     Scenario Outline: A name nothing was kept under is refused
       Given the name "<name>"
@@ -190,6 +193,9 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-knockout-updated              |
         | tournament-swiss-added                   |
         | tournament-swiss-updated                 |
+        | tournament-competition-made-block        |
+        | tournament-competition-made-knockout     |
+        | tournament-competition-made-swiss        |
         | tournament-manager-added                 |
         | tournament-manager-removed               |
         | tournament-scorer-added                  |
@@ -239,7 +245,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
     Scenario: Every kind has an example
       When the examples are listed
-      Then there is an example for each of the 78 kinds
+      Then there is an example for each of the 81 kinds
 
     Scenario: Nothing else has one
       When the examples are listed
@@ -327,6 +333,9 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-knockout-updated |
         | tournament-swiss-added      |
         | tournament-swiss-updated    |
+        | tournament-competition-made-block    |
+        | tournament-competition-made-knockout |
+        | tournament-competition-made-swiss    |
         | tournament-test-added       |
         | tournament-test-updated     |
 
@@ -403,6 +412,9 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-created            | national     |
         | tournament-players-spaced-out | playerIds    |
         | tournament-knockout-added     | rounds       |
+        | tournament-competition-made-block    | advantage |
+        | tournament-competition-made-knockout | advantage |
+        | tournament-competition-made-swiss    | advantage |
         | account-signed-in             | createdBy    |
         | account-signed-in             | occurredAt   |
 

@@ -101,11 +101,17 @@ Maent yn ei symud i fyny neu i lawr un lle yn rhestr y twrnamaint, neu'n ei harc
 
 Mae'n rhoi un o chwaraewyr y twrnamaint yn y gystadleuaeth. Mae'n cymryd `player`, y rhan o id chwaraewr y twrnamaint sy'n dod ar ôl `tournament-player/`. Mae'n ateb `201` gydag `id`, sef id y chwaraewr yn y gystadleuaeth ac nid yn y twrnamaint.
 
+Rhoddir bye cnoc-owt i mewn drwy anfon `player` fel `00000000-0000-0000-0000-000000000000`.
+
+Gall hefyd gymryd `place`, cyfanrif o 1: rhoddir y chwaraewr neu'r bye yn y lle hwnnw yn nhrefn y gystadleuaeth, ac mae pwy bynnag oedd yno a phawb ar eu hôl yn symud un lle yn ddiweddarach. Hebddo, mae chwaraewr yn mynd lle mae ei drefn yn y twrnamaint yn ei roi, ac mae bye yn mynd yn olaf. Gwrthodir lle nad yw'n gyfanrif o 1 gyda `Request.Invalid`, a lle y tu hwnt i'r un ar ôl yr olaf a roddwyd i mewn gyda `Competition.NoSuchPlace`. I wneud tynnu yn union fel y bwriedir, rhowch bob chwaraewr a bye i mewn yn eu trefn, pob un gyda'i le.
+
 ### Symud, tynnu'n ôl, dod â chwaraewr yn ôl neu ei dynnu {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@ Mae'n rhoi un o chwaraewyr y twrnamaint yn y gystadleuaeth. Mae'n cymryd `player
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-Maent yn symud chwaraewr i fyny neu i lawr un lle, yn ei dynnu'n ôl, yn dadwneud ei dynnu'n ôl neu'n ei dynnu o'r gystadleuaeth. Y `player` yw'r rhan o'i id yn y gystadleuaeth sy'n dod ar ôl `competition-player/`. Nid ydynt yn cymryd corff ac maent yn ateb `204`.
+Maent yn symud chwaraewr i fyny neu i lawr un lle, yn ei roi mewn lle arall, yn ei dynnu'n ôl, yn dadwneud ei dynnu'n ôl neu'n ei dynnu o'r gystadleuaeth. Y `player` yw'r rhan o'i id yn y gystadleuaeth sy'n dod ar ôl `competition-player/`. Nid ydynt yn cymryd corff ac maent yn ateb `204`.
+
+Mae `move` yn rhoi'r chwaraewr neu'r bye yn y lle y mae `place` yn ei enwi, cyfanrif o 1, gan gyfrif pob chwaraewr a bye yn nhrefn y gystadleuaeth, gan gynnwys chwaraewyr sydd wedi tynnu'n ôl, fel y mae [chwaraewyr y gystadleuaeth](get-endpoints.md#competition-players) yn eu rhestru. Gwrthodir lle nad yw'n gyfanrif o 1 gyda `Request.Invalid`, a lle y tu hwnt i'r olaf gyda `Competition.NoSuchPlace`.
 
 Mae gan bob bye mewn cystadleuaeth yr un id, felly gwahaniaethir bye gan `order`, cyfanrif a ychwanegir at y cyfeiriad fel `?order=2`. Gwrthodir unrhyw beth arall gyda `Request.Invalid`.
 

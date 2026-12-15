@@ -7,7 +7,9 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;
-use croquetscores_domain::tournaments::tournament::{TournamentError, TournamentState};
+use croquetscores_domain::tournaments::tournament::{
+    CompetitionRules, TournamentError, TournamentState,
+};
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
@@ -86,6 +88,56 @@ pub struct TournamentAsPaged {
     pub counts_towards_world_rankings: bool,
     /// Whether the reader may delete it, telling its managers, as only an administrator may.
     pub may_delete: bool,
+    /// Its competitions in use that its rankings file leaves out, in the tournament's order, each
+    /// with why, so that a world ranking officer can tell one its manager left out by mistake
+    /// from one that cannot count. Empty where its sport has no world rankings, since then it has
+    /// no file to leave anything out of.
+    pub left_out_of_world_rankings: Vec<CompetitionLeftOut>,
+}
+
+/// A competition the rankings file leaves out, and why.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompetitionLeftOut {
+    /// Its id, as it is written, since two competitions may be called the same.
+    pub id: String,
+    /// What it is called.
+    pub name: String,
+    /// Why it is left out.
+    pub why: WhyLeftOut,
+}
+
+/// Why a competition does not count towards the world rankings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WhyLeftOut {
+    /// It is played under handicap, which cannot count.
+    Handicap,
+    /// It allows drawn results, which cannot count.
+    DrawsAllowed,
+    /// It is played as Advantage Golf Croquet, which cannot count.
+    Advantage,
+    /// It could count, and was said not to.
+    SaidNotTo,
+}
+
+impl WhyLeftOut {
+    // Whether a competition counts is what it was kept as (`world_rankings`), as the rankings file
+    // decides it, so that the two cannot disagree; the reason is only read once it does not. One
+    // that cannot count is given the reason it cannot before its being said not to, since a
+    // manager is never asked whether such a one counts. Where two reasons hold, only the first
+    // is given, since the Rankings tab says one reason to a competition.
+    fn of(rules: &CompetitionRules) -> Option<Self> {
+        if rules.world_rankings {
+            None
+        } else if rules.handicap {
+            Some(Self::Handicap)
+        } else if rules.draws_allowed {
+            Some(Self::DrawsAllowed)
+        } else if rules.advantage {
+            Some(Self::Advantage)
+        } else {
+            Some(Self::SaidNotTo)
+        }
+    }
 }
 
 impl Query for TournamentPage {
@@ -153,6 +205,22 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentPageHandler<E> {
         };
         unless_archived(&tournament)?;
         let sport = tournament.sport();
+        let left_out_of_world_rankings = if sport.counts_towards_world_rankings() {
+            tournament
+                .competitions()
+                .into_iter()
+                .filter(|competition| !competition.reference.archived())
+                .filter_map(|competition| {
+                    WhyLeftOut::of(&competition.rules).map(|why| CompetitionLeftOut {
+                        id: competition.reference.id().value().to_owned(),
+                        name: competition.reference.name().to_string(),
+                        why,
+                    })
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
         Ok(TournamentAsPaged {
             id: tournament.id().value().to_owned(),
             address: tournament.address().to_string(),
@@ -166,6 +234,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentPageHandler<E> {
             sport: sport.code().to_owned(),
             counts_towards_world_rankings: sport.counts_towards_world_rankings(),
             may_delete: matches!(reader, Asker::Administrator(_)),
+            left_out_of_world_rankings,
         })
     }
 }

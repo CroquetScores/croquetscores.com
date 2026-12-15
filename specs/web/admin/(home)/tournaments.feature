@@ -943,6 +943,34 @@ Feature: The admin lists the reader's tournaments
       When "Australia" is chosen as the country
       Then the tournament "Summer Open" is listed
 
+    Scenario: A tournament recorded in one of Spain's provinces offers the province's community
+      Given "organiser@example.com" has created the tournament "Winter Open"
+      And the tournament "Winter Open" starts on "2026-10-31"
+      And the tournament "Winter Open" is played in the country "es"
+      And the tournament "Winter Open" is played in the region "sev"
+      And the admin is open
+      When "Spain" is chosen as the country
+      Then the filter offers "Andalusia" as a region
+
+    Scenario: A tournament recorded in one of Spain's provinces does not offer the province
+      Given "organiser@example.com" has created the tournament "Winter Open"
+      And the tournament "Winter Open" starts on "2026-10-31"
+      And the tournament "Winter Open" is played in the country "es"
+      And the tournament "Winter Open" is played in the region "sev"
+      And the admin is open
+      When "Spain" is chosen as the country
+      Then the filter does not offer "Seville" as a region
+
+    Scenario: A community chosen lists a tournament recorded in one of its provinces
+      Given "organiser@example.com" has created the tournament "Winter Open"
+      And the tournament "Winter Open" starts on "2026-10-31"
+      And the tournament "Winter Open" is played in the country "es"
+      And the tournament "Winter Open" is played in the region "sev"
+      And the admin is open
+      And "Spain" is chosen as the country
+      When "Andalusia" is chosen as the region
+      Then the tournament "Winter Open" is listed
+
     Scenario: A sport the list holds is offered
       When the admin is opened
       Then the filter offers "Golf Croquet" as a sport

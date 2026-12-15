@@ -6,6 +6,8 @@
 
 ### Competitions
 
+- **A competition's kind can be changed until a game is kept in it.** **Edit** now asks the kind, so a block, a knockout or a Swiss can be made either of the others, with its new shape, rather than archived and added again. Once a game is kept in it, the change is refused. A losers knockout's kind is not offered.
+
 - **A walkover is asked about however it is written.** "wo", "walkover", "walk over" and "walk-over" in a score now open the dialog that asks whether to withdraw the opponent, as "w/o" did. Words that only contain the letters, such as "two" or "won", do not.
 
 - **The Scores tab shows Edit's pencil and Archive's trash can on a phone.** The buttons were drawn as empty boxes.

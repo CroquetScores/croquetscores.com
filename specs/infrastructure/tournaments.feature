@@ -58,6 +58,14 @@ Feature: The tournaments and competitions that every read model of tournaments i
       Then "Spring Open" is held as played in the country "nz"
       And "Spring Open" is held as played in the region "can"
 
+    Scenario: A tournament kept in one of Spain's provinces is held as played in the province's community
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be played in the country "es"
+      And "Spring Open" to be played in the region "sev"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the tournaments are read back
+      Then "Spring Open" is held as played in the region "and"
+
     Scenario: A tournament played in no region is held as played in none
       Given a tournament "Spring Open" to start on "2026-10-03"
       And "Spring Open" to be played in no region
@@ -351,6 +359,20 @@ Feature: The tournaments and competitions that every read model of tournaments i
     tables hold afterwards, because a rebuild that fails is rolled back with
     the transaction it ran in, which leaves the tables exactly as they were.
 
+    The tournaments held are made from the events as they are read now, so a
+    tournament kept in one of Spain's provinces is rebuilt as played in the
+    province's community, though its events still say the province.
+
+    Scenario: A tournament kept in one of Spain's provinces is rebuilt as played in the province's community
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be played in the country "es"
+      And "Spring Open" to be played in the region "sev"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the read model is rebuilt from the events
+      And the tournaments are read back
+      Then it is rebuilt without failing
+      And "Spring Open" is held as played in the region "and"
+
     Scenario: A tournament rebuilt keeps what it is now
       Given a tournament "Spring Open" to start on "2026-10-03"
       And "Spring Open" is created by the account for "organiser@example.com"
@@ -391,3 +413,45 @@ Feature: The tournaments and competitions that every read model of tournaments i
       And the tournaments are read back
       Then it is rebuilt without failing
       And 1 tournament is found
+
+  Rule: A migration moves what was held in Spain's provinces to their communities
+
+    Spain's regions were its provinces until they became its communities
+    (`countries.feature`), and the tournaments held before then are held with
+    the province they were recorded in. A migration moves each to the
+    province's community, so that the lists narrowed by a community find
+    them as soon as the site is deployed, with nobody having to remember to
+    rebuild the read models. It changes what is held and nothing else: the
+    events still say the province, and are read as the community.
+
+    Only Spain's tournaments are moved. Other countries have regions whose
+    codes are codes Spain's provinces had, as Argentina's Salta is "sal" where
+    Salamanca was, and those are left as they were.
+
+    Scenario: A tournament held in one of Spain's provinces is held in its community once migrated
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be played in the country "es"
+      And "Spring Open" to be played in the region "sev"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" is held as played in the region "sev", as it was before the migration
+      When the migration moving Spain's provinces to their communities is applied
+      And the tournaments are read back
+      Then "Spring Open" is held as played in the region "and"
+
+    Scenario: A tournament held in one of Spain's communities is left in it
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be played in the country "es"
+      And "Spring Open" to be played in the region "mad"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the migration moving Spain's provinces to their communities is applied
+      And the tournaments are read back
+      Then "Spring Open" is held as played in the region "mad"
+
+    Scenario: A tournament in another country is left in the region it was held in
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" to be played in the country "ar"
+      And "Spring Open" to be played in the region "sal"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the migration moving Spain's provinces to their communities is applied
+      And the tournaments are read back
+      Then "Spring Open" is held as played in the region "sal"

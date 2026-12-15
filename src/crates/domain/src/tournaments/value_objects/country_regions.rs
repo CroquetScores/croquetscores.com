@@ -3,7 +3,16 @@
 //! region codes are those first given. England was first given "en", Scotland "sc" and
 //! Wales "wa"; they are given here under the codes their flags are named by, since "sc" is
 //! the Seychelles. Every country not listed is its own one region. Written down once, as
-//! the list was first kept.
+//! the list was first kept, but for Spain's.
+//!
+//! Spain was listed by its provinces, and is listed now by its autonomous communities and its
+//! two autonomous cities, since that is how its croquet is organised and how its clubs are
+//! listed (issue 1511). Every province is wholly in one community, so each province's code is
+//! kept as a code once given, finding its community, and a tournament recorded with one is in
+//! that community without any event it was kept in being changed. A community that is one
+//! province keeps that province's code, and Valencia keeps the code of the province of
+//! Valencia that is in it; the others have codes no province had, so that no code means two
+//! places.
 
 /// A region's code and name.
 pub type RegionOf = (&'static str, &'static str);
@@ -619,56 +628,25 @@ pub const COUNTRY_REGIONS: [(&str, &[RegionOf]); 29] = [
     (
         "es",
         &[
-            ("ac", "A Coruña"),
-            ("ála", "Álava"),
-            ("alb", "Albacete"),
-            ("ali", "Alicante"),
-            ("alm", "Almería"),
+            ("and", "Andalusia"),
+            ("ara", "Aragon"),
             ("ast", "Asturias"),
-            ("ávi", "Ávila"),
-            ("bad", "Badajoz"),
             ("bi", "Balearic Islands"),
-            ("bar", "Barcelona"),
-            ("bis", "Biscay"),
-            ("bur", "Burgos"),
-            ("các", "Cáceres"),
-            ("cád", "Cádiz"),
+            ("bc", "Basque Country"),
+            ("ci", "Canary Islands"),
             ("can", "Cantabria"),
-            ("cas", "Castellón"),
-            ("cr", "Ciudad Real"),
-            ("cór", "Córdoba"),
-            ("cue", "Cuenca"),
-            ("gip", "Gipuzkoa"),
-            ("gir", "Girona"),
-            ("gra", "Granada"),
-            ("gua", "Guadalajara"),
-            ("hue", "Huelva"),
-            ("hue01", "Huesca"),
-            ("jaé", "Jaén"),
+            ("cal", "Castile and Leon"),
+            ("clm", "Castilla–La Mancha"),
+            ("cat", "Catalonia"),
+            ("ceu", "Ceuta"),
+            ("ext", "Extremadura"),
+            ("gal", "Galicia"),
             ("lr", "La Rioja"),
-            ("lp", "Las Palmas"),
-            ("leó", "León"),
-            ("lle", "Lleida"),
-            ("lug", "Lugo"),
             ("mad", "Madrid"),
-            ("mál", "Málaga"),
+            ("mel", "Melilla"),
             ("mur", "Murcia"),
             ("nav", "Navarre"),
-            ("our", "Ourense"),
-            ("pal", "Palencia"),
-            ("pon", "Pontevedra"),
-            ("sal", "Salamanca"),
-            ("scdt", "Santa Cruz de Tenerife"),
-            ("seg", "Segovia"),
-            ("sev", "Seville"),
-            ("sor", "Soria"),
-            ("tar", "Tarragona"),
-            ("ter", "Teruel"),
-            ("tol", "Toledo"),
             ("val", "Valencia"),
-            ("val01", "Valladolid"),
-            ("zam", "Zamora"),
-            ("zar", "Zaragoza"),
         ],
     ),
     (
@@ -811,3 +789,58 @@ pub const COUNTRY_REGIONS: [(&str, &[RegionOf]); 29] = [
         ],
     ),
 ];
+
+/// A code a region was once known by, and the code of the region it is part of now.
+pub type OnceGivenFor = (&'static str, &'static str);
+
+/// Each country's code and the codes its regions were once known by.
+pub const REGION_CODES_ONCE_GIVEN: [(&str, &[OnceGivenFor]); 1] = [(
+    "es",
+    // Spain's provinces, each to its community. Those whose community kept the province's own
+    // code, Asturias, the Balearic Islands, Cantabria, La Rioja, Madrid, Murcia, Navarre and
+    // Valencia, are left out: their codes are still regions' codes, and find them as such.
+    &[
+        ("ac", "gal"),
+        ("ála", "bc"),
+        ("alb", "clm"),
+        ("ali", "val"),
+        ("alm", "and"),
+        ("ávi", "cal"),
+        ("bad", "ext"),
+        ("bar", "cat"),
+        ("bis", "bc"),
+        ("bur", "cal"),
+        ("các", "ext"),
+        ("cád", "and"),
+        ("cas", "val"),
+        ("cr", "clm"),
+        ("cór", "and"),
+        ("cue", "clm"),
+        ("gip", "bc"),
+        ("gir", "cat"),
+        ("gra", "and"),
+        ("gua", "clm"),
+        ("hue", "and"),
+        ("hue01", "ara"),
+        ("jaé", "and"),
+        ("lp", "ci"),
+        ("leó", "cal"),
+        ("lle", "cat"),
+        ("lug", "gal"),
+        ("mál", "and"),
+        ("our", "gal"),
+        ("pal", "cal"),
+        ("pon", "gal"),
+        ("sal", "cal"),
+        ("scdt", "ci"),
+        ("seg", "cal"),
+        ("sev", "and"),
+        ("sor", "cal"),
+        ("tar", "cat"),
+        ("ter", "ara"),
+        ("tol", "clm"),
+        ("val01", "cal"),
+        ("zam", "cal"),
+        ("zar", "ara"),
+    ],
+)];

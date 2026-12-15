@@ -10,7 +10,7 @@ Feature: A competition's player is moved, withdrawn and removed through the API
   so it is named by its order as well, as `order` in the address.
 
   The action `move` puts a player or a bye straight into a place, named as
-  `place` in the address, a whole number counted from 1 among every entry in
+  `place` in the address, a whole number from 1 counted among every entry in
   the competition's order, byes and withdrawn players included, as the
   players of a competition are listed with their places
   (`competition/players.feature`). Whoever is there now, and those between,
@@ -224,24 +224,22 @@ Feature: A competition's player is moved, withdrawn and removed through the API
       Then the API answers 422
       And the API's code is "Competition.NoSuchPlace"
 
-    Scenario: A place before the first is refused
-      Given the caller is signed in as "organiser@example.com"
-      When the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in the place "0"
-      Then the API answers 422
-      And the API's code is "Competition.NoSuchPlace"
-
-  Rule: A place is named by a whole number
+  Rule: A place is named by a whole number from 1
 
     A place is read as strictly as a bye's order is, for the same reason: a
     word or a fraction taken for some other place would put the player where
-    nobody asked, and a move with no place has nowhere to go.
+    nobody asked, and a move with no place has nowhere to go. Places are
+    counted from 1, so 0 is no place at all and is refused as a word is, as
+    it is when entering (`competition_players.feature`); a place past the
+    last is a whole number from 1 that the competition does not have, and is
+    the competition's to refuse.
 
     Background:
       Given "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
       And "organiser@example.com" has entered the player "Ann Archer" in "Final Stage" of "Spring Open"
       And "organiser@example.com" has entered the player "Bob Bowler" in "Final Stage" of "Spring Open"
 
-    Scenario Outline: A place that is not a whole number is refused
+    Scenario Outline: A place that is not a whole number from 1 is refused
       Given the caller is signed in as "organiser@example.com"
       When the player "Bob Bowler" in "Final Stage" of "Spring Open" is put in the place "<place>"
       Then the API answers 422
@@ -251,6 +249,7 @@ Feature: A competition's player is moved, withdrawn and removed through the API
       Examples:
         | place |
         |       |
+        | 0     |
         | abc   |
         | 1.5   |
         | -1    |

@@ -101,11 +101,17 @@ Flytter den en plass opp eller ned i turneringens liste, eller arkiverer den, el
 
 Melder én av turneringens spillere på konkurransen. Tar `player`, den delen av turneringsspillerens id som står etter `tournament-player/`. Svarer `201` med `id`, som er spillerens id i konkurransen og ikke i turneringen.
 
+En bye i en utslagsturnering meldes på ved å sende `player` som `00000000-0000-0000-0000-000000000000`.
+
+Det kan også ta `place`, et heltall fra 1: spilleren eller byen settes på den plassen i konkurransens rekkefølge, og den som var der og alle etter dem kommer én plass senere. Uten det havner en spiller der rekkefølgen deres i turneringen setter dem, og en bye havner sist. En plass som ikke er et heltall fra 1 avvises med `Request.Invalid`, og en plass forbi den etter den sist påmeldte med `Competition.NoSuchPlace`. For å lage en trekning nøyaktig slik den er ment, meld på hver spiller og bye i rekkefølge, hver med sin plass.
+
 ### Flytt, trekk, hent tilbake eller fjern en spiller {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@ Melder én av turneringens spillere på konkurransen. Tar `player`, den delen av
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-Flytter en spiller en plass opp eller ned, trekker dem, opphever trekkingen eller tar dem ut av konkurransen. `player` er den delen av id-en deres i konkurransen som står etter `competition-player/`. De tar ingen kropp og svarer `204`.
+Flytter en spiller en plass opp eller ned, setter dem på en annen plass, trekker dem, opphever trekkingen eller tar dem ut av konkurransen. `player` er den delen av id-en deres i konkurransen som står etter `competition-player/`. De tar ingen kropp og svarer `204`.
+
+`move` setter spilleren eller byen på plassen `place` angir, et heltall fra 1, der hver spiller og bye i konkurransens rekkefølge telles, trukne spillere også, slik [konkurransens spillere](get-endpoints.md#competition-players) lister dem. En plass som ikke er et heltall fra 1 avvises med `Request.Invalid`, og en plass forbi den siste med `Competition.NoSuchPlace`.
 
 Hver bye i en konkurranse har den samme id-en, så en bye skilles ut med `order`, et heltall som legges til adressen som `?order=2`. Alt annet avvises med `Request.Invalid`.
 

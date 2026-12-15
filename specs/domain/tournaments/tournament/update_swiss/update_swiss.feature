@@ -4,7 +4,9 @@ Feature: Changing what a tournament's Swiss is
   corrected. Updating a Swiss says both again, and everything asked of an
   update is asked of a Swiss as it is of a block, and is specified with
   updating a block (`update_block.feature`). This says it again only enough to
-  show that it holds for a Swiss too.
+  show that it holds for a Swiss too. Updating one as another kind is refused,
+  and making it another kind is a change of kind
+  (`change_competition_kind.feature`).
 
   A moment is said in milliseconds. A character that cannot be seen is written
   \u and four hexadecimal digits, and a line break \n.

@@ -63,7 +63,13 @@ Atbild ar `countries`, katra ar `code` (piemēram, `au`), `name` un `regions`, k
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Saka sacensību `name`, `kind`, `href`, `uri` un `changedAt`, un kur API stāsta par tās partijām (`games`) un, grupai un Šveices sistēmai, kurām vienīgajām tas ir, par tās kārtību (`standings`).
+Saka sacensību `name`, `kind`, `href`, `uri` un `changedAt`, un kur API stāsta par tās partijām (`games`), par tās spēlētājiem (`players`), ko tests nesaka, jo tā spēlētāji ir tā komandu spēlētāji, un, grupai un Šveices sistēmai, kurām vienīgajām tas ir, par tās kārtību (`standings`).
+
+## Sacensību spēlētāji {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Saka sacensības un `players`, katru spēlētāju un bye sacensību secībā, kas izslēgšanas sacensībās ir to izloze. Katrs saka savu `place`, kur pirmā ir 1, skaitot arī izstājušos spēlētājus un bye; `id`, savu id sacensībās; `bye`, vai tas ir bye; `tournamentPlayerId` un `name` (`null` bye gadījumā); `withdrawn`; un `order`. Katram bye ir tas pats id, tāpēc [darbībām ar sacensību spēlētājiem](post-endpoints.md#competition-player-actions) to nosauc tā `order`.
 
 ## Grupas vai Šveices sistēmas kārtība {#standings}
 

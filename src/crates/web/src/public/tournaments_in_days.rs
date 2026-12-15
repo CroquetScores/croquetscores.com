@@ -204,6 +204,7 @@ fn body_of(
                 with_year: true,
                 this_year: None,
                 unsorted: false,
+                removed_at: None,
                 after: turning,
             },
             asked,

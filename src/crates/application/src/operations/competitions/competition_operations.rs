@@ -416,8 +416,9 @@ pub struct CompetitionAskedAbout<'a> {
 }
 
 /// The tournament player `id` entered in `competition`, the tournament's competition, as the player
-/// `entered`, at the order the tournament has them at. Entering one player and entering a list
-/// share this, so that a player is refused for the same reasons by either.
+/// `entered`, at the order the tournament has them at, or in the place `place` of the
+/// competition's order where one is said. Entering one player and entering a list share this, so
+/// that a player is refused for the same reasons by either.
 ///
 /// # Errors
 ///
@@ -428,16 +429,22 @@ pub struct CompetitionAskedAbout<'a> {
 ///
 /// # Panics
 ///
-/// Never in practice: only where `Competition::enter_player` does, and it says why it does not.
+/// Never in practice: only where `Competition::enter_player` or
+/// `Competition::enter_player_in_place` does, and each says why it does not.
 #[expect(
     clippy::cast_precision_loss,
     reason = "an order is whole and kept within what an `f64` counts exactly, as the domain checks"
+)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "what the competition is told of the player and of who asked, each named on its own"
 )]
 pub fn enter_tournament_player(
     tournament: &Tournament,
     competition: &mut Competition,
     entered: &CompetitionPlayerId,
     id: &TournamentPlayerId,
+    place: Option<i64>,
     told: &CompetitionType,
     by: &AccountId,
     at: ReadOnlyDate,
@@ -448,7 +455,9 @@ pub fn enter_tournament_player(
         .find(|each| each.id() == id)
         .ok_or_else(|| as_refusal(TournamentError::NoSuchPlayer))?;
     player.ensure_movable().map_err(as_refusal)?;
-    competition
-        .enter_player(entered, id, player.order() as f64, told, by, at)
-        .map_err(as_refusal)
+    match place {
+        Some(place) => competition.enter_player_in_place(entered, id, place, told, by, at),
+        None => competition.enter_player(entered, id, player.order() as f64, told, by, at),
+    }
+    .map_err(as_refusal)
 }
