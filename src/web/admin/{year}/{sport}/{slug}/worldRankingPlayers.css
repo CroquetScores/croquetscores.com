@@ -12,3 +12,13 @@
 .world-ranking-mark[data-mark="questioned"] {
   color: var(--danger);
 }
+
+/* The country beside a world ranking player offered: after the name, at the
+   far end of the line, so that the names stay in a column to read down, and
+   lighter than the name, since it is what tells two of one name apart rather
+   than what is chosen. */
+.world-ranking-country {
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-3);
+  opacity: 0.75;
+}

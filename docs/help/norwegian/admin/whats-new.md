@@ -6,6 +6,8 @@
 
 ### Konkurranser
 
+- **Slaget til en konkurranse kan endres inntil et parti er lagret i den.** **Rediger** spør nå om slaget, så en blokk, en utslagning eller en sveitsisk kan gjøres til hvilken som helst av de andre, med den nye formen, i stedet for å arkiveres og legges til på nytt. Når et parti er lagret i den, avvises endringen. Slaget til en taperutslagning tilbys ikke.
+
 - **Det spørres om walkover uansett hvordan det skrives.** "wo", "walkover", "walk over" og "walk-over" i et resultat åpner nå dialogen som spør om motstanderen skal trekkes, slik "w/o" gjorde. Det er de engelske ordene nettstedet ser etter. Ord som bare inneholder bokstavene, som "two" eller "won", gjør det ikke.
 
 - **Fanen Resultater viser blyanten til Rediger og søppelkassen til Arkiver på en telefon.** Knappene ble tegnet som tomme bokser.

@@ -63,13 +63,19 @@ Svarar med `countries`, var och en med `code` (som `au`), `name` och `regions`, 
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Säger tävlingens `name`, `kind`, `href`, `uri`, `changedAt`, och var API:et berättar om dess partier (`games`) och, för ett block och en schweizer, som är de enda som har det, om dess ställning (`standings`).
+Säger tävlingens `name`, `kind`, `href`, `uri`, `changedAt`, och var API:et berättar om dess partier (`games`), om dess spelare (`players`), vilket ett test inte säger eftersom dess spelare är dess lags, och, för ett block och en schweizer, som är de enda som har det, om dess ställning (`standings`).
+
+## En tävlings spelare {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Säger tävlingen och `players`, varje spelare och bye i tävlingens ordning, som i en utslagning är dess lottning. Var och en säger sin `place`, där den första är 1, med utgångna spelare och byes medräknade; `id`, dess id i tävlingen; `bye`, om det är en bye; `tournamentPlayerId` och `name` (`null` för en bye); `withdrawn`; och `order`. Varje bye har samma id, så det är dess `order` som namnger den för [åtgärderna på en tävlings spelare](post-endpoints.md#competition-player-actions).
 
 ## Ställningen i ett block eller en schweizer {#standings}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Säger tävlingen, och `standings`: för varje spelare `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (eller `null`) och `shared`, om placeringen delas. Ett block lägger till `lost`, `gamesWon` och `netGames`, som en schweizer inte säger.
+Säger tävlingen, och `standings`: för varje spelare `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (eller `null`) och `shared`, om placeringen delas. Ett block lägger till `lost`, `gamesWon` och `netGames`, och `displayOrder`, den rad i blockets tabell som spelaren står på, där den första är 1; inget av det säger en schweizer.
 
 ## En tävlings partier {#games}
 

@@ -440,6 +440,223 @@ async fn the_of_in_the_grid_are(
     );
 }
 
+// What is carried forward ---------------------------------------------------------------------
+//
+// A carried column is headed with the total's words, shown, and named in full for whatever reads
+// the page aloud, so its heading is read by what is shown and its name by its role.
+
+fn carried_headings(world: &WebWorld) -> Locator {
+    grid_of(world).locator("thead .block-grid-carried-heading")
+}
+
+fn carried_group(world: &WebWorld) -> Locator {
+    grid_of(world).locator("thead .block-grid-carried-group")
+}
+
+fn shown_of(heading: &Locator) -> Locator {
+    heading.locator("[aria-hidden='true']")
+}
+
+async fn carried_headings_read(world: &WebWorld) -> Vec<String> {
+    let mut headings = Vec::new();
+    for each in carried_headings(world)
+        .all()
+        .await
+        .expect("the carried columns found")
+    {
+        headings.push(heading_of(&shown_of(&each)).await);
+    }
+    headings
+}
+
+// Where each of the headings found is along its row, in order.
+async fn places_along(found: &Locator) -> Vec<i64> {
+    let mut places = Vec::new();
+    for each in found.all().await.expect("the headings found") {
+        places.push(
+            each.evaluate::<i64, ()>("(cell) => cell.cellIndex", None)
+                .await
+                .expect("the heading's place read"),
+        );
+    }
+    places
+}
+
+#[then("the grid has no carry forward columns")]
+async fn the_grid_has_no_carry_forward_columns(world: &mut WebWorld) {
+    assert_eq!(
+        carried_headings(world)
+            .count()
+            .await
+            .expect("the carried columns counted"),
+        0
+    );
+}
+
+#[then(expr = "the grid has {int} carry forward columns")]
+async fn the_grid_has_carry_forward_columns(world: &mut WebWorld, count: usize) {
+    assert_eq!(
+        carried_headings(world)
+            .count()
+            .await
+            .expect("the carried columns counted"),
+        count
+    );
+}
+
+#[then(expr = "the carry forward columns of the grid are headed {string}")]
+async fn the_carry_forward_columns_of_the_grid_are_headed(world: &mut WebWorld, heading: String) {
+    assert_eq!(heading_of(&carried_group(world)).await, heading);
+}
+
+// Headed together: one heading, over every carried column and no other.
+#[then("the heading of the carry forward spans every carry forward column of the grid")]
+async fn the_heading_of_the_carry_forward_spans_every_column(world: &mut WebWorld) {
+    let spans: usize = carried_group(world)
+        .get_attribute("colspan")
+        .await
+        .expect("the heading read")
+        .unwrap_or_default()
+        .parse()
+        .unwrap_or(1);
+    assert_eq!(
+        spans,
+        carried_headings(world)
+            .count()
+            .await
+            .expect("the carried columns counted"),
+        "The heading spans {spans} columns."
+    );
+}
+
+#[then(
+    regex = r#"^the (first|second|third|fourth) carry forward column of the grid is headed "(.*)"$"#
+)]
+async fn the_nth_carry_forward_column_of_the_grid_is_headed(
+    world: &mut WebWorld,
+    which: String,
+    heading: String,
+) {
+    assert_eq!(
+        heading_of(&shown_of(&carried_headings(world).nth(place_of(&which)))).await,
+        heading
+    );
+}
+
+// A grid with no carried columns has none headed anything, which says nothing of the headings, so
+// there must be some for the step to pass.
+#[then(expr = "no carry forward column of the grid is headed {string}")]
+async fn no_carry_forward_column_of_the_grid_is_headed(world: &mut WebWorld, heading: String) {
+    let headings = carried_headings_read(world).await;
+    assert!(!headings.is_empty(), "There are no carry forward columns.");
+    assert!(
+        !headings.contains(&heading),
+        "The carry forward columns are headed {headings:?}."
+    );
+}
+
+#[then(
+    regex = r#"^the (first|second|third|fourth) carry forward column of the grid is named "(.*)"$"#
+)]
+async fn the_nth_carry_forward_column_of_the_grid_is_named(
+    world: &mut WebWorld,
+    which: String,
+    name: String,
+) {
+    assert_eq!(
+        carried_headings(world)
+            .nth(place_of(&which))
+            .and_(
+                &world
+                    .page()
+                    .get_by_role(AriaRole::Columnheader, Some(exact_role(&name)))
+            )
+            .count()
+            .await
+            .expect("the columns counted"),
+        1,
+        "The column is not named {name}."
+    );
+}
+
+#[then(
+    regex = r"^the (first|second|third|fourth) carry forward column of the grid is headed in (\d+) lines?$"
+)]
+async fn the_nth_carry_forward_column_of_the_grid_is_headed_in_lines(
+    world: &mut WebWorld,
+    which: String,
+    count: usize,
+) {
+    assert_eq!(
+        lines_of(&shown_of(&carried_headings(world).nth(place_of(&which))))
+            .await
+            .len(),
+        count
+    );
+}
+
+#[then("the carry forward columns of the grid come after its players' columns")]
+async fn the_carry_forward_columns_come_after_the_players(world: &mut WebWorld) {
+    let players = places_along(&column_headings(world)).await;
+    let carried = places_along(&carried_headings(world)).await;
+    assert!(!carried.is_empty(), "There are no carry forward columns.");
+    assert!(
+        players.iter().max() < carried.iter().min(),
+        "The players' columns are at {players:?} and the carried ones at {carried:?}."
+    );
+}
+
+#[then("the carry forward columns of the grid come before its totals")]
+async fn the_carry_forward_columns_come_before_the_totals(world: &mut WebWorld) {
+    let carried = places_along(&carried_headings(world)).await;
+    let totals = places_along(&total_headings(world)).await;
+    assert!(!carried.is_empty(), "There are no carry forward columns.");
+    assert!(
+        carried.iter().max() < totals.iter().min(),
+        "The carried columns are at {carried:?} and the totals at {totals:?}."
+    );
+}
+
+#[then(expr = "the carried {string} of {string} in the grid are {string}")]
+async fn the_carried_of_in_the_grid_are(
+    world: &mut WebWorld,
+    heading: String,
+    name: String,
+    value: String,
+) {
+    let headings = carried_headings_read(world).await;
+    let at = headings
+        .iter()
+        .position(|each| *each == heading)
+        .unwrap_or_else(|| panic!("The grid has no carried column headed {heading}."));
+    assert_eq!(
+        said(&nth(
+            &row_of(world, &name).locator(".block-grid-carried"),
+            at
+        ))
+        .await,
+        value
+    );
+}
+
+// Every carried cell of the row, so that one left plain among them is seen.
+#[then(regex = r#"^the carry forward of "(.*)" in the grid is (not )?struck through$"#)]
+async fn the_carry_forward_of_in_the_grid_is_struck_through(
+    world: &mut WebWorld,
+    name: String,
+    not: String,
+) {
+    let cells = row_of(world, &name)
+        .locator(".block-grid-carried")
+        .all()
+        .await
+        .expect("the carried cells found");
+    assert!(!cells.is_empty(), "{name} has no carried cells.");
+    for cell in cells {
+        assert_eq!(is_struck_through(&cell).await, not.is_empty());
+    }
+}
+
 // Across a phone ------------------------------------------------------------------------------
 
 #[then("the grid can be scrolled across")]

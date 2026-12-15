@@ -90,6 +90,7 @@ backup-and-restore.md §7. It needs the file, the two account keys from where th
 ## 5. Regular jobs
 
 - **Every backup** — Read the backup's email (backup-and-restore.md §5). No email is a failure
+- **Every morning** — Read the email of the tournaments added in the last day (emailing-tournaments-added.md). No email is a failure
 - **Once a month** — `pg_restore --list` one backup file, and check disk space on the server (`df -h`) and on the backup disk
 - **Once a month** — `sudo apt update && sudo apt list --upgradable`, and apply what is security (unattended-upgrades does this for security by default). Reboot if the kernel changed, and run §1 after
 - **Each release** — The Node version, `engines` in `package.json`, against `node --version` on the server

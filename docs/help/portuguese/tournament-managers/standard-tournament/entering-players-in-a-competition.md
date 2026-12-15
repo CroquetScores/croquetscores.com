@@ -42,7 +42,7 @@ Os jogadores de um mata-mata dos perdedores não são inscritos à mão. Eles en
 
 ## Ordem
 
-Os jogadores são listados na ordem da competição, que é a ordem em que um mata-mata é sorteado e em que um grupo é listado na sua página pública. **Subir** e **Descer** movem um jogador uma posição.
+Os jogadores são listados na ordem da competição, que é a ordem em que um mata-mata é sorteado e em que um grupo é listado na sua página pública. **Subir** e **Descer** movem um jogador uma posição. Para mover um jogador várias posições de uma vez, arraste-o pela pega no início da sua linha, ⠿, com o rato ou com o dedo, e solte-o onde deve ficar. Soltá-lo onde começou, ou premir Escape, não move ninguém. Um bye é arrastado como um jogador; um jogador retirado não pode ser.
 
 ## Transferir {#carry-forward}
 
@@ -51,6 +51,8 @@ Os jogadores são listados na ordem da competição, que é a ordem em que um ma
 ![O diálogo Transferir](images/carry-forward-dialog.png)
 
 O diálogo pede seis contagens: partidas ganhas e perdidas, jogos ganhos e perdidos, e arcos a favor e contra. Todas são opcionais. Uma contagem deixada vazia não transfere nada, o que não é o mesmo que transferir 0, para que quem a alterar depois a veja como foi deixada. Pressione **Salvar** para guardar as seis.
+
+Na grade do grupo, sempre que alguém no grupo transfere alguma coisa, o que cada jogador transfere aparece num grupo de colunas próprio com o título **Transportado**, ao lado dos totais em que é contado, para que o que foi jogado no grupo possa ser lido à parte. Uma contagem transferida como 0 aparece como 0, e uma deixada vazia fica em branco. O que um jogador desistente transfere aparece riscado, como os seus jogos, já que não conta.
 
 ## Remover um jogador {#removing-a-player}
 

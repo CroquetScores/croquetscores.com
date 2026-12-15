@@ -673,7 +673,7 @@ async fn the_header_names_the_tournament(world: &mut Rebuilding, name: String) {
     let named = world
         .browsing()
         .page
-        .locator("header.site-bar .site-tournament")
+        .locator(".site-names-bar .site-tournament")
         .inner_text()
         .await
         .expect("the header read");

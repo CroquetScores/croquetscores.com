@@ -436,7 +436,7 @@ cargo test --locked --test web -- --input specs/web/common/security_headers/secu
 cargo test --locked --test web -- --input 'specs/web/common/**/*.feature' --name 'its name'
 ```
 
-`-- --shard 2/8` runs an eighth of the features, as CI's shards each do, and `-- --tags @browser` the `@browser` scenarios, as `browser.yml` does. The CI workflow runs them all on every pull request, `@browser` scenarios included (§13).
+`-- --shard 2/16` runs a sixteenth of the features, as CI's shards each do, shared out by how long each took when last timed, which `specs/web/durations.txt` keeps, and `-- --tags @browser` the `@browser` scenarios, as `browser.yml` does. The CI workflow runs them all on every pull request, `@browser` scenarios included (§13).
 
 Starting a site takes longer than most scenarios do, so a run starts one site and one database, and runs its scenarios one at a time, each beginning by telling the site to forget what the last one left. The database is named `zzz_delete_me_spec_w…`, made from a template that was migrated once, and dropped with the site when the run ends (`specs/web/support/site.rs`).
 
@@ -481,7 +481,7 @@ The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-ch
 `package.json` is where the scripts are; what each family of them does:
 
 - `build:admin`, `build:admin:alongside` and `dev:admin`: Vite, for the admin.
-- `build:help`, `build:version`, `db:*` (but `db:up` and `db:down`, which are Docker's), `export:tournaments`, `summarise:log`, `help:screenshots`, `deploy` and `ssh`: a Rust program each, run by `scripts/rust-program.mjs`, which reads `.env` for it where there is one, builds it with cargo in `src/`, where rustup finds the toolchain `rust-toolchain.toml` names, and runs it from where it was asked, so that a file named on the command line is found. Run from the root with `--manifest-path`, cargo would build with whatever toolchain the computer has by default. What follows `--` is the program's: `npm run db:access -- on`.
+- `build:help`, `build:version`, `db:*` (but `db:up` and `db:down`, which are Docker's), `export:tournaments`, `summarise:log`, `email:tournaments-added`, `help:screenshots`, `deploy` and `ssh`: a Rust program each, run by `scripts/rust-program.mjs`, which reads `.env` for it where there is one, builds it with cargo in `src/`, where rustup finds the toolchain `rust-toolchain.toml` names, and runs it from where it was asked, so that a file named on the command line is found. Run from the root with `--manifest-path`, cargo would build with whatever toolchain the computer has by default. What follows `--` is the program's: `npm run db:access -- on`.
 - `build:site`: the site and its migrations as programs, for `test:routes` and `help:screenshots`. `build`: the admin, the help and the version.
 - `dev`: migrates the development database and serves the site, with `.env` (`scripts/dev.mjs`). It does not watch for changes: stop it and run it again, which builds only what changed.
 - `test` and `test:changed`: the scenarios of the tooling (§8). `test:rust`: every feature of the site's. `test:routes`: the check that every route was asked (§8.3).
@@ -551,9 +551,11 @@ GitHub blocks `pull_request_target` in a public repository unless an Actions pol
 - `check` runs `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings`.
 - `tooling` lints and typechecks the TypeScript, builds the admin, and runs the scenarios of the repository's own tooling (`npm test`).
 - `specs` runs every feature under `specs/` but those of `specs/web`, as `npm run test:rust` does, in eight shards side by side. Each shard takes every eighth of the workspace's test targets in the order of their names, as `cargo metadata` lists them, and builds and runs only those, since building them is most of the time, and a feature added to a crate's `Cargo.toml` is taken up without the workflow being told. Each shard installs Chromium with playwright-rs's driver (§8.2) and brings up a Postgres of its own.
-- `web` runs the features of `specs/web` against the site, `@browser` scenarios included, an eighth of them to each of eight shards, each with a Postgres of its own and Chromium, and the admin and the help built, since the site serves them and does not build them.
-- `site-build` builds the site and the check of its routes, beside them, and hands them on as an artifact.
-- `routes` waits on both, and names any route that no scenario of any shard of `web` asked (§8.3).
+- `web-build` builds, once, what the shards of `web` run: the runner of `specs/web`, the site's programs, the admin and the help, since the site serves them and does not build them. It hands them on as an artifact.
+- `web` runs the features of `specs/web` against the site, `@browser` scenarios included, in sixteen shards, each with a Postgres of its own and Chromium. The features are shared out by how long each took when last timed (`specs/web/durations.txt`), so that the shards finish together.
+- `routes` waits on `web`, and names any route that no scenario of any shard of `web` asked (§8.3).
+
+`check`, `specs` and `web-build` start from the dependencies as `main` built them, which `.github/workflows/cache.yml` builds and keeps on every merge to `main`. CI saves no build of its own: a cache a pull request saves is for its own runs alone, and GitHub keeps ten gigabytes in all, which builds of pull requests would fill, pushing out `main`'s. It does save playwright-rs's driver and Chromium where it finds none to restore, a few hundred megabytes rather than gigabytes, since `web-build` hands them to the shards of the same run that way.
 
 A shard that fails does not stop the others, so that a run names every scenario that failed. The Rust code is not analysed by CodeQL: it was taken out of GitHub's default setup for the repository, which analyses the admin's TypeScript and the workflows, weekly and on every pull request.
 

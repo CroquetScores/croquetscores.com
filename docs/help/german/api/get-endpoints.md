@@ -63,13 +63,19 @@ Antwortet mit `countries`, jedes mit `code` (wie `au`), `name` und `regions`, je
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Sagt `name`, `kind`, `href`, `uri` und `changedAt` des Wettbewerbs und wo die API von seinen Spielen erzählt (`games`) und, bei einem Block und einem Schweizer System, die als einzige sie haben, von seinem Stand (`standings`).
+Sagt `name`, `kind`, `href`, `uri` und `changedAt` des Wettbewerbs und wo die API von seinen Spielen erzählt (`games`), von seinen Spielern (`players`), was ein Test nicht sagt, da seine Spieler die seiner Teams sind, und, bei einem Block und einem Schweizer System, die als einzige sie haben, von seinem Stand (`standings`).
+
+## Die Spieler eines Wettbewerbs {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Sagt den Wettbewerb und `players`, jeden Spieler und jedes Freilos in der Reihenfolge des Wettbewerbs, die bei einem K.-o.-Turnier seine Auslosung ist. Jeder sagt seinen `place`, wobei der erste 1 ist und zurückgezogene Spieler und Freilose mitzählen; `id`, seine ID im Wettbewerb; `bye`, ob er ein Freilos ist; `tournamentPlayerId` und `name` (`null` bei einem Freilos); `withdrawn`; und `order`. Jedes Freilos hat dieselbe ID, daher benennt es seine `order` für die [Aktionen an den Spielern eines Wettbewerbs](post-endpoints.md#competition-player-actions).
 
 ## Der Stand eines Blocks oder eines Schweizer Systems {#standings}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Sagt den Wettbewerb und `standings`: für jeden Spieler `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (oder `null`) und `shared`, ob der Platz geteilt wird. Ein Block fügt `lost`, `gamesWon` und `netGames` hinzu, die ein Schweizer System nicht sagt.
+Sagt den Wettbewerb und `standings`: für jeden Spieler `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (oder `null`) und `shared`, ob der Platz geteilt wird. Ein Block fügt `lost`, `gamesWon` und `netGames` hinzu, und `displayOrder`, die Zeile der Tabelle des Blocks, in der der Spieler steht, die erste ist 1; nichts davon sagt ein Schweizer System.
 
 ## Die Spiele eines Wettbewerbs {#games}
 

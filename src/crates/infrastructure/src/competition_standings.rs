@@ -47,12 +47,13 @@ struct Stood {
     level_on_matches_won: bool,
 }
 
-// What a competition is: its kind, what each match is the best of, and its tie break. Each is
-// nothing until the tournament's events have said it.
-type Shape = (Option<String>, Option<i32>, Option<String>);
+// What a competition is: its kind, what each match is the best of, its tie break, and whether it is
+// played as Advantage, which counts no hoops carried forward. Each of the first three is nothing
+// until the tournament's events have said it.
+type Shape = (Option<String>, Option<i32>, Option<String>, bool);
 
 // A competition's id, then what it is.
-type ShapeRow = (String, Option<String>, Option<i32>, Option<String>);
+type ShapeRow = (String, Option<String>, Option<i32>, Option<String>, bool);
 
 // A competition's id, then an entry: its id, the tournament's player, its order, whether it has
 // withdrawn, and what it carries forward, as match wins and losses, game wins and losses, and
@@ -63,12 +64,12 @@ type EntryRow = (
     String,
     i32,
     bool,
-    i32,
-    i32,
-    i32,
-    i32,
-    i32,
-    i32,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
 );
 
 // A competition's id, then a game: its id, the winner and their score, the loser and theirs,
@@ -89,12 +90,11 @@ type GameRow = (
     Option<i64>,
 );
 
-const SHAPES: &str = "select competition_id, kind, best_of, tie_break
+const SHAPES: &str = "select competition_id, kind, best_of, tie_break, advantage
    from competitions where competition_id = any($1)";
 const ENTRIES: &str = "select competition_id, entry_id, tournament_player_id, position, withdrawn,
-        coalesce(carry_match_wins, 0), coalesce(carry_match_losses, 0),
-        coalesce(carry_game_wins, 0), coalesce(carry_game_losses, 0),
-        coalesce(carry_hoops_for, 0), coalesce(carry_hoops_against, 0)
+        carry_match_wins, carry_match_losses, carry_game_wins, carry_game_losses,
+        carry_hoops_for, carry_hoops_against
    from competition_entries where competition_id = any($1)
   order by competition_id, position";
 const GAMES: &str =
@@ -201,12 +201,12 @@ fn entries_of(rows: Vec<EntryRow>) -> HashMap<String, Vec<EntryKept>> {
                         order: i64::from(order),
                         withdrawn,
                         carried: Carried {
-                            match_wins: i64::from(match_wins),
-                            match_losses: i64::from(match_losses),
-                            game_wins: i64::from(game_wins),
-                            game_losses: i64::from(game_losses),
-                            hoops_for: i64::from(hoops_for),
-                            hoops_against: i64::from(hoops_against),
+                            match_wins: match_wins.map(i64::from),
+                            match_losses: match_losses.map(i64::from),
+                            game_wins: game_wins.map(i64::from),
+                            game_losses: game_losses.map(i64::from),
+                            hoops_for: hoops_for.map(i64::from),
+                            hoops_against: hoops_against.map(i64::from),
                         },
                     };
                     (competition, entry)
@@ -254,7 +254,7 @@ fn games_of(rows: Vec<GameRow>) -> Result<HashMap<String, Vec<GameKept>>, Failur
 
 // Whether what a competition is says it has standings to keep.
 fn has_standings(shape: Option<&Shape>) -> bool {
-    matches!(shape, Some((Some(kind), _, _)) if kind == "block" || kind == "swiss")
+    matches!(shape, Some((Some(kind), _, _, _)) if kind == "block" || kind == "swiss")
 }
 
 // The standings of a competition of this `shape`, its `entries` and its `games`, or nothing where
@@ -265,7 +265,7 @@ fn standings_of(
     entries: &[EntryKept],
     games: &[GameKept],
 ) -> Result<Option<Stood>, Failure> {
-    let Some((Some(kind), best_of, tie_break)) = shape else {
+    let Some((Some(kind), best_of, tie_break, advantage)) = shape else {
         return Ok(None);
     };
     if kind == "swiss" {
@@ -273,7 +273,7 @@ fn standings_of(
         // withdrawn.
         let mut place = 0;
         let mut lines = Vec::with_capacity(entries.len());
-        for (rank, standing) in (1..).zip(stand_swiss(entries, games)?) {
+        for (rank, standing) in (1..).zip(stand_swiss(entries, games, *advantage)?) {
             if !standing.withdrawn {
                 place += 1;
             }
@@ -301,7 +301,13 @@ fn standings_of(
         return Ok(None);
     }
     let tie_break = TieBreak::from_str(tie_break).map_err(as_refusal)?;
-    let stood = stand_block(entries, games, u32::try_from(*best_of)?, tie_break)?;
+    let stood = stand_block(
+        entries,
+        games,
+        u32::try_from(*best_of)?,
+        tie_break,
+        *advantage,
+    )?;
     let mut lines = Vec::with_capacity(stood.ranked.len());
     for (rank, standing) in (1..).zip(stood.ranked) {
         lines.push(Line {
@@ -372,7 +378,7 @@ pub(crate) async fn stand_competition(
         .fetch_optional(connection.get())
         .await?;
     let shape: Option<Shape> =
-        shape.map(|(_, kind, best_of, tie_break)| (kind, best_of, tie_break));
+        shape.map(|(_, kind, best_of, tie_break, advantage)| (kind, best_of, tie_break, advantage));
     let stood = if has_standings(shape.as_ref()) {
         let entries: Vec<EntryRow> = sqlx::query_as(ENTRIES)
             .bind(&only)
@@ -513,8 +519,8 @@ impl StandingsToMake {
                 .await?;
             let shapes: HashMap<String, Shape> = shapes
                 .into_iter()
-                .map(|(competition, kind, best_of, tie_break)| {
-                    (competition, (kind, best_of, tie_break))
+                .map(|(competition, kind, best_of, tie_break, advantage)| {
+                    (competition, (kind, best_of, tie_break, advantage))
                 })
                 .collect();
             let entries = entries_of(entries);

@@ -233,6 +233,18 @@ async fn the_blocks_place_column_is_printed(world: &mut WebWorld) {
     );
 }
 
+#[then("the block's carry forward columns are printed")]
+async fn the_blocks_carry_forward_columns_are_printed(world: &mut WebWorld) {
+    let columns = world
+        .page()
+        .locator("main .block-grid-carried-heading")
+        .locator("visible=true");
+    assert!(
+        columns.count().await.expect("the columns counted") > 0,
+        "The carry forward's columns are not printed."
+    );
+}
+
 fn tie_break_words(world: &WebWorld) -> Locator {
     world.page().locator("main .block-tie-break")
 }
@@ -505,14 +517,39 @@ async fn trimmed_texts(world: &WebWorld, selector: &str) -> Vec<String> {
     )
 }
 
+// Read a heading row at a time, the same row of every piece one after another, since a grid with
+// a carry forward is headed on two rows, and its group's heading is in one piece's first row where
+// the grid has it before the second row's headings.
 #[then("the pieces of the block's grid have every column once")]
 async fn the_pieces_of_the_blocks_grid_have_every_column_once(world: &mut WebWorld) {
-    let whole = trimmed_texts(world, "main .block-grid-scroll[data-print-split] thead th").await;
-    let pieces = trimmed_texts(
-        world,
-        "main .block-grid-scroll:not([data-print-split]) thead th",
-    )
-    .await;
+    let heading_rows = world
+        .page()
+        .locator("main .block-grid-scroll[data-print-split] thead tr")
+        .count()
+        .await
+        .expect("the heading rows counted");
+    let mut whole = Vec::new();
+    let mut pieces = Vec::new();
+    for row in 1..=heading_rows {
+        whole.extend(
+            trimmed_texts(
+                world,
+                &format!(
+                    "main .block-grid-scroll[data-print-split] thead tr:nth-of-type({row}) th"
+                ),
+            )
+            .await,
+        );
+        pieces.extend(
+            trimmed_texts(
+                world,
+                &format!(
+                    "main .block-grid-scroll:not([data-print-split]) thead tr:nth-of-type({row}) th"
+                ),
+            )
+            .await,
+        );
+    }
     assert!(!whole.is_empty(), "The grid has no columns.");
     // Each piece has the column of names again, which heads no column of the grid's and is read
     // as nothing.
@@ -523,6 +560,43 @@ async fn the_pieces_of_the_blocks_grid_have_every_column_once(world: &mut WebWor
             .collect()
     };
     assert_eq!(headed(pieces), headed(whole));
+}
+
+// In one piece: the piece with the group's heading has every carried column, and no other piece
+// has any.
+#[then("the block's carry forward columns are printed in one piece")]
+async fn the_blocks_carry_forward_columns_are_printed_in_one_piece(world: &mut WebWorld) {
+    let whole = world
+        .page()
+        .locator("main .block-grid-scroll[data-print-split] .block-grid-carried-heading")
+        .count()
+        .await
+        .expect("the carried columns counted");
+    assert!(whole > 0, "The grid carries nothing forward.");
+    let pieces = drawn(world, "table.block-grid")
+        .all()
+        .await
+        .expect("the pieces found");
+    assert!(
+        pieces.len() > 1,
+        "The grid is printed in {} piece.",
+        pieces.len()
+    );
+    let mut held = Vec::new();
+    for piece in pieces {
+        held.push(
+            piece
+                .locator(".block-grid-carried-heading")
+                .count()
+                .await
+                .expect("the carried columns counted"),
+        );
+    }
+    assert_eq!(
+        held.iter().filter(|count| **count > 0).collect::<Vec<_>>(),
+        vec![&whole],
+        "The pieces hold {held:?} of {whole} carried columns."
+    );
 }
 
 #[then("the knockout's draw is printed in one piece")]

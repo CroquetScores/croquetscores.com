@@ -42,7 +42,7 @@ En förlorarutslagnings spelare sätts inte in för hand. De läggs in när de m
 
 ## Ordning
 
-Spelarna listas i tävlingens ordning, som är den ordning en utslagning lottas i och ett block listas i på sin offentliga sida. **Upp** och **Ner** flyttar en spelare ett steg.
+Spelarna listas i tävlingens ordning, som är den ordning en utslagning lottas i och ett block listas i på sin offentliga sida. **Upp** och **Ner** flyttar en spelare ett steg. För att flytta en spelare flera steg på en gång drar du spelaren i handtaget först på raden, ⠿, med musen eller fingret, och släpper där spelaren ska stå. Att släppa där spelaren började, eller trycka på Escape, flyttar ingen. En bye dras som en spelare; en spelare som dragits tillbaka kan inte dras.
 
 ## Föra vidare {#carry-forward}
 
@@ -51,6 +51,8 @@ Spelarna listas i tävlingens ordning, som är den ordning en utslagning lottas 
 ![Dialogrutan För vidare](images/carry-forward-dialog.png)
 
 Dialogrutan frågar efter sex tal: vunna och förlorade matcher, vunna och förlorade partier, och bågar för och emot. Varje tal är frivilligt. Ett tal som lämnas tomt för inte vidare något, vilket inte är detsamma som att föra vidare 0, så att den som ändrar det senare ser det som det lämnades. Tryck på **Spara** för att spara alla sex.
+
+I blockets rutnät visas det varje spelare för vidare i en egen grupp kolumner med rubriken **Överfört**, bredvid de totaler det räknas in i, när någon i blocket för något vidare, så att det som spelats i blocket kan läsas för sig. Ett tal som förts vidare som 0 visas som 0, och ett som lämnats tomt lämnas tomt. Det en spelare som dragit sig ur för vidare är överstruket, som deras partier, eftersom det inte räknas.
 
 ## Ta bort en spelare {#removing-a-player}
 

@@ -21,6 +21,7 @@
     "dev": "node --env-file=.env scripts/dev.mjs",
     "dev:admin": "vite",
     "dev:setup": "node scripts/dev-setup.mjs",
+    "email:tournaments-added": "node --env-file-if-exists=.env scripts/rust-program.mjs croquetscores-email-tournaments-added",
     "export:tournaments": "node --env-file-if-exists=.env scripts/rust-program.mjs croquetscores-export-tournaments",
     "format": "prettier --write .",
     "help:screenshots": "npm run build:site && node --env-file-if-exists=.env scripts/rust-program.mjs croquetscores-help-screenshots",

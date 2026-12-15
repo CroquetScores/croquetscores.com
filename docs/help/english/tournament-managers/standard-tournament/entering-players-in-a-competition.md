@@ -42,7 +42,7 @@ The players of a losers knockout are not entered by hand. They are put in as the
 
 ## Order
 
-The players are listed in the competition's order, which is the order a knockout is drawn in and a block is listed in on its public page. **Up** and **Down** move a player one place.
+The players are listed in the competition's order, which is the order a knockout is drawn in and a block is listed in on its public page. **Up** and **Down** move a player one place. To move a player several places at once, drag them by the handle at the start of their row, ⠿, with a mouse or a finger, and let go where they are to go. Letting go where they began, or pressing Escape, moves nobody. A bye is dragged as a player is; a withdrawn player cannot be.
 
 ## Carry forward {#carry-forward}
 
@@ -51,6 +51,8 @@ The players are listed in the competition's order, which is the order a knockout
 ![The Carry Forward dialog](images/carry-forward-dialog.png)
 
 The dialog asks for six counts: matches won and lost, games won and lost, and hoops for and against. Every count is optional. A count left empty carries nothing forward, which is not the same as carrying forward 0, so that whoever changes it later sees it as it was left. Press **Save** to keep all six.
+
+On the block's grid, wherever anybody in the block carries something forward, what each player carries is shown in a group of its own headed **Carry Forward**, beside the totals it is counted into, so that what was played in the block can be read apart from it. A count carried as 0 is shown as 0, and one left empty is left blank. A withdrawn player's carry forward is struck through, as their games are, since it counts for nothing.
 
 ## Removing a player {#removing-a-player}
 

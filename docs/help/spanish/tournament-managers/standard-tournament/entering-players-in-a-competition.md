@@ -42,7 +42,7 @@ Los jugadores de una eliminatoria de perdedores no se inscriben a mano. Se coloc
 
 ## Orden
 
-Los jugadores se listan en el orden de la competición, que es el orden en que se sortea una eliminatoria y en que se lista un grupo en su página pública. **Subir** y **Bajar** mueven a un jugador un puesto.
+Los jugadores se listan en el orden de la competición, que es el orden en que se sortea una eliminatoria y en que se lista un grupo en su página pública. **Subir** y **Bajar** mueven a un jugador un puesto. Para mover a un jugador varios puestos a la vez, arrástralo por el asa al principio de su fila, ⠿, con el ratón o con el dedo, y suéltalo donde debe ir. Soltarlo donde empezó, o pulsar Escape, no mueve a nadie. Un bye se arrastra como un jugador; un jugador retirado no.
 
 ## Traslado {#carry-forward}
 
@@ -51,6 +51,8 @@ Los jugadores se listan en el orden de la competición, que es el orden en que s
 ![El diálogo Trasladar](images/carry-forward-dialog.png)
 
 El diálogo pide seis cuentas: partidos ganados y perdidos, partidas ganadas y perdidas, y aros a favor y en contra. Todas son opcionales. Una cuenta dejada vacía no traslada nada, que no es lo mismo que trasladar 0, de modo que quien la cambie después la vea tal como se dejó. Pulsa **Guardar** para guardar las seis.
+
+En la cuadrícula del grupo, siempre que alguien del grupo traslade algo, lo que traslada cada jugador se muestra en un grupo de columnas propio con el título **Trasladado**, junto a los totales en los que se cuenta, para que lo jugado en el grupo pueda leerse aparte. Un recuento trasladado como 0 se muestra como 0, y uno dejado vacío queda en blanco. Lo que traslada un jugador retirado aparece tachado, como sus partidas, ya que no cuenta.
 
 ## Quitar a un jugador {#removing-a-player}
 

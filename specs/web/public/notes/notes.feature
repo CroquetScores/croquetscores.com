@@ -27,8 +27,8 @@ Feature: A tournament's Notes page lists its managers' notes
   side of a lawn wants to know what is new to them on the phone in their
   hand. Another browser has read nothing.
 
-  The page needs no scripting. The tournament is named in the bar beneath the
-  site's name, as on any of its pages, and its sections are the
+  The page needs no scripting. The tournament is named in the header beneath
+  the site's name, as on any of its pages (`layout.feature`), and its sections are the
   tournament's, with Notes marked as the section being read. An archived
   tournament has no Notes page, nor one the website has never had. An
   address the tournament has moved on from leads to its Notes page where it

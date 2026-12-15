@@ -42,7 +42,7 @@ Hráči pavouka poražených se nepřidávají ručně. Dosazují se podle toho,
 
 ## Pořadí
 
-Hráči jsou vypsáni v pořadí soutěže, podle kterého se losuje pavouk a podle kterého je blok vypsán na své veřejné stránce. **Nahoru** a **Dolů** posunou hráče o jedno místo.
+Hráči jsou vypsáni v pořadí soutěže, podle kterého se losuje pavouk a podle kterého je blok vypsán na své veřejné stránce. **Nahoru** a **Dolů** posunou hráče o jedno místo. Chcete-li hráče posunout o několik míst najednou, přetáhněte ho myší nebo prstem za úchyt na začátku jeho řádku, ⠿, a pusťte ho tam, kam má jít. Puštění tam, kde začal, nebo stisknutí klávesy Escape nikoho neposune. Bye se přetahuje jako hráč; odstoupivšího hráče přetáhnout nelze.
 
 ## Převod výsledků {#carry-forward}
 
@@ -51,6 +51,8 @@ Hráči jsou vypsáni v pořadí soutěže, podle kterého se losuje pavouk a po
 ![Dialog Převést výsledky](images/carry-forward-dialog.png)
 
 Dialog se ptá na šest počtů: vyhrané a prohrané zápasy, vyhrané a prohrané hry a branky pro a proti. Každý počet je nepovinný. Nevyplněný počet nepřenáší nic, což není totéž jako přenést 0, aby ten, kdo ho později změní, viděl, jak byl ponechán. Stisknutím **Uložit** uložíte všech šest.
+
+V tabulce bloku se tam, kde kdokoli v bloku něco převádí, zobrazuje to, co který hráč převádí, ve vlastní skupině sloupců s nadpisem **Převedeno**, vedle součtů, do kterých se započítává, aby se dalo odděleně přečíst, co se v bloku odehrálo. Počet převedený jako 0 se zobrazí jako 0 a počet ponechaný prázdný zůstane prázdný. Převedené výsledky odstoupivšího hráče jsou přeškrtnuté stejně jako jeho hry, protože se nepočítají.
 
 ## Odebrání hráče {#removing-a-player}
 

@@ -13,7 +13,7 @@ use crate::admin_year_sport_slug_view_modal_dialogs_player_player::{
     all_marked, says_nothing_was_added, says_something, says_was_added,
 };
 use crate::support::kept::{KeptCompetition, KeptKind, KeptRules, kept_of};
-use crate::support::matching::exact_role;
+use crate::support::matching::{exact_role, exactly};
 use crate::support::modal_dialog::{dialog_of, field_of, opened, pattern_in_selector};
 use crate::support::page_reads::{attached, attribute_within, read, trimmed};
 use crate::support::tournament_page::{eventually, tab_panel};
@@ -26,7 +26,7 @@ async fn count_of(found: &Locator) -> Result<usize, String> {
 }
 
 #[then(
-    regex = r#"^the (?:competition|player|team player|test|score) dialog does not ask for "([^"]*)"$"#
+    regex = r#"^the (?:competition|player|team player|test|score|carry forward) dialog does not ask for "([^"]*)"$"#
 )]
 async fn the_dialog_does_not_ask_for(world: &mut WebWorld, label: String) {
     opened(world).await;
@@ -82,6 +82,7 @@ async fn the_kind_is_chosen(world: &mut WebWorld, kind: String) {
         .unwrap_or_else(|failure| panic!("The kind {kind} could not be chosen: {failure}"));
 }
 
+#[given("the kind of competition is chosen to be a knockout")]
 #[when("the kind of competition is chosen to be a knockout")]
 async fn the_kind_of_competition_is_chosen_to_be_a_knockout(world: &mut WebWorld) {
     dialog_of(world)
@@ -364,6 +365,27 @@ async fn the_way_to_add_a_competition_is_pressed(world: &mut WebWorld) {
         .unwrap_or_else(|failure| {
             panic!("The way to add a competition could not be pressed: {failure}")
         });
+}
+
+// Edit is the first a manager is offered on a competition, and is found by its place rather than
+// its name, which is in the reader's language.
+#[given(expr = "the way to edit the competition {string} is pressed")]
+#[when(expr = "the way to edit the competition {string} is pressed")]
+async fn the_way_to_edit_the_competition_is_pressed(world: &mut WebWorld, name: String) {
+    tab_panel(world)
+        .locator("ul[data-listed] > .listed-item")
+        .filter(
+            FilterOptions::default().has(
+                world
+                    .page()
+                    .locator(format!(".listed-name >> {}", exactly(&name))),
+            ),
+        )
+        .locator(".listed-options button")
+        .first()
+        .click(None)
+        .await
+        .unwrap_or_else(|failure| panic!("The way to edit {name} could not be pressed: {failure}"));
 }
 
 #[given(expr = "{string} is typed into the competition's name")]

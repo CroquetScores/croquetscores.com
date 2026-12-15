@@ -42,7 +42,7 @@ Die spelers van 'n verloorders-uitskakeling word nie met die hand ingeskryf nie.
 
 ## Volgorde
 
-Die spelers word in die kompetisie se volgorde gelys, wat die volgorde is waarin 'n uitskakeling getrek word en 'n blok op sy openbare bladsy gelys word. **Op** en **Af** skuif 'n speler een plek.
+Die spelers word in die kompetisie se volgorde gelys, wat die volgorde is waarin 'n uitskakeling getrek word en 'n blok op sy openbare bladsy gelys word. **Op** en **Af** skuif 'n speler een plek. Om 'n speler verskeie plekke op een slag te skuif, sleep hulle aan die handvatsel aan die begin van hul ry, ⠿, met 'n muis of 'n vinger, en los hulle waar hulle moet gaan. Om te los waar hulle begin het, of om Escape te druk, skuif niemand nie. 'n Bye word gesleep soos 'n speler; 'n onttrekte speler kan nie.
 
 ## Oordrag {#carry-forward}
 
@@ -51,6 +51,8 @@ Die spelers word in die kompetisie se volgorde gelys, wat die volgorde is waarin
 ![Die dialoog Oordrag](images/carry-forward-dialog.png)
 
 Die dialoog vra vir ses tellings: wedstryde gewen en verloor, spelle gewen en verloor, en hoepels vir en teen. Elke telling is opsioneel. 'n Telling wat leeg gelaat word, dra niks oor nie, wat nie dieselfde is as om 0 oor te dra nie, sodat wie dit ook al later verander dit sien soos dit gelaat is. Druk op **Bewaar** om al ses te hou.
+
+Op die blok se rooster, waar iemand in die blok iets oordra, word wat elke speler oordra in 'n eie groep met die opskrif **Oorgedra** gewys, langs die totale waarin dit getel word, sodat wat in die blok gespeel is, apart daarvan gelees kan word. 'n Telling wat as 0 oorgedra is, word as 0 gewys, en een wat leeg gelaat is, bly leeg. 'n Onttrekte speler se oordrag word deurgehaal, soos hul spelle, aangesien dit vir niks tel nie.
 
 ## Hoe om 'n speler te verwyder {#removing-a-player}
 

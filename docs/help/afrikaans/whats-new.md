@@ -1,5 +1,11 @@
 # Wat is nuut
 
+## Vrygestel 2026-12-15
+
+### Vir toepassingontwikkelaars
+
+- **'n Blok se stand sê in watter ry van sy rooster elke speler is,** as `displayOrder`, die eerste synde 1, sodat 'n toepassing sy spelers kan uitlê soos die blok se bladsy doen. Die stand is steeds in die volgorde van die plekke.
+
 ## Vrygestel 2026-12-14
 
 - **Die webwerf is van TypeScript na Rust omgeskakel, vir beter werkverrigting.**

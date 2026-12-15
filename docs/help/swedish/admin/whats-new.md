@@ -6,6 +6,8 @@
 
 ### Tävlingar
 
+- **En tävlings slag kan ändras tills ett parti sparas i den.** **Redigera** frågar nu efter slaget, så ett block, en utslagning eller en schweizer kan göras till vilken som helst av de andra, med sin nya form, i stället för att arkiveras och läggas till igen. När ett parti har sparats i den avvisas ändringen. En förlorarutslagnings slag erbjuds inte.
+
 - **Det frågas om walkover hur det än skrivs.** "wo", "walkover", "walk over" och "walk-over" i ett resultat öppnar nu dialogen som frågar om motståndaren ska dras ur, som "w/o" gjorde. Det är de engelska orden som webbplatsen letar efter. Ord som bara innehåller bokstäverna, som "two" eller "won", gör det inte.
 
 - **Fliken Resultat visar pennan för Redigera och papperskorgen för Arkivera på en telefon.** Knapparna ritades som tomma rutor.

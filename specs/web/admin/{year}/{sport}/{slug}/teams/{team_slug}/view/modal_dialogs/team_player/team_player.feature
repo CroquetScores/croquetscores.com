@@ -22,9 +22,10 @@ Feature: A player is added to a team, or changed, in a modal dialog
   one, and is not said again here.
 
   In a tournament of association or golf croquet it offers the world
-  ranking players as the name and the world ranking name are typed, and marks
-  the world ranking name with a tick or a question mark, as the player dialog
-  does. That it does is said here; how is said there.
+  ranking players as the name and the world ranking name are typed, each with
+  their country, and marks the world ranking name with a tick or a question
+  mark, as the player dialog does. That it does is said here; how is said
+  there.
 
   This says what is its own. The player is added to the team whose page it
   was opened from, and to no other. A name another player in the same team
@@ -367,6 +368,13 @@ Feature: A player is added to a team, or changed, in a modal dialog
       And "Add Player" is pressed
       When "Sam Someone" is typed as the "Name"
       Then the world ranking name is questioned
+
+    Scenario: A world ranking player is offered with their country
+      Given the association croquet players include "Keith Aiton" from "england"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And "Add Player" is pressed
+      When "Kei" is typed as the "Name"
+      Then "Name" offers "Keith Aiton" from "England"
 
   Rule: Every word the dialog says is in the reader's language
 

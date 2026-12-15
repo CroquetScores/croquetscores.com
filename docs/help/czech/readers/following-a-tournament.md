@@ -6,7 +6,7 @@ Nic z toho nevyžaduje účet a vše funguje i s vypnutým skriptováním, krom�
 
 Domovská stránka uvádí nedávné výsledky a nadcházející turnaje a vede na **Všechny turnaje v roce** (v aktuálním roce). Stránka roku uvádí svých dvanáct měsíců, zavřených. Stiskněte měsíc a pod ním se otevřou jeho turnaje, můžete jich otevřít kolik chcete najednou, nebo stiskněte **Zobrazit vše** a otevřou se všechny měsíce a poté **Skrýt vše** je zavře.
 
-Chcete-li během čtení jednoho turnaje hledat jiný, vraťte se na domovskou stránku. Stiskněte název webu, **Croquet Scores**, vlevo nahoře na obrazovce. Nebo stiskněte ikonu **Domů** v záhlaví. Na telefonu a na tabletu drženém na výšku jsou odkazy záhlaví za tlačítkem menu, třemi čárami nahoře, takže nejdřív stiskněte to a potom ikonu **Domů**.
+Chcete-li během čtení jednoho turnaje hledat jiný, vraťte se na domovskou stránku. Stiskněte název webu, **Croquet Scores**, vlevo nahoře na obrazovce. Nebo stiskněte ikonu **Domů** v záhlaví. Na telefonu a na tabletu drženém na výšku jsou ostatní odkazy záhlaví za tlačítkem menu, třemi čárami nahoře, ale ikona **Domů** je hned vedle něj, takže ji máte vždy na očích.
 
 Lupa v záhlaví hledá turnaje, soutěže a hráče. Každý seznam ve výsledcích je tabulka s dny, sportem, vlajkou země a názvem.
 

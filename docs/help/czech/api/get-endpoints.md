@@ -63,13 +63,19 @@ Odpovídá polem `countries`, u každé země `code` (například `au`), `name` 
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Říká `name`, `kind`, `href`, `uri` a `changedAt` soutěže a kde API vypráví o jejích hrách (`games`) a u bloku a švýcarského systému, které jako jediné je mají, o jejím pořadí (`standings`).
+Říká `name`, `kind`, `href`, `uri` a `changedAt` soutěže a kde API vypráví o jejích hrách (`games`), o jejích hráčích (`players`), což test neříká, protože jeho hráči jsou hráči jeho týmů, a u bloku a švýcarského systému, které jako jediné je mají, o jejím pořadí (`standings`).
+
+## Hráči soutěže {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Říká soutěž a `players`, každého hráče a bye v pořadí soutěže, které je u pavouka jeho rozlosováním. Každý říká své `place`, kde první je 1, počítaje odstoupivší hráče i bye; `id`, své id v soutěži; `bye`, zda jde o bye; `tournamentPlayerId` a `name` (`null` u bye); `withdrawn`; a `order`. Každý bye má stejné id, takže ho pro [akce s hráči soutěže](post-endpoints.md#competition-player-actions) určuje jeho `order`.
 
 ## Pořadí bloku nebo švýcarského systému {#standings}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Říká soutěž a `standings`: u každého hráče `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (nebo `null`) a `shared`, zda se pozice dělí. Blok přidává `lost`, `gamesWon` a `netGames`, které švýcarský systém neříká.
+Říká soutěž a `standings`: u každého hráče `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (nebo `null`) a `shared`, zda se pozice dělí. Blok přidává `lost`, `gamesWon` a `netGames` a také `displayOrder`, řádek tabulky bloku, ve kterém hráč je, přičemž první je 1; nic z toho švýcarský systém neříká.
 
 ## Hry soutěže {#games}
 

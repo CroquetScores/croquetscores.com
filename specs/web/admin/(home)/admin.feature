@@ -64,6 +64,11 @@ Feature: The admin is served as the site it belongs to
       And the link "Help" is visible
       And the link "Admin" is visible
 
+    Scenario: On a narrow screen the admin's header has the house in the bar
+      Given a viewport 375 pixels wide
+      When the admin is opened
+      Then the house in the bar is visible
+
     Scenario: The admin's navigation marks the admin as the page being read
       Given a viewport 1200 pixels wide
       When the admin is opened

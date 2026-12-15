@@ -58,6 +58,124 @@ Feature: Finding your way around the public site
       When the home page is opened
       Then the account menu is not visible
 
+  Rule: Where the links are behind the button, the way home is beside it
+
+    A reader on a phone asked how to get back to the list of tournaments,
+    which is the home page. The old site had a link to them at the top of
+    every page. Here the house was behind the menu button, two presses away,
+    so the only way home in sight was the site's name, which does not look
+    like a link. So where the links are behind the button, the house is in the
+    pinned bar as well, beside the button, and stays in sight as the page
+    scrolls, as the site's name does. The tournament's name is not in that bar
+    but on the strip beneath it, which scrolls away (`layout.feature`), so the
+    bar is the site's name, the house and the button whatever page is open.
+
+    It is a house and not the word "Tournaments", because the house is how the
+    site already draws the way home and what the help tells a reader to press,
+    and a word leading to the home page would be a second name for it. It is
+    named "Home" for a reader who cannot see it, as the house among the links
+    is. It stays among the links in the menu too, so that the menu offers the
+    same links at every width. Where the links are in the open the house is
+    already first among them, and there is no second one, for a reader who
+    cannot see it any more than for one who can.
+
+    Scenario: On a narrow screen the house is in the bar
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar is visible
+
+    Scenario: On a tablet held upright the house is in the bar
+      Given a viewport 768 pixels wide and 1024 pixels tall
+      When the home page is opened
+      Then the house in the bar is visible
+
+    Scenario: On a wide screen the house is not in the bar
+      Given a viewport 1200 pixels wide
+      When the home page is opened
+      Then the house in the bar is not visible
+
+    Scenario: On a tablet held sideways the house is not in the bar
+      Given a viewport 1024 pixels wide and 768 pixels tall
+      When the home page is opened
+      Then the house in the bar is not visible
+
+    Scenario: The house in the bar is beside the menu button
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar is just before the menu button
+
+    Scenario: The house in the bar leads home
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar leads to "/"
+
+    Scenario: The house in the bar is drawn as a picture
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar is drawn as a picture
+
+    Scenario: The house in the bar is named for a reader who cannot see it
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar is named "Home"
+
+    Scenario: The house in the bar is named in the reader's language
+      Given a viewport 375 pixels wide
+      And a browser that asks for "en-XA"
+      When the home page is opened
+      Then the house in the bar is named in the test locale for a reader who cannot see it
+
+    Scenario: The house in the bar is tall enough to be pressed by a thumb
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar is at least 44 pixels tall
+
+    Scenario: The house in the bar is wide enough to be pressed by a thumb
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar is at least 44 pixels wide
+
+    Scenario: The house in the bar is marked on the home page
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar is marked as the page being read
+
+    Scenario: The house in the bar is on a tournament's page
+      Given a viewport 375 pixels wide
+      And a site served as "croquetscores.com"
+      And the server's clock reads "2026-10-03T10:00:00Z"
+      And "organiser@example.com" has an account, confirmed
+      And "organiser@example.com" has created the tournament "Spring Open"
+      When the page at "/2026/ac/spring-open" is opened
+      Then the house in the bar is visible
+
+    Scenario: The house in the bar is not marked on a tournament's page
+      Given a viewport 375 pixels wide
+      And a site served as "croquetscores.com"
+      And the server's clock reads "2026-10-03T10:00:00Z"
+      And "organiser@example.com" has an account, confirmed
+      And "organiser@example.com" has created the tournament "Spring Open"
+      When the page at "/2026/ac/spring-open" is opened
+      Then the house in the bar is not marked as the page being read
+
+    Scenario: The house in the bar stays in sight as the page scrolls
+      Given a viewport 390 pixels wide and 600 pixels high
+      And a site served as "croquetscores.com"
+      And the server's clock reads "2026-10-03T10:00:00Z"
+      And "organiser@example.com" has an account, confirmed
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the page at "/2026/ac/spring-open" is open
+      When the page is scrolled to its bottom
+      Then the house in the bar is in sight
+
+    Scenario: The menu still offers the way home
+      Given a viewport 375 pixels wide
+      And the home page is open
+      When the menu button is pressed
+      Then the link "Home" is visible
+
   Rule: A browser that hides a closed menu's contents is not left without links
 
     A closed menu is hidden in the browser's own way, and the stylesheet can
@@ -335,11 +453,11 @@ Feature: Finding your way around the public site
 
     The account menu is a person beside the navigation when the navigation is
     in the open, and there is room for both. On a narrow screen the header
-    has room for the site's name and one button, so the person goes and the
-    account is the last group in what the button opens, headed "Account", with
-    the same pages in it that the person would have opened on, in the same
-    order (`account_menu.feature`). It is drawn by the same code for both, so a
-    page added to one is in the other.
+    has room for the site's name, the house and one button, so the person goes
+    and the account is the last group in what the button opens, headed
+    "Account", with the same pages in it that the person would have opened on,
+    in the same order (`account_menu.feature`). It is drawn by the same code
+    for both, so a page added to one is in the other.
 
     Scenario: On a narrow screen the person is not in the header
       Given a viewport 375 pixels wide

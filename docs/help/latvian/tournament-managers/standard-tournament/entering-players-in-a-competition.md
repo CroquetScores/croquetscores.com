@@ -42,7 +42,7 @@ Zaudētāju izslēgšanas turnīra spēlētāji netiek ievadīti ar roku. Tie ti
 
 ## Kārtība
 
-Spēlētāji tiek uzskaitīti sacensību kārtībā, kādā tiek veikta izslēgšanas turnīra izloze un kādā grupa tiek uzskaitīta savā publiskajā lapā. **Uz augšu** un **Uz leju** pārvieto spēlētāju par vienu vietu.
+Spēlētāji tiek uzskaitīti sacensību kārtībā, kādā tiek veikta izslēgšanas turnīra izloze un kādā grupa tiek uzskaitīta savā publiskajā lapā. **Uz augšu** un **Uz leju** pārvieto spēlētāju par vienu vietu. Lai pārvietotu spēlētāju par vairākām vietām uzreiz, velciet viņu ar peli vai pirkstu aiz roktura rindas sākumā, ⠿, un atlaidiet tur, kur viņam jānonāk. Atlaižot tur, kur sāka, vai nospiežot Escape, neviens netiek pārvietots. Bye tiek vilkts tāpat kā spēlētājs; izstājies spēlētājs nevar tikt vilkts.
 
 ## Pārnese {#carry-forward}
 
@@ -51,6 +51,8 @@ Spēlētāji tiek uzskaitīti sacensību kārtībā, kādā tiek veikta izslēg�
 ![Dialogs Pārnest](images/carry-forward-dialog.png)
 
 Dialogs prasa sešus skaitļus: uzvarētie un zaudētie mači, uzvarētās un zaudētās partijas, gūtie un zaudētie vārtiņi. Katrs skaitlis ir neobligāts. Atstāts tukšs skaitlis nepārnes neko, kas nav tas pats, kas pārnest 0, lai tas, kurš to vēlāk maina, to redzētu tādu, kāds tas tika atstāts. Nospiediet **Saglabāt**, lai saglabātu visus sešus.
+
+Grupas tabulā, ja kāds grupā kaut ko pārnes, tas, ko katrs spēlētājs pārnes, ir parādīts atsevišķā kolonnu grupā ar virsrakstu **Pārnests** blakus kopsummām, kurās tas ieskaitīts, lai grupā nospēlēto varētu nolasīt atsevišķi. Skaits, kas pārnests kā 0, ir parādīts kā 0, bet tukšs atstāts skaits paliek tukšs. Izstājušās spēlētāja pārnestais ir pārsvītrots tāpat kā viņa partijas, jo tas netiek skaitīts.
 
 ## Spēlētāja noņemšana {#removing-a-player}
 

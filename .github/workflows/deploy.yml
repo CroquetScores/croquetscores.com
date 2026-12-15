@@ -124,6 +124,7 @@ jobs:
             croquetscores-restore \
             croquetscores-export-tournaments \
             croquetscores-summarise-log \
+            croquetscores-email-tournaments-added \
             croquetscores-rebuild-read-models \
             croquetscores-change-site-key \
             croquetscores-database-access

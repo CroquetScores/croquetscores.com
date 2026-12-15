@@ -44,7 +44,9 @@ use croquetscores_domain::tournaments::tournament::{Tournament, TournamentError,
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
+use croquetscores_infrastructure::backup_cli::EmailToSend;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
+use croquetscores_infrastructure::maintenance::Exit;
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::tournament_contents::TournamentContents;
 use croquetscores_infrastructure::tournament_pages::TournamentPages;
@@ -106,6 +108,12 @@ pub struct ToBe {
 }
 
 impl ToBe {
+    /// The host of the website it is to be on.
+    #[allow(dead_code)]
+    pub fn website(&self) -> &str {
+        &self.website
+    }
+
     /// The address a tournament is found at: the year it starts in, its sport and its name as a
     /// slug.
     ///
@@ -175,10 +183,15 @@ pub struct HeldRow {
     pub moments: Option<HeldMoments>,
 }
 
-/// When a row of the tournaments table says a tournament was archived and last changed, in
-/// milliseconds.
+/// When a row of the tournaments table says a tournament was created, archived and last changed,
+/// in milliseconds.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "each is named as the column it is read from"
+)]
 pub struct HeldMoments {
+    created_at: i64,
     archived_at: Option<i64>,
     changed_at: i64,
 }
@@ -318,6 +331,21 @@ pub struct OfPages {
     pub names: Option<HashMap<String, String>>,
 }
 
+/// What the steps of the morning email of the tournaments added said of the world the script runs
+/// in, and what the script did in it, in `tournaments_added_cli.steps.rs`.
+#[derive(Debug, Default)]
+#[allow(dead_code)]
+pub struct AddedEmailed {
+    /// The moment the script runs at.
+    pub now: Option<ReadOnlyDate>,
+    pub administrator: String,
+    pub unreadable: bool,
+    pub email_fails: bool,
+    pub emails: Vec<EmailToSend>,
+    pub said: Vec<String>,
+    pub exit: Option<Exit>,
+}
+
 #[derive(Default, World)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -385,6 +413,8 @@ pub struct HeldTournaments {
     pub of_pages: OfPages,
     #[allow(dead_code)]
     pub of_accounts: OfAccounts,
+    #[allow(dead_code)]
+    pub added: AddedEmailed,
     /// The moment a scenario said the next tournament created, or account given a part, happened
     /// at, where it said one.
     #[allow(dead_code)]
@@ -1170,6 +1200,25 @@ async fn is_created(world: &mut HeldTournaments, name: String, address: String) 
     world.project(id.value().to_owned(), 1, vec![event]).await;
 }
 
+/// By the account for the address named, at `at`, so that when it was created is what the scenario
+/// says whatever else it said.
+///
+/// # Panics
+///
+/// As creating it at the moment the scenario said does: where nothing says what `name` is to be, or
+/// where `at` is not a moment an event can say.
+#[given(expr = "{string} is created by the account for {string} at {string}")]
+async fn is_created_at(world: &mut HeldTournaments, name: String, address: String, at: String) {
+    let written = if at.contains('.') {
+        at
+    } else {
+        at.replace('Z', ".000Z")
+    };
+    let said = world.now.replace(written);
+    is_created(world, name, address).await;
+    world.now = said;
+}
+
 /// Renames the tournament `name` to `renamed`, at the moment every change is made at unless a
 /// scenario says when.
 ///
@@ -1423,9 +1472,10 @@ async fn held_that_no_event_says(world: &mut HeldTournaments) {
     let standing = world.standing().await;
     sqlx::query(
         "insert into tournaments
-           (tournament_id, website, name, starts, finishes, address, country, sport, changed_at)
+           (tournament_id, website, name, starts, finishes, address, country, sport, changed_at,
+            created_at)
          values ($1, 'croquetscores.com', 'Said By Nothing', '2026-10-03', '2026-10-03',
-                 '2026/ac/said-by-nothing', 'au', 'ac', now())",
+                 '2026/ac/said-by-nothing', 'au', 'ac', now(), now())",
     )
     .bind(TournamentId::mint().value())
     .execute(&standing.database.pool())
@@ -1865,6 +1915,7 @@ type Row = (
     bool,
     bool,
     i64,
+    i64,
 );
 
 /// The days as text, since a day is what is kept, and the moments in milliseconds.
@@ -1880,7 +1931,8 @@ async fn read_back(world: &mut HeldTournaments) {
                 address, country, region, sport, archived,
                 round(extract(epoch from archived_at) * 1000)::bigint,
                 national, international,
-                round(extract(epoch from changed_at) * 1000)::bigint
+                round(extract(epoch from changed_at) * 1000)::bigint,
+                round(extract(epoch from created_at) * 1000)::bigint
            from tournaments
           order by name",
     )
@@ -1905,6 +1957,7 @@ async fn read_back(world: &mut HeldTournaments) {
                 national,
                 international,
                 changed_at,
+                created_at,
             )| HeldRow {
                 name,
                 website,
@@ -1918,6 +1971,7 @@ async fn read_back(world: &mut HeldTournaments) {
                 national,
                 international,
                 moments: Some(HeldMoments {
+                    created_at,
                     archived_at,
                     changed_at,
                 }),
@@ -2054,6 +2108,66 @@ fn held_in_the_country(world: &mut HeldTournaments, name: String, country: Strin
 #[then(expr = "{string} is held as played in the region {string}")]
 fn held_in_the_region(world: &mut HeldTournaments, name: String, region: String) {
     assert_eq!(world.held(&name).region.as_deref(), Some(region.as_str()));
+}
+
+/// Holds the tournament `name` as played in the region `region`, written straight to the read
+/// model, as the projection held a tournament before what its region's code is read as changed.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, or the database cannot be reached or does not
+/// take the change.
+#[given(expr = "{string} is held as played in the region {string}, as it was before the migration")]
+async fn held_in_the_region_before_the_migration(
+    world: &mut HeldTournaments,
+    name: String,
+    region: String,
+) {
+    let id = world
+        .made
+        .iter()
+        .find(|(made, _, _)| *made == name)
+        .map_or_else(
+            || panic!("No tournament called {name} was made."),
+            |(_, id, _)| id.value().to_owned(),
+        );
+    let standing = world.standing().await;
+    sqlx::query("update tournaments set region = $2 where tournament_id = $1")
+        .bind(id)
+        .bind(region)
+        .execute(&standing.database.pool())
+        .await
+        .expect("held");
+}
+
+/// Applies the migration that moves Spain's provinces to their communities, alone, to the
+/// scenario's database. Its database was made from every migration already, so this applies it
+/// again to what the scenario has held since; it is found by the end of its name, so that it is
+/// still found when it is numbered again to follow a migration that landed first.
+///
+/// # Panics
+///
+/// Where the migration cannot be found or read, or the database cannot be reached or does not take
+/// it.
+#[when("the migration moving Spain's provinces to their communities is applied")]
+async fn the_spanish_migration_is_applied(world: &mut HeldTournaments) {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../src/infrastructure/database/migrations");
+    let file = std::fs::read_dir(&directory)
+        .expect("the migrations")
+        .map(|entry| entry.expect("a migration").path())
+        .find(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.ends_with("-spanish-regions-as-communities.sql"))
+        })
+        .expect("the migration moving Spain's provinces to their communities");
+    let sql = std::fs::read_to_string(&file).expect("the migration");
+    let standing = world.standing().await;
+    sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+        .execute(&standing.database.pool())
+        .await
+        .expect("applied");
 }
 
 /// Checks the tournament `name` is held as played in no region.
@@ -2250,6 +2364,39 @@ fn held_archived_at(world: &mut HeldTournaments, name: String, moment: String) {
         world.held(&name).moments().archived_at,
         Some(at.to_millis())
     );
+}
+
+/// Checks the tournament `name` is held as created at `moment`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, where it was held by a list, which
+/// says no moments, or where it is held as created at another moment.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament {string} is held as created at {string}")]
+fn held_created_at(world: &mut HeldTournaments, name: String, moment: String) {
+    assert_eq!(world.held(&name).moments().created_at, millis_of(&moment));
+}
+
+/// Checks the tournament `name` is held as created no later than the database's now.
+///
+/// # Panics
+///
+/// Where no tournament called `name` is among those read back, where it was held by a list, which
+/// says no moments, where the scenario's database cannot be reached, or where it is held as created
+/// later than now.
+#[then(expr = "the tournament {string} is held as created no later than now")]
+async fn held_created_by_now(world: &mut HeldTournaments, name: String) {
+    let at = world.held(&name).moments().created_at;
+    let standing = world.standing().await;
+    let now: i64 = sqlx::query_scalar("select round(extract(epoch from now()) * 1000)::bigint")
+        .fetch_one(&mut standing.database.connect().await)
+        .await
+        .expect("now");
+    assert!(at <= now, "{at}");
 }
 
 /// Checks the tournament `name` is held as archived at no moment.

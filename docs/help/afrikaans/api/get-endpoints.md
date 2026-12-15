@@ -63,13 +63,19 @@ Antwoord met `countries`, elk met `code` (soos `au`), `name` en `regions`, elk m
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Sê die kompetisie se `name`, `kind`, `href`, `uri`, `changedAt`, en waar die API van sy spelle vertel (`games`) en, vir 'n blok en 'n Switserse kompetisie, wat die enigste is wat dit het, van sy stand (`standings`).
+Sê die kompetisie se `name`, `kind`, `href`, `uri`, `changedAt`, en waar die API van sy spelle vertel (`games`), van sy spelers (`players`), wat 'n toets nie sê nie omdat sy spelers sy spanne s'n is, en, vir 'n blok en 'n Switserse kompetisie, wat die enigste is wat dit het, van sy stand (`standings`).
+
+## 'n Kompetisie se spelers {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Sê die kompetisie, en `players`, elke speler en bye in die kompetisie se volgorde, wat in 'n uitklopkompetisie sy loting is. Elkeen sê sy `place`, waar die eerste 1 is, met onttrekte spelers en byes meegetel; `id`, sy id in die kompetisie; `bye`, of dit 'n bye is; `tournamentPlayerId` en `name` (`null` vir 'n bye); `withdrawn`; en `order`. Elke bye het dieselfde id, so dis sy `order` wat dit aan die [aksies op 'n kompetisie se spelers](post-endpoints.md#competition-player-actions) noem.
 
 ## Die stand van 'n blok of 'n Switserse kompetisie {#standings}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Sê die kompetisie, en `standings`: vir elke speler `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (of `null`) en `shared`, of die posisie gedeel word. 'n Blok voeg `lost`, `gamesWon` en `netGames` by, wat 'n Switserse kompetisie nie sê nie.
+Sê die kompetisie, en `standings`: vir elke speler `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (of `null`) en `shared`, of die posisie gedeel word. 'n Blok voeg `lost`, `gamesWon` en `netGames` by, en `displayOrder`, die ry van die blok se rooster waarin die speler is, die eerste synde 1, waarvan 'n Switserse kompetisie niks sê nie.
 
 ## 'n Kompetisie se spelle {#games}
 

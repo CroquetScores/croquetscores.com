@@ -8,9 +8,9 @@ Feature: Entering a tournament's player in a knockout, or as a bye
   Where there are fewer players than places, the places left over are filled with byes. A bye
   is entered as a player is, but is nobody: its tournament player and its id are both the
   all-zero id, so a draw can have as many byes as it needs. A bye is entered last, 10,000 after
-  the highest order there is, since it has no order in the tournament, and it fills a place as a
-  player does. A block or a Swiss has no draw, so a bye entered in one is refused as
-  `Competition.ByeOutsideKnockout`.
+  the highest order there is, since it has no order in the tournament, unless whoever asks says
+  the place it is to go in, and it fills a place as a player does. A block or a Swiss has no draw,
+  so a bye entered in one is refused as `Competition.ByeOutsideKnockout`.
 
   A withdrawn player keeps their place in the draw, so they still fill it.
 
@@ -213,3 +213,69 @@ Feature: Entering a tournament's player in a knockout, or as a bye
         | kind                              |
         | a block, each match the best of 1 |
         | a Swiss                           |
+
+  Rule: A player or a bye can be entered in a place
+
+    Whoever asks may say the place in the competition's order, counted from
+    the first, where the player or bye is to go, rather than the order the
+    tournament gives them. Whoever was in that place, and everyone after,
+    comes one place later. A draw has no gaps, so a place past the end of
+    those entered is refused.
+
+    An app that makes a draw of its own, with the byes where it means them to
+    be, enters each player and bye in its place. Without a place, a player
+    goes to their order in the tournament and a bye goes last, so a draw
+    entered in order comes out in another once the tournament's players have
+    been moved.
+
+    Background:
+      Given the competition is a knockout of 4 places, each round the best of 1
+      And the tournament player "Sam Someone" has the order 10000
+      And the tournament player "Alex Another" has the order 20000
+      And the tournament player "Sam Someone" was entered in it
+      And the tournament player "Alex Another" was entered in it
+
+    Scenario: A bye entered in a place is in that place
+      Given the competition is rebuilt from its stream
+      When a bye is entered in the second place
+      Then the competition's second player is a bye
+
+    Scenario: The player who was in the place comes one place later
+      Given the competition is rebuilt from its stream
+      When a bye is entered in the second place
+      Then the competition's third player is "Alex Another"
+
+    Scenario: A bye entered in a place is given the order halfway between its neighbours
+      Given the competition is rebuilt from its stream
+      When a bye is entered in the second place
+      Then the competition's bye has the order 15000
+
+    Scenario: A player entered in a place is there whatever their order in the tournament
+      Given the tournament player "Pat Player" has the order 30000
+      And the competition is rebuilt from its stream
+      When the tournament player "Pat Player" is entered in the first place
+      Then the competition's first player is "Pat Player"
+
+    Scenario: A bye entered in the place after the last is put last
+      Given the competition is rebuilt from its stream
+      When a bye is entered in the third place
+      Then the competition's third player is a bye
+
+    Scenario: A place past the end of those entered is refused
+      Given the competition is rebuilt from its stream
+      When a bye is entered in the fourth place
+      Then it is refused for breaking "Competition.NoSuchPlace"
+
+    Scenario: Entering in a place with no room spaces the players out and then enters
+      Given the tournament player "Pat Player" has the order 10001
+      And the tournament player "Pat Player" was entered in it
+      And the competition is rebuilt from its stream
+      When a bye is entered in the second place
+      Then it has recorded 2 events
+
+    Scenario: A bye entered in a place is still refused once the draw is full
+      Given a bye was entered in it
+      And a bye was entered in it
+      And the competition is rebuilt from its stream
+      When a bye is entered in the first place
+      Then it is refused for breaking "Competition.DrawFull"

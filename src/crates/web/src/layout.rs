@@ -73,22 +73,23 @@ pub fn new_mark(speaking: &Speaking<'_>) -> String {
     )
 }
 
-/// The tournament a page is of, named in the pinned bar beneath the site's name and leading to
-/// its page, since a tournament's pages are often headed by a player's name or a block's rather
-/// than its own.
+/// The tournament a page is of, named on the strip beneath the pinned bar and leading to its
+/// page, since a tournament's pages are often headed by a player's name or a block's rather than
+/// its own. On the strip and not in the bar, so that a name of several lines scrolls away with the
+/// page rather than taking that much of every screen.
 #[derive(Debug, Clone, Copy)]
 pub struct Tournament<'a> {
-    /// Its name, as the bar shows it.
+    /// Its name, as the strip shows it.
     pub name: &'a str,
     /// Where it is found, as "2026/ac/spring-open".
     pub address: &'a str,
-    /// Its subtitle, in Markdown, drawn on a strip beneath the pinned bar, or nothing where it
+    /// Its subtitle, in Markdown, drawn beneath its name on the same strip, or nothing where it
     /// has none.
     pub subtitle: Option<&'a str>,
 }
 
-/// The name of a page that is of no one tournament, beneath the site's name in the pinned bar
-/// and leading to itself, as a tournament's is: the search's and the players'.
+/// The name of a page that is of no one tournament, on the strip beneath the pinned bar and
+/// leading to itself, as a tournament's is: the search's and the players'.
 #[derive(Debug, Clone, Copy)]
 pub struct PageName<'a> {
     /// The page's name.
@@ -205,16 +206,18 @@ fn send_away_without_scripting(path: Option<&str>) -> String {
 // is still found by it.
 const HOUSE: &str = r#"<svg class="menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5V20h4.5v-5.5h3V20H18v-9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
 
+const HOME: NavigationLink = NavigationLink {
+    href: "/",
+    words: "navigation.home",
+    icon: Some(HOUSE),
+};
+
 // The way home and the way to help, for every reader, and the way to the admin for a reader who
 // is signed in: the admin shows nothing to anybody else, so offering it to them would only send
 // them to sign in. Everything to do with an account is in the account menu beside them rather
 // than here, so that the bar carries one item for an account however many pages an account has.
 const EVERYONE: [NavigationLink; 3] = [
-    NavigationLink {
-        href: "/",
-        words: "navigation.home",
-        icon: Some(HOUSE),
-    },
+    HOME,
     NavigationLink {
         href: "/players",
         words: "tournament.players",
@@ -300,6 +303,50 @@ const MENU_SCRIPT: &str = r#"          <script>
           </script>
 "#;
 
+// One link of the navigation, marked where it is the page being read, and drawn as its picture
+// where it has one with its word kept for a reader who cannot see it. The house beside the menu
+// button is drawn by it too, so that it and the house among the links cannot come to differ.
+fn drawn_link(
+    link: &NavigationLink,
+    speaking: &Speaking<'_>,
+    current_path: Option<&str>,
+    class: &str,
+) -> String {
+    let here = if current_path == Some(link.href) {
+        r#" aria-current="page""#
+    } else {
+        ""
+    };
+    let class = if class.is_empty() {
+        String::new()
+    } else {
+        format!(r#" class="{class}""#)
+    };
+    let words = said(speaking, link.words);
+    let inside = match link.icon {
+        None => words,
+        Some(icon) => format!(r#"{icon}<span class="visually-hidden">{words}</span>"#),
+    };
+    format!(r#"<a{class} href="{}"{here}>{inside}</a>"#, link.href)
+}
+
+// The way home again, in the bar beside the menu button, which the stylesheet shows only where the
+// links are behind that button: there the house among them was two presses away, and the site's
+// name, the only way home in sight, does not look like a link. Outside the menu, since a closed
+// menu hides everything but its button. Hidden where the links are in the open, so that a screen
+// reader does not meet two links home there.
+fn house_in_bar(bar: &SiteBar<'_>) -> String {
+    format!(
+        "          {}",
+        drawn_link(
+            &HOME,
+            &bar.account.speaking,
+            bar.account.current_path,
+            "site-home"
+        )
+    )
+}
+
 fn menu(bar: &SiteBar<'_>, search: &str) -> String {
     let AccountMenu {
         speaking,
@@ -310,19 +357,9 @@ fn menu(bar: &SiteBar<'_>, search: &str) -> String {
     let items = navigation(signed_in)
         .iter()
         .map(|link| {
-            let here = if current_path == Some(link.href) {
-                r#" aria-current="page""#
-            } else {
-                ""
-            };
-            let words = said(&speaking, link.words);
-            let inside = match link.icon {
-                None => words,
-                Some(icon) => format!(r#"{icon}<span class="visually-hidden">{words}</span>"#),
-            };
             format!(
-                r#"            <li><a href="{}"{here}>{inside}</a></li>"#,
-                link.href
+                "            <li>{}</li>",
+                drawn_link(link, &speaking, current_path, "")
             )
         })
         .collect::<Vec<_>>()
@@ -436,24 +473,47 @@ fn title_bar(title: Option<&str>) -> String {
     })
 }
 
-// A tournament's subtitle, on a strip of the header's green beneath the pinned bar, and so
-// beneath the tournament's name in it. Not in the bar itself, so that a subtitle of several
-// lines scrolls away with the page rather than keeping a phone's screen from what the page says.
-// A subtitle is kept with its markup taken out, and is drawn by a Markdown that draws none
-// besides (markdown.rs), in case any was missed.
-fn subtitle_bar(tournament: Option<&Tournament<'_>>) -> String {
-    let Some(subtitle) = tournament.and_then(|tournament| tournament.subtitle) else {
+// The tournament's name, or the page's, with the tournament's subtitle beneath it, on a strip of
+// the header's green beneath the pinned bar. Not in the bar itself, so that a name or a subtitle
+// of several lines scrolls away with the page rather than keeping a phone's screen from what the
+// page says, and the bar is the same one row on every page. One strip rather than one for each,
+// so that the gap between the name and the subtitle is set in one place. A subtitle is kept with
+// its markup taken out, and is drawn by a Markdown that draws none besides (markdown.rs), in case
+// any was missed.
+fn names_bar(tournament: Option<&Tournament<'_>>, page_name: Option<&PageName<'_>>) -> String {
+    if tournament.is_none() && page_name.is_none() {
         return String::new();
-    };
+    }
+    let tournament_name = tournament.map_or_else(String::new, |tournament| {
+        format!(
+            "          <a class=\"site-tournament\" href=\"/{}\">{}</a>\n",
+            escape(tournament.address),
+            escape(tournament.name)
+        )
+    });
+    let page_name = page_name.map_or_else(String::new, |page| {
+        format!(
+            "          <a class=\"site-page\" href=\"{}\">{}</a>\n",
+            escape(page.href),
+            escape(page.name)
+        )
+    });
+    let subtitle = tournament
+        .and_then(|tournament| tournament.subtitle)
+        .map_or_else(String::new, |subtitle| {
+            format!(
+                "          <div class=\"tournament-subtitle\">\n{}          </div>\n",
+                markdown_without_html(subtitle)
+            )
+        });
     format!(
         r#"
-    <div class="tournament-subtitle">
+    <div class="site-names-bar">
       <div class="page">
-        <div class="tournament-subtitle-text">
-{}        </div>
+        <div class="site-names-bar-inner">
+{tournament_name}{page_name}{subtitle}        </div>
       </div>
-    </div>"#,
-        markdown_without_html(subtitle)
+    </div>"#
     )
 }
 
@@ -557,10 +617,6 @@ pub struct SiteBar<'a> {
     pub account: AccountMenu<'a>,
     /// What the site is called.
     pub site_name: &'a str,
-    /// The tournament the page is of, where it is of one.
-    pub tournament: Option<Tournament<'a>>,
-    /// The name of a page that is of no one tournament, where it has one.
-    pub page_name: Option<PageName<'a>>,
     /// What was typed in the search box, put back in it.
     pub search_text: Option<&'a str>,
     /// Whether the header has the site's search box, which every public page has and the admin,
@@ -644,29 +700,14 @@ fn search_box(bar: &SiteBar<'_>) -> String {
 /// `Speaking::say` does.
 #[must_use]
 pub fn site_bar(bar: &SiteBar<'_>) -> String {
-    let tournament = bar.tournament.map_or_else(String::new, |tournament| {
-        format!(
-            "            <a class=\"site-tournament\" href=\"/{}\">{}</a>\n",
-            escape(tournament.address),
-            escape(tournament.name)
-        )
-    });
-    let page_name = bar.page_name.map_or_else(String::new, |page| {
-        format!(
-            "            <a class=\"site-page\" href=\"{}\">{}</a>\n",
-            escape(page.href),
-            escape(page.name)
-        )
-    });
     format!(
         r##"
     <a class="skip-link" href="#content">{}</a>
     <header class="site-bar">
       <div class="page">
         <div class="site-bar-inner">
-          <div class="site-names">
-            <a class="site-name" href="/">{}</a>
-{tournament}{page_name}          </div>
+          <a class="site-name" href="/">{}</a>
+{}
 {}
 {}
         </div>
@@ -674,6 +715,7 @@ pub fn site_bar(bar: &SiteBar<'_>) -> String {
     </header>"##,
         said(&bar.account.speaking, "site.skipToContent"),
         escape(bar.site_name),
+        house_in_bar(bar),
         menu(bar, &search_box(bar)),
         account_menu(&bar.account),
     )
@@ -900,8 +942,6 @@ pub fn render(assets: &Assets, shell: &Shell<'_>) -> String {
             current_path: shell.current_path,
         },
         site_name: shell.site_name,
-        tournament: shell.tournament,
-        page_name: shell.page_name,
         search_text: shell.search_text,
         with_search: true,
     });
@@ -951,7 +991,7 @@ pub fn render(assets: &Assets, shell: &Shell<'_>) -> String {
         escape(&title_of(shell)),
         send_away_without_scripting(shell.without_scripting),
         escape(&assets.url("site.css")),
-        subtitle_bar(shell.tournament.as_ref()),
+        names_bar(shell.tournament.as_ref(), shell.page_name.as_ref()),
         title_bar(shell.header_title),
     )
 }

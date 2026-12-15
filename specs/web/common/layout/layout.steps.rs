@@ -83,8 +83,9 @@ async fn the_page_carries_no_cloudflare_web_analytics(world: &mut WebWorld) {
 
 // The tournament named in the header --------------------------------------------------------------
 
+// On the strip beneath the pinned bar rather than in it, so that it scrolls away with the page.
 fn tournament_in_header(world: &WebWorld) -> Locator {
-    world.page().locator("header.site-bar .site-tournament")
+    world.page().locator(".site-names-bar .site-tournament")
 }
 
 fn site_name_in_header(world: &WebWorld) -> Locator {
@@ -204,20 +205,43 @@ async fn the_subtitle_in_the_header_is_beneath_the_tournament_named_there(world:
     );
 }
 
-// Out of sight behind the pinned bar, which stays at the top of the window while what is beneath
-// it scrolls under it.
+/// Checks that `found` is out of sight: its last line is either above the window or under the
+/// pinned bar, which stays at the top of the window while what is beneath it scrolls under it. Asked
+/// of the browser at that line, rather than worked out from where the bar ends, because something
+/// drawn inside the bar also ends above where the bar does, and is in sight.
+pub async fn out_of_sight(found: &Locator) {
+    let in_sight: bool = found
+        .evaluate(
+            "(element) => { const box = element.getBoundingClientRect(); \
+             const x = box.left + 1; const y = box.bottom - 1; \
+             if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) return false; \
+             const seen = document.elementFromPoint(x, y); \
+             return seen !== null && element.contains(seen); }",
+            None::<()>,
+        )
+        .await
+        .unwrap_or_else(|failure| panic!("{} could not be found: {failure}", found.selector()));
+    assert!(!in_sight, "{} is in sight.", found.selector());
+}
+
 #[then("the subtitle in the header is out of sight")]
 async fn the_subtitle_in_the_header_is_out_of_sight(world: &mut WebWorld) {
-    let bar = drawn_box(&world.page().locator("header.site-bar")).await;
-    let subtitle = drawn_box(&subtitle_in_header(world)).await;
-    let (Some(bar), Some(subtitle)) = (bar, subtitle) else {
-        panic!("One of them is not drawn.");
+    out_of_sight(&subtitle_in_header(world)).await;
+}
+
+#[then("the tournament named in the header is out of sight")]
+async fn the_tournament_named_in_the_header_is_out_of_sight(world: &mut WebWorld) {
+    out_of_sight(&tournament_in_header(world)).await;
+}
+
+// In sight is wholly within the window: a bar that scrolled away with the page would have taken the
+// site's name above its top edge.
+#[then("the site's name in the header is in sight")]
+async fn the_sites_name_in_the_header_is_in_sight(world: &mut WebWorld) {
+    let Some(name) = drawn_box(&site_name_in_header(world)).await else {
+        panic!("The site's name is not drawn.");
     };
-    assert!(
-        subtitle.y + subtitle.height <= bar.y + bar.height,
-        "It ends {} pixels down.",
-        subtitle.y + subtitle.height
-    );
+    assert!(name.y >= 0.0, "It starts {} pixels down.", name.y);
 }
 
 #[then(expr = "the subtitle in the header draws {string} bold")]

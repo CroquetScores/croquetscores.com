@@ -1,5 +1,11 @@
 # Beth sy'n newydd
 
+## Rhyddhawyd 2026-12-15
+
+### I ddatblygwyr apiau
+
+- **Mae safleoedd bloc yn dweud ym mha res o'i grid y mae pob chwaraewr,** fel `displayOrder`, a'r gyntaf yn 1, fel y gall ap osod ei chwaraewyr fel y mae tudalen y bloc yn ei wneud. Mae'r safleoedd yn dal yn nhrefn y safleoedd.
+
 ## Rhyddhawyd 2026-12-14
 
 - **Mae'r wefan wedi'i throsi o TypeScript i Rust, er mwyn perfformio'n well.**

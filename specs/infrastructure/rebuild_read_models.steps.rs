@@ -762,9 +762,9 @@ async fn a_stray(world: &mut Rebuild) {
         .write(
             "insert into tournaments
                (tournament_id, website, name, starts, finishes, address, country, region, sport,
-                national, international, changed_at)
+                national, international, changed_at, created_at)
              values ($1, 'croquetscores.com', 'Autumn Open', '2026-10-03', '2026-10-04',
-                     '2026/ac/autumn-open', 'au', null, 'ac', false, false, now())",
+                     '2026/ac/autumn-open', 'au', null, 'ac', false, false, now(), now())",
             &[&stream],
         )
         .await;

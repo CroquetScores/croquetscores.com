@@ -4,7 +4,7 @@
 //! where the tournament it names is found now, and what they answered. Included by the steps of
 //! asking for a tournament's page.
 use croquetscores_application::operations::tournaments::tournament_page::{
-    PartInTournament, TournamentAsPaged, TournamentPage,
+    PartInTournament, TournamentAsPaged, TournamentPage, WhyLeftOut,
 };
 use cucumber::{then, when};
 
@@ -289,4 +289,106 @@ fn able_to_write_to_managers(world: &mut Accounts, able: String) {
 #[then(regex = r"^the reader is answered as (able|unable) to delete it$")]
 fn able_to_delete(world: &mut Accounts, able: String) {
     assert_eq!(world.the_page_answered().may_delete, able == "able");
+}
+
+/// The names of the competitions the tournament answered leaves out of its rankings file, in the
+/// order it answered them.
+///
+/// # Panics
+///
+/// Where nothing was answered, the page not having been asked for or the asking having been
+/// refused.
+fn left_out(world: &Accounts) -> Vec<&str> {
+    world
+        .the_page_answered()
+        .left_out_of_world_rankings
+        .iter()
+        .map(|competition| competition.name.as_str())
+        .collect()
+}
+
+/// Checks the tournament answered leaves no competition out of its rankings file.
+///
+/// # Panics
+///
+/// Where it leaves one out, or where nothing was answered, the page not having been asked for or
+/// the asking having been refused.
+#[then("the tournament answered leaves out no competition")]
+fn leaves_out_no_competition(world: &mut Accounts) {
+    let names = left_out(world);
+    assert!(names.is_empty(), "It leaves out {names:?}.");
+}
+
+/// Checks whether the tournament answered leaves the competition `name` out of its rankings file.
+///
+/// # Panics
+///
+/// Where it does not as the step says, or where nothing was answered, the page not having been
+/// asked for or the asking having been refused.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(
+    regex = r#"^the tournament answered (leaves|does not leave) out the competition "([^"]*)"$"#
+)]
+fn leaves_out_the_competition(world: &mut Accounts, leaves: String, name: String) {
+    let names = left_out(world);
+    assert_eq!(
+        names.contains(&name.as_str()),
+        leaves == "leaves",
+        "It leaves out {names:?}."
+    );
+}
+
+/// Checks the competition left out of the rankings file in `place` is `name`.
+///
+/// # Panics
+///
+/// Where another is, or none, or where nothing was answered, the page not having been asked for or
+/// the asking having been refused.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(
+    regex = r#"^the (first|second) competition the tournament answered leaves out is "([^"]*)"$"#
+)]
+fn competition_left_out_in_place(world: &mut Accounts, place: String, name: String) {
+    let at = usize::from(place == "second");
+    let names = left_out(world);
+    assert_eq!(
+        names.get(at).copied(),
+        Some(name.as_str()),
+        "It leaves out {names:?}."
+    );
+}
+
+/// Checks the competition `name` is left out of the rankings file for the reason `why`, said as the
+/// feature says it.
+///
+/// # Panics
+///
+/// Where it is left out for another, or not at all, or `why` is none the feature says, or where
+/// nothing was answered, the page not having been asked for or the asking having been refused.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the reason the competition {string} is left out is {string}")]
+fn reason_left_out(world: &mut Accounts, name: String, why: String) {
+    let expected = match why.as_str() {
+        "played under handicap" => WhyLeftOut::Handicap,
+        "allows drawn results" => WhyLeftOut::DrawsAllowed,
+        "played as Advantage" => WhyLeftOut::Advantage,
+        "said not to count" => WhyLeftOut::SaidNotTo,
+        _ => panic!("No reason is said as {why}."),
+    };
+    let found = world
+        .the_page_answered()
+        .left_out_of_world_rankings
+        .iter()
+        .find(|competition| competition.name == name)
+        .unwrap_or_else(|| panic!("{name} is not left out."));
+    assert_eq!(found.why, expected);
 }

@@ -63,13 +63,19 @@
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Λέει το `name`, το `kind`, το `href`, το `uri` και το `changedAt` του αγωνίσματος, και πού μιλά το API για τα παιχνίδια του (`games`) και, για ένα μπλοκ και ένα ελβετικό, που είναι τα μόνα που τη διαθέτουν, για την κατάταξή του (`standings`).
+Λέει το `name`, το `kind`, το `href`, το `uri` και το `changedAt` του αγωνίσματος, και πού μιλά το API για τα παιχνίδια του (`games`), για τους παίκτες του (`players`), που ένα τεστ δεν το λέει αφού οι παίκτες του είναι των ομάδων του, και, για ένα μπλοκ και ένα ελβετικό, που είναι τα μόνα που τη διαθέτουν, για την κατάταξή του (`standings`).
+
+## Οι παίκτες ενός αγωνίσματος {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Λέει το αγώνισμα και τα `players`, κάθε παίκτη και κάθε bye με τη σειρά του αγωνίσματος, που σε ένα νοκ-άουτ είναι η κλήρωσή του. Το καθένα λέει τη θέση του `place`, με την πρώτη να είναι 1, μετρώντας και τους αποσυρμένους παίκτες και τα bye· το `id`, το id του στο αγώνισμα· το `bye`, αν είναι bye· το `tournamentPlayerId` και το `name` (`null` για ένα bye)· το `withdrawn`· και το `order`. Κάθε bye έχει το ίδιο id, οπότε το `order` του είναι αυτό που το ονομάζει στις [ενέργειες στους παίκτες ενός αγωνίσματος](post-endpoints.md#competition-player-actions).
 
 ## Η κατάταξη ενός μπλοκ ή ενός ελβετικού {#standings}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Λέει το αγώνισμα και τα `standings`: για κάθε παίκτη `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (ή `null`) και `shared`, αν η θέση μοιράζεται. Ένα μπλοκ προσθέτει `lost`, `gamesWon` και `netGames`, που ένα ελβετικό δεν λέει.
+Λέει το αγώνισμα και τα `standings`: για κάθε παίκτη `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (ή `null`) και `shared`, αν η θέση μοιράζεται. Ένα μπλοκ προσθέτει `lost`, `gamesWon` και `netGames`, και `displayOrder`, τη γραμμή του πίνακα του μπλοκ όπου βρίσκεται ο παίκτης, με την πρώτη να είναι 1· τίποτα από αυτά δεν λέει ένα ελβετικό.
 
 ## Τα παιχνίδια ενός αγωνίσματος {#games}
 

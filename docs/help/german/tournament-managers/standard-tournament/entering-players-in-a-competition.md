@@ -42,7 +42,7 @@ Die Spieler eines K.-o.-Turniers der Verlierer werden nicht von Hand aufgenommen
 
 ## Reihenfolge
 
-Die Spieler sind in der Reihenfolge des Wettbewerbs aufgeführt; das ist die Reihenfolge, in der ein K.-o.-Turnier ausgelost wird und ein Block auf seiner öffentlichen Seite aufgeführt ist. **Nach oben** und **Nach unten** verschieben einen Spieler um einen Platz.
+Die Spieler sind in der Reihenfolge des Wettbewerbs aufgeführt; das ist die Reihenfolge, in der ein K.-o.-Turnier ausgelost wird und ein Block auf seiner öffentlichen Seite aufgeführt ist. **Nach oben** und **Nach unten** verschieben einen Spieler um einen Platz. Um einen Spieler um mehrere Plätze auf einmal zu verschieben, ziehen Sie ihn mit der Maus oder dem Finger am Griff am Anfang seiner Zeile, ⠿, und lassen Sie ihn dort los, wo er hin soll. Wer dort loslässt, wo er begonnen hat, oder Escape drückt, verschiebt niemanden. Ein Freilos wird gezogen wie ein Spieler; ein zurückgezogener Spieler nicht.
 
 ## Übertrag {#carry-forward}
 
@@ -51,6 +51,8 @@ Die Spieler sind in der Reihenfolge des Wettbewerbs aufgeführt; das ist die Rei
 ![Der Dialog Übertrag](images/carry-forward-dialog.png)
 
 Der Dialog fragt nach sechs Zahlen: gewonnene und verlorene Begegnungen, gewonnene und verlorene Spiele, erzielte und gegnerische Tore. Jede Zahl ist freiwillig. Eine leer gelassene Zahl überträgt nichts, was nicht dasselbe ist wie 0 zu übertragen, damit, wer sie später ändert, sie so sieht, wie sie gelassen wurde. Drücken Sie **Speichern**, um alle sechs zu speichern.
+
+Im Raster des Blocks wird, sobald irgendjemand im Block etwas überträgt, das Übertragene jedes Spielers in einer eigenen Spaltengruppe mit der Überschrift **Übertrag** neben den Summen gezeigt, in die es eingerechnet wird, sodass sich das im Block Gespielte davon getrennt lesen lässt. Ein als 0 übertragener Wert wird als 0 gezeigt, ein leer gelassener bleibt leer. Der Übertrag eines zurückgezogenen Spielers ist durchgestrichen wie seine Spiele, da er nicht zählt.
 
 ## Einen Spieler entfernen {#removing-a-player}
 

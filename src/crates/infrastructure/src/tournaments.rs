@@ -23,8 +23,50 @@ use croquetscores_application::failure::as_refusal;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
 use crate::unit_of_work::UnitOfWork;
+
+/// A tournament as the morning email of those added tells of it (`tournaments_added_cli.feature`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TournamentAdded {
+    /// The host of the website it was created on.
+    pub website: String,
+    /// What it is called.
+    pub name: String,
+    /// Where it is found on its website, such as `2026/ac/spring-open`.
+    pub address: String,
+    /// The sport's code.
+    pub sport: String,
+    /// The country's code.
+    pub country: String,
+    /// The day it starts, written `2026-12-20`.
+    pub starts: String,
+    /// The day it finishes, written as `starts` is.
+    pub finishes: String,
+    /// Whether it is national.
+    pub national: bool,
+    /// Whether it is international.
+    pub international: bool,
+    /// Whether it is archived now.
+    pub archived: bool,
+    /// When it was created, in milliseconds.
+    pub created_at: i64,
+}
+
+type AddedRow = (
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    bool,
+    bool,
+    bool,
+    i64,
+);
 
 /// The read model.
 pub struct Tournaments {
@@ -56,6 +98,64 @@ impl Tournaments {
             .execute(self.unit_of_work.connection()?.get())
             .await?;
         Ok(())
+    }
+
+    /// Every tournament of every website created at or after `since` and before `until`, both in
+    /// milliseconds, the first created first, and those created at the same moment in the order of
+    /// their names, so that the order is the same however often it is asked.
+    ///
+    /// # Errors
+    ///
+    /// Where there is no transaction to read in, or the database's own failure.
+    pub async fn added_between(
+        &self,
+        since: i64,
+        until: i64,
+    ) -> Result<Vec<TournamentAdded>, Failure> {
+        let rows: Vec<AddedRow> = sqlx::query_as(
+            "select website, name, address, sport, country,
+                    to_char(starts, 'YYYY-MM-DD'), to_char(finishes, 'YYYY-MM-DD'),
+                    national, international, archived,
+                    round(extract(epoch from created_at) * 1000)::bigint
+               from tournaments
+              where created_at >= to_timestamp($1 / 1000.0)
+                and created_at < to_timestamp($2 / 1000.0)
+              order by created_at, name, tournament_id",
+        )
+        .bind(since)
+        .bind(until)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(
+                |(
+                    website,
+                    name,
+                    address,
+                    sport,
+                    country,
+                    starts,
+                    finishes,
+                    national,
+                    international,
+                    archived,
+                    created_at,
+                )| TournamentAdded {
+                    website,
+                    name,
+                    address,
+                    sport,
+                    country,
+                    starts,
+                    finishes,
+                    national,
+                    international,
+                    archived,
+                    created_at,
+                },
+            )
+            .collect())
     }
 
     /// Makes the rows of `stream` again from `events`, its events in the order they were kept, as
@@ -138,16 +238,17 @@ impl Tournaments {
         for event in events {
             let at = occurred_at(event)?;
             match event {
-                // The website is written only here, since a tournament keeps the one it was
-                // created on however it is updated afterwards. Written so that writing it twice
-                // leaves what writing it once did, which is what makes projecting the same events
-                // again change nothing.
+                // The website and the moment it was created are written only here, since a
+                // tournament keeps both however it is updated afterwards. Written so that writing
+                // it twice leaves what writing it once did, which is what makes projecting the
+                // same events again change nothing.
                 Event::TournamentCreated(created) => {
                     sqlx::query(
                         "insert into tournaments
                            (tournament_id, website, name, starts, finishes, address, country,
-                            region, sport, national, international, changed_at)
+                            region, sport, national, international, changed_at, created_at)
                          values ($1, $3, $4, $5::date, $6::date, $7, $8, $9, $10, $11, $12,
+                                 least(to_timestamp($2 / 1000.0), now()),
                                  least(to_timestamp($2 / 1000.0), now()))
                          on conflict (tournament_id) do update
                            set name = excluded.name, starts = excluded.starts,
@@ -164,7 +265,7 @@ impl Tournaments {
                     .bind(&created.finishes)
                     .bind(&created.address)
                     .bind(&created.country)
-                    .bind(&created.region)
+                    .bind(region_now(&created.country, created.region.as_deref()))
                     .bind(&created.sport)
                     .bind(created.national)
                     .bind(created.international)
@@ -186,7 +287,7 @@ impl Tournaments {
                     .bind(&updated.finishes)
                     .bind(&updated.address)
                     .bind(&updated.country)
-                    .bind(&updated.region)
+                    .bind(region_now(&updated.country, updated.region.as_deref()))
                     .bind(&updated.sport)
                     .bind(updated.national)
                     .bind(updated.international)
@@ -248,6 +349,18 @@ impl Tournaments {
                         updated.world_rankings,
                     )
                     .await?;
+                }
+                Event::CompetitionMadeBlock(made) => {
+                    self.competition_set(WORLD_RANKINGS, &made.competition_id, made.world_rankings)
+                        .await?;
+                }
+                Event::CompetitionMadeKnockout(made) => {
+                    self.competition_set(WORLD_RANKINGS, &made.competition_id, made.world_rankings)
+                        .await?;
+                }
+                Event::CompetitionMadeSwiss(made) => {
+                    self.competition_set(WORLD_RANKINGS, &made.competition_id, made.world_rankings)
+                        .await?;
                 }
                 Event::TestUpdated(updated) => {
                     self.competition_set(
@@ -392,6 +505,21 @@ fn changes_what_is_told_of_competitions(event: &Event) -> bool {
 const WORLD_RANKINGS: &str =
     "update competitions set world_rankings = $2 where competition_id = $1";
 const ARCHIVED: &str = "update competitions set archived = $2 where competition_id = $1";
+
+// The code of the region `region` of `country` is now. An event keeps the code it was recorded
+// with, and a region can have been written down again since, as Spain's provinces became its
+// communities: what is held is the region it is part of now, so that a list narrowed to that
+// region finds it, and the event is left as it was. A code the country cannot find is held as it
+// was recorded, since the tournament's own events read it, and holding it is no claim about it.
+fn region_now(country: &str, region: Option<&str>) -> Option<String> {
+    let region = region?;
+    Some(
+        Countries::there_are()
+            .find(country)
+            .and_then(|found| found.find_region(region))
+            .map_or_else(|| region.to_owned(), |found| found.code().to_owned()),
+    )
+}
 
 // When an event happened, which every event says.
 fn occurred_at(event: &Event) -> Result<i64, Failure> {

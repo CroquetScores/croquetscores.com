@@ -1,5 +1,11 @@
 # Novedades
 
+## Publicado el 2026-12-15
+
+### Para desarrolladores de aplicaciones
+
+- **La clasificación de un bloque dice en qué fila de su cuadrícula está cada jugador,** como `displayOrder`, siendo la primera 1, para que una aplicación pueda colocar a sus jugadores como lo hace la página del bloque. La clasificación sigue en el orden de los puestos.
+
 ## Publicado el 2026-12-14
 
 - **El sitio se ha convertido de TypeScript a Rust, para un mejor rendimiento.**

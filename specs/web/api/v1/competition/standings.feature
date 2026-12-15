@@ -17,6 +17,15 @@ Feature: An app reads the standings of a block or a Swiss
   a player has played and won games. A place a block shares says so, as the
   site marks it "=2". A player who has withdrawn has no place, and comes last.
 
+  A block also says the row of its grid each player is in, the first being 1,
+  so that an app can lay its players out as the site does; the standings
+  themselves stay in the order of the places. It is counted down the grid,
+  withdrawn players among them, and is not whatever number the block keeps its
+  order by, which is spaced apart and halved between and would change when the
+  players are spaced out again while nothing an app can see had moved. A
+  Swiss's page lists its players ranked, which is the order its standings are
+  already in, so a Swiss says nothing of it.
+
   A knockout has no standings, and nor has a test, and each is answered as
   such. The conventions are those of the other reads: a caller with no key is
   answered as a caller with a key is, a key that does not work is refused, a
@@ -97,6 +106,32 @@ Feature: An app reads the standings of a block or a Swiss
       When the standings of "Block A" in "Spring Open" are read with that key
       Then the standings list "Alex Another" and then "Sam Someone"
 
+    Scenario: A player says where the block lists them
+      Given "organiser@example.com" has moved the player "Alex Another" in "Block A" of "Spring Open" up
+      When the standings of "Block A" in "Spring Open" are read with that key
+      Then the standing of "Alex Another" says they are 1 in the block's order
+      And the standing of "Sam Someone" says they are 2 in the block's order
+
+    Scenario: A player moved in the block is still listed by their place
+      Given "organiser@example.com" has moved the player "Alex Another" in "Block A" of "Spring Open" up
+      When the standings of "Block A" in "Spring Open" are read with that key
+      Then the standings list "Sam Someone" and then "Alex Another"
+
+    Scenario: A player who has withdrawn says where the block lists them
+      Given "organiser@example.com" has withdrawn the player "Sam Someone" from "Block A" of "Spring Open"
+      When the standings of "Block A" in "Spring Open" are read with that key
+      Then the standing of "Sam Someone" says they are 2 in the block's order
+      And the standing of "Alex Another" says they are 1 in the block's order
+
+    Scenario: A player removed from the block leaves no gap in its order
+      Given "organiser@example.com" has added the player "Chris Third" to "Spring Open"
+      And "organiser@example.com" has added the player "Pat Player" to "Spring Open"
+      And "organiser@example.com" has entered the player "Chris Third" in "Block A" of "Spring Open"
+      And "organiser@example.com" has entered the player "Pat Player" in "Block A" of "Spring Open"
+      And "organiser@example.com" has removed the player "Chris Third" from "Block A" of "Spring Open"
+      When the standings of "Block A" in "Spring Open" are read with that key
+      Then the standing of "Pat Player" says they are 3 in the block's order
+
     Scenario: Players level share a place
       Given "organiser@example.com" has added the player "Pat Player" to "Spring Open"
       And "organiser@example.com" has added the block "Block B" to "Spring Open"
@@ -155,6 +190,10 @@ Feature: An app reads the standings of a block or a Swiss
       When the standings of "Swiss A" in "Spring Open" are read with that key
       Then the standing of "Sam Someone" says nothing of matches lost
       And the standing of "Sam Someone" says nothing of net games
+
+    Scenario: A Swiss says nothing of the order it lists its players in
+      When the standings of "Swiss A" in "Spring Open" are read with that key
+      Then the standing of "Sam Someone" says nothing of the block's order
 
     Scenario: A player who has withdrawn has no place
       Given "organiser@example.com" has withdrawn the player "Alex Another" from "Swiss A" of "Spring Open"

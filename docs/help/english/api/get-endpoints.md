@@ -63,13 +63,19 @@ A key made for one tournament reads that one and no other, and is refused for an
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Says the competition's `name`, `kind`, `href`, `uri`, `changedAt`, and where the API tells of its games (`games`) and, for a block and a Swiss, which are the only ones that have them, its standings (`standings`).
+Says the competition's `name`, `kind`, `href`, `uri`, `changedAt`, and where the API tells of its games (`games`), of its players (`players`), which a test does not say since its players are its teams', and, for a block and a Swiss, which are the only ones that have them, its standings (`standings`).
+
+## A competition's players {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Says the competition, and `players`, every player and bye in the competition's order, which in a knockout is its draw. Each says its `place`, the first being 1, counting withdrawn players and byes; `id`, its id in the competition; `bye`, whether it is a bye; `tournamentPlayerId` and `name` (`null` for a bye); `withdrawn`; and `order`. Every bye has the same id, so its `order` is what names it to the [actions on a competition's players](post-endpoints.md#competition-player-actions).
 
 ## A block's or a Swiss's standings {#standings}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Says the competition, and `standings`: for each player `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (or `null`) and `shared`, whether the position is shared. A block adds `lost`, `gamesWon` and `netGames`, which a Swiss does not say.
+Says the competition, and `standings`: for each player `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (or `null`) and `shared`, whether the position is shared. A block adds `lost`, `gamesWon` and `netGames`, and `displayOrder`, the row of the block's grid the player is in, the first being 1, none of which a Swiss says.
 
 ## A competition's games {#games}
 

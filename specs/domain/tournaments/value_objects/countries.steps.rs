@@ -13,14 +13,16 @@ use cucumber::{World, given, then, when};
 mod in_order;
 use in_order::at;
 
-/// The names and regions the scenario gave, the countries made of them, what it found, and how many
-/// it has checked in order.
+/// The names, the regions and the codes once given that the scenario gave, the countries made of
+/// them, what it found, and how many it has checked in order.
 #[derive(Debug, Default, World)]
 struct CountryLists {
     names: Vec<(String, String)>,
     /// Each region as a list of its own, so that regions given for one country in more than
     /// one list are what two regions named for one country always are.
     regions: Vec<(String, Vec<(String, String)>)>,
+    /// Each code once given as a list of its own, as each region is.
+    once_given: Vec<(String, Vec<(String, String)>)>,
     countries: Option<Result<Countries, CountriesError>>,
     country: Option<Country>,
     region: Option<Region>,
@@ -91,6 +93,18 @@ fn the_region_called_in(world: &mut CountryLists, code: String, name: String, co
     world.regions.push((country, vec![(code, name)]));
 }
 
+// A list of its own for each code, as each region is given one, so that what is asked of two
+// given for one country is asked by what makes the countries and not by the step.
+#[given(expr = "the code {string} once given in {string} for the region {string}")]
+fn the_code_once_given_in_for_the_region(
+    world: &mut CountryLists,
+    code: String,
+    country: String,
+    region: String,
+) {
+    world.once_given.push((country, vec![(code, region)]));
+}
+
 /// Takes the countries there are.
 ///
 /// # Panics
@@ -102,7 +116,8 @@ fn the_countries_there_are(world: &mut CountryLists) {
     world.countries = Some(Ok(Countries::there_are().clone()));
 }
 
-/// Makes the countries of the names and regions the scenario gave, with the flags there are.
+/// Makes the countries of the names, the regions and the codes once given that the scenario gave,
+/// with the flags there are.
 ///
 /// # Panics
 ///
@@ -127,7 +142,23 @@ fn the_countries_are_made(world: &mut CountryLists) {
         .zip(&lists)
         .map(|((country, _), list)| (country.as_str(), list.as_slice()))
         .collect();
-    world.countries = Some(Countries::new(Flags::there_are(), &names, &regions));
+    let once_lists: Vec<Vec<(&str, &str)>> = world
+        .once_given
+        .iter()
+        .map(|(_, list)| list.iter().map(|(c, r)| (c.as_str(), r.as_str())).collect())
+        .collect();
+    let once_given: Vec<(&str, &[(&str, &str)])> = world
+        .once_given
+        .iter()
+        .zip(&once_lists)
+        .map(|((country, _), list)| (country.as_str(), list.as_slice()))
+        .collect();
+    world.countries = Some(Countries::new(
+        Flags::there_are(),
+        &names,
+        &regions,
+        &once_given,
+    ));
 }
 
 /// Finds the country coded `code`.
@@ -353,6 +384,44 @@ fn the_regions_name_is(world: &mut CountryLists, name: String) {
     assert_eq!(
         world.region.as_ref().expect("no region was found").name(),
         name
+    );
+}
+
+/// Checks that the region found is coded `code`.
+///
+/// # Panics
+///
+/// Where no region was found, or it is coded otherwise.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the region's code is {string}")]
+fn the_regions_code_is(world: &mut CountryLists, code: String) {
+    assert_eq!(
+        world.region.as_ref().expect("no region was found").code(),
+        code
+    );
+}
+
+/// Checks that the found country has no region named `name` among those it is divided into.
+///
+/// # Panics
+///
+/// Where it has one, or, as `country` says, no country was found.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the country has no region named {string}")]
+fn the_country_has_no_region_named(world: &mut CountryLists, name: String) {
+    assert!(
+        world
+            .country()
+            .regions()
+            .iter()
+            .all(|region| region.name() != name),
+        "it has a region named {name}"
     );
 }
 

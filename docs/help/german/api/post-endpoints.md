@@ -101,11 +101,17 @@ Verschieben ihn in der Liste des Turniers einen Platz nach oben oder unten, arch
 
 Meldet einen der Spieler des Turniers im Wettbewerb an. Nimmt `player`, den Teil der ID des Turnierspielers nach `tournament-player/`. Antwortet mit `201` mit `id`, der ID des Spielers im Wettbewerb und nicht im Turnier.
 
+Ein Freilos eines K.-o.-Turniers wird angemeldet, indem `player` als `00000000-0000-0000-0000-000000000000` gesendet wird.
+
+Es kann auch `place` nehmen, eine ganze Zahl ab 1: Der Spieler oder das Freilos kommt an diesen Platz in der Reihenfolge des Wettbewerbs, und wer dort war und alle nach ihm rücken einen Platz nach hinten. Ohne ihn kommt ein Spieler dorthin, wo ihn seine Reihenfolge im Turnier hinstellt, und ein Freilos ans Ende. Ein Platz, der keine ganze Zahl ab 1 ist, wird mit `Request.Invalid` abgelehnt, und ein Platz hinter dem nach dem zuletzt Angemeldeten mit `Competition.NoSuchPlace`. Um eine Auslosung genau so zu machen, wie sie gedacht ist, melden Sie jeden Spieler und jedes Freilos der Reihe nach an, jeden mit seinem Platz.
+
 ### Einen Spieler verschieben, zurückziehen, zurückholen oder entfernen {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@ Meldet einen der Spieler des Turniers im Wettbewerb an. Nimmt `player`, den Teil
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-Verschieben einen Spieler einen Platz nach oben oder unten, ziehen ihn zurück, heben seinen Rückzug auf oder nehmen ihn aus dem Wettbewerb. Der `player` ist der Teil seiner ID im Wettbewerb nach `competition-player/`. Sie nehmen keinen Body und antworten mit `204`.
+Verschieben einen Spieler einen Platz nach oben oder unten, setzen ihn an einen anderen Platz, ziehen ihn zurück, heben seinen Rückzug auf oder nehmen ihn aus dem Wettbewerb. Der `player` ist der Teil seiner ID im Wettbewerb nach `competition-player/`. Sie nehmen keinen Body und antworten mit `204`.
+
+`move` setzt den Spieler oder das Freilos an den Platz, den `place` nennt, eine ganze Zahl ab 1, wobei jeder Spieler und jedes Freilos in der Reihenfolge des Wettbewerbs zählt, zurückgezogene Spieler eingeschlossen, so wie [die Spieler des Wettbewerbs](get-endpoints.md#competition-players) sie auflisten. Ein Platz, der keine ganze Zahl ab 1 ist, wird mit `Request.Invalid` abgelehnt, und ein Platz hinter dem letzten mit `Competition.NoSuchPlace`.
 
 Jedes Freilos („Bye“) in einem Wettbewerb hat dieselbe ID, daher wird ein Freilos durch `order` unterschieden, eine ganze Zahl, die der Adresse als `?order=2` angehängt wird. Alles andere wird mit `Request.Invalid` abgelehnt.
 

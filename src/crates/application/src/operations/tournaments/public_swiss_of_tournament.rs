@@ -231,7 +231,7 @@ impl QueryHandler for PublicSwissOfTournamentHandler {
         // Worked out of the games as the page is read, as a block's are: the working out is the
         // same one the kept standings are made by (`competition_standings.rs`), so the two say
         // the same.
-        let standings = stand_swiss(&kept.entries, &kept.games)?;
+        let standings = stand_swiss(&kept.entries, &kept.games, swiss.advantage)?;
         let in_use: Vec<&GameKept> = kept.games.iter().filter(|game| !game.archived).collect();
         let withdrawn: HashSet<&str> = kept
             .entries

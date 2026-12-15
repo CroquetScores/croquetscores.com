@@ -1,5 +1,11 @@
 # Hva som er nytt
 
+## Utgitt 2026-12-15
+
+### For apputviklere
+
+- **En blokks stilling sier hvilken rad i tabellen hver spiller står i,** som `displayOrder`, der den første er 1, slik at en app kan stille opp spillerne slik blokkens side gjør. Stillingen er fortsatt i rekkefølgen av plasseringene.
+
 ## Utgitt 2026-12-14
 
 - **Nettstedet er gjort om fra TypeScript til Rust, for bedre ytelse.**

@@ -1,6 +1,7 @@
-//! The public API's answers about a competition: its standings and its games (`standings.feature`,
-//! `games.feature`), and the competition itself (`competition.feature`), asked as an app asks:
-//! plain requests, with the key as a bearer token when it has one.
+//! The public API's answers about a competition: its standings, its games and its players
+//! (`standings.feature`, `games.feature`, `players.feature`), and the competition itself
+//! (`competition.feature`), asked as an app asks: plain requests, with the key as a bearer token
+//! when it has one.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
@@ -61,8 +62,12 @@ async fn asked_again_with_the_mark(world: &mut WebWorld, path: &str) {
     asked(world, path, &headers).await;
 }
 
-#[given(regex = r#"^the (standings|games) of "([^"]*)" in "([^"]*)" are read with that key$"#)]
-#[when(regex = r#"^the (standings|games) of "([^"]*)" in "([^"]*)" are read with that key$"#)]
+#[given(
+    regex = r#"^the (standings|games|players) of "([^"]*)" in "([^"]*)" are read with that key$"#
+)]
+#[when(
+    regex = r#"^the (standings|games|players) of "([^"]*)" in "([^"]*)" are read with that key$"#
+)]
 async fn read_with_that_key(
     world: &mut WebWorld,
     what: String,
@@ -75,7 +80,7 @@ async fn read_with_that_key(
     asked(world, &path, &headers).await;
 }
 
-#[when(regex = r#"^the (standings|games) of "([^"]*)" in "([^"]*)" are read with no key$"#)]
+#[when(regex = r#"^the (standings|games|players) of "([^"]*)" in "([^"]*)" are read with no key$"#)]
 async fn read_with_no_key(
     world: &mut WebWorld,
     what: String,
@@ -87,7 +92,7 @@ async fn read_with_no_key(
 }
 
 #[when(
-    regex = r#"^the (standings|games) of "([^"]*)" in "([^"]*)" are read with the key "([^"]*)"$"#
+    regex = r#"^the (standings|games|players) of "([^"]*)" in "([^"]*)" are read with the key "([^"]*)"$"#
 )]
 async fn read_with_the_key(
     world: &mut WebWorld,
@@ -101,7 +106,7 @@ async fn read_with_the_key(
 }
 
 #[when(
-    regex = r#"^the (standings|games) of "([^"]*)" in "([^"]*)" are read again with that key and the mark it gave$"#
+    regex = r#"^the (standings|games|players) of "([^"]*)" in "([^"]*)" are read again with that key and the mark it gave$"#
 )]
 async fn read_again_with_the_mark(
     world: &mut WebWorld,
@@ -114,7 +119,7 @@ async fn read_again_with_the_mark(
 }
 
 #[when(
-    regex = r"^the (standings|games) of a competition in a tournament there is not are read with that key$"
+    regex = r"^the (standings|games|players) of a competition in a tournament there is not are read with that key$"
 )]
 async fn read_in_a_tournament_there_is_not(world: &mut WebWorld, what: String) {
     let headers = with_that_key(world);
@@ -127,7 +132,7 @@ async fn read_in_a_tournament_there_is_not(world: &mut WebWorld, what: String) {
 }
 
 #[when(
-    regex = r#"^the (standings|games) of a competition there is not in "([^"]*)" are read with that key$"#
+    regex = r#"^the (standings|games|players) of a competition there is not in "([^"]*)" are read with that key$"#
 )]
 async fn read_of_a_competition_there_is_not(
     world: &mut WebWorld,
@@ -143,7 +148,7 @@ async fn read_of_a_competition_there_is_not(
 }
 
 #[when(
-    regex = r#"^the (standings|games) of "([^"]*)" of "([^"]*)" are read as a competition of "([^"]*)"$"#
+    regex = r#"^the (standings|games|players) of "([^"]*)" of "([^"]*)" are read as a competition of "([^"]*)"$"#
 )]
 async fn read_as_a_competition_of(
     world: &mut WebWorld,
@@ -311,7 +316,7 @@ async fn the_competition_read_says_its_href(world: &mut WebWorld) {
 }
 
 #[then(
-    regex = r"^the competition read says its (games|standings) are at its own address in the API$"
+    regex = r"^the competition read says its (games|players|standings) are at its own address in the API$"
 )]
 async fn the_competition_read_says_where_its_part_is(world: &mut WebWorld, part: String) {
     let (tournament, competition) = both_of(world);
@@ -322,14 +327,14 @@ async fn the_competition_read_says_where_its_part_is(world: &mut WebWorld, part:
     );
 }
 
-#[then("the competition read says no standings")]
-async fn the_competition_read_says_no_standings(world: &mut WebWorld) {
-    assert_eq!(competition_read(world, "standings"), None);
+#[then(regex = r"^the competition read says no (standings|players)$")]
+async fn the_competition_read_says_no(world: &mut WebWorld, part: String) {
+    assert_eq!(competition_read(world, &part), None);
 }
 
 // What the answer begins with ---------------------------------------------------
 
-#[then(regex = r#"^the (standings|games) are of the competition "([^"]*)", an? (\w+)$"#)]
+#[then(regex = r#"^the (standings|games|players) are of the competition "([^"]*)", an? (\w+)$"#)]
 async fn are_of_the_competition(world: &mut WebWorld, what: String, name: String, kind: String) {
     let (tournament, _) = both_of(world);
     assert_eq!(
@@ -343,7 +348,9 @@ async fn are_of_the_competition(world: &mut WebWorld, what: String, name: String
     );
 }
 
-#[then(regex = r#"^the (standings|games) say where the API tells of the competition "([^"]*)"$"#)]
+#[then(
+    regex = r#"^the (standings|games|players) say where the API tells of the competition "([^"]*)"$"#
+)]
 async fn say_where_the_api_tells_of_the_competition(
     world: &mut WebWorld,
     what: String,
@@ -358,7 +365,7 @@ async fn say_where_the_api_tells_of_the_competition(
     assert_eq!(head_says(world, &what, "href"), Some(&Value::String(href)));
 }
 
-#[then(regex = r#"^the (standings|games) say the competition last changed at "([^"]*)"$"#)]
+#[then(regex = r#"^the (standings|games|players) say the competition last changed at "([^"]*)"$"#)]
 async fn say_the_competition_last_changed_at(world: &mut WebWorld, what: String, moment: String) {
     assert_eq!(
         head_says(world, &what, "changedAt"),
@@ -386,24 +393,25 @@ async fn the_standings_list(world: &mut WebWorld, first: String, second: String)
 
 // Each said as one step, by what it says and the field it reads.
 #[then(
-    regex = r#"^the standing of "([^"]*)" says (their place is|they have played|they have won|they have lost|their net games are|their net hoops are) (-?\d+)( games)?$"#
+    regex = r#"^the standing of "([^"]*)" says (their place is|they have played|they have won|they have lost|their net games are|their net hoops are|they are) (-?\d+)( games| in the block's order)?$"#
 )]
 async fn the_standing_says(
     world: &mut WebWorld,
     name: String,
     said: String,
     value: i64,
-    games: String,
+    after: String,
 ) {
-    let field = match (said.as_str(), games.is_empty()) {
-        ("their place is", true) => "position",
-        ("they have played", true) => "played",
-        ("they have won", true) => "won",
-        ("they have lost", true) => "lost",
-        ("they have won", false) => "gamesWon",
-        ("their net games are", true) => "netGames",
-        ("their net hoops are", true) => "netHoops",
-        _ => panic!("No step says the standing of {name} says {said} {value}{games}."),
+    let field = match (said.as_str(), after.as_str()) {
+        ("their place is", "") => "position",
+        ("they have played", "") => "played",
+        ("they have won", "") => "won",
+        ("they have lost", "") => "lost",
+        ("they have won", " games") => "gamesWon",
+        ("their net games are", "") => "netGames",
+        ("their net hoops are", "") => "netHoops",
+        ("they are", " in the block's order") => "displayOrder",
+        _ => panic!("No step says the standing of {name} says {said} {value}{after}."),
     };
     assert_eq!(standing_of(world, &name).get(field), Some(&json!(value)));
 }
@@ -446,6 +454,11 @@ async fn the_standing_says_nothing_of_matches_lost(world: &mut WebWorld, name: S
 #[then(expr = "the standing of {string} says nothing of net games")]
 async fn the_standing_says_nothing_of_net_games(world: &mut WebWorld, name: String) {
     assert_eq!(standing_of(world, &name).get("netGames"), None);
+}
+
+#[then(expr = "the standing of {string} says nothing of the block's order")]
+async fn the_standing_says_nothing_of_the_blocks_order(world: &mut WebWorld, name: String) {
+    assert_eq!(standing_of(world, &name).get("displayOrder"), None);
 }
 
 #[then(expr = "the standing of {string} names them by the id the tournament keeps them by")]
@@ -709,5 +722,57 @@ async fn the_game_in_the_match_says_the_winner_scored(
     assert_eq!(
         side_says(world, &winner, &loser, "winner", "score"),
         Some(&Value::String(score))
+    );
+}
+
+// The players -----------------------------------------------------------------------------------
+
+/// The player or bye the players read listed in the place `ordinal`, the first being "first".
+fn player_listed<'a>(world: &'a WebWorld, ordinal: &str) -> &'a Value {
+    let index = match ordinal {
+        "first" => 0,
+        "second" => 1,
+        "third" => 2,
+        "fourth" => 3,
+        "fifth" => 4,
+        _ => unreachable!("the step's pattern allows no other"),
+    };
+    listed(world, "players")
+        .get(index)
+        .unwrap_or_else(|| panic!("The API listed no {ordinal} player."))
+}
+
+#[then(
+    regex = r#"^the (first|second|third|fourth|fifth) player the API lists is (a bye|"[^"]*")$"#
+)]
+async fn the_player_the_api_lists_is(world: &mut WebWorld, ordinal: String, who: String) {
+    let player = player_listed(world, &ordinal);
+    if who == "a bye" {
+        assert_eq!(player.get("bye"), Some(&Value::Bool(true)), "{player}");
+    } else {
+        let name = who.trim_matches('"').to_owned();
+        assert_eq!(player.get("name"), Some(&Value::String(name)), "{player}");
+    }
+}
+
+#[then(expr = "the player {string} the API lists says the place {int}")]
+async fn the_player_the_api_lists_says_the_place(world: &mut WebWorld, name: String, place: u64) {
+    let player = listed(world, "players")
+        .iter()
+        .find(|player| player.get("name") == Some(&Value::String(name.clone())))
+        .unwrap_or_else(|| panic!("The API listed no player {name}."));
+    assert_eq!(player.get("place"), Some(&json!(place)), "{player}");
+}
+
+// An order is a whole number, and it is what names a bye to the actions on its players.
+#[then("the bye the API lists says its order")]
+async fn the_bye_the_api_lists_says_its_order(world: &mut WebWorld) {
+    let bye = listed(world, "players")
+        .iter()
+        .find(|player| player.get("bye") == Some(&Value::Bool(true)))
+        .expect("The API listed no bye.");
+    assert!(
+        bye.get("order").is_some_and(Value::is_i64),
+        "The bye says no order: {bye}"
     );
 }

@@ -42,7 +42,7 @@ Ni roddir chwaraewyr cnoc-owt collwyr i mewn â llaw. Cânt eu rhoi i mewn wrth 
 
 ## Trefn
 
-Rhestrir y chwaraewyr yn nhrefn y gystadleuaeth, sef y drefn y caiff cystadleuaeth cnoc-owt ei thynnu ynddi a'r drefn y rhestrir bloc ynddi ar ei dudalen gyhoeddus. Mae **I fyny** ac **I lawr** yn symud chwaraewr un lle.
+Rhestrir y chwaraewyr yn nhrefn y gystadleuaeth, sef y drefn y caiff cystadleuaeth cnoc-owt ei thynnu ynddi a'r drefn y rhestrir bloc ynddi ar ei dudalen gyhoeddus. Mae **I fyny** ac **I lawr** yn symud chwaraewr un lle. I symud chwaraewr sawl lle ar unwaith, llusgwch nhw gerfydd y ddolen ar ddechrau eu rhes, ⠿, â llygoden neu fys, a'u gollwng lle maen nhw i fynd. Nid yw eu gollwng lle dechreuon nhw, na phwyso Escape, yn symud neb. Llusgir bye fel y llusgir chwaraewr; ni ellir llusgo chwaraewr sydd wedi tynnu'n ôl.
 
 ## Cario ymlaen {#carry-forward}
 
@@ -51,6 +51,8 @@ Mae **Cario ymlaen** yn dweud beth y mae chwaraewr yn ei ddod i gystadleuaeth o 
 ![Y ddeialog Cario ymlaen](images/carry-forward-dialog.png)
 
 Mae'r ddeialog yn gofyn am chwe chyfrif: gemau a enillwyd ac a gollwyd, gemau unigol a enillwyd ac a gollwyd, a chylchau dros ac yn erbyn. Mae pob cyfrif yn ddewisol. Nid yw cyfrif a adewir yn wag yn cario dim ymlaen, nad yw'r un peth â chario 0 ymlaen, fel bod pwy bynnag sy'n ei newid yn ddiweddarach yn ei weld fel y'i gadawyd. Pwyswch **Cadw** i gadw'r chwech.
+
+Ar grid y bloc, pryd bynnag y bydd unrhyw un yn y bloc yn cario rhywbeth ymlaen, dangosir yr hyn y mae pob chwaraewr yn ei gario mewn grŵp o golofnau ei hun dan y pennawd **Wedi'i gario ymlaen**, wrth ymyl y cyfansymiau y caiff ei gyfrif ynddynt, fel y gellir darllen yr hyn a chwaraewyd yn y bloc ar wahân. Dangosir cyfrif a gariwyd fel 0 fel 0, a gadewir un a adawyd yn wag yn wag. Mae'r hyn y mae chwaraewr a dynnodd yn ôl yn ei gario wedi'i groesi allan, fel ei gemau, gan nad yw'n cyfrif.
 
 ## Tynnu chwaraewr {#removing-a-player}
 

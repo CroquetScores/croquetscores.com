@@ -11,7 +11,7 @@ use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 
 use crate::failure::{Failure, as_refusal};
-use crate::operations::tournaments::competition_games::CompetitionGames;
+use crate::operations::tournaments::competition_games::{Carried, CompetitionGames, EntryKept};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::placings_of_block::{Placing, TellsApartBy, tells_apart_by_of};
 use crate::operations::tournaments::standings_of_block::{StandingsOfBlock, stand_block};
@@ -91,6 +91,10 @@ pub struct PlayerOfBlock {
     pub net_hoops: i64,
     /// Their place, or nothing where they have none.
     pub placing: Option<Placing>,
+    /// What they carry forward, each count as it was given and nothing where it was not, a
+    /// withdrawn player's as well though it counts for nothing, since the grid shows it apart from
+    /// the totals it is counted in and strikes a withdrawn player's through.
+    pub carried: Carried,
 }
 
 /// One of a block's games, its scores as they were typed.
@@ -220,7 +224,13 @@ impl QueryHandler for PublicBlockOfTournamentHandler {
         // block that has not had them kept has none: its players are answered as having played
         // nothing, with no place, and none is ranked.
         let standings = if block.best_of.is_some() && block.tie_break.is_some() {
-            stand_block(&kept.entries, &kept.games, best_of, tie_break)?
+            stand_block(
+                &kept.entries,
+                &kept.games,
+                best_of,
+                tie_break,
+                block.advantage,
+            )?
         } else {
             StandingsOfBlock::default()
         };
@@ -233,6 +243,7 @@ impl QueryHandler for PublicBlockOfTournamentHandler {
         let players = players_of_block(
             self.pages.players_of(&block.id).await?,
             &standings,
+            &kept.entries,
             &tournament.address,
         );
         let shown: HashSet<&str> = players.iter().map(|player| player.id.as_str()).collect();
@@ -288,6 +299,7 @@ impl QueryHandler for PublicBlockOfTournamentHandler {
 fn players_of_block(
     players: Vec<PlayerOfPage>,
     standings: &StandingsOfBlock,
+    entries: &[EntryKept],
     tournament_address: &str,
 ) -> Vec<PlayerOfBlock> {
     players
@@ -307,6 +319,12 @@ fn players_of_block(
                 net_games: standing.map_or(0, |standing| standing.net_games),
                 net_hoops: standing.map_or(0, |standing| standing.net_hoops),
                 placing: standing.and_then(|standing| standing.placing),
+                // Only beside the totals it is counted in: where there is no standing the totals
+                // are answered as 0, and a carry forward beside them would say that less than
+                // nothing was played.
+                carried: standing
+                    .and_then(|_| entries.iter().find(|entry| entry.id == player.entry_id))
+                    .map_or_else(Carried::default, |entry| entry.carried),
                 id: player.entry_id,
                 player_id: player.player_id,
                 name: player.name,

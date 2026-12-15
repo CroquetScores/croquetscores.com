@@ -70,6 +70,32 @@ fn the_tournament_player_is_entered(world: &mut Competitions, name: String) {
     });
 }
 
+/// Asks the competition to enter the tournament player called `name` in the place named `place`.
+///
+/// # Panics
+///
+/// Where the competition cannot be rebuilt, as `Competitions::ask` says.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(
+    regex = r#"^the tournament player "([^"]*)" is entered in the (first|second|third|fourth|fifth) place$"#
+)]
+fn the_tournament_player_is_entered_in_the_place(
+    world: &mut Competitions,
+    name: String,
+    place: String,
+) {
+    let id = world.name_tournament_player(&name);
+    let place = i64::from(place_named(&place)) + 1;
+    let competition_player = CompetitionPlayerId::mint();
+    let told = world.told();
+    world.ask(|competition, by, at| {
+        competition.enter_player_in_place(&competition_player, &id, place, &told, by, at)
+    });
+}
+
 /// Withdraws the player called `name` from the competition, as its history.
 ///
 /// # Panics
@@ -215,6 +241,24 @@ fn the_player_is_moved(world: &mut Competitions, name: String, direction: String
     let direction = direction_named(&direction);
     let told = world.told();
     world.ask(|competition, by, at| competition.move_player(&id, direction, &told, by, at));
+}
+
+/// Asks the competition to put the player called `name` in the place named `place`.
+///
+/// # Panics
+///
+/// Where the competition is not a test and has no player of the tournament player called `name`, or
+/// where the competition cannot be rebuilt, as `Competitions::ask` says.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(regex = r#"^the player "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#)]
+fn the_player_is_put_in_the_place(world: &mut Competitions, name: String, place: String) {
+    let id = world.competition_player_id(&name);
+    let place = i64::from(place_named(&place)) + 1;
+    let told = world.told();
+    world.ask(|competition, by, at| competition.place_player(&id, place, &told, by, at));
 }
 
 /// Asks the competition to move the player whose id is written `written` up or down.

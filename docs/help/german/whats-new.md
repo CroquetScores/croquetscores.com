@@ -1,5 +1,11 @@
 # Was ist neu
 
+## Veröffentlicht am 15.12.2026
+
+### Für App-Entwickler
+
+- **Die Tabelle eines Blocks sagt, in welcher Zeile seines Rasters jeder Spieler steht,** als `displayOrder`, die erste ist 1, damit eine App seine Spieler so anordnen kann wie die Seite des Blocks. Die Tabelle steht weiterhin in der Reihenfolge der Plätze.
+
 ## Veröffentlicht am 14.12.2026
 
 - **Die Website wurde von TypeScript auf Rust umgestellt, für eine bessere Leistung.**

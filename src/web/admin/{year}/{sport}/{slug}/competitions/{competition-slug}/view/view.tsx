@@ -227,6 +227,7 @@ export const ViewCompetition = ({
                   tournament={asked.competition.tournament}
                   competition={asked.competition.id}
                   kind={asked.competition.kind}
+                  advantage={asked.competition.advantage}
                   canSetPlayers={asked.competition.canSetPlayers}
                 />
               ) : chosen === "losers" ? (

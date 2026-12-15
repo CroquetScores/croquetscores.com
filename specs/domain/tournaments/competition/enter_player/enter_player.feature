@@ -38,6 +38,15 @@ Feature: Entering a tournament's player in one of its competitions
   competition first spaces its players out again, 10,000 apart in the order
   they are in, and records that, and then enters the player.
 
+  Whoever asks may instead say the place in the competition's order, counted
+  from the first, where the player is to go, and the player is put there
+  whatever their order in the tournament, given the order halfway between
+  their new neighbours as a player moved is. Why, and what is refused, is
+  said in `enter_knockout_player.feature`, since it is a knockout's draw that
+  needs it; a block and a Swiss take a place the same way, since nothing
+  about it is a knockout's alone, and leaving them out would be a rule to
+  explain.
+
   A knockout is drawn in the competition's order (`add_game.feature`), so once
   it has a game, archived or not, entering a player, who would move others in
   the draw, is refused. Its draw has a place for each player it can hold, so
@@ -54,7 +63,8 @@ Feature: Entering a tournament's player in one of its competitions
   A bye is entered as a player is, but is nobody: its tournament player and its
   id in the competition are both the id whose every digit is 0, so a draw can
   have as many byes as it needs, all alike. A bye is entered last, 10,000
-  after the highest order there is, since it has no order in the tournament.
+  after the highest order there is, since it has no order in the tournament,
+  unless a place is said for it.
   It fills a place as a player does, so a bye entered once every place is
   filled, or once the knockout has a game, is refused as a player is. A block
   or a Swiss has no draw, and nowhere for a bye, so a bye entered in one is
@@ -288,3 +298,14 @@ Feature: Entering a tournament's player in one of its competitions
       And the competition is rebuilt from its stream
       When the tournament player "Sam Someone" is entered
       Then the competition's first player is "Sam Someone"
+
+  Rule: A player can be entered in a place in a block as in a knockout
+
+    Scenario: A player entered in a place in a block is there whatever their order in the tournament
+      Given a competition with no players
+      And the tournament player "Sam Someone" has the order 10000
+      And the tournament player "Alex Another" has the order 20000
+      And the tournament player "Sam Someone" was entered in it
+      And the competition is rebuilt from its stream
+      When the tournament player "Alex Another" is entered in the first place
+      Then the competition's first player is "Alex Another"
