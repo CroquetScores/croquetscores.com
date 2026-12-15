@@ -204,24 +204,6 @@ async fn player_has_the_handicap(world: &mut Accounts, name: String, handicap: S
     );
 }
 
-/// Checks the tournament's player `name` has the world ranking name `ranked`.
-///
-/// # Panics
-///
-/// Where they have another or none, or the scenario looks at no tournament, nothing is kept of it,
-/// or it has no player called `name`, as `Accounts::the_tournaments_player` says.
-#[then(expr = "the tournament's player {string} has the world ranking name {string}")]
-async fn player_has_the_world_ranking_name(world: &mut Accounts, name: String, ranked: String) {
-    assert_eq!(
-        world
-            .the_tournaments_player(&name)
-            .await
-            .world_ranking_name()
-            .map(ToString::to_string),
-        Some(ranked)
-    );
-}
-
 // Where a page shows the rule last named: beside the row of fields, beside the list as a whole, or
 // beside the row a player was written on, counted from 1 as a reader counts them.
 /// Checks the rule last named is about the row of fields.

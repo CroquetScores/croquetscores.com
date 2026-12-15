@@ -214,26 +214,20 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
 ///
 /// # Panics
 ///
-/// Where they have another or none; or where the scenario looks at no tournament, nothing is kept
-/// of it, or its teams have no player called `name`, or more than one.
+/// Where they have another or none, or the team has no player called `name` or cannot be found,
+/// as `Accounts::team_player_called` says.
 #[then(expr = "the team's player {string} has the world ranking name {string}")]
 async fn the_teams_player_has_the_world_ranking_name(
     world: &mut Accounts,
     name: String,
     ranked: String,
 ) {
-    let tournament = world.the_tournament().await;
-    let teams = tournament.teams();
-    let called: Vec<_> = teams
-        .iter()
-        .flat_map(|team| team.players())
-        .filter(|player| player.name().as_str() == name)
-        .collect();
-    let [player] = called.as_slice() else {
-        panic!("The teams have {} players called {name}.", called.len());
-    };
     assert_eq!(
-        player.world_ranking_name().map(ToString::to_string),
+        world
+            .team_player_called(&name)
+            .await
+            .world_ranking_name()
+            .map(ToString::to_string),
         Some(ranked)
     );
 }
