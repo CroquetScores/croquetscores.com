@@ -1522,55 +1522,59 @@ async fn rebuilt(world: &mut HeldTournaments) {
     let by_address = Arc::clone(&standing.by_address);
     let outcome = standing
         .unit_of_work
-        .in_transaction(|| async {
-            read_model.clear().await?;
-            // Emptied before any stream is handed to anything, as a rebuild empties every read
-            // model first: emptying the games forgets the standings noted to be made, which the
-            // contents note as well.
-            if keeping_games {
-                games.clear().await?;
-            }
-            for (stream, events) in &made {
-                read_model.rebuild_from_stream(stream, events).await?;
-            }
-            if keeping_contents {
-                contents.clear().await?;
-                for (stream, events) in &made {
-                    contents.rebuild_from_stream(stream, events).await?;
+        .in_transaction(|| {
+            // Its writes kept back and sent together, as a rebuild of the read models keeps
+            // them (`rebuild_read_models.feature`).
+            standing.unit_of_work.batching_writes(|| async {
+                read_model.clear().await?;
+                // Emptied before any stream is handed to anything, as a rebuild empties every read
+                // model first: emptying the games forgets the standings noted to be made, which the
+                // contents note as well.
+                if keeping_games {
+                    games.clear().await?;
                 }
-            }
-            if keeping_search {
-                search.clear().await?;
                 for (stream, events) in &made {
-                    search.rebuild_from_stream(stream, events).await?;
+                    read_model.rebuild_from_stream(stream, events).await?;
                 }
-            }
-            if keeping_games {
-                for (stream, events) in &made {
-                    games.rebuild_from_stream(stream, events).await?;
+                if keeping_contents {
+                    contents.clear().await?;
+                    for (stream, events) in &made {
+                        contents.rebuild_from_stream(stream, events).await?;
+                    }
                 }
-            }
-            // What is left once every stream is handed over: the standings the contents and the
-            // games each noted, made once by whichever is finished first.
-            if keeping_contents {
-                contents.finish_rebuild().await?;
-            }
-            if keeping_games {
-                games.finish_rebuild().await?;
-            }
-            if keeping_parts {
-                by_account.clear().await?;
-                for (stream, events) in &made {
-                    by_account.rebuild_from_stream(stream, events).await?;
+                if keeping_search {
+                    search.clear().await?;
+                    for (stream, events) in &made {
+                        search.rebuild_from_stream(stream, events).await?;
+                    }
                 }
-            }
-            if keeping_addresses {
-                by_address.clear().await?;
-                for (stream, events) in &made {
-                    by_address.rebuild_from_stream(stream, events).await?;
+                if keeping_games {
+                    for (stream, events) in &made {
+                        games.rebuild_from_stream(stream, events).await?;
+                    }
                 }
-            }
-            Ok(())
+                // What is left once every stream is handed over: the standings the contents and the
+                // games each noted, made once by whichever is finished first.
+                if keeping_contents {
+                    contents.finish_rebuild().await?;
+                }
+                if keeping_games {
+                    games.finish_rebuild().await?;
+                }
+                if keeping_parts {
+                    by_account.clear().await?;
+                    for (stream, events) in &made {
+                        by_account.rebuild_from_stream(stream, events).await?;
+                    }
+                }
+                if keeping_addresses {
+                    by_address.clear().await?;
+                    for (stream, events) in &made {
+                        by_address.rebuild_from_stream(stream, events).await?;
+                    }
+                }
+                Ok(())
+            })
         })
         .await;
     world.rebuilt = Some(outcome.map_err(|failure| failure.to_string()));

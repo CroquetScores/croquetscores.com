@@ -49,8 +49,8 @@ impl ManagerNotesByTournament {
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate manager_notes_by_tournament")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate manager_notes_by_tournament", &[])
             .await?;
         Ok(())
     }
@@ -73,50 +73,54 @@ impl ManagerNotesByTournament {
         for event in events {
             match event {
                 Event::ManagerNoteAdded(added) => {
-                    sqlx::query(
-                        "insert into manager_notes_by_tournament
+                    self.unit_of_work
+                        .write(
+                            "insert into manager_notes_by_tournament
                                 (note_id, tournament_id, title, slug, description, created_at,
                                  changed_at)
                          values ($1, $2, $3, $4, $5,
                                  least(to_timestamp($6 / 1000.0), now()),
                                  least(to_timestamp($6 / 1000.0), now()))
                          on conflict (note_id) do nothing",
-                    )
-                    .bind(stream)
-                    .bind(&added.tournament_id)
-                    .bind(&added.title)
-                    .bind(&added.slug)
-                    .bind(&added.description)
-                    .bind(millis_of(&added.occurred_at)?)
-                    .execute(self.unit_of_work.connection()?.get())
-                    .await?;
+                            &[
+                                stream.into(),
+                                (&added.tournament_id).into(),
+                                (&added.title).into(),
+                                (&added.slug).into(),
+                                (&added.description).into(),
+                                millis_of(&added.occurred_at)?.into(),
+                            ],
+                        )
+                        .await?;
                 }
                 Event::ManagerNoteEdited(edited) => {
                     // The title and the description are set to what the event says, which is
                     // what a stream's last edit leaves when the whole stream is given again in
                     // order. The slug is kept, so that every link to the note still finds it.
-                    sqlx::query(
-                        "update manager_notes_by_tournament
+                    self.unit_of_work
+                        .write(
+                            "update manager_notes_by_tournament
                             set title = $2, description = $3,
                                 changed_at = least(to_timestamp($4 / 1000.0), now())
                           where note_id = $1",
-                    )
-                    .bind(stream)
-                    .bind(&edited.title)
-                    .bind(&edited.description)
-                    .bind(millis_of(&edited.occurred_at)?)
-                    .execute(self.unit_of_work.connection()?.get())
-                    .await?;
+                            &[
+                                stream.into(),
+                                (&edited.title).into(),
+                                (&edited.description).into(),
+                                millis_of(&edited.occurred_at)?.into(),
+                            ],
+                        )
+                        .await?;
                 }
                 Event::ManagerNoteDeleted(_) => {
                     // Kept, marked, so that its slug stays taken.
-                    sqlx::query(
-                        "update manager_notes_by_tournament set deleted = true
+                    self.unit_of_work
+                        .write(
+                            "update manager_notes_by_tournament set deleted = true
                           where note_id = $1",
-                    )
-                    .bind(stream)
-                    .execute(self.unit_of_work.connection()?.get())
-                    .await?;
+                            &[stream.into()],
+                        )
+                        .await?;
                 }
                 _ => {}
             }

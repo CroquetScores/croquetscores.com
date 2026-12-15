@@ -63,8 +63,8 @@ impl AccountsByApiKey {
     ///
     /// The database's failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate accounts_by_api_key")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate accounts_by_api_key", &[])
             .await?;
         Ok(())
     }
@@ -91,56 +91,63 @@ impl AccountsByApiKey {
     // revoking or its account's forgetting without those following, since nothing is kept of a
     // deleted row to say the key was ever revoked; nothing hands events over that way.
     async fn project_one(&self, stream: &str, event: &Event) -> Result<(), Failure> {
-        let mut connection = self.unit_of_work.connection()?;
         match event {
             Event::ApiKeyCreated(made) => {
                 // A scope the code does not know is refused here as the account refuses it, rather
                 // than kept as something the key may do: a key let in on a guess at its scope is
                 // worse than an append that fails.
                 let scope = ApiKeyScope::from_str(&made.scope).map_err(as_refusal)?;
-                sqlx::query(
-                    "insert into accounts_by_api_key
+                self.unit_of_work
+                    .write(
+                        "insert into accounts_by_api_key
                        (key_hash, key_id, account_id, may_write, tournament,
                         per_minute, per_day, changed_at)
                      values ($1, $2, $3, $4, $5, $6, $7, least(to_timestamp($8 / 1000.0), now()))
                      on conflict (key_hash) do nothing",
-                )
-                .bind(&made.key_hash)
-                .bind(&made.key_id)
-                .bind(stream)
-                .bind(scope.may_write())
-                .bind(made.tournament.as_deref())
-                .bind(whole(&made.per_minute)?)
-                .bind(whole(&made.per_day)?)
-                .bind(millis_of(&made.occurred_at)?)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&made.key_hash).into(),
+                            (&made.key_id).into(),
+                            stream.into(),
+                            scope.may_write().into(),
+                            made.tournament.as_deref().into(),
+                            whole(&made.per_minute)?.into(),
+                            whole(&made.per_day)?.into(),
+                            millis_of(&made.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             Event::ApiKeyLimitsChanged(changed) => {
                 // A revoked key has no row, so there is nothing to change and nothing to bring back.
-                sqlx::query(
-                    "update accounts_by_api_key
+                self.unit_of_work
+                    .write(
+                        "update accounts_by_api_key
                         set per_minute = $2, per_day = $3,
                             changed_at = least(to_timestamp($4 / 1000.0), now())
                       where key_id = $1",
-                )
-                .bind(&changed.key_id)
-                .bind(whole(&changed.per_minute)?)
-                .bind(whole(&changed.per_day)?)
-                .bind(millis_of(&changed.occurred_at)?)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&changed.key_id).into(),
+                            whole(&changed.per_minute)?.into(),
+                            whole(&changed.per_day)?.into(),
+                            millis_of(&changed.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             Event::ApiKeyRevoked(revoked) => {
-                sqlx::query("delete from accounts_by_api_key where key_id = $1")
-                    .bind(&revoked.key_id)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(
+                        "delete from accounts_by_api_key where key_id = $1",
+                        &[(&revoked.key_id).into()],
+                    )
                     .await?;
             }
             Event::AccountForgotten(_) => {
-                sqlx::query("delete from accounts_by_api_key where account_id = $1")
-                    .bind(stream)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(
+                        "delete from accounts_by_api_key where account_id = $1",
+                        &[stream.into()],
+                    )
                     .await?;
             }
             _ => {}

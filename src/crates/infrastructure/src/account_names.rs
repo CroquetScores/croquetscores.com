@@ -41,8 +41,8 @@ impl AccountNames {
     ///
     /// The database's failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate account_names")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate account_names", &[])
             .await?;
         Ok(())
     }
@@ -71,9 +71,11 @@ impl AccountNames {
             Event::EmailAddressConfirmed(named) => (&named.name, &named.occurred_at),
             Event::NameChanged(named) => (&named.name, &named.occurred_at),
             Event::AccountForgotten(_) => {
-                sqlx::query("delete from account_names where account_id = $1")
-                    .bind(stream)
-                    .execute(self.unit_of_work.connection()?.get())
+                self.unit_of_work
+                    .write(
+                        "delete from account_names where account_id = $1",
+                        &[stream.into()],
+                    )
                     .await?;
                 return Ok(());
             }
@@ -84,17 +86,15 @@ impl AccountNames {
         let at = ReadOnlyDate::from_str(occurred_at)
             .map_err(as_refusal)?
             .to_millis();
-        sqlx::query(
-            "insert into account_names (account_id, name, changed_at)
+        self.unit_of_work
+            .write(
+                "insert into account_names (account_id, name, changed_at)
              values ($1, $2, least(to_timestamp($3 / 1000.0), now()))
              on conflict (account_id)
              do update set name = excluded.name, changed_at = excluded.changed_at",
-        )
-        .bind(stream)
-        .bind(name)
-        .bind(at)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[stream.into(), name.into(), at.into()],
+            )
+            .await?;
         Ok(())
     }
 }

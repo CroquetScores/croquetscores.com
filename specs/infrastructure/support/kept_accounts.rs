@@ -621,6 +621,27 @@ impl KeptAccounts {
         self.unit_of_work.in_transaction(work).await
     }
 
+    /// `work` in a request of its own with its writes kept back and sent together, as a rebuild of
+    /// the read models does its work (`rebuild_read_models.feature`).
+    ///
+    /// # Errors
+    ///
+    /// As `request` fails, and as `UnitOfWork::batching_writes` does: whatever sending what was
+    /// kept back fails with.
+    ///
+    /// # Panics
+    ///
+    /// Where `work` panics.
+    pub async fn rebuilding<T, Work, Working>(&self, work: Work) -> Result<T, Failure>
+    where
+        Work: FnOnce() -> Working,
+        Working: std::future::Future<Output = Result<T, Failure>>,
+    {
+        self.unit_of_work
+            .in_transaction(|| self.unit_of_work.batching_writes(work))
+            .await
+    }
+
     /// Appends through the projecting store, so that the read models are told, as a command would.
     ///
     /// # Errors

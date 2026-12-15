@@ -30,6 +30,11 @@ use serde_json::json;
 const INSERT_NAME: &str = "insert into batched_values (name) values ($1)";
 const CHANGE_NAME: &str = "update batched_values set name = $2 where name = $1";
 
+// The statements prepared on the work's connection by a statement of their own, which is how the
+// batching prepares what it keeps back. The driver prepares what it is asked through the protocol,
+// which this leaves out.
+const PREPARED: &str = "select count(*) from pg_prepared_statements where from_sql";
+
 /// One thing the work does.
 #[derive(Debug, Clone)]
 enum Doing {
@@ -53,6 +58,11 @@ struct Batching {
     ended: Option<Result<(), Failure>>,
     read: Vec<String>,
     place: Option<i32>,
+    /// Whether the work counts what it prepared, once it has done everything else, and what was
+    /// left prepared once its batching ended.
+    counts_prepared: bool,
+    prepared: Option<i64>,
+    left: Option<i64>,
 }
 
 impl std::fmt::Debug for Batching {
@@ -130,8 +140,11 @@ impl Batching {
             let doing = self.doing.clone();
             let batching = self.batches == Some(true);
             let goes_on = self.goes_on;
+            let counts_prepared = self.counts_prepared;
             let mut read = Vec::new();
             let mut place = None;
+            let mut prepared = None;
+            let mut left = None;
             let all = async || -> Result<(), Failure> {
                 for each in doing {
                     match each {
@@ -164,22 +177,39 @@ impl Batching {
                         Doing::Fail => return Err(work_failed()),
                     }
                 }
+                if counts_prepared {
+                    prepared = Some(
+                        sqlx::query_scalar(PREPARED)
+                            .fetch_one(unit_of_work.connection_after_sending().await?.get())
+                            .await?,
+                    );
+                }
                 Ok(())
             };
             let ended = unit_of_work
                 .in_transaction(async || {
-                    if batching && goes_on {
+                    let outcome = if batching && goes_on {
                         let _ = unit_of_work.batching_writes(all).await;
                         Ok(())
                     } else if batching {
                         unit_of_work.batching_writes(all).await
                     } else {
                         all().await
+                    };
+                    if counts_prepared && outcome.is_ok() {
+                        left = Some(
+                            sqlx::query_scalar(PREPARED)
+                                .fetch_one(unit_of_work.connection()?.get())
+                                .await?,
+                        );
                     }
+                    outcome
                 })
                 .await;
             self.read = read;
             self.place = place;
+            self.prepared = prepared;
+            self.left = left;
             self.ended = Some(ended);
         }
         self.ended.as_ref().expect("how the work ended")
@@ -992,6 +1022,51 @@ async fn failed_as_the_write_said(world: &mut Batching) {
         .downcast_ref::<Refused>()
         .unwrap_or_else(|| panic!("It failed with {failure}."));
     assert_eq!(refused.code(), "Scenario.NoRow");
+}
+
+/// Does the work, counting what it prepared once it has done everything else, and checks it
+/// prepared `count` statements.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database, or where the work prepared
+/// another number.
+#[then(regex = r"^(\d+) statements? (?:was|were) prepared for them$")]
+async fn statements_were_prepared(world: &mut Batching, count: i64) {
+    world.counts_prepared = true;
+    world.did_not_fail().await;
+    assert_eq!(world.prepared, Some(count));
+}
+
+/// Does the work, counting what it prepared, and checks it prepared nothing.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database, or where the work prepared
+/// anything.
+#[then(expr = "no statement was prepared for them")]
+async fn nothing_was_prepared(world: &mut Batching) {
+    world.counts_prepared = true;
+    world.did_not_fail().await;
+    assert_eq!(world.prepared, Some(0));
+}
+
+/// Does the work, and checks nothing it prepared was left on its connection once its batching
+/// ended, though something was prepared.
+///
+/// # Panics
+///
+/// Where the work failed, where the scenario has not made its database, or where the work
+/// prepared nothing or left something prepared.
+#[then(expr = "no statement prepared for them is left")]
+async fn nothing_prepared_is_left(world: &mut Batching) {
+    world.counts_prepared = true;
+    world.did_not_fail().await;
+    assert!(
+        world.prepared.is_some_and(|prepared| prepared > 0),
+        "The work prepared nothing, so nothing could have been left."
+    );
+    assert_eq!(world.left, Some(0));
 }
 
 /// Does the work, and checks what it failed with names `words`.

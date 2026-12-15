@@ -26,6 +26,15 @@ Feature: Writes made while batching are sent together
   written the same way and sent on its own, so that a statement means the same
   whether or not the work is batching.
 
+  A statement is prepared once, the first time the work keeps back a write of
+  it, and each write of it is kept back as that statement carried out with its
+  values. Sent as its text, every write would be read and planned afresh, and
+  making the read models again spent as long on that as on the round trips the
+  batching saved. What was prepared is let go when the batching ends. Work
+  that failed may have failed its transaction, in which nothing more can be
+  done, so what it prepared is left on its connection, under names never used
+  again, until the connection is closed.
+
   These scenarios run against Postgres, since what is sent and what is found
   is the whole of what is worth knowing here.
 
@@ -173,6 +182,12 @@ Feature: Writes made while batching are sent together
 
   Rule: A write that fails fails the work
 
+    By the time what was kept back is sent, the call that made the write is
+    long over, so the failure says which write it was. The database says where
+    in the message it failed only of a statement it could not read, so the
+    write is otherwise told by how many of the statements before it were
+    answered.
+
     Scenario: A write that breaks a rule fails the work
       When the value "first" is written while batching
       And the value "first" is written again while batching
@@ -181,6 +196,12 @@ Feature: Writes made while batching are sent together
     Scenario: A failure names the write that caused it
       When a write naming a column there is not, "nme", is written while batching
       Then the work failed naming "values ('x')"
+
+    Scenario: A failure the database says is nowhere in the message names the write that caused it
+      When the value "first" is written while batching
+      And the value "second" is written while batching
+      And the value "first" is changed to "second" while batching
+      Then the work failed naming "where name = 'first'"
 
     Scenario: What the work did is rolled back
       When the value "first" is written while batching
@@ -191,6 +212,25 @@ Feature: Writes made while batching are sent together
       When the value "first" is written while batching
       And the batching then fails, and the work goes on without it
       Then no value is kept
+
+  Rule: A statement written many times is prepared once
+
+    Scenario: Ten writes of one statement are prepared once
+      When 10 values are written while batching
+      Then 1 statement was prepared for them
+
+    Scenario: Writes of two statements are prepared one each
+      When the value "first" is written while batching
+      And the value "first" is changed to "second" while batching
+      Then 2 statements were prepared for them
+
+    Scenario: Writes that are not batched are not prepared
+      When 10 values are written without batching
+      Then no statement was prepared for them
+
+    Scenario: What was prepared is let go once the batching ends
+      When 10 values are written while batching
+      Then no statement prepared for them is left
 
   Rule: A write that must change one row says when it does not
 

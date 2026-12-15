@@ -43,6 +43,7 @@ use croquetscores_domain::tournaments::value_objects::competition_name::Competit
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
 use sqlx::PgConnection;
 
+use crate::batching_connection::Value;
 use crate::competition_standings::{StandingsToMake, stand_competition};
 use crate::unit_of_work::UnitOfWork;
 use crate::world_ranking_ids::{look_for_ids_again, world_ranking_ids_of};
@@ -188,8 +189,11 @@ impl TournamentContents {
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
         StandingsToMake::forget(&self.unit_of_work).await?;
-        sqlx::query("truncate tournament_players, tournament_teams, tournament_team_players")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write(
+                "truncate tournament_players, tournament_teams, tournament_team_players",
+                &[],
+            )
             .await?;
         Ok(())
     }
@@ -245,7 +249,7 @@ impl TournamentContents {
                         created.level_tests_drawn,
                     )
                     .await?;
-                    let mut connection = self.unit_of_work.connection()?;
+                    let mut connection = self.unit_of_work.connection_after_sending().await?;
                     look_for_ids_again(connection.get(), None, Some(stream)).await?;
                 }
                 Event::TournamentUpdated(updated) => {
@@ -256,7 +260,7 @@ impl TournamentContents {
                         updated.level_tests_drawn,
                     )
                     .await?;
-                    let mut connection = self.unit_of_work.connection()?;
+                    let mut connection = self.unit_of_work.connection_after_sending().await?;
                     look_for_ids_again(connection.get(), None, Some(stream)).await?;
                 }
                 _ => {
@@ -312,16 +316,18 @@ impl TournamentContents {
         format: &str,
         level_tests_drawn: Option<bool>,
     ) -> Result<(), Failure> {
-        sqlx::query(
-            "update tournaments set subtitle = $2, format = $3, level_tests_drawn = $4
+        self.unit_of_work
+            .write(
+                "update tournaments set subtitle = $2, format = $3, level_tests_drawn = $4
               where tournament_id = $1",
-        )
-        .bind(stream)
-        .bind(subtitle)
-        .bind(format)
-        .bind(level_tests_drawn.unwrap_or(false))
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[
+                    stream.into(),
+                    subtitle.into(),
+                    format.into(),
+                    level_tests_drawn.unwrap_or(false).into(),
+                ],
+            )
+            .await?;
         Ok(())
     }
 
@@ -594,24 +600,26 @@ impl TournamentContents {
         position: Option<i64>,
         occurred_at: &str,
     ) -> Result<(), Failure> {
-        let mut connection = self.unit_of_work.connection()?;
-        sqlx::query(
-            "insert into tournament_teams
+        self.unit_of_work
+            .write(
+                "insert into tournament_teams
                (team_id, tournament_id, name, short_name, position, changed_at, flag)
              values ($1, $2, $3, $4, $5, least(to_timestamp($6 / 1000.0), now()), $7)
              on conflict (team_id) do update
                set name = excluded.name, short_name = excluded.short_name,
                    changed_at = excluded.changed_at, flag = excluded.flag",
-        )
-        .bind(team.id().value())
-        .bind(stream)
-        .bind(team.name().to_string())
-        .bind(team.short_name().to_string())
-        .bind(position.unwrap_or(ORDER_STEP))
-        .bind(millis_of(occurred_at)?)
-        .bind(team.flag().map(ToString::to_string))
-        .execute(&mut *connection.get())
-        .await?;
+                &[
+                    team.id().value().into(),
+                    stream.into(),
+                    team.name().to_string().into(),
+                    team.short_name().to_string().into(),
+                    position.unwrap_or(ORDER_STEP).into(),
+                    millis_of(occurred_at)?.into(),
+                    team.flag().map(ToString::to_string).into(),
+                ],
+            )
+            .await?;
+        let mut connection = self.unit_of_work.connection_after_sending().await?;
         look_for_ids_again(connection.get(), None, Some(stream)).await?;
         Ok(())
     }
@@ -630,7 +638,7 @@ impl TournamentContents {
         let world_ranking_name = player
             .world_ranking_name()
             .map_or_else(|| name.clone(), ToString::to_string);
-        let mut connection = self.unit_of_work.connection()?;
+        let mut connection = self.unit_of_work.connection_after_sending().await?;
         let held: Option<(String, Option<String>, String, String)> = sqlx::query_as(
             "select t.sport, t.country, m.short_name, m.name
                from tournament_teams m
@@ -651,8 +659,11 @@ impl TournamentContents {
             country.as_deref(),
         )
         .await?;
-        sqlx::query(
-            "insert into tournament_team_players
+        // Let go of, so that the write can be kept back.
+        drop(connection);
+        self.unit_of_work
+            .write(
+                "insert into tournament_team_players
                (player_id, team_id, name, world_ranking_name, position, changed_at, slug,
                 ac_world_ranking_id, gc_world_ranking_id, world_ranking_player_id)
              values ($1, $2, $3, $4, $5, least(to_timestamp($6 / 1000.0), now()), $7, $8, $9,
@@ -665,19 +676,20 @@ impl TournamentContents {
                    ac_world_ranking_id = excluded.ac_world_ranking_id,
                    gc_world_ranking_id = excluded.gc_world_ranking_id,
                    world_ranking_player_id = excluded.world_ranking_player_id",
-        )
-        .bind(player.id().value())
-        .bind(team)
-        .bind(&name)
-        .bind(&world_ranking_name)
-        .bind(added.map_or(ORDER_STEP, |(_, position)| position))
-        .bind(millis_of(occurred_at)?)
-        .bind(added.map(|(slug, _)| slug))
-        .bind(ac)
-        .bind(gc)
-        .bind(player.world_ranking_player_id())
-        .execute(&mut *connection.get())
-        .await?;
+                &[
+                    player.id().value().into(),
+                    team.into(),
+                    (&name).into(),
+                    (&world_ranking_name).into(),
+                    (added.map_or(ORDER_STEP, |(_, position)| position)).into(),
+                    millis_of(occurred_at)?.into(),
+                    (added.map(|(slug, _)| slug)).into(),
+                    ac.into(),
+                    gc.into(),
+                    player.world_ranking_player_id().into(),
+                ],
+            )
+            .await?;
         Ok(())
     }
 
@@ -693,12 +705,16 @@ impl TournamentContents {
         occurred_at: &str,
     ) -> Result<(), Failure> {
         let uuid = uuid_of(player);
-        sqlx::query(sql)
-            .bind(player)
-            .bind(anonymised_name_of(uuid))
-            .bind(anonymised_slug_of(uuid))
-            .bind(millis_of(occurred_at)?)
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write(
+                sql,
+                &[
+                    player.into(),
+                    anonymised_name_of(uuid).into(),
+                    anonymised_slug_of(uuid).into(),
+                    millis_of(occurred_at)?.into(),
+                ],
+            )
             .await?;
         Ok(())
     }
@@ -711,11 +727,11 @@ impl TournamentContents {
         position: i64,
         occurred_at: &str,
     ) -> Result<(), Failure> {
-        sqlx::query(sql)
-            .bind(id)
-            .bind(position)
-            .bind(millis_of(occurred_at)?)
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write(
+                sql,
+                &[id.into(), position.into(), millis_of(occurred_at)?.into()],
+            )
             .await?;
         Ok(())
     }
@@ -727,10 +743,8 @@ impl TournamentContents {
         id: &str,
         occurred_at: &str,
     ) -> Result<(), Failure> {
-        sqlx::query(sql)
-            .bind(id)
-            .bind(millis_of(occurred_at)?)
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write(sql, &[id.into(), millis_of(occurred_at)?.into()])
             .await?;
         Ok(())
     }
@@ -777,18 +791,18 @@ impl TournamentContents {
             // competitions' names makes, so it keeps no name of its own.
             Event::TestAdded(added) => {
                 self.competition_written(
-                    sqlx::query(
-                        "update competitions
+                    "update competitions
                             set name = null, kind = 'test', slug = $4, position = $5,
                                 first_team_id = $2, second_team_id = $3, group_name = $6
                           where competition_id = $1",
-                    )
-                    .bind(&added.competition_id)
-                    .bind(&added.first_team_id)
-                    .bind(&added.second_team_id)
-                    .bind(&added.slug)
-                    .bind(position(&added.order)?)
-                    .bind(group_name(added.group.as_deref())?),
+                    &[
+                        (&added.competition_id).into(),
+                        (&added.first_team_id).into(),
+                        (&added.second_team_id).into(),
+                        (&added.slug).into(),
+                        position(&added.order)?.into(),
+                        group_name(added.group.as_deref())?.into(),
+                    ],
                 )
                 .await?;
             }
@@ -821,15 +835,15 @@ impl TournamentContents {
             }
             Event::TestUpdated(updated) => {
                 self.competition_written(
-                    sqlx::query(
-                        "update competitions
+                    "update competitions
                             set first_team_id = $2, second_team_id = $3, group_name = $4
                           where competition_id = $1",
-                    )
-                    .bind(&updated.competition_id)
-                    .bind(&updated.first_team_id)
-                    .bind(&updated.second_team_id)
-                    .bind(group_name(updated.group.as_deref())?),
+                    &[
+                        (&updated.competition_id).into(),
+                        (&updated.first_team_id).into(),
+                        (&updated.second_team_id).into(),
+                        group_name(updated.group.as_deref())?.into(),
+                    ],
                 )
                 .await?;
             }
@@ -837,30 +851,36 @@ impl TournamentContents {
             // used again, and goes after the rest.
             Event::CompetitionArchived(archived) => {
                 self.competition_written(
-                    sqlx::query(
-                        "update competitions set position = $2, name = coalesce($3, name)
+                    "update competitions set position = $2, name = coalesce($3, name)
                           where competition_id = $1",
-                    )
-                    .bind(&archived.competition_id)
-                    .bind(position(&archived.order)?)
-                    .bind(archived.name.as_deref().map(competition_name).transpose()?),
+                    &[
+                        (&archived.competition_id).into(),
+                        position(&archived.order)?.into(),
+                        archived
+                            .name
+                            .as_deref()
+                            .map(competition_name)
+                            .transpose()?
+                            .into(),
+                    ],
                 )
                 .await?;
             }
             Event::CompetitionMoved(moved) => {
                 self.competition_written(
-                    sqlx::query(COMPETITION_MOVED)
-                        .bind(&moved.competition_id)
-                        .bind(position(&moved.order)?),
+                    COMPETITION_MOVED,
+                    &[
+                        (&moved.competition_id).into(),
+                        position(&moved.order)?.into(),
+                    ],
                 )
                 .await?;
             }
             Event::CompetitionsSpacedOut(spaced) => {
                 for (place, competition) in (1..).zip(&spaced.competition_ids) {
                     self.competition_written(
-                        sqlx::query(COMPETITION_MOVED)
-                            .bind(competition)
-                            .bind(place * ORDER_STEP),
+                        COMPETITION_MOVED,
+                        &[competition.into(), (place * ORDER_STEP).into()],
                     )
                     .await?;
                 }
@@ -1026,17 +1046,17 @@ impl TournamentContents {
             Maybe::Value(most) => (Some(count(most)?), true),
         };
         self.competition_written(
-            sqlx::query(
-                "update competitions
+            "update competitions
                     set maximum_hoops = $2, maximum_hoops_said = $3, advantage = $4,
                         best_of = coalesce($5, best_of)
                   where competition_id = $1",
-            )
-            .bind(rules.competition)
-            .bind(maximum_hoops)
-            .bind(said)
-            .bind(rules.advantage.unwrap_or(false))
-            .bind(best_of.map(count).transpose()?),
+            &[
+                rules.competition.into(),
+                maximum_hoops.into(),
+                said.into(),
+                rules.advantage.unwrap_or(false).into(),
+                best_of.map(count).transpose()?.into(),
+            ],
         )
         .await
     }
@@ -1048,12 +1068,8 @@ impl TournamentContents {
         tie_break: &str,
     ) -> Result<(), Failure> {
         self.competition_written(
-            sqlx::query(
-                "update competitions set rounds = $2, tie_break = $3 where competition_id = $1",
-            )
-            .bind(competition)
-            .bind(count(rounds)?)
-            .bind(tie_break),
+            "update competitions set rounds = $2, tie_break = $3 where competition_id = $1",
+            &[competition.into(), count(rounds)?.into(), tie_break.into()],
         )
         .await
     }
@@ -1073,16 +1089,16 @@ impl TournamentContents {
             .map(count)
             .collect::<Result<Vec<i32>, Failure>>()?;
         self.competition_written(
-            sqlx::query(
-                "update competitions
+            "update competitions
                     set draw_places = $2, draw_rounds = $3,
                         placed_by_order = coalesce($4, placed_by_order)
                   where competition_id = $1",
-            )
-            .bind(competition)
-            .bind(count(places)?)
-            .bind(rounds)
-            .bind(placed_by_order),
+            &[
+                competition.into(),
+                count(places)?.into(),
+                rounds.into(),
+                placed_by_order.into(),
+            ],
         )
         .await
     }
@@ -1093,9 +1109,8 @@ impl TournamentContents {
         expected_matches: &Number,
     ) -> Result<(), Failure> {
         self.competition_written(
-            sqlx::query("update competitions set expected_matches = $2 where competition_id = $1")
-                .bind(competition)
-                .bind(count(expected_matches)?),
+            "update competitions set expected_matches = $2 where competition_id = $1",
+            &[competition.into(), count(expected_matches)?.into()],
         )
         .await
     }
@@ -1109,15 +1124,15 @@ impl TournamentContents {
         order: &Number,
     ) -> Result<(), Failure> {
         self.competition_written(
-            sqlx::query(
-                "update competitions set name = $2, kind = $3, slug = $4, position = $5
+            "update competitions set name = $2, kind = $3, slug = $4, position = $5
                   where competition_id = $1",
-            )
-            .bind(competition)
-            .bind(competition_name(name)?)
-            .bind(kind)
-            .bind(slug)
-            .bind(position(order)?),
+            &[
+                competition.into(),
+                competition_name(name)?.into(),
+                kind.into(),
+                slug.into(),
+                position(order)?.into(),
+            ],
         )
         .await
     }
@@ -1132,19 +1147,20 @@ impl TournamentContents {
         sql: &'static str,
     ) -> Result<(), Failure> {
         self.competition_written(
-            sqlx::query(sql)
-                .bind(competition)
-                .bind(competition_name(name)?)
-                .bind(kind),
+            sql,
+            &[
+                competition.into(),
+                competition_name(name)?.into(),
+                kind.into(),
+            ],
         )
         .await
     }
 
     async fn competition_renamed(&self, competition: &str, name: &str) -> Result<(), Failure> {
         self.competition_written(
-            sqlx::query("update competitions set name = $2 where competition_id = $1")
-                .bind(competition)
-                .bind(competition_name(name)?),
+            "update competitions set name = $2 where competition_id = $1",
+            &[competition.into(), competition_name(name)?.into()],
         )
         .await
     }
@@ -1152,20 +1168,20 @@ impl TournamentContents {
     // Writes what an event says of a competition to the row the tournaments' read model has made
     // of it, which is why that is projected first. A row that is not there says it was not, and is
     // not skipped in silence: the competition would never be shown, and nothing would say why.
-    async fn competition_written(
-        &self,
-        statement: sqlx::query::Query<'_, sqlx::Postgres, sqlx::postgres::PgArguments>,
-    ) -> Result<(), Failure> {
-        let written = statement
-            .execute(self.unit_of_work.connection()?.get())
-            .await?;
-        if written.rows_affected() != 1 {
-            return Err(
-                "A competition has no row to write to: TournamentContents is projected after Tournaments."
-                    .into(),
-            );
-        }
-        Ok(())
+    //
+    // While the read models are made again the write is kept back, and a row that is not there is
+    // said when it is sent.
+    async fn competition_written(&self, sql: &str, values: &[Value]) -> Result<(), Failure> {
+        self.unit_of_work
+            .write_to_one_row(
+                sql,
+                values,
+                Box::new(|| {
+                    "A competition has no row to write to: TournamentContents is projected after Tournaments."
+                        .into()
+                }),
+            )
+            .await
     }
 
     // The player as they are now. Their slug and order are only said when they are added, and the
@@ -1189,7 +1205,7 @@ impl TournamentContents {
             .map(str::to_owned)
             .into_iter()
             .collect();
-        let mut connection = self.unit_of_work.connection()?;
+        let mut connection = self.unit_of_work.connection_after_sending().await?;
         let held: Option<(String, Option<String>)> =
             sqlx::query_as("select sport, country from tournaments where tournament_id = $1")
                 .bind(stream)
@@ -1206,8 +1222,11 @@ impl TournamentContents {
         .await?;
         // Every moment is never later than now, as a read model's moments never are, since an
         // event can say anything.
-        sqlx::query(
-            "insert into tournament_players
+        // Let go of, so that the write can be kept back.
+        drop(connection);
+        self.unit_of_work
+            .write(
+                "insert into tournament_players
                (player_id, tournament_id, name, world_ranking_name, handicap, representing, flag,
                 slug, changed_at, ac_world_ranking_id, gc_world_ranking_id, position,
                 world_ranking_player_id)
@@ -1224,22 +1243,23 @@ impl TournamentContents {
                    ac_world_ranking_id = excluded.ac_world_ranking_id,
                    gc_world_ranking_id = excluded.gc_world_ranking_id,
                    world_ranking_player_id = excluded.world_ranking_player_id",
-        )
-        .bind(player.id().value())
-        .bind(stream)
-        .bind(&name)
-        .bind(&world_ranking_name)
-        .bind(player.handicap())
-        .bind(player.representing())
-        .bind(player.flag().map(ToString::to_string))
-        .bind(added.map(|(slug, _)| slug))
-        .bind(millis_of(occurred_at)?)
-        .bind(ac)
-        .bind(gc)
-        .bind(added.map_or(ORDER_STEP, |(_, position)| position))
-        .bind(player.world_ranking_player_id())
-        .execute(&mut *connection.get())
-        .await?;
+                &[
+                    player.id().value().into(),
+                    stream.into(),
+                    (&name).into(),
+                    (&world_ranking_name).into(),
+                    player.handicap().into(),
+                    player.representing().into(),
+                    player.flag().map(ToString::to_string).into(),
+                    (added.map(|(slug, _)| slug)).into(),
+                    millis_of(occurred_at)?.into(),
+                    ac.into(),
+                    gc.into(),
+                    (added.map_or(ORDER_STEP, |(_, position)| position)).into(),
+                    player.world_ranking_player_id().into(),
+                ],
+            )
+            .await?;
         Ok(())
     }
 }

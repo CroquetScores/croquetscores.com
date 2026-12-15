@@ -21,7 +21,7 @@ use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::rebuild_read_models::{
-    ReadModelsRebuild, RebuildProgress, Rebuilding, StreamsAndEvents,
+    ReadModelsRebuild, RebuildProgress, Rebuilding, StreamsAndEvents, tables_made_again,
 };
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -52,6 +52,8 @@ struct Rebuild {
     competition: Option<String>,
     /// The player the competition's player is entered as, which is the line of its standings.
     entered: Option<String>,
+    /// Every player entered in the competition, the first first.
+    entries: Vec<String>,
     note: Option<String>,
     commentary: Option<String>,
     players: HashMap<String, String>,
@@ -73,6 +75,8 @@ struct Told {
     stray_still_there: Option<bool>,
     /// How many tournaments Postgres had been told of each time the rebuild said what was done.
     tournaments: Vec<f32>,
+    /// What sending the writes kept back failed with, where it was this that sent them.
+    sending_failed: Option<String>,
 }
 
 fn stream_of(kind: &str) -> String {
@@ -316,11 +320,17 @@ impl RebuildProgress for Telling {
     /// while the rebuild is going.
     async fn done(&mut self, completed: StreamsAndEvents) {
         self.told.done.push(completed);
-        let mut connection = self
-            .unit_of_work
-            .connection_after_sending()
-            .await
-            .expect("the connection");
+        // Asking for the connection sends what the rebuild kept back, so a write that fails fails
+        // here, where it cannot be answered with, and the rebuild goes on to fail at its next
+        // statement. What it failed with is kept, as the failure the rebuild would have said had
+        // it sent them itself.
+        let mut connection = match self.unit_of_work.connection_after_sending().await {
+            Ok(connection) => connection,
+            Err(failure) => {
+                self.told.sending_failed.get_or_insert(failure.to_string());
+                return;
+            }
+        };
         let told: f32 =
             sqlx::query_scalar("select reltuples from pg_class where relname = 'tournaments'")
                 .fetch_one(connection.get())
@@ -671,7 +681,8 @@ async fn a_competition(world: &mut Rebuild) {
     player_entered(world).await;
 }
 
-/// A player entered in the competition made, kept straight in the events table.
+/// A player entered in the competition made, kept straight in the events table, after those
+/// entered before.
 ///
 /// # Panics
 ///
@@ -686,11 +697,127 @@ async fn player_entered(world: &mut Rebuild) {
             &json!({
                 "playerId": entered,
                 "tournamentPlayerId": stream_of("tournament-player"),
-                "order": 1,
+                "order": world.entries.len() + 1,
             }),
         )
         .await;
+    world.entries.push(entered.clone());
     world.entered = Some(entered);
+}
+
+/// Enters a second player in the block.
+///
+/// # Panics
+///
+/// As `player_entered` does.
+#[given(expr = "another player entered in the block")]
+async fn another_player_in_the_block(world: &mut Rebuild) {
+    player_entered(world).await;
+}
+
+/// A game of the block won by the first player entered over the second, said by the
+/// competition's own stream.
+///
+/// # Panics
+///
+/// Where no competition was made, or fewer than two players entered in it, or as `Rebuild::keep`
+/// does.
+async fn game_played(world: &mut Rebuild) {
+    let stream = world.competition.clone().expect("No competition was made.");
+    let [winner, loser, ..] = world.entries.as_slice() else {
+        panic!("Two players were not entered.");
+    };
+    let said = json!({
+        "gameId": stream_of("game"),
+        "winnerId": winner,
+        "winnerScore": "26",
+        "loserId": loser,
+        "loserScore": "17",
+        "winnerMarked": false,
+    });
+    world.keep(&stream, "competition-game-added", &said).await;
+}
+
+/// A game of the block between its two players.
+///
+/// # Panics
+///
+/// As `game_played` does.
+#[given(expr = "a game of the block between the two players")]
+async fn a_game(world: &mut Rebuild) {
+    game_played(world).await;
+}
+
+/// A second game of the block between its two players.
+///
+/// # Panics
+///
+/// As `game_played` does.
+#[given(expr = "another game of the block between the two players")]
+async fn another_game(world: &mut Rebuild) {
+    game_played(world).await;
+}
+
+// Each statement that writes to a table the rebuild fills notes the table and when the message it
+// came in arrived, which is the same moment for every statement of one message and another for the
+// next. So how many messages a table was written in is read from what was noted, with nothing put
+// between the rebuild and its connection. Noted in a schema of its own, so that it is not a table
+// the rebuild fills.
+const NOTING: &str = "create schema noted;
+    create table noted.writes (table_name text not null, sent_at timestamptz not null);
+    create function noted.write() returns trigger language plpgsql as $$
+      begin
+        insert into noted.writes values (tg_table_name, statement_timestamp());
+        return null;
+      end $$";
+
+/// Notes, for every table the rebuild fills, each statement that writes to it and the message it
+/// came in.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or does not take the triggers.
+#[given(expr = "the messages the writes are sent in are noted")]
+async fn messages_noted(world: &mut Rebuild) {
+    let mut connection = world.database().await.connect().await;
+    sqlx::raw_sql(NOTING)
+        .execute(&mut connection)
+        .await
+        .expect("noting");
+    let tables = tables_made_again(&mut connection)
+        .await
+        .expect("the tables");
+    for table in tables {
+        sqlx::raw_sql(sqlx::AssertSqlSafe(format!(
+            "create trigger noted after insert or update or delete on {table}
+               for each statement execute function noted.write()"
+        )))
+        .execute(&mut connection)
+        .await
+        .expect("a trigger");
+    }
+}
+
+/// Has the database refuse every player entered in a competition, as it refuses a write that
+/// breaks one of its rules.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or does not take the trigger.
+#[given(expr = "the database refuses to keep a player entered in a competition")]
+async fn refuses_entries(world: &mut Rebuild) {
+    let mut connection = world.database().await.connect().await;
+    sqlx::raw_sql(
+        "create function refused() returns trigger language plpgsql as $$
+           begin
+             raise exception 'The scenario refuses it.';
+           end $$;
+         create trigger refused before insert on competition_entries
+           for each row execute function refused()",
+    )
+    .execute(&mut connection)
+    .await
+    .expect("refusing");
 }
 
 /// An entry and a line of the standings for it, written straight in, with figures no event says: a
@@ -820,7 +947,9 @@ async fn made_again(world: &mut Rebuild) {
         told: Told::default(),
     };
     let outcome: Result<u64, Failure> = rebuild.rebuild(&mut telling).await;
-    world.outcome = Some(outcome.map_err(|failure| failure.to_string()));
+    let sending_failed = telling.told.sending_failed.clone();
+    world.outcome =
+        Some(outcome.map_err(|failure| sending_failed.unwrap_or_else(|| failure.to_string())));
     world.told = telling.told;
 }
 
@@ -1191,6 +1320,41 @@ fn told_of_when(world: &mut Rebuild, tournaments: f32, done: u64) {
 fn told_of_none_when(world: &mut Rebuild, done: u64) {
     let told = told_of_at(world, done);
     assert!(told <= 0.0, "Postgres had been told of {told} tournaments");
+}
+
+/// Checks the games of the block were written in `count` messages.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where what was written was not noted;
+/// or where the games were written in another number of messages.
+#[then(regex = r"^the block's games were written in (\d+) messages?$")]
+async fn games_written_in(world: &mut Rebuild, count: i64) {
+    read(world);
+    let messages: i64 = sqlx::query_scalar(
+        "select count(distinct sent_at) from noted.writes where table_name = 'competition_games'",
+    )
+    .fetch_one(&world.database().await.pool())
+    .await
+    .expect("counted");
+    assert_eq!(messages, count);
+}
+
+/// Checks what the rebuild failed with names `words`.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild did not fail or failed without naming `words`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the rebuild failed naming {string}")]
+fn failed_naming(world: &mut Rebuild, words: String) {
+    match world.outcome.as_ref().expect("Nothing was made again.") {
+        Ok(_) => panic!("The rebuild did not fail."),
+        Err(failure) => assert!(failure.contains(&words), "It failed with {failure}."),
+    }
 }
 
 /// Checks the rebuild read `count` events.

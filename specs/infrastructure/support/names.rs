@@ -134,11 +134,16 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let names = world.names();
     let outcome = world
-        .request(|| async {
-            names.clear().await?;
+        .rebuilding(|| async {
+            // Read before anything is written, as the rebuild reads a stream before handing it
+            // over, since a read on the connection is refused while writes are kept back.
+            let mut read = Vec::new();
             for stream in &streams {
-                let events = store.events(stream.value()).await?;
-                names.rebuild_from_stream(stream.value(), &events).await?;
+                read.push((stream, store.events(stream.value()).await?));
+            }
+            names.clear().await?;
+            for (stream, events) in &read {
+                names.rebuild_from_stream(stream.value(), events).await?;
             }
             Ok(())
         })

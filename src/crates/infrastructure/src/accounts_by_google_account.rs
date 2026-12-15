@@ -60,8 +60,8 @@ impl AccountsByGoogleAccount {
     ///
     /// The database's failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate accounts_by_google_account")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate accounts_by_google_account", &[])
             .await?;
         Ok(())
     }
@@ -96,22 +96,17 @@ impl AccountsByGoogleAccount {
                 // Nothing written where either key is taken already, so that the transaction
                 // carries on, and what holds it is asked after: this account again is a linking
                 // projected twice, and any other is refused.
-                let mut connection = self.unit_of_work.connection()?;
-                sqlx::query(
-                    "insert into accounts_by_google_account (account_id, subject_hash, changed_at)
+                self.unit_of_work.write(
+"insert into accounts_by_google_account (account_id, subject_hash, changed_at)
                      values ($1, $2, least(to_timestamp($3 / 1000.0), now()))
                      on conflict do nothing",
-                )
-                .bind(stream)
-                .bind(&hash)
-                .bind(at)
-                .execute(connection.get())
-                .await?;
+&[stream.into(), (&hash).into(), at.into()],
+).await?;
                 let holder: Option<String> = sqlx::query_scalar(
                     "select account_id from accounts_by_google_account where subject_hash = $1",
                 )
                 .bind(&hash)
-                .fetch_optional(connection.get())
+                .fetch_optional(self.unit_of_work.connection_after_sending().await?.get())
                 .await?;
                 if holder.as_deref() != Some(stream) {
                     return Err(Box::new(Refused::new(
@@ -121,9 +116,11 @@ impl AccountsByGoogleAccount {
                 }
             }
             Event::AccountForgotten(_) => {
-                sqlx::query("delete from accounts_by_google_account where account_id = $1")
-                    .bind(stream)
-                    .execute(self.unit_of_work.connection()?.get())
+                self.unit_of_work
+                    .write(
+                        "delete from accounts_by_google_account where account_id = $1",
+                        &[stream.into()],
+                    )
                     .await?;
             }
             _ => {}

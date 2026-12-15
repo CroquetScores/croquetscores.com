@@ -50,8 +50,8 @@ impl AccountsByRole {
     ///
     /// The database's failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate accounts_by_role")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate accounts_by_role", &[])
             .await?;
         Ok(())
     }
@@ -74,7 +74,6 @@ impl AccountsByRole {
     // Keeps the table in step with `event`. Safe to run twice: a role given again writes the row it
     // wrote, and a role taken or an account forgotten deletes nothing the second time.
     async fn project_one(&self, stream: &str, event: &Event) -> Result<(), Failure> {
-        let mut connection = self.unit_of_work.connection()?;
         match event {
             Event::RoleAdded(given) => {
                 // Never later than now, as a read model's moments never are, since an event can say
@@ -82,28 +81,29 @@ impl AccountsByRole {
                 let at = ReadOnlyDate::from_str(&given.occurred_at)
                     .map_err(as_refusal)?
                     .to_millis();
-                sqlx::query(
-                    "insert into accounts_by_role (account_id, role, changed_at)
+                self.unit_of_work
+                    .write(
+                        "insert into accounts_by_role (account_id, role, changed_at)
                      values ($1, $2, least(to_timestamp($3 / 1000.0), now()))
                      on conflict do nothing",
-                )
-                .bind(stream)
-                .bind(&given.role)
-                .bind(at)
-                .execute(connection.get())
-                .await?;
+                        &[stream.into(), (&given.role).into(), at.into()],
+                    )
+                    .await?;
             }
             Event::RoleRemoved(taken) => {
-                sqlx::query("delete from accounts_by_role where account_id = $1 and role = $2")
-                    .bind(stream)
-                    .bind(&taken.role)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(
+                        "delete from accounts_by_role where account_id = $1 and role = $2",
+                        &[stream.into(), (&taken.role).into()],
+                    )
                     .await?;
             }
             Event::AccountForgotten(_) => {
-                sqlx::query("delete from accounts_by_role where account_id = $1")
-                    .bind(stream)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(
+                        "delete from accounts_by_role where account_id = $1",
+                        &[stream.into()],
+                    )
                     .await?;
             }
             _ => {}

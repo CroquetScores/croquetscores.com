@@ -396,6 +396,24 @@ impl Accounts {
         self.postgres().request(work).await
     }
 
+    /// `work` in a request of its own with its writes kept back and sent together, as a rebuild of
+    /// the read models does its work.
+    ///
+    /// # Errors
+    ///
+    /// As `KeptAccounts::rebuilding` fails.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing keeps accounts yet, or where `work` panics.
+    pub async fn rebuilding<T, Work, Working>(&self, work: Work) -> Result<T, Failure>
+    where
+        Work: FnOnce() -> Working,
+        Working: std::future::Future<Output = Result<T, Failure>>,
+    {
+        self.postgres().rebuilding(work).await
+    }
+
     /// The rows `sql` answers.
     ///
     /// # Panics
@@ -1747,12 +1765,17 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
     let by_address = world.by_address();
     let store = Arc::clone(&world.keeping().store);
     let outcome = world
-        .request(|| async {
-            by_address.clear().await?;
+        .rebuilding(|| async {
+            // Read before anything is written, as the rebuild reads a stream before handing it
+            // over, since a read on the connection is refused while writes are kept back.
+            let mut read = Vec::new();
             for stream in &streams {
-                let events = store.events(stream.value()).await?;
+                read.push((stream, store.events(stream.value()).await?));
+            }
+            by_address.clear().await?;
+            for (stream, events) in &read {
                 by_address
-                    .rebuild_from_stream(stream.value(), &events)
+                    .rebuild_from_stream(stream.value(), events)
                     .await?;
             }
             Ok(())

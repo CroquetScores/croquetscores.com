@@ -401,12 +401,16 @@ async fn made_again(world: &mut Addresses) {
     let read_model = Arc::clone(&standing.read_model);
     standing
         .unit_of_work
-        .in_transaction(|| async {
-            read_model.clear().await?;
-            for (stream, events) in &made {
-                read_model.rebuild_from_stream(stream, events).await?;
-            }
-            Ok(())
+        .in_transaction(|| {
+            // Its writes kept back and sent together, as a rebuild of the read models keeps
+            // them (`rebuild_read_models.feature`).
+            standing.unit_of_work.batching_writes(|| async {
+                read_model.clear().await?;
+                for (stream, events) in &made {
+                    read_model.rebuild_from_stream(stream, events).await?;
+                }
+                Ok(())
+            })
         })
         .await
         .expect("made again");

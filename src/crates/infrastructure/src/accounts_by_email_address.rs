@@ -166,8 +166,8 @@ impl AccountsByEmailAddress {
     ///
     /// The database's failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate accounts_by_email_address")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write("truncate accounts_by_email_address", &[])
             .await?;
         Ok(())
     }
@@ -218,23 +218,18 @@ impl AccountsByEmailAddress {
             } else {
                 Some(moved_to.unwrap_or(registered_hash))
             };
-            sqlx::query(
-                "insert into accounts_by_email_address (account_id, email_address_hash, confirmed, changed_at)
+            self.unit_of_work.write(
+"insert into accounts_by_email_address (account_id, email_address_hash, confirmed, changed_at)
                  values ($1, $2, $3, least(to_timestamp($4 / 1000.0), now()))
                  on conflict (account_id) do nothing",
-            )
-            .bind(stream)
-            .bind(hash)
-            .bind(confirmed)
-            .bind(changed_at)
-            .execute(self.unit_of_work.connection()?.get())
-            .await?;
+&[stream.into(), hash.into(), confirmed.into(), changed_at.into()],
+).await?;
         }
         Ok(())
     }
 
     async fn project_one(&self, stream: &str, event: &Event) -> Result<(), Failure> {
-        let mut connection = self.unit_of_work.connection()?;
+        let mut connection = self.unit_of_work.connection_after_sending().await?;
         match event {
             Event::AccountRegistered(_) | Event::AccountBroughtOver(_) => {
                 let (hash, occurred_at, brought_over) = match event {

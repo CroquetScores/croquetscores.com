@@ -345,12 +345,12 @@ pub async fn tables_made_again(connection: &mut PgConnection) -> Result<Vec<Stri
 #[async_trait]
 impl Rebuilding for ReadModelsRebuild {
     // One transaction, so that a rebuild that fails leaves every read model as it was, and one that
-    // is running is not seen half done. Writes are kept back and sent together where a read model
-    // writes through the unit of work, since what a rebuild costs is the asking and not the writing
-    // (batching_connection.feature), and what the rebuild reads asks for its connection once they
-    // are sent. No read model writes that way yet: each asks for the connection and writes on it,
-    // so for now nothing is kept back, and a read model gains from it as it is changed to write
-    // through the unit of work.
+    // is running is not seen half done. What a read model writes of each event goes through the
+    // unit of work, so it is kept back and sent together, since what a rebuild costs is mostly the
+    // asking and not the writing (batching_connection.feature), and what the rebuild reads asks for
+    // its connection once they are sent. The standings made once at the end, and the world ranking
+    // ids looked for again, are read and written on the connection once what was kept back is sent,
+    // since each writes from what it has just read.
     /// Makes the read models again, telling `progress` how far it has got.
     ///
     /// # Panics
