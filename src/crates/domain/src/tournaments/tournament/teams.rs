@@ -4,6 +4,7 @@ use super::Tournament;
 use super::competition_in_tournament::CompetitionShape;
 use super::error::TournamentError;
 use super::state::known_in_the_rankings_of_team;
+use super::state::same_in_the_rankings;
 use super::state::same_name;
 use crate::accounts::asker::Asker;
 use crate::events::{
@@ -426,7 +427,10 @@ impl Tournament {
         self.refuse_once_archived()?;
         let team = self.team_found(team_id)?;
         team.ensure_in_use().map_err(TournamentError::Team)?;
-        let details = known_in_the_rankings_of_team(details);
+        let details = TeamPlayerDetails {
+            world_ranking_player_id: self.tied_where_ranked(details.world_ranking_player_id),
+            ..known_in_the_rankings_of_team(details)
+        };
         TeamPlayer::ensure_valid(&details).map_err(TournamentError::TeamPlayer)?;
         let name = Slug::from_name(details.name).map_err(TournamentError::Slug)?;
         let taken: Vec<String> = self
@@ -468,6 +472,7 @@ impl Tournament {
             name: player.name().to_string(),
             slug: slug.to_string(),
             world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+            world_ranking_player_id: player.world_ranking_player_id().map(str::to_owned),
             order: Number::from(player.order()),
         }));
         Ok(())
@@ -493,15 +498,16 @@ impl Tournament {
         by: &Asker,
         at: ReadOnlyDate,
     ) -> Result<(), TournamentError> {
+        let tie = self.tied_where_ranked(details.world_ranking_player_id);
         let (team, found) = self.team_player_to_change(team_id, id, by)?;
         let player = found
-            .update(&known_in_the_rankings_of_team(details))
+            .update(&TeamPlayerDetails {
+                world_ranking_player_id: tie,
+                ..known_in_the_rankings_of_team(details)
+            })
             .map_err(TournamentError::TeamPlayer)?;
         Self::refuse_a_team_player_name_taken(team, &player)?;
-        if player.name() == found.name()
-            && player.world_ranking_name().map(ToString::to_string)
-                == found.world_ranking_name().map(ToString::to_string)
-        {
+        if player.name() == found.name() && same_in_the_rankings(&player, found) {
             return Ok(());
         }
         self.record(Self::team_player_updated(team_id, &player, by, at));
@@ -521,6 +527,7 @@ impl Tournament {
             player_id: player.id().to_string(),
             name: player.name().to_string(),
             world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+            world_ranking_player_id: player.world_ranking_player_id().map(str::to_owned),
         })
     }
 
@@ -628,7 +635,9 @@ impl Tournament {
     }
 
     /// That the player `id` of the team `team_id` now has the world ranking name `world_ranking_name`,
-    /// their name where it is blank, and nothing else changed. Changing it to what it is records nothing.
+    /// their name where it is blank, tied to the world ranking player `world_ranking_player_id`, or
+    /// to nobody where it is nothing, and nothing else changed. Changing it to what it is, tied as
+    /// it is, records nothing.
     ///
     /// # Errors
     ///
@@ -645,6 +654,7 @@ impl Tournament {
         team_id: &TeamId,
         id: &TeamPlayerId,
         world_ranking_name: &str,
+        world_ranking_player_id: Option<&str>,
         by: &Asker,
         at: ReadOnlyDate,
     ) -> Result<(), TournamentError> {
@@ -661,11 +671,10 @@ impl Tournament {
             .update(&known_in_the_rankings_of_team(&TeamPlayerDetails {
                 name: &name,
                 world_ranking_name: Some(world_ranking_name),
+                world_ranking_player_id,
             }))
             .map_err(TournamentError::TeamPlayer)?;
-        if player.world_ranking_name().map(ToString::to_string)
-            == found.world_ranking_name().map(ToString::to_string)
-        {
+        if same_in_the_rankings(&player, found) {
             return Ok(());
         }
         self.record(Self::team_player_updated(team_id, &player, by, at));

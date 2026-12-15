@@ -78,6 +78,21 @@ fn the_player_is_to_have_the_world_ranking_name(world: &mut Tournaments, name: S
     world.player.world_ranking_name = Some(name);
 }
 
+#[given(expr = "the player is to be tied to the world ranking player {string}")]
+fn the_player_is_to_be_tied_to(world: &mut Tournaments, id: String) {
+    world.player.world_ranking_player_id = Some(id);
+}
+
+#[given(expr = "the update ties the player to the world ranking player {string}")]
+fn the_update_ties_the_player_to(world: &mut Tournaments, id: String) {
+    world.player_update.world_ranking_player_id = Some(id);
+}
+
+#[given(expr = "the change ties the player to the world ranking player {string}")]
+fn the_change_ties_the_player_to(world: &mut Tournaments, id: String) {
+    world.change_ties_to = Some(id);
+}
+
 /// Says the player `name` was added to the stream's tournament as `id`, as the scenario says the
 /// player is to be.
 ///
@@ -97,6 +112,7 @@ fn add_player_as(world: &mut Tournaments, name: &str, id: TournamentPlayerId) {
                     handicap: said.handicap.as_deref(),
                     flag: said.flag.as_deref(),
                     world_ranking_name: said.world_ranking_name.as_deref(),
+                    world_ranking_player_id: said.world_ranking_player_id.as_deref(),
                 },
                 by,
                 at,
@@ -255,6 +271,42 @@ fn the_player_was_updated_to_be_known_as(world: &mut Tournaments, name: String, 
     });
 }
 
+/// Says the player `name` was updated to be tied to the world ranking player `id`, and to be as
+/// they were otherwise.
+///
+/// # Panics
+///
+/// Where the stream's tournament has no player called `name`, or updating them is refused, or as
+/// `happened` does; or the domain panics on it, which `Tournament::update_player` says never
+/// happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was updated to be tied to the world ranking player {string}")]
+fn the_player_was_updated_to_be_tied_to(world: &mut Tournaments, name: String, id: String) {
+    let player = world.player_of(&name);
+    let flag = player.flag().map(ToString::to_string);
+    let known = player.world_ranking_name().map(ToString::to_string);
+    world.happened(|tournament, by, at| {
+        tournament
+            .update_player(
+                player.id(),
+                &TournamentPlayerDetails {
+                    name: &name,
+                    representing: player.representing(),
+                    handicap: player.handicap(),
+                    flag: flag.as_deref(),
+                    world_ranking_name: known.as_deref(),
+                    world_ranking_player_id: Some(&id),
+                },
+                by,
+                at,
+            )
+            .map_err(code_of)
+    });
+}
+
 /// Kept as nothing asked of the tournament would have kept it, which the site is held to reading.
 ///
 /// # Panics
@@ -290,6 +342,7 @@ fn the_player_was_kept_as_updated_to_be_called(
             player_id: player.id().to_string(),
             name: called,
             world_ranking_name: None,
+            world_ranking_player_id: None,
         }));
         return;
     }
@@ -304,6 +357,7 @@ fn the_player_was_kept_as_updated_to_be_called(
         handicap: None,
         flag: None,
         world_ranking_name: None,
+        world_ranking_player_id: None,
     }));
 }
 
@@ -348,6 +402,7 @@ fn the_player_was_kept_as_added_as(world: &mut Tournaments, name: String, id: St
         handicap: None,
         flag: None,
         world_ranking_name: None,
+        world_ranking_player_id: None,
         order: Number::from(50_000),
     }));
 }
@@ -536,6 +591,7 @@ fn the_player_is_added(world: &mut Tournaments, name: String) {
                     handicap: None,
                     flag: said.flag.as_deref(),
                     world_ranking_name: said.world_ranking_name.as_deref(),
+                    world_ranking_player_id: said.world_ranking_player_id.as_deref(),
                 },
                 by,
                 at,
@@ -563,6 +619,9 @@ fn update_details<'a>(
             .or(player.and_then(TournamentPlayer::handicap)),
         flag: said.flag.as_deref().or(flag),
         world_ranking_name: said.world_ranking_name.as_deref(),
+        // Said again only where the update says it, as a dialog sends it only where it was
+        // chosen: an update that does not says the player is tied to nobody.
+        world_ranking_player_id: said.world_ranking_player_id.as_deref(),
     }
 }
 
@@ -780,9 +839,10 @@ fn the_world_ranking_name_of_the_player_is_changed_to(
         .into_iter()
         .find(|player| player.name().as_str() == name)
         .map_or_else(TournamentPlayerId::mint, |player| player.id().clone());
+    let tie = world.change_ties_to.clone();
     world.ask(|tournament, by, at| {
         tournament
-            .change_world_ranking_name(&id, &changed, by, at)
+            .change_world_ranking_name(&id, &changed, tie.as_deref(), by, at)
             .map_err(code_of)
     });
 }
@@ -998,6 +1058,42 @@ fn the_tournaments_player_has_the_world_ranking_name(
             .world_ranking_name()
             .map(ToString::to_string),
         Some(known)
+    );
+}
+
+/// Checks that the tournament's player `name` is tied to the world ranking player `id`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player is tied
+/// to another world ranking player or to nobody.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} is tied to the world ranking player {string}")]
+fn the_tournaments_player_is_tied_to(world: &mut Tournaments, name: String, id: String) {
+    assert_eq!(
+        player_named(world.tournament(), &name).world_ranking_player_id(),
+        Some(id.as_str())
+    );
+}
+
+/// Checks that the tournament's player `name` is tied to no world ranking player.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it has no player called `name`, or the player is tied
+/// to one.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament's player {string} is tied to no world ranking player")]
+fn the_tournaments_player_is_tied_to_nobody(world: &mut Tournaments, name: String) {
+    assert_eq!(
+        player_named(world.tournament(), &name).world_ranking_player_id(),
+        None
     );
 }
 

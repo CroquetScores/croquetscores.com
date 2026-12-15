@@ -107,7 +107,12 @@ async fn the_player_is_added_to_the_team(
     tournament: String,
 ) {
     let path = format!("{}/players", team_at(world, &team, &tournament, "/api/v1"));
-    told(world, Method::POST, &path, Some(json!({ "name": name }))).await;
+    // Said with whatever the scenario said the next player is to be, as the dialog sends it.
+    let mut said = json!({ "name": name });
+    for (field, value) in &world.of_the_next_player {
+        said[field] = value.clone();
+    }
+    told(world, Method::POST, &path, Some(said)).await;
 }
 
 #[when(

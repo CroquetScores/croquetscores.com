@@ -100,6 +100,17 @@ impl fmt::Display for TournamentPlayerError {
 
 impl std::error::Error for TournamentPlayerError {}
 
+/// The world ranking player a player is tied to, as it is given: what is blank was left so, and is
+/// nobody. Kept trimmed and not asked any rule, since which world ranking players there
+/// are is not the tournament's to know (`add_player.feature`).
+#[must_use]
+pub fn world_ranking_player_id_of(given: Option<&str>) -> Option<String> {
+    given
+        .map(trim)
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned)
+}
+
 fn order_of(order: f64) -> Result<i64, TournamentPlayerError> {
     check_order(order).map_err(|refusal| {
         TournamentPlayerError::Player(match refusal {
@@ -122,6 +133,9 @@ pub struct TournamentPlayerDetails<'a> {
     pub flag: Option<&'a str>,
     /// The name the world rankings know them by, if any: nothing, or blank, for none.
     pub world_ranking_name: Option<&'a str>,
+    /// The site's id for the world ranking player they are tied to, if any: nothing, or blank,
+    /// for none.
+    pub world_ranking_player_id: Option<&'a str>,
 }
 
 struct Given {
@@ -130,6 +144,7 @@ struct Given {
     handicap: Option<String>,
     flag: Option<Flag>,
     world_ranking_name: Option<WorldRankingName>,
+    world_ranking_player_id: Option<String>,
 }
 
 /// A player in a tournament.
@@ -141,6 +156,7 @@ pub struct TournamentPlayer {
     handicap: Option<String>,
     flag: Option<Flag>,
     world_ranking_name: Option<WorldRankingName>,
+    world_ranking_player_id: Option<String>,
     slug: Slug,
     order: i64,
     archived: bool,
@@ -199,6 +215,7 @@ impl TournamentPlayer {
             handicap: given.handicap,
             flag: given.flag,
             world_ranking_name: given.world_ranking_name,
+            world_ranking_player_id: given.world_ranking_player_id,
             slug,
             order,
             archived,
@@ -237,6 +254,7 @@ impl TournamentPlayer {
             handicap,
             flag,
             world_ranking_name,
+            world_ranking_player_id: world_ranking_player_id_of(details.world_ranking_player_id),
         })
     }
 
@@ -315,6 +333,13 @@ impl TournamentPlayer {
         self.world_ranking_name.as_ref()
     }
 
+    /// The site's id for the world ranking player they are tied to, or nothing where they are
+    /// tied to nobody.
+    #[must_use]
+    pub fn world_ranking_player_id(&self) -> Option<&str> {
+        self.world_ranking_player_id.as_deref()
+    }
+
     /// What finds them within the tournament, made from their name when added.
     #[must_use]
     pub fn slug(&self) -> &Slug {
@@ -356,6 +381,7 @@ impl TournamentPlayer {
             handicap: given.handicap,
             flag: given.flag,
             world_ranking_name: given.world_ranking_name,
+            world_ranking_player_id: given.world_ranking_player_id,
             archived: false,
             ..self.clone()
         })

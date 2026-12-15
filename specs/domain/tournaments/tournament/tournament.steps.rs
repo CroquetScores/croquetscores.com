@@ -226,6 +226,7 @@ struct PlayerSaid {
     flag: Option<String>,
     handicap: Option<String>,
     world_ranking_name: Option<String>,
+    world_ranking_player_id: Option<String>,
 }
 
 /// What a scenario says a competition is to be added as, or updated to, each as the feature writes
@@ -307,6 +308,8 @@ struct Tournaments {
     // What the next player added is to be, and what the next update of one says.
     player: PlayerSaid,
     player_update: PlayerSaid,
+    /// The world ranking player the next world ranking name changed alone is to be tied to.
+    change_ties_to: Option<String>,
     /// The players, by name, that whatever asks says have played games.
     players_with_games: HashSet<String>,
     /// The account the Background names, which created the tournament and so manages it.

@@ -517,6 +517,7 @@ kinds! {
         handicap: optional_text,
         flag: optional_text,
         world_ranking_name: optional_text,
+        world_ranking_player_id: optional_text,
         order: number,
     },
     TournamentPlayerUpdated => "tournament-player-updated" {
@@ -526,6 +527,7 @@ kinds! {
         handicap: optional_text,
         flag: optional_text,
         world_ranking_name: optional_text,
+        world_ranking_player_id: optional_text,
     },
     TournamentPlayerArchived => "tournament-player-archived" {
         player_id: text,
@@ -709,6 +711,7 @@ kinds! {
         name: text,
         slug: text,
         world_ranking_name: optional_text,
+        world_ranking_player_id: optional_text,
         order: number,
     },
     TeamPlayerUpdated => "tournament-team-player-updated" {
@@ -716,6 +719,7 @@ kinds! {
         player_id: text,
         name: text,
         world_ranking_name: optional_text,
+        world_ranking_player_id: optional_text,
     },
     TeamPlayerArchived => "tournament-team-player-archived" {
         team_id: text,

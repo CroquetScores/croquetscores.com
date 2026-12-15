@@ -144,6 +144,7 @@ async fn so_many_players(world: &mut Accounts, count: usize, name: String) {
                     handicap: None,
                     flag: None,
                     world_ranking_name: None,
+                    world_ranking_player_id: None,
                 };
                 tournament
                     .add_player(TournamentPlayerId::mint(), &details, by, at)

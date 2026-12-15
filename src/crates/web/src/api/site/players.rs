@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 
 use super::{done, not_to_keep, signed_in_or_refused};
 use crate::errors::{Failed, not_there};
-use crate::request_body::{player_from, said_in, text_of};
+use crate::request_body::{player_from, said_in, text_of, world_ranking_player_id_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's players on it. Listing them is
@@ -148,7 +148,8 @@ async fn update_player(
     Ok(done())
 }
 
-// A player's world ranking name changed alone, as a world ranking officer changes it.
+// A player's world ranking name changed alone, as a world ranking officer changes it, tied to the
+// world ranking player it was chosen as, where it was.
 async fn change_world_ranking_name(
     State(mediator): State<Arc<Mediator>>,
     Path((id, player)): Path<(String, String)>,
@@ -162,13 +163,16 @@ async fn change_world_ranking_name(
         Err(refused) => return Ok(refused),
     };
     mediator
-        .send(ChangePlayerWorldRankingName::new(
-            reader.value(),
-            format!("tournament/{id}"),
-            format!("tournament-player/{player}"),
-            text_of(&said, "worldRankingName"),
-            requested_at.moment(),
-        ))
+        .send(
+            ChangePlayerWorldRankingName::new(
+                reader.value(),
+                format!("tournament/{id}"),
+                format!("tournament-player/{player}"),
+                text_of(&said, "worldRankingName"),
+                requested_at.moment(),
+            )
+            .tied_to(world_ranking_player_id_of(&said)),
+        )
         .await?;
     Ok(done())
 }

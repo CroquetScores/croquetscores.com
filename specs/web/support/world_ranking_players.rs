@@ -8,9 +8,10 @@ use std::time::Duration;
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
+use serde::Deserialize;
 use serde_json::json;
 
-use super::control::{Method, call};
+use super::control::{Method, ask, call};
 use super::marks::is_marked;
 use super::page_reads::said;
 use super::tournament_page::retried_for;
@@ -273,4 +274,78 @@ async fn the_players_include(_world: &mut WebWorld, sport: String, name: String)
     )
     .await;
     assert_eq!(answer.status, 201, "{}", answer.body);
+}
+
+// Tying ------------------------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+struct Held {
+    players: Vec<HeldPlayer>,
+}
+
+#[derive(Deserialize)]
+struct HeldPlayer {
+    name: String,
+    id: String,
+    country: Option<String>,
+}
+
+/// The site's id for the world ranking player called `name`, of either sport, and from `country`
+/// where it is said, as the site writes a country: read from the site as the test control tells
+/// what it holds, since the id is the site's to give.
+///
+/// # Panics
+///
+/// Where the site holds no such player, or holds two and nothing says which.
+pub async fn world_ranking_player_id(name: &str, country: Option<&str>) -> String {
+    let mut found = Vec::new();
+    for sport in ["ac", "gc"] {
+        let held: Held = ask(&format!("/world-ranking-players?sport={sport}"))
+            .await
+            .json();
+        found.extend(held.players.into_iter().filter(|player| {
+            player.name == name
+                && country.is_none_or(|from| player.country.as_deref() == Some(from))
+        }));
+    }
+    match found.as_slice() {
+        [player] => player.id.clone(),
+        [] => panic!("No world ranking player is called {name} from {country:?}."),
+        _ => panic!("Nothing says which of the world ranking players called {name} is meant."),
+    }
+}
+
+/// The world ranking player a world ranking name is to be changed alone tied to, kept beside the
+/// world as what is written is, so that whichever player's name is changed sends it.
+pub struct TieToSet(pub String);
+
+#[given(expr = "the player is to be tied to the world ranking player {string}")]
+async fn the_player_is_to_be_tied_to(world: &mut WebWorld, name: String) {
+    let id = world_ranking_player_id(&name, None).await;
+    world
+        .of_the_next_player
+        .insert("worldRankingPlayerId".to_owned(), json!(id));
+}
+
+#[given(expr = "the world ranking player to tie it to is {string}")]
+async fn the_world_ranking_player_to_tie_it_to_is(world: &mut WebWorld, name: String) {
+    let id = world_ranking_player_id(&name, None).await;
+    world.keep(TieToSet(id));
+}
+
+// Pressed as a reader presses it, once it is offered, as one from a country is.
+#[given(expr = "{string} with no country is chosen as the {string}")]
+#[when(expr = "{string} with no country is chosen as the {string}")]
+async fn is_chosen_with_no_country(world: &mut WebWorld, player: String, label: String) {
+    let field = field_labelled(world, &label);
+    offers_with(&field, (player.clone(), None), false).await;
+    let quoted = player.replace('\\', "\\\\").replace('"', "\\\"");
+    world
+        .page()
+        .locator(format!(
+            r#"dialog[open] [role="listbox"] [role="option"][data-name="{quoted}"]:not([data-country])"#
+        ))
+        .click(None)
+        .await
+        .unwrap_or_else(|failure| panic!("{player} with no country could not be chosen: {failure}"));
 }

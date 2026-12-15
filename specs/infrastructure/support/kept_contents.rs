@@ -171,6 +171,22 @@ fn to_have_the_world_ranking_name(world: &mut HeldTournaments, called: String, r
     world.player_to_be(&called)["worldRankingName"] = json!(ranked);
 }
 
+/// Says the player `called` is to be tied to the world ranking player whose id is `id` when added.
+///
+/// # Panics
+///
+/// Never in practice: the player to be is made here, as an object, where there was none.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(
+    expr = "the player {string} is to be tied to the world ranking player whose id is {string}"
+)]
+fn to_be_tied_to(world: &mut HeldTournaments, called: String, id: String) {
+    world.player_to_be(&called)["worldRankingPlayerId"] = json!(id);
+}
+
 /// Says the player `called` is to have the handicap `handicap` when added.
 ///
 /// # Panics
@@ -278,6 +294,23 @@ async fn is_given_the_world_ranking_name(
 ) {
     world
         .player_updated(&called, AT, |now| now["worldRankingName"] = json!(ranked))
+        .await;
+}
+
+/// Updates the player `called` to be tied to nobody, and to be as they were otherwise.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the update cannot be appended, as
+/// `HeldTournaments::append_to` says.
+#[given(expr = "the player {string} is updated to be tied to no world ranking player")]
+async fn is_untied(world: &mut HeldTournaments, called: String) {
+    world
+        .player_updated(&called, AT, |now| {
+            if let Some(now) = now.as_object_mut() {
+                now.remove("worldRankingPlayerId");
+            }
+        })
         .await;
 }
 
@@ -624,6 +657,7 @@ type PlayerRow = (
     Option<String>,
     i64,
     Option<i64>,
+    Option<String>,
 );
 
 /// Reads back the players the tournament `tournament` holds.
@@ -668,7 +702,8 @@ async fn read_back_of(world: &mut HeldTournaments, id: String) {
     let rows: Vec<PlayerRow> = sqlx::query_as(
         "select name, world_ranking_name, handicap::text, representing, flag, slug, archived,
                 ac_world_ranking_id, gc_world_ranking_id,
-                round(extract(epoch from changed_at) * 1000)::bigint, position::bigint
+                round(extract(epoch from changed_at) * 1000)::bigint, position::bigint,
+                world_ranking_player_id
            from tournament_players
           where tournament_id = $1",
     )
@@ -691,6 +726,7 @@ async fn read_back_of(world: &mut HeldTournaments, id: String) {
                 gc,
                 changed,
                 order,
+                tied,
             )| {
                 json!({
                     "name": name,
@@ -704,6 +740,7 @@ async fn read_back_of(world: &mut HeldTournaments, id: String) {
                     "gc": gc,
                     "changedAt": changed,
                     "order": order,
+                    "tiedTo": tied,
                 })
             },
         )
@@ -975,6 +1012,35 @@ async fn held_as_golf_croquet(world: &mut HeldTournaments, name: String, number:
 #[then(expr = "the player {string} is held as no association croquet player")]
 fn held_as_no_association_croquet_player(world: &mut HeldTournaments, name: String) {
     assert_eq!(world.held_player(&name)["ac"], Value::Null);
+}
+
+/// Checks the player `name` is held tied to the world ranking player whose id is `id`.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held tied to another
+/// or to nobody.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the player {string} is held tied to the world ranking player whose id is {string}")]
+fn held_tied_to(world: &mut HeldTournaments, name: String, id: String) {
+    assert_eq!(world.held_player(&name)["tiedTo"], json!(id));
+}
+
+/// Checks the player `name` is held tied to no world ranking player.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held tied to one.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the player {string} is held tied to no world ranking player")]
+fn held_tied_to_nobody(world: &mut HeldTournaments, name: String) {
+    assert_eq!(world.held_player(&name)["tiedTo"], Value::Null);
 }
 
 /// Checks the player `name` is held as no player of the golf croquet rankings.

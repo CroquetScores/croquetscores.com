@@ -565,8 +565,10 @@ async fn has_added_the_player_to_the_team_of(
     tournament: String,
 ) {
     let mut details = object(json!({ "name": player }));
-    if let Some(name) = world.of_the_next_player.get("worldRankingName") {
-        details.insert("worldRankingName".to_owned(), name.clone());
+    for field in ["worldRankingName", "worldRankingPlayerId"] {
+        if let Some(value) = world.of_the_next_player.get(field) {
+            details.insert(field.to_owned(), value.clone());
+        }
     }
     let body = json!({
         "manager": manager,

@@ -18,9 +18,10 @@ use crate::support::kept::{KeptPlayer, kept_of};
 use crate::support::marks::unmarked_within;
 use crate::support::modal_dialog::{dialog_of, opened, pattern_in_selector, status};
 use crate::support::page_reads::{attached, attached_within, read, trimmed};
-use crate::support::tournament_page::{eventually, retried, tab_panel};
+use crate::support::tournament_page::{eventually, retried, settled, tab_panel};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
+use crate::support::world_ranking_players::world_ranking_player_id;
 
 // The open dialog as a selector rather than a locator, for the page to be asked about and for the
 // marks to be looked for within: the one `dialog_of` finds.
@@ -682,8 +683,8 @@ pub async fn player_called(
         .ok_or_else(|| format!("{tournament} has no player {name}."))
 }
 
-// What is kept of a player, once it is as the scenario says: the tab settled, then asked again
-// until it is.
+// What is kept of a player, once it is as the scenario says: the tab settled, where there is one,
+// then asked again until it is. The API's scenarios ask it too, and they have no browser.
 async fn kept_as<T: PartialEq + std::fmt::Debug>(
     world: &WebWorld,
     tournament: &str,
@@ -691,7 +692,10 @@ async fn kept_as<T: PartialEq + std::fmt::Debug>(
     part: impl Fn(&KeptPlayer) -> T,
     wanted: T,
 ) {
-    eventually(world, || async {
+    if world.page.is_some() {
+        settled(world).await;
+    }
+    retried(|| async {
         let player = player_called(world, tournament, name).await?;
         let found = part(&player);
         if found == wanted {
@@ -791,6 +795,57 @@ async fn the_player_has_the_world_ranking_name(
         &name,
         |player| player.world_ranking_name.clone(),
         Some(world_ranking_name),
+    )
+    .await;
+}
+
+#[then(expr = "the player {string} of {string} is tied to the world ranking player {string}")]
+async fn the_player_is_tied_to(
+    world: &mut WebWorld,
+    name: String,
+    tournament: String,
+    world_ranking_player: String,
+) {
+    let id = world_ranking_player_id(&world_ranking_player, None).await;
+    kept_as(
+        world,
+        &tournament,
+        &name,
+        |player| player.world_ranking_player_id.clone(),
+        Some(id),
+    )
+    .await;
+}
+
+#[then(
+    expr = "the player {string} of {string} is tied to the world ranking player {string} from {string}"
+)]
+async fn the_player_is_tied_to_from(
+    world: &mut WebWorld,
+    name: String,
+    tournament: String,
+    world_ranking_player: String,
+    country: String,
+) {
+    let id = world_ranking_player_id(&world_ranking_player, Some(&country)).await;
+    kept_as(
+        world,
+        &tournament,
+        &name,
+        |player| player.world_ranking_player_id.clone(),
+        Some(id),
+    )
+    .await;
+}
+
+#[then(expr = "the player {string} of {string} is tied to no world ranking player")]
+async fn the_player_is_tied_to_nobody(world: &mut WebWorld, name: String, tournament: String) {
+    kept_as(
+        world,
+        &tournament,
+        &name,
+        |player| player.world_ranking_player_id.clone(),
+        None,
     )
     .await;
 }

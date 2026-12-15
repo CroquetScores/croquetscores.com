@@ -57,6 +57,7 @@ impl Said {
             handicap: self.handicap.as_deref(),
             flag: self.flag.as_deref(),
             world_ranking_name: self.world_ranking_name.as_deref(),
+            world_ranking_player_id: None,
         }
     }
 }

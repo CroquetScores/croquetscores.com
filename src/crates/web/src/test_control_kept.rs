@@ -34,6 +34,7 @@ pub fn plain_tournament(tournament: &Tournament) -> Value {
                 "handicap": player.handicap(),
                 "flag": player.flag().map(ToString::to_string),
                 "worldRankingName": player.world_ranking_name().map(ToString::to_string),
+                "worldRankingPlayerId": player.world_ranking_player_id(),
                 "slug": player.slug().to_string(),
                 "order": player.order(),
                 "archived": player.archived(),
@@ -79,6 +80,7 @@ fn plain_team(team: &Team) -> Value {
                 "id": player.id().value(),
                 "name": player.name().to_string(),
                 "worldRankingName": player.world_ranking_name().map(ToString::to_string),
+                "worldRankingPlayerId": player.world_ranking_player_id(),
             }))
         })
         .collect();

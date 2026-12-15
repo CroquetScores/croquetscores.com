@@ -209,6 +209,7 @@ fn a_team_player(name: &str, order: f64, archived: bool) -> TeamPlayer {
         &TeamPlayerDetails {
             name: &unescape(name),
             world_ranking_name: None,
+            world_ranking_player_id: None,
         },
         Slug::from_str("a-player").expect("a slug"),
         order,
@@ -539,6 +540,7 @@ fn the_teams_player_is_given_the_name(world: &mut Teams, name: String, renamed: 
         .update(&TeamPlayerDetails {
             name: &unescape(&renamed),
             world_ranking_name: None,
+            world_ranking_player_id: None,
         })
         .expect("an updated player");
     world.team.keep(team.with_player(changed));

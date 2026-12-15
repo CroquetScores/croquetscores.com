@@ -69,6 +69,9 @@ impl Accounts {
             world_ranking_name: said.world_ranking_name.clone().or_if_unsaid(|| {
                 kept(|player| player.world_ranking_name().map(ToString::to_string))
             }),
+            // Said only where the scenario says it, as a dialog sends it only where it was
+            // chosen.
+            world_ranking_player_id: said.world_ranking_player_id.clone(),
         }
     }
 
@@ -275,6 +278,19 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
             .world_ranking_name()
             .map(ToString::to_string),
         Some(name)
+    );
+}
+
+/// Checks the player updated is tied to the world ranking player whose id is `id`.
+///
+/// # Panics
+///
+/// Where they are tied to another world ranking player or to nobody, or as `the_player_updated` says.
+#[then(expr = "the player updated is tied to the world ranking player whose id is {string}")]
+async fn is_tied_to(world: &mut Accounts, id: String) {
+    assert_eq!(
+        world.the_player_updated().await.world_ranking_player_id(),
+        Some(id.as_str())
     );
 }
 

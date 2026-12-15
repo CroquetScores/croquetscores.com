@@ -489,11 +489,19 @@ async fn team_player_added(
         id: TeamPlayerId::mint(),
     };
     world.in_it.team_players.push(player.clone());
+    // Tied as a tournament's player the scenario said is to be tied, since a player is said to be
+    // tied by their name whichever they are added to.
+    let tie = world
+        .player_to_be
+        .iter()
+        .find(|(each, _)| *each == player.name)
+        .and_then(|(_, to_be)| to_be["worldRankingPlayerId"].as_str().map(str::to_owned));
     world
         .done_to(&tournament, |each, by, at| {
             let details = TeamPlayerDetails {
                 name: &player.name,
                 world_ranking_name: None,
+                world_ranking_player_id: tie.as_deref(),
             };
             each.add_team_player(&player.team_id, &player.id, &details, by, at)
         })
@@ -522,6 +530,7 @@ async fn team_player_renamed(
             let details = TeamPlayerDetails {
                 name: &renamed,
                 world_ranking_name: None,
+                world_ranking_player_id: None,
             };
             each.update_team_player(&player.team_id, &player.id, &details, by, at)
         })
@@ -1292,6 +1301,10 @@ fn team_player_read_as_archived(world: &mut HeldTournaments, name: String, team:
 
 // What is held of a team's players -----------------------------------------------------------------
 
+// A team's player as the table holds them: their name, the ids they are kept with in each sport,
+// and the world ranking player they are tied to.
+type HeldTeamPlayer = (String, Option<String>, Option<String>, Option<String>);
+
 // The ids a team's player is kept with, one for each sport, read from the table, since what an app
 // is told does not say them.
 /// Reads back the players of the team `team` of `tournament`, with the ids they are kept with.
@@ -1303,8 +1316,8 @@ fn team_player_read_as_archived(world: &mut HeldTournaments, name: String, team:
 async fn team_players_read_back(world: &mut HeldTournaments, team: String, tournament: String) {
     let id = world.the_team_made(&team, &tournament).id.clone();
     let standing = world.standing().await;
-    let rows: Vec<(String, Option<String>, Option<String>)> = sqlx::query_as(
-        "select name, ac_world_ranking_id, gc_world_ranking_id
+    let rows: Vec<HeldTeamPlayer> = sqlx::query_as(
+        "select name, ac_world_ranking_id, gc_world_ranking_id, world_ranking_player_id
            from tournament_team_players
           where team_id = $1",
     )
@@ -1314,8 +1327,24 @@ async fn team_players_read_back(world: &mut HeldTournaments, team: String, tourn
     .expect("read back");
     world.in_it.team_players_held = rows
         .into_iter()
-        .map(|(name, ac, gc)| json!({"name": name, "ac": ac, "gc": gc}))
+        .map(|(name, ac, gc, tied)| json!({"name": name, "ac": ac, "gc": gc, "tiedTo": tied}))
         .collect();
+}
+
+/// Checks the team's player `name` is held tied to the world ranking player whose id is `id`.
+///
+/// # Panics
+///
+/// Where the team's player is not held, or is held tied to another or to nobody.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(
+    expr = "the team's player {string} is held tied to the world ranking player whose id is {string}"
+)]
+fn team_player_held_tied_to(world: &mut HeldTournaments, name: String, id: String) {
+    assert_eq!(world.held_team_player(&name)["tiedTo"], json!(id));
 }
 
 /// Checks the team's player `name` is held as the golf croquet world ranking player numbered

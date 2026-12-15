@@ -195,6 +195,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for AddPairHandler<E> {
                     handicap: None,
                     flag: None,
                     world_ranking_name: None,
+                    // A pair is two players, so it is neither of their world ranking players.
+                    world_ranking_player_id: None,
                 },
                 &by,
                 command.stamp().requested_at(),

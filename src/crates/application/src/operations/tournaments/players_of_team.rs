@@ -41,6 +41,9 @@ pub struct ListedTeamPlayer {
     pub name: String,
     /// The name the world rankings know them by, if any.
     pub world_ranking_name: Option<String>,
+    /// The site's id for the world ranking player they are tied to, if any, so that whatever
+    /// changes them can say it again.
+    pub world_ranking_player_id: Option<String>,
     /// Whether they are archived.
     pub archived: bool,
     /// Whether they have played any game in use in the tournament's tests, as the application's
@@ -130,6 +133,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTeamHandler<E> {
                 id: player.id().to_string(),
                 name: player.name().to_string(),
                 world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+                world_ranking_player_id: player.world_ranking_player_id().map(str::to_owned),
                 archived: player.archived(),
                 has_played: played.contains(player.id()),
             })

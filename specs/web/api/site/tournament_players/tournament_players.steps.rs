@@ -9,6 +9,7 @@ use crate::api_site_as_caller::{asked_as_caller, list_of};
 use crate::api_v1_api_of_apps::{answered, bare, told};
 use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
+use crate::support::world_ranking_players::{TieToSet, world_ranking_player_id};
 
 // An id of the right kind that nothing was ever made with.
 const NOBODY: &str = "00000000-0000-4000-8000-000000000001";
@@ -51,6 +52,17 @@ async fn the_player_listed_represents(world: &mut WebWorld, name: String, repres
     assert_eq!(
         player.get("representing"),
         Some(&Value::String(representing)),
+        "{player}"
+    );
+}
+
+#[then(expr = "the player {string} listed is tied to the world ranking player {string}")]
+async fn the_player_listed_is_tied_to(world: &mut WebWorld, name: String, tied_to: String) {
+    let id = world_ranking_player_id(&tied_to, None).await;
+    let player = listed(world, &name);
+    assert_eq!(
+        player.get("worldRankingPlayerId"),
+        Some(&Value::String(id)),
         "{player}"
     );
 }
@@ -267,13 +279,11 @@ async fn change_ranking_name(world: &mut WebWorld, tournament: &str, part: &str)
     let name = world
         .kept::<RankingName>()
         .map_or_else(String::new, |RankingName(name)| name.clone());
-    told(
-        world,
-        Method::PUT,
-        &path,
-        Some(json!({ "worldRankingName": name })),
-    )
-    .await;
+    let mut said = json!({ "worldRankingName": name });
+    if let Some(TieToSet(id)) = world.kept::<TieToSet>() {
+        said["worldRankingPlayerId"] = json!(id);
+    }
+    told(world, Method::PUT, &path, Some(said)).await;
 }
 
 #[given(expr = "the world ranking name of {string} in {string} is changed")]

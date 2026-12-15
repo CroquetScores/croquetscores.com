@@ -255,6 +255,7 @@ async fn has_the_player(world: &mut Accounts, name: String) {
                 handicap: None,
                 flag: None,
                 world_ranking_name: None,
+                world_ranking_player_id: None,
             };
             tournament
                 .add_player(TournamentPlayerId::mint(), &details, by, at)
@@ -344,6 +345,7 @@ async fn player_renamed(world: &mut Accounts, name: String, renamed: String) {
                 handicap: player.handicap(),
                 flag: player.flag().map(Flag::name),
                 world_ranking_name: player.world_ranking_name().map(WorldRankingName::as_str),
+                world_ranking_player_id: None,
             };
             tournament
                 .update_player(&id, &details, by, at)
@@ -514,6 +516,7 @@ async fn the_team_has_the_player(world: &mut Accounts, name: String) {
             let details = TeamPlayerDetails {
                 name: &name,
                 world_ranking_name: None,
+                world_ranking_player_id: None,
             };
             tournament
                 .add_team_player(&team, &TeamPlayerId::mint(), &details, by, at)

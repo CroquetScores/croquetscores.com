@@ -352,7 +352,15 @@ pub fn player_from(body: &Value) -> PlayerRequest {
         handicap: unless_empty("handicap"),
         flag: unless_empty("flag"),
         world_ranking_name: unless_empty("worldRankingName"),
+        world_ranking_player_id: world_ranking_player_id_of(body),
     }
+}
+
+/// The world ranking player a world ranking name was chosen as, as a dialog sends it: nothing where
+/// it sent none, or sent it empty, since a name typed is no world ranking player in particular.
+#[must_use]
+pub fn world_ranking_player_id_of(body: &Value) -> Option<String> {
+    Some(text_of(body, "worldRankingPlayerId")).filter(|text| !text.is_empty())
 }
 
 /// What a team is to be, as the team dialog and an app send it: its flag is not said where it is
@@ -373,6 +381,7 @@ pub fn team_player_from(body: &Value) -> TeamPlayerRequest {
     TeamPlayerRequest {
         name: text_of(body, "name"),
         world_ranking_name: Some(text_of(body, "worldRankingName")).filter(|text| !text.is_empty()),
+        world_ranking_player_id: world_ranking_player_id_of(body),
     }
 }
 

@@ -212,6 +212,7 @@ async fn that_player_represents(world: &mut Accounts, representing: String) {
                 handicap: found.handicap(),
                 flag: found.flag().map(Flag::name),
                 world_ranking_name: found.world_ranking_name().map(WorldRankingName::as_str),
+                world_ranking_player_id: None,
             };
             tournament
                 .update_player(player, &details, by, at)
