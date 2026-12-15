@@ -10,7 +10,8 @@ use croquetscores_application::world_ranking_lists::{
     ListRefused, ListedPlayer, WorldRankingSport,
 };
 use croquetscores_application::world_ranking_players::{
-    KeptWorldRankingPlayer, WorldRankingPlayerNames, WorldRankingPlayers, WorldRankingPlayersKept,
+    KeptWorldRankingPlayer, WorldRankingPlayerNames, WorldRankingPlayerOffered,
+    WorldRankingPlayers, WorldRankingPlayersKept,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use sqlx::AssertSqlSafe;
@@ -215,23 +216,29 @@ pub(crate) fn literally(typed: &str) -> String {
 // A word can begin anywhere in a name, which no index of the name as a whole can find.
 #[async_trait]
 impl WorldRankingPlayerNames for PostgresWorldRankingPlayers {
-    /// The names of `sport`'s players in which `typed` begins a word, whatever its case, in
-    /// alphabetical order, no more than `most` of them.
+    /// `sport`'s players in whose names `typed` begins a word, whatever its case, in alphabetical
+    /// order of their names and then of their countries, no more than `most` of them.
     async fn beginning(
         &self,
         sport: WorldRankingSport,
         typed: &str,
         most: usize,
-    ) -> Result<Vec<String>, Failure> {
+    ) -> Result<Vec<WorldRankingPlayerOffered>, Failure> {
         let pattern = literally(typed);
-        let names = sqlx::query_scalar(AssertSqlSafe(format!(
-            "select distinct name from {}
+        // Every player, rather than every distinct name: two golf croquet players of one name are
+        // two players, and a manager has to be able to see that there are two. Ordered by the country after
+        // the name, and by the site's own identifier after that, so that the same two are always
+        // offered the same way round.
+        let rows: Vec<(String, String, Option<String>)> = sqlx::query_as(AssertSqlSafe(format!(
+            "select {}, name, country from {}
               where lower(name) like lower($1) escape '\\'
                  or lower(name) like lower($2) escape '\\'
                  or lower(name) like lower($3) escape '\\'
-              order by name
+              order by name, country nulls first, {}
               limit $4",
-            table_of(sport)
+            identifier_of(sport),
+            table_of(sport),
+            identifier_of(sport)
         )))
         .bind(format!("{pattern}%"))
         .bind(format!("% {pattern}%"))
@@ -239,7 +246,10 @@ impl WorldRankingPlayerNames for PostgresWorldRankingPlayers {
         .bind(i64::try_from(most).unwrap_or(i64::MAX))
         .fetch_all(self.unit_of_work.connection()?.get())
         .await?;
-        Ok(names)
+        Ok(rows
+            .into_iter()
+            .map(|(id, name, country)| WorldRankingPlayerOffered { id, name, country })
+            .collect())
     }
 
     /// Whether `name` is one of `sport`'s players, spelled exactly so.

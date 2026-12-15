@@ -52,9 +52,9 @@ pub trait WorldRankingPlayers: Send + Sync + 'static {
 /// for them (`world_ranking_players_matching.feature`).
 #[async_trait]
 pub trait WorldRankingPlayerNames: Send + Sync + 'static {
-    /// The names of `sport`'s players in which `typed` begins a word, whatever its case, in
-    /// alphabetical order, no more than `most` of them. A space or a hyphen begins a word, and no
-    /// character in `typed` stands for another.
+    /// `sport`'s players in whose names `typed` begins a word, whatever its case, in alphabetical
+    /// order of their names and then of their countries, no more than `most` of them. A space or a
+    /// hyphen begins a word, and no character in `typed` stands for another.
     ///
     /// # Errors
     ///
@@ -64,7 +64,7 @@ pub trait WorldRankingPlayerNames: Send + Sync + 'static {
         sport: WorldRankingSport,
         typed: &str,
         most: usize,
-    ) -> Result<Vec<String>, Failure>;
+    ) -> Result<Vec<WorldRankingPlayerOffered>, Failure>;
 
     /// Whether `name` is one of `sport`'s players, spelled exactly so.
     ///
@@ -72,6 +72,18 @@ pub trait WorldRankingPlayerNames: Send + Sync + 'static {
     ///
     /// The store's own failure.
     async fn has(&self, sport: WorldRankingSport, name: &str) -> Result<bool, Failure>;
+}
+
+/// A world ranking player as they are offered to a manager typing a name: two of one name are two
+/// players, told apart by their country, so the name alone would fold them into one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorldRankingPlayerOffered {
+    /// The site's own, which tells apart two players whose name and country a reader cannot.
+    pub id: String,
+    /// Their name, as the rankings spell it.
+    pub name: String,
+    /// Where they are from, as the site's own code for it, where the site knows.
+    pub country: Option<String>,
 }
 
 /// One game of a world ranking player, told from their side.

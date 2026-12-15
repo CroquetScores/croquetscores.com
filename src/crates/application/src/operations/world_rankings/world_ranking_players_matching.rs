@@ -11,7 +11,7 @@ use crate::failure::Failure;
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 use crate::world_ranking_lists::WorldRankingSport;
-use crate::world_ranking_players::WorldRankingPlayerNames;
+use crate::world_ranking_players::{WorldRankingPlayerNames, WorldRankingPlayerOffered};
 
 /// One letter begins the names of thousands of players, so nobody is found for less than two.
 const FEWEST_CHARACTERS: usize = 2;
@@ -34,8 +34,9 @@ pub struct WorldRankingPlayersMatching {
 /// What a name typed may be, as a player dialog shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlayersMatching {
-    /// The players whose names the typing may be the start of.
-    pub players: Vec<String>,
+    /// The players whose names the typing may be the start of, each with their country, so that
+    /// two of one name are offered as two.
+    pub players: Vec<WorldRankingPlayerOffered>,
     /// Whether what was typed is a name the world rankings know exactly.
     pub known: bool,
 }
