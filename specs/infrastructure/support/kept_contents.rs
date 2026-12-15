@@ -6,6 +6,7 @@
 use std::str::FromStr;
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::anonymised_player::anonymised_name_of;
 use croquetscores_domain::tournaments::orders::{Direction, ORDER_STEP};
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use cucumber::{given, then, when};
@@ -311,6 +312,19 @@ async fn is_untied(world: &mut HeldTournaments, called: String) {
                 now.remove("worldRankingPlayerId");
             }
         })
+        .await;
+}
+
+/// Keeps the player `called` as anonymised.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
+#[given(expr = "the player {string} is anonymised")]
+async fn is_anonymised(world: &mut HeldTournaments, called: String) {
+    world
+        .player_event(&called, "tournament-player-anonymised", AT, &json!({}))
         .await;
 }
 
@@ -1040,6 +1054,26 @@ fn held_tied_to(world: &mut HeldTournaments, name: String, id: String) {
 )]
 #[then(expr = "the player {string} is held tied to no world ranking player")]
 fn held_tied_to_nobody(world: &mut HeldTournaments, name: String) {
+    assert_eq!(world.held_player(&name)["tiedTo"], Value::Null);
+}
+
+/// Checks the player the scenario called `called`, anonymised and so called by their id, is held
+/// tied to no world ranking player.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, they are not held by their anonymous name, or they
+/// are held tied to one.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the player who was {string} is held tied to no world ranking player")]
+fn anonymised_held_tied_to_nobody(world: &mut HeldTournaments, called: String) {
+    let (_, _, now) = world.the_player_made(&called);
+    let id = TournamentPlayerId::from_str(now["playerId"].as_str().expect("an id"))
+        .expect("a player id");
+    let name = anonymised_name_of(id.uuid());
     assert_eq!(world.held_player(&name)["tiedTo"], Value::Null);
 }
 

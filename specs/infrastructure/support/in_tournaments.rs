@@ -15,6 +15,7 @@ use croquetscores_application::operations::tournaments::tournament_pages::{
 };
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;
+use croquetscores_domain::tournaments::anonymised_player::anonymised_name_of;
 use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::team::{TeamDetails, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayerDetails, TeamPlayerId};
@@ -1329,6 +1330,50 @@ async fn team_players_read_back(world: &mut HeldTournaments, team: String, tourn
         .into_iter()
         .map(|(name, ac, gc, tied)| json!({"name": name, "ac": ac, "gc": gc, "tiedTo": tied}))
         .collect();
+}
+
+/// Anonymises the player `name` of the team `team` of `tournament`.
+///
+/// # Panics
+///
+/// Where no player called `name` was added to the team `team` of `tournament`, or the tournament
+/// refuses it or the read models do not take what it records, as `HeldTournaments::done_to` says.
+#[given(expr = "the player {string} of the team {string} of {string} is anonymised")]
+async fn team_player_anonymised(
+    world: &mut HeldTournaments,
+    name: String,
+    team: String,
+    tournament: String,
+) {
+    let player = world.the_team_player_made(&name, &team, &tournament);
+    world
+        .done_to(&tournament, |each, by, at| {
+            each.anonymise_team_player(&player.team_id, &player.id, by, at)
+        })
+        .await;
+}
+
+/// Checks the team's player the scenario called `name`, anonymised and so called by their id, is
+/// held tied to no world ranking player.
+///
+/// # Panics
+///
+/// Where no team's player called `name` was added, they are not held by their anonymous name, or
+/// they are held tied to one.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the team's player who was {string} is held tied to no world ranking player")]
+fn anonymised_team_player_held_tied_to_nobody(world: &mut HeldTournaments, name: String) {
+    let player = world
+        .in_it
+        .team_players
+        .iter()
+        .find(|each| each.name == name)
+        .unwrap_or_else(|| panic!("No team's player called {name} was added."));
+    let anonymous = anonymised_name_of(player.id.uuid());
+    assert_eq!(world.held_team_player(&anonymous)["tiedTo"], Value::Null);
 }
 
 /// Checks the team's player `name` is held tied to the world ranking player whose id is `id`.

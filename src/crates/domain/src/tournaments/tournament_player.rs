@@ -372,7 +372,8 @@ impl TournamentPlayer {
     }
 
     /// The same player, anonymised: called, known in the world rankings and found by what an
-    /// anonymised player is, from their id (`anonymised_player.rs`), and nothing else about them
+    /// anonymised player is, from their id (`anonymised_player.rs`), tied to no world ranking
+    /// player, since the tie says who in the rankings they are, and nothing else about them
     /// changed. Archived or not, since archiving keeps a name and this takes it away.
     ///
     /// # Panics
@@ -388,6 +389,7 @@ impl TournamentPlayer {
                 .expect("an anonymised player's name is a world ranking name"),
             slug: Slug::from_str(&anonymised_slug_of(self.id.uuid()))
                 .expect("an anonymised player's slug is a slug"),
+            world_ranking_player_id: None,
             anonymised: true,
             ..self.clone()
         }

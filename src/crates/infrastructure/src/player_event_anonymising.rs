@@ -43,6 +43,12 @@ pub const REWRITTEN: &[(&str, &[&str])] = &[
     ),
 ];
 
+/// The field of each of those kinds that ties the player to a world ranking player, taken out
+/// rather than rewritten, since what it holds says who in the rankings they are and there is no
+/// anonymous world ranking player to tie them to. It is left holding nothing, as it is for a player
+/// tied to nobody.
+pub const TAKEN_OUT: &str = "worldRankingPlayerId";
+
 // The kinds that record a player being anonymised, each with the kinds of its player's events
 // that are rewritten when it is kept: a tournament's own player's, or a team's player's.
 const ANONYMISING: &[(&str, &[&str])] = &[
@@ -110,7 +116,8 @@ impl Anonymised {
     }
 
     // `data` with every field that holds the player's name holding what an anonymised player is
-    // called instead, and whether anything was changed. A field that is not there, or is null, is
+    // called instead, and the world ranking player they were tied to taken out, and whether anything
+    // was changed. A field that is not there, or is null, is
     // left as it is: a world ranking name never given is none, and the player is known in the
     // rankings by their name, which is now the anonymous one. One that already holds what it is to
     // be is left too, so that anonymising twice writes nothing the second time.
@@ -125,6 +132,10 @@ impl Anonymised {
                 continue;
             }
             data[*field] = Value::String(replacement);
+            changed = true;
+        }
+        if data.get(TAKEN_OUT).is_some_and(|tie| !tie.is_null()) {
+            data[TAKEN_OUT] = Value::Null;
             changed = true;
         }
         changed

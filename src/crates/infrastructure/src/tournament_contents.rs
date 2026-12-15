@@ -100,12 +100,12 @@ const PLAYER_MOVED: &str = "update tournament_players
   where player_id = $1";
 const ANONYMISE_PLAYER: &str = "update tournament_players
     set name = $2, world_ranking_name = $2, slug = $3,
-        ac_world_ranking_id = null, gc_world_ranking_id = null,
+        ac_world_ranking_id = null, gc_world_ranking_id = null, world_ranking_player_id = null,
         changed_at = least(to_timestamp($4 / 1000.0), now())
   where player_id = $1";
 const ANONYMISE_TEAM_PLAYER: &str = "update tournament_team_players
     set name = $2, world_ranking_name = $2, slug = $3,
-        ac_world_ranking_id = null, gc_world_ranking_id = null,
+        ac_world_ranking_id = null, gc_world_ranking_id = null, world_ranking_player_id = null,
         changed_at = least(to_timestamp($4 / 1000.0), now())
   where player_id = $1";
 // The table of competitions keeps its moment in the tournaments' read model.

@@ -444,8 +444,9 @@ impl Anonymising {
         self.last_player = Some(player);
     }
 
-    /// The event updating `player`, now called `name` and known to the world rankings as `ranked`.
-    fn update_of(player: &Player, name: &str, ranked: Option<&str>) -> Event {
+    /// The event updating `player`, now called `name`, known to the world rankings as `ranked` and
+    /// tied to the world ranking player `tied`.
+    fn update_of(player: &Player, name: &str, ranked: Option<&str>, tied: Option<&str>) -> Event {
         match &player.team {
             Some(team) => event(
                 "tournament-team-player-updated",
@@ -454,6 +455,7 @@ impl Anonymising {
                     "playerId": player.id,
                     "name": name,
                     "worldRankingName": ranked,
+                    "worldRankingPlayerId": tied,
                 }),
             ),
             None => event(
@@ -465,19 +467,20 @@ impl Anonymising {
                     "handicap": null,
                     "flag": null,
                     "worldRankingName": ranked,
+                    "worldRankingPlayerId": tied,
                 }),
             ),
         }
     }
 
-    /// Keeps `player`, called `name`, as updated to be called `called` and known to the world
-    /// rankings as `ranked`.
-    async fn update(&mut self, name: &str, called: &str, ranked: Option<&str>) {
+    /// Keeps `player`, called `name`, as updated to be called `called`, known to the world rankings
+    /// as `ranked` and tied to the world ranking player `tied`.
+    async fn update(&mut self, name: &str, called: &str, ranked: Option<&str>, tied: Option<&str>) {
         let player = self.player(name);
         let version = {
             self.append(
                 &player.tournament.clone(),
-                vec![Self::update_of(&player, called, ranked)],
+                vec![Self::update_of(&player, called, ranked, tied)],
             )
             .await;
             assert!(self.refusal.is_none(), "{:?}", self.refusal);
@@ -554,6 +557,13 @@ fn to_have_the_world_ranking_name(world: &mut Anonymising, ranked: String) {
     world
         .to_have
         .insert("worldRankingName".to_owned(), Value::String(ranked));
+}
+
+#[given(expr = "the player is to be tied to the world ranking player {string}")]
+fn to_be_tied_to(world: &mut Anonymising, tied: String) {
+    world
+        .to_have
+        .insert("worldRankingPlayerId".to_owned(), Value::String(tied));
 }
 
 #[given(expr = "the player is to represent {string}")]
@@ -634,14 +644,21 @@ async fn team_player_added(world: &mut Anonymising, name: String, team: String) 
     regex = r#"^the player "([^"]*)"(?: of the team "[^"]*")? is kept as updated to be called "([^"]*)"$"#
 )]
 async fn updated_to_be_called(world: &mut Anonymising, name: String, called: String) {
-    world.update(&name, &called, None).await;
+    world.update(&name, &called, None, None).await;
 }
 
 #[given(
     regex = r#"^the player "([^"]*)"(?: of the team "[^"]*")? is kept as updated to be known in the world rankings as "([^"]*)"$"#
 )]
 async fn updated_to_be_known_as(world: &mut Anonymising, name: String, ranked: String) {
-    world.update(&name, &name, Some(&ranked)).await;
+    world.update(&name, &name, Some(&ranked), None).await;
+}
+
+#[given(
+    regex = r#"^the player "([^"]*)"(?: of the team "[^"]*")? is kept as updated to be tied to the world ranking player "([^"]*)"$"#
+)]
+async fn updated_to_be_tied_to(world: &mut Anonymising, name: String, tied: String) {
+    world.update(&name, &name, None, Some(&tied)).await;
 }
 
 #[given(expr = "the block {string} is kept as added to the tournament")]
@@ -737,7 +754,7 @@ fn updated_not_kept(world: &mut Anonymising, name: String, called: String) {
     let player = world.player(&name);
     world
         .recorded
-        .push(Anonymising::update_of(&player, &called, None));
+        .push(Anonymising::update_of(&player, &called, None, None));
     world.last_player = Some(player);
 }
 
@@ -856,6 +873,18 @@ async fn holds_no_world_ranking_name(world: &mut Anonymising) {
     let at = world.added.clone().expect("the event was kept");
     let data = world.data_of(at).await;
     assert!(data["worldRankingName"].is_null(), "{data}");
+}
+
+#[then(regex = r"^the event that (added|updated) the player holds no world ranking player$")]
+async fn holds_no_world_ranking_player(world: &mut Anonymising, which: String) {
+    let at = if which == "added" {
+        world.added.clone()
+    } else {
+        world.updated.clone()
+    }
+    .expect("the event was kept");
+    let data = world.data_of(at).await;
+    assert!(data["worldRankingPlayerId"].is_null(), "{data}");
 }
 
 #[then(regex = r"^the event that added the player still holds (.*) as it was kept$")]
