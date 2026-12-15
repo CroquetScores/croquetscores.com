@@ -27,6 +27,47 @@ use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
 use crate::unit_of_work::UnitOfWork;
 
+/// A tournament as the morning email of those added tells of it (`tournaments_added_cli.feature`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TournamentAdded {
+    /// The host of the website it was created on.
+    pub website: String,
+    /// What it is called.
+    pub name: String,
+    /// Where it is found on its website, such as `2026/ac/spring-open`.
+    pub address: String,
+    /// The sport's code.
+    pub sport: String,
+    /// The country's code.
+    pub country: String,
+    /// The day it starts, written `2026-12-20`.
+    pub starts: String,
+    /// The day it finishes, written as `starts` is.
+    pub finishes: String,
+    /// Whether it is national.
+    pub national: bool,
+    /// Whether it is international.
+    pub international: bool,
+    /// Whether it is archived now.
+    pub archived: bool,
+    /// When it was created, in milliseconds.
+    pub created_at: i64,
+}
+
+type AddedRow = (
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    bool,
+    bool,
+    bool,
+    i64,
+);
+
 /// The read model.
 pub struct Tournaments {
     unit_of_work: Arc<UnitOfWork>,
@@ -57,6 +98,64 @@ impl Tournaments {
             .execute(self.unit_of_work.connection()?.get())
             .await?;
         Ok(())
+    }
+
+    /// Every tournament of every website created at or after `since` and before `until`, both in
+    /// milliseconds, the first created first, and those created at the same moment in the order of
+    /// their names, so that the order is the same however often it is asked.
+    ///
+    /// # Errors
+    ///
+    /// Where there is no transaction to read in, or the database's own failure.
+    pub async fn added_between(
+        &self,
+        since: i64,
+        until: i64,
+    ) -> Result<Vec<TournamentAdded>, Failure> {
+        let rows: Vec<AddedRow> = sqlx::query_as(
+            "select website, name, address, sport, country,
+                    to_char(starts, 'YYYY-MM-DD'), to_char(finishes, 'YYYY-MM-DD'),
+                    national, international, archived,
+                    round(extract(epoch from created_at) * 1000)::bigint
+               from tournaments
+              where created_at >= to_timestamp($1 / 1000.0)
+                and created_at < to_timestamp($2 / 1000.0)
+              order by created_at, name, tournament_id",
+        )
+        .bind(since)
+        .bind(until)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(
+                |(
+                    website,
+                    name,
+                    address,
+                    sport,
+                    country,
+                    starts,
+                    finishes,
+                    national,
+                    international,
+                    archived,
+                    created_at,
+                )| TournamentAdded {
+                    website,
+                    name,
+                    address,
+                    sport,
+                    country,
+                    starts,
+                    finishes,
+                    national,
+                    international,
+                    archived,
+                    created_at,
+                },
+            )
+            .collect())
     }
 
     /// Makes the rows of `stream` again from `events`, its events in the order they were kept, as
@@ -139,16 +238,17 @@ impl Tournaments {
         for event in events {
             let at = occurred_at(event)?;
             match event {
-                // The website is written only here, since a tournament keeps the one it was
-                // created on however it is updated afterwards. Written so that writing it twice
-                // leaves what writing it once did, which is what makes projecting the same events
-                // again change nothing.
+                // The website and the moment it was created are written only here, since a
+                // tournament keeps both however it is updated afterwards. Written so that writing
+                // it twice leaves what writing it once did, which is what makes projecting the
+                // same events again change nothing.
                 Event::TournamentCreated(created) => {
                     sqlx::query(
                         "insert into tournaments
                            (tournament_id, website, name, starts, finishes, address, country,
-                            region, sport, national, international, changed_at)
+                            region, sport, national, international, changed_at, created_at)
                          values ($1, $3, $4, $5::date, $6::date, $7, $8, $9, $10, $11, $12,
+                                 least(to_timestamp($2 / 1000.0), now()),
                                  least(to_timestamp($2 / 1000.0), now()))
                          on conflict (tournament_id) do update
                            set name = excluded.name, starts = excluded.starts,

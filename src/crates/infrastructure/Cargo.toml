@@ -922,6 +922,11 @@ path = "../../../specs/infrastructure/summarise_log_cli.steps.rs"
 harness = false
 
 [[test]]
+name = "tournaments_added_cli"
+path = "../../../specs/infrastructure/tournaments_added_cli.steps.rs"
+harness = false
+
+[[test]]
 name = "start_commentary"
 path = "../../../specs/application/operations/tournaments/start_commentary.steps.rs"
 harness = false
