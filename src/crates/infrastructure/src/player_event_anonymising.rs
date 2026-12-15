@@ -4,8 +4,8 @@
 //! kept: forgetting an account (`account_event_sealing.rs`) and this. In the transaction that keeps
 //! the event recording that a player was anonymised, the name, the slug and the world ranking name
 //! in the events of the tournament that added and updated that player are rewritten to what an
-//! anonymised player is called (`anonymised_player.rs` in the domain), and nothing else of any event
-//! is changed (`player_event_anonymising.feature`). A tournament's events are not encrypted, so they
+//! anonymised player is called (`anonymised_player.rs` in the domain), the world ranking player
+//! they were tied to is taken out, and nothing else of any event is changed (`player_event_anonymising.feature`). A tournament's events are not encrypted, so they
 //! are rewritten as they are kept, as plain text.
 
 use std::collections::HashSet;
@@ -26,7 +26,8 @@ use crate::unit_of_work::UnitOfWork;
 
 /// The kinds of tournament event that hold a player's name, and the fields that hold it. A new
 /// version of one of these is added here with its fields, or anonymising a player would leave
-/// their name in it.
+/// their name in it, and its tie to a world ranking player is taken out as `TAKEN_OUT` says, under
+/// whatever name the new version gives it.
 pub const REWRITTEN: &[(&str, &[&str])] = &[
     (
         "tournament-player-added",

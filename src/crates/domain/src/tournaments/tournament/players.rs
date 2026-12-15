@@ -356,7 +356,8 @@ impl Tournament {
     }
 
     /// That the player `id` is anonymised: called, found and known in the world rankings by what
-    /// an anonymised player is, from their id, and nothing else about them changed
+    /// an anonymised player is, from their id, tied to no world ranking player, and nothing else
+    /// about them changed
     /// (`anonymise_player.feature`). What is recorded holds nothing of the person. Who may ask is
     /// the application's to say, since it is nobody the tournament knows of. An archived player,
     /// and a player of an archived tournament, is anonymised all the same, since archiving keeps a
