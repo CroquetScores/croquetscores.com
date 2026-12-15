@@ -226,6 +226,12 @@ Feature: Every read model is made again from every event kept
     reads anything while one is handed over, so what one writes is sent as one
     message.
 
+    What is in a tournament reads the tournament's sport and country, and the
+    world rankings' players its players may be, since a player's world ranking
+    id is looked for by them. It reads them once for the stream it is handed,
+    and not once for each player, since a read sends what was kept back first,
+    and reading for each player sent its players' writes a few at a time.
+
     Scenario: The games of a block are written in one message
       Given a tournament whose events are kept
       And a block of the tournament
@@ -236,6 +242,65 @@ Feature: Every read model is made again from every event kept
       And the messages the writes are sent in are noted
       When every read model is made again
       Then the block's games were written in 1 message
+
+    Scenario: The players of a tournament are written in one message
+      Given a tournament whose events are kept
+      And the player "Sam Someone" is added to the tournament
+      And the player "Alex Another" is added to the tournament
+      And the messages the writes are sent in are noted
+      When every read model is made again
+      Then the tournament's players were written in 1 message
+
+  Rule: What a stream changes is written once, and not once for each of its events
+
+    Every event of a competition moves when the competition, its tournament
+    and the game it is about last changed, and each was written for every
+    event, so that a block of 28 games wrote its tournament and itself 28 times
+    over. Each is the latest of the moments written to it, so the latest of
+    them written once leaves what writing each of them did. So the moments are
+    written once for the events handed over together, which in a rebuild is
+    the whole stream, and when the site projects is the events it has just
+    appended; and a game is added with the moment of the last of them about it
+    rather than added and then moved. Each read model's own feature holds that
+    the moments come out as they did
+    (`tournament_read_models_changed_at.feature`).
+
+    Scenario: Each game of a block is written once
+      Given a tournament whose events are kept
+      And a block of the tournament
+      And a player entered in the block
+      And another player entered in the block
+      And a game of the block between the two players
+      And another game of the block between the two players
+      And the messages the writes are sent in are noted
+      When every read model is made again
+      Then the block's games were written to 2 times
+
+    Scenario: A block is written to as often however many games it has
+      Given a tournament whose events are kept
+      And a block of the tournament
+      And a player entered in the block
+      And another player entered in the block
+      And a game of the block between the two players
+      And the messages the writes are sent in are noted
+      And every read model has been made again
+      And another game of the block between the two players
+      And another game of the block between the two players
+      When every read model is made again
+      Then the block was written to as often as when it was made before
+
+    Scenario: A tournament is written to as often however many games its block has
+      Given a tournament whose events are kept
+      And a block of the tournament
+      And a player entered in the block
+      And another player entered in the block
+      And a game of the block between the two players
+      And the messages the writes are sent in are noted
+      And every read model has been made again
+      And another game of the block between the two players
+      And another game of the block between the two players
+      When every read model is made again
+      Then the tournament was written to as often as when it was made before
 
   Rule: A rebuild that fails leaves every read model as it was
 
