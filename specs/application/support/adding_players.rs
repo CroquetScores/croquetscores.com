@@ -3,6 +3,7 @@
 //! stood up in, of the player the scenario describes, to the tournament it looks at, and the player
 //! added, read back from where the tournament is kept. Included by the steps of adding a player.
 use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
+use croquetscores_domain::tournaments::tournament::Tournament;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayer;
 use cucumber::{given, then, when};
 
@@ -308,6 +309,40 @@ async fn the_tournaments_player_has_the_world_ranking_name(
     ranked: String,
 ) {
     let tournament = world.the_tournament().await;
+    player_has_the_world_ranking_name(&tournament, &name, &ranked);
+}
+
+// Named rather than looked at, so that a scenario can check several tournaments after one step
+// that changed them all, where looking at each in turn would take a `Given` after its `When`.
+/// Checks the player `name` of the tournament the scenario created as `called` has the world
+/// ranking name `ranked`.
+///
+/// # Panics
+///
+/// Where they have another or none; or where no tournament called `called` was created, nothing is
+/// kept of it, or it has no player called `name`, or more than one.
+#[then(expr = "the player {string} of the tournament {string} has the world ranking name {string}")]
+async fn the_player_of_the_named_tournament_has_the_world_ranking_name(
+    world: &mut Accounts,
+    name: String,
+    called: String,
+    ranked: String,
+) {
+    let id = world.tournament_named(&called);
+    let tournament = world
+        .tournaments_keeping()
+        .tournament(&id)
+        .await
+        .unwrap_or_else(|| panic!("Nothing is kept of {called}."));
+    player_has_the_world_ranking_name(&tournament, &name, &ranked);
+}
+
+/// Checks the player `name` of `tournament` has the world ranking name `ranked`.
+///
+/// # Panics
+///
+/// Where they have another or none, or `tournament` has no player called `name`, or more than one.
+fn player_has_the_world_ranking_name(tournament: &Tournament, name: &str, ranked: &str) {
     let called: Vec<_> = tournament
         .players()
         .into_iter()
@@ -318,7 +353,7 @@ async fn the_tournaments_player_has_the_world_ranking_name(
     };
     assert_eq!(
         player.world_ranking_name().map(ToString::to_string),
-        Some(ranked)
+        Some(ranked.to_owned())
     );
 }
 

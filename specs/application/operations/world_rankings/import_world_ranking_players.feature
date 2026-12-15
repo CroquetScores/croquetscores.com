@@ -171,6 +171,20 @@ Feature: Importing the players the world rankings know
     happened to their tournament can see that the rankings changed the name,
     and not somebody.
 
+    The tournaments to follow are found from the read models of their players,
+    by the world ranking player each is tied to, while the list is being kept,
+    so however long finding them takes, the list's transaction is held open for
+    it. The read models of a tournament's players and of a team's players are
+    indexed by the tie, so that finding them reads only the players tied to the
+    one renamed rather than every player of every tournament and team. The index
+    is made from the read models, and again with them when they are made again,
+    so a rebuild comes out as it did. No scenario here sees the index, and
+    nothing in this repository checks that an index is there or that it is
+    used: it changes how quickly the tournaments are found and not which, so
+    these scenarios hold only what can be seen, that every tournament with a
+    player tied to the one renamed follows, a team's players included, and that
+    a player tied to nobody does not.
+
     A tournament that cannot follow, because it cannot be read or because it
     was changed at the same moment, is logged as an error naming the player
     and the tournament, and passed over: the list is still kept, and every
@@ -188,6 +202,19 @@ Feature: Importing the players the world rankings know
       And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
       Then the tournament's player "K. Aiton" has the world ranking name "Keith Aitken"
+
+    Scenario: Every tournament with a player tied to a renamed world ranking player takes the new name
+      Given the world ranking players have been imported
+      And the player is to have the world ranking name "Keith Aiton"
+      And the player is to be tied to the world ranking player "Keith Aiton"
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And "organiser@example.com" has added the player "K. Aiton"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      And "organiser@example.com" has added the player "K. Aiton"
+      And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
+      When the reader signed in to the account for "admin@example.com" imports the world ranking players
+      Then the player "K. Aiton" of the tournament "Spring Open" has the world ranking name "Keith Aitken"
+      And the player "K. Aiton" of the tournament "Autumn Open" has the world ranking name "Keith Aitken"
 
     Scenario: The change is recorded as the site's
       Given the world ranking players have been imported
@@ -241,6 +268,18 @@ Feature: Importing the players the world rankings know
       And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
       Then the team's player "K. Aiton" has the world ranking name "Keith Aitken"
+
+    Scenario: A team player tied to nobody keeps the old name
+      Given the world ranking players have been imported
+      And the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And "organiser@example.com" has added the team "Australia"
+      And the player is to have the world ranking name "Keith Aiton"
+      And the player's name is to be "K. Aiton"
+      And "organiser@example.com" has added the player described to the team
+      And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
+      When the reader signed in to the account for "admin@example.com" imports the world ranking players
+      Then the team's player "K. Aiton" has the world ranking name "Keith Aiton"
 
     Scenario: A player in an archived tournament is left as they are
       Given the world ranking players have been imported
