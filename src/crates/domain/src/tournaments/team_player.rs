@@ -234,7 +234,7 @@ impl TeamPlayer {
 
     /// The same player, anonymised, as a tournament's player is (`TournamentPlayer::anonymise`):
     /// called, known in the world rankings and found by what an anonymised player is, from their
-    /// id, and nothing else about them changed.
+    /// id, tied to no world ranking player, and nothing else about them changed.
     ///
     /// # Panics
     ///
@@ -249,6 +249,7 @@ impl TeamPlayer {
                 .expect("an anonymised player's name is a world ranking name"),
             slug: Slug::from_str(&anonymised_slug_of(self.id.uuid()))
                 .expect("an anonymised player's slug is a slug"),
+            world_ranking_player_id: None,
             anonymised: true,
             ..self.clone()
         }

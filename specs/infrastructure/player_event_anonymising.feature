@@ -25,7 +25,11 @@ Feature: Rewriting a player's name out of a tournament's events as they are anon
   world ranking name, and "anonymised-player-" and the same uuid for the slug. A
   world ranking name that was never given is left not given, since a player
   with none is known in the rankings by their name, which is now the anonymous
-  one. Nothing else of any event is changed: not what the player represents,
+  one. The world ranking player the player was tied to, where they were tied to
+  one, is taken out too, since the tie says who in the rankings they are: the
+  field is left out, as it is for a player tied to nobody, since a field that
+  is there is never null. Nothing
+  else of any event is changed: not what the player represents,
   their handicap, their flag or their place, not another player's events, not
   the tournament's own, and not any event of another tournament, a player of
   the same name among them. No event is taken away, and none is added but the
@@ -100,6 +104,25 @@ Feature: Rewriting a player's name out of a tournament's events as they are anon
       When the player "Sam Someone" is kept as anonymised
       Then nothing kept of the tournament's events contains "Samuel Someone"
 
+    Scenario: The event that added the player holds no world ranking player
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is kept as added to the tournament as "tournament-player/7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      When the player "Sam Someone" is kept as anonymised
+      Then the event that added the player holds no world ranking player
+
+    Scenario: The event that updated the player holds no world ranking player
+      Given the player "Sam Someone" is kept as added to the tournament as "tournament-player/7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      And the player "Sam Someone" is kept as updated to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the player "Sam Someone" is kept as anonymised
+      Then the event that updated the player holds no world ranking player
+
+    Scenario: Nothing kept of the tournament's events holds the world ranking player the player was tied to
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is kept as added to the tournament
+      And the player "Sam Someone" is kept as updated to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the player "Sam Someone" is kept as anonymised
+      Then nothing kept of the tournament's events contains "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
   Rule: A player in a team has their name rewritten in the events that added them and updated them
 
     Background:
@@ -137,6 +160,18 @@ Feature: Rewriting a player's name out of a tournament's events as they are anon
       Given the player "Sam Someone" is kept as added to the team "Australia"
       When the player "Sam Someone" of the team "Australia" is kept as anonymised
       Then nothing kept of the tournament's events contains "Sam Someone"
+
+    Scenario: The event that added the player in a team holds no world ranking player
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is kept as added to the team "Australia" as "team-player/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f"
+      When the player "Sam Someone" of the team "Australia" is kept as anonymised
+      Then the event that added the player holds no world ranking player
+
+    Scenario: The event that updated the player in a team holds no world ranking player
+      Given the player "Sam Someone" is kept as added to the team "Australia" as "team-player/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f"
+      And the player "Sam Someone" of the team "Australia" is kept as updated to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the player "Sam Someone" of the team "Australia" is kept as anonymised
+      Then the event that updated the player holds no world ranking player
 
   Rule: Nothing else of any event is changed
 

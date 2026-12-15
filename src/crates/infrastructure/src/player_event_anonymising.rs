@@ -4,8 +4,8 @@
 //! kept: forgetting an account (`account_event_sealing.rs`) and this. In the transaction that keeps
 //! the event recording that a player was anonymised, the name, the slug and the world ranking name
 //! in the events of the tournament that added and updated that player are rewritten to what an
-//! anonymised player is called (`anonymised_player.rs` in the domain), and nothing else of any event
-//! is changed (`player_event_anonymising.feature`). A tournament's events are not encrypted, so they
+//! anonymised player is called (`anonymised_player.rs` in the domain), the world ranking player
+//! they were tied to is taken out, and nothing else of any event is changed (`player_event_anonymising.feature`). A tournament's events are not encrypted, so they
 //! are rewritten as they are kept, as plain text.
 
 use std::collections::HashSet;
@@ -26,7 +26,8 @@ use crate::unit_of_work::UnitOfWork;
 
 /// The kinds of tournament event that hold a player's name, and the fields that hold it. A new
 /// version of one of these is added here with its fields, or anonymising a player would leave
-/// their name in it.
+/// their name in it, and its tie to a world ranking player is taken out as `TAKEN_OUT` says, under
+/// whatever name the new version gives it.
 pub const REWRITTEN: &[(&str, &[&str])] = &[
     (
         "tournament-player-added",
@@ -42,6 +43,12 @@ pub const REWRITTEN: &[(&str, &[&str])] = &[
         &["name", "worldRankingName"],
     ),
 ];
+
+/// The field of each of those kinds that ties the player to a world ranking player, taken out
+/// rather than rewritten, since what it holds says who in the rankings they are and there is no
+/// anonymous world ranking player to tie them to. It is left out, as it is for a player tied to
+/// nobody, since an event's field that is there is never null.
+pub const TAKEN_OUT: &str = "worldRankingPlayerId";
 
 // The kinds that record a player being anonymised, each with the kinds of its player's events
 // that are rewritten when it is kept: a tournament's own player's, or a team's player's.
@@ -110,7 +117,8 @@ impl Anonymised {
     }
 
     // `data` with every field that holds the player's name holding what an anonymised player is
-    // called instead, and whether anything was changed. A field that is not there, or is null, is
+    // called instead, and the world ranking player they were tied to taken out, and whether anything
+    // was changed. A field that is not there, or is null, is
     // left as it is: a world ranking name never given is none, and the player is known in the
     // rankings by their name, which is now the anonymous one. One that already holds what it is to
     // be is left too, so that anonymising twice writes nothing the second time.
@@ -125,6 +133,11 @@ impl Anonymised {
                 continue;
             }
             data[*field] = Value::String(replacement);
+            changed = true;
+        }
+        if let Some(fields) = data.as_object_mut()
+            && fields.remove(TAKEN_OUT).is_some()
+        {
             changed = true;
         }
         changed
