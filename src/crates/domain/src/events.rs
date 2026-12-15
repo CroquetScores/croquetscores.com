@@ -869,4 +869,11 @@ kinds! {
     },
     ManagerNoteDeleted => "manager-note-deleted" {
     },
+    TournamentPlayerAnonymised => "tournament-player-anonymised" {
+        player_id: text,
+    },
+    TeamPlayerAnonymised => "tournament-team-player-anonymised" {
+        team_id: text,
+        player_id: text,
+    },
 }

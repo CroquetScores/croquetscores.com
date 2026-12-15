@@ -20,7 +20,9 @@ mod id;
 pub use id::{TournamentPlayerId, TournamentPlayerKind};
 
 use std::fmt;
+use std::str::FromStr;
 
+use super::anonymised_player::{anonymised_name_of, anonymised_slug_of};
 use super::is_named_bye::is_named_bye;
 use super::value_objects::flag::Flag;
 use super::value_objects::flags::Flags;
@@ -50,6 +52,8 @@ pub enum TournamentPlayerCode {
     NamedBye,
     /// The name has neither a letter nor a digit.
     NoLetterOrDigit,
+    /// The player is anonymised, and their name is not said again.
+    Anonymised,
 }
 
 impl TournamentPlayerCode {
@@ -65,6 +69,7 @@ impl TournamentPlayerCode {
             Self::Archived => "TournamentPlayer.Archived",
             Self::NamedBye => "TournamentPlayer.NamedBye",
             Self::NoLetterOrDigit => "TournamentPlayer.NoLetterOrDigit",
+            Self::Anonymised => "TournamentPlayer.Anonymised",
         }
     }
 }
@@ -144,6 +149,7 @@ pub struct TournamentPlayer {
     slug: Slug,
     order: i64,
     archived: bool,
+    anonymised: bool,
 }
 
 impl TournamentPlayer {
@@ -202,6 +208,7 @@ impl TournamentPlayer {
             slug,
             order,
             archived,
+            anonymised: false,
         })
     }
 
@@ -333,12 +340,41 @@ impl TournamentPlayer {
         self.archived
     }
 
+    /// Whether they are anonymised.
+    #[must_use]
+    pub fn anonymised(&self) -> bool {
+        self.anonymised
+    }
+
+    /// The same player, anonymised: called, known in the world rankings and found by what an
+    /// anonymised player is, from their id (`anonymised_player.rs`), and nothing else about them
+    /// changed. Archived or not, since archiving keeps a name and this takes it away.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the name an anonymised player is called is a person's name and a world
+    /// ranking name, and what they are found at is a slug.
+    #[must_use]
+    pub fn anonymise(&self) -> Self {
+        let name = anonymised_name_of(self.id.uuid());
+        Self {
+            name: PersonName::new(&name).expect("an anonymised player's name is a name"),
+            world_ranking_name: WorldRankingName::new(&name)
+                .expect("an anonymised player's name is a world ranking name"),
+            slug: Slug::from_str(&anonymised_slug_of(self.id.uuid()))
+                .expect("an anonymised player's slug is a slug"),
+            anonymised: true,
+            ..self.clone()
+        }
+    }
+
     /// The same player, as `details` describe them: everything said again, and each asked what it
     /// is asked of a new player.
     ///
     /// # Errors
     ///
-    /// `TournamentPlayer.Archived` for an archived player, and otherwise the first rule the
+    /// `TournamentPlayer.Anonymised` for an anonymised player, since an update says their name
+    /// again; `TournamentPlayer.Archived` for an archived player; and otherwise the first rule the
     /// details break.
     ///
     /// # Panics
@@ -348,6 +384,11 @@ impl TournamentPlayer {
         &self,
         details: &TournamentPlayerDetails<'_>,
     ) -> Result<Self, TournamentPlayerError> {
+        if self.anonymised {
+            return Err(TournamentPlayerError::Player(
+                TournamentPlayerCode::Anonymised,
+            ));
+        }
         self.ensure_movable()?;
         let given = Self::given_of(details)?;
         Ok(Self {

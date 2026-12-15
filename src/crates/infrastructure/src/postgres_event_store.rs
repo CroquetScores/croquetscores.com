@@ -88,6 +88,43 @@ impl KeptEventSealing for AsItIs {
     }
 }
 
+/// Several sealings, each given what the one before it made of an append, and a reading opened by
+/// each in the other order. The site keeps two, which never touch the same events: an account's
+/// personal fields sealed with its own key, and a tournament's players' names rewritten as they are
+/// anonymised.
+pub struct InTurn(pub Vec<Arc<dyn KeptEventSealing>>);
+
+impl fmt::Debug for InTurn {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.debug_struct("InTurn").finish_non_exhaustive()
+    }
+}
+
+#[async_trait]
+impl KeptEventSealing for InTurn {
+    async fn seal_all(
+        &self,
+        stream: &str,
+        mut kept: Vec<KeptEvent>,
+    ) -> Result<Vec<KeptEvent>, Failure> {
+        for sealing in &self.0 {
+            kept = sealing.seal_all(stream, kept).await?;
+        }
+        Ok(kept)
+    }
+
+    async fn open_all(
+        &self,
+        stream: &str,
+        mut kept: Vec<KeptEvent>,
+    ) -> Result<Vec<KeptEvent>, Failure> {
+        for sealing in self.0.iter().rev() {
+            kept = sealing.open_all(stream, kept).await?;
+        }
+        Ok(kept)
+    }
+}
+
 impl<R: EventRegistry> PostgresEventStore<R> {
     /// A store over `unit_of_work`, which knows the kinds of event `registry` does, and keeps them as
     /// they are written down.

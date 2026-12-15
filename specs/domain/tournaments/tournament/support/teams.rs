@@ -517,6 +517,29 @@ fn the_team_player_was_archived(world: &mut Tournaments, name: String, team: Str
     });
 }
 
+/// Anonymises the player `name` of the team `team` of the tournament the stream makes.
+///
+/// # Panics
+///
+/// Where the tournament has no team called `team` or the team no player called `name`, or as
+/// `Tournaments::happened` says: where the stream makes no tournament, or anonymising them is
+/// refused; or where the domain panics on anonymising them, which
+/// `Tournament::anonymise_team_player` says never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} of the team {string} was anonymised")]
+fn the_team_player_was_anonymised(world: &mut Tournaments, name: String, team: String) {
+    let team = world.team_of(&team);
+    let player = team_player_named(&team, &name);
+    world.happened(|tournament, by, at| {
+        tournament
+            .anonymise_team_player(team.id(), player.id(), by, at)
+            .map_err(code_of)
+    });
+}
+
 /// Restores the player `name` of the team `team` of the tournament the stream makes.
 ///
 /// # Panics
@@ -929,7 +952,7 @@ fn the_player_is_added_to_the_team(world: &mut Tournaments, name: String, team: 
     reason = "cucumber hands a step what it captured by value"
 )]
 #[when(
-    regex = r#"^the player "([^"]*)" of the team "([^"]*)" is (updated|archived|restored|moved up|moved down)$"#
+    regex = r#"^the player "([^"]*)" of the team "([^"]*)" is (updated|archived|restored|anonymised|moved up|moved down)$"#
 )]
 fn the_team_player_is_changed(world: &mut Tournaments, name: String, team: String, what: String) {
     let has_games = world
@@ -966,7 +989,7 @@ fn the_team_player_is_changed(world: &mut Tournaments, name: String, team: Strin
     reason = "cucumber hands a step what it captured by value"
 )]
 #[when(
-    regex = r#"^the player "([^"]*)" of the team "([^"]*)" is (updated|archived|restored|moved up|moved down) by their ids?$"#
+    regex = r#"^the player "([^"]*)" of the team "([^"]*)" is (updated|archived|restored|anonymised|moved up|moved down) by their ids?$"#
 )]
 fn the_team_player_is_changed_by_their_id(
     world: &mut Tournaments,
@@ -1137,8 +1160,9 @@ impl TeamPlayerChange<'_> {
     /// # Panics
     ///
     /// Where the domain panics on the change, which `Tournament::update_team_player`,
-    /// `Tournament::archive_team_player`, `Tournament::restore_team_player` and
-    /// `Tournament::move_team_player` each say never happens in practice.
+    /// `Tournament::archive_team_player`, `Tournament::restore_team_player`,
+    /// `Tournament::anonymise_team_player` and `Tournament::move_team_player` each say never
+    /// happens in practice.
     fn ask(&self, tournament: &mut Tournament, by: &Asker, at: ReadOnlyDate) -> Result<(), String> {
         let Self {
             team_id,
@@ -1166,6 +1190,7 @@ impl TeamPlayerChange<'_> {
             ),
             "archived" => tournament.archive_team_player(team_id, player_id, has_games, by, at),
             "restored" => tournament.restore_team_player(team_id, player_id, by, at),
+            "anonymised" => tournament.anonymise_team_player(team_id, player_id, by, at),
             "moved up" => tournament.move_team_player(team_id, player_id, Direction::Up, by, at),
             _ => tournament.move_team_player(team_id, player_id, Direction::Down, by, at),
         };
@@ -1638,6 +1663,7 @@ first_recorded_team! {
     "the first thing it recorded is a player in a team being archived" => the_first_thing_it_recorded_is_a_team_player_archived, TeamPlayerArchived;
     "the first thing it recorded is a player in a team being restored" => the_first_thing_it_recorded_is_a_team_player_restored, TeamPlayerRestored;
     "the first thing it recorded is a player in a team being moved" => the_first_thing_it_recorded_is_a_team_player_moved, TeamPlayerMoved;
+    "the first thing it recorded is a player in a team being anonymised" => the_first_thing_it_recorded_is_a_team_player_anonymised, TeamPlayerAnonymised;
     "the first thing it recorded is a team's players being spaced out" => the_first_thing_it_recorded_is_the_team_players_spaced_out, TeamPlayersSpacedOut;
 }
 

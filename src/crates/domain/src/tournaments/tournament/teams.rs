@@ -7,9 +7,9 @@ use super::state::known_in_the_rankings_of_team;
 use super::state::same_name;
 use crate::accounts::asker::Asker;
 use crate::events::{
-    Event, Number, TeamAdded, TeamArchived, TeamMoved, TeamPlayerAdded, TeamPlayerArchived,
-    TeamPlayerMoved, TeamPlayerRestored, TeamPlayerUpdated, TeamRestored, TeamUpdated,
-    TeamsSpacedOut,
+    Event, Number, TeamAdded, TeamArchived, TeamMoved, TeamPlayerAdded, TeamPlayerAnonymised,
+    TeamPlayerArchived, TeamPlayerMoved, TeamPlayerRestored, TeamPlayerUpdated, TeamRestored,
+    TeamUpdated, TeamsSpacedOut,
 };
 use crate::read_only_date::ReadOnlyDate;
 use crate::text::Slug;
@@ -505,6 +505,42 @@ impl Tournament {
             return Ok(());
         }
         self.record(Self::team_player_updated(team_id, &player, by, at));
+        Ok(())
+    }
+
+    /// That the player `id` of the team `team_id` is anonymised, as a tournament's player is
+    /// (`anonymise_player`, `anonymise_team_player.feature`). An archived player, a player of an
+    /// archived team and a player of an archived tournament are anonymised all the same.
+    /// Anonymising one who is anonymised records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NoSuchTeam` where there is no such team, and `Team.NoSuchPlayer` where it has no
+    /// such player.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
+    pub fn anonymise_team_player(
+        &mut self,
+        team_id: &TeamId,
+        id: &TeamPlayerId,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        let player = self
+            .team_found(team_id)?
+            .player_written(id.value())
+            .ok_or(TournamentError::NoSuchTeamPlayer)?;
+        if player.anonymised() {
+            return Ok(());
+        }
+        self.record(Event::TeamPlayerAnonymised(TeamPlayerAnonymised {
+            created_by: by.account().to_string(),
+            occurred_at: at.to_iso_string(),
+            team_id: team_id.to_string(),
+            player_id: id.to_string(),
+        }));
         Ok(())
     }
 

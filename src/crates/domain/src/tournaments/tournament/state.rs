@@ -529,6 +529,13 @@ impl TournamentState {
                     self.player_becomes(player);
                 }
             }
+            Event::TournamentPlayerAnonymised(anonymised) => {
+                moment(&anonymised.occurred_at)?;
+                if let Some(had) = self.player_written(&anonymised.player_id) {
+                    let player = had.anonymise();
+                    self.player_becomes(player);
+                }
+            }
             Event::TournamentPlayersSpacedOut(spaced) => {
                 moment(&spaced.occurred_at)?;
                 for (index, written) in spaced.player_ids.iter().enumerate() {
@@ -1024,6 +1031,12 @@ impl TournamentState {
                 self.team_player_becomes(&moved.team_id, &moved.player_id, |had| {
                     had.with_order(written_number(&moved.order))
                         .map_err(|why| unreadable("the player", why.code()))
+                })?;
+            }
+            Event::TeamPlayerAnonymised(anonymised) => {
+                moment(&anonymised.occurred_at)?;
+                self.team_player_becomes(&anonymised.team_id, &anonymised.player_id, |had| {
+                    Ok(had.anonymise())
                 })?;
             }
             Event::TeamPlayersSpacedOut(spaced) => {

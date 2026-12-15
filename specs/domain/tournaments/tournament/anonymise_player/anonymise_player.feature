@@ -113,21 +113,21 @@ Feature: Anonymising a tournament's player
 
     Scenario: The anonymised player keeps what they represent
       Given the player is to represent "Canterbury Croquet Club"
-      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" with what they are to be
       And the tournament is rebuilt from the stream
       When the player "Chris Third" is anonymised
       Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" represents "Canterbury Croquet Club"
 
     Scenario: The anonymised player keeps their handicap
       Given the player is to have the handicap "2.5"
-      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" with what they are to be
       And the tournament is rebuilt from the stream
       When the player "Chris Third" is anonymised
       Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" has the handicap "2.5"
 
     Scenario: The anonymised player keeps their flag
       Given the player is to fly the flag "au"
-      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" with what they are to be
       And the tournament is rebuilt from the stream
       When the player "Chris Third" is anonymised
       Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" flies the flag "au"

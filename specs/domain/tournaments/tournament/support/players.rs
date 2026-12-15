@@ -73,6 +73,11 @@ fn the_player_is_to_fly_the_flag(world: &mut Tournaments, flag: String) {
     world.player.flag = Some(flag);
 }
 
+#[given(expr = "the player is to have the handicap {string}")]
+fn the_player_is_to_have_the_handicap(world: &mut Tournaments, handicap: String) {
+    world.player.handicap = Some(handicap);
+}
+
 #[given(expr = "the player is to have the world ranking name {string}")]
 fn the_player_is_to_have_the_world_ranking_name(world: &mut Tournaments, name: String) {
     world.player.world_ranking_name = Some(name);
@@ -177,6 +182,23 @@ fn the_player_was_archived(world: &mut Tournaments, name: String) {
             .archive_player(&id, false, by, at)
             .map_err(code_of)
     });
+}
+
+/// Says the player `name` was anonymised.
+///
+/// # Panics
+///
+/// Where the stream's tournament has no player called `name`, or anonymising them is refused, or as
+/// `happened` does; or the domain panics on it, which `Tournament::anonymise_player` says never
+/// happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the player {string} was anonymised")]
+fn the_player_was_anonymised(world: &mut Tournaments, name: String) {
+    let id = world.player_of(&name).id().clone();
+    world.happened(|tournament, by, at| tournament.anonymise_player(&id, by, at).map_err(code_of));
 }
 
 /// Says the player `name` was restored.
@@ -635,6 +657,40 @@ fn the_player_is_updated_by_their_id(world: &mut Tournaments, id: String) {
     update_the_player(world, &player_id(&id));
 }
 
+/// Asks the tournament to anonymise the player `name`.
+///
+/// # Panics
+///
+/// Where the tournament has no player called `name`, or the scenario has no tournament, names no
+/// moment, or names nobody to ask, as `ask` says; or the domain panics on it, which
+/// `Tournament::anonymise_player` says never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is anonymised")]
+fn the_player_is_anonymised(world: &mut Tournaments, name: String) {
+    let id = player_named(world.tournament(), &name).id().clone();
+    world.ask(|tournament, by, at| tournament.anonymise_player(&id, by, at).map_err(code_of));
+}
+
+/// Asks the tournament to anonymise the player known by `id`.
+///
+/// # Panics
+///
+/// Where `id` is not a tournament player id, or the scenario has no tournament, names no moment,
+/// or names nobody to ask, as `ask` says; or the domain panics on it, which
+/// `Tournament::anonymise_player` says never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the player {string} is anonymised by their id")]
+fn the_player_is_anonymised_by_their_id(world: &mut Tournaments, id: String) {
+    let id = player_id(&id);
+    world.ask(|tournament, by, at| tournament.anonymise_player(&id, by, at).map_err(code_of));
+}
+
 /// Asks the tournament to archive the player `name`.
 ///
 /// # Panics
@@ -810,6 +866,18 @@ fn the_first_thing_it_recorded_is_a_player_being_added(world: &mut Tournaments) 
 fn the_first_thing_it_recorded_is_a_player_being_updated(world: &mut Tournaments) {
     first_recorded_is(world, |event| {
         matches!(event, Event::TournamentPlayerUpdated(_))
+    });
+}
+
+/// Checks that the first thing the tournament recorded is a player being anonymised.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is a player being anonymised")]
+fn the_first_thing_it_recorded_is_a_player_being_anonymised(world: &mut Tournaments) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayerAnonymised(_))
     });
 }
 

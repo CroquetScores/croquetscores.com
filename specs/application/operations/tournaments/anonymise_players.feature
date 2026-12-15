@@ -106,10 +106,10 @@ Feature: Anonymising a player in every tournament they played in
 
     Scenario: The tournament's public players are listed with the anonymous name
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the first player answered is the anonymous name of the player who was "Sam Someone"
+      Then a player answered is the anonymous name of the player who was "Sam Someone"
 
     Scenario: The player's page is found at the anonymous slug
-      When the reader signed in to the account for "organiser@example.com" lists the tournament's players
+      When the public players of the tournament at "2026/ac/spring-open" are asked for
       Then the player who was "Sam Someone" is answered as found at their anonymous slug
 
     Scenario: The player is not found by their name

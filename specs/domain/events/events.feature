@@ -26,7 +26,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
   Rule: Each kind of event is known by the name it was kept under
 
-    81 kinds are known. A name is known whole and exactly: there is no kind
+    83 kinds are known. A name is known whole and exactly: there is no kind
     that is the same name in another case, or with a version that was never
     written. A name belongs to one kind and a kind has one name.
 
@@ -118,10 +118,12 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | manager-note-added                       |
         | manager-note-edited                      |
         | manager-note-deleted                     |
+        | tournament-player-anonymised             |
+        | tournament-team-player-anonymised        |
 
     Scenario: The kinds known are the kinds there are
       When the kinds known are counted
-      Then there are 81 of them
+      Then there are 83 of them
 
     Scenario: Every kind is found under its own name
       When each kind is looked up by the name it is kept under
@@ -129,7 +131,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
 
     Scenario: No two kinds are kept under one name
       When the names of the kinds are counted
-      Then there are 81 different names
+      Then there are 83 different names
 
     Scenario Outline: A name nothing was kept under is refused
       Given the name "<name>"
@@ -242,10 +244,12 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | manager-note-added                       |
         | manager-note-edited                      |
         | manager-note-deleted                     |
+        | tournament-player-anonymised             |
+        | tournament-team-player-anonymised        |
 
     Scenario: Every kind has an example
       When the examples are listed
-      Then there is an example for each of the 81 kinds
+      Then there is an example for each of the 83 kinds
 
     Scenario: Nothing else has one
       When the examples are listed

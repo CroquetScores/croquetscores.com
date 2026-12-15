@@ -27,8 +27,12 @@ use croquetscores_application::operations::tournaments::tournament_contents::{
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::events::{Maybe, Number};
+use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{Slug, by_name};
+use croquetscores_domain::tournaments::anonymised_player::{
+    anonymised_name_of, anonymised_slug_of,
+};
 use croquetscores_domain::tournaments::orders::ORDER_STEP;
 use croquetscores_domain::tournaments::team::{Team, TeamDetails, TeamId};
 use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerDetails, TeamPlayerId};
@@ -90,6 +94,16 @@ const TEAM_MOVED: &str = "update tournament_teams
   where team_id = $1";
 const TEAM_PLAYER_MOVED: &str = "update tournament_team_players
     set position = $2, changed_at = least(to_timestamp($3 / 1000.0), now())
+  where player_id = $1";
+const ANONYMISE_PLAYER: &str = "update tournament_players
+    set name = $2, world_ranking_name = $2, slug = $3,
+        ac_world_ranking_id = null, gc_world_ranking_id = null,
+        changed_at = least(to_timestamp($4 / 1000.0), now())
+  where player_id = $1";
+const ANONYMISE_TEAM_PLAYER: &str = "update tournament_team_players
+    set name = $2, world_ranking_name = $2, slug = $3,
+        ac_world_ranking_id = null, gc_world_ranking_id = null,
+        changed_at = least(to_timestamp($4 / 1000.0), now())
   where player_id = $1";
 // The table of competitions keeps its moment in the tournaments' read model.
 const COMPETITION_MOVED: &str = "update competitions set position = $2 where competition_id = $1";
@@ -278,7 +292,7 @@ impl TournamentContents {
                     self.set_archived(&restored.player_id, false, &restored.occurred_at)
                         .await?;
                 }
-                _ => self.project_teams(stream, event).await?,
+                _ => self.project_others(stream, event).await?,
             }
             self.project_competitions(event).await?;
             self.project_rules(event).await?;
@@ -339,6 +353,30 @@ impl TournamentContents {
         .execute(self.unit_of_work.connection()?.get())
         .await?;
         Ok(())
+    }
+
+    // A player anonymised, of the tournament or of one of its teams, is told here, beside the
+    // teams, so that what projects the tournament's own events stays short enough to read.
+    async fn project_others(&self, stream: &str, event: &Event) -> Result<(), Failure> {
+        match event {
+            Event::TournamentPlayerAnonymised(anonymised) => {
+                self.anonymise(
+                    ANONYMISE_PLAYER,
+                    &anonymised.player_id,
+                    &anonymised.occurred_at,
+                )
+                .await
+            }
+            Event::TeamPlayerAnonymised(anonymised) => {
+                self.anonymise(
+                    ANONYMISE_TEAM_PLAYER,
+                    &anonymised.player_id,
+                    &anonymised.occurred_at,
+                )
+                .await
+            }
+            _ => self.project_teams(stream, event).await,
+        }
     }
 
     // Each team and team player is written alone, as its event says, so that a tournament with
@@ -580,6 +618,28 @@ impl TournamentContents {
         .bind(gc)
         .execute(&mut *connection.get())
         .await?;
+        Ok(())
+    }
+
+    // The player `player` called, known in the world rankings and found by what an anonymised
+    // player is, written by `sql`, given the row's id, the name, the slug and the event's moment,
+    // in that order. Their slug is written over, as nothing else that changes a player writes
+    // over it, since the slug was made of the name. They are no longer one of the world rankings'
+    // players, since the rankings know them by the name taken away.
+    async fn anonymise(
+        &self,
+        sql: &'static str,
+        player: &str,
+        occurred_at: &str,
+    ) -> Result<(), Failure> {
+        let uuid = uuid_of(player);
+        sqlx::query(sql)
+            .bind(player)
+            .bind(anonymised_name_of(uuid))
+            .bind(anonymised_slug_of(uuid))
+            .bind(millis_of(occurred_at)?)
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
         Ok(())
     }
 
