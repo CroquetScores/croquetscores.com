@@ -27,7 +27,8 @@ Feature: Rewriting a player's name out of a tournament's events as they are anon
   with none is known in the rankings by their name, which is now the anonymous
   one. The world ranking player the player was tied to, where they were tied to
   one, is taken out too, since the tie says who in the rankings they are: the
-  field is left holding nothing, as it is for a player tied to nobody. Nothing
+  field is left out, as it is for a player tied to nobody, since a field that
+  is there is never null. Nothing
   else of any event is changed: not what the player represents,
   their handicap, their flag or their place, not another player's events, not
   the tournament's own, and not any event of another tournament, a player of
