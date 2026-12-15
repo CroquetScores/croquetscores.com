@@ -17,7 +17,7 @@ pub struct StandingOfSwiss {
     /// Games won, with the game wins they carry forward.
     pub games_won: i64,
     /// Points scored less points scored against, with the hoops for and against they carry
-    /// forward.
+    /// forward, except in a Swiss played as Advantage.
     pub net_hoops: i64,
 }
 
@@ -25,7 +25,8 @@ pub struct StandingOfSwiss {
 /// the games each has won first, then the more net hoops, and otherwise as they were. A player who
 /// has played no game has no share, and comes after every player who has, since nothing yet says
 /// where they stand; a player who has withdrawn comes after everybody who has not. Nobody shares a
-/// place in a Swiss: the order is the places.
+/// place in a Swiss: the order is the places. A Swiss played as Advantage, as `advantage` says,
+/// counts no hoops carried forward (`Carried::counted`).
 ///
 /// # Errors
 ///
@@ -37,6 +38,7 @@ pub struct StandingOfSwiss {
 pub fn stand_swiss(
     entries: &[EntryKept],
     games: &[GameKept],
+    advantage: bool,
 ) -> Result<Vec<StandingOfSwiss>, Failure> {
     let counting = counting_games(entries, games);
     let mut totals = Vec::with_capacity(entries.len());
@@ -44,7 +46,7 @@ pub fn stand_swiss(
         let carried = if entry.withdrawn {
             Counted::default()
         } else {
-            entry.carried.counted()
+            entry.carried.counted(advantage)
         };
         let theirs: Vec<&&GameKept> = counting
             .iter()

@@ -32,7 +32,15 @@ impl TournamentRankings {
     }
 }
 
-type CompetitionRow = (String, String, String, bool, Option<i32>, Option<String>);
+type CompetitionRow = (
+    String,
+    String,
+    String,
+    bool,
+    Option<i32>,
+    Option<String>,
+    bool,
+);
 
 #[async_trait]
 impl Asked for TournamentRankings {
@@ -48,7 +56,8 @@ impl Asked for TournamentRankings {
             return Ok(None);
         };
         let competitions: Vec<CompetitionRow> = sqlx::query_as(
-            "select c.competition_id, n.name, c.kind, c.world_rankings, c.best_of, c.tie_break
+            "select c.competition_id, n.name, c.kind, c.world_rankings, c.best_of, c.tie_break,
+                    c.advantage
                from competitions c
                join competition_names n on n.competition_id = c.competition_id
               where c.tournament_id = $1 and not c.archived and c.kind is not null
@@ -73,22 +82,25 @@ impl Asked for TournamentRankings {
             region,
             competitions: competitions
                 .into_iter()
-                .map(|(id, name, kind, world_rankings, best_of, tie_break)| {
-                    // Only a block's winner is worked out by its rules, so only a block's are read.
-                    let block = kind == "block";
-                    Ok(CompetitionToRank {
-                        id,
-                        name,
-                        world_rankings,
-                        best_of: if block {
-                            best_of.map(u32::try_from).transpose()?
-                        } else {
-                            None
-                        },
-                        tie_break: if block { tie_break } else { None },
-                        kind,
-                    })
-                })
+                .map(
+                    |(id, name, kind, world_rankings, best_of, tie_break, advantage)| {
+                        // Only a block's winner is worked out by its rules, so only a block's are read.
+                        let block = kind == "block";
+                        Ok(CompetitionToRank {
+                            id,
+                            name,
+                            world_rankings,
+                            best_of: if block {
+                                best_of.map(u32::try_from).transpose()?
+                            } else {
+                                None
+                            },
+                            tie_break: if block { tie_break } else { None },
+                            advantage,
+                            kind,
+                        })
+                    },
+                )
                 .collect::<Result<_, Failure>>()?,
             names: names.into_iter().collect(),
         }))

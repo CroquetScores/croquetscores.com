@@ -44,6 +44,30 @@ pub fn initials_of(name: &str) -> String {
     )
 }
 
+// The words an Advantage block's last total is headed by.
+const NET_SF: &str = "block.netSf";
+
+// Whether a carry forward has a column beside `total`. An Advantage block's net SF% is percentage
+// points, which no count of a carry forward adds to: hoops carried forward count for nothing in it
+// (`public_block_of_tournament.feature`), so it has none.
+fn carried_into(total: &Total) -> bool {
+    total.word != NET_SF
+}
+
+// What of a player's carry forward the grid can show: in an Advantage block, nothing of the hoops,
+// which have no column, so that hoops alone carried forward do not show the group.
+fn shown_carried(carried: &Carried, advantage: bool) -> Carried {
+    if advantage {
+        Carried {
+            hoops_for: None,
+            hoops_against: None,
+            ..*carried
+        }
+    } else {
+        *carried
+    }
+}
+
 // A total of a player's, with the words it is headed by, and what a carry forward adds to it.
 // The two are one list so that the carried columns cannot come to be headed, or ordered, other
 // than the totals they are read beside.
@@ -69,11 +93,7 @@ fn net(more: Option<i64>, less: Option<i64>) -> Option<i64> {
 // are the same sum, of percentage points, and are called so.
 fn totals_of(best_of: u32, advantage: bool) -> Vec<Total> {
     let net_hoops = Total {
-        word: if advantage {
-            "block.netSf"
-        } else {
-            "block.netHoops"
-        },
+        word: if advantage { NET_SF } else { "block.netHoops" },
         of: |player| player.net_hoops,
         carried: |carried| net(carried.hoops_for, carried.hoops_against),
     };
@@ -215,7 +235,7 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
     let anybody_carries = asked
         .players
         .iter()
-        .any(|player| player.carried.carries_anything());
+        .any(|player| shown_carried(&player.carried, asked.block.advantage).carries_anything());
     let heading: Vec<String> = asked
         .players
         .iter()
@@ -235,6 +255,7 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
     let carried_headings: Vec<String> = if anybody_carries {
         totals
             .iter()
+            .filter(|total| carried_into(total))
             .map(|total| {
                 let word = say(total.word);
                 format!(
@@ -262,7 +283,7 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
               </tr>
 "#,
             above(1 + asked.players.len()),
-            totals.len(),
+            carried_headings.len(),
             escape(&say("block.carryForward")),
             above(totals.len() + 1)
         )
@@ -377,6 +398,7 @@ fn row(
     let carried: Vec<String> = if anybody_carries {
         totals
             .iter()
+            .filter(|total| carried_into(total))
             .map(|total| {
                 format!(
                     r#"                <td class="block-grid-carried"{struck}>{}</td>"#,

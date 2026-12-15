@@ -543,6 +543,18 @@ async fn the_nth_carry_forward_column_of_the_grid_is_headed(
     );
 }
 
+// A grid with no carried columns has none headed anything, which says nothing of the headings, so
+// there must be some for the step to pass.
+#[then(expr = "no carry forward column of the grid is headed {string}")]
+async fn no_carry_forward_column_of_the_grid_is_headed(world: &mut WebWorld, heading: String) {
+    let headings = carried_headings_read(world).await;
+    assert!(!headings.is_empty(), "There are no carry forward columns.");
+    assert!(
+        !headings.contains(&heading),
+        "The carry forward columns are headed {headings:?}."
+    );
+}
+
 #[then(
     regex = r#"^the (first|second|third|fourth) carry forward column of the grid is named "(.*)"$"#
 )]

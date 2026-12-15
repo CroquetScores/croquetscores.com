@@ -12,7 +12,10 @@ import { DialogProblems } from "../../../../../../../../DialogProblems.js";
 // Players tab: the six counts a player brings into the competition from play
 // it did not score, two to a row, what was won beside what was lost. It begins
 // as the player's carry forward is, a count they carry nothing forward in
-// empty rather than 0, and Save keeps all six and closes it.
+// empty rather than 0, and Save keeps all six and closes it. An Advantage
+// competition is not asked for hoops, which count for nothing in its
+// percentage points; what was carried in them is sent back as it began, so
+// that saving keeps it as it was rather than clearing what was never shown.
 
 // In the order they are laid out and asked, matches, then games, then hoops.
 const COUNTS = [
@@ -26,6 +29,8 @@ const COUNTS = [
 
 type Count = (typeof COUNTS)[number];
 
+const HOOPS: readonly Count[] = ["hoopsFor", "hoopsAgainst"];
+
 /** A competition's player, as the carry forward dialog changes them. */
 export interface CarryingForward {
   readonly id: string;
@@ -38,6 +43,8 @@ interface Props {
   readonly tournament: string;
   /** The competition's id. */
   readonly competition: string;
+  /** Whether it is played as Advantage Golf Croquet, which asks for no hoops. */
+  readonly advantage: boolean;
   readonly player: CarryingForward;
   /** Once the carry forward is kept, so that the list says so. */
   readonly kept: () => void;
@@ -56,10 +63,14 @@ const isCount = (field: string | undefined): field is Count =>
 export const CarryForwardDialog = ({
   tournament,
   competition,
+  advantage,
   player,
   kept,
   close,
 }: Props): React.JSX.Element => {
+  const asked = advantage
+    ? COUNTS.filter((count) => !HOOPS.includes(count))
+    : COUNTS;
   // As typed, so that what was typed stays typed when it is refused. A count
   // carried forward as 0 begins as "0", and one carried as nothing empty.
   const [typed, setTyped] = useState<Readonly<Record<Count, string>>>(
@@ -133,7 +144,11 @@ export const CarryForwardDialog = ({
     if (first !== undefined) fields.current[first]?.focus();
   }, [refused]);
 
-  const above = refused.filter(({ count }) => count === undefined);
+  // A count the dialog does not ask for has no field to say its refusal
+  // beneath, so it is said above the fields with those about no one count.
+  const above = refused.filter(
+    ({ count }) => count === undefined || !asked.includes(count),
+  );
 
   return (
     <ModalDialog
@@ -147,7 +162,7 @@ export const CarryForwardDialog = ({
     >
       <DialogProblems refused={above} />
       <div className="carry-forward-counts">
-        {COUNTS.map((count) => (
+        {asked.map((count) => (
           <Field
             key={count}
             name={count}
