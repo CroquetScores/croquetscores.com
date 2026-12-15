@@ -817,6 +817,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.hover.competitionPlayers.add", "Sit die gekose speler in hierdie kompetisie"),
     ("admin.hover.competitionPlayers.up", "Skuif hierdie speler hoër in die lys"),
     ("admin.hover.competitionPlayers.down", "Skuif hierdie speler laer in die lys"),
+    ("admin.hover.competitionPlayers.drag", "Sleep om hierdie speler in 'n ander plek te sit"),
     ("admin.hover.competitionPlayers.remove", "Haal hierdie speler uit die kompetisie"),
     ("admin.hover.competitionPlayers.withdraw", "Trek hierdie speler uit die kompetisie terug"),
     ("admin.hover.competitionPlayers.unwithdraw", "Sit hierdie onttrekte speler terug in die kompetisie"),

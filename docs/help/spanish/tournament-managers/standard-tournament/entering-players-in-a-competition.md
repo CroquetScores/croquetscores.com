@@ -42,7 +42,7 @@ Los jugadores de una eliminatoria de perdedores no se inscriben a mano. Se coloc
 
 ## Orden
 
-Los jugadores se listan en el orden de la competición, que es el orden en que se sortea una eliminatoria y en que se lista un grupo en su página pública. **Subir** y **Bajar** mueven a un jugador un puesto.
+Los jugadores se listan en el orden de la competición, que es el orden en que se sortea una eliminatoria y en que se lista un grupo en su página pública. **Subir** y **Bajar** mueven a un jugador un puesto. Para mover a un jugador varios puestos a la vez, arrástralo por el asa al principio de su fila, ⠿, con el ratón o con el dedo, y suéltalo donde debe ir. Soltarlo donde empezó, o pulsar Escape, no mueve a nadie. Un bye se arrastra como un jugador; un jugador retirado no.
 
 ## Traslado {#carry-forward}
 

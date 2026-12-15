@@ -42,7 +42,7 @@ Die spelers van 'n verloorders-uitskakeling word nie met die hand ingeskryf nie.
 
 ## Volgorde
 
-Die spelers word in die kompetisie se volgorde gelys, wat die volgorde is waarin 'n uitskakeling getrek word en 'n blok op sy openbare bladsy gelys word. **Op** en **Af** skuif 'n speler een plek.
+Die spelers word in die kompetisie se volgorde gelys, wat die volgorde is waarin 'n uitskakeling getrek word en 'n blok op sy openbare bladsy gelys word. **Op** en **Af** skuif 'n speler een plek. Om 'n speler verskeie plekke op een slag te skuif, sleep hulle aan die handvatsel aan die begin van hul ry, ⠿, met 'n muis of 'n vinger, en los hulle waar hulle moet gaan. Om te los waar hulle begin het, of om Escape te druk, skuif niemand nie. 'n Bye word gesleep soos 'n speler; 'n onttrekte speler kan nie.
 
 ## Oordrag {#carry-forward}
 

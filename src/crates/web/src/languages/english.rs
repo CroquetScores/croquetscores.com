@@ -1249,6 +1249,7 @@ Regards,
     ("admin.hover.competitionPlayers.add", "Put the chosen player into this competition"),
     ("admin.hover.competitionPlayers.up", "Move this player up the list"),
     ("admin.hover.competitionPlayers.down", "Move this player down the list"),
+    ("admin.hover.competitionPlayers.drag", "Drag to put this player in another place"),
     ("admin.hover.competitionPlayers.remove", "Take this player out of the competition"),
     ("admin.hover.competitionPlayers.withdraw", "Withdraw this player from the competition"),
     (

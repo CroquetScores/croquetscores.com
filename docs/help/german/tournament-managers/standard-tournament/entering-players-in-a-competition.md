@@ -42,7 +42,7 @@ Die Spieler eines K.-o.-Turniers der Verlierer werden nicht von Hand aufgenommen
 
 ## Reihenfolge
 
-Die Spieler sind in der Reihenfolge des Wettbewerbs aufgeführt; das ist die Reihenfolge, in der ein K.-o.-Turnier ausgelost wird und ein Block auf seiner öffentlichen Seite aufgeführt ist. **Nach oben** und **Nach unten** verschieben einen Spieler um einen Platz.
+Die Spieler sind in der Reihenfolge des Wettbewerbs aufgeführt; das ist die Reihenfolge, in der ein K.-o.-Turnier ausgelost wird und ein Block auf seiner öffentlichen Seite aufgeführt ist. **Nach oben** und **Nach unten** verschieben einen Spieler um einen Platz. Um einen Spieler um mehrere Plätze auf einmal zu verschieben, ziehen Sie ihn mit der Maus oder dem Finger am Griff am Anfang seiner Zeile, ⠿, und lassen Sie ihn dort los, wo er hin soll. Wer dort loslässt, wo er begonnen hat, oder Escape drückt, verschiebt niemanden. Ein Freilos wird gezogen wie ein Spieler; ein zurückgezogener Spieler nicht.
 
 ## Übertrag {#carry-forward}
 

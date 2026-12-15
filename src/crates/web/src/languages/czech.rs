@@ -818,6 +818,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.hover.competitionPlayers.add", "Zařadit vybraného hráče do této soutěže"),
     ("admin.hover.competitionPlayers.up", "Posunout tohoto hráče v seznamu nahoru"),
     ("admin.hover.competitionPlayers.down", "Posunout tohoto hráče v seznamu dolů"),
+    ("admin.hover.competitionPlayers.drag", "Přetažením dáte tohoto hráče na jiné místo"),
     ("admin.hover.competitionPlayers.remove", "Vyřadit tohoto hráče ze soutěže"),
     ("admin.hover.competitionPlayers.withdraw", "Nechat tohoto hráče odstoupit ze soutěže"),
     ("admin.hover.competitionPlayers.unwithdraw", "Vrátit tohoto hráče, který odstoupil, zpět do soutěže"),

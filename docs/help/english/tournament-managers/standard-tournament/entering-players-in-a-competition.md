@@ -42,7 +42,7 @@ The players of a losers knockout are not entered by hand. They are put in as the
 
 ## Order
 
-The players are listed in the competition's order, which is the order a knockout is drawn in and a block is listed in on its public page. **Up** and **Down** move a player one place.
+The players are listed in the competition's order, which is the order a knockout is drawn in and a block is listed in on its public page. **Up** and **Down** move a player one place. To move a player several places at once, drag them by the handle at the start of their row, ⠿, with a mouse or a finger, and let go where they are to go. Letting go where they began, or pressing Escape, moves nobody. A bye is dragged as a player is; a withdrawn player cannot be.
 
 ## Carry forward {#carry-forward}
 

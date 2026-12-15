@@ -42,7 +42,7 @@ Ni roddir chwaraewyr cnoc-owt collwyr i mewn â llaw. Cânt eu rhoi i mewn wrth 
 
 ## Trefn
 
-Rhestrir y chwaraewyr yn nhrefn y gystadleuaeth, sef y drefn y caiff cystadleuaeth cnoc-owt ei thynnu ynddi a'r drefn y rhestrir bloc ynddi ar ei dudalen gyhoeddus. Mae **I fyny** ac **I lawr** yn symud chwaraewr un lle.
+Rhestrir y chwaraewyr yn nhrefn y gystadleuaeth, sef y drefn y caiff cystadleuaeth cnoc-owt ei thynnu ynddi a'r drefn y rhestrir bloc ynddi ar ei dudalen gyhoeddus. Mae **I fyny** ac **I lawr** yn symud chwaraewr un lle. I symud chwaraewr sawl lle ar unwaith, llusgwch nhw gerfydd y ddolen ar ddechrau eu rhes, ⠿, â llygoden neu fys, a'u gollwng lle maen nhw i fynd. Nid yw eu gollwng lle dechreuon nhw, na phwyso Escape, yn symud neb. Llusgir bye fel y llusgir chwaraewr; ni ellir llusgo chwaraewr sydd wedi tynnu'n ôl.
 
 ## Cario ymlaen {#carry-forward}
 

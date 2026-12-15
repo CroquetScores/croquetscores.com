@@ -8,6 +8,7 @@ import { CarryForwardDialog } from "../../modal-dialogs/carry-forward/carry-forw
 import { noOption, optionFace } from "../../../../../../../../optionFace.js";
 import { idInAddress } from "../../../../../../../../api.js";
 import { aboutPlayer } from "../../../../../../../../aboutPlayer.js";
+import { useDragToPlace } from "../../../../../../../../useDragToPlace.js";
 import "../../../../../../../../listed.css";
 
 // A competition's Players tab (competition_players_tab.feature): a drop-down
@@ -22,7 +23,9 @@ import "../../../../../../../../listed.css";
 // beneath the drop-down, by the refusal's code, until another is chosen. A
 // knockout offers Bye first, however many are added, and a bye is listed as
 // Bye, offering Up, Down and Remove. Once a knockout has a game its draw is
-// fixed, so nobody is added, moved or removed. Whatever is done, the list is
+// fixed, so nobody is added, moved or removed. A player or bye playing, where
+// Up and Down are offered, can also be dragged by a handle at the start of
+// their row into another place, in one move. Whatever is done, the list is
 // asked for again.
 
 interface Props {
@@ -115,8 +118,10 @@ export const CompetitionPlayersTab = ({
   // Whether the dialog to tick several players to add is open.
   const [addingSeveral, setAddingSeveral] = useState(false);
   const choice = useRef<HTMLSelectElement>(null);
+  const playingList = useRef<HTMLUListElement>(null);
   const ofTournament = `/api/site/tournaments/${idInAddress(tournament)}`;
   const at = `${ofTournament}/competitions/${idInAddress(competition)}`;
+  const v1 = at.replace("/api/site/", "/api/v1/");
 
   useEffect(() => {
     let current = true;
@@ -167,12 +172,37 @@ export const CompetitionPlayersTab = ({
   const act = (player: Listed, action: Action): Promise<void> =>
     done(() =>
       fetch(
-        `${at.replace("/api/site/", "/api/v1/")}/players/${idInAddress(player.id)}/${action}${
+        `${v1}/players/${idInAddress(player.id)}/${action}${
           player.bye ? `?order=${String(player.order)}` : ""
         }`,
         { method: "POST" },
       ),
     );
+
+  // Put in the place of whoever was let go on, counted among every entry in
+  // the competition's order, the withdrawn included, as the API counts it: a
+  // withdrawn player keeps their place in a knockout's draw, so a place among
+  // those playing alone would name somebody else. The list is redrawn in the
+  // order let go in at once, rather than jumping back while it is asked for
+  // again; what comes back is what the competition says, refused or not.
+  const putInPlace = (from: number, to: number): void => {
+    if (listed === undefined) return;
+    const moving = playing[from];
+    const there = playing[to];
+    if (moving === undefined || there === undefined) return;
+    const place = listed.indexOf(there) + 1;
+    const others = listed.filter((each) => each !== moving);
+    const put = others.indexOf(there) + (to > from ? 1 : 0);
+    setListed([...others.slice(0, put), moving, ...others.slice(put)]);
+    void done(() =>
+      fetch(
+        `${v1}/players/${idInAddress(moving.id)}/move?place=${String(place)}${
+          moving.bye ? `&order=${String(moving.order)}` : ""
+        }`,
+        { method: "POST" },
+      ),
+    );
+  };
 
   const nameOf = (player: Listed): string =>
     player.bye ? say("admin.competitionPlayers.bye") : player.name;
@@ -263,19 +293,47 @@ export const CompetitionPlayersTab = ({
   const anyRemove = playing.some(removable);
   const anyWithdraw = canSetPlayers && playing.some(({ bye }) => !bye);
   const anyMove = !fixed && playing.length > 1;
+  const drag = useDragToPlace(
+    playingList,
+    playing.map(({ id, order }) => `${id}@${String(order)}`).join(" "),
+    !acting && answered === asking,
+    putInPlace,
+  );
   // A knockout is decided by its draw, so has no standings to carry anything
   // forward into, and a bye, which is only ever in one, is nobody.
   const anyCarryForward = kind !== "knockout";
 
-  const row = (player: Listed, options: React.JSX.Element[]) => (
+  // `place` is the row's among those playing, where it can be dragged.
+  const row = (
+    player: Listed,
+    options: React.JSX.Element[],
+    place?: number,
+  ) => (
     <li
       // A bye's id is every bye's, so its order tells it apart.
       key={`${player.id}@${String(player.order)}`}
       className="listed-item"
       data-withdrawn={player.withdrawn ? "" : undefined}
       data-bye={player.bye ? "" : undefined}
+      data-dragging={
+        place !== undefined && drag.dragging(place) ? "" : undefined
+      }
+      style={place === undefined ? undefined : drag.style(place)}
     >
       <span className="listed-who">
+        {place === undefined ? null : (
+          // Up and Down are the way for a keyboard and a screen reader, and
+          // stay, so the handle is neither read out nor a stop of the
+          // keyboard's: one that did nothing from it would lead nowhere.
+          <span
+            className="listed-handle"
+            aria-hidden="true"
+            title={say("admin.hover.competitionPlayers.drag")}
+            {...drag.handle(place)}
+          >
+            ⠿
+          </span>
+        )}
         <span className="listed-name">{nameOf(player)}</span>
         <span className="listed-about">{aboutPlayer(player)}</span>
         {player.flag === undefined ? null : (
@@ -379,34 +437,40 @@ export const CompetitionPlayersTab = ({
       ) : (
         <>
           {playing.length > 0 ? (
-            <ul className="listed" data-listed="playing">
+            <ul className="listed" data-listed="playing" ref={playingList}>
               {playing.map((player, place) =>
-                row(player, [
-                  // First, so that it is in the same place on every row,
-                  // whether or not the player can still be removed.
-                  ...(anyCarryForward
-                    ? [buttonOrRoom(!player.bye, player, "carryForward")]
-                    : []),
-                  ...(anyRemove
-                    ? [buttonOrRoom(removable(player), player, "remove")]
-                    : []),
-                  // A bye plays nothing to withdraw from.
-                  ...(anyWithdraw
-                    ? [buttonOrRoom(!player.bye, player, "withdraw")]
-                    : []),
-                  // Last, where they are in the same place on every row.
-                  // Nowhere to go is nothing to press.
-                  ...(anyMove
-                    ? [
-                        buttonOrRoom(place > 0, player, "up"),
-                        buttonOrRoom(
-                          place < playing.length - 1,
-                          player,
-                          "down",
-                        ),
-                      ]
-                    : []),
-                ]),
+                row(
+                  player,
+                  [
+                    // First, so that it is in the same place on every row,
+                    // whether or not the player can still be removed.
+                    ...(anyCarryForward
+                      ? [buttonOrRoom(!player.bye, player, "carryForward")]
+                      : []),
+                    ...(anyRemove
+                      ? [buttonOrRoom(removable(player), player, "remove")]
+                      : []),
+                    // A bye plays nothing to withdraw from.
+                    ...(anyWithdraw
+                      ? [buttonOrRoom(!player.bye, player, "withdraw")]
+                      : []),
+                    // Last, where they are in the same place on every row.
+                    // Nowhere to go is nothing to press.
+                    ...(anyMove
+                      ? [
+                          buttonOrRoom(place > 0, player, "up"),
+                          buttonOrRoom(
+                            place < playing.length - 1,
+                            player,
+                            "down",
+                          ),
+                        ]
+                      : []),
+                  ],
+                  // Dragged where Up and Down are offered, and on every row,
+                  // the first and last too, so it is in the same place on each.
+                  anyMove ? place : undefined,
+                ),
               )}
             </ul>
           ) : null}

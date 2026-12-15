@@ -42,7 +42,7 @@ En förlorarutslagnings spelare sätts inte in för hand. De läggs in när de m
 
 ## Ordning
 
-Spelarna listas i tävlingens ordning, som är den ordning en utslagning lottas i och ett block listas i på sin offentliga sida. **Upp** och **Ner** flyttar en spelare ett steg.
+Spelarna listas i tävlingens ordning, som är den ordning en utslagning lottas i och ett block listas i på sin offentliga sida. **Upp** och **Ner** flyttar en spelare ett steg. För att flytta en spelare flera steg på en gång drar du spelaren i handtaget först på raden, ⠿, med musen eller fingret, och släpper där spelaren ska stå. Att släppa där spelaren började, eller trycka på Escape, flyttar ingen. En bye dras som en spelare; en spelare som dragits tillbaka kan inte dras.
 
 ## Föra vidare {#carry-forward}
 

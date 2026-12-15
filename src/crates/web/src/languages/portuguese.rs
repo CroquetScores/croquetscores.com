@@ -816,6 +816,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.hover.competitionPlayers.add", "Colocar o jogador escolhido nesta competição"),
     ("admin.hover.competitionPlayers.up", "Subir este jogador na lista"),
     ("admin.hover.competitionPlayers.down", "Descer este jogador na lista"),
+    ("admin.hover.competitionPlayers.drag", "Arraste para pôr este jogador noutro lugar"),
     ("admin.hover.competitionPlayers.remove", "Tirar este jogador da competição"),
     ("admin.hover.competitionPlayers.withdraw", "Retirar este jogador da competição"),
     ("admin.hover.competitionPlayers.unwithdraw", "Recolocar na competição este jogador que desistiu"),
