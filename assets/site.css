@@ -841,6 +841,54 @@ body > .site-footer {
   margin-inline-start: auto;
 }
 
+/* The way home beside the menu button, for where the links are behind it
+   (layout.rs). Not shown where the links are in the open, where the house is
+   first among them, so that a screen reader does not meet two ways home. */
+.site-home {
+  display: none;
+}
+
+@media not ((min-width: 40rem) and (orientation: landscape)) {
+  /* Pressed with a thumb, as the button beside it is, so at least 44 pixels
+     each way. The space the bar spreads is taken before the house rather than
+     before the menu, so that the house and the button stand together at the
+     end of the bar rather than the house alone in the middle of it. */
+  .site-home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline-start: auto;
+    border-radius: var(--radius-1);
+    color: var(--accent-ink);
+  }
+
+  .site-bar-inner > .site-home + .menu {
+    margin-inline-start: 0;
+  }
+
+  /* One line, the site's name wrapping within it where the window is too
+     narrow, rather than the bar wrapping: a button wrapped onto a line of its
+     own would stand at the start of it, away from the house, and open its
+     panel off the left of the screen. Nothing else is in the bar here, the
+     search and the account being behind the button. */
+  .site-bar-inner {
+    flex-wrap: nowrap;
+  }
+
+  .site-home:hover,
+  .site-home:focus-visible {
+    background: var(--accent-strong);
+  }
+
+  /* Marked as the house among the links is, on the home page. */
+  .site-home[aria-current="page"] {
+    background: var(--current);
+    color: var(--current-ink);
+  }
+}
+
 /* The site's search, in the menu's panel before the links: beside them in the
    bar, and at the top of what the menu button opens on a phone. */
 .site-search {

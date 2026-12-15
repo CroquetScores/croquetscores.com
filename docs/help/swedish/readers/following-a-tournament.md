@@ -6,7 +6,7 @@ Inget av det här kräver ett konto, och allt fungerar med JavaScript avstängt,
 
 Startsidan listar de senaste resultaten och kommande turneringar och leder till **Alla turneringar** i år. Ett års sida listar dess tolv månader, stängda. Tryck på en månad för att öppna dess turneringar under den, så många du vill samtidigt, eller tryck på **Visa alla** för att öppna varje månad, och sedan **Dölj alla** för att stänga dem.
 
-För att leta efter en annan turnering medan du läser en, gå tillbaka till startsidan. Tryck på webbplatsens namn, **Croquet Scores**, uppe till vänster på skärmen. Eller tryck på ikonen **Hem** i sidhuvudet. På en telefon, och på en surfplatta som hålls upprätt, ligger sidhuvudets länkar bakom menyknappen, de tre strecken överst, så tryck först på den och sedan på ikonen **Hem**.
+För att leta efter en annan turnering medan du läser en, gå tillbaka till startsidan. Tryck på webbplatsens namn, **Croquet Scores**, uppe till vänster på skärmen. Eller tryck på ikonen **Hem** i sidhuvudet. På en telefon, och på en surfplatta som hålls upprätt, ligger sidhuvudets övriga länkar bakom menyknappen, de tre strecken överst, men ikonen **Hem** står bredvid den, så den syns alltid.
 
 Förstoringsglaset i sidhuvudet söker efter turneringar, tävlingar och spelare. Varje lista i resultatet är en tabell med dagarna, sporten, landets flagga och namnet.
 

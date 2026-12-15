@@ -3,9 +3,10 @@
 use std::time::Duration;
 
 use cucumber::{then, when};
-use playwright_rs::Locator;
 use playwright_rs::protocol::Viewport;
+use playwright_rs::{BoundingBox, Locator};
 
+use crate::support::languages::{CLOSES, OPENS};
 use crate::support::matching::exactly;
 use crate::support::menu_link::menu_link;
 use crate::support::page_reads::count_of;
@@ -424,6 +425,174 @@ async fn the_link_is_not_underlined(world: &mut WebWorld, label: String) {
             .contains("underline"),
         "{label} is underlined."
     );
+}
+
+// The house in the bar ------------------------------------------------------------------------
+
+// Found by the class the header gives it, and not as the first link in the header, which is the
+// site's name, nor by its word, which the house among the links has too. It is kept apart from
+// `menu_link`, so that what the navigation offers is still counted in the menu alone. The admin's
+// header is the same header, so its feature uses these steps as well.
+const HOUSE_IN_BAR: &str = "header .site-home";
+
+async fn house_in_bar_measured(world: &WebWorld) -> BoundingBox {
+    found(world, HOUSE_IN_BAR)
+        .bounding_box()
+        .await
+        .unwrap_or_else(|failure| panic!("The house in the bar could not be measured: {failure}"))
+        .unwrap_or_else(|| panic!("The house in the bar has no box to measure."))
+}
+
+async fn house_in_bar_named(world: &WebWorld) -> String {
+    found(world, &format!("{HOUSE_IN_BAR} .visually-hidden"))
+        .text_content()
+        .await
+        .unwrap_or_else(|failure| {
+            panic!("The house in the bar's name could not be read: {failure}")
+        })
+        .unwrap_or_default()
+}
+
+#[then("the house in the bar is visible")]
+async fn the_house_in_the_bar_is_visible(world: &mut WebWorld) {
+    assert!(
+        is_visible(world, HOUSE_IN_BAR).await,
+        "The house in the bar is not visible."
+    );
+}
+
+// There and hidden, rather than not there: a house the header stopped drawing would be hidden
+// too, and the stylesheet's hiding it is what is being asked about.
+#[then("the house in the bar is not visible")]
+async fn the_house_in_the_bar_is_not_visible(world: &mut WebWorld) {
+    assert_eq!(
+        count_of(&found(world, HOUSE_IN_BAR), "The page could not be read").await,
+        1,
+        "The header has no house in the bar."
+    );
+    assert!(
+        !is_visible(world, HOUSE_IN_BAR).await,
+        "The house in the bar is visible."
+    );
+}
+
+// On the button's line, ending where the gap between the bar's items begins, which is no more
+// than the 24 pixels allowed here: a house left in the middle of the bar, or wrapped onto a line
+// of its own, is neither.
+#[then("the house in the bar is just before the menu button")]
+async fn the_house_in_the_bar_is_just_before_the_menu_button(world: &mut WebWorld) {
+    let house = house_in_bar_measured(world).await;
+    let button = found(world, MENU_BUTTON)
+        .bounding_box()
+        .await
+        .unwrap_or_else(|failure| panic!("The menu button could not be measured: {failure}"))
+        .unwrap_or_else(|| panic!("The menu button has no box to measure."));
+    let middle = house.y + house.height / 2.0;
+    assert!(
+        middle >= button.y && middle <= button.y + button.height,
+        "The house's middle is {} pixels down, and the button runs from {} to {}.",
+        middle.round(),
+        button.y.round(),
+        (button.y + button.height).round()
+    );
+    let between = button.x - (house.x + house.width);
+    assert!(
+        (0.0..=24.0).contains(&between),
+        "The house ends {} pixels before the button.",
+        between.round()
+    );
+}
+
+#[then(expr = "the house in the bar leads to {string}")]
+async fn the_house_in_the_bar_leads_to(world: &mut WebWorld, address: String) {
+    assert_eq!(
+        attribute_of(world, HOUSE_IN_BAR, "href").await,
+        Some(address)
+    );
+}
+
+#[then("the house in the bar is drawn as a picture")]
+async fn the_house_in_the_bar_is_drawn_as_a_picture(world: &mut WebWorld) {
+    assert_eq!(
+        count_of(
+            &found(world, &format!("{HOUSE_IN_BAR} svg")),
+            "The page could not be read"
+        )
+        .await,
+        1
+    );
+}
+
+#[then(expr = "the house in the bar is named {string}")]
+async fn the_house_in_the_bar_is_named(world: &mut WebWorld, name: String) {
+    assert_eq!(house_in_bar_named(world).await.trim(), name);
+}
+
+#[then("the house in the bar is named in the test locale for a reader who cannot see it")]
+async fn the_house_in_the_bar_is_named_in_the_test_locale(world: &mut WebWorld) {
+    let named = house_in_bar_named(world).await;
+    let named = named.trim();
+    assert!(
+        named.starts_with(OPENS) && named.ends_with(CLOSES),
+        "The house in the bar is named {named}."
+    );
+}
+
+#[then(expr = "the house in the bar is at least {int} pixels tall")]
+async fn the_house_in_the_bar_is_at_least_pixels_tall(world: &mut WebWorld, height: u32) {
+    let measured = house_in_bar_measured(world).await;
+    assert!(
+        measured.height >= f64::from(height),
+        "The house in the bar is {} pixels tall, and wanted {height}.",
+        measured.height.round()
+    );
+}
+
+#[then(expr = "the house in the bar is at least {int} pixels wide")]
+async fn the_house_in_the_bar_is_at_least_pixels_wide(world: &mut WebWorld, width: u32) {
+    let measured = house_in_bar_measured(world).await;
+    assert!(
+        measured.width >= f64::from(width),
+        "The house in the bar is {} pixels wide, and wanted {width}.",
+        measured.width.round()
+    );
+}
+
+#[then("the house in the bar is marked as the page being read")]
+async fn the_house_in_the_bar_is_marked_as_the_page_being_read(world: &mut WebWorld) {
+    assert_eq!(
+        attribute_of(world, HOUSE_IN_BAR, "aria-current")
+            .await
+            .as_deref(),
+        Some("page")
+    );
+}
+
+#[then("the house in the bar is not marked as the page being read")]
+async fn the_house_in_the_bar_is_not_marked_as_the_page_being_read(world: &mut WebWorld) {
+    assert_eq!(
+        attribute_of(world, HOUSE_IN_BAR, "aria-current").await,
+        None
+    );
+}
+
+// In sight is the house being what the browser finds at its middle, within the window: one that
+// had scrolled away with the page would be above the window's top, and one that something else
+// was drawn over would not be the reader's to see.
+#[then("the house in the bar is in sight")]
+async fn the_house_in_the_bar_is_in_sight(world: &mut WebWorld) {
+    let in_sight: bool = found(world, HOUSE_IN_BAR)
+        .evaluate(
+            "(element) => { const box = element.getBoundingClientRect(); \
+             const x = box.left + box.width / 2; const y = box.top + box.height / 2; \
+             if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) return false; \
+             const seen = document.elementFromPoint(x, y); \
+             return seen !== null && element.contains(seen); }",
+            None::<()>,
+        )
+        .await
+        .unwrap_or_else(|failure| panic!("The house in the bar could not be found: {failure}"));
+    assert!(in_sight, "The house in the bar is out of sight.");
 }
 
 // The account, behind the button -------------------------------------------------------------
