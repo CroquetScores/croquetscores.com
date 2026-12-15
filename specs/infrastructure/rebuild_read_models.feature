@@ -31,10 +31,15 @@ Feature: Every read model is made again from every event kept
   as it was, so nothing the site would answer from is half made, and a rebuild
   that is running is not seen half done.
 
-  It says how many streams there are before any read model is touched, and
-  each stream as it is done, so that the script can say how far it has got,
+  It says how many streams there are, and how many events they hold, before
+  any read model is touched, so that the script can say how far it has got,
   and it answers how many events it read. Streams are read a hundred at a
-  time, so that the whole of the event store is never held at once.
+  time, so that the whole of the event store is never held at once, and as
+  each hundred has been handed over it says how many streams and how many
+  events are done. It says so a hundred at a time and not after every stream,
+  since that is how the work is done, and in events as well as streams, since
+  a stream can hold one event or hundreds, and how long is left goes by the
+  events.
 
   The tables are emptied and filled in the one transaction, so Postgres has
   been told nothing of how big they are, and plans for tables that are almost
@@ -147,17 +152,38 @@ Feature: Every read model is made again from every event kept
       When every read model is made again
       Then the rebuild was told there are 2 streams
 
+    Scenario: The events are counted
+      Given a tournament whose events are kept
+      And the tournament is archived
+      And an account whose events are kept
+      When every read model is made again
+      Then the rebuild was told there are 3 events
+
     Scenario: The streams are counted before any read model is emptied
       Given a tournament in the tournaments read model that no event says there is
       When every read model is made again
       Then that tournament was still in tournaments when the streams were counted
 
-    Scenario: Each stream is said to be done as it is done
+    Scenario: Fewer than a hundred streams are said to be done once
       Given a tournament whose events are kept
       And an account whose events are kept
       And another tournament whose events are kept
       When every read model is made again
-      Then the rebuild was told 3 streams were done, one after another
+      Then the rebuild was told how far it had got 1 time
+
+    Scenario: The streams done are said
+      Given a tournament whose events are kept
+      And an account whose events are kept
+      And another tournament whose events are kept
+      When every read model is made again
+      Then the rebuild was last told 3 streams were done
+
+    Scenario: The events done are said
+      Given a tournament whose events are kept
+      And the tournament is archived
+      And an account whose events are kept
+      When every read model is made again
+      Then the rebuild was last told 3 events were done
 
     Scenario: It answers how many events it read
       Given a tournament whose events are kept
@@ -168,10 +194,25 @@ Feature: Every read model is made again from every event kept
 
   Rule: Streams are read a hundred at a time
 
+    Scenario: How far it has got is said as each hundred is done
+      Given 250 tournaments whose events are kept
+      When every read model is made again
+      Then the rebuild was told how far it had got 3 times
+
+    Scenario: The first hundred are said to be done together
+      Given 250 tournaments whose events are kept
+      When every read model is made again
+      Then the rebuild was first told 100 streams were done
+
+    Scenario: The second hundred are said to be done together
+      Given 250 tournaments whose events are kept
+      When every read model is made again
+      Then the rebuild was next told 200 streams were done
+
     Scenario: Every stream is done when there are more than a hundred
       Given 150 tournaments whose events are kept
       When every read model is made again
-      Then the rebuild was told 150 streams were done, one after another
+      Then the rebuild was last told 150 streams were done
 
     Scenario: Every stream is made again when there are more than a hundred
       Given 150 tournaments whose events are kept
@@ -191,21 +232,25 @@ Feature: Every read model is made again from every event kept
     little under half a second each time on a database of that size, which is
     why it is not told after every stream.
 
+    Postgres is told before the rebuild says how far it has got, so that the
+    time telling it took is counted in the streams it was told of, and not in
+    the hundred after.
+
     Scenario: The tables are analysed once enough streams are done
       Given 150 tournaments whose events are kept
       And the rebuild is to tell Postgres what has been written every 100 streams
       When every read model is made again
-      Then Postgres had been told of 100 tournaments when the 101st stream was done
+      Then Postgres had been told of 100 tournaments when 100 streams were said to be done
 
     Scenario: The tables are analysed every 500 streams unless the rebuild is told otherwise
       Given 600 tournaments whose events are kept
       When every read model is made again
-      Then Postgres had been told of 500 tournaments when the 501st stream was done
+      Then Postgres had been told of 500 tournaments when 500 streams were said to be done
 
     Scenario: The tables are not analysed before 500 streams are done
       Given 600 tournaments whose events are kept
       When every read model is made again
-      Then Postgres had been told of no tournaments when the 500th stream was done
+      Then Postgres had been told of no tournaments when 400 streams were said to be done
 
   Rule: A rebuild that fails leaves every read model as it was
 

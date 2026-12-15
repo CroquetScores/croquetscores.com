@@ -14,8 +14,9 @@ Feature: The read models are made again from the events
   one at a time and hands each, whole, to every read model, in one
   transaction, so that a rebuild that fails leaves the read models as they
   were, and the site goes on being served from them meanwhile. It says how
-  many streams there are before it begins and how many are done as each is,
-  which is what lets the script say how far it has got
+  many streams there are, and how many events, before it begins, and how many
+  of each are done as each hundred streams is, which is what lets the script
+  say how far it has got
   (`rebuild_read_models_cli.feature`). It changes no event, and it can be run
   twice without harm. Which read models there are, and what each is made
   from, is `rebuild_read_models.feature`'s; what is asked here is the rebuild
@@ -70,16 +71,27 @@ Feature: The read models are made again from the events
       When the read models are rebuilt from the events
       Then the account for "organiser@example.com" is found by its Google account
 
-  Rule: A rebuild says how many streams there are and how many are done
+  Rule: A rebuild says how many streams and events there are and how many are done
 
     Scenario: It is told how many streams there are
       Given the streams kept are counted
       When the read models are rebuilt from the events, watched
       Then the rebuild was told there are as many streams as were counted
 
-    Scenario: It is told each stream was done in turn
+    Scenario: It is told how many events there are
+      Given the events kept are counted
       When the read models are rebuilt from the events, watched
-      Then the rebuild was told each stream was done in turn
+      Then the rebuild was told there are as many events as were counted
+
+    Scenario: It is told every stream was done
+      Given the streams kept are counted
+      When the read models are rebuilt from the events, watched
+      Then the rebuild was last told as many streams were done as were counted
+
+    Scenario: It is told every event was done
+      Given the events kept are counted
+      When the read models are rebuilt from the events, watched
+      Then the rebuild was last told as many events were done as were counted
 
     Scenario: It is told how many streams there are before any is done
       When the read models are rebuilt from the events, watched
