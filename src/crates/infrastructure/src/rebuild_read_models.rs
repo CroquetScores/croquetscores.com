@@ -163,7 +163,14 @@ const STREAMS_TO_A_READ: usize = 100;
 // streams in, it is scanning hundreds of thousands of rows to find a few, once for each event. Told
 // of what has been written, it uses the indexes. A table's own statistics are read by the same
 // transaction that gathers them.
-const STREAMS_TO_AN_ANALYSIS: u64 = 5000;
+//
+// Every 500 and not every 5,000, since the streams come in the order of their names and so a kind
+// at a time, the tournaments last, and a table fills only while its kind is handed over. Told every
+// 5,000, every tournament of a database could be made between two tellings, each found by reading
+// the whole table and every row it had been in the transaction: 3,000 tournaments took 8.7 minutes,
+// and 4.9 told every 500 (rebuild_read_models.feature). Not after every stream, since telling it
+// takes a little under half a second each time on a database of that size.
+const STREAMS_TO_AN_ANALYSIS: u64 = 500;
 
 // The tables a rebuild does not fill, which analysing would only cost time on. Every other table is
 // analysed, so that a table added later is analysed until it is named here, which costs a little
@@ -240,7 +247,7 @@ impl ReadModelsRebuild {
     }
 
     /// The same rebuild, telling Postgres what has been written every `streams` streams in place
-    /// of every 5,000, so that a scenario can see it told without keeping thousands of streams.
+    /// of every 500, so that a scenario can see it told after fewer streams than that.
     #[must_use]
     pub fn analysing_every(mut self, streams: u64) -> Self {
         self.streams_to_an_analysis = streams.max(1);

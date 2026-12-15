@@ -274,11 +274,11 @@ impl Rebuild {
 /// What the rebuild is told, kept; and, asked on the rebuild's own connection, since its
 /// transaction is the one that would have emptied the table, whether the tournament no event says
 /// there is was still there when it was told how many streams there are, and how many tournaments
-/// Postgres had been told of as each stream was done.
+/// Postgres had been told of as each stream was done. That is asked whatever the scenario says of
+/// how often Postgres is told, so that how often it is told when nothing is said can be seen.
 struct Telling {
     unit_of_work: Arc<UnitOfWork>,
     stray: Option<String>,
-    watching_the_analysis: bool,
     told: Told,
 }
 
@@ -304,23 +304,28 @@ impl RebuildProgress for Telling {
         }
     }
 
-    /// Told, as each stream has been handed to every read model, how many are done.
+    /// Told, as each stream has been handed to every read model, how many are done. Asked once what
+    /// the rebuild has kept back is sent, since the rebuild batches its writes and this is asked
+    /// in every scenario, not only those that watch the analysis.
     ///
     /// # Panics
     ///
-    /// Where the rebuild's unit of work holds no transaction, or the database does not say how
-    /// many tournaments it has been told of; neither happens while the rebuild is going.
+    /// Where the rebuild's unit of work holds no transaction, what it kept back cannot be sent, or
+    /// the database does not say how many tournaments it has been told of; none of which happens
+    /// while the rebuild is going.
     async fn stream_done(&mut self, completed: u64) {
         self.told.done.push(completed);
-        if self.watching_the_analysis {
-            let mut connection = self.unit_of_work.connection().expect("the connection");
-            let told: f32 =
-                sqlx::query_scalar("select reltuples from pg_class where relname = 'tournaments'")
-                    .fetch_one(connection.get())
-                    .await
-                    .expect("told");
-            self.told.tournaments.push(told);
-        }
+        let mut connection = self
+            .unit_of_work
+            .connection_after_sending()
+            .await
+            .expect("the connection");
+        let told: f32 =
+            sqlx::query_scalar("select reltuples from pg_class where relname = 'tournaments'")
+                .fetch_one(connection.get())
+                .await
+                .expect("told");
+        self.told.tournaments.push(told);
     }
 }
 
@@ -811,7 +816,6 @@ async fn made_again(world: &mut Rebuild) {
     let mut telling = Telling {
         unit_of_work,
         stray: world.stray.clone(),
-        watching_the_analysis: world.analysing_every.is_some(),
         told: Told::default(),
     };
     let outcome: Result<u64, Failure> = rebuild.rebuild(&mut telling).await;
@@ -1114,6 +1118,25 @@ fn told_of_when(world: &mut Rebuild, tournaments: f32, done: usize) {
     assert_eq!(
         world.told.tournaments.get(done - 1).copied(),
         Some(tournaments)
+    );
+}
+
+/// Checks Postgres had been told of no tournaments when the stream `done` was done: either never
+/// told of the table since it was emptied, which it says as -1, or told of it while it was empty.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where `done` is nought, which
+/// overflows; or where Postgres had been told of some tournaments, or nothing was asked then.
+#[then(
+    regex = r"^Postgres had been told of no tournaments when the (\d+)(?:st|nd|rd|th) stream was done$"
+)]
+fn told_of_none_when(world: &mut Rebuild, done: usize) {
+    read(world);
+    let told = world.told.tournaments.get(done - 1).copied();
+    assert!(
+        told.is_some_and(|told| told <= 0.0),
+        "Postgres had been told of {told:?} tournaments"
     );
 }
 

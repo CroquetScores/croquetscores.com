@@ -39,8 +39,8 @@ Feature: Every read model is made again from every event kept
   The tables are emptied and filled in the one transaction, so Postgres has
   been told nothing of how big they are, and plans for tables that are almost
   empty: a few thousand streams in, it would be scanning every row to find a
-  few. So it is told what has been written every 500 streams, which these
-  scenarios make fewer to see it done.
+  few. So it is told what has been written every 500 streams, which one of
+  these scenarios makes fewer to see it done.
 
   These scenarios run against Postgres, on a database of the scenario's own,
   with events kept as the site keeps them and never projected, so that what
