@@ -8,6 +8,7 @@ import { knows, say } from "../../../../../../words.js";
 import {
   Mark,
   Offers,
+  useFollowingWhileChanged,
   useMatching,
   useWorldRankingOffers,
 } from "../../../WorldRankingPlayers.js";
@@ -26,8 +27,9 @@ import { useFlags } from "../../../../../../useFlags.js";
 // world ranking name as well. While a player is added it follows the name as
 // it is typed, as long as it is empty or still says what the name said, so
 // that a reader who types in it has a name of their own there; while one is
-// changed it follows only where the rankings do not know it, since they still
-// know a player by one they do when their name is corrected. Left empty, it
+// changed it follows only where the rankings do not know it, or where the name
+// has become another player's, since the rankings still know a player by one
+// they know when their name is only corrected. Left empty, it
 // is sent as the name. Both offer the world ranking players as they are
 // typed, each with their country, and the world ranking name is marked as known
 // to the rankings or not (WorldRankingPlayers.tsx).
@@ -145,38 +147,25 @@ export const PlayerDialog = ({
     worldRankingName.trim() === "" ? name : worldRankingName,
   );
 
-  // While a player is changed, the world ranking name they were opened with
-  // is left alone where the rankings know it, and follows the name where they
-  // do not, since there is then nothing in the rankings to keep it for. It is
-  // done when the rankings' answer arrives rather than when the name is typed,
-  // so that a name corrected before the answer is not left behind. Once it has
-  // followed, or been typed in, it is not looked at again, since the answer
-  // is then about something else.
-  const [followingTheName, setFollowingTheName] = useState(false);
-  useEffect(() => {
-    if (
-      player === undefined ||
-      followingTheName ||
-      (player.worldRankingName ?? "") === "" ||
-      worldRankingName !== player.worldRankingName ||
-      name === player.name ||
-      markedFor === undefined ||
-      markedFor.known
-    ) {
-      return;
-    }
-    setWorldRankingName(name);
-    setFollowingTheName(true);
-  }, [player, followingTheName, worldRankingName, name, markedFor]);
+  // While a player is changed, the world ranking name follows the name only
+  // where it is another player's or the rankings do not know the one they
+  // were opened with (WorldRankingPlayers.tsx).
+  const following = useFollowingWhileChanged({
+    sport: worldRankingSport,
+    opened: player,
+    name,
+    worldRankingName,
+    setWorldRankingName,
+  });
 
   // What typing a name does, and choosing one of the world ranking players
   // offered for it, which is the same as typing their name.
   const typeName = (typed: string): void => {
     // Followed while a player is added, until it says something of its own.
+    // While one is changed it is followed by the rule for that, above.
     if (
-      player === undefined
-        ? worldRankingName === "" || worldRankingName === name
-        : followingTheName
+      player === undefined &&
+      (worldRankingName === "" || worldRankingName === name)
     ) {
       setWorldRankingName(typed);
     }
@@ -192,7 +181,7 @@ export const PlayerDialog = ({
     matching: offeredForWorldRankingName,
     put: (typed) => {
       setWorldRankingName(typed);
-      setFollowingTheName(false);
+      following.typedIn();
     },
   });
 

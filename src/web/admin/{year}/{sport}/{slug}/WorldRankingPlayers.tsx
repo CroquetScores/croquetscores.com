@@ -99,6 +99,111 @@ export const useMatching = (
   return answer.matching;
 };
 
+// The words of a name as they are compared: in lower case and without their
+// accents, so that "SOMEONÉ" is "someone", with the letters that have no
+// accent to take off written as their plain spellings, so that "Søren" is
+// "soren", parted by anything that is not a letter or a digit, so that
+// "Smith," is "smith", with apostrophes dropped rather than parting, so that
+// "O’Brien" is "obrien", and without initials, a letter alone, since two
+// people share an initial far more often than a word.
+const plainSpellings: Readonly<Record<string, string>> = {
+  ø: "o",
+  ł: "l",
+  đ: "d",
+  ð: "d",
+  þ: "th",
+  ß: "ss",
+  æ: "ae",
+  œ: "oe",
+  ı: "i",
+};
+const wordsOf = (name: string): Set<string> =>
+  new Set(
+    name
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLocaleLowerCase()
+      .replace(/[øłđðþßæœı]/gu, (letter) => plainSpellings[letter] ?? letter)
+      .replace(/['’ʼ]/gu, "")
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((word) => word !== "" && !/^\p{L}$/u.test(word)),
+  );
+
+/**
+ * Whether `changed` is another player's name rather than a correction of
+ * `was` (player.feature): it has no word in common with it. A typo put right
+ * or a first name written out keeps the surname, and a name changed by
+ * marriage keeps the first name, so a correction keeps a word; two people in
+ * one tournament almost never share one by chance. Chosen over a distance
+ * between spellings, which would need a threshold that nobody could predict.
+ */
+export const isAnotherPlayer = (was: string, changed: string): boolean => {
+  const before = wordsOf(was);
+  const after = wordsOf(changed);
+  // A name with no word yet is one being typed again, not another player's,
+  // so the world ranking name is not emptied while it is cleared.
+  return after.size > 0 && ![...after].some((word) => before.has(word));
+};
+
+/**
+ * While a player is changed, the world ranking name they were opened with,
+ * or the name where it is to follow it: where the name is another player's,
+ * or where the world rankings do not know the world ranking name, since there
+ * is then nothing in the rankings to keep it for. It follows only once the
+ * name has been changed, and goes back once the name is a correction again,
+ * as long as the reader has not typed in it. `typedIn` is told when they do,
+ * after which it is theirs. Nothing is done while a player is added, which
+ * each dialog follows on its own, in a sport without world rankings, which
+ * asks for no world ranking name, or for a player with no world ranking name
+ * kept, whose empty field is sent as the name.
+ */
+export const useFollowingWhileChanged = ({
+  sport,
+  opened,
+  name,
+  worldRankingName,
+  setWorldRankingName,
+}: {
+  readonly sport: string | undefined;
+  readonly opened:
+    | { readonly name: string; readonly worldRankingName?: string | undefined }
+    | undefined;
+  readonly name: string;
+  readonly worldRankingName: string;
+  readonly setWorldRankingName: (worldRankingName: string) => void;
+}): { readonly typedIn: () => void } => {
+  const [typed, setTyped] = useState(false);
+  const openedWorldRankingName = opened?.worldRankingName ?? "";
+  // Asked of the world ranking name the player was opened with and nothing
+  // else, so that the answer is about it whatever the field says by then.
+  const openedMatching = useMatching(
+    opened === undefined ? undefined : sport,
+    openedWorldRankingName,
+  );
+  // The rankings' answer is waited for before following on its account, so
+  // that a world ranking name they know is not followed away from meanwhile.
+  const unknown = openedMatching !== undefined && !openedMatching.known;
+  const wanted =
+    sport === undefined ||
+    opened === undefined ||
+    typed ||
+    openedWorldRankingName === ""
+      ? undefined
+      : name !== opened.name && (unknown || isAnotherPlayer(opened.name, name))
+        ? name
+        : openedWorldRankingName;
+  useEffect(() => {
+    if (wanted !== undefined && wanted !== worldRankingName) {
+      setWorldRankingName(wanted);
+    }
+  }, [wanted, worldRankingName, setWorldRankingName]);
+  return {
+    typedIn: () => {
+      setTyped(true);
+    },
+  };
+};
+
 /** The names offered beneath the field whose `list` is `id`. */
 export const Offers = ({
   id,

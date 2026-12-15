@@ -6,6 +6,7 @@ import { teamsHelp } from "../../../../../../../../helpAddress.js";
 import { knows, say } from "../../../../../../../../words.js";
 import {
   Mark,
+  useFollowingWhileChanged,
   useMatching,
   useWorldRankingOffers,
 } from "../../../../../WorldRankingPlayers.js";
@@ -21,8 +22,9 @@ import { DialogStatus } from "../../../../../../../../DialogStatus.js";
 // name as a bye is refused beneath the name as any other broken rule is, since
 // a test has no byes to point the reader to. It asks for the world ranking
 // name as the player dialog does, in a tournament of a sport with world
-// rankings alone: following the name while a player is added, following
-// nothing while one is changed, and sent as the name when left empty; and it
+// rankings alone: following the name while a player is added, following it
+// while one is changed by the same rule and the same code as that, and sent as
+// the name when left empty; and it
 // offers the world ranking players and marks the world ranking name as that
 // does (WorldRankingPlayers.tsx). Opened by a world ranking officer who does
 // not manage the tournament, only the world ranking name can be changed, and
@@ -119,9 +121,21 @@ export const TeamPlayerDialog = ({
     matching: offeredForName,
     put: typeName,
   });
+  // While a player is changed, by the player dialog's rule
+  // (WorldRankingPlayers.tsx).
+  const following = useFollowingWhileChanged({
+    sport: worldRankingSport,
+    opened: player,
+    name,
+    worldRankingName,
+    setWorldRankingName,
+  });
   const offeringForWorldRankingName = useWorldRankingOffers({
     matching: offeredForWorldRankingName,
-    put: setWorldRankingName,
+    put: (typed) => {
+      setWorldRankingName(typed);
+      following.typedIn();
+    },
   });
 
   const refusal = (code: string): Refusal => ({
