@@ -99,12 +99,17 @@ Feature: Finding your way around the public site
       When the home page is opened
       Then the house in the bar is not visible
 
+    Scenario: The house in the bar is beside the menu button
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the house in the bar is just before the menu button
+
     Scenario: The house in the bar leads home
       Given a viewport 375 pixels wide
       When the home page is opened
       Then the house in the bar leads to "/"
 
-    Scenario: The house in the bar is drawn as a picture and not as a word
+    Scenario: The house in the bar is drawn as a picture
       Given a viewport 375 pixels wide
       When the home page is opened
       Then the house in the bar is drawn as a picture
