@@ -851,6 +851,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.hover.competitionPlayers.add", "Τοποθέτηση του επιλεγμένου παίκτη σε αυτό το αγώνισμα"),
     ("admin.hover.competitionPlayers.up", "Μετακίνηση αυτού του παίκτη πάνω στη λίστα"),
     ("admin.hover.competitionPlayers.down", "Μετακίνηση αυτού του παίκτη κάτω στη λίστα"),
+    ("admin.hover.competitionPlayers.drag", "Σύρετε για να βάλετε αυτόν τον παίκτη σε άλλη θέση"),
     ("admin.hover.competitionPlayers.remove", "Αφαίρεση αυτού του παίκτη από το αγώνισμα"),
     ("admin.hover.competitionPlayers.withdraw", "Απόσυρση αυτού του παίκτη από το αγώνισμα"),
     ("admin.hover.competitionPlayers.unwithdraw", "Επαναφορά αυτού του αποσυρμένου παίκτη στο αγώνισμα"),

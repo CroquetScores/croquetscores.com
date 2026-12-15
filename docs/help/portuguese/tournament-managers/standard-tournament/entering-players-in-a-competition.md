@@ -42,7 +42,7 @@ Os jogadores de um mata-mata dos perdedores não são inscritos à mão. Eles en
 
 ## Ordem
 
-Os jogadores são listados na ordem da competição, que é a ordem em que um mata-mata é sorteado e em que um grupo é listado na sua página pública. **Subir** e **Descer** movem um jogador uma posição.
+Os jogadores são listados na ordem da competição, que é a ordem em que um mata-mata é sorteado e em que um grupo é listado na sua página pública. **Subir** e **Descer** movem um jogador uma posição. Para mover um jogador várias posições de uma vez, arraste-o pela pega no início da sua linha, ⠿, com o rato ou com o dedo, e solte-o onde deve ficar. Soltá-lo onde começou, ou premir Escape, não move ninguém. Um bye é arrastado como um jogador; um jogador retirado não pode ser.
 
 ## Transferir {#carry-forward}
 
