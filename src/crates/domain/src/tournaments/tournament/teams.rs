@@ -9,7 +9,7 @@ use super::state::same_name;
 use crate::accounts::asker::Asker;
 use crate::events::{
     Event, Number, TeamAdded, TeamArchived, TeamMoved, TeamPlayerAdded, TeamPlayerAnonymised,
-    TeamPlayerArchived, TeamPlayerMoved, TeamPlayerRestored, TeamPlayerUpdated, TeamRestored,
+    TeamPlayerArchived, TeamPlayerMoved, TeamPlayerRestored, TeamPlayerUpdatedV2, TeamRestored,
     TeamUpdated, TeamsSpacedOut,
 };
 use crate::read_only_date::ReadOnlyDate;
@@ -510,7 +510,12 @@ impl Tournament {
         if player.name() == found.name() && same_in_the_rankings(&player, found) {
             return Ok(());
         }
-        self.record(Self::team_player_updated(team_id, &player, by, at));
+        self.record(Self::team_player_updated(
+            team_id,
+            &player,
+            Some(by.account().to_string()),
+            at,
+        ));
         Ok(())
     }
 
@@ -553,11 +558,11 @@ impl Tournament {
     pub(super) fn team_player_updated(
         team_id: &TeamId,
         player: &TeamPlayer,
-        by: &Asker,
+        created_by: Option<String>,
         at: ReadOnlyDate,
     ) -> Event {
-        Event::TeamPlayerUpdated(TeamPlayerUpdated {
-            created_by: by.account().to_string(),
+        Event::TeamPlayerUpdatedV2(TeamPlayerUpdatedV2 {
+            created_by,
             occurred_at: at.to_iso_string(),
             team_id: team_id.to_string(),
             player_id: player.id().to_string(),
@@ -713,7 +718,12 @@ impl Tournament {
         if same_in_the_rankings(&player, found) {
             return Ok(());
         }
-        self.record(Self::team_player_updated(team_id, &player, by, at));
+        self.record(Self::team_player_updated(
+            team_id,
+            &player,
+            Some(by.account().to_string()),
+            at,
+        ));
         Ok(())
     }
 }

@@ -9,7 +9,10 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::{TournamentId, TournamentState};
 
+use serde_json::json;
+
 use crate::aggregate_repository::AggregateRepository;
+use crate::error_log::ErrorLog;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::world_ranking_players::{RenamedWorldRankingPlayer, RenamesFollowed, TournamentsTiedTo};
@@ -18,6 +21,7 @@ use crate::world_ranking_players::{RenamedWorldRankingPlayer, RenamesFollowed, T
 pub struct FollowingRenames<E: EventStore<Event = Event>> {
     tournaments: Arc<AggregateRepository<TournamentState, E>>,
     tied: Arc<dyn TournamentsTiedTo>,
+    errors: Arc<dyn ErrorLog>,
 }
 
 impl<E: EventStore<Event = Event>> std::fmt::Debug for FollowingRenames<E> {
@@ -29,18 +33,43 @@ impl<E: EventStore<Event = Event>> std::fmt::Debug for FollowingRenames<E> {
 }
 
 impl<E: EventStore<Event = Event>> FollowingRenames<E> {
-    /// Following into `tournaments`, those `tied` says have a player tied to the player renamed.
+    /// Following into `tournaments`, those `tied` says have a player tied to the player renamed,
+    /// and saying to `errors` each that could not.
     #[must_use]
     pub fn new(
         tournaments: Arc<AggregateRepository<TournamentState, E>>,
         tied: Arc<dyn TournamentsTiedTo>,
+        errors: Arc<dyn ErrorLog>,
     ) -> Self {
-        Self { tournaments, tied }
+        Self {
+            tournaments,
+            tied,
+            errors,
+        }
+    }
+
+    // One tournament, read, changed and saved.
+    async fn follow_in(
+        &self,
+        written: &str,
+        player: &RenamedWorldRankingPlayer,
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure> {
+        let id = TournamentId::from_str(written)?;
+        let Some(mut tournament) = self.tournaments.load(&id).await? else {
+            return Ok(());
+        };
+        tournament.follow_world_ranking_rename(&player.id, &player.name, at);
+        self.tournaments.save(&mut tournament).await
     }
 }
 
 #[async_trait]
 impl<E: EventStore<Event = Event>> RenamesFollowed for FollowingRenames<E> {
+    /// # Panics
+    ///
+    /// Never in practice, as `Tournament::follow_world_ranking_rename` says: a player changed in
+    /// nothing but a world ranking name that is one is a player.
     // The read models say which tournaments to look in, and each tournament says, from its own
     // events, which of its players follow: a read model a moment behind finds a tournament that
     // then follows nobody, rather than changing a player who is no longer tied.
@@ -51,12 +80,20 @@ impl<E: EventStore<Event = Event>> RenamesFollowed for FollowingRenames<E> {
     ) -> Result<(), Failure> {
         for player in renamed {
             for written in self.tied.tournaments_tied_to(&player.id).await? {
-                let id = TournamentId::from_str(&written)?;
-                let Some(mut tournament) = self.tournaments.load(&id).await? else {
-                    continue;
-                };
-                tournament.follow_world_ranking_rename(&player.id, &player.name, at);
-                self.tournaments.save(&mut tournament).await?;
+                // Passed over, so that one tournament does not keep the new name from the list
+                // and from every other (`import_world_ranking_players.feature`). An append the
+                // store refuses is undone to its savepoint, so the transaction goes on.
+                if let Err(failure) = self.follow_in(&written, player, at).await {
+                    self.errors.error(
+                        "A tournament did not follow a world ranking player's rename.",
+                        &json!({
+                            "tournamentId": written,
+                            "worldRankingPlayerId": player.id,
+                            "name": player.name,
+                            "failure": failure.to_string(),
+                        }),
+                    );
+                }
             }
         }
         Ok(())

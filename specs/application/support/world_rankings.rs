@@ -93,6 +93,25 @@ async fn to_be_tied_to_the_one_called(world: &mut Accounts, name: String, countr
     world.tournaments.player_said.world_ranking_player_id = Some(identifier.clone());
 }
 
+/// Ties a tournament that cannot be read to the association croquet player called `name`, in the
+/// read models of the tournaments' players, beside the tournament's player already tied to them.
+///
+/// # Panics
+///
+/// Where the application's world ranking players are not stood up, the database cannot be reached
+/// or does not take the change, or no tournament's player is tied to them.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the players' read models tie a tournament that cannot be read to {string}")]
+async fn a_tournament_that_cannot_be_read_is_tied_to(world: &mut Accounts, name: String) {
+    world
+        .world_ranking_players_kept()
+        .tie_an_unreadable_tournament_to(&name)
+        .await;
+}
+
 // The lists ---------------------------------------------------------------------------------------
 
 /// Has `sport`'s list name `full_name`, from England where the sport says a country.

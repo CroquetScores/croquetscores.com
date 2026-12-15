@@ -218,6 +218,34 @@ impl KeepsWorldRankings for KeptPlayers {
         .await
         .expect("a read")
     }
+
+    /// Ties a tournament that cannot be read to the association croquet player called `name`, as
+    /// a copy of the read model's row of a player tied to them, under an id of its own and a
+    /// tournament id that is no tournament's.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the change, as
+    /// `ScenarioDatabase::connect` says, or where no tournament's player is tied to them.
+    async fn tie_an_unreadable_tournament_to(&self, name: &str) {
+        let identifiers = self
+            .identifiers(WorldRankingSport::AssociationCroquet, name)
+            .await;
+        let mut outside = self.database.connect().await;
+        sqlx::query(
+            "insert into tournament_players
+             select (jsonb_populate_record(null::tournament_players, to_jsonb(tied)
+                       || jsonb_build_object('player_id', 'player/copied',
+                                             'tournament_id', 'no tournament'))).*
+               from tournament_players tied
+              where world_ranking_player_id = $1
+              limit 1",
+        )
+        .bind(identifiers.first().expect("a player kept by that name"))
+        .execute(&mut outside)
+        .await
+        .expect("a tie made");
+    }
 }
 
 impl KeptPlayers {
@@ -370,6 +398,7 @@ async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: Stri
             Arc::new(PostgresTournamentsTiedTo::new(Arc::clone(
                 &postgres.kept.unit_of_work,
             ))),
+            Arc::new(RecordedErrors(Arc::clone(&world.world_rankings.errors))),
         )),
         errors: Arc::new(RecordedErrors(Arc::clone(&world.world_rankings.errors))),
         queue: Arc::new(RefusingQueue {

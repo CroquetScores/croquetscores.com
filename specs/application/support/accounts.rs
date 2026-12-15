@@ -1021,6 +1021,16 @@ pub trait KeepsWorldRankings: Send + Sync {
     ///
     /// Implementations may panic where the database cannot be reached or does not take the query.
     async fn identifiers_from(&self, name: &str, country: &str) -> Vec<String>;
+
+    /// Ties a tournament that cannot be read to the association croquet player called `name`, in
+    /// the read models of the tournaments' players, as a copy of a player tied to them that names
+    /// no tournament.
+    ///
+    /// # Panics
+    ///
+    /// Implementations may panic where the database cannot be reached or does not take the change,
+    /// or where no tournament's player is tied to them.
+    async fn tie_an_unreadable_tournament_to(&self, name: &str);
 }
 
 /// The world rankings', in `support/world_rankings.rs` and beside it.

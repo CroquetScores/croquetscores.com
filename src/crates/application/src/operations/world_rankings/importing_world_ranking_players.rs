@@ -111,8 +111,9 @@ pub struct Asked<'a> {
 /// # Panics
 ///
 /// Where `EmailQueue::queue`, `WorldRankingLists::association_croquet_players`,
-/// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet` or
-/// `WorldRankingPlayers::keep_golf_croquet` does, as each says an implementation may.
+/// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet`,
+/// `WorldRankingPlayers::keep_golf_croquet` or `RenamesFollowed::follow` does, as each says an
+/// implementation may.
 pub async fn import_world_ranking_players(
     parts: &ImportParts,
     asked: Asked<'_>,

@@ -2,7 +2,6 @@
 //! player is tied to (`follow_world_ranking_rename.feature`).
 
 use super::Tournament;
-use crate::events::{Event, TeamPlayerUpdatedV2, TournamentPlayerUpdatedV2};
 use crate::read_only_date::ReadOnlyDate;
 use crate::tournaments::team::TeamId;
 use crate::tournaments::team_player::{TeamPlayer, TeamPlayerDetails};
@@ -14,8 +13,8 @@ impl Tournament {
     /// `world_ranking_name`: every player of the tournament, and of its teams, tied to them takes
     /// it as their world ranking name, and nothing else about them changes. A player already
     /// known by it, one archived, one anonymised, one of an archived team and every one of an
-    /// archived tournament is left as they are, and so is every player where the name is no world ranking name. What
-    /// is recorded is caused by no account, since nobody asked for it.
+    /// archived tournament is left as they are, and so is every player where the name is no world
+    /// ranking name. What is recorded is caused by no account, since nobody asked for it.
     ///
     /// # Panics
     ///
@@ -71,30 +70,10 @@ impl Tournament {
             })
             .collect();
         for player in players {
-            self.record(Event::TournamentPlayerUpdatedV2(
-                TournamentPlayerUpdatedV2 {
-                    created_by: None,
-                    occurred_at: at.to_iso_string(),
-                    player_id: player.id().to_string(),
-                    name: player.name().to_string(),
-                    representing: player.representing().map(str::to_owned),
-                    handicap: player.handicap().map(str::to_owned),
-                    flag: player.flag().map(ToString::to_string),
-                    world_ranking_name: player.world_ranking_name().map(ToString::to_string),
-                    world_ranking_player_id: player.world_ranking_player_id().map(str::to_owned),
-                },
-            ));
+            self.record(Self::player_updated(&player, None, at));
         }
         for (team, player) in team_players {
-            self.record(Event::TeamPlayerUpdatedV2(TeamPlayerUpdatedV2 {
-                created_by: None,
-                occurred_at: at.to_iso_string(),
-                team_id: team.to_string(),
-                player_id: player.id().to_string(),
-                name: player.name().to_string(),
-                world_ranking_name: player.world_ranking_name().map(ToString::to_string),
-                world_ranking_player_id: player.world_ranking_player_id().map(str::to_owned),
-            }));
+            self.record(Self::team_player_updated(&team, &player, None, at));
         }
     }
 }

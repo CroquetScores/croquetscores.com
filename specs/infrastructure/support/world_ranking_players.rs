@@ -190,10 +190,11 @@ impl Players {
     /// As `keep` does: where the clock cannot be read as a moment, or the scenario's database
     /// cannot be made or reached.
     async fn attempt(&mut self, sport: WorldRankingSport, players: Vec<ListedPlayer>) {
-        match self.keep(sport, players).await {
-            Ok(renamed) => self.renamed = renamed,
-            Err(refused) => self.refused = Some(refused),
-        }
+        // Each attempt's own, so that a step cannot be passed by what an earlier one said.
+        (self.renamed, self.refused) = match self.keep(sport, players).await {
+            Ok(renamed) => (renamed, None),
+            Err(refused) => (Vec::new(), Some(refused)),
+        };
     }
 
     /// Every connection's work is over before the database is dropped, which waits on them.

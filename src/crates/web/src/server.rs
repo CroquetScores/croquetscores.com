@@ -2518,6 +2518,7 @@ pub fn give_the_api_its_world_rankings(
         renames: Arc::new(FollowingRenames::new(
             tournaments_of(&application.event_store),
             Arc::new(PostgresTournamentsTiedTo::new(Arc::clone(unit_of_work))),
+            Arc::new(ServerErrorLog),
         )),
         errors: Arc::new(ServerErrorLog),
         queue: Arc::new(PostgresEmailQueue::new(

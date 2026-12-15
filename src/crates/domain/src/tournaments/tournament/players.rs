@@ -8,7 +8,7 @@ use super::state::same_player;
 use crate::accounts::asker::Asker;
 use crate::events::{
     Event, Number, TournamentPlayerAdded, TournamentPlayerAnonymised, TournamentPlayerArchived,
-    TournamentPlayerMoved, TournamentPlayerRestored, TournamentPlayerUpdated,
+    TournamentPlayerMoved, TournamentPlayerRestored, TournamentPlayerUpdatedV2,
     TournamentPlayersSpacedOut,
 };
 use crate::read_only_date::ReadOnlyDate;
@@ -154,9 +154,14 @@ impl Tournament {
         Ok(())
     }
 
-    pub(super) fn player_updated(player: &TournamentPlayer, by: &Asker, at: ReadOnlyDate) -> Event {
-        Event::TournamentPlayerUpdated(TournamentPlayerUpdated {
-            created_by: by.account().to_string(),
+    // In the second version, which says who caused it where an account did (`events.feature`).
+    pub(super) fn player_updated(
+        player: &TournamentPlayer,
+        created_by: Option<String>,
+        at: ReadOnlyDate,
+    ) -> Event {
+        Event::TournamentPlayerUpdatedV2(TournamentPlayerUpdatedV2 {
+            created_by,
             occurred_at: at.to_iso_string(),
             player_id: player.id().to_string(),
             name: player.name().to_string(),
@@ -203,7 +208,11 @@ impl Tournament {
         if same_player(&player, found) {
             return Ok(());
         }
-        self.record(Self::player_updated(&player, by, at));
+        self.record(Self::player_updated(
+            &player,
+            Some(by.account().to_string()),
+            at,
+        ));
         Ok(())
     }
 
@@ -465,7 +474,11 @@ impl Tournament {
         if same_player(&player, found) {
             return Ok(());
         }
-        self.record(Self::player_updated(&player, by, at));
+        self.record(Self::player_updated(
+            &player,
+            Some(by.account().to_string()),
+            at,
+        ));
         Ok(())
     }
 }

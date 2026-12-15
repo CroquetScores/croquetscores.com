@@ -39,7 +39,8 @@ pub trait RenamesFollowed: Send + Sync + 'static {
     ///
     /// # Errors
     ///
-    /// The store's own failure, a tournament's events that cannot be read among them.
+    /// Where the tournaments tied to a player cannot be found. A tournament that cannot follow,
+    /// as one whose events cannot be read, is said as an error and passed over.
     async fn follow(
         &self,
         renamed: &[RenamedWorldRankingPlayer],

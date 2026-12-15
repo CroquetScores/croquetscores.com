@@ -136,8 +136,9 @@ impl CommandHandler for RefreshWorldRankingPlayerNamesHandler {
     /// # Panics
     ///
     /// Where `EmailQueue::queue`, `WorldRankingLists::association_croquet_players`,
-    /// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet`
-    /// or `WorldRankingPlayers::keep_golf_croquet` does, as each says an implementation may. Where
+    /// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet`,
+    /// `WorldRankingPlayers::keep_golf_croquet` or `RenamesFollowed::follow` does, as each says an
+    /// implementation may. Where
     /// an earlier refresh panicked while it held the time a refresh was last asked for, since the
     /// lock it left poisoned is not taken again.
     async fn handle(&self, command: &RefreshWorldRankingPlayerNames) -> Result<(), Failure> {

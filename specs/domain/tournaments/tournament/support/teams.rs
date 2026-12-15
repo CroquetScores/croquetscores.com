@@ -1691,7 +1691,7 @@ first_recorded_team! {
     "the first thing it recorded is the teams being spaced out" => the_first_thing_it_recorded_is_the_teams_spaced_out, TeamsSpacedOut;
     "the first thing it recorded is a player in a team being added" => the_first_thing_it_recorded_is_a_team_player_added, TeamPlayerAdded;
     "the first thing it recorded is a player being added to a team" => the_first_thing_it_recorded_is_a_player_added_to_a_team, TeamPlayerAdded;
-    "the first thing it recorded is a player in a team being updated" => the_first_thing_it_recorded_is_a_team_player_updated, TeamPlayerUpdated;
+    "the first thing it recorded is a player in a team being updated" => the_first_thing_it_recorded_is_a_team_player_updated, TeamPlayerUpdatedV2;
     "the first thing it recorded is a player in a team being archived" => the_first_thing_it_recorded_is_a_team_player_archived, TeamPlayerArchived;
     "the first thing it recorded is a player in a team being restored" => the_first_thing_it_recorded_is_a_team_player_restored, TeamPlayerRestored;
     "the first thing it recorded is a player in a team being moved" => the_first_thing_it_recorded_is_a_team_player_moved, TeamPlayerMoved;
@@ -1711,6 +1711,25 @@ fn the_first_thing_it_recorded_is_a_team_player_updated_by_nobody(world: &mut To
         world,
         |event| matches!(event, Event::TeamPlayerUpdatedV2(updated) if updated.created_by.is_none()),
     );
+}
+
+/// Checks that the first thing the tournament recorded is a player in a team being updated, and
+/// that it says the account `account` caused it.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then(
+    expr = "the first thing it recorded is a player in a team being updated, caused by the account {string}"
+)]
+fn the_first_thing_it_recorded_is_a_team_player_updated_by(
+    world: &mut Tournaments,
+    account: String,
+) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TeamPlayerUpdatedV2(updated)
+            if updated.created_by.as_deref() == Some(account.as_str()))
+    });
 }
 
 /// Checks that the second thing the tournament recorded is a team being moved.
@@ -1832,8 +1851,13 @@ fn the_last_thing_kept_has_the_team_player(world: &mut Tournaments, thing: Strin
             event.world_ranking_name = Some(kept);
         }
         (Event::TeamPlayerUpdated(event), "name") => event.name = kept,
+        (Event::TeamPlayerUpdatedV2(event), "name") => event.name = kept,
         (Event::TeamPlayerUpdated(event), "moment") => event.occurred_at = kept,
+        (Event::TeamPlayerUpdatedV2(event), "moment") => event.occurred_at = kept,
         (Event::TeamPlayerUpdated(event), "world ranking name") => {
+            event.world_ranking_name = Some(kept);
+        }
+        (Event::TeamPlayerUpdatedV2(event), "world ranking name") => {
             event.world_ranking_name = Some(kept);
         }
         (Event::TeamPlayerArchived(event), "order") => event.order = number(),
@@ -1882,6 +1906,7 @@ fn the_last_thing_kept_is_of_a_team_player_the_team_does_not_have(world: &mut To
     let nobody = TeamId::mint().to_string();
     match stream.last_mut().expect("nothing has been kept") {
         Event::TeamPlayerUpdated(event) => event.team_id = nobody,
+        Event::TeamPlayerUpdatedV2(event) => event.team_id = nobody,
         Event::TeamPlayerArchived(event) => event.team_id = nobody,
         Event::TeamPlayerRestored(event) => event.team_id = nobody,
         Event::TeamPlayerMoved(event) => event.team_id = nobody,

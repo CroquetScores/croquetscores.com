@@ -590,9 +590,13 @@ fn the_last_thing_kept_has_the_player(world: &mut Tournaments, thing: String, ke
         (Event::TournamentPlayerAdded(event), "order") => event.order = order(),
         (Event::TournamentPlayerAdded(event), "moment") => event.occurred_at = kept,
         (Event::TournamentPlayerUpdated(event), "id") => event.player_id = kept,
+        (Event::TournamentPlayerUpdatedV2(event), "id") => event.player_id = kept,
         (Event::TournamentPlayerUpdated(event), "name") => event.name = kept,
+        (Event::TournamentPlayerUpdatedV2(event), "name") => event.name = kept,
         (Event::TournamentPlayerUpdated(event), "flag") => event.flag = Some(kept),
+        (Event::TournamentPlayerUpdatedV2(event), "flag") => event.flag = Some(kept),
         (Event::TournamentPlayerUpdated(event), "moment") => event.occurred_at = kept,
+        (Event::TournamentPlayerUpdatedV2(event), "moment") => event.occurred_at = kept,
         (Event::TournamentPlayerArchived(event), "order") => event.order = order(),
         (Event::TournamentPlayerArchived(event), "moment") => event.occurred_at = kept,
         (Event::TournamentPlayerMoved(event), "order") => event.order = order(),
@@ -616,6 +620,7 @@ fn the_last_thing_kept_is_of_a_player_the_tournament_does_not_have(world: &mut T
     let nobody = TournamentPlayerId::mint().to_string();
     match stream.last_mut().expect("nothing has been kept") {
         Event::TournamentPlayerUpdated(event) => event.player_id = nobody,
+        Event::TournamentPlayerUpdatedV2(event) => event.player_id = nobody,
         Event::TournamentPlayerArchived(event) => event.player_id = nobody,
         Event::TournamentPlayerRestored(event) => event.player_id = nobody,
         Event::TournamentPlayerMoved(event) => event.player_id = nobody,
@@ -967,7 +972,26 @@ fn the_first_thing_it_recorded_is_a_player_being_added(world: &mut Tournaments) 
 #[then("the first thing it recorded is a player being updated")]
 fn the_first_thing_it_recorded_is_a_player_being_updated(world: &mut Tournaments) {
     first_recorded_is(world, |event| {
-        matches!(event, Event::TournamentPlayerUpdated(_))
+        matches!(event, Event::TournamentPlayerUpdatedV2(_))
+    });
+}
+
+/// Checks that the first thing the tournament recorded is a player being updated, and that it says
+/// the account `account` caused it.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then(
+    expr = "the first thing it recorded is a player being updated, caused by the account {string}"
+)]
+fn the_first_thing_it_recorded_is_a_player_being_updated_by(
+    world: &mut Tournaments,
+    account: String,
+) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayerUpdatedV2(updated)
+            if updated.created_by.as_deref() == Some(account.as_str()))
     });
 }
 
