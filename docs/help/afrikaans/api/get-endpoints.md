@@ -32,7 +32,7 @@ en `total`, `page`, `pageSize` en `next`, wat sê waar die volgende bladsy is, o
 Sê wat die lys daarvan sê, en:
 
 - `competitions`: elk met `id`, `name`, `kind` (`block`, `swiss`, `knockout` of `test`), `uri`, `href`, `changedAt` en `etag`.
-- `players`, vir 'n toernooi wat deur spelers gespeel word: elk met `id`, `name`, `worldRankingName`, `handicap` as 'n getal (of `null`), `representing` (of `null`) en `etag`.
+- `players`, vir 'n toernooi wat deur spelers gespeel word: elk met `id`, `name`, `worldRankingName`, `handicap` as 'n getal (of `null`), `representing` (of `null`), `position`, hul plek in die toernooi se volgorde, getel onder die spelers wat gelys word, die eerste is 1, en `etag`. Hulle word in die toernooi se volgorde gelys, wat sy saadindeling is, en nie meer volgens naam nie.
 - `teams`, vir 'n toernooi wat deur spanne gespeel word, wat geen eie spelers het nie: elk met `id`, `name`, `shortName` en sy `players`, elk met `id`, `name` en `worldRankingName`.
 
 'n Sleutel wat vir een toernooi gemaak is, lees dié een en geen ander nie, en word vir enige ander met `ApiKey.LimitedToAnotherTournament` geweier. Die antwoord is `304` waar die `ETag` of `Last-Modified` wat gestuur is, steeds geldig is.

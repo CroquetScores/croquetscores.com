@@ -32,7 +32,7 @@ a `total`, `page`, `pageSize` a `next`, sy'n dweud ble mae'r dudalen nesaf, neu 
 Mae'n dweud yr hyn y mae'r rhestr yn ei ddweud amdano, a:
 
 - `competitions`: pob un â `id`, `name`, `kind` (`block`, `swiss`, `knockout` neu `test`), `uri`, `href`, `changedAt` ac `etag`.
-- `players`, ar gyfer twrnamaint a chwaraeir gan chwaraewyr: pob un ag `id`, `name`, `worldRankingName`, `handicap` fel rhif (neu `null`), `representing` (neu `null`) ac `etag`.
+- `players`, ar gyfer twrnamaint a chwaraeir gan chwaraewyr: pob un ag `id`, `name`, `worldRankingName`, `handicap` fel rhif (neu `null`), `representing` (neu `null`), `position`, eu lle yn nhrefn y twrnamaint, wedi'i gyfrif ymhlith y chwaraewyr a restrir, a'r cyntaf yn 1, ac `etag`. Fe'u rhestrir yn nhrefn y twrnamaint, sef ei hadu, ac nid yn ôl enw mwyach.
 - `teams`, ar gyfer twrnamaint a chwaraeir gan dimau, sydd heb chwaraewyr ei hun: pob un ag `id`, `name`, `shortName` a'i `players`, pob un ag `id`, `name` a `worldRankingName`.
 
 Mae allwedd a wnaed ar gyfer un twrnamaint yn darllen hwnnw ac nid unrhyw un arall, ac fe'i gwrthodir ar gyfer unrhyw un arall gydag `ApiKey.LimitedToAnotherTournament`. Yr ateb yw `304` lle mae'r `ETag` neu'r `Last-Modified` a anfonwyd yn gyfredol.

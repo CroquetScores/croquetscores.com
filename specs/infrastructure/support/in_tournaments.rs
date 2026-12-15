@@ -951,6 +951,21 @@ fn player_read_representing(world: &mut HeldTournaments, name: String, said: Str
     assert_eq!(world.player_read(&name).representing, Some(said));
 }
 
+/// Checks the player `name` was read with the place `place` in the tournament's order.
+///
+/// # Panics
+///
+/// Where no tournament was asked for, or none was read, the player was not read, or was read with
+/// another place.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the player {string} is read with the place {int}")]
+fn player_read_with_the_place(world: &mut HeldTournaments, name: String, place: u32) {
+    assert_eq!(world.player_read(&name).position, place);
+}
+
 /// Checks the teams read are those `said` names, in its order.
 ///
 /// # Panics

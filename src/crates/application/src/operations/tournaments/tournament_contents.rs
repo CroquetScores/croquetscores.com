@@ -35,6 +35,10 @@ pub struct PlayerForApps {
     pub handicap: Option<String>,
     /// What they represent, or nothing where they represent nothing.
     pub representing: Option<String>,
+    /// Their place in the tournament's order among the players in use, the first being 1: a count,
+    /// and not the order the tournament keeps, which changes when the players are spaced out
+    /// although nobody has moved.
+    pub position: u32,
 }
 
 /// A player of a team, as an app is told of them.
@@ -88,7 +92,7 @@ pub struct TournamentForAppsRead {
     pub changed_at: ReadOnlyDate,
     /// Its competitions in use, in the tournament's order.
     pub competitions: Vec<CompetitionForApps>,
-    /// Its players in use, by name; none where it is played by teams.
+    /// Its players in use, in the tournament's order; none where it is played by teams.
     pub players: Vec<PlayerForApps>,
     /// Its teams in use, in the tournament's order; none where it is not played by teams.
     pub teams: Vec<TeamForApps>,
