@@ -395,14 +395,6 @@ Feature: The rankings tab of a tournament's page
       When the rankings of "Spring Open" are opened
       Then the change to "K. Aiton" was made on "2026-12-14"
 
-    Scenario: A player with no world ranking name before is said to have had none
-      Given the player is to have the world ranking name ""
-      And "organiser@example.com" has added the player "Kay Third" to "Spring Open"
-      And the association croquet list names "Keith Aitken" as the number 7
-      And the site has refreshed the association croquet names
-      When the rankings of "Spring Open" are opened
-      Then the change to "Kay Third" was from no world ranking name
-
     Scenario: A manager's change of a world ranking name is not listed
       Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
       And "organiser@example.com" has changed the world ranking name of "K. Aiton" in "Spring Open" to "Keith Aitken"

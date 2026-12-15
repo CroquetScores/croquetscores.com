@@ -8,8 +8,7 @@ Feature: The world ranking names the site changed in a tournament
   ranking name changed could otherwise only guess who changed it. Each is
   told by the player, as they are called now, since that is who a reader
   knows them as; their world ranking name before and after; and the moment
-  it was made. A player with no world ranking name before is told as having
-  had none.
+  it was made.
 
   They are told from the events the tournament has recorded, as everything
   else about it is, so a tournament rebuilt from its stream tells the same
@@ -73,13 +72,6 @@ Feature: The world ranking names the site changed in a tournament
       Given the tournament is rebuilt from the stream
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
       Then the tournament tells 1 world ranking rename
-
-    Scenario: A player with no world ranking name before is told as having had none
-      Given the player is to have no world ranking name
-      And the player "Chris Third" was added to it
-      And the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" was followed
-      When the tournament is rebuilt from the stream
-      Then the second world ranking rename was from no world ranking name
 
     Scenario: A player renamed since is told by the name they have now
       Given the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" was followed
