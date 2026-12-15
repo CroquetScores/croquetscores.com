@@ -1698,6 +1698,28 @@ fn what_it_recorded_was_caused_by(world: &mut Tournaments, account: String) {
     );
 }
 
+/// Checks that nothing the tournament recorded holds `words`, either as JSON, which is how an event
+/// is kept, or as a log shows it.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something it recorded contains
+/// `words`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "what it recorded does not contain {string}")]
+fn what_it_recorded_does_not_contain(world: &mut Tournaments, words: String) {
+    let recorded = world.tournament().recorded();
+    assert!(!recorded.is_empty(), "it recorded nothing");
+    for event in recorded {
+        for written in [event.data().to_string(), format!("{event:?}")] {
+            assert!(!written.contains(&words), "it recorded {written}");
+        }
+    }
+}
+
 /// Checks that the tournament is known by the id `id`.
 ///
 /// # Panics

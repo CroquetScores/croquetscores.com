@@ -14,6 +14,7 @@ pub mod add_team;
 pub mod add_team_player;
 pub mod add_test;
 pub mod addresses_of_website;
+pub mod anonymise_players;
 pub mod archive_competition;
 pub mod archive_player;
 pub mod archive_team;

@@ -7,8 +7,9 @@ use super::state::same_name;
 use super::state::same_player;
 use crate::accounts::asker::Asker;
 use crate::events::{
-    Event, Number, TournamentPlayerAdded, TournamentPlayerArchived, TournamentPlayerMoved,
-    TournamentPlayerRestored, TournamentPlayerUpdated, TournamentPlayersSpacedOut,
+    Event, Number, TournamentPlayerAdded, TournamentPlayerAnonymised, TournamentPlayerArchived,
+    TournamentPlayerMoved, TournamentPlayerRestored, TournamentPlayerUpdated,
+    TournamentPlayersSpacedOut,
 };
 use crate::read_only_date::ReadOnlyDate;
 use crate::text::Slug;
@@ -342,6 +343,39 @@ impl Tournament {
             occurred_at: at.to_iso_string(),
             player_id: id.to_string(),
         }));
+        Ok(())
+    }
+
+    /// That the player `id` is anonymised: called, found and known in the world rankings by what
+    /// an anonymised player is, from their id, and nothing else about them changed
+    /// (`anonymise_player.feature`). What is recorded holds nothing of the person. Who may ask is
+    /// the application's to say, since it is nobody the tournament knows of. An archived player,
+    /// and a player of an archived tournament, is anonymised all the same, since archiving keeps a
+    /// name and this takes it away. Anonymising one who is anonymised records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NoSuchPlayer` where there is no such player.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
+    pub fn anonymise_player(
+        &mut self,
+        id: &TournamentPlayerId,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        if self.player_found(id)?.anonymised() {
+            return Ok(());
+        }
+        self.record(Event::TournamentPlayerAnonymised(
+            TournamentPlayerAnonymised {
+                created_by: by.account().to_string(),
+                occurred_at: at.to_iso_string(),
+                player_id: id.to_string(),
+            },
+        ));
         Ok(())
     }
 

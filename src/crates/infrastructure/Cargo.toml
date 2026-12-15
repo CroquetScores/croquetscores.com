@@ -47,6 +47,11 @@ name = "croquetscores-ssh"
 path = "src/bin/ssh.rs"
 
 [[test]]
+name = "player_event_anonymising"
+path = "../../../specs/infrastructure/player_event_anonymising.steps.rs"
+harness = false
+
+[[test]]
 name = "account_keys"
 path = "../../../specs/infrastructure/account_keys.steps.rs"
 harness = false
@@ -874,6 +879,11 @@ harness = false
 [[test]]
 name = "remove_manager"
 path = "../../../specs/application/operations/tournaments/remove_manager.steps.rs"
+harness = false
+
+[[test]]
+name = "anonymise_players"
+path = "../../../specs/application/operations/tournaments/anonymise_players.steps.rs"
 harness = false
 
 [[test]]

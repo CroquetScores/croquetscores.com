@@ -80,6 +80,9 @@ use croquetscores_application::operations::tournaments::add_test::{
     AddTestHandler, AddTestValidator,
 };
 use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::anonymise_players::{
+    AnonymisePlayersHandler, AnonymisePlayersValidator,
+};
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetitionHandler;
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayerHandler;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
@@ -863,6 +866,12 @@ pub(super) fn register_roles_and_events(mediator: &mut Mediator, parts: &Tournam
         ))
         .expect("registered");
     mediator
+        .handle_command(AnonymisePlayersHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
         .handle_command(RemoveNotableStatusHandler::new(
             Arc::clone(&parts.with.tournaments),
             Arc::clone(&parts.with.accounts),
@@ -1184,6 +1193,9 @@ pub(super) fn register_tournament_validators(validating: &ValidationBehaviour) {
         .expect("registered");
     validating
         .register_command(AddPairValidator)
+        .expect("registered");
+    validating
+        .register_command(AnonymisePlayersValidator)
         .expect("registered");
     validating
         .register_command(MovePlayerValidator)
