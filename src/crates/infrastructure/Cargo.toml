@@ -747,6 +747,11 @@ path = "../../../specs/application/operations/tournaments/games_for_apps.steps.r
 harness = false
 
 [[test]]
+name = "players_for_apps"
+path = "../../../specs/application/operations/tournaments/players_for_apps.steps.rs"
+harness = false
+
+[[test]]
 name = "games_of_tournament"
 path = "../../../specs/application/operations/tournaments/games_of_tournament.steps.rs"
 harness = false

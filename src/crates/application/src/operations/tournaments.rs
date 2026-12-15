@@ -50,6 +50,7 @@ pub mod move_team_player;
 pub mod outcome_of_match;
 pub mod placings_of_block;
 pub mod player_of_website;
+pub mod players_for_apps;
 pub mod players_of_team;
 pub mod players_of_tournament;
 pub mod public_block_of_tournament;

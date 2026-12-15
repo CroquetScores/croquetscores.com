@@ -63,7 +63,13 @@ Responde com `countries`, cada um com `code` (como `au`), `name` e `regions`, ca
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Diz o `name`, o `kind`, o `href`, a `uri` e o `changedAt` da competição, e onde a API fala de seus jogos (`games`) e, para um bloco e um suíço, que são os únicos que as têm, de sua classificação (`standings`).
+Diz o `name`, o `kind`, o `href`, a `uri` e o `changedAt` da competição, e onde a API fala de seus jogos (`games`), de seus jogadores (`players`), o que um teste não diz porque seus jogadores são os de suas equipes, e, para um bloco e um suíço, que são os únicos que as têm, de sua classificação (`standings`).
+
+## Os jogadores de uma competição {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Diz a competição e `players`, cada jogador e bye na ordem da competição, que numa eliminatória é o seu chaveamento. Cada um diz seu `place`, sendo o primeiro 1, contando jogadores retirados e byes; `id`, seu id na competição; `bye`, se é um bye; `tournamentPlayerId` e `name` (`null` para um bye); `withdrawn`; e `order`. Todo bye tem o mesmo id, então é sua `order` que o identifica para as [ações sobre os jogadores de uma competição](post-endpoints.md#competition-player-actions).
 
 ## A classificação de um bloco ou de um suíço {#standings}
 

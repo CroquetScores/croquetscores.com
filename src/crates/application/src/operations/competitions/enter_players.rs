@@ -210,6 +210,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayersHandler<E> {
                         &mut managed.competition,
                         &id,
                         &player,
+                        None,
                         &managed.told,
                         managed.by.account(),
                         at,

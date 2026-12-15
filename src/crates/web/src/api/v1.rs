@@ -26,8 +26,8 @@
 //! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
 //! which countries there are and the regions of each (countries.rs), which sports the site offers
 //! (sports.rs), which formats a tournament may be played in (formats.rs), a tournament, its
-//! competitions, its players and its teams (tournament.rs), one of its competitions, its games and
-//! its standings (competition.rs), which tournaments have been archived (archived.rs), which
+//! competitions, its players and its teams (tournament.rs), one of its competitions, its games, its
+//! players and its standings (competition.rs), which tournaments have been archived (archived.rs), which
 //! tournaments have come into another year (`changed_year.rs`), and the players the world rankings
 //! know of each sport (`world_ranking_players.rs`) with the games of each
 //! (`world_ranking_player_games.rs`).
@@ -258,7 +258,9 @@ fn competition_change_routes() -> Router<Arc<Mediator>> {
         ))
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/players"),
-            counted_only_by(post(competition_players::enter_player)),
+            counted_only_by(
+                get(competition::players).post(competition_players::enter_player),
+            ),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/games"),

@@ -128,6 +128,7 @@ use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
 use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::players_for_apps::PlayersForAppsHandler;
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
@@ -669,6 +670,15 @@ pub(super) fn register_public_competitions(mediator: &mut Mediator, parts: &Tour
         .expect("registered");
     mediator
         .handle_query(GamesForAppsHandler::new(
+            Arc::clone(&parts.postgres.kept.tournament_contents) as _,
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersForAppsHandler::new(
             Arc::clone(&parts.postgres.kept.tournament_contents) as _,
             Arc::new(TournamentPages::new(Arc::clone(
                 &parts.postgres.kept.unit_of_work,

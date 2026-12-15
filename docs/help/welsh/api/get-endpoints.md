@@ -63,7 +63,13 @@ Mae'n ateb gyda `countries`, pob un â `code` (fel `au`), `name` a `regions`, po
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-Mae'n dweud `name`, `kind`, `href`, `uri` a `changedAt` y gystadleuaeth, a ble mae'r API yn sôn am ei gemau (`games`) ac, ar gyfer bloc a Swistir, sef yr unig rai sydd â hi, am ei safleoedd (`standings`).
+Mae'n dweud `name`, `kind`, `href`, `uri` a `changedAt` y gystadleuaeth, a ble mae'r API yn sôn am ei gemau (`games`), am ei chwaraewyr (`players`), nad yw prawf yn ei ddweud gan mai chwaraewyr ei dimau yw ei chwaraewyr, ac, ar gyfer bloc a Swistir, sef yr unig rai sydd â hi, am ei safleoedd (`standings`).
+
+## Chwaraewyr cystadleuaeth {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+Mae'n dweud y gystadleuaeth, a `players`, pob chwaraewr a bye yn nhrefn y gystadleuaeth, sef ei dynnu mewn cnoc-owt. Mae pob un yn dweud ei `place`, gyda'r cyntaf yn 1, gan gyfrif chwaraewyr sydd wedi tynnu'n ôl a byes; `id`, ei id yn y gystadleuaeth; `bye`, a yw'n bye; `tournamentPlayerId` ac `name` (`null` ar gyfer bye); `withdrawn`; ac `order`. Mae gan bob bye yr un id, felly ei `order` sy'n ei enwi i'r [gweithredoedd ar chwaraewyr cystadleuaeth](post-endpoints.md#competition-player-actions).
 
 ## Safleoedd bloc neu Swistir {#standings}
 

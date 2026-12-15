@@ -63,7 +63,13 @@
 
 `GET /api/v1/tournaments/{id}/competitions/{id}`
 
-بتقول `name` و`kind` و`href` و`uri` و`changedAt` للمسابقة، وفين الـ API بتتكلم عن ألعابها (`games`) وللبلوك والسويسري، اللي هما الوحيدين اللي عندهم ترتيب، عن ترتيبها (`standings`).
+بتقول `name` و`kind` و`href` و`uri` و`changedAt` للمسابقة، وفين الـ API بتتكلم عن ألعابها (`games`)، وعن لاعبينها (`players`)، واللي الاختبار مابيقولهاش لأن لاعبينه هما لاعبين فرقه، وللبلوك والسويسري، اللي هما الوحيدين اللي عندهم ترتيب، عن ترتيبها (`standings`).
+
+## لاعبين المسابقة {#competition-players}
+
+`GET /api/v1/tournaments/{id}/competitions/{id}/players`
+
+بتقول المسابقة، و`players`، كل لاعب وكل bye بترتيب المسابقة، اللي في خروج المغلوب هو القرعة بتاعته. كل واحد بيقول `place` بتاعه، والأول هو 1، والعدّ بيشمل اللاعبين المنسحبين والـ byes؛ و`id`، الـ id بتاعه في المسابقة؛ و`bye`، هل هو bye؛ و`tournamentPlayerId` و`name` (`null` للـ bye)؛ و`withdrawn`؛ و`order`. كل bye له نفس الـ id، فالـ `order` بتاعه هو اللي بيحدده لـ[الإجراءات على لاعبين المسابقة](post-endpoints.md#competition-player-actions).
 
 ## ترتيب بلوك أو سويسري {#standings}
 

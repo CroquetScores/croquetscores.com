@@ -101,11 +101,17 @@ La suben o la bajan un lugar en la lista del torneo, o la archivan, o la restaur
 
 Inscribe en la competición a uno de los jugadores del torneo. Recibe `player`, la parte del id del jugador del torneo que va después de `tournament-player/`. Responde `201` con `id`, que es el id del jugador en la competición y no en el torneo.
 
+Un bye de una eliminatoria se inscribe enviando `player` como `00000000-0000-0000-0000-000000000000`.
+
+También puede recibir `place`, un número entero desde 1: el jugador o bye se pone en ese lugar del orden de la competición, y quien estaba allí y todos los que van después pasan un lugar más atrás. Sin él, un jugador va donde lo pone su orden en el torneo y un bye va el último. Un lugar que no es un número entero desde 1 se rechaza con `Request.Invalid`, y un lugar más allá del que sigue al último inscrito con `Competition.NoSuchPlace`. Para hacer un cuadro exactamente como debe ser, inscribe a cada jugador y bye en orden, cada uno con su lugar.
+
 ### Mover, retirar, reincorporar o quitar a un jugador {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@ Inscribe en la competición a uno de los jugadores del torneo. Recibe `player`, 
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-Suben o bajan a un jugador un lugar, lo retiran, deshacen su retirada o lo sacan de la competición. El `player` es la parte de su id en la competición que va después de `competition-player/`. No reciben cuerpo y responden `204`.
+Suben o bajan a un jugador un lugar, lo ponen en otro lugar, lo retiran, deshacen su retirada o lo sacan de la competición. El `player` es la parte de su id en la competición que va después de `competition-player/`. No reciben cuerpo y responden `204`.
+
+`move` pone al jugador o bye en el lugar que dice `place`, un número entero desde 1, contando cada jugador y bye en el orden de la competición, los jugadores retirados también, tal como los listan [los jugadores de la competición](get-endpoints.md#competition-players). Un lugar que no es un número entero desde 1 se rechaza con `Request.Invalid`, y un lugar más allá del último con `Competition.NoSuchPlace`.
 
 Todo bye de una competición tiene el mismo id, así que un bye se distingue por `order`, un número entero que se añade a la dirección como `?order=2`. Cualquier otra cosa se rechaza con `Request.Invalid`.
 

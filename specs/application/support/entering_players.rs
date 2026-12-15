@@ -15,6 +15,15 @@ use cucumber::{given, then, when};
 use crate::accounts::Accounts;
 use crate::adding_competitions::round_index;
 
+/// The place a word names, the first being 1, as a competition's order counts its places.
+///
+/// # Panics
+///
+/// Where `word` is not first to fifth, as `round_index` says.
+pub(crate) fn place_counted(word: &str) -> i64 {
+    i64::try_from(round_index(word)).expect("a place of five at most") + 1
+}
+
 impl Accounts {
     /// The tournament player `name`, as their id is written, unless the scenario wrote another; a
     /// bye is the tournament player whose every digit is 0.
@@ -46,7 +55,8 @@ impl Accounts {
     }
 
     /// Sends an entering of `player`, or of a bye where it is `None`, in `competition`, as
-    /// `account`, at the scenario's moment, and keeps what it was answered with.
+    /// `account`, at the scenario's moment, in the place `place` where it says one, and keeps what
+    /// it was answered with.
     ///
     /// # Panics
     ///
@@ -54,11 +64,18 @@ impl Accounts {
     /// called `competition` or no player called `player`, the application's tournaments are not
     /// stood up, reading the tournament's events fails, or the mediator panics on the entering.
     /// Where `player_asked_about` does, as it says.
-    async fn enter_in(&mut self, account: &str, player: Option<&str>, competition: &str) {
+    async fn enter_in(
+        &mut self,
+        account: &str,
+        player: Option<&str>,
+        competition: &str,
+        place: Option<i64>,
+    ) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(competition).await;
         let player = self.player_asked_about(player).await;
-        let command = EnterPlayer::new(account, &tournament, &competition, &player, self.moment());
+        let command = EnterPlayer::new(account, &tournament, &competition, &player, self.moment())
+            .in_place(place);
         let outcome = self.mediator().send(command).await;
         self.tournaments.competition_player_entered = self.answered_or_refused(outcome);
     }
@@ -179,7 +196,7 @@ impl Accounts {
 async fn has_entered(world: &mut Accounts, address: String, name: String, competition: String) {
     let account = world.account_id_for(&address);
     world
-        .enter_in(account.value(), Some(&name), &competition)
+        .enter_in(account.value(), Some(&name), &competition, None)
         .await;
     assert_eq!(world.failure, None, "Entering the player was refused.");
 }
@@ -196,7 +213,9 @@ async fn has_entered(world: &mut Accounts, address: String, name: String, compet
 #[given(expr = "{string} has entered a bye in {string}")]
 async fn has_entered_a_bye(world: &mut Accounts, address: String, competition: String) {
     let account = world.account_id_for(&address);
-    world.enter_in(account.value(), None, &competition).await;
+    world
+        .enter_in(account.value(), None, &competition, None)
+        .await;
     assert_eq!(world.failure, None, "Entering the bye was refused.");
 }
 
@@ -216,7 +235,7 @@ async fn has_entered_a_bye(world: &mut Accounts, address: String, competition: S
 async fn enters(world: &mut Accounts, address: String, name: String, competition: String) {
     let account = world.account_id_for(&address);
     world
-        .enter_in(account.value(), Some(&name), &competition)
+        .enter_in(account.value(), Some(&name), &competition, None)
         .await;
 }
 
@@ -231,7 +250,9 @@ async fn enters(world: &mut Accounts, address: String, name: String, competition
 #[when(expr = "the reader signed in to that account enters the player {string} in {string}")]
 async fn that_account_enters(world: &mut Accounts, name: String, competition: String) {
     let account = world.account_held();
-    world.enter_in(&account, Some(&name), &competition).await;
+    world
+        .enter_in(&account, Some(&name), &competition, None)
+        .await;
 }
 
 /// Enters the player `name` in `competition`, as the account written as `written`.
@@ -251,7 +272,9 @@ async fn the_account_written_as_enters(
     name: String,
     competition: String,
 ) {
-    world.enter_in(&written, Some(&name), &competition).await;
+    world
+        .enter_in(&written, Some(&name), &competition, None)
+        .await;
 }
 
 /// The player the scenario said was asked about, written as it said.
@@ -272,7 +295,9 @@ async fn enters_the_player_asked_about(world: &mut Accounts, address: String, co
         "No player has been asked about."
     );
     let account = world.account_id_for(&address);
-    world.enter_in(account.value(), None, &competition).await;
+    world
+        .enter_in(account.value(), None, &competition, None)
+        .await;
 }
 
 /// Enters a bye in `competition`.
@@ -286,7 +311,62 @@ async fn enters_the_player_asked_about(world: &mut Accounts, address: String, co
 #[when(expr = "the reader signed in to the account for {string} enters a bye in {string}")]
 async fn enters_a_bye(world: &mut Accounts, address: String, competition: String) {
     let account = world.account_id_for(&address);
-    world.enter_in(account.value(), None, &competition).await;
+    world
+        .enter_in(account.value(), None, &competition, None)
+        .await;
+}
+
+/// Enters a bye in the place `place` of `competition`.
+///
+/// # Panics
+///
+/// Where `place` is not first to fifth, or as entering a bye in a competition does. Where `enter_in`
+/// does, as it says.
+#[when(
+    expr = "the reader signed in to the account for {string} enters a bye in the {word} place of {string}"
+)]
+async fn enters_a_bye_in_the_place(
+    world: &mut Accounts,
+    address: String,
+    place: String,
+    competition: String,
+) {
+    let account = world.account_id_for(&address);
+    world
+        .enter_in(
+            account.value(),
+            None,
+            &competition,
+            Some(place_counted(&place)),
+        )
+        .await;
+}
+
+/// Enters the player `name` in the place `place` of `competition`.
+///
+/// # Panics
+///
+/// Where `place` is not first to fifth, or as entering the player in a competition does. Where
+/// `enter_in` does, as it says.
+#[when(
+    expr = "the reader signed in to the account for {string} enters the player {string} in the {word} place of {string}"
+)]
+async fn enters_in_the_place(
+    world: &mut Accounts,
+    address: String,
+    name: String,
+    place: String,
+    competition: String,
+) {
+    let account = world.account_id_for(&address);
+    world
+        .enter_in(
+            account.value(),
+            Some(&name),
+            &competition,
+            Some(place_counted(&place)),
+        )
+        .await;
 }
 
 // What came of it --------------------------------------------------------------------------------

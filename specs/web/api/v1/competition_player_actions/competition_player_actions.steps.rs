@@ -6,7 +6,7 @@ use reqwest::Method;
 use serde_json::Value;
 
 use crate::api_site_advantage_api_scene::within;
-use crate::api_v1_api_of_apps::{answered, told};
+use crate::api_v1_api_of_apps::{answered, asked, told};
 use crate::api_v1_permissions_permissions::bare;
 use crate::support::control::encoded;
 use crate::support::ids::part_of;
@@ -117,6 +117,118 @@ async fn the_player_is_with_the_order(
             "/api/v1",
         ),
         encoded(&order)
+    );
+    told(world, Method::POST, &path, None).await;
+}
+
+// Moving to a place ---------------------------------------------------------------------------
+
+fn place_named(ordinal: &str) -> u8 {
+    match ordinal {
+        "first" => 1,
+        "second" => 2,
+        "third" => 3,
+        "fourth" => 4,
+        "fifth" => 5,
+        _ => unreachable!("the step's pattern allows no other"),
+    }
+}
+
+// The address that moves the player to a place, with the place as it was typed, or none.
+fn move_of(
+    world: &WebWorld,
+    player: &str,
+    competition: &str,
+    tournament: &str,
+    place: Option<&str>,
+) -> String {
+    let address = address_of(world, player, competition, tournament, "move", "/api/v1");
+    match place {
+        Some(place) => format!("{address}?place={}", encoded(place)),
+        None => address,
+    }
+}
+
+#[given(
+    regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+#[when(
+    regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+async fn the_player_is_put_in_the_place(
+    world: &mut WebWorld,
+    player: String,
+    competition: String,
+    tournament: String,
+    ordinal: String,
+) {
+    let place = place_named(&ordinal).to_string();
+    let path = move_of(world, &player, &competition, &tournament, Some(&place));
+    told(world, Method::POST, &path, None).await;
+}
+
+#[when(expr = "the player {string} in {string} of {string} is put in the place {string}")]
+async fn the_player_is_put_in_the_place_written(
+    world: &mut WebWorld,
+    player: String,
+    competition: String,
+    tournament: String,
+    place: String,
+) {
+    let path = move_of(world, &player, &competition, &tournament, Some(&place));
+    told(world, Method::POST, &path, None).await;
+}
+
+#[when(expr = "the player {string} in {string} of {string} is put in no place")]
+async fn the_player_is_put_in_no_place(
+    world: &mut WebWorld,
+    player: String,
+    competition: String,
+    tournament: String,
+) {
+    let path = move_of(world, &player, &competition, &tournament, None);
+    told(world, Method::POST, &path, None).await;
+}
+
+// Found as an app finds a bye: by reading the players, with no key, and naming the bye listed by
+// its order, since every bye has the same id.
+#[given(
+    regex = r#"^the bye the API lists in "([^"]*)" of "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+#[when(
+    regex = r#"^the bye the API lists in "([^"]*)" of "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+async fn the_bye_the_api_lists_is_put_in_the_place(
+    world: &mut WebWorld,
+    competition: String,
+    tournament: String,
+    ordinal: String,
+) {
+    let competition_id = world
+        .competitions
+        .get(&within(&tournament, &competition))
+        .unwrap_or_else(|| panic!("No competition {competition}."));
+    let players = format!(
+        "/api/v1/tournaments/{}/competitions/{}/players",
+        bare(world, &tournament),
+        part_of(competition_id)
+    );
+    asked(world, &players, &[]).await;
+    let order = answered(world)
+        .field("players")
+        .and_then(Value::as_array)
+        .and_then(|listed| {
+            listed
+                .iter()
+                .find(|each| each.get("bye") == Some(&Value::Bool(true)))
+        })
+        .and_then(|bye| bye.get("order"))
+        .and_then(Value::as_i64)
+        .expect("The API listed no bye with an order.");
+    let path = format!(
+        "{}/players/00000000-0000-0000-0000-000000000000/move?order={order}&place={}",
+        players.trim_end_matches("/players"),
+        place_named(&ordinal)
     );
     told(world, Method::POST, &path, None).await;
 }

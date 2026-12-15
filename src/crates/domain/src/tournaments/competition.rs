@@ -33,6 +33,7 @@ use crate::tournaments::team_player::TeamPlayerId;
 use crate::tournaments::tournament_player::TournamentPlayerId;
 use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
 use crate::validation::Code;
+use std::cmp::Ordering;
 use std::fmt;
 use std::str::FromStr;
 use value_objects::carry_forward::{CarryForward, CarryForwardCount, CarryForwardCounts};
@@ -169,7 +170,7 @@ pub enum CompetitionError {
     NotDrawnToMeet,
     /// The players of a losers knockout are the losers of the round it takes them from.
     PlayersSetAutomatically,
-    /// The draw has no such place.
+    /// The draw, or the competition's order, has no such place.
     NoSuchPlace,
     /// Only a losers knockout takes its players from another knockout.
     NotALosersKnockout,
@@ -1036,6 +1037,74 @@ impl Competition {
             .expect("spaced out, there is room after the player who has the order"))
     }
 
+    /// That the tournament player `tournament_player` is entered as the player `id` in `place` of
+    /// the competition's order, the first being 1, whatever their order in the tournament: whoever
+    /// was in that place, and everyone after, comes one place later.
+    ///
+    /// # Errors
+    ///
+    /// As `enter_player`, and `Competition.NoSuchPlace` for a place past the one after the last.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `enter_player` says.
+    pub fn enter_player_in_place(
+        &mut self,
+        id: &CompetitionPlayerId,
+        tournament_player: &TournamentPlayerId,
+        place: i64,
+        told: &CompetitionType,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<(), CompetitionError> {
+        Self::refuse_when_set_automatically(told)?;
+        self.refuse_once_draw_fixed(told)?;
+        if self
+            .players()
+            .iter()
+            .any(|player| player.tournament_player() == tournament_player)
+        {
+            return Err(CompetitionError::PlayerAlreadyEntered);
+        }
+        self.refuse_once_draw_full(told)?;
+        let order = self.order_for_place(place, by, at)?;
+        self.record(Event::CompetitionPlayerEntered(CompetitionPlayerEntered {
+            created_by: by.to_string(),
+            occurred_at: at.to_iso_string(),
+            player_id: id.to_string(),
+            tournament_player_id: tournament_player.to_string(),
+            order: Number::from(order),
+        }));
+        Ok(())
+    }
+
+    // The order an entry entered in `place` is given: just before whoever has that place now, or
+    // after every entry where the place is the one after the last. A draw has no gaps, so a place
+    // further on than that is refused. Spaced out first where there is no room.
+    fn order_for_place(
+        &mut self,
+        place: i64,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<i64, CompetitionError> {
+        let entries = self.all_players().len();
+        let index = usize::try_from(place)
+            .ok()
+            .and_then(|place| place.checked_sub(1))
+            .filter(|index| *index <= entries)
+            .ok_or(CompetitionError::NoSuchPlace)?;
+        if index == entries {
+            return Ok(self.order_after_every_player());
+        }
+        if let Some(order) = self.order_past_at(index, Direction::Up) {
+            return Ok(order);
+        }
+        self.space_out(by, at)?;
+        Ok(self
+            .order_past_at(index, Direction::Up)
+            .expect("spaced out, there is room before the one in the place"))
+    }
+
     // The order past the player or bye at `index` in the order all of them are in, in the direction
     // given, counting every one, withdrawn or not. By place, since spacing out changes the orders and
     // not the places.
@@ -1048,7 +1117,8 @@ impl Competition {
         order_past(&orders, index, direction)
     }
 
-    /// That a bye is entered in a knockout, after the highest order there is.
+    /// That a bye is entered in a knockout, after the highest order there is: last, unless a place
+    /// is given, as `enter_bye_in_place` takes one.
     ///
     /// # Errors
     ///
@@ -1072,6 +1142,41 @@ impl Competition {
         self.refuse_once_draw_fixed(told)?;
         self.refuse_once_draw_full(told)?;
         let order = self.order_after_every_player();
+        self.record(Event::CompetitionPlayerEntered(CompetitionPlayerEntered {
+            created_by: by.to_string(),
+            occurred_at: at.to_iso_string(),
+            player_id: CompetitionPlayerId::bye().to_string(),
+            tournament_player_id: TournamentPlayerId::bye().to_string(),
+            order: Number::from(order),
+        }));
+        Ok(())
+    }
+
+    /// That a bye is entered in a knockout in `place` of the competition's order, the first being 1:
+    /// whoever was in that place, and everyone after, comes one place later.
+    ///
+    /// # Errors
+    ///
+    /// As `enter_bye`, and `Competition.NoSuchPlace` for a place past the one after the last.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `enter_bye` says, and once they are spaced out there is room to enter
+    /// into.
+    pub fn enter_bye_in_place(
+        &mut self,
+        place: i64,
+        told: &CompetitionType,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<(), CompetitionError> {
+        if !told.is_knockout() {
+            return Err(CompetitionError::ByeOutsideKnockout);
+        }
+        Self::refuse_when_set_automatically(told)?;
+        self.refuse_once_draw_fixed(told)?;
+        self.refuse_once_draw_full(told)?;
+        let order = self.order_for_place(place, by, at)?;
         self.record(Event::CompetitionPlayerEntered(CompetitionPlayerEntered {
             created_by: by.to_string(),
             occurred_at: at.to_iso_string(),
@@ -1188,6 +1293,113 @@ impl Competition {
         Self::refuse_when_set_automatically(told)?;
         self.refuse_once_draw_fixed(told)?;
         let Some((from, to)) = self.moved_target(order, direction, by, at)? else {
+            return Ok(());
+        };
+        self.record(Event::CompetitionByeMoved(CompetitionByeMoved {
+            created_by: by.to_string(),
+            occurred_at: at.to_iso_string(),
+            from_order: Number::from(from),
+            order: Number::from(to),
+        }));
+        Ok(())
+    }
+
+    // Where the player or bye at `mover` goes when put in `place`, the first being 1, counting every
+    // entry, byes and withdrawn ones included, since a withdrawn player keeps their place in a
+    // knockout's draw and an app reads the places so. It goes just past whoever is in that place
+    // now, as a move up or down past them would put it. Returns the order it is at (which spacing
+    // out may have changed) and the order it goes to, or nothing where it is in that place already.
+    fn placed_target(
+        &mut self,
+        mover: i64,
+        place: i64,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<Option<(i64, i64)>, CompetitionError> {
+        let all = self.all_players();
+        let target = usize::try_from(place)
+            .ok()
+            .and_then(|place| place.checked_sub(1))
+            .filter(|index| *index < all.len())
+            .ok_or(CompetitionError::NoSuchPlace)?;
+        let Some(mover_index) = all.iter().position(|player| player.order() == mover) else {
+            return Ok(None);
+        };
+        let direction = match target.cmp(&mover_index) {
+            Ordering::Less => Direction::Up,
+            Ordering::Greater => Direction::Down,
+            Ordering::Equal => return Ok(None),
+        };
+        if let Some(to) = self.order_past_at(target, direction) {
+            return Ok(Some((mover, to)));
+        }
+        self.space_out(by, at)?;
+        let from = self.all_players()[mover_index].order();
+        let to = self
+            .order_past_at(target, direction)
+            .expect("spaced out, there is room to move into");
+        Ok(Some((from, to)))
+    }
+
+    /// That the player `id` is put in `place` of the competition's order, the first being 1,
+    /// counting every entry: just before whoever is there where that is higher up, just after them
+    /// where it is lower down. Putting a player in the place they have records nothing.
+    ///
+    /// # Errors
+    ///
+    /// As `move_player`, and `Competition.NoSuchPlace` for a place the competition has no entry in.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `move_player` says.
+    pub fn place_player(
+        &mut self,
+        id: &CompetitionPlayerId,
+        place: i64,
+        told: &CompetitionType,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<(), CompetitionError> {
+        let player = self.player_found(id)?;
+        player.ensure_movable()?;
+        let order = player.order();
+        Self::refuse_when_set_automatically(told)?;
+        self.refuse_once_draw_fixed(told)?;
+        let Some((_, to)) = self.placed_target(order, place, by, at)? else {
+            return Ok(());
+        };
+        self.record(Event::CompetitionPlayerMoved(CompetitionPlayerMoved {
+            created_by: by.to_string(),
+            occurred_at: at.to_iso_string(),
+            player_id: id.to_string(),
+            order: Number::from(to),
+        }));
+        Ok(())
+    }
+
+    /// That the bye with the order `order` is put in `place`, as a player is.
+    ///
+    /// # Errors
+    ///
+    /// As `move_bye`, and `Competition.NoSuchPlace` for a place the competition has no entry in.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `move_bye` says.
+    pub fn place_bye(
+        &mut self,
+        order: i64,
+        place: i64,
+        told: &CompetitionType,
+        by: &AccountId,
+        at: ReadOnlyDate,
+    ) -> Result<(), CompetitionError> {
+        if !self.root.state().byes.contains(&order) {
+            return Err(CompetitionError::NoSuchPlayer);
+        }
+        Self::refuse_when_set_automatically(told)?;
+        self.refuse_once_draw_fixed(told)?;
+        let Some((from, to)) = self.placed_target(order, place, by, at)? else {
             return Ok(());
         };
         self.record(Event::CompetitionByeMoved(CompetitionByeMoved {

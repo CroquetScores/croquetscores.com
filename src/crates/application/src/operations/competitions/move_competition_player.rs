@@ -1,4 +1,5 @@
-//! Moving one of a competition's players up or down a place among those who have not withdrawn.
+//! Moving one of a competition's players up or down a place among those who have not withdrawn, or
+//! straight to a place in the competition's order.
 //! Called so, rather than moving a player, so that it is not taken for moving a tournament's
 //! player, which puts the player in the tournament's order and not in a competition's.
 
@@ -28,7 +29,7 @@ use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_by,
 };
 
-/// Moving one of a competition's players up or down a place.
+/// Moving one of a competition's players up or down a place, or to a place.
 #[derive(Debug)]
 pub struct MoveCompetitionPlayer {
     stamp: Stamp,
@@ -40,10 +41,38 @@ pub struct MoveCompetitionPlayer {
     pub competition: String,
     /// The player, as their id in the competition is written.
     pub player: String,
-    /// Which way they are moved: `up` or `down`, and nothing else, as it was written.
+    /// Which way they are moved: `up`, `down` or `to` a place, and nothing else, as it was
+    /// written.
     pub direction: String,
     /// Where the player is a bye, its order in the competition, since every bye has the same id.
     pub bye_order: Option<i64>,
+    /// The place they are moved to, the first being 1, counting every entry, byes and withdrawn
+    /// players among them. Read only where the way is `to`: up and down need none, and a place
+    /// sent with them says nothing of where they go.
+    pub place: Option<i64>,
+}
+
+/// The way a competition's player is moved: a place up or down, or to a place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Way {
+    By(Direction),
+    To(i64),
+}
+
+// The way `command` says, or the code of the rule it breaks: a way that is none of up, down and
+// to, or to with no place said.
+fn way_of(command: &MoveCompetitionPlayer) -> Result<Way, &'static str> {
+    if command.direction == "to" {
+        return command
+            .place
+            .map(Way::To)
+            .ok_or("MoveCompetitionPlayer.NoSuchPlace");
+    }
+    command
+        .direction
+        .parse::<Direction>()
+        .map(Way::By)
+        .map_err(|_| "MoveCompetitionPlayer.NoSuchDirection")
 }
 
 impl MoveCompetitionPlayer {
@@ -67,7 +96,14 @@ impl MoveCompetitionPlayer {
             player: player.into(),
             direction: direction.into(),
             bye_order,
+            place: None,
         }
+    }
+
+    /// The same moving, to the place `place`, which a move `to` a place reads.
+    #[must_use]
+    pub fn to_place(self, place: Option<i64>) -> Self {
+        Self { place, ..self }
     }
 }
 
@@ -79,8 +115,9 @@ impl Command for MoveCompetitionPlayer {
     }
 }
 
-/// Asked on the way in: that the way to move is up or down, as the field `direction`, read as
-/// moving a team reads it.
+/// Asked on the way in: that the way to move is up or down, read as moving a team reads it, or to
+/// a place, as the field `direction`; and that a move to a place says the place, as the field
+/// `place`.
 #[derive(Debug, Default)]
 pub struct MoveCompetitionPlayerValidator;
 
@@ -88,13 +125,16 @@ impl CommandValidator for MoveCompetitionPlayerValidator {
     type Command = MoveCompetitionPlayer;
 
     fn validate(&self, command: &MoveCompetitionPlayer) -> Vec<BrokenRule> {
-        if command.direction.parse::<Direction>().is_ok() {
-            Vec::new()
-        } else {
-            vec![BrokenRule {
-                code: "MoveCompetitionPlayer.NoSuchDirection",
-                fields: vec!["direction".into()],
-            }]
+        match way_of(command) {
+            Ok(_) => Vec::new(),
+            Err(code) => vec![BrokenRule {
+                code,
+                fields: vec![if code == "MoveCompetitionPlayer.NoSuchPlace" {
+                    "place".into()
+                } else {
+                    "direction".into()
+                }],
+            }],
         }
     }
 }
@@ -143,7 +183,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for MoveCompetitionPlayerHandl
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
     /// practice: only where `CompetitionPlayerId::bye`, `Competition::move_bye`,
-    /// `Competition::move_player` or `competition_managed_by` does, and each says why it does not.
+    /// `Competition::move_player`, `Competition::place_bye`, `Competition::place_player` or
+    /// `competition_managed_by` does, and each says why it does not.
     async fn handle(&self, command: &MoveCompetitionPlayer) -> Result<(), Failure> {
         let mut managed = competition_managed_by(
             &self.tournaments,
@@ -163,12 +204,12 @@ impl<E: EventStore<Event = Event>> CommandHandler for MoveCompetitionPlayerHandl
                 "The player asked about is not a competition player's id.",
             )
         })?;
-        // Up or down, and nothing else, once the validator has let it in; refused as it would have
-        // been where nothing asked first.
-        let direction = command.direction.parse::<Direction>().map_err(|_| {
+        // Up, down or to a place said, and nothing else, once the validator has let it in;
+        // refused as it would have been where nothing asked first.
+        let way = way_of(command).map_err(|code| {
             Refused::new(
-                "MoveCompetitionPlayer.NoSuchDirection",
-                "A competition's player moves up or down.",
+                code,
+                "A competition's player moves up, down, or to the place said.",
             )
         })?;
         let at = command.stamp().requested_at();
@@ -177,15 +218,41 @@ impl<E: EventStore<Event = Event>> CommandHandler for MoveCompetitionPlayerHandl
             let Some(order) = command.bye_order else {
                 return Err(as_refusal(CompetitionError::NoSuchPlayer).into());
             };
-            managed
-                .competition
-                .move_bye(order, direction, &managed.told, managed.by.account(), at)
+            match way {
+                Way::By(direction) => managed.competition.move_bye(
+                    order,
+                    direction,
+                    &managed.told,
+                    managed.by.account(),
+                    at,
+                ),
+                Way::To(place) => managed.competition.place_bye(
+                    order,
+                    place,
+                    &managed.told,
+                    managed.by.account(),
+                    at,
+                ),
+            }
         } else {
             // A player is named by their own id, which no one else has, so a bye's order sent
             // with it says nothing of them and is not asked about.
-            managed
-                .competition
-                .move_player(&id, direction, &managed.told, managed.by.account(), at)
+            match way {
+                Way::By(direction) => managed.competition.move_player(
+                    &id,
+                    direction,
+                    &managed.told,
+                    managed.by.account(),
+                    at,
+                ),
+                Way::To(place) => managed.competition.place_player(
+                    &id,
+                    place,
+                    &managed.told,
+                    managed.by.account(),
+                    at,
+                ),
+            }
         };
         moved.map_err(as_refusal)?;
         let mut root = AggregateRoot::from(managed.competition);
