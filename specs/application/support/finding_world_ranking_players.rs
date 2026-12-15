@@ -84,13 +84,15 @@ async fn players_include(world: &mut Accounts, sport: String, name: String) {
 }
 
 /// A golf croquet player of the country the scenario says, which is how two of one name are told
-/// apart, put in whether or not a player of that name is there already.
+/// apart, put in whether or not a player of that name is there already. Here for the feature about
+/// listing the players for apps as well, which includes this module, so that the step is defined
+/// once for both.
 ///
 /// # Panics
 ///
 /// Where the application's world ranking players are not stood up, or putting them in fails.
 #[given(regex = r#"^the golf croquet players include "([^"]*)" from "([^"]*)"$"#)]
-async fn golf_croquet_players_include_from(world: &mut Accounts, name: String, country: String) {
+async fn players_include_from(world: &mut Accounts, name: String, country: String) {
     world
         .world_ranking_players_kept()
         .put_in_from(&name, &country)

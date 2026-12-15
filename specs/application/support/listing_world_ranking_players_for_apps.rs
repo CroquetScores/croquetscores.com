@@ -105,19 +105,8 @@ fn place(which: &str) -> usize {
 
 // Players ---------------------------------------------------------------------------------------
 
-/// Puts a golf croquet player called `name` from `country` straight into what keeps them.
-///
-/// # Panics
-///
-/// Where the application's world ranking players are not stood up, or the database cannot be
-/// reached or does not take the change.
-#[given(regex = r#"^the golf croquet players include "([^"]*)" from "([^"]*)"$"#)]
-async fn players_include_from(world: &mut Accounts, name: String, country: String) {
-    world
-        .world_ranking_players_kept()
-        .put_in_from(&name, &country)
-        .await;
-}
+// A golf croquet player from a country is put in by the step `finding_world_ranking_players.rs`
+// defines, which the features about finding players and listing them for apps both include.
 
 /// Changes when the player of `sport` called `name` last changed, straight in what keeps them.
 ///
