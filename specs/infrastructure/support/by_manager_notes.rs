@@ -317,12 +317,16 @@ async fn rebuilt(world: &mut ManagerNotes) {
     let read_model = Arc::clone(&standing.read_model);
     standing
         .unit_of_work
-        .in_transaction(|| async {
-            read_model.clear().await?;
-            for (id, events) in &streams {
-                read_model.rebuild_from_stream(id.value(), events).await?;
-            }
-            Ok(())
+        .in_transaction(|| {
+            // Its writes kept back and sent together, as a rebuild of the read models keeps
+            // them (`rebuild_read_models.feature`).
+            standing.unit_of_work.batching_writes(|| async {
+                read_model.clear().await?;
+                for (id, events) in &streams {
+                    read_model.rebuild_from_stream(id.value(), events).await?;
+                }
+                Ok(())
+            })
         })
         .await
         .expect("rebuilt");

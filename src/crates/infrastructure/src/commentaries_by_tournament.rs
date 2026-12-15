@@ -62,8 +62,11 @@ impl CommentariesByTournament {
     ///
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
-        sqlx::query("truncate commentaries_by_tournament, commentary_comments")
-            .execute(self.unit_of_work.connection()?.get())
+        self.unit_of_work
+            .write(
+                "truncate commentaries_by_tournament, commentary_comments",
+                &[],
+            )
             .await?;
         Ok(())
     }
@@ -120,22 +123,24 @@ impl CommentariesByTournament {
         }
         let Some(row) = row else { return Ok(()) };
         // Never later than now, as projecting keeps them.
-        sqlx::query(
-            "insert into commentaries_by_tournament
+        self.unit_of_work
+            .write(
+                "insert into commentaries_by_tournament
                     (commentary_id, tournament_id, title, slug, writer_id, started_at, changed_at)
              values ($1, $2, $3, $4, $5,
                      least(to_timestamp($6 / 1000.0), now()),
                      least(to_timestamp($7 / 1000.0), now()))",
-        )
-        .bind(stream)
-        .bind(&row.tournament_id)
-        .bind(&row.title)
-        .bind(&row.slug)
-        .bind(&row.writer_id)
-        .bind(row.started_at)
-        .bind(row.changed_at)
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[
+                    stream.into(),
+                    (&row.tournament_id).into(),
+                    (&row.title).into(),
+                    (&row.slug).into(),
+                    (&row.writer_id).into(),
+                    row.started_at.into(),
+                    row.changed_at.into(),
+                ],
+            )
+            .await?;
         Ok(())
     }
 
@@ -146,42 +151,43 @@ impl CommentariesByTournament {
     async fn project_comment(&self, stream: &str, event: &Event) -> Result<(), Failure> {
         match event {
             Event::CommentaryCommentAdded(added) => {
-                sqlx::query(
-                    "insert into commentary_comments
+                self.unit_of_work
+                    .write(
+                        "insert into commentary_comments
                             (commentary_id, comment_id, text, created_at, changed_at)
                      values ($1, $2, $3,
                              least(to_timestamp($4 / 1000.0), now()),
                              least(to_timestamp($4 / 1000.0), now()))
                      on conflict (commentary_id, comment_id) do nothing",
-                )
-                .bind(stream)
-                .bind(&added.comment_id)
-                .bind(&added.text)
-                .bind(millis_of(&added.occurred_at)?)
-                .execute(self.unit_of_work.connection()?.get())
-                .await?;
+                        &[
+                            stream.into(),
+                            (&added.comment_id).into(),
+                            (&added.text).into(),
+                            millis_of(&added.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             Event::CommentaryCommentEdited(edited) => {
-                sqlx::query(
-                    "update commentary_comments
+                self.unit_of_work
+                    .write(
+                        "update commentary_comments
                         set text = $3, changed_at = least(to_timestamp($4 / 1000.0), now())
                       where commentary_id = $1 and comment_id = $2",
-                )
-                .bind(stream)
-                .bind(&edited.comment_id)
-                .bind(&edited.text)
-                .bind(millis_of(&edited.occurred_at)?)
-                .execute(self.unit_of_work.connection()?.get())
-                .await?;
+                        &[
+                            stream.into(),
+                            (&edited.comment_id).into(),
+                            (&edited.text).into(),
+                            millis_of(&edited.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             Event::CommentaryCommentDeleted(deleted) => {
-                sqlx::query(
-                    "delete from commentary_comments where commentary_id = $1 and comment_id = $2",
-                )
-                .bind(stream)
-                .bind(&deleted.comment_id)
-                .execute(self.unit_of_work.connection()?.get())
-                .await?;
+                self.unit_of_work.write(
+"delete from commentary_comments where commentary_id = $1 and comment_id = $2",
+&[stream.into(), (&deleted.comment_id).into()],
+).await?;
             }
             _ => {}
         }
@@ -205,13 +211,12 @@ impl Projection<Event> for CommentariesByTournament {
                 // Set to what the event says, which is what the stream's last change leaves when
                 // the whole stream is given again in order. Its slug is kept, so that every link
                 // to it still finds it.
-                sqlx::query(
-                    "update commentaries_by_tournament set title = $2 where commentary_id = $1",
-                )
-                .bind(stream)
-                .bind(&changed.title)
-                .execute(self.unit_of_work.connection()?.get())
-                .await?;
+                self.unit_of_work
+                    .write(
+                        "update commentaries_by_tournament set title = $2 where commentary_id = $1",
+                        &[stream.into(), (&changed.title).into()],
+                    )
+                    .await?;
             } else if let Some(at) = match event {
                 Event::CommentaryCommentAdded(added) => Some(&added.occurred_at),
                 Event::CommentaryCommentEdited(edited) => Some(&edited.occurred_at),
@@ -221,36 +226,35 @@ impl Projection<Event> for CommentariesByTournament {
                 // changed when a comment was added or edited, and a later moment is kept over an
                 // earlier one whichever comes first. A comment taken away changes nothing a reader
                 // has not already read, so deleting one is not counted, nor is a changed title.
-                sqlx::query(
-                    "update commentaries_by_tournament
+                self.unit_of_work.write(
+"update commentaries_by_tournament
                         set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
                       where commentary_id = $1",
-                )
-                .bind(stream)
-                .bind(millis_of(at)?)
-                .execute(self.unit_of_work.connection()?.get())
-                .await?;
+&[stream.into(), millis_of(at)?.into()],
+).await?;
             } else if let Event::CommentaryStarted(started) = event {
                 // Never later than now, as a read model's moments never are, since an event can
                 // say anything. Safe to run twice: a commentary started again is the row it
                 // already has.
-                sqlx::query(
-                    "insert into commentaries_by_tournament
+                self.unit_of_work
+                    .write(
+                        "insert into commentaries_by_tournament
                             (commentary_id, tournament_id, title, slug, writer_id,
                              started_at, changed_at)
                      values ($1, $2, $3, $4, $5,
                              least(to_timestamp($6 / 1000.0), now()),
                              least(to_timestamp($6 / 1000.0), now()))
                      on conflict (commentary_id) do nothing",
-                )
-                .bind(stream)
-                .bind(&started.tournament_id)
-                .bind(&started.title)
-                .bind(&started.slug)
-                .bind(&started.writer)
-                .bind(millis_of(&started.occurred_at)?)
-                .execute(self.unit_of_work.connection()?.get())
-                .await?;
+                        &[
+                            stream.into(),
+                            (&started.tournament_id).into(),
+                            (&started.title).into(),
+                            (&started.slug).into(),
+                            (&started.writer).into(),
+                            millis_of(&started.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
         }
         Ok(())

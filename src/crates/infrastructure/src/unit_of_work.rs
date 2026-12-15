@@ -398,13 +398,25 @@ impl UnitOfWork {
             Ok(_) => held.send().await,
             Err(_) => Ok(()),
         };
-        held.batching = None;
+        let Served {
+            transaction,
+            batching,
+        } = &mut *held;
+        // Not letting go of what was prepared is not the work failing: everything it wrote has
+        // been sent, and failing it would roll all of it back over what is left on a connection.
+        // Where the work did fail, the failure may have failed the transaction, which then lets go
+        // of nothing; what was prepared is left under names never used again, until the connection
+        // is closed.
+        if let Some(mut batching) = batching.take() {
+            let _ = batching.let_go(transaction).await;
+        }
         sent.and(outcome)
     }
 
     /// Writes with `sql` and `values`, and is handed nothing back. Where the work is batching and
-    /// the statement is an insert, an update or a delete, it is kept back; otherwise what was kept
-    /// back is sent, and then it is.
+    /// the statement is an insert, an update or a delete, it is kept back, as its statement prepared
+    /// once and carried out with `values`; otherwise what was kept back is sent, and then it is,
+    /// with its values written in.
     ///
     /// # Errors
     ///
@@ -418,7 +430,9 @@ impl UnitOfWork {
             batching,
         } = &mut *held;
         match batching {
-            Some(batching) if is_kept_back(sql) => batching.keep(transaction, &statement).await,
+            Some(batching) if is_kept_back(sql) => {
+                batching.keep(transaction, sql, values, statement).await
+            }
             _ => {
                 if let Some(batching) = batching {
                     batching.flush(transaction).await?;
@@ -452,7 +466,7 @@ impl UnitOfWork {
         } = &mut *held;
         if let Some(batching) = batching {
             return batching
-                .expecting_one_row(transaction, &statement, failure)
+                .expecting_one_row(transaction, sql, values, statement, failure)
                 .await;
         }
         let answer = sqlx::raw_sql(AssertSqlSafe(statement))

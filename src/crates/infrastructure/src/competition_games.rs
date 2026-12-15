@@ -96,12 +96,13 @@ impl CompetitionGames {
     /// The database's own failure.
     pub async fn clear(&self) -> Result<(), Failure> {
         StandingsToMake::forget(&self.unit_of_work).await?;
-        sqlx::query(
-            "truncate competition_entries, competition_byes, competition_games,
+        self.unit_of_work
+            .write(
+                "truncate competition_entries, competition_byes, competition_games,
                       competition_standings, competition_standings_kept",
-        )
-        .execute(self.unit_of_work.connection()?.get())
-        .await?;
+                &[],
+            )
+            .await?;
         Ok(())
     }
 
@@ -150,16 +151,15 @@ impl CompetitionGames {
             self.write(stream, event, version).await?;
             if let Some(game) = game_of(event) {
                 // Every event about a game, whatever it did, is the game's last change.
-                sqlx::query(
-                    "update competition_games
+                self.unit_of_work
+                    .write(
+                        "update competition_games
                         set changed_at = greatest(changed_at,
                                                   least(to_timestamp($2 / 1000.0), now()))
                       where game_id = $1",
-                )
-                .bind(game)
-                .bind(millis_of(&occurred_at(event))?)
-                .execute(self.unit_of_work.connection()?.get())
-                .await?;
+                        &[game.into(), millis_of(&occurred_at(event))?.into()],
+                    )
+                    .await?;
             }
         }
         let Some(last) = events.iter().rfind(|event| changes_standings(event)) else {
@@ -178,65 +178,75 @@ impl CompetitionGames {
         reason = "one arm for each kind of event, read best side by side"
     )]
     async fn write(&self, stream: &str, event: &Event, version: u64) -> Result<(), Failure> {
-        let mut connection = self.unit_of_work.connection()?;
         let bye = CompetitionPlayerId::bye();
         match event {
             // Its players and byes ------------------------------------------------------------
             Event::CompetitionPlayerEntered(entered) if entered.player_id == bye.value() => {
-                sqlx::query(BYE_KEPT)
-                    .bind(stream)
-                    .bind(position(&entered.order)?)
-                    .bind(millis_of(&entered.occurred_at)?)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(
+                        BYE_KEPT,
+                        &[
+                            stream.into(),
+                            position(&entered.order)?.into(),
+                            millis_of(&entered.occurred_at)?.into(),
+                        ],
+                    )
                     .await?;
             }
             Event::CompetitionPlayerEntered(entered) => {
-                sqlx::query(
-                    "insert into competition_entries
+                self.unit_of_work
+                    .write(
+                        "insert into competition_entries
                        (entry_id, competition_id, tournament_player_id, position, changed_at)
                      values ($1, $2, $3, $4, least(to_timestamp($5 / 1000.0), now()))
                      on conflict (entry_id) do update
                        set tournament_player_id = excluded.tournament_player_id,
                            position = excluded.position,
                            changed_at = excluded.changed_at",
-                )
-                .bind(&entered.player_id)
-                .bind(stream)
-                .bind(&entered.tournament_player_id)
-                .bind(position(&entered.order)?)
-                .bind(millis_of(&entered.occurred_at)?)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&entered.player_id).into(),
+                            stream.into(),
+                            (&entered.tournament_player_id).into(),
+                            position(&entered.order)?.into(),
+                            millis_of(&entered.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             Event::CompetitionPlayerMoved(moved) => {
-                sqlx::query(ENTRY_MOVED)
-                    .bind(&moved.player_id)
-                    .bind(position(&moved.order)?)
-                    .bind(millis_of(&moved.occurred_at)?)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(
+                        ENTRY_MOVED,
+                        &[
+                            (&moved.player_id).into(),
+                            position(&moved.order)?.into(),
+                            millis_of(&moved.occurred_at)?.into(),
+                        ],
+                    )
                     .await?;
             }
             Event::CompetitionByeMoved(moved) => {
-                sqlx::query(
-                    "update competition_byes
+                self.unit_of_work
+                    .write(
+                        "update competition_byes
                         set position = $3, changed_at = least(to_timestamp($4 / 1000.0), now())
                       where competition_id = $1 and position = $2",
-                )
-                .bind(stream)
-                .bind(position(&moved.from_order)?)
-                .bind(position(&moved.order)?)
-                .bind(millis_of(&moved.occurred_at)?)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            stream.into(),
+                            position(&moved.from_order)?.into(),
+                            position(&moved.order)?.into(),
+                            millis_of(&moved.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             Event::CompetitionByeRemoved(removed) => {
-                sqlx::query(
-                    "delete from competition_byes where competition_id = $1 and position = $2",
-                )
-                .bind(stream)
-                .bind(position(&removed.order)?)
-                .execute(connection.get())
-                .await?;
+                self.unit_of_work
+                    .write(
+                        "delete from competition_byes where competition_id = $1 and position = $2",
+                        &[stream.into(), position(&removed.order)?.into()],
+                    )
+                    .await?;
             }
             // By place rather than by id, since every bye has the same id: the players are said
             // in the order they are in, byes among them.
@@ -248,24 +258,20 @@ impl CompetitionGames {
                     if *id == bye.value() {
                         byes.push(order);
                     } else {
-                        sqlx::query(ENTRY_MOVED)
-                            .bind(id)
-                            .bind(order)
-                            .bind(at)
-                            .execute(connection.get())
+                        self.unit_of_work
+                            .write(ENTRY_MOVED, &[id.into(), order.into(), at.into()])
                             .await?;
                     }
                 }
-                sqlx::query("delete from competition_byes where competition_id = $1")
-                    .bind(stream)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(
+                        "delete from competition_byes where competition_id = $1",
+                        &[stream.into()],
+                    )
                     .await?;
                 for order in byes {
-                    sqlx::query(BYE_KEPT)
-                        .bind(stream)
-                        .bind(order)
-                        .bind(at)
-                        .execute(connection.get())
+                    self.unit_of_work
+                        .write(BYE_KEPT, &[stream.into(), order.into(), at.into()])
                         .await?;
                 }
             }
@@ -274,77 +280,85 @@ impl CompetitionGames {
             // Counting the withdrawals kept was tried, and projecting the stream again counted on
             // from where it had got to.
             Event::CompetitionPlayerWithdrawn(withdrawn) => {
-                sqlx::query(
-                    "update competition_entries
+                self.unit_of_work
+                    .write(
+                        "update competition_entries
                         set withdrawn = true, position = $2,
                             changed_at = least(to_timestamp($3 / 1000.0), now()),
                             withdrawal = $4
                       where entry_id = $1",
-                )
-                .bind(&withdrawn.player_id)
-                .bind(position(&withdrawn.order)?)
-                .bind(millis_of(&withdrawn.occurred_at)?)
-                .bind(i32::try_from(version)?)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&withdrawn.player_id).into(),
+                            position(&withdrawn.order)?.into(),
+                            millis_of(&withdrawn.occurred_at)?.into(),
+                            i32::try_from(version)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             Event::CompetitionPlayerWithdrawalReversed(reversed) => {
-                sqlx::query(
-                    "update competition_entries
+                self.unit_of_work
+                    .write(
+                        "update competition_entries
                         set withdrawn = false, withdrawal = null,
                             changed_at = least(to_timestamp($2 / 1000.0), now())
                       where entry_id = $1",
-                )
-                .bind(&reversed.player_id)
-                .bind(millis_of(&reversed.occurred_at)?)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&reversed.player_id).into(),
+                            millis_of(&reversed.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             // Every count the event says, and nothing where it says none, since it is what is
             // carried in place of whatever was.
             Event::CompetitionPlayerCarryForwardChanged(changed) => {
                 let count = |number: Option<&Number>| number.map(position).transpose();
-                sqlx::query(
-                    "update competition_entries
+                self.unit_of_work
+                    .write(
+                        "update competition_entries
                         set carry_match_wins = $2, carry_match_losses = $3,
                             carry_game_wins = $4, carry_game_losses = $5,
                             carry_hoops_for = $6, carry_hoops_against = $7,
                             changed_at = least(to_timestamp($8 / 1000.0), now())
                       where entry_id = $1",
-                )
-                .bind(&changed.player_id)
-                .bind(count(changed.match_wins.as_ref())?)
-                .bind(count(changed.match_losses.as_ref())?)
-                .bind(count(changed.game_wins.as_ref())?)
-                .bind(count(changed.game_losses.as_ref())?)
-                .bind(count(changed.hoops_for.as_ref())?)
-                .bind(count(changed.hoops_against.as_ref())?)
-                .bind(millis_of(&changed.occurred_at)?)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&changed.player_id).into(),
+                            count(changed.match_wins.as_ref())?.into(),
+                            count(changed.match_losses.as_ref())?.into(),
+                            count(changed.game_wins.as_ref())?.into(),
+                            count(changed.game_losses.as_ref())?.into(),
+                            count(changed.hoops_for.as_ref())?.into(),
+                            count(changed.hoops_against.as_ref())?.into(),
+                            millis_of(&changed.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             // Only archived games are left of a player who is removed, and they go with them.
             Event::CompetitionPlayerRemoved(removed) => {
-                sqlx::query("delete from competition_entries where entry_id = $1")
-                    .bind(&removed.player_id)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(
+                        "delete from competition_entries where entry_id = $1",
+                        &[(&removed.player_id).into()],
+                    )
                     .await?;
-                sqlx::query(
-                    "delete from competition_games
+                self.unit_of_work
+                    .write(
+                        "delete from competition_games
                       where competition_id = $1 and (winner_id = $2 or loser_id = $2)",
-                )
-                .bind(stream)
-                .bind(&removed.player_id)
-                .execute(connection.get())
-                .await?;
+                        &[stream.into(), (&removed.player_id).into()],
+                    )
+                    .await?;
             }
             // Its games -----------------------------------------------------------------------
             Event::CompetitionGameAdded(added) => {
                 let (winner, loser, drawn) =
                     scored(&added.winner_score, &added.loser_score, added.winner_marked)?;
                 // Adding it again must not undo a correction made since.
-                sqlx::query(
-                    "insert into competition_games
+                self.unit_of_work
+                    .write(
+                        "insert into competition_games
                        (game_id, competition_id, position, winner_id, winner_score,
                         loser_id, loser_score, drawn, changed_at, added_at)
                      values ($1, $2,
@@ -357,17 +371,18 @@ impl CompetitionGames {
                        set changed_at = greatest(competition_games.changed_at,
                                                  excluded.changed_at),
                            added_at = excluded.added_at",
-                )
-                .bind(&added.game_id)
-                .bind(stream)
-                .bind(&added.winner_id)
-                .bind(winner)
-                .bind(&added.loser_id)
-                .bind(loser)
-                .bind(drawn)
-                .bind(millis_of(&added.occurred_at)?)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&added.game_id).into(),
+                            stream.into(),
+                            (&added.winner_id).into(),
+                            winner.into(),
+                            (&added.loser_id).into(),
+                            loser.into(),
+                            drawn.into(),
+                            millis_of(&added.occurred_at)?.into(),
+                        ],
+                    )
+                    .await?;
             }
             // One that says no players keeps its own.
             Event::CompetitionGameCorrected(corrected) => {
@@ -376,48 +391,42 @@ impl CompetitionGames {
                     &corrected.loser_score,
                     corrected.winner_marked,
                 )?;
-                sqlx::query(
-                    "update competition_games
+                self.unit_of_work
+                    .write(
+                        "update competition_games
                         set winner_score = $2, loser_score = $3, drawn = $4,
                             winner_id = coalesce($5, winner_id),
                             loser_id = coalesce($6, loser_id)
                       where game_id = $1",
-                )
-                .bind(&corrected.game_id)
-                .bind(winner)
-                .bind(loser)
-                .bind(drawn)
-                .bind(&corrected.winner_id)
-                .bind(&corrected.loser_id)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&corrected.game_id).into(),
+                            winner.into(),
+                            loser.into(),
+                            drawn.into(),
+                            (&corrected.winner_id).into(),
+                            (&corrected.loser_id).into(),
+                        ],
+                    )
+                    .await?;
             }
             Event::CompetitionGameArchived(archived) => {
-                sqlx::query(GAME_ARCHIVED)
-                    .bind(&archived.game_id)
-                    .bind(true)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(GAME_ARCHIVED, &[(&archived.game_id).into(), true.into()])
                     .await?;
             }
             Event::CompetitionGameRestored(restored) => {
-                sqlx::query(GAME_ARCHIVED)
-                    .bind(&restored.game_id)
-                    .bind(false)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(GAME_ARCHIVED, &[(&restored.game_id).into(), false.into()])
                     .await?;
             }
             Event::CompetitionGameWithdrawn(withdrawn) => {
-                sqlx::query(GAME_WITHDRAWN)
-                    .bind(&withdrawn.game_id)
-                    .bind(true)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(GAME_WITHDRAWN, &[(&withdrawn.game_id).into(), true.into()])
                     .await?;
             }
             Event::CompetitionGameWithdrawalReversed(reversed) => {
-                sqlx::query(GAME_WITHDRAWN)
-                    .bind(&reversed.game_id)
-                    .bind(false)
-                    .execute(connection.get())
+                self.unit_of_work
+                    .write(GAME_WITHDRAWN, &[(&reversed.game_id).into(), false.into()])
                     .await?;
             }
             // A game moved is put in the place of the one beside it among those that count, which
@@ -429,7 +438,7 @@ impl CompetitionGames {
                       order by position",
                 )
                 .bind(stream)
-                .fetch_all(connection.get())
+                .fetch_all(self.unit_of_work.connection_after_sending().await?.get())
                 .await?;
                 let Some(at) = counting.iter().position(|(id, _)| *id == moved.game_id) else {
                     return Ok(());
@@ -443,17 +452,21 @@ impl CompetitionGames {
                 else {
                     return Ok(());
                 };
-                sqlx::query(
-                    "update competition_games
-                        set position = case game_id when $1 then $4 else $3 end
+                // Each place said as a whole number, since a value takes the type its place asks
+                // for, and the places of a case ask for none, which would make them text.
+                self.unit_of_work
+                    .write(
+                        "update competition_games
+                        set position = case game_id when $1 then $4::integer else $3::integer end
                       where game_id in ($1, $2)",
-                )
-                .bind(&moved.game_id)
-                .bind(other)
-                .bind(counting[at].1)
-                .bind(other_position)
-                .execute(connection.get())
-                .await?;
+                        &[
+                            (&moved.game_id).into(),
+                            other.into(),
+                            (counting[at].1).into(),
+                            (*other_position).into(),
+                        ],
+                    )
+                    .await?;
             }
             _ => {}
         }

@@ -371,7 +371,7 @@ pub(crate) async fn stand_competition(
     competition: &str,
     at: i64,
 ) -> Result<(), Failure> {
-    let mut connection = unit_of_work.connection()?;
+    let mut connection = unit_of_work.connection_after_sending().await?;
     let only = vec![competition.to_owned()];
     let shape: Option<ShapeRow> = sqlx::query_as(SHAPES)
         .bind(&only)
@@ -458,7 +458,7 @@ impl StandingsToMake {
     ///
     /// The database's own failure.
     pub(crate) async fn forget(unit_of_work: &UnitOfWork) -> Result<(), Failure> {
-        let mut connection = unit_of_work.connection()?;
+        let mut connection = unit_of_work.connection_after_sending().await?;
         sqlx::query(TO_MAKE).execute(connection.get()).await?;
         sqlx::query("truncate standings_to_make")
             .execute(connection.get())
@@ -479,16 +479,16 @@ impl StandingsToMake {
         competition: &str,
         at: i64,
     ) -> Result<(), Failure> {
-        sqlx::query(
-            "insert into standings_to_make (competition_id, at)
-             values ($1, least(to_timestamp($2 / 1000.0), now()))
-             on conflict (competition_id) do update
-               set at = greatest(standings_to_make.at, excluded.at)",
-        )
-        .bind(competition)
-        .bind(at)
-        .execute(unit_of_work.connection()?.get())
-        .await?;
+        // Written through the unit of work, so that a rebuild keeps it back with the rest.
+        unit_of_work
+            .write(
+                "insert into standings_to_make (competition_id, at)
+                 values ($1, least(to_timestamp($2 / 1000.0), now()))
+                 on conflict (competition_id) do update
+                   set at = greatest(standings_to_make.at, excluded.at)",
+                &[competition.into(), at.into()],
+            )
+            .await?;
         Ok(())
     }
 
@@ -498,7 +498,7 @@ impl StandingsToMake {
     ///
     /// The database's own failure, or a row that cannot be stood.
     pub(crate) async fn make_all(unit_of_work: &UnitOfWork) -> Result<(), Failure> {
-        let mut connection = unit_of_work.connection()?;
+        let mut connection = unit_of_work.connection_after_sending().await?;
         sqlx::query(TO_MAKE).execute(connection.get()).await?;
         let noted: Vec<String> =
             sqlx::query_scalar("select competition_id from standings_to_make order by 1")
@@ -640,7 +640,7 @@ impl Asked for CompetitionStandings {
     /// The standings kept of the competition `competition`, as its id is written: nothing is kept
     /// of one that is not a block or a Swiss, and no line for a player who is not there.
     async fn standings_kept(&self, competition: &str) -> Result<StandingsKept, Failure> {
-        let mut connection = self.unit_of_work.connection()?;
+        let mut connection = self.unit_of_work.connection_after_sending().await?;
         let lines: Vec<LineRow> = sqlx::query_as(
             "select s.entry_id, e.tournament_player_id, s.rank, s.played, s.won, c.kind,
                     s.games_won, s.net_games, s.net_hoops, e.withdrawn, s.place, s.shared

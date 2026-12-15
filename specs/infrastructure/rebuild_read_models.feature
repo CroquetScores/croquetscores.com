@@ -31,6 +31,16 @@ Feature: Every read model is made again from every event kept
   as it was, so nothing the site would answer from is half made, and a rebuild
   that is running is not seen half done.
 
+  A rebuild is well over a million writes, and what each costs is mostly the
+  asking, so its writes are kept back and sent together
+  (`batching_connection.feature`). What a read model writes of each event goes
+  through the unit of work, which keeps a write back while the read models are
+  made again and sends it at once while the site projects the events it
+  appends. What a read model reads part way through finds what was written
+  before it, since a read sends what was kept back first. Each read model's
+  own feature makes it again as this does, with its writes kept back, so what
+  it holds afterwards is held to that feature's scenarios.
+
   It says how many streams there are before any read model is touched, and
   each stream as it is done, so that the script can say how far it has got,
   and it answers how many events it read. Streams are read a hundred at a
@@ -207,7 +217,32 @@ Feature: Every read model is made again from every event kept
       When every read model is made again
       Then Postgres had been told of no tournaments when the 500th stream was done
 
+  Rule: The read models' writes are sent together
+
+    A rebuild of 3,000 tournaments on a test machine, about 360,000 events,
+    took between four and five minutes with every write sent on its own, and a
+    little over two with the writes kept back and sent together. The
+    competitions' streams are most of what a rebuild writes, and no read model
+    reads anything while one is handed over, so what one writes is sent as one
+    message.
+
+    Scenario: The games of a block are written in one message
+      Given a tournament whose events are kept
+      And a block of the tournament
+      And a player entered in the block
+      And another player entered in the block
+      And a game of the block between the two players
+      And another game of the block between the two players
+      And the messages the writes are sent in are noted
+      When every read model is made again
+      Then the block's games were written in 1 message
+
   Rule: A rebuild that fails leaves every read model as it was
+
+    A write kept back is sent after the read model that made it has gone on,
+    so a write the database refuses is found out when what was kept back is
+    sent: by the next read, or at the end. It fails the rebuild all the same,
+    and says which write it was.
 
     Scenario: A rebuild that cannot read a stream fails
       Given a stream holding an event of a kind the site does not know
@@ -217,5 +252,30 @@ Feature: Every read model is made again from every event kept
     Scenario: A rebuild that fails leaves what was emptied as it was
       Given a tournament in the tournaments read model that no event says there is
       And a stream holding an event of a kind the site does not know
+      When every read model is made again
+      Then that tournament is in tournaments
+
+    Scenario: A rebuild whose write the database refuses fails
+      Given a tournament whose events are kept
+      And a block of the tournament
+      And a player entered in the block
+      And the database refuses to keep a player entered in a competition
+      When every read model is made again
+      Then the rebuild fails
+
+    Scenario: A rebuild whose write the database refuses names the write
+      Given a tournament whose events are kept
+      And a block of the tournament
+      And a player entered in the block
+      And the database refuses to keep a player entered in a competition
+      When every read model is made again
+      Then the rebuild failed naming "insert into competition_entries"
+
+    Scenario: A rebuild whose write the database refuses leaves what was emptied as it was
+      Given a tournament in the tournaments read model that no event says there is
+      And a tournament whose events are kept
+      And a block of the tournament
+      And a player entered in the block
+      And the database refuses to keep a player entered in a competition
       When every read model is made again
       Then that tournament is in tournaments
