@@ -214,7 +214,7 @@ What you need: a file of the folder (the newest, unless it is the newest that is
    npm run db:rebuild-read-models -- --minutes 30
    ```
 
-   The site says it is down for maintenance while it runs. It says how far it has got every ten seconds.
+   The site says it is down for maintenance while it runs. It says how far it has got as each hundred streams is made, and about how many minutes are left.
 
 6. **Start the site** and look at it: the home page, a tournament, sign in with an account you know, and read a name that is personal to an account. A name that cannot be read means the wrong `ACCOUNT_ENCRYPTION_KEY`.
 7. **Sign-ins and emails.** Everybody has been signed out. Emails that were waiting were not copied and are not sent; whoever asked for a link, such as a password reset, asks again.

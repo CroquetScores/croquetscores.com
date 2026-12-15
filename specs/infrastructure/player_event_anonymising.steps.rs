@@ -20,7 +20,7 @@ use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressH
 use croquetscores_infrastructure::player_event_anonymising::{PlayerEventAnonymising, REWRITTEN};
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::rebuild_read_models::{
-    ReadModelsRebuild, RebuildProgress, Rebuilding,
+    ReadModelsRebuild, RebuildProgress, Rebuilding, StreamsAndEvents,
 };
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -240,9 +240,9 @@ struct Untold;
 
 #[async_trait]
 impl RebuildProgress for Untold {
-    async fn streams(&mut self, _total: u64) {}
+    async fn counted(&mut self, _total: StreamsAndEvents) {}
 
-    async fn stream_done(&mut self, _completed: u64) {}
+    async fn done(&mut self, _completed: StreamsAndEvents) {}
 }
 
 impl Anonymising {
