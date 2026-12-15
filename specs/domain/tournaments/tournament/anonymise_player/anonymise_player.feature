@@ -19,7 +19,9 @@ Feature: Anonymising a tournament's player
   tournament asks of its players. A world ranking name the player was given is
   the anonymous name too, and a player who was given none is known in the
   rankings by their name, which is now the anonymous one, so neither keeps the
-  name the rankings knew them by. What the player represents, their handicap,
+  name the rankings knew them by. A player tied to a world ranking player is
+  tied to nobody once anonymised, since the tie says who in the rankings they
+  are. What the player represents, their handicap,
   their flag and their place in the list say nothing on their own of who they
   are, and stay as they were.
 
@@ -108,6 +110,20 @@ Feature: Anonymising a tournament's player
       Given the player "Sam Someone" was anonymised
       When the tournament is rebuilt from the stream
       Then the tournament has the player "Anonymised Player 7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+    Scenario: An anonymised player tied to a world ranking player is tied to nobody
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" with what they are to be
+      And the tournament is rebuilt from the stream
+      When the player "Chris Third" is anonymised
+      Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is tied to no world ranking player
+
+    Scenario: A tournament rebuilt after a tied player was anonymised has them tied to nobody
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Chris Third" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" with what they are to be
+      And the player "Chris Third" was anonymised
+      When the tournament is rebuilt from the stream
+      Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is tied to no world ranking player
 
   Rule: Nothing else about the player or the tournament changes
 

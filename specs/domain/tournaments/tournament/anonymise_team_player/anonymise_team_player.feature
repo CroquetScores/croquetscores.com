@@ -10,8 +10,9 @@ Feature: Anonymising a player in a tournament's team
   An anonymised player in a team is called "Anonymised Player", followed by
   the uuid in their own team player id, and is found at "anonymised-player-"
   and the same uuid, which no other player in the team can have. Their world
-  ranking name is the anonymous name, whether or not they were given one. The
-  team, and their place in its list, stay as they were.
+  ranking name is the anonymous name, whether or not they were given one, and
+  they are tied to no world ranking player, whether or not they were tied to
+  one. The team, and their place in its list, stay as they were.
 
   A player in a team is anonymised once, and once anonymised cannot be
   updated, with `TeamPlayer.Anonymised`. An archived player, a player of an
@@ -69,6 +70,13 @@ Feature: Anonymising a player in a tournament's team
       Given the player "Sam Someone" of the team "Australia" was anonymised
       When the tournament is rebuilt from the stream
       Then the tournament's team "Australia" has the player "Anonymised Player 5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f"
+
+    Scenario: An anonymised player in a team tied to a world ranking player is tied to nobody
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Chris Third" was added to the team "Australia" as "team-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+      And the tournament is rebuilt from the stream
+      When the player "Chris Third" of the team "Australia" is anonymised
+      Then the team "Australia"'s player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a" is tied to no world ranking player
 
   Rule: Nothing else about the team changes
 

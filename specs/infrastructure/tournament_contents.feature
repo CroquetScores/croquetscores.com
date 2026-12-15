@@ -1027,7 +1027,9 @@ Feature: What is in a tournament, kept for the API and the pages
     and is not looked for: the id of the world ranking player of their name is
     kept beside it, looked for as it always is. Every player kept before
     players were tied was tied to nobody, as their events say, so nothing is
-    filled in for them.
+    filled in for them. A player anonymised is kept tied to nobody, as they are
+    kept as no player of either sport's rankings, since the tie says who in the
+    rankings they are (`domain/tournaments/tournament/anonymise_player`).
 
     Scenario: A player added tied to a world ranking player is kept with them
       Given the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
@@ -1054,3 +1056,19 @@ Feature: What is in a tournament, kept for the API and the pages
       And the player "Sam Someone" is added to the team "Australia" of "Spring Open"
       When the players of the team "Australia" of "Spring Open" are read back
       Then the team's player "Sam Someone" is held tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: An anonymised player is kept with no world ranking player
+      Given the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is added to "Spring Open"
+      And the player "Sam Someone" is anonymised
+      When the players of "Spring Open" are read back
+      Then the player who was "Sam Someone" is held tied to no world ranking player
+
+    Scenario: An anonymised team's player is kept with no world ranking player
+      Given "Spring Open" is played by teams
+      And the team "Australia" is added to "Spring Open" with the short name "AUS"
+      And the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is added to the team "Australia" of "Spring Open"
+      And the player "Sam Someone" of the team "Australia" of "Spring Open" is anonymised
+      When the players of the team "Australia" of "Spring Open" are read back
+      Then the team's player who was "Sam Someone" is held tied to no world ranking player
