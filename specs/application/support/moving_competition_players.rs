@@ -1,4 +1,4 @@
-//! The steps of moving a competition's player up or down, over the world of the application's
+//! The steps of moving a competition's player up or down or to a place, over the world of the application's
 //! features about accounts and tournaments: movings sent through the mediator the application's
 //! tournaments are stood up in, of the player the scenario names, or of a bye by its place or its
 //! order, in the competition it names, in the tournament it asks about. The way to move, where the
@@ -15,6 +15,7 @@ use cucumber::{given, when};
 
 use crate::accounts::Accounts;
 use crate::adding_competitions::round_index;
+use crate::entering_players::place_counted;
 
 /// Who a moving names: the player, as their id in the competition is written, and a bye's order.
 struct Moved {
@@ -24,7 +25,7 @@ struct Moved {
 
 impl Accounts {
     /// Asks as `account` to move who `moved` names in the competition `competition` the way `way`,
-    /// noting what the competition recorded before, and keeps what was answered or why it was
+    /// to the place `place` where it says one, noting what the competition recorded before, and keeps what was answered or why it was
     /// refused.
     ///
     /// # Panics
@@ -39,6 +40,7 @@ impl Accounts {
         competition: &str,
         moved: Moved,
         way: &str,
+        place: Option<i64>,
     ) {
         let tournament = self.tournament_asked_about().await;
         let (written, _, _) = self.competition_to_update(competition).await;
@@ -51,7 +53,8 @@ impl Accounts {
             way,
             moved.bye_order,
             self.moment(),
-        );
+        )
+        .to_place(place);
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -100,7 +103,7 @@ async fn has_moved(
     let account = world.account_id_for(&address);
     let player = world.competition_player_written(&competition, &name).await;
     world
-        .move_the_competition_player(account.value(), &competition, named(player), &way)
+        .move_the_competition_player(account.value(), &competition, named(player), &way, None)
         .await;
     assert_eq!(world.failure, None, "Moving the player was refused.");
 }
@@ -127,7 +130,7 @@ async fn moves(
     let account = world.account_id_for(&address);
     let player = world.competition_player_written(&competition, &name).await;
     world
-        .move_the_competition_player(account.value(), &competition, named(player), &way)
+        .move_the_competition_player(account.value(), &competition, named(player), &way, None)
         .await;
 }
 
@@ -147,7 +150,7 @@ async fn that_account_moves(world: &mut Accounts, name: String, competition: Str
     let account = world.account_held();
     let player = world.competition_player_written(&competition, &name).await;
     world
-        .move_the_competition_player(&account, &competition, named(player), &way)
+        .move_the_competition_player(&account, &competition, named(player), &way, None)
         .await;
 }
 
@@ -174,7 +177,7 @@ async fn moves_the_way_written(
     let player = world.competition_player_written(&competition, &name).await;
     let way = world.way_written();
     world
-        .move_the_competition_player(account.value(), &competition, named(player), &way)
+        .move_the_competition_player(account.value(), &competition, named(player), &way, None)
         .await;
 }
 
@@ -200,7 +203,7 @@ async fn moves_one_not_had(
     let account = world.account_id_for(&address);
     let player = CompetitionPlayerId::mint().to_string();
     world
-        .move_the_competition_player(account.value(), &competition, named(player), &way)
+        .move_the_competition_player(account.value(), &competition, named(player), &way, None)
         .await;
 }
 
@@ -225,7 +228,7 @@ async fn moves_one_written_as(
 ) {
     let account = world.account_id_for(&address);
     world
-        .move_the_competition_player(account.value(), &competition, named(written), &way)
+        .move_the_competition_player(account.value(), &competition, named(written), &way, None)
         .await;
 }
 
@@ -271,6 +274,7 @@ async fn moves_the_bye_at(
             &competition,
             a_bye(Some(holder.order())),
             &way,
+            None,
         )
         .await;
 }
@@ -297,7 +301,13 @@ async fn moves_the_bye_with_order(
 ) {
     let account = world.account_id_for(&address);
     world
-        .move_the_competition_player(account.value(), &competition, a_bye(Some(order)), &way)
+        .move_the_competition_player(
+            account.value(),
+            &competition,
+            a_bye(Some(order)),
+            &way,
+            None,
+        )
         .await;
 }
 
@@ -322,6 +332,104 @@ async fn moves_a_bye_with_no_order(
 ) {
     let account = world.account_id_for(&address);
     world
-        .move_the_competition_player(account.value(), &competition, a_bye(None), &way)
+        .move_the_competition_player(account.value(), &competition, a_bye(None), &way, None)
+        .await;
+}
+
+/// Moves the player `name` in `competition` to the place `place`, as the account registered at
+/// `address`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, `place` is not first
+/// to fifth, the tournament kept has no player called `name` in `competition`, or the scenario
+/// neither wrote a tournament nor looks at one, it wrote no competition's id and the tournament has
+/// no competition called `competition`, the application's tournaments are not stood up or cannot be
+/// read, or the mediator panics on the request.
+#[when(
+    regex = r#"^the reader signed in to the account for "([^"]*)" moves the player "([^"]*)" in "([^"]*)" to the (\w+) place$"#
+)]
+async fn moves_to_the_place(
+    world: &mut Accounts,
+    address: String,
+    name: String,
+    competition: String,
+    place: String,
+) {
+    let account = world.account_id_for(&address);
+    let player = world.competition_player_written(&competition, &name).await;
+    world
+        .move_the_competition_player(
+            account.value(),
+            &competition,
+            named(player),
+            "to",
+            Some(place_counted(&place)),
+        )
+        .await;
+}
+
+/// Moves the player `name` in `competition` to a place without saying which, as the account
+/// registered at `address`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, the tournament kept
+/// has no player called `name` in `competition`, or the scenario neither wrote a tournament nor
+/// looks at one, it wrote no competition's id and the tournament has no competition called
+/// `competition`, the application's tournaments are not stood up or cannot be read, or the mediator
+/// panics on the request.
+#[when(
+    regex = r#"^the reader signed in to the account for "([^"]*)" moves the player "([^"]*)" in "([^"]*)" to no place$"#
+)]
+async fn moves_to_no_place(
+    world: &mut Accounts,
+    address: String,
+    name: String,
+    competition: String,
+) {
+    let account = world.account_id_for(&address);
+    let player = world.competition_player_written(&competition, &name).await;
+    world
+        .move_the_competition_player(account.value(), &competition, named(player), "to", None)
+        .await;
+}
+
+/// Moves the bye in the place `from` of `competition` to the place `to`, as the account registered
+/// at `address`.
+///
+/// # Panics
+///
+/// As moving the bye at a place up or down does, and where `to` is not first to fifth.
+#[when(
+    regex = r#"^the reader signed in to the account for "([^"]*)" moves the bye in the (\w+) place of "([^"]*)" to the (\w+) place$"#
+)]
+async fn moves_the_bye_at_to_the_place(
+    world: &mut Accounts,
+    address: String,
+    from: String,
+    competition: String,
+    to: String,
+) {
+    let account = world.account_id_for(&address);
+    let holder = world
+        .competition_as_kept(&competition)
+        .await
+        .all_players()
+        .into_iter()
+        .nth(round_index(&from))
+        .unwrap_or_else(|| panic!("{competition} has no {from} player."));
+    assert!(
+        holder.is_bye(),
+        "The {from} player of {competition} is not a bye."
+    );
+    world
+        .move_the_competition_player(
+            account.value(),
+            &competition,
+            a_bye(Some(holder.order())),
+            "to",
+            Some(place_counted(&to)),
+        )
         .await;
 }

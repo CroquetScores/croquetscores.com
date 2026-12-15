@@ -88,6 +88,9 @@ use croquetscores_application::operations::tournaments::archive_tournament::Arch
 use croquetscores_application::operations::tournaments::change_commentary_title::{
     ChangeCommentaryTitleHandler, ChangeCommentaryTitleValidator,
 };
+use croquetscores_application::operations::tournaments::change_competition_kind::{
+    ChangeCompetitionKindHandler, ChangeCompetitionKindValidator,
+};
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::{
     ChangePlayerWorldRankingNameHandler, ChangePlayerWorldRankingNameValidator,
 };
@@ -125,6 +128,7 @@ use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
 use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::players_for_apps::PlayersForAppsHandler;
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
@@ -313,6 +317,14 @@ pub(super) fn register_tournament_parts(mediator: &mut Mediator, parts: &Tournam
         .handle_command(UpdateSwissHandler::new(
             Arc::clone(&parts.with.tournaments),
             Arc::clone(&parts.with.accounts),
+            Arc::clone(parts.games),
+        ))
+        .expect("registered");
+    mediator
+        .handle_command(ChangeCompetitionKindHandler::new(
+            Arc::clone(&parts.with.tournaments),
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::competitions(parts.postgres.projecting()),
             Arc::clone(parts.games),
         ))
         .expect("registered");
@@ -658,6 +670,15 @@ pub(super) fn register_public_competitions(mediator: &mut Mediator, parts: &Tour
         .expect("registered");
     mediator
         .handle_query(GamesForAppsHandler::new(
+            Arc::clone(&parts.postgres.kept.tournament_contents) as _,
+            Arc::new(TournamentPages::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.competition_games) as _,
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersForAppsHandler::new(
             Arc::clone(&parts.postgres.kept.tournament_contents) as _,
             Arc::new(TournamentPages::new(Arc::clone(
                 &parts.postgres.kept.unit_of_work,
@@ -1240,6 +1261,9 @@ pub(super) fn register_competition_validators(validating: &ValidationBehaviour) 
         .expect("registered");
     validating
         .register_command(UpdateSwissValidator)
+        .expect("registered");
+    validating
+        .register_command(ChangeCompetitionKindValidator)
         .expect("registered");
     validating
         .register_command(AddKnockoutValidator)

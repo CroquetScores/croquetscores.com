@@ -493,7 +493,14 @@ async fn on_the_competition_is_at_least_pixels_tall(
 async fn every_word_in_the_tab_but_the_competitions_names(world: &mut WebWorld) {
     let world = &*world;
     eventually(world, || async {
-        let stray = unmarked_within(world, "#tab-panel section", &[".listed-name"]).await;
+        // The Rankings tab's list of competitions left out names them in a class of its own,
+        // since a name there is not pressed and is not laid out as a row's name is.
+        let stray = unmarked_within(
+            world,
+            "#tab-panel section",
+            &[".listed-name", ".rankings-left-out-name"],
+        )
+        .await;
         if stray.is_empty() {
             Ok(())
         } else {

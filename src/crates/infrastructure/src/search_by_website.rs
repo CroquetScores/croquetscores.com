@@ -249,6 +249,33 @@ impl SearchByWebsite {
                     )
                     .await?;
                 }
+                Event::CompetitionMadeBlock(made) => {
+                    self.name_kept(
+                        COMPETITION_RENAMED,
+                        &made.competition_id,
+                        &made.name,
+                        &made.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::CompetitionMadeKnockout(made) => {
+                    self.name_kept(
+                        COMPETITION_RENAMED,
+                        &made.competition_id,
+                        &made.name,
+                        &made.occurred_at,
+                    )
+                    .await?;
+                }
+                Event::CompetitionMadeSwiss(made) => {
+                    self.name_kept(
+                        COMPETITION_RENAMED,
+                        &made.competition_id,
+                        &made.name,
+                        &made.occurred_at,
+                    )
+                    .await?;
+                }
                 // Archiving renames the competition so that its name can be used again, and it
                 // keeps the new name when it is restored. Not found while it is archived, but
                 // found by this name after. A test is renamed so too and has no row to rename.

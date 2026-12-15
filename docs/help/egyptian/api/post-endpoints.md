@@ -101,11 +101,17 @@
 
 بيسجّل واحد من لاعبين البطولة في المسابقة. بياخد `player`، الجزء من id لاعب البطولة اللي بعد `tournament-player/`. بيرد بـ `201` ومعاه `id`، وهو id اللاعب في المسابقة مش في البطولة.
 
+الـ bye في خروج المغلوب بيتسجّل لما تبعت `player` على إنه `00000000-0000-0000-0000-000000000000`.
+
+ممكن كمان ياخد `place`، رقم صحيح من 1: اللاعب أو الـ bye بيتحط في المكان ده في ترتيب المسابقة، واللي كان فيه وكل اللي بعده بيتأخروا مكان. من غيره، اللاعب بيروح المكان اللي ترتيبه في البطولة بيحطه فيه، والـ bye بيروح الآخر. المكان اللي مش رقم صحيح من 1 بيترفض بـ `Request.Invalid`، والمكان اللي بعد المكان اللي بعد آخر واحد متسجّل بيترفض بـ `Competition.NoSuchPlace`. عشان تعمل القرعة بالظبط زي ما هي مقصودة، سجّل كل لاعب وكل bye بالترتيب، كل واحد بمكانه.
+
 ### نقل لاعب أو سحبه أو رجوعه أو شيله {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-بيطلّعوا لاعب أو بينزّلوه مكان واحد، أو بيسحبوه، أو بيلغوا سحبه، أو بيشيلوه من المسابقة. الـ `player` هو الجزء من id بتاعه في المسابقة اللي بعد `competition-player/`. مابياخدوش محتوى وبيردّوا بـ `204`.
+بيطلّعوا لاعب أو بينزّلوه مكان واحد، أو بيحطّوه في مكان تاني، أو بيسحبوه، أو بيلغوا سحبه، أو بيشيلوه من المسابقة. الـ `player` هو الجزء من id بتاعه في المسابقة اللي بعد `competition-player/`. مابياخدوش محتوى وبيردّوا بـ `204`.
+
+`move` بتحط اللاعب أو الـ bye في المكان اللي `place` بيقوله، رقم صحيح من 1، والعدّ بيشمل كل لاعب وكل bye بترتيب المسابقة، ومنهم اللاعبين المنسحبين، زي ما [لاعبين المسابقة](get-endpoints.md#competition-players) بتعرضهم. المكان اللي مش رقم صحيح من 1 بيترفض بـ `Request.Invalid`، والمكان اللي بعد الآخر بـ `Competition.NoSuchPlace`.
 
 كل bye في مسابقة له نفس الـ id، فالـ bye بيتميّز بـ `order`، رقم صحيح بيتضاف للعنوان زي `?order=2`. أي حاجة تانية بتتترفض بـ `Request.Invalid`.
 

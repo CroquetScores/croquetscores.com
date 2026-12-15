@@ -227,6 +227,9 @@ use croquetscores_application::operations::tournaments::archive_tournament::Arch
 use croquetscores_application::operations::tournaments::change_commentary_title::{
     ChangeCommentaryTitleHandler, ChangeCommentaryTitleValidator,
 };
+use croquetscores_application::operations::tournaments::change_competition_kind::{
+    ChangeCompetitionKindHandler, ChangeCompetitionKindValidator,
+};
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::{
     ChangePlayerWorldRankingNameHandler, ChangePlayerWorldRankingNameValidator,
 };
@@ -265,6 +268,7 @@ use croquetscores_application::operations::tournaments::move_team_player::{
     MoveTeamPlayerHandler, MoveTeamPlayerValidator,
 };
 use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::players_for_apps::PlayersForAppsHandler;
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
@@ -2346,6 +2350,13 @@ fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> 
     ))?;
     application
         .mediator
+        .handle_query(PlayersForAppsHandler::new(
+            Arc::clone(&contents),
+            Arc::clone(&pages) as _,
+            Arc::new(CompetitionGames::new(Arc::clone(&application.unit_of_work))),
+        ))?;
+    application
+        .mediator
         .handle_query(StandingsForAppsHandler::new(
             contents,
             pages,
@@ -2744,6 +2755,17 @@ fn give_the_api_its_players(application: &mut Application) -> Result<(), Refused
     application
         .validation
         .register_command(MovePlayerValidator)?;
+    application
+        .mediator
+        .handle_command(ChangeCompetitionKindHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+            Arc::clone(&competitions),
+            Arc::clone(&games),
+        ))?;
+    application
+        .validation
+        .register_command(ChangeCompetitionKindValidator)?;
     application
         .mediator
         .handle_command(ArchivePlayerHandler::new(

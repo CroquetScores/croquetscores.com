@@ -101,11 +101,17 @@ Posunou ji v seznamu turnaje o místo nahoru nebo dolů, archivují ji nebo ji o
 
 Přihlásí do soutěže jednoho z hráčů turnaje. Přijímá `player`, část id hráče turnaje za `tournament-player/`. Odpovídá `201` s `id`, což je id hráče v soutěži, ne v turnaji.
 
+Bye do pavouka se přihlásí tak, že se pošle `player` jako `00000000-0000-0000-0000-000000000000`.
+
+Může přijmout i `place`, celé číslo od 1: hráč nebo bye se dá na to místo v pořadí soutěže a ten, kdo tam byl, i všichni za ním se posunou o místo dál. Bez něj jde hráč tam, kam ho staví jeho pořadí v turnaji, a bye jde na konec. Místo, které není celé číslo od 1, je odmítnuto s `Request.Invalid` a místo za tím, které následuje po posledním přihlášeném, s `Competition.NoSuchPlace`. Chcete-li rozlosování udělat přesně tak, jak má být, přihlaste každého hráče a bye popořadě, každého s jeho místem.
+
 ### Posunutí, odstoupení, vrácení nebo odebrání hráče {#competition-player-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/up`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/down`
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/move?place=3`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/withdraw`
 
@@ -113,7 +119,9 @@ Přihlásí do soutěže jednoho z hráčů turnaje. Přijímá `player`, část
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/remove`
 
-Posunou hráče o místo nahoru nebo dolů, nechají ho odstoupit, zruší jeho odstoupení nebo ho odeberou ze soutěže. `player` je část jeho id v soutěži za `competition-player/`. Nepřijímají tělo a odpovídají `204`.
+Posunou hráče o místo nahoru nebo dolů, dají ho na jiné místo, nechají ho odstoupit, zruší jeho odstoupení nebo ho odeberou ze soutěže. `player` je část jeho id v soutěži za `competition-player/`. Nepřijímají tělo a odpovídají `204`.
+
+`move` dá hráče nebo bye na místo, které určuje `place`, celé číslo od 1, počítaje každého hráče a bye v pořadí soutěže, odstoupivší hráče také, tak jak je uvádějí [hráči soutěže](get-endpoints.md#competition-players). Místo, které není celé číslo od 1, je odmítnuto s `Request.Invalid` a místo za posledním s `Competition.NoSuchPlace`.
 
 Každý bye v soutěži má stejné id, takže bye se rozlišuje podle `order`, celého čísla připojeného k adrese jako `?order=2`. Cokoli jiného je odmítnuto s `Request.Invalid`.
 

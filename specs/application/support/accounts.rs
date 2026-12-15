@@ -497,6 +497,8 @@ pub struct CompetitionUpdateSaid {
     // have.
     pub test: TestSaid,
     pub expected_matches: Option<f64>,
+    // The kind a change of kind makes the competition: block, knockout or Swiss, as typed.
+    pub kind: Option<String>,
 }
 
 /// What the next update of a team's player is to say of them, where the scenario said: their name,
@@ -739,6 +741,11 @@ pub struct Tournaments {
     /// what the last asking told.
     pub games_for_apps: Option<
         croquetscores_application::operations::tournaments::games_for_apps::GamesToTell,
+    >,
+    /// Asking for the players of a competition for apps', in
+    /// `support/asking_for_players_for_apps.rs`: what the last asking told.
+    pub players_for_apps: Option<
+        croquetscores_application::operations::tournaments::players_for_apps::PlayersToTell,
     >,
     /// Asking for a tournament for an app's, in `support/asking_for_tournaments_for_apps.rs`: the
     /// tournament last answered.

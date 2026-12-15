@@ -708,6 +708,57 @@ impl TournamentState {
         Ok(())
     }
 
+    fn apply_to_competitions_made(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
+            // A change of kind is applied as an update is, with the shape of the kind it was made.
+            // A knockout made of a block or a Swiss takes nobody's losers, since only adding one
+            // as a losers knockout makes it one.
+            Event::CompetitionMadeBlock(made) => {
+                let shape = CompetitionShape::Block {
+                    best_of: best_of_of(&made.best_of)?,
+                    rounds: Rounds::new(written_number(&made.rounds))
+                        .map_err(|why| unreadable("the rounds", why))?,
+                    tie_break: TieBreak::from_str(&made.tie_break)
+                        .map_err(|why| unreadable("the tie break", why))?,
+                };
+                let rules = self.rules_of(
+                    (made.handicap, made.draws_allowed, made.world_rankings),
+                    &made.maximum_hoops,
+                    Some(made.advantage),
+                )?;
+                moment(&made.occurred_at)?;
+                self.competition_updated(&made.competition_id, &made.name, shape, rules)?;
+            }
+            Event::CompetitionMadeKnockout(made) => {
+                let shape = CompetitionShape::Knockout {
+                    draw: draw_of(&made.places, &made.rounds)?,
+                    losers_of: None,
+                };
+                let rules = self.rules_of(
+                    (made.handicap, made.draws_allowed, made.world_rankings),
+                    &made.maximum_hoops,
+                    Some(made.advantage),
+                )?;
+                moment(&made.occurred_at)?;
+                self.competition_updated(&made.competition_id, &made.name, shape, rules)?;
+            }
+            Event::CompetitionMadeSwiss(made) => {
+                let shape = CompetitionShape::Swiss {
+                    best_of: best_of_of(&made.best_of)?,
+                };
+                let rules = self.rules_of(
+                    (made.handicap, made.draws_allowed, made.world_rankings),
+                    &made.maximum_hoops,
+                    Some(made.advantage),
+                )?;
+                moment(&made.occurred_at)?;
+                self.competition_updated(&made.competition_id, &made.name, shape, rules)?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     fn apply_to_its_tests(&mut self, event: &Event) -> Result<(), TournamentError> {
         match event {
             Event::TestAdded(added) => {
@@ -1017,6 +1068,7 @@ impl State for TournamentState {
         self.apply_to_its_players(event)?;
         self.apply_to_competitions_added(event)?;
         self.apply_to_competitions_updated(event)?;
+        self.apply_to_competitions_made(event)?;
         self.apply_to_its_tests(event)?;
         self.apply_to_the_order_of_competitions(event)?;
         self.apply_to_its_teams(event)?;

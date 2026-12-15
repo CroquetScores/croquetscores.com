@@ -6,6 +6,8 @@
 
 ### Competiciones
 
+- **El tipo de una competición se puede cambiar hasta que se guarde una partida en ella.** **Editar** pregunta ahora el tipo, así que un grupo, una eliminatoria o un suizo se puede convertir en cualquiera de los otros, con su nueva forma, en lugar de archivarlo y añadirlo de nuevo. En cuanto se guarda una partida en ella, el cambio se rechaza. No se ofrece el tipo de una eliminatoria de perdedores.
+
 - **Se pregunta por un walkover se escriba como se escriba.** "wo", "walkover", "walk over" y "walk-over" en un resultado abren ahora el diálogo que pregunta si retirar al rival, como hacía "w/o". Son las palabras inglesas que busca el sitio. Las palabras que solo contienen esas letras, como "two" o "won", no lo hacen.
 
 - **La pestaña Resultados muestra el lápiz de Editar y la papelera de Archivar en un teléfono.** Los botones se dibujaban como cajas vacías.

@@ -35,6 +35,10 @@ pub struct EnterPlayer {
     pub competition: String,
     /// The tournament player, as their id is written: the one whose every digit is 0 for a bye.
     pub player: String,
+    /// The place in the competition's order they are entered in, the first being 1, rather than
+    /// where the tournament's order puts them; nothing to leave it to the tournament's order, or a
+    /// bye to go last.
+    pub place: Option<i64>,
 }
 
 impl EnterPlayer {
@@ -54,7 +58,15 @@ impl EnterPlayer {
             tournament: tournament.into(),
             competition: competition.into(),
             player: player.into(),
+            place: None,
         }
+    }
+
+    /// The same entering, in the place `place` of the competition's order, or where it would go
+    /// anyway where that is nothing.
+    #[must_use]
+    pub fn in_place(self, place: Option<i64>) -> Self {
+        Self { place, ..self }
     }
 }
 
@@ -101,7 +113,7 @@ impl<E: EventStore<Event = Event>> EnterPlayerHandler<E> {
 /// The player entered as the tournament and the competition allow it, under a new id in the
 /// competition, which is the answer. The tournament is asked first, since it knows who may and
 /// which of its players there are, and it says the player's order, which the competition starts
-/// them in. A bye is nobody, so the tournament has no such player to ask about, and it is answered
+/// them in unless a place in the competition's order is said. A bye is nobody, so the tournament has no such player to ask about, and it is answered
 /// with the id in the competition whose every digit is 0.
 #[async_trait]
 impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayerHandler<E> {
@@ -136,10 +148,18 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayerHandler<E> {
         })?;
         let at = command.stamp().requested_at();
         let entered = if player == TournamentPlayerId::bye() {
-            managed
-                .competition
-                .enter_bye(&managed.told, managed.by.account(), at)
-                .map_err(as_refusal)?;
+            match command.place {
+                Some(place) => managed.competition.enter_bye_in_place(
+                    place,
+                    &managed.told,
+                    managed.by.account(),
+                    at,
+                ),
+                None => managed
+                    .competition
+                    .enter_bye(&managed.told, managed.by.account(), at),
+            }
+            .map_err(as_refusal)?;
             CompetitionPlayerId::bye()
         } else {
             let entered = CompetitionPlayerId::mint();
@@ -148,6 +168,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for EnterPlayerHandler<E> {
                 &mut managed.competition,
                 &entered,
                 &player,
+                command.place,
                 &managed.told,
                 managed.by.account(),
                 at,

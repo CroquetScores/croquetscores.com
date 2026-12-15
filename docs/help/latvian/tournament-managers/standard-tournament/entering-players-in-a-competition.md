@@ -52,6 +52,8 @@ Spēlētāji tiek uzskaitīti sacensību kārtībā, kādā tiek veikta izslēg�
 
 Dialogs prasa sešus skaitļus: uzvarētie un zaudētie mači, uzvarētās un zaudētās partijas, gūtie un zaudētie vārtiņi. Katrs skaitlis ir neobligāts. Atstāts tukšs skaitlis nepārnes neko, kas nav tas pats, kas pārnest 0, lai tas, kurš to vēlāk maina, to redzētu tādu, kāds tas tika atstāts. Nospiediet **Saglabāt**, lai saglabātu visus sešus.
 
+Grupas tabulā, ja kāds grupā kaut ko pārnes, tas, ko katrs spēlētājs pārnes, ir parādīts atsevišķā kolonnu grupā ar virsrakstu **Pārnests** blakus kopsummām, kurās tas ieskaitīts, lai grupā nospēlēto varētu nolasīt atsevišķi. Skaits, kas pārnests kā 0, ir parādīts kā 0, bet tukšs atstāts skaits paliek tukšs. Izstājušās spēlētāja pārnestais ir pārsvītrots tāpat kā viņa partijas, jo tas netiek skaitīts.
+
 ## Spēlētāja noņemšana {#removing-a-player}
 
 **Noņemt** izņem kļūdas dēļ ievadītu spēlētāju. Viņš paliek viens no turnīra spēlētājiem un atkal tiek piedāvāts nolaižamajā sarakstā, bet nekas no viņa vietas sacensībās netiek paturēts, tāpēc Noņemt vispirms jautā.

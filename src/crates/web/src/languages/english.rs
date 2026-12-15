@@ -497,6 +497,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // results once there is one (visited_tournaments.feature).
     ("home.visitedTournaments", "Your Recent Tournaments"),
     ("home.visitedTournaments.note", "Filter does not apply to Your Recent Tournaments"),
+    ("home.visitedTournaments.remove", "Remove {name} from Your Recent Tournaments"),
     ("home.upcomingTournaments", "Upcoming Tournaments"),
     ("home.upcomingTournaments.none", "No tournaments start in the next sixty days."),
     ("home.allTournaments", "All tournaments in {year}"),
@@ -618,6 +619,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("block.games", "Games"),
     ("block.netHoops", "Net Hoops"),
     ("block.netSf", "Net SF%"),
+    ("block.carryForward", "Carry Forward"),
+    ("block.carried", "Carry Forward {total}"),
     ("block.won", "won"),
     ("block.lost", "lost"),
     ("block.drawn", "drawn"),
@@ -783,6 +786,13 @@ const WRITTEN: &[(&str, &str)] = &[
     ),
     ("admin.rankings.download", "Download games for world ranking"),
     ("admin.rankings.downloadWithGameDate", "Download games for world ranking with game date"),
+    // Beneath the links: which competitions the file leaves out, and why, one reason to each.
+    ("admin.rankings.allIncluded", "All competitions are included."),
+    ("admin.rankings.notIncluded", "The following competitions are not included:"),
+    ("admin.rankings.why.handicap", "(played under handicap)"),
+    ("admin.rankings.why.drawsAllowed", "(allows drawn results)"),
+    ("admin.rankings.why.advantage", "(Advantage Golf Croquet)"),
+    ("admin.rankings.why.saidNotTo", "(not ticked to count toward world rankings)"),
     ("rankings.notAvailable", "Rankings are not available"),
     (
         "rankings.notAvailable.sport",
@@ -841,7 +851,7 @@ Regards,
     ("Tournament.NoSuchRound", "The knockout has no such round that sends losers on."),
     (
         "Tournament.KnockoutHasLosersKnockouts",
-        "Another knockout takes the losers of this one, so its places cannot be changed.",
+        "Another knockout takes the losers of this one, so its places and its kind cannot be changed.",
     ),
     (
         "Tournament.KnockoutHasLosersKnockoutsInUse",
@@ -1683,6 +1693,19 @@ Regards,
         "Tournament.AdvantageHasGames",
         "This competition has games, so it cannot be switched to or from Advantage Golf Croquet.",
     ),
+    (
+        "Tournament.CompetitionHasGames",
+        "This competition has games, so its kind can no longer be changed.",
+    ),
+    (
+        "Tournament.LosersKnockoutKindFixed",
+        "A losers knockout takes its players from another knockout, so its kind cannot be changed.",
+    ),
+    (
+        "Tournament.NotABlockKnockoutOrSwiss",
+        "Only a block, a knockout or a Swiss can be made another kind.",
+    ),
+    ("Tournament.CompetitionAlreadyThatKind", "The competition is already that kind."),
     (
         "Tournament.AdvantageWithHandicap",
         "A competition cannot be both Advantage Golf Croquet and played with handicaps.",

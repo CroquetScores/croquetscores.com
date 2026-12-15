@@ -41,8 +41,7 @@ use crate::layout::{Frame, Shell, render};
 use crate::public::PublicPages;
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::remembered_filter::{
-    FILTER_LIST, Filter, asks_to_remember_filter, is_region_of, remember_filter,
-    remembered_filter_of,
+    FILTER_LIST, Filter, asks_to_remember_filter, region_of, remember_filter, remembered_filter_of,
 };
 use crate::remembered_sorting::{
     FORGET, KEEP, Sortable, remembered_of, set_in, settle_what_was_pressed, written_as_a_query,
@@ -299,7 +298,7 @@ pub fn asked_of(
     };
     let region = said
         .region
-        .filter(|region| is_region_of(said.country.as_deref(), region));
+        .and_then(|region| region_of(said.country.as_deref(), &region));
     let chose = Filter {
         region,
         sport: said.sport.filter(|_| offers_sport),
@@ -524,6 +523,10 @@ pub struct Listing<'a> {
     /// reader visited are, latest first. It has no column headings to press and no way back to a
     /// usual order.
     pub unsorted: bool,
+    /// Where each row's button that removes it from the list posts, as the tournaments a reader
+    /// visited each have, since that list is the reader's own to change; nothing where the list
+    /// is the site's and has no such button.
+    pub removed_at: Option<&'a str>,
     /// Anything said beneath the table, already escaped.
     pub after: &'a str,
 }
@@ -674,6 +677,28 @@ fn flag_of(
     )
 }
 
+// The button that removes `tournament` from a list the reader can change, a form posted to
+// `removed_at` so that it works with no scripting. It shows a cross, hidden from a screen reader,
+// and is named for its tournament, so that a screen reader's list of buttons tells them apart and
+// the word is there as a tooltip for whoever is not sure what the cross does. A cross rather than
+// the word, since on a phone the word would take room the name is already short of.
+fn remove_of(
+    tournament: &TournamentOfWebsite,
+    removed_at: &str,
+    speaking: &Speaking<'_>,
+) -> String {
+    let named = speaking.say(
+        "home.visitedTournaments.remove",
+        &HashMap::from([("name", tournament.name.as_str())]),
+    );
+    format!(
+        r#"<form method="post" action="{}"><input type="hidden" name="remove" value="{}" /><button type="submit" class="tournament-remove-button" aria-label="{named}" title="{named}"><span aria-hidden="true">×</span></button></form>"#,
+        escape(removed_at),
+        escape(&tournament.address),
+        named = escape(&named),
+    )
+}
+
 // A row is drawn the same however the list is sorted, so it is drawn on its own.
 fn row_of(
     listing: &Listing<'_>,
@@ -687,7 +712,7 @@ fn row_of(
                   <td class="tournament-dates">{}</td>
                   <td class="tournament-sport"><span class="sport-code sport-{}">{}</span></td>
                   <td class="tournament-flag">{}</td>
-                  <td><a class="tournament-name" href="/{}">{}</a></td>
+                  <td><a class="tournament-name" href="/{}">{}</a></td>{}
                 </tr>"#,
         if tournament.national || tournament.international {
             " data-bold"
@@ -700,6 +725,13 @@ fn row_of(
         flag_of(tournament, asked, speaking, assets),
         escape(&tournament.address),
         escape(&tournament.name),
+        listing
+            .removed_at
+            .map_or_else(String::new, |removed_at| format!(
+                r#"
+                  <td class="tournament-remove">{}</td>"#,
+                remove_of(tournament, removed_at, speaking)
+            )),
     )
 }
 
@@ -786,14 +818,19 @@ pub fn table(
             .or(listing.sorted_at_first)
     };
     // The sports' column after the dates and the flags' after that, with nothing over either, and
-    // then the names.
-    let headings = [
+    // then the names, and last, where the list has them, the buttons that remove a row, with
+    // nothing over them either. The buttons are at the far end of the row, away from where the
+    // name begins, so that a press meant for one is not taken for the other.
+    let mut headings = vec![
         column_heading(listing, asked, sorting, Column::Date, speaking),
         r#"                <td class="tournament-sport"></td>"#.to_owned(),
         r#"                <td class="tournament-flag"></td>"#.to_owned(),
         column_heading(listing, asked, sorting, Column::Name, speaking),
-    ]
-    .join("\n");
+    ];
+    if listing.removed_at.is_some() {
+        headings.push(r#"                <td class="tournament-remove"></td>"#.to_owned());
+    }
+    let headings = headings.join("\n");
     let rows = sorted(listing.listed, sorting, speaking.language.tag)
         .into_iter()
         .map(|tournament| row_of(listing, tournament, asked, speaking, assets))
@@ -862,7 +899,11 @@ pub fn table(
 // reaching over the whole row did that without scripting, but Safari does not make a row the box a
 // link reaches over, and the link reached over the page: header and all (home.feature). So the
 // link reaches over its own cell, and this does the rest. A press on a link is left to the link,
-// and so is one that ends a selection of words, which is not a press to go anywhere.
+// and so is one that ends a selection of words, which is not a press to go anywhere. A press on a
+// button is left to the button too, as the one that removes a tournament the reader visited is,
+// or it would remove the tournament and open it as well. So is one anywhere in that button's cell,
+// which a long name that wraps makes taller than the button: a press that just misses the cross
+// was meant for it, and is not to open the tournament.
 const ROWS_SCRIPT: &str = r#"
             <script>
               (function () {
@@ -870,7 +911,7 @@ const ROWS_SCRIPT: &str = r#"
                 list.classList.add("tournament-list-pressable");
                 list.addEventListener("click", function (event) {
                   var row = event.target.closest("tbody tr");
-                  if (row === null || event.target.closest("a") !== null) return;
+                  if (row === null || event.target.closest("a, button, .tournament-remove") !== null) return;
                   if (String(window.getSelection()) !== "") return;
                   var link = row.querySelector(".tournament-name");
                   if (link !== null) link.click();

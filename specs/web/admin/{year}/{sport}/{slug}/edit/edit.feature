@@ -127,6 +127,12 @@ Feature: A tournament is changed in the admin
       When the page to edit "Spring Open" is opened
       Then no region is chosen
 
+    Scenario: A tournament recorded in one of Spain's provinces has the province's community chosen
+      Given the tournament "Spring Open" is played in the country "es"
+      And the tournament "Spring Open" is played in the region "sev"
+      When the page to edit "Spring Open" is opened
+      Then the region chosen is "Andalusia"
+
     Scenario: A national tournament is ticked as one
       Given the tournament "Spring Open" is national
       When the page to edit "Spring Open" is opened
@@ -181,6 +187,14 @@ Feature: A tournament is changed in the admin
       And "2027-03-07" is typed as the "Finishes"
       When "Update Tournament" is pressed
       Then the address is "/admin/2027/ac/spring-open"
+
+    Scenario: A tournament recorded in one of Spain's provinces is saved in the province's community
+      Given the tournament "Spring Open" is played in the country "es"
+      And the tournament "Spring Open" is played in the region "sev"
+      And the page to edit "Spring Open" is open
+      And "Spring Open Championship" is typed as the "Name"
+      When "Update Tournament" is pressed
+      Then the tournament "Spring Open Championship" is kept in the region "and"
 
     Scenario: A tournament whose region is taken away is kept in no region
       Given the page to edit "Spring Open" is open
