@@ -109,6 +109,14 @@ Feature: The tournaments' read models keep when each row last changed
       When the player "Chris Third" is entered in "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
       Then the standing row of "Sam Someone" was last changed at "2026-09-26T10:00:00.000Z"
 
+    Scenario: A game added moves its competition
+      When a game is added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      Then the competition row of "Block A" was last changed at "2026-09-27T10:00:00.000Z"
+
+    Scenario: A game added moves its tournament
+      When a game is added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      Then the tournament row of "Spring Open" was last changed at "2026-09-27T10:00:00.000Z"
+
     Scenario: A withdrawal that leaves a line's figures as they were still moves the line
       Given the player "Chris Third" is made in "Spring Open"
       And the player "Chris Third" is entered in "Block A" of "Spring Open" at "2026-09-26T10:00:00.000Z"
@@ -154,6 +162,11 @@ Feature: The tournaments' read models keep when each row last changed
 
   Rule: The same moments are kept however the read models are made again
 
+    A rebuild hands each stream over whole, and a row's moment is written once
+    for the stream rather than once for each of its events
+    (`rebuild_read_models.feature`), so the moment written is the latest of
+    those of the events that change the row, as writing each of them left it.
+
     Scenario: A rebuild with the competitions' streams first
       Given the player "Sam Someone" of "Spring Open" is archived at "2026-09-27T10:00:00.000Z"
       And the player "Alex Another" in "Block A" of "Spring Open" is withdrawn at "2026-09-27T10:00:00.000Z"
@@ -174,6 +187,52 @@ Feature: The tournaments' read models keep when each row last changed
       And the player "Chris Third" is entered in "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
       When the read model is rebuilt from the events
       Then the standing row of "Sam Someone" was last changed at "2026-09-27T10:00:00.000Z"
+
+    Scenario: A rebuild gives a game the moment of the latest event about it
+      Given a game is added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      And the game added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z" is corrected at "2026-09-28T10:00:00.000Z"
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing
+      And the game added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z" is held as last changed at "2026-09-28T10:00:00.000Z"
+
+    Scenario: A rebuild does not move a game back for an event said to happen before the last
+      Given a game is added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      And the game added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z" is corrected at "2026-09-25T10:00:00.000Z"
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing
+      And the game added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z" is held as last changed at "2026-09-27T10:00:00.000Z"
+
+    Scenario: A rebuild gives a competition the moment of the newest of its events
+      Given a game is added to "Block A" of "Spring Open" at "2026-09-28T10:00:00.000Z"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing
+      And the competition row of "Block A" was last changed at "2026-09-28T10:00:00.000Z"
+
+    Scenario: A rebuild gives a tournament the moment of the newest of its competitions' events
+      Given a game is added to "Block A" of "Spring Open" at "2026-09-28T10:00:00.000Z"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing
+      And the tournament row of "Spring Open" was last changed at "2026-09-28T10:00:00.000Z"
+
+    Scenario: A rebuild gives every competition of a tournament the moment one of its players was archived
+      Given the player "Sam Someone" of "Spring Open" is archived at "2026-09-27T10:00:00.000Z"
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing
+      And the competition row of "Block A" was last changed at "2026-09-27T10:00:00.000Z"
+
+    Scenario: A rebuild of a game added in the future does not change its competition in the future
+      Given a game is added to "Block A" of "Spring Open" at "2999-01-01T00:00:00.000Z"
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing
+      And the competition row of "Block A" was not last changed in the future
+
+    Scenario: A rebuild of a game added in the future does not change its tournament in the future
+      Given a game is added to "Block A" of "Spring Open" at "2999-01-01T00:00:00.000Z"
+      When the read model is rebuilt from the events
+      Then it is rebuilt without failing
+      And the tournament row of "Spring Open" was not last changed in the future
 
   Rule: The year a tournament was in before is kept, and is the same however the read models are made again
 

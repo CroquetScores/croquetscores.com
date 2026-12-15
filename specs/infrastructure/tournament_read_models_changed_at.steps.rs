@@ -185,7 +185,7 @@ async fn moment_of(world: &mut HeldTournaments, which: &str, name: &str) -> (i64
 /// the database cannot be reached, or there is not exactly one row with a moment; where `moment` is
 /// not a moment; or where the row last changed at another moment.
 #[then(
-    regex = r#"^the (address|part|search name|search competition|search player|tournament player|entry|standing) row of "([^"]*)" was last changed at "([^"]*)"$"#
+    regex = r#"^the (address|part|search name|search competition|search player|tournament player|entry|standing|competition|tournament) row of "([^"]*)" was last changed at "([^"]*)"$"#
 )]
 async fn last_changed_at(world: &mut HeldTournaments, which: String, name: String, moment: String) {
     let (at, _) = moment_of(world, &which, &name).await;

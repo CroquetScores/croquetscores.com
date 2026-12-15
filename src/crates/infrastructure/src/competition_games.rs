@@ -6,6 +6,7 @@
 //! models are made again. Each event is written so that writing it twice leaves what writing it
 //! once did. A block's and a Swiss's standings are worked out of them and kept besides
 //! (`competition_standings.rs`), after the events of a competition that can change them.
+use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 use std::sync::Arc;
 
@@ -147,17 +148,30 @@ impl CompetitionGames {
         if !stream.starts_with("competition/") {
             return Ok(());
         }
-        for (version, event) in (first_event..).zip(events) {
-            self.write(stream, event, version).await?;
-            if let Some(game) = game_of(event) {
-                // Every event about a game, whatever it did, is the game's last change.
+        let later = later_moments(events);
+        let mut added = HashSet::new();
+        for ((version, event), later) in (first_event..).zip(events).zip(later) {
+            self.write(stream, event, version, later).await?;
+            let Some(game) = game_of(event) else {
+                continue;
+            };
+            // Every event about a game, whatever it did, is the game's last change. One added
+            // among these events was added with the latest moment of them about it, so nothing
+            // is left to write of it: a game added and then moved for each event wrote
+            // its row again for each, and every write in a rebuild's one transaction leaves a
+            // row behind. The moment is read all the same, so that one that is no moment fails as
+            // it did.
+            let at = millis_of(&occurred_at(event))?;
+            if matches!(event, Event::CompetitionGameAdded(_)) {
+                added.insert(game);
+            } else if !added.contains(game) {
                 self.unit_of_work
                     .write(
                         "update competition_games
                         set changed_at = greatest(changed_at,
                                                   least(to_timestamp($2 / 1000.0), now()))
                       where game_id = $1",
-                        &[game.into(), millis_of(&occurred_at(event))?.into()],
+                        &[game.into(), at.into()],
                     )
                     .await?;
             }
@@ -173,11 +187,20 @@ impl CompetitionGames {
         }
     }
 
+    // A game added is given `later`, the latest moment of the events after it about it, where
+    // there are any, so that it is written once with the moment it ends up with rather than
+    // written again for each of them.
     #[expect(
         clippy::too_many_lines,
         reason = "one arm for each kind of event, read best side by side"
     )]
-    async fn write(&self, stream: &str, event: &Event, version: u64) -> Result<(), Failure> {
+    async fn write(
+        &self,
+        stream: &str,
+        event: &Event,
+        version: u64,
+        later: Option<i64>,
+    ) -> Result<(), Failure> {
         let bye = CompetitionPlayerId::bye();
         match event {
             // Its players and byes ------------------------------------------------------------
@@ -355,6 +378,7 @@ impl CompetitionGames {
             Event::CompetitionGameAdded(added) => {
                 let (winner, loser, drawn) =
                     scored(&added.winner_score, &added.loser_score, added.winner_marked)?;
+                let at = millis_of(&added.occurred_at)?;
                 // Adding it again must not undo a correction made since.
                 self.unit_of_work
                     .write(
@@ -365,7 +389,7 @@ impl CompetitionGames {
                              (select coalesce(max(position), 0) + 1
                                 from competition_games where competition_id = $2),
                              $3, $4, $5, $6, $7,
-                             least(to_timestamp($8 / 1000.0), now()),
+                             least(to_timestamp($9 / 1000.0), now()),
                              least(to_timestamp($8 / 1000.0), now()))
                      on conflict (game_id) do update
                        set changed_at = greatest(competition_games.changed_at,
@@ -379,7 +403,8 @@ impl CompetitionGames {
                             (&added.loser_id).into(),
                             loser.into(),
                             drawn.into(),
-                            millis_of(&added.occurred_at)?.into(),
+                            at.into(),
+                            later.map_or(at, |later| later.max(at)).into(),
                         ],
                     )
                     .await?;
@@ -486,6 +511,27 @@ fn game_of(event: &Event) -> Option<&str> {
         Event::CompetitionGameWithdrawn(game) => Some(&game.game_id),
         _ => None,
     }
+}
+
+// For each of `events`, the latest moment of those after it about the game it adds, where it adds
+// one; nothing for every other. A moment that is no moment is left out, and is refused where its
+// own event is written.
+fn later_moments(events: &[Event]) -> Vec<Option<i64>> {
+    let mut latest: HashMap<&str, i64> = HashMap::new();
+    let mut later = vec![None; events.len()];
+    for (index, event) in events.iter().enumerate().rev() {
+        let Some(game) = game_of(event) else {
+            continue;
+        };
+        if matches!(event, Event::CompetitionGameAdded(_)) {
+            later[index] = latest.get(game).copied();
+        }
+        if let Ok(at) = millis_of(&occurred_at(event)) {
+            let kept = latest.entry(game).or_insert(at);
+            *kept = (*kept).max(at);
+        }
+    }
+    later
 }
 
 // Whether an event of a competition can change its standings: a bye is not a player and has no

@@ -1084,6 +1084,7 @@ fn playing_in(tournament: &Tournament, id: &CompetitionId) -> Playing {
 /// `Competition::add_game`, `Competition::enter_loser`, `Competition::enter_player` or
 /// `Tournament::website` does, and each says why it does not.
 #[given(expr = "a game is added to {string} of {string} at {string}")]
+#[when(expr = "a game is added to {string} of {string} at {string}")]
 async fn a_game_added_at(
     world: &mut HeldTournaments,
     competition: String,
