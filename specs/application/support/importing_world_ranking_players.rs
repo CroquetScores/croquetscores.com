@@ -40,6 +40,14 @@ impl Accounts {
             self.moment(),
             "croquetscores.com",
         );
+        // Counted where there is a tournament to count, so that what the import leaves recorded of
+        // it, in following a rename, can be told from what was there before.
+        if let (Some(keeping), Some(looked_at)) = (
+            self.tournaments.keeping.as_ref(),
+            self.tournaments.looking.as_ref(),
+        ) {
+            self.tournaments.events_before = keeping.0.tournament_events(looked_at).await.len();
+        }
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }

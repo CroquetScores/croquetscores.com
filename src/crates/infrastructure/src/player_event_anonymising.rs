@@ -42,6 +42,14 @@ pub const REWRITTEN: &[(&str, &[&str])] = &[
         "tournament-team-player-updated",
         &["name", "worldRankingName"],
     ),
+    (
+        "tournament-player-updated-v2",
+        &["name", "worldRankingName"],
+    ),
+    (
+        "tournament-team-player-updated-v2",
+        &["name", "worldRankingName"],
+    ),
 ];
 
 /// The field of each of those kinds that ties the player to a world ranking player, taken out
@@ -55,13 +63,18 @@ pub const TAKEN_OUT: &str = "worldRankingPlayerId";
 const ANONYMISING: &[(&str, &[&str])] = &[
     (
         "tournament-player-anonymised",
-        &["tournament-player-added", "tournament-player-updated"],
+        &[
+            "tournament-player-added",
+            "tournament-player-updated",
+            "tournament-player-updated-v2",
+        ],
     ),
     (
         "tournament-team-player-anonymised",
         &[
             "tournament-team-player-added",
             "tournament-team-player-updated",
+            "tournament-team-player-updated-v2",
         ],
     ),
 ];

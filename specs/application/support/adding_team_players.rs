@@ -210,6 +210,38 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the team's player `name` has the world ranking name `ranked`.
+///
+/// # Panics
+///
+/// Where they have another or none; or where the scenario looks at no tournament, nothing is kept
+/// of it, or its teams have no player called `name`, or more than one.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the team's player {string} has the world ranking name {string}")]
+async fn the_teams_player_has_the_world_ranking_name(
+    world: &mut Accounts,
+    name: String,
+    ranked: String,
+) {
+    let tournament = world.the_tournament().await;
+    let teams = tournament.teams();
+    let called: Vec<_> = teams
+        .iter()
+        .flat_map(|team| team.players())
+        .filter(|player| player.name().as_str() == name)
+        .collect();
+    let [player] = called.as_slice() else {
+        panic!("The teams have {} players called {name}.", called.len());
+    };
+    assert_eq!(
+        player.world_ranking_name().map(ToString::to_string),
+        Some(ranked)
+    );
+}
+
 /// Checks the team player added is tied to the world ranking player whose id is `id`.
 ///
 /// # Panics

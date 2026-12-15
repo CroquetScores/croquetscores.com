@@ -1696,7 +1696,9 @@ fn what_it_recorded_was_caused_by(world: &mut Tournaments, account: String) {
     let recorded = world.tournament().recorded();
     assert!(!recorded.is_empty(), "it recorded nothing");
     assert!(
-        recorded.iter().all(|event| event.created_by() == account),
+        recorded
+            .iter()
+            .all(|event| event.created_by() == Some(account.as_str())),
         "{recorded:?}"
     );
 }

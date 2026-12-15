@@ -21,7 +21,7 @@ use serde_json::Value;
 mod fields;
 
 pub use fields::Maybe;
-use fields::{account, direction, moment, present, role, tie_break};
+use fields::{account, direction, moment, present, present_account, role, tie_break};
 
 /// A number as it was kept, with the digits it was kept with: `1` and `1.0` are
 /// different numbers here as they are in the table.
@@ -121,92 +121,114 @@ fn withheld(kind: &str, field: &str) -> bool {
 // events.feature catch for every field that can be left out and for each kind
 // of field that cannot.
 macro_rules! event_struct {
-    ($kind:ident $name:literal [$($done:tt)*]) => {
+    ($kind:ident $name:literal { $($creator:tt)* } [$($done:tt)*]) => {
         #[doc = concat!("What is kept as `", $name, "`.")]
         #[derive(Clone, PartialEq, Serialize, Deserialize)]
         #[serde(rename_all = "camelCase")]
         pub struct $kind {
-            /// The account whose request caused this, as it was kept.
-            #[serde(deserialize_with = "account")]
-            pub created_by: String,
+            $($creator)*
             /// When it happened, as it was kept.
             #[serde(deserialize_with = "moment")]
             pub occurred_at: String,
             $($done)*
         }
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: text, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: text, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: String,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: role, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: role, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[serde(deserialize_with = "role")]
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: String,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: tie_break, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: tie_break, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[serde(deserialize_with = "tie_break")]
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: String,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: direction, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: direction, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[serde(deserialize_with = "direction")]
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: String,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: number, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: number, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Number,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: yes_no, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: yes_no, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: bool,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: texts, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: texts, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Vec<String>,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: numbers, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: numbers, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Vec<Number>,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: optional_text, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: optional_text, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Option<String>,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: optional_number, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: optional_number, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Option<Number>,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: optional_yes_no, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: optional_yes_no, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Option<bool>,] $($rest)*);
     };
-    ($kind:ident $name:literal [$($done:tt)*] $field:ident: maybe_number, $($rest:tt)*) => {
-        event_struct!($kind $name [$($done)*
+    ($kind:ident $name:literal $creator:tt [$($done:tt)*] $field:ident: maybe_number, $($rest:tt)*) => {
+        event_struct!($kind $name $creator [$($done)*
             #[serde(default, skip_serializing_if = "Maybe::is_absent")]
             #[doc = concat!("Its `", stringify!($field), "`, as it was kept.")]
             pub $field: Maybe<Number>,] $($rest)*);
     };
 }
 
+// Who caused an event of a kind: an account, which every kind says but those written `caused by
+// an account where_one_did`, which leave it out where no account did (`events.feature`).
+macro_rules! caused_by {
+    ($kind:ident $name:literal () $($fields:tt)*) => {
+        event_struct!($kind $name {
+            /// The account whose request caused this, as it was kept.
+            #[serde(deserialize_with = "account")]
+            pub created_by: String,
+        } [] $($fields)*);
+    };
+    ($kind:ident $name:literal (where_one_did) $($fields:tt)*) => {
+        event_struct!($kind $name {
+            /// The account whose request caused this, as it was kept, or none where nobody asked
+            /// for it.
+            #[serde(
+                default,
+                deserialize_with = "present_account",
+                skip_serializing_if = "Option::is_none"
+            )]
+            pub created_by: Option<String>,
+        } [] $($fields)*);
+    };
+}
+
 macro_rules! kinds {
-    ($($kind:ident => $name:literal { $($field:ident : $type:ident,)* },)+) => {
-        $(event_struct!($kind $name [] $($field: $type,)*);)+
+    ($($kind:ident => $name:literal $(caused by an account $caused:ident)? { $($field:ident : $type:ident,)* },)+) => {
+        $(caused_by!($kind $name ($($caused)?) $($field: $type,)*);)+
 
         $(
             impl fmt::Debug for $kind {
@@ -293,11 +315,12 @@ macro_rules! kinds {
                 self.kind().name()
             }
 
-            /// The account whose request caused it, as it was kept.
+            /// The account whose request caused it, as it was kept, or none where nobody asked
+            /// for it, which only the kinds that can say so say.
             #[must_use]
-            pub fn created_by(&self) -> &str {
+            pub fn created_by(&self) -> Option<&str> {
                 match self {
-                    $(Self::$kind(event) => &event.created_by,)+
+                    $(Self::$kind(event) => CausedBy::account(&event.created_by),)+
                 }
             }
 
@@ -880,4 +903,38 @@ kinds! {
         team_id: text,
         player_id: text,
     },
+    TournamentPlayerUpdatedV2 => "tournament-player-updated-v2" caused by an account where_one_did {
+        player_id: text,
+        name: text,
+        representing: optional_text,
+        handicap: optional_text,
+        flag: optional_text,
+        world_ranking_name: optional_text,
+        world_ranking_player_id: optional_text,
+    },
+    TeamPlayerUpdatedV2 => "tournament-team-player-updated-v2" caused by an account where_one_did {
+        team_id: text,
+        player_id: text,
+        name: text,
+        world_ranking_name: optional_text,
+        world_ranking_player_id: optional_text,
+    },
+}
+
+// Who caused an event, read the same way whether its kind says it always or only where an account
+// did.
+trait CausedBy {
+    fn account(&self) -> Option<&str>;
+}
+
+impl CausedBy for String {
+    fn account(&self) -> Option<&str> {
+        Some(self)
+    }
+}
+
+impl CausedBy for Option<String> {
+    fn account(&self) -> Option<&str> {
+        self.as_deref()
+    }
 }

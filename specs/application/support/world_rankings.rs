@@ -59,6 +59,40 @@ impl Accounts {
     }
 }
 
+// Tying a player to one --------------------------------------------------------------------------
+
+// The id is the one the site keeps, which is minted when the player is first kept, so it is looked
+// up by the name the rankings give them: an association croquet player by their name alone, and a
+// golf croquet player by their name and the country they are from, since only the two together tell
+// golf croquet players apart.
+/// Says the player is to be tied to the world ranking player kept as `name`, from `country` where
+/// the scenario says one, when added.
+///
+/// # Panics
+///
+/// Where the application's world ranking players are not stood up, the database cannot be reached
+/// or does not take the query, or the site keeps nobody, or more than one, by that name.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(
+    regex = r#"^the player is to be tied to the world ranking player "([^"]*)"(?: from "([^"]*)")?$"#
+)]
+async fn to_be_tied_to_the_one_called(world: &mut Accounts, name: String, country: String) {
+    let kept = world.world_ranking_players_kept();
+    let identifiers = if country.is_empty() {
+        kept.identifiers(WorldRankingSport::AssociationCroquet, &name)
+            .await
+    } else {
+        kept.identifiers_from(&name, &country).await
+    };
+    let [identifier] = identifiers.as_slice() else {
+        panic!("{name} is kept as {identifiers:?}, not just once.");
+    };
+    world.tournaments.player_said.world_ranking_player_id = Some(identifier.clone());
+}
+
 // The lists ---------------------------------------------------------------------------------------
 
 /// Has `sport`'s list name `full_name`, from England where the sport says a country.

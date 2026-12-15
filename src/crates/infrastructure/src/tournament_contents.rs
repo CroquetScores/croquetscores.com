@@ -364,6 +364,22 @@ impl TournamentContents {
                 self.keep_player(stream, &player, None, &updated.occurred_at)
                     .await?;
             }
+            // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
+            Event::TournamentPlayerUpdatedV2(updated) => {
+                let player = player_of(
+                    &updated.player_id,
+                    &TournamentPlayerDetails {
+                        name: &updated.name,
+                        representing: updated.representing.as_deref(),
+                        handicap: updated.handicap.as_deref(),
+                        flag: updated.flag.as_deref(),
+                        world_ranking_name: updated.world_ranking_name.as_deref(),
+                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+                    },
+                )?;
+                self.keep_player(stream, &player, None, &updated.occurred_at)
+                    .await?;
+            }
             // An archived player is put last, and one restored keeps the order they were put
             // there with, so only archiving says where they are.
             Event::TournamentPlayerArchived(archived) => {
@@ -514,6 +530,19 @@ impl TournamentContents {
                 .await?;
             }
             Event::TeamPlayerUpdated(updated) => {
+                let player = team_player_of(
+                    &updated.player_id,
+                    &TeamPlayerDetails {
+                        name: &updated.name,
+                        world_ranking_name: updated.world_ranking_name.as_deref(),
+                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+                    },
+                )?;
+                self.keep_team_player(&updated.team_id, &player, None, &updated.occurred_at)
+                    .await?;
+            }
+            // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
+            Event::TeamPlayerUpdatedV2(updated) => {
                 let player = team_player_of(
                     &updated.player_id,
                     &TeamPlayerDetails {

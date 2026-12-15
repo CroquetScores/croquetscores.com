@@ -1699,6 +1699,20 @@ first_recorded_team! {
     "the first thing it recorded is a team's players being spaced out" => the_first_thing_it_recorded_is_the_team_players_spaced_out, TeamPlayersSpacedOut;
 }
 
+/// Checks that the first thing the tournament recorded is a player in a team being updated, in the
+/// kind of update that can say no account caused it, and that it says so.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is a player in a team being updated, caused by no account")]
+fn the_first_thing_it_recorded_is_a_team_player_updated_by_nobody(world: &mut Tournaments) {
+    first_recorded_is(
+        world,
+        |event| matches!(event, Event::TeamPlayerUpdatedV2(updated) if updated.created_by.is_none()),
+    );
+}
+
 /// Checks that the second thing the tournament recorded is a team being moved.
 ///
 /// # Panics

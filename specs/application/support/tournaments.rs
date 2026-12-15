@@ -1091,6 +1091,19 @@ async fn last_caused_by(world: &mut Accounts, address: String) {
     );
 }
 
+/// Checks the last thing the tournament looked at recorded was caused by no account, which is
+/// said by leaving who caused it out.
+///
+/// # Panics
+///
+/// Where it says who caused it; or where the request recorded nothing, as `the_last_recorded`
+/// says.
+#[then(expr = "the last thing the tournament recorded was caused by no account")]
+async fn last_caused_by_no_account(world: &mut Accounts) {
+    let recorded = world.the_last_recorded().await;
+    assert_eq!(recorded.get("createdBy"), None, "Recorded {recorded}.");
+}
+
 /// Checks when the last thing the tournament looked at recorded happened.
 ///
 /// # Panics

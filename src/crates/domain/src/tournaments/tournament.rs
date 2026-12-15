@@ -16,6 +16,7 @@ mod competition_reference;
 mod competitions;
 mod details;
 mod error;
+mod following;
 mod id;
 mod managers;
 mod players;

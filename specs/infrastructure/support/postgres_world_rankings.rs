@@ -15,6 +15,7 @@ use async_trait::async_trait;
 use croquetscores_application::email_queue::{EmailQueue, EmailToQueue};
 use croquetscores_application::error_log::ErrorLog;
 use croquetscores_application::failure::Failure;
+use croquetscores_application::operations::world_rankings::following_renames::FollowingRenames;
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
@@ -26,6 +27,7 @@ use croquetscores_application::world_ranking_lists::{
 };
 use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::tournaments_tied_to::PostgresTournamentsTiedTo;
 use cucumber::given;
 use serde_json::Value;
 use sqlx::AssertSqlSafe;
@@ -196,6 +198,26 @@ impl KeepsWorldRankings for KeptPlayers {
         .await
         .expect("a read")
     }
+
+    /// The site's own identifier for each golf croquet player called `name` from `country`.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the query, as
+    /// `ScenarioDatabase::connect` says.
+    async fn identifiers_from(&self, name: &str, country: &str) -> Vec<String> {
+        let mut outside = self.database.connect().await;
+        sqlx::query_scalar(AssertSqlSafe(format!(
+            "select {} from {} where name = $1 and country = $2",
+            identifier_of(WorldRankingSport::GolfCroquet),
+            table_of(WorldRankingSport::GolfCroquet)
+        )))
+        .bind(name)
+        .bind(country)
+        .fetch_all(&mut outside)
+        .await
+        .expect("a read")
+    }
 }
 
 impl KeptPlayers {
@@ -343,6 +365,12 @@ async fn the_administrator_of_the_site_is_at(world: &mut Accounts, address: Stri
             &postgres.kept.unit_of_work,
         ))),
         transactions: Arc::clone(&postgres.kept.unit_of_work) as Arc<dyn Transactions>,
+        renames: Arc::new(FollowingRenames::new(
+            PostgresAccounts::tournaments(postgres.projecting()),
+            Arc::new(PostgresTournamentsTiedTo::new(Arc::clone(
+                &postgres.kept.unit_of_work,
+            ))),
+        )),
         errors: Arc::new(RecordedErrors(Arc::clone(&world.world_rankings.errors))),
         queue: Arc::new(RefusingQueue {
             queue: Arc::clone(&postgres.kept.keeping.queue) as _,

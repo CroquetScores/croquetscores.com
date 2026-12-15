@@ -77,6 +77,7 @@ pub mod tournaments_added_cli;
 pub mod tournaments_by_account;
 pub mod tournaments_by_address;
 pub mod tournaments_by_website;
+pub mod tournaments_tied_to;
 pub mod transaction_behaviour;
 pub mod unit_of_work;
 pub mod unreachable;

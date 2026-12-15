@@ -10,6 +10,18 @@
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
+#[path = "../../support/adding_players.rs"]
+#[allow(dead_code)]
+mod adding_players;
+#[path = "../../support/adding_team_players.rs"]
+#[allow(dead_code)]
+mod adding_team_players;
+#[path = "../../support/adding_teams.rs"]
+#[allow(dead_code)]
+mod adding_teams;
+#[path = "../../support/archiving_tournaments.rs"]
+#[allow(dead_code)]
+mod archiving_tournaments;
 #[path = "../../support/confirming.rs"]
 #[allow(dead_code)]
 mod confirming;
@@ -44,6 +56,15 @@ mod signing_in;
 #[path = "../../support/signing_in_with_google.rs"]
 #[allow(dead_code)]
 mod signing_in_with_google;
+#[path = "../../support/team_player_requests.rs"]
+#[allow(dead_code)]
+mod team_player_requests;
+#[path = "../../support/team_requests.rs"]
+#[allow(dead_code)]
+mod team_requests;
+#[path = "../../support/tournaments.rs"]
+#[allow(dead_code)]
+mod tournaments;
 #[path = "../../../infrastructure/support/world_ranking_site.rs"]
 mod world_ranking_site;
 #[path = "../../support/world_rankings.rs"]

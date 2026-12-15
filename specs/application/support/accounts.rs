@@ -1014,6 +1014,13 @@ pub trait KeepsWorldRankings: Send + Sync {
     ///
     /// Implementations may panic where the database cannot be reached or does not take the query.
     async fn identifiers(&self, sport: WorldRankingSport, name: &str) -> Vec<String>;
+
+    /// The site's own identifier for each golf croquet player called `name` from `country`.
+    ///
+    /// # Panics
+    ///
+    /// Implementations may panic where the database cannot be reached or does not take the query.
+    async fn identifiers_from(&self, name: &str, country: &str) -> Vec<String>;
 }
 
 /// The world rankings', in `support/world_rankings.rs` and beside it.
