@@ -301,10 +301,6 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
 ///
 /// Where they have another or none; or where the scenario looks at no tournament, nothing is kept
 /// of it, or it has no player called `name`, or more than one.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "cucumber hands a step what it captured by value"
-)]
 #[then(expr = "the tournament's player {string} has the world ranking name {string}")]
 async fn the_tournaments_player_has_the_world_ranking_name(
     world: &mut Accounts,

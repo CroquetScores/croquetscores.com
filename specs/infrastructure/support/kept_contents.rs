@@ -195,10 +195,6 @@ fn to_be_tied_to(world: &mut HeldTournaments, called: String, id: String) {
 ///
 /// Where no tournament called `tournament` was created, or the events it records cannot be
 /// projected, as `HeldTournaments::done_to` says.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "cucumber hands a step what it captured by value"
-)]
 #[given(expr = "the rename of {string} to {string} is followed in {string}")]
 async fn the_rename_is_followed_in(
     world: &mut HeldTournaments,

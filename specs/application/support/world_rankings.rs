@@ -72,10 +72,6 @@ impl Accounts {
 ///
 /// Where the application's world ranking players are not stood up, the database cannot be reached
 /// or does not take the query, or the site keeps nobody, or more than one, by that name.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "cucumber hands a step what it captured by value"
-)]
 #[given(
     regex = r#"^the player is to be tied to the world ranking player "([^"]*)"(?: from "([^"]*)")?$"#
 )]
@@ -100,10 +96,6 @@ async fn to_be_tied_to_the_one_called(world: &mut Accounts, name: String, countr
 ///
 /// Where the application's world ranking players are not stood up, the database cannot be reached
 /// or does not take the change, or no tournament's player is tied to them.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "cucumber hands a step what it captured by value"
-)]
 #[given(expr = "the players' read models tie a tournament that cannot be read to {string}")]
 async fn a_tournament_that_cannot_be_read_is_tied_to(world: &mut Accounts, name: String) {
     world

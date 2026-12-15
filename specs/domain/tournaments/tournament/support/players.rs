@@ -982,6 +982,10 @@ fn the_first_thing_it_recorded_is_a_player_being_updated(world: &mut Tournaments
 /// # Panics
 ///
 /// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[then(
     expr = "the first thing it recorded is a player being updated, caused by the account {string}"
 )]

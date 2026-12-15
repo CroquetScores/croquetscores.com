@@ -349,36 +349,11 @@ impl TournamentContents {
                 )
                 .await?;
             }
-            Event::TournamentPlayerUpdated(updated) => {
-                let player = player_of(
-                    &updated.player_id,
-                    &TournamentPlayerDetails {
-                        name: &updated.name,
-                        representing: updated.representing.as_deref(),
-                        handicap: updated.handicap.as_deref(),
-                        flag: updated.flag.as_deref(),
-                        world_ranking_name: updated.world_ranking_name.as_deref(),
-                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
-                    },
-                )?;
-                self.keep_player(stream, &player, None, &updated.occurred_at)
-                    .await?;
-            }
-            // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
-            Event::TournamentPlayerUpdatedV2(updated) => {
-                let player = player_of(
-                    &updated.player_id,
-                    &TournamentPlayerDetails {
-                        name: &updated.name,
-                        representing: updated.representing.as_deref(),
-                        handicap: updated.handicap.as_deref(),
-                        flag: updated.flag.as_deref(),
-                        world_ranking_name: updated.world_ranking_name.as_deref(),
-                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
-                    },
-                )?;
-                self.keep_player(stream, &player, None, &updated.occurred_at)
-                    .await?;
+            Event::TournamentPlayerUpdated(_) | Event::TournamentPlayerUpdatedV2(_) => {
+                if let Some((id, details, at)) = player_updated(event) {
+                    let player = player_of(id, &details)?;
+                    self.keep_player(stream, &player, None, at).await?;
+                }
             }
             // An archived player is put last, and one restored keeps the order they were put
             // there with, so only archiving says where they are.
@@ -1555,4 +1530,37 @@ impl Asked for TournamentContents {
             },
         })
     }
+}
+
+// Either version of a player's update, which differ only in whether an account caused it
+// (`follow_world_ranking_rename.feature`): the player's id, what they now are, and when.
+fn player_updated(event: &Event) -> Option<(&str, TournamentPlayerDetails<'_>, &str)> {
+    let (id, details, at) = match event {
+        Event::TournamentPlayerUpdated(updated) => (
+            updated.player_id.as_str(),
+            TournamentPlayerDetails {
+                name: &updated.name,
+                representing: updated.representing.as_deref(),
+                handicap: updated.handicap.as_deref(),
+                flag: updated.flag.as_deref(),
+                world_ranking_name: updated.world_ranking_name.as_deref(),
+                world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+            },
+            updated.occurred_at.as_str(),
+        ),
+        Event::TournamentPlayerUpdatedV2(updated) => (
+            updated.player_id.as_str(),
+            TournamentPlayerDetails {
+                name: &updated.name,
+                representing: updated.representing.as_deref(),
+                handicap: updated.handicap.as_deref(),
+                flag: updated.flag.as_deref(),
+                world_ranking_name: updated.world_ranking_name.as_deref(),
+                world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+            },
+            updated.occurred_at.as_str(),
+        ),
+        _ => return None,
+    };
+    Some((id, details, at))
 }

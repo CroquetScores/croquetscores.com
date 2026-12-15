@@ -117,19 +117,8 @@ impl PostgresWorldRankingPlayers {
                 taken,
             )));
         }
-        // Who the list renames, read before it is kept: a player kept before under another name,
-        // by the number the rankings keep for them, keeps their identifier under the new one.
-        let renamed: Vec<(String, String)> = sqlx::query_as(AssertSqlSafe(format!(
-            "select kept.{identifier}, given.name
-               from unnest($1::integer[], $2::text[]) as given (world_ranking_id, name)
-               join {table} kept using (world_ranking_id)
-              where kept.name is distinct from given.name
-              order by kept.{identifier}"
-        )))
-        .bind(&numbers)
-        .bind(&names)
-        .fetch_all(self.unit_of_work.connection()?.get())
-        .await?;
+        // Read before it is kept, which is when the old names are still there to compare.
+        let renamed = self.renamed_by(sport, &numbers, &names).await?;
         // The identifier is made here, one for each player given, and kept only for those that are
         // new: a player kept before keeps the one they have.
         let identifiers: Vec<String> = players
@@ -172,6 +161,29 @@ impl PostgresWorldRankingPlayers {
         // A player of a tournament whose name the rankings did not know, or whose name two players
         // now share, has the id looked for again by what the rankings now say.
         look_for_ids_again(self.unit_of_work.connection()?.get(), Some(sport), None).await?;
+        Ok(renamed)
+    }
+
+    // Who the list renames: a player kept before under another name, by the number the rankings
+    // keep for them, who keeps their identifier under the new one.
+    async fn renamed_by(
+        &self,
+        sport: WorldRankingSport,
+        numbers: &[i32],
+        names: &[&str],
+    ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure> {
+        let (table, identifier) = (table_of(sport), identifier_of(sport));
+        let renamed: Vec<(String, String)> = sqlx::query_as(AssertSqlSafe(format!(
+            "select kept.{identifier}, given.name
+               from unnest($1::integer[], $2::text[]) as given (world_ranking_id, name)
+               join {table} kept using (world_ranking_id)
+              where kept.name is distinct from given.name
+              order by kept.{identifier}"
+        )))
+        .bind(numbers)
+        .bind(names)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
         Ok(renamed
             .into_iter()
             .map(|(id, name)| RenamedWorldRankingPlayer { id, name })
