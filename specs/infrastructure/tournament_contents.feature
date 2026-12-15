@@ -1040,10 +1040,10 @@ Feature: What is in a tournament, kept for the API and the pages
       When the players of "Spring Open" are read back
       Then the player "Sam Someone" is held tied to no world ranking player
 
-    Scenario: A player updated with no world ranking player is kept with none
+    Scenario: A player updated to be tied to nobody is kept with none
       Given the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
       And the player "Sam Someone" is added to "Spring Open"
-      And the player "Sam Someone" is given the world ranking name "Samuel Someone"
+      And the player "Sam Someone" is updated to be tied to no world ranking player
       When the players of "Spring Open" are read back
       Then the player "Sam Someone" is held tied to no world ranking player
 
