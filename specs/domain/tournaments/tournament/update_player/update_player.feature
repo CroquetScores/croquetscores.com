@@ -23,6 +23,11 @@ Feature: Changing what a tournament's player is
 
   An update that changes nothing records nothing, because nothing happened.
 
+  An update is recorded in the second version of a player's update,
+  `tournament-player-updated-v2`, which says the account that made it, as
+  every update a manager makes does. The first version is read, as everything
+  kept is, but no longer written (`events.feature`).
+
   A moment is said in milliseconds. The scenarios under the Rule "Updating a
   player by their id updates that player and no other" hold the step definitions
   to changing only what an update gives, and only for the player it names. A
@@ -43,6 +48,14 @@ Feature: Changing what a tournament's player is
       When the player "Sam Someone" is updated
       Then it has recorded 1 event
       And the first thing it recorded is a player being updated
+
+    Scenario: Updating a player records the account that updated them
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Samantha Someone"
+      When the player "Sam Someone" is updated
+      Then the first thing it recorded is a player being updated, caused by the account "account/123e4567-e89b-42d3-a456-426614174000"
 
     Scenario: An updated player has their new name
       Given a stream where a tournament was created as "Spring Open"

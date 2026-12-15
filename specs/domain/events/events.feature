@@ -658,8 +658,10 @@ Feature: Reading every event the site has kept, and keeping it as it was
     can be caused by no account, `tournament-player-updated-v2` and
     `tournament-team-player-updated-v2`, leave who caused them out where none
     did, and say the account where one did. Nothing is written in its place,
-    since what is written there is an account. The first versions of those
-    updates cannot leave it out, as no other kind can, since every one of them
+    since what is written there is an account. A manager's update is written
+    in them too, with the manager's account, so the first versions are read,
+    as everything kept is, but no longer written. The first versions cannot
+    leave who caused them out, as no other kind can, since every one of them
     kept was caused by an account.
 
     Scenario Outline: Who caused an update that can be caused by no account is an account, where it is said
