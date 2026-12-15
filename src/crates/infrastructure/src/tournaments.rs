@@ -491,6 +491,7 @@ fn changes_what_is_told_of_competitions(event: &Event) -> bool {
         event,
         Event::TournamentUpdated(_)
             | Event::TournamentPlayerUpdated(_)
+            | Event::TournamentPlayerUpdatedV2(_)
             | Event::TournamentPlayerArchived(_)
             | Event::TournamentPlayerRestored(_)
             | Event::TournamentPlayerAnonymised(_)
@@ -498,6 +499,7 @@ fn changes_what_is_told_of_competitions(event: &Event) -> bool {
             | Event::TeamArchived(_)
             | Event::TeamRestored(_)
             | Event::TeamPlayerUpdated(_)
+            | Event::TeamPlayerUpdatedV2(_)
             | Event::TeamPlayerArchived(_)
             | Event::TeamPlayerRestored(_)
             | Event::TeamPlayerAnonymised(_)

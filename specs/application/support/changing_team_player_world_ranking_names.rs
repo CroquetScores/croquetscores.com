@@ -130,28 +130,6 @@ async fn is_tied_to(world: &mut Accounts, name: String, id: String) {
     );
 }
 
-/// Checks the team's player `name` has the world ranking name `world_ranking_name`.
-///
-/// # Panics
-///
-/// Where they have another or none, or the team has no player called `name` or cannot be found,
-/// as `Accounts::team_player_called` says.
-#[then(expr = "the team's player {string} has the world ranking name {string}")]
-async fn has_the_world_ranking_name(
-    world: &mut Accounts,
-    name: String,
-    world_ranking_name: String,
-) {
-    assert_eq!(
-        world
-            .team_player_called(&name)
-            .await
-            .world_ranking_name()
-            .map(ToString::to_string),
-        Some(world_ranking_name)
-    );
-}
-
 /// Where a page shows the rule last named: beside the world ranking name, the one thing changed.
 ///
 /// # Panics

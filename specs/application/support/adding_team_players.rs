@@ -210,6 +210,28 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the team's player `name` has the world ranking name `ranked`.
+///
+/// # Panics
+///
+/// Where they have another or none, or the team has no player called `name` or cannot be found,
+/// as `Accounts::team_player_called` says.
+#[then(expr = "the team's player {string} has the world ranking name {string}")]
+async fn the_teams_player_has_the_world_ranking_name(
+    world: &mut Accounts,
+    name: String,
+    ranked: String,
+) {
+    assert_eq!(
+        world
+            .team_player_called(&name)
+            .await
+            .world_ranking_name()
+            .map(ToString::to_string),
+        Some(ranked)
+    );
+}
+
 /// Checks the team player added is tied to the world ranking player whose id is `id`.
 ///
 /// # Panics

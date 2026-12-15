@@ -349,6 +349,7 @@ use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
+use croquetscores_application::operations::world_rankings::following_renames::FollowingRenames;
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
@@ -442,6 +443,7 @@ use croquetscores_infrastructure::tournaments::Tournaments;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
+use croquetscores_infrastructure::tournaments_tied_to::PostgresTournamentsTiedTo;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::world_ranking_player_games::WorldRankingPlayerGames;
@@ -2513,6 +2515,11 @@ pub fn give_the_api_its_world_rankings(
         lists: Arc::new(lists),
         players: Arc::clone(&players) as _,
         transactions: Arc::clone(unit_of_work) as _,
+        renames: Arc::new(FollowingRenames::new(
+            tournaments_of(&application.event_store),
+            Arc::new(PostgresTournamentsTiedTo::new(Arc::clone(unit_of_work))),
+            Arc::new(ServerErrorLog),
+        )),
         errors: Arc::new(ServerErrorLog),
         queue: Arc::new(PostgresEmailQueue::new(
             Arc::clone(unit_of_work),

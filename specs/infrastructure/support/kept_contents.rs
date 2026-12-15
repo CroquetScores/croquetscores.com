@@ -188,6 +188,28 @@ fn to_be_tied_to(world: &mut HeldTournaments, called: String, id: String) {
     world.player_to_be(&called)["worldRankingPlayerId"] = json!(id);
 }
 
+/// Follows into the tournament `tournament` the rankings renaming the world ranking player whose id
+/// is `id` to `name`, as an import that kept the rename would.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, or the events it records cannot be
+/// projected, as `HeldTournaments::done_to` says.
+#[given(expr = "the rename of {string} to {string} is followed in {string}")]
+async fn the_rename_is_followed_in(
+    world: &mut HeldTournaments,
+    id: String,
+    name: String,
+    tournament: String,
+) {
+    world
+        .done_to(&tournament, |each, _, at| {
+            each.follow_world_ranking_rename(&id, &name, at);
+            Ok(())
+        })
+        .await;
+}
+
 /// Says the player `called` is to have the handicap `handicap` when added.
 ///
 /// # Panics

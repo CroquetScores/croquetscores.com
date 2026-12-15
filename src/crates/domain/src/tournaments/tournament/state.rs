@@ -457,6 +457,49 @@ impl TournamentState {
         Ok(())
     }
 
+    // Either version of an update, which differ only in whether an account caused it.
+    fn apply_a_player_updated(&mut self, event: &Event) -> Result<(), TournamentError> {
+        match event {
+            Event::TournamentPlayerUpdated(updated) => {
+                moment(&updated.occurred_at)?;
+                // What is kept of a player the tournament does not have is passed over unread.
+                if let Some(had) = self.player_written(&updated.player_id) {
+                    let player = had
+                        .update(&TournamentPlayerDetails {
+                            name: &updated.name,
+                            representing: updated.representing.as_deref(),
+                            handicap: updated.handicap.as_deref(),
+                            flag: updated.flag.as_deref(),
+                            world_ranking_name: updated.world_ranking_name.as_deref(),
+                            world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+                        })
+                        .map_err(|why| unreadable("the player", why.code()))?;
+                    self.player_becomes(player);
+                }
+            }
+            Event::TournamentPlayerUpdatedV2(updated) => {
+                // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
+                moment(&updated.occurred_at)?;
+                // What is kept of a player the tournament does not have is passed over unread.
+                if let Some(had) = self.player_written(&updated.player_id) {
+                    let player = had
+                        .update(&TournamentPlayerDetails {
+                            name: &updated.name,
+                            representing: updated.representing.as_deref(),
+                            handicap: updated.handicap.as_deref(),
+                            flag: updated.flag.as_deref(),
+                            world_ranking_name: updated.world_ranking_name.as_deref(),
+                            world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+                        })
+                        .map_err(|why| unreadable("the player", why.code()))?;
+                    self.player_becomes(player);
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     fn apply_to_its_players(&mut self, event: &Event) -> Result<(), TournamentError> {
         match event {
             Event::TournamentPlayerAdded(added) => {
@@ -486,22 +529,8 @@ impl TournamentState {
                     None => self.players.push(player),
                 }
             }
-            Event::TournamentPlayerUpdated(updated) => {
-                moment(&updated.occurred_at)?;
-                // What is kept of a player the tournament does not have is passed over unread.
-                if let Some(had) = self.player_written(&updated.player_id) {
-                    let player = had
-                        .update(&TournamentPlayerDetails {
-                            name: &updated.name,
-                            representing: updated.representing.as_deref(),
-                            handicap: updated.handicap.as_deref(),
-                            flag: updated.flag.as_deref(),
-                            world_ranking_name: updated.world_ranking_name.as_deref(),
-                            world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
-                        })
-                        .map_err(|why| unreadable("the player", why.code()))?;
-                    self.player_becomes(player);
-                }
+            Event::TournamentPlayerUpdated(_) | Event::TournamentPlayerUpdatedV2(_) => {
+                self.apply_a_player_updated(event)?;
             }
             Event::TournamentPlayerArchived(archived) => {
                 moment(&archived.occurred_at)?;
@@ -1006,6 +1035,18 @@ impl TournamentState {
                 }
             }
             Event::TeamPlayerUpdated(updated) => {
+                moment(&updated.occurred_at)?;
+                self.team_player_becomes(&updated.team_id, &updated.player_id, |had| {
+                    had.update(&TeamPlayerDetails {
+                        name: &updated.name,
+                        world_ranking_name: updated.world_ranking_name.as_deref(),
+                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+                    })
+                    .map_err(|why| unreadable("the player", why.code()))
+                })?;
+            }
+            Event::TeamPlayerUpdatedV2(updated) => {
+                // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
                 moment(&updated.occurred_at)?;
                 self.team_player_becomes(&updated.team_id, &updated.player_id, |had| {
                     had.update(&TeamPlayerDetails {

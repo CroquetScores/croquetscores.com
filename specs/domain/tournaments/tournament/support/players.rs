@@ -83,6 +83,48 @@ fn the_player_is_to_have_the_world_ranking_name(world: &mut Tournaments, name: S
     world.player.world_ranking_name = Some(name);
 }
 
+/// Says the player is to be tied to nobody, whatever the scenario said before.
+#[given("the player is to be tied to no world ranking player")]
+fn the_player_is_to_be_tied_to_nobody(world: &mut Tournaments) {
+    world.player.world_ranking_player_id = None;
+}
+
+/// Says the rankings renamed the world ranking player whose id is `id` to `renamed`, and the
+/// stream's tournament followed it.
+///
+/// # Panics
+///
+/// As `Tournaments::happened` says: where the stream makes no tournament.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the rename of {string} to {string} was followed")]
+fn the_rename_was_followed(world: &mut Tournaments, id: String, renamed: String) {
+    world.happened(|tournament, _, at| {
+        tournament.follow_world_ranking_rename(&id, &renamed, at);
+        Ok(())
+    });
+}
+
+/// Has the tournament follow the rankings' rename of the world ranking player whose id is `id` to
+/// `renamed`, which nobody asks for.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament or names no moment, as `Tournaments::ask` says.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(expr = "the rename of {string} to {string} is followed")]
+fn the_rename_is_followed(world: &mut Tournaments, id: String, renamed: String) {
+    world.ask(|tournament, _, at| {
+        tournament.follow_world_ranking_rename(&id, &renamed, at);
+        Ok(())
+    });
+}
+
 #[given(expr = "the player is to be tied to the world ranking player {string}")]
 fn the_player_is_to_be_tied_to(world: &mut Tournaments, id: String) {
     world.player.world_ranking_player_id = Some(id);
@@ -548,9 +590,13 @@ fn the_last_thing_kept_has_the_player(world: &mut Tournaments, thing: String, ke
         (Event::TournamentPlayerAdded(event), "order") => event.order = order(),
         (Event::TournamentPlayerAdded(event), "moment") => event.occurred_at = kept,
         (Event::TournamentPlayerUpdated(event), "id") => event.player_id = kept,
+        (Event::TournamentPlayerUpdatedV2(event), "id") => event.player_id = kept,
         (Event::TournamentPlayerUpdated(event), "name") => event.name = kept,
+        (Event::TournamentPlayerUpdatedV2(event), "name") => event.name = kept,
         (Event::TournamentPlayerUpdated(event), "flag") => event.flag = Some(kept),
+        (Event::TournamentPlayerUpdatedV2(event), "flag") => event.flag = Some(kept),
         (Event::TournamentPlayerUpdated(event), "moment") => event.occurred_at = kept,
+        (Event::TournamentPlayerUpdatedV2(event), "moment") => event.occurred_at = kept,
         (Event::TournamentPlayerArchived(event), "order") => event.order = order(),
         (Event::TournamentPlayerArchived(event), "moment") => event.occurred_at = kept,
         (Event::TournamentPlayerMoved(event), "order") => event.order = order(),
@@ -574,6 +620,7 @@ fn the_last_thing_kept_is_of_a_player_the_tournament_does_not_have(world: &mut T
     let nobody = TournamentPlayerId::mint().to_string();
     match stream.last_mut().expect("nothing has been kept") {
         Event::TournamentPlayerUpdated(event) => event.player_id = nobody,
+        Event::TournamentPlayerUpdatedV2(event) => event.player_id = nobody,
         Event::TournamentPlayerArchived(event) => event.player_id = nobody,
         Event::TournamentPlayerRestored(event) => event.player_id = nobody,
         Event::TournamentPlayerMoved(event) => event.player_id = nobody,
@@ -925,8 +972,45 @@ fn the_first_thing_it_recorded_is_a_player_being_added(world: &mut Tournaments) 
 #[then("the first thing it recorded is a player being updated")]
 fn the_first_thing_it_recorded_is_a_player_being_updated(world: &mut Tournaments) {
     first_recorded_is(world, |event| {
-        matches!(event, Event::TournamentPlayerUpdated(_))
+        matches!(event, Event::TournamentPlayerUpdatedV2(_))
     });
+}
+
+/// Checks that the first thing the tournament recorded is a player being updated, and that it says
+/// the account `account` caused it.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(
+    expr = "the first thing it recorded is a player being updated, caused by the account {string}"
+)]
+fn the_first_thing_it_recorded_is_a_player_being_updated_by(
+    world: &mut Tournaments,
+    account: String,
+) {
+    first_recorded_is(world, |event| {
+        matches!(event, Event::TournamentPlayerUpdatedV2(updated)
+            if updated.created_by.as_deref() == Some(account.as_str()))
+    });
+}
+
+/// Checks that the first thing the tournament recorded is a player being updated, in the kind of
+/// update that can say no account caused it, and that it says so.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, or it recorded nothing, or something else first.
+#[then("the first thing it recorded is a player being updated, caused by no account")]
+fn the_first_thing_it_recorded_is_a_player_being_updated_by_nobody(world: &mut Tournaments) {
+    first_recorded_is(
+        world,
+        |event| matches!(event, Event::TournamentPlayerUpdatedV2(updated) if updated.created_by.is_none()),
+    );
 }
 
 /// Checks that the first thing the tournament recorded is a player being anonymised.

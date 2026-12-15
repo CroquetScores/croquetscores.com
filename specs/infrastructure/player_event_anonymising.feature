@@ -18,7 +18,7 @@ Feature: Rewriting a player's name out of a tournament's events as they are anon
   refused, or the transaction does not finish, every event is as it was.
 
   The events rewritten are those that added the player and those that updated
-  them, in the tournament's own stream, and in them the fields that hold the
+  them, in either version of an update (`events.feature`), in the tournament's own stream, and in them the fields that hold the
   player's name, the slug made from it, and the name the world rankings know
   the player by. Each becomes what the tournament calls the player once
   anonymised: "Anonymised Player" and the uuid in their id for the name and the
@@ -333,3 +333,7 @@ Feature: Rewriting a player's name out of a tournament's events as they are anon
         | tournament-team-player-added   | world ranking name |
         | tournament-team-player-updated | name               |
         | tournament-team-player-updated | world ranking name |
+        | tournament-player-updated-v2      | name               |
+        | tournament-player-updated-v2      | world ranking name |
+        | tournament-team-player-updated-v2 | name               |
+        | tournament-team-player-updated-v2 | world ranking name |

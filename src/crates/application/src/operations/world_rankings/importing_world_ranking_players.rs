@@ -16,7 +16,7 @@ use crate::transactions::Transactions;
 use crate::world_ranking_lists::{
     ListRefused, ListedPlayer, Refusal, WorldRankingLists, WorldRankingSport,
 };
-use crate::world_ranking_players::WorldRankingPlayers;
+use crate::world_ranking_players::{RenamesFollowed, WorldRankingPlayers};
 
 /// One thing the import says about how it is going, as it goes.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,6 +66,8 @@ pub struct ImportParts {
     pub players: Arc<dyn WorldRankingPlayers>,
     /// Where the transactions the players are kept in are begun.
     pub transactions: Arc<dyn Transactions>,
+    /// Where the tournaments follow the players a list renames.
+    pub renames: Arc<dyn RenamesFollowed>,
     /// Where an error is said.
     pub errors: Arc<dyn ErrorLog>,
     /// Where the administrator's email waits to be sent.
@@ -109,8 +111,9 @@ pub struct Asked<'a> {
 /// # Panics
 ///
 /// Where `EmailQueue::queue`, `WorldRankingLists::association_croquet_players`,
-/// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet` or
-/// `WorldRankingPlayers::keep_golf_croquet` does, as each says an implementation may.
+/// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet`,
+/// `WorldRankingPlayers::keep_golf_croquet` or `RenamesFollowed::follow` does, as each says an
+/// implementation may.
 pub async fn import_world_ranking_players(
     parts: &ImportParts,
     asked: Asked<'_>,
@@ -162,12 +165,15 @@ async fn keep(
     listed: &[ListedPlayer],
     at: ReadOnlyDate,
 ) -> Result<(), Failure> {
-    match sport {
+    let renamed = match sport {
         WorldRankingSport::AssociationCroquet => {
-            parts.players.keep_association_croquet(listed, at).await
+            parts.players.keep_association_croquet(listed, at).await?
         }
-        WorldRankingSport::GolfCroquet => parts.players.keep_golf_croquet(listed, at).await,
-    }
+        WorldRankingSport::GolfCroquet => parts.players.keep_golf_croquet(listed, at).await?,
+    };
+    // In the list's own transaction, so that a list let go of renames nobody in the tournaments
+    // either (`import_world_ranking_players.feature`).
+    parts.renames.follow(&renamed, at).await
 }
 
 async fn refused_or_failed(

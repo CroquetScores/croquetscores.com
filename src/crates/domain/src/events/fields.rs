@@ -101,6 +101,15 @@ pub(crate) fn account<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Stri
     }
 }
 
+/// Reads who caused an event of a kind that can be caused by no account: an account where it is
+/// there, refusing `null` and anything else, as `account` does. A field that is not there is left
+/// to `default`, and is no account.
+pub(crate) fn present_account<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<String>, D::Error> {
+    account(deserializer).map(Some)
+}
+
 pub(crate) fn days_in(year: u32, month: u32) -> u32 {
     match month {
         2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {

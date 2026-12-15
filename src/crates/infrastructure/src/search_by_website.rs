@@ -310,6 +310,16 @@ impl SearchByWebsite {
                     )
                     .await?;
                 }
+                // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
+                Event::TournamentPlayerUpdatedV2(updated) => {
+                    self.player_kept(
+                        &updated.player_id,
+                        &updated.name,
+                        updated.world_ranking_name.as_deref(),
+                        &updated.occurred_at,
+                    )
+                    .await?;
+                }
                 Event::TeamPlayerAdded(added) => {
                     self.player_kept(
                         &added.player_id,
@@ -320,6 +330,16 @@ impl SearchByWebsite {
                     .await?;
                 }
                 Event::TeamPlayerUpdated(updated) => {
+                    self.player_kept(
+                        &updated.player_id,
+                        &updated.name,
+                        updated.world_ranking_name.as_deref(),
+                        &updated.occurred_at,
+                    )
+                    .await?;
+                }
+                // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
+                Event::TeamPlayerUpdatedV2(updated) => {
                     self.player_kept(
                         &updated.player_id,
                         &updated.name,

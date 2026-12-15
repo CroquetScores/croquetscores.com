@@ -8,6 +8,46 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use crate::failure::Failure;
 use crate::world_ranking_lists::{ListedPlayer, WorldRankingSport};
 
+/// A world ranking player a list kept gave another name: by the site's own identifier for them,
+/// which a renaming keeps, with the name they now have.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenamedWorldRankingPlayer {
+    /// The site's own identifier for them, which the players tied to them are tied by.
+    pub id: String,
+    /// The name the rankings now give them.
+    pub name: String,
+}
+
+/// The tournaments that have a player, or a player in a team, tied to a world ranking player, as
+/// the read models hold them.
+#[async_trait]
+pub trait TournamentsTiedTo: Send + Sync + 'static {
+    /// The ids of the tournaments with a player tied to the world ranking player whose site's own
+    /// identifier is `id`, archived or not, each once.
+    ///
+    /// # Errors
+    ///
+    /// The store's own failure.
+    async fn tournaments_tied_to(&self, id: &str) -> Result<Vec<String>, Failure>;
+}
+
+/// Where the tournaments follow the rankings' renames (`follow_world_ranking_rename.feature`).
+#[async_trait]
+pub trait RenamesFollowed: Send + Sync + 'static {
+    /// Has every tournament with a player tied to one of `renamed` follow the rename, at `at`, in
+    /// the transaction underway.
+    ///
+    /// # Errors
+    ///
+    /// Where the tournaments tied to a player cannot be found. A tournament that cannot follow,
+    /// as one whose events cannot be read, is said as an error and passed over.
+    async fn follow(
+        &self,
+        renamed: &[RenamedWorldRankingPlayer],
+        at: ReadOnlyDate,
+    ) -> Result<(), Failure>;
+}
+
 /// The players kept.
 #[async_trait]
 pub trait WorldRankingPlayers: Send + Sync + 'static {
@@ -15,7 +55,8 @@ pub trait WorldRankingPlayers: Send + Sync + 'static {
     /// added, one whose name has changed is renamed, one archived and listed again is no longer
     /// archived, and one kept and no longer listed is archived, unless it already was. Nobody is
     /// let go of, since the site has met them. Done in the transaction underway, and after any
-    /// other keeping rather than alongside it.
+    /// other keeping rather than alongside it. Says each player renamed, so that the tournaments
+    /// whose players are tied to them can follow.
     ///
     /// # Errors
     ///
@@ -29,7 +70,7 @@ pub trait WorldRankingPlayers: Send + Sync + 'static {
         &self,
         players: &[ListedPlayer],
         at: ReadOnlyDate,
-    ) -> Result<(), Failure>;
+    ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure>;
 
     /// Keeps `players` as golf croquet's list now has them, at `at`, as association croquet's are
     /// kept.
@@ -45,7 +86,7 @@ pub trait WorldRankingPlayers: Send + Sync + 'static {
         &self,
         players: &[ListedPlayer],
         at: ReadOnlyDate,
-    ) -> Result<(), Failure>;
+    ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure>;
 }
 
 /// Where the players the world rankings know are found by their names, as the player dialogs ask

@@ -11,6 +11,9 @@
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
+#[path = "../../support/adding_players.rs"]
+#[allow(dead_code)]
+mod adding_players;
 #[path = "../../support/confirming.rs"]
 #[allow(dead_code)]
 mod confirming;
@@ -47,6 +50,9 @@ mod signing_in;
 #[path = "../../support/signing_in_with_google.rs"]
 #[allow(dead_code)]
 mod signing_in_with_google;
+#[path = "../../support/tournaments.rs"]
+#[allow(dead_code)]
+mod tournaments;
 #[path = "../../../infrastructure/support/world_ranking_site.rs"]
 mod world_ranking_site;
 #[path = "../../support/world_rankings.rs"]

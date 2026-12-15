@@ -10,8 +10,8 @@ use croquetscores_application::world_ranking_lists::{
     ListRefused, ListedPlayer, WorldRankingSport,
 };
 use croquetscores_application::world_ranking_players::{
-    KeptWorldRankingPlayer, WorldRankingPlayerNames, WorldRankingPlayerOffered,
-    WorldRankingPlayers, WorldRankingPlayersKept,
+    KeptWorldRankingPlayer, RenamedWorldRankingPlayer, WorldRankingPlayerNames,
+    WorldRankingPlayerOffered, WorldRankingPlayers, WorldRankingPlayersKept,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use sqlx::AssertSqlSafe;
@@ -58,11 +58,11 @@ impl PostgresWorldRankingPlayers {
         sport: WorldRankingSport,
         players: &[ListedPlayer],
         at: ReadOnlyDate,
-    ) -> Result<(), Failure> {
+    ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure> {
         // Nobody given is no list the rankings would send, and would archive everybody kept (an
         // empty list is one nobody is different from), so nothing is done.
         if players.is_empty() {
-            return Ok(());
+            return Ok(Vec::new());
         }
         let table = table_of(sport);
         let identifier = identifier_of(sport);
@@ -117,6 +117,8 @@ impl PostgresWorldRankingPlayers {
                 taken,
             )));
         }
+        // Read before it is kept, which is when the old names are still there to compare.
+        let renamed = self.renamed_by(sport, &numbers, &names).await?;
         // The identifier is made here, one for each player given, and kept only for those that are
         // new: a player kept before keeps the one they have.
         let identifiers: Vec<String> = players
@@ -158,7 +160,34 @@ impl PostgresWorldRankingPlayers {
         .await?;
         // A player of a tournament whose name the rankings did not know, or whose name two players
         // now share, has the id looked for again by what the rankings now say.
-        look_for_ids_again(self.unit_of_work.connection()?.get(), Some(sport), None).await
+        look_for_ids_again(self.unit_of_work.connection()?.get(), Some(sport), None).await?;
+        Ok(renamed)
+    }
+
+    // Who the list renames: a player kept before under another name, by the number the rankings
+    // keep for them, who keeps their identifier under the new one.
+    async fn renamed_by(
+        &self,
+        sport: WorldRankingSport,
+        numbers: &[i32],
+        names: &[&str],
+    ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure> {
+        let (table, identifier) = (table_of(sport), identifier_of(sport));
+        let renamed: Vec<(String, String)> = sqlx::query_as(AssertSqlSafe(format!(
+            "select kept.{identifier}, given.name
+               from unnest($1::integer[], $2::text[]) as given (world_ranking_id, name)
+               join {table} kept using (world_ranking_id)
+              where kept.name is distinct from given.name
+              order by kept.{identifier}"
+        )))
+        .bind(numbers)
+        .bind(names)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(renamed
+            .into_iter()
+            .map(|(id, name)| RenamedWorldRankingPlayer { id, name })
+            .collect())
     }
 }
 
@@ -177,7 +206,7 @@ impl WorldRankingPlayers for PostgresWorldRankingPlayers {
         &self,
         players: &[ListedPlayer],
         at: ReadOnlyDate,
-    ) -> Result<(), Failure> {
+    ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure> {
         self.keep_by_number(WorldRankingSport::AssociationCroquet, players, at)
             .await
     }
@@ -192,7 +221,7 @@ impl WorldRankingPlayers for PostgresWorldRankingPlayers {
         &self,
         players: &[ListedPlayer],
         at: ReadOnlyDate,
-    ) -> Result<(), Failure> {
+    ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure> {
         self.keep_by_number(WorldRankingSport::GolfCroquet, players, at)
             .await
     }

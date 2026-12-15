@@ -17,7 +17,9 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::world_ranking_lists::{
     ListRefused, ListedPlayer, Refusal, WorldRankingSport,
 };
-use croquetscores_application::world_ranking_players::WorldRankingPlayers;
+use croquetscores_application::world_ranking_players::{
+    RenamedWorldRankingPlayer, WorldRankingPlayers,
+};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -57,6 +59,8 @@ pub struct Players {
     to_be_given_for: Option<WorldRankingSport>,
     /// What giving players was refused with, where it was.
     refused: Option<Failure>,
+    /// The players the last keeping said it renamed, where it was not refused.
+    renamed: Vec<RenamedWorldRankingPlayer>,
     /// The identifier each player had when last asked, by their sport and their world ranking
     /// number.
     identifiers: HashMap<(WorldRankingSport, i32), String>,
@@ -168,7 +172,7 @@ impl Players {
         &mut self,
         sport: WorldRankingSport,
         players: Vec<ListedPlayer>,
-    ) -> Result<(), Failure> {
+    ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure> {
         let at = self.at();
         let players = with_a_country(sport, players);
         let standing = self.standing().await;
@@ -186,7 +190,11 @@ impl Players {
     /// As `keep` does: where the clock cannot be read as a moment, or the scenario's database
     /// cannot be made or reached.
     async fn attempt(&mut self, sport: WorldRankingSport, players: Vec<ListedPlayer>) {
-        self.refused = self.keep(sport, players).await.err();
+        // Each attempt's own, so that a step cannot be passed by what an earlier one said.
+        (self.renamed, self.refused) = match self.keep(sport, players).await {
+            Ok(renamed) => (renamed, None),
+            Err(refused) => (Vec::new(), Some(refused)),
+        };
     }
 
     /// Every connection's work is over before the database is dropped, which waits on them.
@@ -258,7 +266,7 @@ async fn keep_within(
     sport: WorldRankingSport,
     players: &[ListedPlayer],
     at: ReadOnlyDate,
-) -> Result<(), Failure> {
+) -> Result<Vec<RenamedWorldRankingPlayer>, Failure> {
     match sport {
         WorldRankingSport::AssociationCroquet => store.keep_association_croquet(players, at).await,
         WorldRankingSport::GolfCroquet => store.keep_golf_croquet(players, at).await,
@@ -501,6 +509,38 @@ fn the_refusal_names_the_name_taken(world: &mut Players, name: String) {
 #[then(expr = "giving them is refused with {string}")]
 fn giving_them_is_refused_with(world: &mut Players, code: String) {
     assert_eq!(refused_of(world).code(), code);
+}
+
+/// Checks the last keeping said it renamed the player `number` of `sport`, and nobody else, to
+/// `name`.
+///
+/// # Panics
+///
+/// Where there is no world ranking list for `sport`; where the scenario's database cannot be made
+/// or reached, or the table cannot be read; where nobody is kept as `number`; or where the keeping
+/// said otherwise.
+#[then(
+    regex = r#"^the keeping says the (association croquet|golf croquet) player (\d+) was renamed "([^"]*)"$"#
+)]
+async fn the_keeping_says_renamed(world: &mut Players, sport: String, number: i32, name: String) {
+    let (identifier, ..) = world.kept_of(sport_called(&sport), number).await;
+    assert_eq!(
+        world.renamed,
+        vec![RenamedWorldRankingPlayer {
+            id: identifier,
+            name
+        }]
+    );
+}
+
+/// Checks the last keeping said it renamed nobody.
+///
+/// # Panics
+///
+/// Where it said it renamed anybody.
+#[then(expr = "the keeping says nobody was renamed")]
+fn the_keeping_says_nobody_was_renamed(world: &mut Players) {
+    assert_eq!(world.renamed, Vec::new());
 }
 
 /// Checks the identifier the player `number` of `sport` is kept with begins `beginning`.

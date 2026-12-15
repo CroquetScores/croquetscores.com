@@ -1072,3 +1072,20 @@ Feature: What is in a tournament, kept for the API and the pages
       And the player "Sam Someone" of the team "Australia" of "Spring Open" is anonymised
       When the players of the team "Australia" of "Spring Open" are read back
       Then the team's player who was "Sam Someone" is held tied to no world ranking player
+
+    Scenario: A player whose world ranking name followed a rename is kept with the new name, still tied
+      Given the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is added to "Spring Open"
+      And the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Samuel Someone" is followed in "Spring Open"
+      When the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held with the world ranking name "Samuel Someone"
+      And the player "Sam Someone" is held tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: A team's player whose world ranking name followed a rename is kept with the new name
+      Given "Spring Open" is played by teams
+      And the team "Australia" is added to "Spring Open" with the short name "AUS"
+      And the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is added to the team "Australia" of "Spring Open"
+      And the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Samuel Someone" is followed in "Spring Open"
+      When the players of the team "Australia" of "Spring Open" are read back
+      Then the team's player "Sam Someone" is held with the world ranking name "Samuel Someone"

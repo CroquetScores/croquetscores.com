@@ -19,6 +19,11 @@ Feature: Changing what a player in a tournament's team is
 
   An update that changes nothing records nothing, because nothing happened.
 
+  An update is recorded in the second version of a team player's update,
+  `tournament-team-player-updated-v2`, which says the account that made it, as
+  every update a manager makes does. The first version is read, as everything
+  kept is, but no longer written (`events.feature`).
+
   A moment is said in milliseconds. The scenario "An updated player is still
   updated after another player in the team is changed" and those under the Rule
   "Updating a player by their id updates that player and no other" hold the step
@@ -43,6 +48,12 @@ Feature: Changing what a player in a tournament's team is
       When the player "Sam Someone" of the team "Australia" is updated
       Then it has recorded 1 event
       And the first thing it recorded is a player in a team being updated
+
+    Scenario: Updating a player in a team records the account that updated them
+      Given the tournament is rebuilt from the stream
+      And the update calls the player "Samantha Someone"
+      When the player "Sam Someone" of the team "Australia" is updated
+      Then the first thing it recorded is a player in a team being updated, caused by the account "account/123e4567-e89b-42d3-a456-426614174000"
 
     Scenario: An updated player has their new name
       Given the tournament is rebuilt from the stream

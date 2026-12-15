@@ -295,6 +295,33 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
     );
 }
 
+/// Checks the tournament's player `name` has the world ranking name `ranked`.
+///
+/// # Panics
+///
+/// Where they have another or none; or where the scenario looks at no tournament, nothing is kept
+/// of it, or it has no player called `name`, or more than one.
+#[then(expr = "the tournament's player {string} has the world ranking name {string}")]
+async fn the_tournaments_player_has_the_world_ranking_name(
+    world: &mut Accounts,
+    name: String,
+    ranked: String,
+) {
+    let tournament = world.the_tournament().await;
+    let called: Vec<_> = tournament
+        .players()
+        .into_iter()
+        .filter(|player| player.name().as_str() == name)
+        .collect();
+    let [player] = called.as_slice() else {
+        panic!("The tournament has {} players called {name}.", called.len());
+    };
+    assert_eq!(
+        player.world_ranking_name().map(ToString::to_string),
+        Some(ranked)
+    );
+}
+
 /// Checks the player added is tied to the world ranking player whose id is `id`.
 ///
 /// # Panics

@@ -110,8 +110,9 @@ impl<E: EventStore<Event = Event>> CommandHandler for ImportWorldRankingPlayersH
     /// # Panics
     ///
     /// Where `EmailQueue::queue`, `WorldRankingLists::association_croquet_players`,
-    /// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet`
-    /// or `WorldRankingPlayers::keep_golf_croquet` does, as each says an implementation may.
+    /// `WorldRankingLists::golf_croquet_players`, `WorldRankingPlayers::keep_association_croquet`,
+    /// `WorldRankingPlayers::keep_golf_croquet` or `RenamesFollowed::follow` does, as each says an
+    /// implementation may.
     async fn handle(&self, command: &ImportWorldRankingPlayers) -> Result<(), Failure> {
         self.parts
             .transactions
