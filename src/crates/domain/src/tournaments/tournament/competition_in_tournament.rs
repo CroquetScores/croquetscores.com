@@ -122,6 +122,33 @@ pub enum CompetitionShape {
     },
 }
 
+/// The kind a block, a knockout or a Swiss is to be made, with the shape it is to have: what
+/// changing a competition's kind says. A test is not one of them, since it is between teams and
+/// has a shape of its own.
+#[derive(Debug, Clone, PartialEq)]
+pub enum KindToMake {
+    /// A block, the best of `best_of`, played in `rounds`, going by `tie_break` or by what a block
+    /// goes by unless it is told otherwise where none is said.
+    Block {
+        /// What each match is the best of.
+        best_of: BestOf,
+        /// How many times each pair of players meet.
+        rounds: Rounds,
+        /// How its players level on matches won are told apart, where it is said.
+        tie_break: Option<TieBreak>,
+    },
+    /// A knockout with a draw of `draw`'s shape.
+    Knockout {
+        /// How many places it has and what each round is the best of.
+        draw: KnockoutDraw,
+    },
+    /// A Swiss, the best of `best_of`.
+    Swiss {
+        /// What each match is the best of.
+        best_of: BestOf,
+    },
+}
+
 /// What is said of a test when it is added or updated, each as the tournament is asked for it.
 #[derive(Debug, Clone)]
 pub struct TestDetails<'a> {

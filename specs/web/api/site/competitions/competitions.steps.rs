@@ -167,6 +167,7 @@ struct Change {
     name: Option<String>,
     best_of: i64,
     rounds: i64,
+    kind: Option<String>,
 }
 
 impl Default for Change {
@@ -175,6 +176,7 @@ impl Default for Change {
             name: None,
             best_of: 1,
             rounds: 1,
+            kind: None,
         }
     }
 }
@@ -209,6 +211,51 @@ async fn change(world: &mut WebWorld, tournament: &str, competition: &str, calle
         Some(body),
     )
     .await;
+}
+
+#[given(regex = r"^the competition is to be made an? (block|knockout|Swiss)$")]
+async fn the_competition_is_to_be_made_a(world: &mut WebWorld, kind: String) {
+    world.kept_mut::<Change>().kind = Some(kind.to_lowercase());
+}
+
+// The body a change of kind sends, as the dialog sends it: a knockout with a draw of eight places,
+// each round the best of 1, as adding one begins it, and a block or a Swiss as a change says it.
+async fn change_kind(world: &mut WebWorld, tournament: &str, competition: &str, called: &str) {
+    let change = world.kept_mut::<Change>();
+    let name = change.name.as_deref().unwrap_or(called);
+    let body = match change.kind.as_deref().unwrap_or("swiss") {
+        "knockout" => json!({
+            "kind": "knockout",
+            "name": name,
+            "places": 8,
+            "rounds": [1, 1, 1],
+        }),
+        kind => json!({
+            "kind": kind,
+            "name": name,
+            "bestOf": change.best_of,
+            "rounds": change.rounds,
+        }),
+    };
+    told(
+        world,
+        Method::PUT,
+        &format!("{tournament}/{competition}/kind"),
+        Some(body),
+    )
+    .await;
+}
+
+#[given(expr = "the kind of the competition {string} of {string} is changed")]
+#[when(expr = "the kind of the competition {string} of {string} is changed")]
+async fn the_kind_of_the_competition_of_is_changed(
+    world: &mut WebWorld,
+    competition: String,
+    tournament: String,
+) {
+    let at = competitions_at(world, &tournament);
+    let part = competition_part(world, &tournament, &competition);
+    change_kind(world, &at, &part, &competition).await;
 }
 
 #[given(expr = "the competition {string} of {string} is changed")]
