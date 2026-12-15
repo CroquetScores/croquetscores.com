@@ -6,5 +6,6 @@
   "representing": "Example representing",
   "handicap": "Example handicap",
   "flag": "Example flag",
-  "worldRankingName": "Example worldRankingName"
+  "worldRankingName": "Example worldRankingName",
+  "worldRankingPlayerId": "Example worldRankingPlayerId"
 }

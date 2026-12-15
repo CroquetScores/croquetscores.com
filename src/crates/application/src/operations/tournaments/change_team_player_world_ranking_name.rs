@@ -39,6 +39,8 @@ pub struct ChangeTeamPlayerWorldRankingName {
     pub player: String,
     /// The name the world rankings are to know them by, as it was typed; blank for their own.
     pub world_ranking_name: String,
+    /// The site's id for the world ranking player it was chosen as, where it was chosen as one.
+    pub world_ranking_player_id: Option<String>,
 }
 
 impl ChangeTeamPlayerWorldRankingName {
@@ -60,6 +62,17 @@ impl ChangeTeamPlayerWorldRankingName {
             team: team.into(),
             player: player.into(),
             world_ranking_name: world_ranking_name.into(),
+            world_ranking_player_id: None,
+        }
+    }
+
+    /// The same change, tied to the world ranking player `world_ranking_player_id`, or to nobody
+    /// where it is nothing.
+    #[must_use]
+    pub fn tied_to(self, world_ranking_player_id: Option<String>) -> Self {
+        Self {
+            world_ranking_player_id,
+            ..self
         }
     }
 }
@@ -155,6 +168,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for ChangeTeamPlayerWorldRanki
                 &team,
                 &player,
                 &command.world_ranking_name,
+                command.world_ranking_player_id.as_deref(),
                 &by,
                 command.stamp().requested_at(),
             )

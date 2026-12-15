@@ -24,6 +24,7 @@ impl Accounts {
                 .clone()
                 .unwrap_or_else(|| "Sam Someone".to_owned()),
             world_ranking_name: self.tournaments.player_said.world_ranking_name.clone(),
+            world_ranking_player_id: self.tournaments.player_said.world_ranking_player_id.clone(),
         }
     }
 
@@ -81,7 +82,7 @@ async fn has_added(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address);
     let player = TeamPlayerRequest {
         name,
-        world_ranking_name: None,
+        ..TeamPlayerRequest::default()
     };
     world.add_the_team_player(account.value(), player).await;
     assert_eq!(world.failure, None, "Adding the player was refused.");
@@ -206,6 +207,22 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
             .world_ranking_name()
             .map(ToString::to_string),
         Some(name)
+    );
+}
+
+/// Checks the team player added is tied to the world ranking player whose id is `id`.
+///
+/// # Panics
+///
+/// Where they are tied to another world ranking player or to nobody, or as `the_team_player_added` says.
+#[then(expr = "the team player added is tied to the world ranking player whose id is {string}")]
+async fn is_tied_to(world: &mut Accounts, id: String) {
+    assert_eq!(
+        world
+            .the_team_player_added()
+            .await
+            .world_ranking_player_id(),
+        Some(id.as_str())
     );
 }
 

@@ -19,7 +19,9 @@ Feature: Adding a player to a tournament's team
   team has, archived or not, however capitalised. A player in another team may
   have the name, since the teams are told apart, but not the slug, since every
   team's players are found at the one address. A player given no world ranking
-  name is known in the rankings by their name.
+  name is known in the rankings by their name, and one may be added tied to
+  a world ranking player, as a tournament's player may
+  (`add_player.feature`).
 
   A forgotten account adds nobody, and is refused with `Account.Forgotten`.
 
@@ -54,6 +56,11 @@ Feature: Adding a player to a tournament's team
       Given the player is to have the world ranking name "Samuel Someone"
       When the reader signed in to the account for "organiser@example.com" adds the player to the team
       Then the team player added has the world ranking name "Samuel Someone"
+
+    Scenario: The player is tied to the world ranking player they were added with
+      Given the player is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the reader signed in to the account for "organiser@example.com" adds the player to the team
+      Then the team player added is tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
 
     Scenario: A player added with no world ranking name is known in the rankings by their name
       When the reader signed in to the account for "organiser@example.com" adds the player to the team

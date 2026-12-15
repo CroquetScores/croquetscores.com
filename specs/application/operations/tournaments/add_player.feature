@@ -15,6 +15,11 @@ Feature: Adding a player to a tournament
   archived or not, however it is capitalised — is the tournament's to refuse
   (`domain/tournaments/tournament/add_player`).
 
+  A player may be added tied to the world ranking player their world ranking
+  name was chosen as, by the site's id for them, so that two players of one
+  name are told apart; the tie is the tournament's to keep, and is not looked
+  up, so it has no rules of its own here.
+
   A forgotten account adds nobody, and is refused with `Account.Forgotten`.
 
   These scenarios add the player "Sam Someone", representing nothing and
@@ -61,6 +66,11 @@ Feature: Adding a player to a tournament
       Given the player is to have the world ranking name "Samuel Someone"
       When the reader signed in to the account for "organiser@example.com" adds the player
       Then the player added has the world ranking name "Samuel Someone"
+
+    Scenario: The player is tied to the world ranking player they were added with
+      Given the player is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the reader signed in to the account for "organiser@example.com" adds the player
+      Then the player added is tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
 
     Scenario: Adding the player is recorded as done by whoever asked
       When the reader signed in to the account for "organiser@example.com" adds the player

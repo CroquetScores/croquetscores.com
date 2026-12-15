@@ -35,7 +35,8 @@ impl Accounts {
             &player,
             &world_ranking_name,
             self.moment(),
-        );
+        )
+        .tied_to(self.tournaments.world_ranking_player_said.clone());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -109,6 +110,25 @@ async fn the_account_written_as_changes(world: &mut Accounts, written: String, n
 }
 
 // What came of it --------------------------------------------------------------------------------
+
+/// Checks the team's player `name` is tied to the world ranking player whose id is `id`.
+///
+/// # Panics
+///
+/// Where they are tied to another or to nobody, or the team has no player called `name` or cannot
+/// be found, as `Accounts::team_player_called` says.
+#[then(
+    expr = "the team's player {string} is tied to the world ranking player whose id is {string}"
+)]
+async fn is_tied_to(world: &mut Accounts, name: String, id: String) {
+    assert_eq!(
+        world
+            .team_player_called(&name)
+            .await
+            .world_ranking_player_id(),
+        Some(id.as_str())
+    );
+}
 
 /// Checks the team's player `name` has the world ranking name `world_ranking_name`.
 ///

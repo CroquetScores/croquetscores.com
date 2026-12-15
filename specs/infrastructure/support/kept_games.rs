@@ -526,6 +526,7 @@ async fn player_made(world: &mut HeldTournaments, name: String, tournament: Stri
                 handicap: None,
                 flag: None,
                 world_ranking_name: None,
+                world_ranking_player_id: None,
             };
             each.add_player(id, &details, by, at)
         })
@@ -1204,6 +1205,7 @@ async fn add_players_for_a_game(
                     let details = TeamPlayerDetails {
                         name,
                         world_ranking_name: None,
+                        world_ranking_player_id: None,
                     };
                     each.add_team_player(
                         &teams[at_place],
@@ -1219,6 +1221,7 @@ async fn add_players_for_a_game(
                         handicap: None,
                         flag: None,
                         world_ranking_name: None,
+                        world_ranking_player_id: None,
                     };
                     each.add_player(players[at_place].clone(), &details, by, at)?;
                 }
@@ -1457,6 +1460,7 @@ async fn team_players_play(
                 let details = TeamPlayerDetails {
                     name,
                     world_ranking_name: None,
+                    world_ranking_player_id: None,
                 };
                 each.add_team_player(team, id, &details, by, at)?;
             }

@@ -147,7 +147,7 @@ fn add_team_player_now(
     team: &Team,
     name: &str,
     id: Option<&str>,
-    world_ranking_name: Option<&str>,
+    said: &PlayerSaid,
     by: &Asker,
     at: ReadOnlyDate,
 ) -> Result<(), String> {
@@ -158,7 +158,8 @@ fn add_team_player_now(
             &id,
             &TeamPlayerDetails {
                 name,
-                world_ranking_name,
+                world_ranking_name: said.world_ranking_name.as_deref(),
+                world_ranking_player_id: said.world_ranking_player_id.as_deref(),
             },
             by,
             at,
@@ -407,21 +408,13 @@ fn the_update_has_the_team_known_for_short_as(world: &mut Tournaments, short: St
 )]
 #[given(expr = "the player {string} was added to the team {string}")]
 fn the_player_was_added_to_the_team(world: &mut Tournaments, name: String, team: String) {
-    let world_ranking_name = world.player.world_ranking_name.clone();
+    let said = world.player.clone();
     let team = world.team_of(&team);
     let by = world.by();
     let at = world.at();
     let tournament = world.rebuilt();
     let mut tournament = tournament.expect("a stream that makes a tournament");
-    let made = add_team_player_now(
-        &mut tournament,
-        &team,
-        &name,
-        None,
-        world_ranking_name.as_deref(),
-        &by,
-        at,
-    );
+    let made = add_team_player_now(&mut tournament, &team, &name, None, &said, &by, at);
     made.expect("a team player that can be added");
     world.later.extend(tournament.hand_over());
 }
@@ -445,18 +438,10 @@ fn the_player_was_added_to_the_team_as(
     team: String,
     id: String,
 ) {
-    let world_ranking_name = world.player.world_ranking_name.clone();
+    let said = world.player.clone();
     world.happened(|tournament, by, at| {
         let team = team_named(tournament, &team);
-        add_team_player_now(
-            tournament,
-            &team,
-            &name,
-            Some(&id),
-            world_ranking_name.as_deref(),
-            by,
-            at,
-        )
+        add_team_player_now(tournament, &team, &name, Some(&id), &said, by, at)
     });
 }
 
@@ -485,6 +470,7 @@ fn the_player_was_kept_as_added_to_the_team(world: &mut Tournaments, name: Strin
         name,
         slug,
         world_ranking_name: None,
+        world_ranking_player_id: None,
         order: Number::from(50_000),
     }));
 }
@@ -614,6 +600,7 @@ fn the_team_player_was_updated_to_be_called(
                 &TeamPlayerDetails {
                     name: &called,
                     world_ranking_name: None,
+                    world_ranking_player_id: None,
                 },
                 by,
                 at,
@@ -653,6 +640,7 @@ fn the_team_player_was_updated_to_be_known_as(
                 &TeamPlayerDetails {
                     name: &name,
                     world_ranking_name: Some(&known),
+                    world_ranking_player_id: None,
                 },
                 by,
                 at,
@@ -923,19 +911,11 @@ fn the_team_is_moved_by_its_id(world: &mut Tournaments, id: String, direction: S
 )]
 #[when(expr = "the player {string} is added to the team {string}")]
 fn the_player_is_added_to_the_team(world: &mut Tournaments, name: String, team: String) {
-    let world_ranking_name = world.player.world_ranking_name.clone();
+    let said = world.player.clone();
     let id = world.team_player.id.clone();
     world.ask(|tournament, by, at| {
         let team = team_named(tournament, &team);
-        add_team_player_now(
-            tournament,
-            &team,
-            &name,
-            id.as_deref(),
-            world_ranking_name.as_deref(),
-            by,
-            at,
-        )
+        add_team_player_now(tournament, &team, &name, id.as_deref(), &said, by, at)
     });
 }
 
@@ -1067,6 +1047,7 @@ fn the_team_player_is_updated_as_a_player_of_the_team(
                 &TeamPlayerDetails {
                     name: &name,
                     world_ranking_name: None,
+                    world_ranking_player_id: None,
                 },
                 by,
                 at,
@@ -1089,6 +1070,7 @@ fn the_team_player_is_updated_as_a_player_of_the_team(
 #[when(expr = "the player {string} is added to the team {string} by its id")]
 fn the_player_is_added_to_the_team_by_its_id(world: &mut Tournaments, name: String, team: String) {
     let world_ranking_name = world.player.world_ranking_name.clone();
+    let world_ranking_player_id = world.player.world_ranking_player_id.clone();
     world.ask(|tournament, by, at| {
         let team_id = team_ref_of(tournament, &team);
         tournament
@@ -1098,6 +1080,7 @@ fn the_player_is_added_to_the_team_by_its_id(world: &mut Tournaments, name: Stri
                 &TeamPlayerDetails {
                     name: &name,
                     world_ranking_name: world_ranking_name.as_deref(),
+                    world_ranking_player_id: world_ranking_player_id.as_deref(),
                 },
                 by,
                 at,
@@ -1132,11 +1115,19 @@ fn the_world_ranking_name_of_the_team_player_is_changed(
     team: String,
     changed: String,
 ) {
+    let tie = world.change_ties_to.clone();
     world.ask(|tournament, by, at| {
         let (team_id, found) = team_or_new(tournament, &team);
         let player_id = team_player_or_new(found.as_ref(), &name);
         tournament
-            .change_team_player_world_ranking_name(&team_id, &player_id, &changed, by, at)
+            .change_team_player_world_ranking_name(
+                &team_id,
+                &player_id,
+                &changed,
+                tie.as_deref(),
+                by,
+                at,
+            )
             .map_err(code_of)
     });
 }
@@ -1184,6 +1175,7 @@ impl TeamPlayerChange<'_> {
                 &TeamPlayerDetails {
                     name: said.name.as_deref().unwrap_or(name),
                     world_ranking_name: said.world_ranking_name.as_deref().or(existing),
+                    world_ranking_player_id: said.world_ranking_player_id.as_deref(),
                 },
                 by,
                 at,
@@ -1575,6 +1567,46 @@ fn the_teams_player_has_the_world_ranking_name(
             .world_ranking_name()
             .map(ToString::to_string),
         Some(known)
+    );
+}
+
+/// Checks that the player `name` of the team `team` is tied to the world ranking player `id`.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, it has no team called `team` or the team no player called
+/// `name`, or the player is tied to another world ranking player or to nobody.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(
+    regex = r#"^the team "([^"]*)"'s player "([^"]*)" is tied to the world ranking player "([^"]*)"$"#
+)]
+fn the_teams_player_is_tied_to(world: &mut Tournaments, team: String, name: String, id: String) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(
+        team_player_named(&team, &name).world_ranking_player_id(),
+        Some(id.as_str())
+    );
+}
+
+/// Checks that the player `name` of the team `team` is tied to no world ranking player.
+///
+/// # Panics
+///
+/// Where the scenario has no tournament, it has no team called `team` or the team no player called
+/// `name`, or the player is tied to one.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(regex = r#"^the team "([^"]*)"'s player "([^"]*)" is tied to no world ranking player$"#)]
+fn the_teams_player_is_tied_to_nobody(world: &mut Tournaments, team: String, name: String) {
+    let team = team_named(world.tournament(), &team);
+    assert_eq!(
+        team_player_named(&team, &name).world_ranking_player_id(),
+        None
     );
 }
 

@@ -21,7 +21,8 @@ use crate::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
 
 /// What a request says a player is, each as it was typed: their name, and what they represent,
-/// their handicap, the flag they fly and their world ranking name, if any.
+/// their handicap, the flag they fly and their world ranking name. With them, the world ranking
+/// player that name was chosen as, if any, which is chosen rather than typed.
 #[derive(Debug, Clone, Default)]
 pub struct PlayerRequest {
     /// What they are called.
@@ -34,6 +35,8 @@ pub struct PlayerRequest {
     pub flag: Option<String>,
     /// The name the world rankings know them by.
     pub world_ranking_name: Option<String>,
+    /// The site's id for the world ranking player their world ranking name was chosen as.
+    pub world_ranking_player_id: Option<String>,
 }
 
 impl PlayerRequest {
@@ -46,6 +49,7 @@ impl PlayerRequest {
             handicap: self.handicap.as_deref(),
             flag: self.flag.as_deref(),
             world_ranking_name: self.world_ranking_name.as_deref(),
+            world_ranking_player_id: self.world_ranking_player_id.as_deref(),
         }
     }
 }

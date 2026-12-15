@@ -225,14 +225,15 @@ fn changed_by<C: Command>(
     })
 }
 
-// A team's player as `{"details": {"name": "…", "worldRankingName": "…"}}` says them, in the
-// dialog's own words, the name blank where it says none.
+// A team's player as `{"details": {"name": "…", "worldRankingName": "…", "worldRankingPlayerId":
+// "…"}}` says them, in the dialog's own words, the name blank where it says none.
 fn team_player_said(said: &Value) -> TeamPlayerRequest {
     let details = said.get("details").unwrap_or(&Value::Null);
     let text = |name: &str| details.get(name).and_then(Value::as_str).map(str::to_owned);
     TeamPlayerRequest {
         name: text("name").unwrap_or_default(),
         world_ranking_name: text("worldRankingName"),
+        world_ranking_player_id: text("worldRankingPlayerId"),
     }
 }
 

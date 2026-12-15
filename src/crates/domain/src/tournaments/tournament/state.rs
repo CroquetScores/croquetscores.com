@@ -472,6 +472,7 @@ impl TournamentState {
                         handicap: added.handicap.as_deref(),
                         flag: added.flag.as_deref(),
                         world_ranking_name: added.world_ranking_name.as_deref(),
+                        world_ranking_player_id: added.world_ranking_player_id.as_deref(),
                     },
                     slug,
                     written_number(&added.order),
@@ -496,6 +497,7 @@ impl TournamentState {
                             handicap: updated.handicap.as_deref(),
                             flag: updated.flag.as_deref(),
                             world_ranking_name: updated.world_ranking_name.as_deref(),
+                            world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
                         })
                         .map_err(|why| unreadable("the player", why.code()))?;
                     self.player_becomes(player);
@@ -993,6 +995,7 @@ impl TournamentState {
                         &TeamPlayerDetails {
                             name: &added.name,
                             world_ranking_name: added.world_ranking_name.as_deref(),
+                            world_ranking_player_id: added.world_ranking_player_id.as_deref(),
                         },
                         slug,
                         written_number(&added.order),
@@ -1008,6 +1011,7 @@ impl TournamentState {
                     had.update(&TeamPlayerDetails {
                         name: &updated.name,
                         world_ranking_name: updated.world_ranking_name.as_deref(),
+                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
                     })
                     .map_err(|why| unreadable("the player", why.code()))
                 })?;
@@ -1257,6 +1261,14 @@ pub(super) fn known_in_the_rankings_of_team<'a>(
     }
 }
 
+// Whether two players of a team are known in the rankings the same way: by one world ranking name,
+// tied to one world ranking player.
+pub(super) fn same_in_the_rankings(one: &TeamPlayer, other: &TeamPlayer) -> bool {
+    one.world_ranking_name().map(ToString::to_string)
+        == other.world_ranking_name().map(ToString::to_string)
+        && one.world_ranking_player_id() == other.world_ranking_player_id()
+}
+
 // What a player is, as an event of them writes it, so that two players are the same when
 // every one of these is, and an update that changes nothing records nothing.
 pub(super) fn same_player(one: &TournamentPlayer, other: &TournamentPlayer) -> bool {
@@ -1265,6 +1277,7 @@ pub(super) fn same_player(one: &TournamentPlayer, other: &TournamentPlayer) -> b
         && one.handicap() == other.handicap()
         && one.flag().map(ToString::to_string) == other.flag().map(ToString::to_string)
         && one.world_ranking_name() == other.world_ranking_name()
+        && one.world_ranking_player_id() == other.world_ranking_player_id()
 }
 
 pub(super) fn add_once(accounts: &mut Vec<AccountId>, account: AccountId) {

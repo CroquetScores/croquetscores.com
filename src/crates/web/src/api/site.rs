@@ -244,7 +244,8 @@ async fn managers(
 }
 
 // A tournament's players, as its manager lists them, in the order the admin reads them, which puts
-// the flag last, and each of the rest that may be nothing only where it is something.
+// the flag last, and each of the rest that may be nothing, the world ranking player they are tied
+// to among them, only where it is something.
 async fn players(
     State(mediator): State<Arc<Mediator>>,
     Path(id): Path<String>,
@@ -269,6 +270,7 @@ async fn players(
                 ("representing", &player.representing),
                 ("handicap", &player.handicap),
                 ("worldRankingName", &player.world_ranking_name),
+                ("worldRankingPlayerId", &player.world_ranking_player_id),
             ];
             for (name, value) in maybe {
                 if let Some(value) = value {
@@ -344,7 +346,8 @@ async fn teams(
 }
 
 // A team's players, as its manager lists them, in the order the admin reads them, a world
-// ranking name only where the player has one.
+// ranking name only where the player has one and the world ranking player only where they are
+// tied to one.
 async fn players_of_team(
     State(mediator): State<Arc<Mediator>>,
     Path((id, team)): Path<(String, String)>,
@@ -367,6 +370,9 @@ async fn players_of_team(
             let mut fields = vec![("id", text(&player.id)), ("name", text(&player.name))];
             if let Some(name) = &player.world_ranking_name {
                 fields.push(("worldRankingName", text(name)));
+            }
+            if let Some(id) = &player.world_ranking_player_id {
+                fields.push(("worldRankingPlayerId", text(id)));
             }
             fields.push(("archived", player.archived.to_string()));
             fields.push(("hasPlayed", player.has_played.to_string()));

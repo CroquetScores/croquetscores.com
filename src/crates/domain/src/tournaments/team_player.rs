@@ -20,6 +20,7 @@ use std::str::FromStr;
 
 use super::anonymised_player::{anonymised_name_of, anonymised_slug_of};
 use super::is_named_bye::is_named_bye;
+use super::tournament_player::world_ranking_player_id_of;
 use super::value_objects::world_ranking_name::{WorldRankingName, WorldRankingNameCode};
 use crate::accounts::value_objects::person_name::{PersonName, PersonNameCode};
 use crate::text::Slug;
@@ -105,6 +106,9 @@ pub struct TeamPlayerDetails<'a> {
     pub name: &'a str,
     /// The name the world rankings know them by, if any: nothing, or blank, for none.
     pub world_ranking_name: Option<&'a str>,
+    /// The site's id for the world ranking player they are tied to, if any: nothing, or blank,
+    /// for none.
+    pub world_ranking_player_id: Option<&'a str>,
 }
 
 // What a player is called, in the tournament and in the world rankings.
@@ -119,6 +123,7 @@ pub struct TeamPlayer {
     id: TeamPlayerId,
     name: PersonName,
     world_ranking_name: Option<WorldRankingName>,
+    world_ranking_player_id: Option<String>,
     slug: Slug,
     order: i64,
     archived: bool,
@@ -144,6 +149,7 @@ impl TeamPlayer {
             id,
             name: named.name,
             world_ranking_name: named.world_ranking_name,
+            world_ranking_player_id: world_ranking_player_id_of(details.world_ranking_player_id),
             slug,
             order,
             archived: false,
@@ -193,6 +199,13 @@ impl TeamPlayer {
     #[must_use]
     pub fn world_ranking_name(&self) -> Option<&WorldRankingName> {
         self.world_ranking_name.as_ref()
+    }
+
+    /// The site's id for the world ranking player they are tied to, or nothing where they are
+    /// tied to nobody.
+    #[must_use]
+    pub fn world_ranking_player_id(&self) -> Option<&str> {
+        self.world_ranking_player_id.as_deref()
     }
 
     /// What finds the player within the tournament.
@@ -258,6 +271,7 @@ impl TeamPlayer {
             id: self.id.clone(),
             name: named.name,
             world_ranking_name: named.world_ranking_name,
+            world_ranking_player_id: world_ranking_player_id_of(details.world_ranking_player_id),
             slug: self.slug.clone(),
             order: self.order,
             archived: false,

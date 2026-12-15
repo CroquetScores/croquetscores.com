@@ -45,6 +45,9 @@ pub struct ListedPlayer {
     pub flag: Option<String>,
     /// The name the world rankings know them by, if any.
     pub world_ranking_name: Option<String>,
+    /// The site's id for the world ranking player they are tied to, if any, so that whatever
+    /// changes them can say it again.
+    pub world_ranking_player_id: Option<String>,
     /// Whether they are archived.
     pub archived: bool,
     /// Whether they have played any game in use, as the application's games say, since a player
@@ -146,6 +149,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for PlayersOfTournamentHandler<E
                 handicap: player.handicap().map(ToOwned::to_owned),
                 flag: player.flag().map(ToString::to_string),
                 world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+                world_ranking_player_id: player.world_ranking_player_id().map(str::to_owned),
                 archived: player.archived(),
                 has_played: played.contains(player.id()),
                 competitions: entered

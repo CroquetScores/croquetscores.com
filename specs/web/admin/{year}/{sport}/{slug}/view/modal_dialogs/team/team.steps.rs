@@ -6,9 +6,10 @@ use cucumber::then;
 
 use crate::support::kept::{KeptTeam, kept_of};
 use crate::support::modal_dialog::field_of;
-use crate::support::tournament_page::eventually;
+use crate::support::tournament_page::{eventually, retried, settled};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
+use crate::support::world_ranking_players::world_ranking_player_id;
 
 // Read from what the field is described by, which is what a screen reader reads out with it, so
 // that words said somewhere else on the page do not count as said of the field.
@@ -191,6 +192,64 @@ async fn the_player_of_the_team_of_has_the_world_ranking_name(
         }
     })
     .await;
+}
+
+// The world ranking player the player `name` of the team `team` is kept tied to, once it is the
+// one wanted: asked again until it is, since what a dialog sends is kept a moment after. The tab is
+// settled first where there is one: the API's scenarios ask it too, and they have no browser.
+async fn team_player_tied_as(
+    world: &WebWorld,
+    name: &str,
+    team: &str,
+    tournament: &str,
+    wanted: Option<String>,
+) {
+    if world.page.is_some() {
+        settled(world).await;
+    }
+    retried(|| async {
+        let player = team_called(world, tournament, team)
+            .await?
+            .players
+            .into_iter()
+            .find(|each| each.name == name)
+            .ok_or_else(|| format!("{team} has no player {name}."))?;
+        if player.world_ranking_player_id == wanted {
+            Ok(())
+        } else {
+            Err(format!(
+                "{name} is tied to {:?}.",
+                player.world_ranking_player_id
+            ))
+        }
+    })
+    .await;
+}
+
+#[then(
+    expr = "the player {string} of the team {string} of {string} is tied to the world ranking player {string}"
+)]
+async fn the_player_of_the_team_is_tied_to(
+    world: &mut WebWorld,
+    name: String,
+    team: String,
+    tournament: String,
+    world_ranking_player: String,
+) {
+    let id = world_ranking_player_id(&world_ranking_player, None).await;
+    team_player_tied_as(world, &name, &team, &tournament, Some(id)).await;
+}
+
+#[then(
+    expr = "the player {string} of the team {string} of {string} is tied to no world ranking player"
+)]
+async fn the_player_of_the_team_is_tied_to_nobody(
+    world: &mut WebWorld,
+    name: String,
+    team: String,
+    tournament: String,
+) {
+    team_player_tied_as(world, &name, &team, &tournament, None).await;
 }
 
 #[then(expr = "the team {string} of {string} does not have the player {string}")]

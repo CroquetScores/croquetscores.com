@@ -53,13 +53,21 @@ impl Accounts {
                 .len();
         }
         let command =
-            ChangePlayerWorldRankingName::new(account, &tournament, &player, &name, self.moment());
+            ChangePlayerWorldRankingName::new(account, &tournament, &player, &name, self.moment())
+                .tied_to(self.tournaments.world_ranking_player_said.clone());
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
 }
 
 // What is asked -----------------------------------------------------------------------------------
+
+// Said here, where both a tournament's players' and a team's players' changes are described, so
+// that it is one step whichever is changed.
+#[given(expr = "the change ties the player to the world ranking player whose id is {string}")]
+fn the_change_ties_the_player_to(world: &mut Accounts, id: String) {
+    world.tournaments.world_ranking_player_said = Some(id);
+}
 
 #[given(expr = "the world ranking name is to be {string}")]
 fn is_to_be(world: &mut Accounts, name: String) {

@@ -25,6 +25,8 @@ pub struct KeptPlayer {
     pub flag: Option<String>,
     /// The name it is known by in the world rankings, where it is.
     pub world_ranking_name: Option<String>,
+    /// The site's id for the world ranking player it is tied to, where it is tied to one.
+    pub world_ranking_player_id: Option<String>,
 }
 
 /// A player of a team, as it is kept.
@@ -37,6 +39,8 @@ pub struct KeptTeamPlayer {
     pub name: String,
     /// The name it is known by in the world rankings, where it is.
     pub world_ranking_name: Option<String>,
+    /// The site's id for the world ranking player it is tied to, where it is tied to one.
+    pub world_ranking_player_id: Option<String>,
 }
 
 /// A team of a tournament, as it is kept.

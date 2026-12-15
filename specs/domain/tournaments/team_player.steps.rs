@@ -62,6 +62,7 @@ fn make_with_id(
         &TeamPlayerDetails {
             name,
             world_ranking_name,
+            world_ranking_player_id: None,
         },
         Slug::from_str("a-player").expect("a slug"),
         order,
@@ -78,6 +79,7 @@ fn details_changed<'a>(
         name: name.unwrap_or_else(|| player.name().as_str()),
         world_ranking_name: world_ranking_name
             .or_else(|| player.world_ranking_name().map(WorldRankingName::as_str)),
+        world_ranking_player_id: player.world_ranking_player_id(),
     }
 }
 

@@ -1703,6 +1703,7 @@ async fn add_a_team_player(
                 TeamPlayerRequest {
                     name: text("name").unwrap_or_default(),
                     world_ranking_name: text("worldRankingName"),
+                    world_ranking_player_id: text("worldRankingPlayerId"),
                 },
                 moment_of(&clock()),
             ))
@@ -2724,6 +2725,7 @@ async fn add_a_player(
                     handicap: text("handicap"),
                     flag: text("flag"),
                     world_ranking_name: text("worldRankingName"),
+                    world_ranking_player_id: text("worldRankingPlayerId"),
                 },
                 stamped(&said, &clock)?,
             ))
@@ -2764,6 +2766,7 @@ async fn change_a_player(
                     handicap: text("handicap"),
                     flag: text("flag"),
                     world_ranking_name: text("worldRankingName"),
+                    world_ranking_player_id: text("worldRankingPlayerId"),
                 },
                 stamped(&said, &clock)?,
             ))

@@ -25,8 +25,9 @@ Feature: A tournament's players, through the website's own interface
   Rule: A manager lists a tournament's players
 
     In the tournament's order, the archived among them, each with what they
-    represent, their handicap, the flag they fly, and the name the world
-    rankings know them by.
+    represent, their handicap, the flag they fly, the name the world rankings
+    know them by, and the world ranking player they are tied to, where they
+    are tied to one, so that a dialog that corrects them can keep it.
 
     Scenario: A player is listed
       Given the caller is signed in as "organiser@example.com"
@@ -44,6 +45,14 @@ Feature: A tournament's players, through the website's own interface
       And the caller is signed in as "organiser@example.com"
       When the players of the tournament "Spring Open" are asked for
       Then the player "Pat Third" listed represents "Wales"
+
+    Scenario: A player says the world ranking player they are tied to
+      Given the association croquet players include "Samuel Someone"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      And "organiser@example.com" has added the player "Pat Third" to "Spring Open"
+      And the caller is signed in as "organiser@example.com"
+      When the players of the tournament "Spring Open" are asked for
+      Then the player "Pat Third" listed is tied to the world ranking player "Samuel Someone"
 
     Scenario: A player says their handicap
       Given the player is to have the handicap "12"
@@ -330,7 +339,8 @@ Feature: A tournament's players, through the website's own interface
   Rule: A manager corrects a player
 
     Everything they are is said again: their name, what they represent, their
-    handicap and the flag they fly.
+    handicap, the flag they fly, and the world ranking player they are tied
+    to, where they are tied to one.
 
     Scenario: A player's name is corrected
       Given the caller is signed in as "organiser@example.com"
@@ -351,6 +361,13 @@ Feature: A tournament's players, through the website's own interface
       And the player "Sam Someone" of "Spring Open" is corrected
       When the players of the tournament "Spring Open" are asked for
       Then the player "Sam Someone" listed represents "Wales"
+
+    Scenario: A player corrected with a world ranking player is tied to them
+      Given the association croquet players include "Samuel Someone"
+      And the caller is signed in as "organiser@example.com"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      When the player "Sam Someone" of "Spring Open" is corrected
+      Then the player "Sam Someone" of "Spring Open" is tied to the world ranking player "Samuel Someone"
 
     Scenario: A name another player has is refused
       Given the caller is signed in as "organiser@example.com"
@@ -404,9 +421,11 @@ Feature: A tournament's players, through the website's own interface
 
   Rule: A manager or a world ranking officer changes the name the world rankings know a player by
 
-    That name alone is changed, and nothing else about the player. A world
-    ranking officer may change it for any tournament of the sports they look
-    after, whether they have a part in it or not.
+    That name alone is changed, and nothing else about the player. It is
+    tied to the world ranking player it was chosen as, where one is sent with
+    it, and to nobody where none is. A world ranking officer may change it for
+    any tournament of the sports they look after, whether they have a part in
+    it or not.
 
     Scenario: A manager changes it
       Given the caller is signed in as "organiser@example.com"
@@ -429,6 +448,14 @@ Feature: A tournament's players, through the website's own interface
       And the world ranking name of "Pat Third" in "Spring Open" is changed
       When the players of the tournament "Spring Open" are asked for
       Then the player "Pat Third" listed represents "Wales"
+
+    Scenario: The world ranking name is tied to the world ranking player sent with it
+      Given the association croquet players include "Samuel Someone"
+      And the caller is signed in as "organiser@example.com"
+      And the world ranking name to set is "Samuel Someone"
+      And the world ranking player to tie it to is "Samuel Someone"
+      When the world ranking name of "Sam Someone" in "Spring Open" is changed
+      Then the player "Sam Someone" of "Spring Open" is tied to the world ranking player "Samuel Someone"
 
     Scenario: A world ranking officer with no part in the tournament changes it
       Given "reader@example.com" has been given the role "AC World Ranking Officer"

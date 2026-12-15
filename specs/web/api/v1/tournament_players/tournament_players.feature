@@ -3,8 +3,8 @@ Feature: A tournament's players are added through the API
 
   A manager of a tournament, or an app with their key, adds a player to it by
   sending `POST /api/v1/tournaments/{id}/players` with the player's name, and
-  their handicap, what they represent, their flag and their world ranking name
-  where they have them. The tournament is named by the part of its id after
+  their handicap, what they represent, their flag, their world ranking name
+  and the world ranking player it was chosen as, where they have them. The tournament is named by the part of its id after
   "tournament/". It is answered `201` with the player's id.
 
   What breaks a rule is refused as the API refuses anything, with the code of
@@ -42,6 +42,13 @@ Feature: A tournament's players are added through the API
       And the player "Ann Archer" is added to "Spring Open"
       When the tournament players of "Spring Open" are listed to the caller
       Then the site lists the tournament player "Ann Archer" as representing "Canterbury Croquet Club"
+
+    Scenario: A player added with a world ranking player is tied to them
+      Given the association croquet players include "Samuel Someone"
+      And the caller is signed in as "organiser@example.com"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      When the player "Ann Archer" is added to "Spring Open"
+      Then the player "Ann Archer" of "Spring Open" is tied to the world ranking player "Samuel Someone"
 
     Scenario: A player with no name is refused with its code
       Given the caller is signed in as "organiser@example.com"

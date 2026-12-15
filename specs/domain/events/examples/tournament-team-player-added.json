@@ -6,5 +6,6 @@
   "name": "Example name",
   "slug": "example-slug",
   "worldRankingName": "Example worldRankingName",
+  "worldRankingPlayerId": "Example worldRankingPlayerId",
   "order": 1
 }

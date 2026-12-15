@@ -113,7 +113,10 @@ impl Tournament {
         self.refuse_unless_manager(by)?;
         self.refuse_once_archived()?;
         self.refuse_once_played_by_teams()?;
-        let details = known_in_the_rankings(details);
+        let details = TournamentPlayerDetails {
+            world_ranking_player_id: self.tied_where_ranked(details.world_ranking_player_id),
+            ..known_in_the_rankings(details)
+        };
         // Asked what a player is first, so that a name that is no name is refused as one
         // rather than as a slug that cannot be made of it.
         TournamentPlayer::ensure_valid(&details).map_err(TournamentError::Player)?;
@@ -144,6 +147,7 @@ impl Tournament {
             handicap: player.handicap().map(str::to_owned),
             flag: player.flag().map(ToString::to_string),
             world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+            world_ranking_player_id: player.world_ranking_player_id().map(str::to_owned),
             slug: player.slug().to_string(),
             order: Number::from(player.order()),
         }));
@@ -160,6 +164,7 @@ impl Tournament {
             handicap: player.handicap().map(str::to_owned),
             flag: player.flag().map(ToString::to_string),
             world_ranking_name: player.world_ranking_name().map(ToString::to_string),
+            world_ranking_player_id: player.world_ranking_player_id().map(str::to_owned),
         })
     }
 
@@ -186,9 +191,13 @@ impl Tournament {
     ) -> Result<(), TournamentError> {
         self.refuse_unless_manager(by)?;
         self.refuse_once_archived()?;
+        let tie = self.tied_where_ranked(details.world_ranking_player_id);
         let found = self.player_found(id)?;
         let player = found
-            .update(&known_in_the_rankings(details))
+            .update(&TournamentPlayerDetails {
+                world_ranking_player_id: tie,
+                ..known_in_the_rankings(details)
+            })
             .map_err(TournamentError::Player)?;
         self.refuse_a_player_name_taken(&player)?;
         if same_player(&player, found) {
@@ -379,6 +388,18 @@ impl Tournament {
         Ok(())
     }
 
+    // The world ranking player a player is to be tied to, where the sport has world ranking players
+    // (`add_player.feature`): in any other there is nobody to be tied to, whatever was given.
+    // Asked only where a player is added or changed, since the sport an event was recorded in is
+    // the one it was asked of then.
+    pub(super) fn tied_where_ranked<'a>(&self, tie: Option<&'a str>) -> Option<&'a str> {
+        if self.sport().has_world_rankings() {
+            tie
+        } else {
+            None
+        }
+    }
+
     /// Whether `by` may change its players' world ranking names: whoever may manage it, or an
     /// account asking as a world ranking officer, which may do that to every tournament of a
     /// sport ranked across the world that it holds the role for, and nothing else. In any other
@@ -395,8 +416,9 @@ impl Tournament {
     }
 
     /// That the player `id`'s world ranking name is now `world_ranking_name`, their name where
-    /// it is blank, and nothing else about them changed. Recorded as the player being updated.
-    /// Changing it to what it is records nothing.
+    /// it is blank, tied to the world ranking player `world_ranking_player_id`, or to nobody where
+    /// it is nothing, and nothing else about them changed. Recorded as the player being updated.
+    /// Changing it to what it is, tied as it is, records nothing.
     ///
     /// # Errors
     ///
@@ -412,6 +434,7 @@ impl Tournament {
         &mut self,
         id: &TournamentPlayerId,
         world_ranking_name: &str,
+        world_ranking_player_id: Option<&str>,
         by: &Asker,
         at: ReadOnlyDate,
     ) -> Result<(), TournamentError> {
@@ -435,6 +458,7 @@ impl Tournament {
                 handicap: found.handicap(),
                 flag: flag.as_deref(),
                 world_ranking_name: Some(world_ranking_name),
+                world_ranking_player_id,
             }))
             .map_err(TournamentError::Player)?;
         if same_player(&player, found) {

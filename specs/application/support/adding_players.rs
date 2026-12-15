@@ -99,6 +99,19 @@ fn to_have_the_world_ranking_name(world: &mut Accounts, name: String) {
     world.tournaments.player_said.world_ranking_name = Some(name);
 }
 
+#[given(expr = "the player is to be tied to the world ranking player whose id is {string}")]
+fn to_be_tied_to(world: &mut Accounts, id: String) {
+    world.tournaments.player_said.world_ranking_player_id = Some(id);
+}
+
+// Said here, where both a tournament's players' and a team's players' updates are described, so
+// that it is one step whichever is updated: only the update sent reads it.
+#[given(expr = "the update ties the player to the world ranking player whose id is {string}")]
+fn the_update_ties_the_player_to(world: &mut Accounts, id: String) {
+    world.tournaments.player_update.world_ranking_player_id = Some(id.clone());
+    world.tournaments.team_player_update.world_ranking_player_id = Some(id);
+}
+
 // What was done before ---------------------------------------------------------------------------
 
 /// Sent as the account asks, and not refused: a scenario that says it was done is not about whether
@@ -279,6 +292,19 @@ async fn has_the_world_ranking_name(world: &mut Accounts, name: String) {
             .world_ranking_name()
             .map(ToString::to_string),
         Some(name)
+    );
+}
+
+/// Checks the player added is tied to the world ranking player whose id is `id`.
+///
+/// # Panics
+///
+/// Where they are tied to another world ranking player or to nobody, or as `the_player_added` says.
+#[then(expr = "the player added is tied to the world ranking player whose id is {string}")]
+async fn is_tied_to(world: &mut Accounts, id: String) {
+    assert_eq!(
+        world.the_player_added().await.world_ranking_player_id(),
+        Some(id.as_str())
     );
 }
 

@@ -10,6 +10,7 @@ import {
   Offers,
   useFollowingWhileChanged,
   useMatching,
+  useTie,
   useWorldRankingOffers,
 } from "../../../WorldRankingPlayers.js";
 import { restOf, useRepresenting } from "../../../useRepresenting.js";
@@ -32,7 +33,10 @@ import { useFlags } from "../../../../../../useFlags.js";
 // they know when their name is only corrected. Left empty, it
 // is sent as the name. Both offer the world ranking players as they are
 // typed, each with their country, and the world ranking name is marked as known
-// to the rankings or not (WorldRankingPlayers.tsx).
+// to the rankings or not (WorldRankingPlayers.tsx). A world ranking name chosen
+// from its offers is sent tied to the world ranking player chosen, as is the
+// one a player was opened with while it is still theirs; one typed, or one
+// that followed the name, ties nothing.
 //
 // What the player represents offers what players have been added
 // representing, in every sport (representing_matching.feature).
@@ -49,6 +53,8 @@ export interface PlayerAsTheyAre {
   readonly handicap: string | undefined;
   readonly flag: { readonly code: string } | undefined;
   readonly worldRankingName: string | undefined;
+  /** The world ranking player their world ranking name is tied to, if any. */
+  readonly worldRankingPlayerId?: string | undefined;
 }
 
 interface Props {
@@ -177,10 +183,12 @@ export const PlayerDialog = ({
     matching: offeredForName,
     put: typeName,
   });
+  const tie = useTie(player);
   const offeringForWorldRankingName = useWorldRankingOffers({
     matching: offeredForWorldRankingName,
-    put: (typed) => {
+    put: (typed, chosen) => {
       setWorldRankingName(typed);
+      tie.chosen(chosen);
       following.typedIn();
     },
   });
@@ -217,7 +225,10 @@ export const PlayerDialog = ({
           },
           body: JSON.stringify(
             onlyWorldRankingName
-              ? { worldRankingName: worldRankingNameSent }
+              ? {
+                  worldRankingName: worldRankingNameSent,
+                  worldRankingPlayerId: tie.of(worldRankingName),
+                }
               : {
                   name,
                   handicap,
@@ -234,6 +245,11 @@ export const PlayerDialog = ({
                         player.worldRankingName === player.name
                       ? name
                       : player.worldRankingName,
+                  // Left out where it is not asked for: a sport with no world
+                  // rankings has no world ranking players to be tied to.
+                  worldRankingPlayerId: asksWorldRankingName
+                    ? tie.of(worldRankingName)
+                    : undefined,
                 },
           ),
         },
@@ -252,6 +268,7 @@ export const PlayerDialog = ({
         setRepresenting("");
         setFlag("");
         setWorldRankingName("");
+        tie.chosen(undefined);
         nameField.current?.focus();
       } else {
         const answer = (await response.json()) as {

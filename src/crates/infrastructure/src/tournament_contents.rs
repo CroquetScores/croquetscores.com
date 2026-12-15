@@ -338,6 +338,7 @@ impl TournamentContents {
                         handicap: added.handicap.as_deref(),
                         flag: added.flag.as_deref(),
                         world_ranking_name: added.world_ranking_name.as_deref(),
+                        world_ranking_player_id: added.world_ranking_player_id.as_deref(),
                     },
                 )?;
                 self.keep_player(
@@ -357,6 +358,7 @@ impl TournamentContents {
                         handicap: updated.handicap.as_deref(),
                         flag: updated.flag.as_deref(),
                         world_ranking_name: updated.world_ranking_name.as_deref(),
+                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
                     },
                 )?;
                 self.keep_player(stream, &player, None, &updated.occurred_at)
@@ -500,6 +502,7 @@ impl TournamentContents {
                     &TeamPlayerDetails {
                         name: &added.name,
                         world_ranking_name: added.world_ranking_name.as_deref(),
+                        world_ranking_player_id: added.world_ranking_player_id.as_deref(),
                     },
                 )?;
                 self.keep_team_player(
@@ -516,6 +519,7 @@ impl TournamentContents {
                     &TeamPlayerDetails {
                         name: &updated.name,
                         world_ranking_name: updated.world_ranking_name.as_deref(),
+                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
                     },
                 )?;
                 self.keep_team_player(&updated.team_id, &player, None, &updated.occurred_at)
@@ -646,15 +650,17 @@ impl TournamentContents {
         sqlx::query(
             "insert into tournament_team_players
                (player_id, team_id, name, world_ranking_name, position, changed_at, slug,
-                ac_world_ranking_id, gc_world_ranking_id)
-             values ($1, $2, $3, $4, $5, least(to_timestamp($6 / 1000.0), now()), $7, $8, $9)
+                ac_world_ranking_id, gc_world_ranking_id, world_ranking_player_id)
+             values ($1, $2, $3, $4, $5, least(to_timestamp($6 / 1000.0), now()), $7, $8, $9,
+                     $10)
              on conflict (player_id) do update
                set name = excluded.name,
                    world_ranking_name = excluded.world_ranking_name,
                    changed_at = excluded.changed_at,
                    slug = coalesce(tournament_team_players.slug, excluded.slug),
                    ac_world_ranking_id = excluded.ac_world_ranking_id,
-                   gc_world_ranking_id = excluded.gc_world_ranking_id",
+                   gc_world_ranking_id = excluded.gc_world_ranking_id,
+                   world_ranking_player_id = excluded.world_ranking_player_id",
         )
         .bind(player.id().value())
         .bind(team)
@@ -665,6 +671,7 @@ impl TournamentContents {
         .bind(added.map(|(slug, _)| slug))
         .bind(ac)
         .bind(gc)
+        .bind(player.world_ranking_player_id())
         .execute(&mut *connection.get())
         .await?;
         Ok(())
@@ -1198,9 +1205,10 @@ impl TournamentContents {
         sqlx::query(
             "insert into tournament_players
                (player_id, tournament_id, name, world_ranking_name, handicap, representing, flag,
-                slug, changed_at, ac_world_ranking_id, gc_world_ranking_id, position)
+                slug, changed_at, ac_world_ranking_id, gc_world_ranking_id, position,
+                world_ranking_player_id)
              values ($1, $2, $3, $4, $5::numeric, $6, $7, $8,
-                     least(to_timestamp($9 / 1000.0), now()), $10, $11, $12)
+                     least(to_timestamp($9 / 1000.0), now()), $10, $11, $12, $13)
              on conflict (player_id) do update
                set changed_at = excluded.changed_at,
                    name = excluded.name,
@@ -1210,7 +1218,8 @@ impl TournamentContents {
                    flag = excluded.flag,
                    slug = coalesce(tournament_players.slug, excluded.slug),
                    ac_world_ranking_id = excluded.ac_world_ranking_id,
-                   gc_world_ranking_id = excluded.gc_world_ranking_id",
+                   gc_world_ranking_id = excluded.gc_world_ranking_id,
+                   world_ranking_player_id = excluded.world_ranking_player_id",
         )
         .bind(player.id().value())
         .bind(stream)
@@ -1224,6 +1233,7 @@ impl TournamentContents {
         .bind(ac)
         .bind(gc)
         .bind(added.map_or(ORDER_STEP, |(_, position)| position))
+        .bind(player.world_ranking_player_id())
         .execute(&mut *connection.get())
         .await?;
         Ok(())

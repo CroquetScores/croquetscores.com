@@ -16,6 +16,9 @@ Feature: Changing a tournament player's world ranking name alone
   with `Request.Invalid` and the first rule it breaks. A forgotten account
   changes nothing, and is refused with `Account.Forgotten`.
 
+  The change ties the player to the world ranking player it gives, and to
+  nobody where it gives none, as an update does (`update_player.feature`).
+
   These scenarios change the world ranking name of the player last added to
   "Samuel Someone", unless they say otherwise. They run against Postgres, with
   the application's event store and read models.
@@ -42,6 +45,11 @@ Feature: Changing a tournament player's world ranking name alone
     Scenario: A manager changes a player's world ranking name
       When the reader signed in to the account for "organiser@example.com" changes the player's world ranking name
       Then the player added has the world ranking name "Samuel Someone"
+
+    Scenario: The change ties the player to the world ranking player it gives
+      Given the change ties the player to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the reader signed in to the account for "ranker@example.com" changes the player's world ranking name
+      Then the player added is tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
 
     Scenario: What the change is recorded as happening at is when it was asked for
       When the reader signed in to the account for "ranker@example.com" changes the player's world ranking name

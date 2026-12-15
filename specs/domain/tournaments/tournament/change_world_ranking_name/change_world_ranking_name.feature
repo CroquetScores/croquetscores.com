@@ -20,7 +20,8 @@ Feature: Changing a player's world ranking name alone
   being updated, as changing a player is, so that what the player is reads
   back the same whichever way it was changed. A world ranking name left
   blank is none, and one that breaks a rule is refused as it is anywhere.
-  Changing it to what it already is records nothing.
+  Changing it to what it already is, tied to the world ranking player it is
+  already tied to, records nothing.
 
   The player is found by their id, and one the tournament does not have is
   refused for breaking `Tournament.NoSuchPlayer`. An archived player and an archived
@@ -189,3 +190,29 @@ Feature: Changing a player's world ranking name alone
       And the tournament is rebuilt from the stream
       When the world ranking name of the player "Sam Someone" is changed to "Samuel Someone"
       Then it is refused for breaking "Tournament.NoWorldRankings"
+
+  Rule: A world ranking name changed alone is tied to the world ranking player the change gives, or to nobody
+
+    A world ranking name changed alone is tied as one given with everything
+    else is (`update_player.feature`): to the world ranking player it was
+    chosen as, where the change gives one, and to nobody where it does not.
+
+    Scenario: A change with a world ranking player ties the player to them
+      Given the tournament is rebuilt from the stream
+      And the change ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the world ranking name of the player "Sam Someone" is changed to "Samuel Someone"
+      Then the tournament's player "Sam Someone" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: A change with no world ranking player leaves the player tied to nobody
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Alex Another" was added to it
+      And the tournament is rebuilt from the stream
+      When the world ranking name of the player "Alex Another" is changed to "Alexander Another"
+      Then the tournament's player "Alex Another" is tied to no world ranking player
+
+    Scenario: A change that only ties the player records it
+      Given the player "Sam Someone" was updated to be known in the world rankings as "Samuel Someone"
+      And the tournament is rebuilt from the stream
+      And the change ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the world ranking name of the player "Sam Someone" is changed to "Samuel Someone"
+      Then it has recorded 1 event

@@ -204,6 +204,40 @@ export const useFollowingWhileChanged = ({
   };
 };
 
+/**
+ * The world ranking player the world ranking name is tied to, which is sent
+ * with it (player.feature). Tied to the one chosen from the offers, and to the
+ * one the player was opened with, for as long as the world ranking name is
+ * the name it was chosen as or opened with, so that it comes back with that
+ * name and goes with any other. A world ranking name typed is no player in
+ * particular, even spelled as one, and neither is one that followed the name,
+ * since nobody chose it: `chosen` is told what was chosen, and nothing when
+ * the reader types.
+ */
+export const useTie = (opened?: {
+  readonly worldRankingName: string | undefined;
+  readonly worldRankingPlayerId?: string | undefined;
+}): {
+  readonly chosen: (offer: Offer | undefined) => void;
+  readonly of: (worldRankingName: string) => string | undefined;
+} => {
+  const [tie, setTie] = useState<{ name: string; id: string } | undefined>(
+    opened?.worldRankingName === undefined ||
+      opened.worldRankingPlayerId === undefined
+      ? undefined
+      : { name: opened.worldRankingName, id: opened.worldRankingPlayerId },
+  );
+  return {
+    chosen: (offer) => {
+      setTie(
+        offer === undefined ? undefined : { name: offer.name, id: offer.id },
+      );
+    },
+    of: (worldRankingName) =>
+      tie !== undefined && tie.name === worldRankingName ? tie.id : undefined,
+  };
+};
+
 /** The names offered beneath the field whose `list` is `id`. */
 export const Offers = ({
   id,
@@ -223,14 +257,15 @@ export const Offers = ({
  * The attributes and handlers to spread on a field that offers the world
  * ranking players, and the list to draw beside it, inside the same box.
  * `put` is told the name of the player chosen, and is what typing it would
- * have done, so that a name chosen is followed as a name typed is.
+ * have done, so that a name chosen is followed as a name typed is; and the
+ * player chosen, which typing leaves out, for a field that ties it.
  */
 export const useWorldRankingOffers = ({
   matching,
   put,
 }: {
   readonly matching: Matching | undefined;
-  readonly put: (name: string) => void;
+  readonly put: (name: string, chosen?: Offer) => void;
 }): {
   readonly input: React.InputHTMLAttributes<HTMLInputElement>;
   readonly list: React.ReactNode;
@@ -260,7 +295,7 @@ export const useWorldRankingOffers = ({
     setActive(-1);
   };
   const choose = (offer: Offer): void => {
-    put(offer.name);
+    put(offer.name, offer);
     away();
   };
 

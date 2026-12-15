@@ -315,3 +315,32 @@ Feature: Adding a player to a tournament's team
         | slug   | Not A Slug |
         | order  | 0         |
         | moment | yesterday |
+
+  Rule: A player added to a team with a world ranking player is tied to them
+
+    As a tournament's player is (`add_player.feature`): tied to the world
+    ranking player they were added with, by the site's own identifier for
+    them, and to nobody where they were added with none, as every player added
+    to a team before players were tied was.
+
+    Scenario: A player added to a team with a world ranking player is tied to them
+      Given the tournament is rebuilt from the stream
+      And the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the player "Sam Someone" is added to the team "Australia"
+      Then the team "Australia"'s player "Sam Someone" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: A player added to a team with no world ranking player is tied to nobody
+      Given the tournament is rebuilt from the stream
+      When the player "Sam Someone" is added to the team "Australia"
+      Then the team "Australia"'s player "Sam Someone" is tied to no world ranking player
+
+    Scenario: A tournament rebuilt after a player was added to a team tied has them tied
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" was added to the team "Australia"
+      When the tournament is rebuilt from the stream
+      Then the team "Australia"'s player "Sam Someone" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: A tournament rebuilt after a player was kept as added to a team with no world ranking player has them tied to nobody
+      Given the player "Sam Someone" was added to the team "Australia"
+      When the tournament is rebuilt from the stream
+      Then the team "Australia"'s player "Sam Someone" is tied to no world ranking player

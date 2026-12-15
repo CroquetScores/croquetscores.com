@@ -1016,3 +1016,41 @@ Feature: What is in a tournament, kept for the API and the pages
       When the players of the team "Wales" of "Golf Open" are read back
       Then the team's player "Ivor Brand" is held as golf croquet player 5
       And the team's player "Ivor Brand" is held as no association croquet player
+
+  Rule: A player is kept with the world ranking player they are tied to
+
+    A player whose world ranking name was chosen as one of the world ranking
+    players is tied to them, by the site's id for them
+    (`domain/tournaments/tournament/add_player`), and is kept with that id, so
+    that the dialog that corrects them is told it and keeps it. A player tied
+    to nobody is kept with none. The tie is kept as the tournament says it
+    and is not looked for: the id of the world ranking player of their name is
+    kept beside it, looked for as it always is. Every player kept before
+    players were tied was tied to nobody, as their events say, so nothing is
+    filled in for them.
+
+    Scenario: A player added tied to a world ranking player is kept with them
+      Given the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is added to "Spring Open"
+      When the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: A player added tied to nobody is kept with none
+      Given the player "Sam Someone" is added to "Spring Open"
+      When the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held tied to no world ranking player
+
+    Scenario: A player updated to be tied to nobody is kept with none
+      Given the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is added to "Spring Open"
+      And the player "Sam Someone" is updated to be tied to no world ranking player
+      When the players of "Spring Open" are read back
+      Then the player "Sam Someone" is held tied to no world ranking player
+
+    Scenario: A team's player added tied to a world ranking player is kept with them
+      Given "Spring Open" is played by teams
+      And the team "Australia" is added to "Spring Open" with the short name "AUS"
+      And the player "Sam Someone" is to be tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Sam Someone" is added to the team "Australia" of "Spring Open"
+      When the players of the team "Australia" of "Spring Open" are read back
+      Then the team's player "Sam Someone" is held tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"

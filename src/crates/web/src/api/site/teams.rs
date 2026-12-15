@@ -24,7 +24,9 @@ use croquetscores_application::operations::tournaments::update_test::UpdateTest;
 use super::{advantage_not_offered, done, said_by};
 use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
 use crate::errors::{Failed, not_there};
-use crate::request_body::{team_from, team_player_from, test_from, text_of};
+use crate::request_body::{
+    team_from, team_player_from, test_from, text_of, world_ranking_player_id_of,
+};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's teams, their players and their
@@ -113,7 +115,8 @@ async fn update_team_player(
     Ok(done())
 }
 
-// A team's player's world ranking name changed alone, as a world ranking officer changes it.
+// A team's player's world ranking name changed alone, as a world ranking officer changes it, tied
+// to the world ranking player it was chosen as, where it was.
 async fn change_world_ranking_name(
     State(mediator): State<Arc<Mediator>>,
     Path((id, team, player)): Path<(String, String, String)>,
@@ -125,14 +128,17 @@ async fn change_world_ranking_name(
         Err(refused) => return Ok(refused),
     };
     mediator
-        .send(ChangeTeamPlayerWorldRankingName::new(
-            reader,
-            format!("tournament/{id}"),
-            format!("team/{team}"),
-            format!("team-player/{player}"),
-            text_of(&said, "worldRankingName"),
-            requested_at.moment(),
-        ))
+        .send(
+            ChangeTeamPlayerWorldRankingName::new(
+                reader,
+                format!("tournament/{id}"),
+                format!("team/{team}"),
+                format!("team-player/{player}"),
+                text_of(&said, "worldRankingName"),
+                requested_at.moment(),
+            )
+            .tied_to(world_ranking_player_id_of(&said)),
+        )
         .await?;
     Ok(done())
 }

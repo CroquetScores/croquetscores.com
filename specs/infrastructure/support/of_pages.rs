@@ -1067,6 +1067,7 @@ async fn player_made_with_handicap(
                 handicap: Some(&handicap),
                 flag: None,
                 world_ranking_name: None,
+                world_ranking_player_id: None,
             };
             each.add_player(id, &details, by, at)
         })

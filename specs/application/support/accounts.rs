@@ -507,6 +507,7 @@ pub struct CompetitionUpdateSaid {
 pub struct TeamPlayerSaid {
     pub name: Option<String>,
     pub world_ranking_name: Said<String>,
+    pub world_ranking_player_id: Option<String>,
 }
 
 /// What the next update of a tournament's player is to say of them, where the scenario said: their
@@ -519,6 +520,7 @@ pub struct PlayerSaid {
     pub handicap: Option<String>,
     pub flag: Option<String>,
     pub world_ranking_name: Said<String>,
+    pub world_ranking_player_id: Option<String>,
 }
 
 /// Tournaments', in `support/tournaments.rs` and beside it.
@@ -586,6 +588,8 @@ pub struct Tournaments {
     // written, where it said, which entering a player, in support/entering_players.rs, reads too.
     pub world_ranking_name_said: Option<String>,
     pub player_written_as: Option<String>,
+    /// The world ranking player the change is to tie the player to, where the scenario said.
+    pub world_ranking_player_said: Option<String>,
     // Updating players', in support/updating_players.rs: what the next update is to change, where
     // the scenario said, and the player the last update was not refused for.
     pub player_update: PlayerSaid,

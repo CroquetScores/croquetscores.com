@@ -19,7 +19,9 @@ Feature: Changing what a player in a tournament's team is
   tournament has and a player the team has, none of them archived, nor the
   tournament, and a name no other player in the team has. A player keeps
   their slug, so that a link to them still finds them, and an update that
-  changes nothing records nothing.
+  changes nothing records nothing. An update says again the world ranking
+  player the player is tied to, as a tournament's player's does
+  (`update_player.feature`).
 
   A player's games in a test name them by their id, so a player whose name is
   corrected is corrected in every score of theirs. That is said where the
@@ -52,6 +54,11 @@ Feature: Changing what a player in a tournament's team is
       Given the update gives the player the world ranking name "Samuel Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then the team player updated has the world ranking name "Samuel Someone"
+
+    Scenario: The player is tied to the world ranking player they were updated with
+      Given the update ties the player to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
+      Then the team player updated is tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
 
     Scenario: What the update does not change is kept
       Given the update gives the player the world ranking name "Samuel Someone"
