@@ -22,6 +22,8 @@
 
 ### Pro vývojáře aplikací
 
+- **Pořadí bloku říká, ve kterém řádku jeho tabulky každý hráč je,** jako `displayOrder`, přičemž první je 1, aby aplikace mohla hráče rozložit tak jako stránka bloku. Pořadí je stále seřazeno podle umístění.
+
 - **Aplikace může číst hráče světového žebříčku Golf Croquet a jejich hry,** na `/api/v1/gc/world-ranking-players`, stejně jako hráče Association Croquet na `/api/v1/ac/world-ranking-players`.
 
 ## Vydáno 2026-11-25

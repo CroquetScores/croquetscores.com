@@ -22,6 +22,8 @@
 
 ### For app developers
 
+- **A block's standings say the row of its grid each player is in,** as `displayOrder`, the first being 1, so that an app can lay its players out as the block's page does. The standings are still in the order of the places.
+
 - **An app can read the Golf Croquet world ranking players and their games,** at `/api/v1/gc/world-ranking-players`, as it can the Association Croquet ones at `/api/v1/ac/world-ranking-players`.
 
 ## Released 2026-11-25

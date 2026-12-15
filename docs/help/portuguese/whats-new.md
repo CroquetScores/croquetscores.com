@@ -22,6 +22,8 @@
 
 ### Para desenvolvedores de aplicativos
 
+- **A classificação de um bloco diz em que linha da sua grelha está cada jogador,** como `displayOrder`, sendo a primeira 1, para que um aplicativo possa dispor os jogadores como a página do bloco. A classificação continua na ordem das posições.
+
 - **Um aplicativo pode ler os jogadores do ranking mundial de Golf Croquet e os seus jogos,** em `/api/v1/gc/world-ranking-players`, tal como os de Association Croquet em `/api/v1/ac/world-ranking-players`.
 
 ## Lançado em 2026-11-25

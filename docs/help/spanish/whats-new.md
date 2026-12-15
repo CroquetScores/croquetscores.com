@@ -22,6 +22,8 @@
 
 ### Para desarrolladores de aplicaciones
 
+- **La clasificación de un bloque dice en qué fila de su cuadrícula está cada jugador,** como `displayOrder`, siendo la primera 1, para que una aplicación pueda colocar a sus jugadores como lo hace la página del bloque. La clasificación sigue en el orden de los puestos.
+
 - **Una aplicación puede leer los jugadores de la clasificación mundial de Golf Croquet y sus partidas,** en `/api/v1/gc/world-ranking-players`, igual que los de Association Croquet en `/api/v1/ac/world-ranking-players`.
 
 ## Publicado el 2026-11-25

@@ -111,6 +111,12 @@ Feature: The standings of a competition, for the apps
       When the standings of "Block A" of "Spring Open" are asked for
       Then the line of "Sam Someone" is 1 in the block's order
 
+    Scenario: A player placed first is still in the row the block lists them in
+      Given "Chris Third" has beaten "Sam Someone" 26 to 17 in the competition
+      And "Chris Third" has beaten "Sam Someone" 26 to 3 in the competition
+      When the standings of "Block A" of "Spring Open" are asked for
+      Then the line of "Chris Third" is 3 in the block's order
+
     Scenario: A player moved up is where they were moved to
       Given "Chris Third" has been moved up in the competition
       When the standings of "Block A" of "Spring Open" are asked for

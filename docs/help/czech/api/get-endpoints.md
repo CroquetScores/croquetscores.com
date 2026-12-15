@@ -69,7 +69,7 @@ Odpovídá polem `countries`, u každé země `code` (například `au`), `name` 
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Říká soutěž a `standings`: u každého hráče `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (nebo `null`) a `shared`, zda se pozice dělí. Blok přidává `lost`, `gamesWon` a `netGames`, které švýcarský systém neříká.
+Říká soutěž a `standings`: u každého hráče `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (nebo `null`) a `shared`, zda se pozice dělí. Blok přidává `lost`, `gamesWon` a `netGames` a také `displayOrder`, řádek tabulky bloku, ve kterém hráč je, přičemž první je 1; nic z toho švýcarský systém neříká.
 
 ## Hry soutěže {#games}
 

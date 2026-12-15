@@ -22,6 +22,8 @@
 
 ### Lietotņu izstrādātājiem
 
+- **Grupas kopvērtējums saka, kurā tās tabulas rindā ir katrs spēlētājs,** kā `displayOrder`, pirmā ir 1, lai lietotne varētu izkārtot spēlētājus tāpat kā grupas lapa. Kopvērtējums joprojām ir vietu secībā.
+
 - **Lietotne var lasīt Golf Croquet pasaules ranga spēlētājus un viņu spēles,** adresē `/api/v1/gc/world-ranking-players`, tāpat kā Association Croquet spēlētājus adresē `/api/v1/ac/world-ranking-players`.
 
 ## Izlaists 2026-11-25

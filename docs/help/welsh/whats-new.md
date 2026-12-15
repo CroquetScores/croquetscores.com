@@ -22,6 +22,8 @@
 
 ### I ddatblygwyr apiau
 
+- **Mae safleoedd bloc yn dweud ym mha res o'i grid y mae pob chwaraewr,** fel `displayOrder`, a'r gyntaf yn 1, fel y gall ap osod ei chwaraewyr fel y mae tudalen y bloc yn ei wneud. Mae'r safleoedd yn dal yn nhrefn y safleoedd.
+
 - **Gall ap ddarllen chwaraewyr safleoedd byd Golf Croquet a'u gemau,** yn `/api/v1/gc/world-ranking-players`, fel y gall rai Association Croquet yn `/api/v1/ac/world-ranking-players`.
 
 ## Rhyddhawyd 2026-11-25

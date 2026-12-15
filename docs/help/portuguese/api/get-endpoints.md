@@ -69,7 +69,7 @@ Diz o `name`, o `kind`, o `href`, a `uri` e o `changedAt` da competição, e ond
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Diz a competição e `standings`: para cada jogador `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (ou `null`) e `shared`, se a posição é dividida. Um bloco acrescenta `lost`, `gamesWon` e `netGames`, que um suíço não diz.
+Diz a competição e `standings`: para cada jogador `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (ou `null`) e `shared`, se a posição é dividida. Um bloco acrescenta `lost`, `gamesWon` e `netGames`, e `displayOrder`, a linha da grelha do bloco em que o jogador está, sendo a primeira 1; nada disto diz um suíço.
 
 ## Os jogos de uma competição {#games}
 

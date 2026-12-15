@@ -22,6 +22,8 @@
 
 ### Vir toepassingontwikkelaars
 
+- **'n Blok se stand sê in watter ry van sy rooster elke speler is,** as `displayOrder`, die eerste synde 1, sodat 'n toepassing sy spelers kan uitlê soos die blok se bladsy doen. Die stand is steeds in die volgorde van die plekke.
+
 - **'n Toepassing kan die Golf Croquet-wêreldranglysspelers en hul spelle lees,** by `/api/v1/gc/world-ranking-players`, soos dit die Association Croquet-spelers by `/api/v1/ac/world-ranking-players` kan.
 
 ## Vrygestel 2026-11-25

@@ -69,7 +69,7 @@ Says the competition's `name`, `kind`, `href`, `uri`, `changedAt`, and where the
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Says the competition, and `standings`: for each player `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (or `null`) and `shared`, whether the position is shared. A block adds `lost`, `gamesWon` and `netGames`, which a Swiss does not say.
+Says the competition, and `standings`: for each player `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (or `null`) and `shared`, whether the position is shared. A block adds `lost`, `gamesWon` and `netGames`, and `displayOrder`, the row of the block's grid the player is in, the first being 1, none of which a Swiss says.
 
 ## A competition's games {#games}
 

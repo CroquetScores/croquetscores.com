@@ -69,7 +69,7 @@ Saka sacensību `name`, `kind`, `href`, `uri` un `changedAt`, un kur API stāsta
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Saka sacensības un `standings`: katram spēlētājam `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (vai `null`) un `shared`, vai vieta ir dalīta. Grupa pievieno `lost`, `gamesWon` un `netGames`, ko Šveices sistēma nesaka.
+Saka sacensības un `standings`: katram spēlētājam `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (vai `null`) un `shared`, vai vieta ir dalīta. Grupa pievieno `lost`, `gamesWon` un `netGames`, kā arī `displayOrder`, grupas tabulas rindu, kurā ir spēlētājs, pirmā ir 1; neko no tā Šveices sistēma nesaka.
 
 ## Sacensību partijas {#games}
 

@@ -382,5 +382,10 @@ fn standing_of(standing: &StandingForApps) -> String {
         or_null(standing.position.map(|position| position.to_string())),
     ));
     fields.push(("shared", standing.shared.to_string()));
+    // Last, so that what is said of every field before it is as it was. Left out of a Swiss's
+    // line, as `lost` is, rather than said as null: a Swiss has no grid for it to be a row of.
+    if let Some(display_order) = standing.display_order {
+        fields.push(("displayOrder", display_order.to_string()));
+    }
     marked(&fields)
 }

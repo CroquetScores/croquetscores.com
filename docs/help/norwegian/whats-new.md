@@ -22,6 +22,8 @@
 
 ### For apputviklere
 
+- **En blokks stilling sier hvilken rad i tabellen hver spiller står i,** som `displayOrder`, der den første er 1, slik at en app kan stille opp spillerne slik blokkens side gjør. Stillingen er fortsatt i rekkefølgen av plasseringene.
+
 - **En app kan lese Golf Croquet-verdensrankingens spillere og kampene deres,** på `/api/v1/gc/world-ranking-players`, slik den kan lese Association Croquet-spillerne på `/api/v1/ac/world-ranking-players`.
 
 ## Utgitt 2026-11-25

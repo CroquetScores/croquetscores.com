@@ -22,6 +22,8 @@
 
 ### Für App-Entwickler
 
+- **Die Tabelle eines Blocks sagt, in welcher Zeile seines Rasters jeder Spieler steht,** als `displayOrder`, die erste ist 1, damit eine App seine Spieler so anordnen kann wie die Seite des Blocks. Die Tabelle steht weiterhin in der Reihenfolge der Plätze.
+
 - **Eine App kann die Spieler der Golf-Croquet-Weltrangliste und ihre Spiele lesen,** unter `/api/v1/gc/world-ranking-players`, so wie die des Association Croquet unter `/api/v1/ac/world-ranking-players`.
 
 ## Veröffentlicht am 25.11.2026
