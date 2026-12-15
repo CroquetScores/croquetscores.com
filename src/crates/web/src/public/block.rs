@@ -238,8 +238,9 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
     // A withdrawn player's carry forward is counted here too, as it is in whether the group is
     // shown, so that the carry forward the grid shows is all that was given. A count never carried
     // is taken as 0, as the totals take it, so match wins of 0 and no game wins are not apart.
+    // Only the hoops are counted otherwise in an Advantage block, and they are not compared here.
     let matches_apart = asked.players.iter().any(|player| {
-        let counted = player.carried.counted();
+        let counted = player.carried.counted(asked.block.advantage);
         counted.match_wins != counted.game_wins
     });
     let totals = totals_of(asked.block.best_of, asked.block.advantage, matches_apart);
