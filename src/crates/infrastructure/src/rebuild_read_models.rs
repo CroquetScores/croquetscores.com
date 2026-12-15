@@ -31,15 +31,28 @@ use crate::tournaments_by_account::TournamentsByAccount;
 use crate::tournaments_by_address::TournamentsByAddress;
 use crate::unit_of_work::UnitOfWork;
 
+/// How many streams, and how many events in them: what a rebuild has to do, and how much of it is
+/// done. Both, since a stream can hold one event or hundreds, and how long a rebuild takes goes by
+/// the events.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct StreamsAndEvents {
+    /// How many streams.
+    pub streams: u64,
+    /// How many events they hold.
+    pub events: u64,
+}
+
 /// What a rebuild of the read models says of how far it has got, as it goes.
 #[async_trait]
 pub trait RebuildProgress: Send {
-    /// Told how many streams there are, before any read model is touched.
-    async fn streams(&mut self, total: u64);
+    /// Told how many streams there are, and how many events they hold, before any read model is
+    /// touched.
+    async fn counted(&mut self, total: StreamsAndEvents);
 
-    /// Told, as each stream has been handed to every read model, how many are done. Waited for, so
-    /// that what it does is done before the next stream is begun.
-    async fn stream_done(&mut self, completed: u64);
+    /// Told, as each hundred streams read has been handed to every read model, how many streams
+    /// and events are done. Waited for, so that what it does is done before the next hundred is
+    /// read.
+    async fn done(&mut self, completed: StreamsAndEvents);
 }
 
 /// What the read models are made again with, which answers how many events it read. A trait, so
@@ -153,9 +166,9 @@ macro_rules! rebuildable_and_finished {
 
 rebuildable_and_finished!(TournamentContents, CompetitionGames);
 
-// A few streams are read at a time and each handed to every read model in turn, so that how far it
-// has got is a thing that can be said, and so that the whole of the event store is never held at
-// once.
+// A few streams are read at a time and each handed to every read model in turn, so that the whole of
+// the event store is never held at once. How far it has got is said once each read is done with and
+// not after every stream, since a read is the unit the work is done in.
 const STREAMS_TO_A_READ: usize = 100;
 
 // The tables are emptied and filled in this one transaction, so Postgres has been told nothing of
@@ -256,31 +269,37 @@ impl ReadModelsRebuild {
 
     async fn rebuild_inside(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         let streams = self.events.stream_ids().await?;
-        progress.streams(u64::try_from(streams.len())?).await;
+        progress
+            .counted(StreamsAndEvents {
+                streams: u64::try_from(streams.len())?,
+                events: self.events.event_count().await?,
+            })
+            .await;
         for read_model in &self.read_models {
             read_model.clear().await?;
         }
-        let mut events = 0_u64;
-        let mut completed = 0_u64;
+        let mut completed = StreamsAndEvents::default();
         for these in streams.chunks(STREAMS_TO_A_READ) {
-            let before = completed;
+            let before = completed.streams;
             for (stream, kept) in self.events.read_streams(these).await? {
                 for read_model in &self.read_models {
                     read_model.rebuild_from_stream(&stream, &kept).await?;
                 }
-                events += u64::try_from(kept.len())?;
-                completed += 1;
-                progress.stream_done(completed).await;
+                completed.events += u64::try_from(kept.len())?;
+                completed.streams += 1;
             }
             let every = self.streams_to_an_analysis;
-            if completed / every > before / every {
+            if completed.streams / every > before / every {
                 self.analyse_what_is_filled().await?;
             }
+            // Said once Postgres has been told, so that the time telling it took is counted with the
+            // streams it was told of, and not with the hundred after.
+            progress.done(completed).await;
         }
         for read_model in &self.read_models {
             read_model.finish_rebuild().await?;
         }
-        Ok(events)
+        Ok(completed.events)
     }
 
     async fn analyse_what_is_filled(&self) -> Result<(), Failure> {

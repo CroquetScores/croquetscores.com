@@ -165,6 +165,20 @@ impl<R: EventRegistry> PostgresEventStore<R> {
         )
     }
 
+    /// How many events there are, in every stream. What rebuilding the read models says how far it
+    /// has got in (`rebuild_read_models.feature`), and not part of the event store the application
+    /// is handed, as `stream_ids` is not.
+    ///
+    /// # Errors
+    ///
+    /// As `stream_ids` does.
+    pub async fn event_count(&self) -> Result<u64, Failure> {
+        let count: i64 = sqlx::query_scalar("select count(*) from events")
+            .fetch_one(self.unit_of_work.connection_after_sending().await?.get())
+            .await?;
+        Ok(u64::try_from(count)?)
+    }
+
     /// The events of each of `streams`, each stream's in the order they were kept, in the order the
     /// streams were asked for, whether or not a stream has any. Read in one asking, since what it
     /// costs to ask is more than what it costs to read a stream is long, and a rebuild asks for a

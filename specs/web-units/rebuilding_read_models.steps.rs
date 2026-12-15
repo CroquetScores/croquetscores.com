@@ -41,7 +41,9 @@ use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
-use croquetscores_infrastructure::rebuild_read_models::{RebuildProgress, tables_made_again};
+use croquetscores_infrastructure::rebuild_read_models::{
+    RebuildProgress, StreamsAndEvents, tables_made_again,
+};
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_web::languages::english::ENGLISH;
@@ -82,7 +84,7 @@ struct Rebuilding {
     events_counted: Option<i64>,
     streams_counted: Option<i64>,
     /// What a watched rebuild said of how far it had got, as it said it.
-    told: Vec<String>,
+    told: Vec<Told>,
 }
 
 impl std::fmt::Debug for Rebuilding {
@@ -238,22 +240,29 @@ struct Unwatched;
 
 #[async_trait]
 impl RebuildProgress for Unwatched {
-    async fn streams(&mut self, _total: u64) {}
+    async fn counted(&mut self, _total: StreamsAndEvents) {}
 
-    async fn stream_done(&mut self, _completed: u64) {}
+    async fn done(&mut self, _completed: StreamsAndEvents) {}
+}
+
+/// What a watched rebuild said of how far it had got.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Told {
+    Counted(StreamsAndEvents),
+    Done(StreamsAndEvents),
 }
 
 /// A rebuild watched, with what it says kept as it says it.
-struct Watched<'told>(&'told mut Vec<String>);
+struct Watched<'told>(&'told mut Vec<Told>);
 
 #[async_trait]
 impl RebuildProgress for Watched<'_> {
-    async fn streams(&mut self, total: u64) {
-        self.0.push(format!("streams {total}"));
+    async fn counted(&mut self, total: StreamsAndEvents) {
+        self.0.push(Told::Counted(total));
     }
 
-    async fn stream_done(&mut self, completed: u64) {
-        self.0.push(format!("done {completed}"));
+    async fn done(&mut self, completed: StreamsAndEvents) {
+        self.0.push(Told::Done(completed));
     }
 }
 
@@ -455,60 +464,102 @@ async fn the_read_models_are_rebuilt_watched(world: &mut Rebuilding) {
     world.told = told;
 }
 
-/// Checks the first thing the rebuild was told is that there are as many streams as were counted.
+/// How many streams and events the rebuild was told there are, which is the first thing it is told.
 ///
 /// # Panics
 ///
-/// Where the streams were not counted, or the rebuild was told nothing or something else first.
-#[then("the rebuild was told there are as many streams as were counted")]
-fn told_as_many_streams_as_counted(world: &mut Rebuilding) {
-    let counted = world
-        .streams_counted
-        .expect("The streams were not counted.");
-    assert_eq!(
-        world.told.first().map(String::as_str),
-        Some(format!("streams {counted}").as_str())
-    );
+/// Where the rebuild was told nothing, or something else first.
+fn told_counted(world: &Rebuilding) -> StreamsAndEvents {
+    match world.told.first() {
+        Some(Told::Counted(total)) => *total,
+        other => panic!("It was told {other:?} first."),
+    }
 }
 
-/// Checks the rebuild was told each stream kept was done, one after another, and no more.
+/// How many streams and events the rebuild was last told were done.
 ///
 /// # Panics
 ///
-/// Where the site was not started or its database cannot be reached, where no stream is kept, or
-/// where the streams the rebuild was told were done are not each stream kept in turn.
-#[then("the rebuild was told each stream was done in turn")]
-async fn told_each_stream_done_in_turn(world: &mut Rebuilding) {
-    let total = streams_kept(world).await;
-    assert!(total > 0, "No stream is kept.");
-    let done: Vec<&str> = world
-        .told
-        .iter()
-        .map(String::as_str)
-        .filter(|each| each.starts_with("done "))
-        .collect();
-    let in_turn: Vec<String> = (1..=total).map(|each| format!("done {each}")).collect();
-    assert_eq!(done, in_turn);
+/// Where the rebuild was told nothing, or was last told something other than what was done.
+fn told_done_last(world: &Rebuilding) -> StreamsAndEvents {
+    match world.told.last() {
+        Some(Told::Done(completed)) => *completed,
+        other => panic!("It was told {other:?} last."),
+    }
 }
 
-/// Checks the rebuild was told how many streams there are first, and only of streams done after.
+/// How many were counted of what the step names, streams or events.
+///
+/// # Panics
+///
+/// Where they were not counted, or the step names something else.
+fn counted_of(world: &Rebuilding, what: &str) -> u64 {
+    let counted = match what {
+        "streams" => world.streams_counted,
+        "events" => world.events_counted,
+        _ => panic!("The steps count streams and events, not {what}."),
+    }
+    .unwrap_or_else(|| panic!("The {what} were not counted."));
+    u64::try_from(counted).expect("a count")
+}
+
+/// What of `told` the step names, streams or events.
+///
+/// # Panics
+///
+/// Where the step names something else.
+fn of(told: StreamsAndEvents, what: &str) -> u64 {
+    match what {
+        "streams" => told.streams,
+        "events" => told.events,
+        _ => panic!("The rebuild is told of streams and events, not {what}."),
+    }
+}
+
+/// Checks the first thing the rebuild was told is that there are as many streams, or events, as
+/// were counted.
+///
+/// # Panics
+///
+/// Where they were not counted, or the rebuild was told nothing, something else first, or another
+/// number.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(regex = r"^the rebuild was told there are as many (streams|events) as were counted$")]
+fn told_as_many_as_counted(world: &mut Rebuilding, what: String) {
+    assert_eq!(of(told_counted(world), &what), counted_of(world, &what));
+}
+
+/// Checks the last thing the rebuild was told is that as many streams, or events, were done as were
+/// counted.
+///
+/// # Panics
+///
+/// Where they were not counted, or the rebuild was told nothing, something else last, or another
+/// number.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(regex = r"^the rebuild was last told as many (streams|events) were done as were counted$")]
+fn last_told_as_many_as_counted(world: &mut Rebuilding, what: String) {
+    assert_eq!(of(told_done_last(world), &what), counted_of(world, &what));
+}
+
+/// Checks the rebuild was told how many streams there are first, and only of what was done after.
 ///
 /// # Panics
 ///
 /// Where the rebuild was told nothing, or something other than how many streams there are first, or
-/// something other than a stream done after.
+/// something other than what was done after.
 #[then("the rebuild was told how many streams there are before any was done")]
 fn told_how_many_before_any_was_done(world: &mut Rebuilding) {
-    let (first, rest) = world
-        .told
-        .split_first()
-        .expect("The rebuild was told nothing.");
+    told_counted(world);
+    let rest = &world.told[1..];
     assert!(
-        first.starts_with("streams "),
-        "It was told {first:?} first."
-    );
-    assert!(
-        rest.iter().all(|each| each.starts_with("done ")),
+        rest.iter().all(|each| matches!(each, Told::Done(_))),
         "It was told {rest:?} after."
     );
 }

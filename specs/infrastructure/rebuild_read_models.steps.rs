@@ -21,7 +21,7 @@ use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
 use croquetscores_infrastructure::rebuild_read_models::{
-    ReadModelsRebuild, RebuildProgress, Rebuilding,
+    ReadModelsRebuild, RebuildProgress, Rebuilding, StreamsAndEvents,
 };
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -65,12 +65,13 @@ struct Rebuild {
 /// What the rebuild told of how far it had got.
 #[derive(Debug, Default, Clone)]
 struct Told {
-    streams: Option<u64>,
-    done: Vec<u64>,
+    counted: Option<StreamsAndEvents>,
+    /// What was done each time it was told, in the order it was told.
+    done: Vec<StreamsAndEvents>,
     /// Whether the tournament no event says there is was still in tournaments when the streams were
     /// counted.
     stray_still_there: Option<bool>,
-    /// How many tournaments Postgres had been told of as each stream was done.
+    /// How many tournaments Postgres had been told of each time the rebuild said what was done.
     tournaments: Vec<f32>,
 }
 
@@ -274,7 +275,7 @@ impl Rebuild {
 /// What the rebuild is told, kept; and, asked on the rebuild's own connection, since its
 /// transaction is the one that would have emptied the table, whether the tournament no event says
 /// there is was still there when it was told how many streams there are, and how many tournaments
-/// Postgres had been told of as each stream was done. That is asked whatever the scenario says of
+/// Postgres had been told of each time it said what was done. That is asked whatever the scenario says of
 /// how often Postgres is told, so that how often it is told when nothing is said can be seen.
 struct Telling {
     unit_of_work: Arc<UnitOfWork>,
@@ -284,14 +285,14 @@ struct Telling {
 
 #[async_trait]
 impl RebuildProgress for Telling {
-    /// Told how many streams there are, before any read model is touched.
+    /// Told how many streams and events there are, before any read model is touched.
     ///
     /// # Panics
     ///
     /// Where the rebuild's unit of work holds no transaction, or the database does not count the
     /// tournaments; neither happens while the rebuild is going.
-    async fn streams(&mut self, total: u64) {
-        self.told.streams = Some(total);
+    async fn counted(&mut self, total: StreamsAndEvents) {
+        self.told.counted = Some(total);
         if let Some(stray) = &self.stray {
             let mut connection = self.unit_of_work.connection().expect("the connection");
             let found: i64 =
@@ -304,16 +305,16 @@ impl RebuildProgress for Telling {
         }
     }
 
-    /// Told, as each stream has been handed to every read model, how many are done. Asked once what
-    /// the rebuild has kept back is sent, since the rebuild batches its writes and this is asked
-    /// in every scenario, not only those that watch the analysis.
+    /// Told, as each hundred streams has been handed to every read model, how many streams and
+    /// events are done. Asked once what the rebuild has kept back is sent, since the rebuild batches
+    /// its writes and this is asked in every scenario, not only those that watch the analysis.
     ///
     /// # Panics
     ///
     /// Where the rebuild's unit of work holds no transaction, what it kept back cannot be sent, or
     /// the database does not say how many tournaments it has been told of; none of which happens
     /// while the rebuild is going.
-    async fn stream_done(&mut self, completed: u64) {
+    async fn done(&mut self, completed: StreamsAndEvents) {
         self.told.done.push(completed);
         let mut connection = self
             .unit_of_work
@@ -1079,7 +1080,19 @@ async fn so_many_tournaments(world: &mut Rebuild, count: i64) {
 #[then(expr = "the rebuild was told there are {int} streams")]
 fn told_streams(world: &mut Rebuild, count: u64) {
     read(world);
-    assert_eq!(world.told.streams, Some(count));
+    assert_eq!(world.told.counted.map(|total| total.streams), Some(count));
+}
+
+/// Checks the rebuild was told there are `count` events.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; or where it was told another number,
+/// or none.
+#[then(expr = "the rebuild was told there are {int} events")]
+fn told_events(world: &mut Rebuild, count: u64) {
+    read(world);
+    assert_eq!(world.told.counted.map(|total| total.events), Some(count));
 }
 
 /// Checks the tournament no event says there is was still there when the streams were counted.
@@ -1093,51 +1106,91 @@ fn still_there_when_counted(world: &mut Rebuild) {
     assert_eq!(world.told.stray_still_there, Some(true));
 }
 
-/// Checks the rebuild was told of `count` streams done, one after another.
+/// Checks the rebuild said what was done `count` times.
 ///
 /// # Panics
 ///
-/// Where nothing was made again yet, or the rebuild failed; or where it was told otherwise.
-#[then(expr = "the rebuild was told {int} streams were done, one after another")]
-fn told_done(world: &mut Rebuild, count: u64) {
+/// Where nothing was made again yet, or the rebuild failed; or where it said so another number of
+/// times.
+#[then(regex = r"^the rebuild was told how far it had got (\d+) times?$")]
+fn told_how_far(world: &mut Rebuild, count: usize) {
     read(world);
-    assert_eq!(world.told.done, (1..=count).collect::<Vec<u64>>());
+    assert_eq!(world.told.done.len(), count, "{:?}", world.told.done);
 }
 
-/// Checks how many tournaments Postgres had been told of when the stream `done` was done.
+/// Checks the first, the second or the last thing the rebuild said was done is `count` streams, or
+/// events.
 ///
 /// # Panics
 ///
-/// Where nothing was made again yet, or the rebuild failed; where `done` is nought, which
-/// overflows; or where Postgres had been told of another number, or nothing was asked then.
-#[then(
-    regex = r"^Postgres had been told of (\d+) tournaments when the (\d+)(?:st|nd|rd|th) stream was done$"
+/// Where nothing was made again yet, or the rebuild failed; where it said nothing was done at that
+/// place, or another number; or where the step names something other than streams or events, or
+/// another place.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
 )]
-fn told_of_when(world: &mut Rebuild, tournaments: f32, done: usize) {
+#[then(regex = r"^the rebuild was (first|next|last) told (\d+) (streams|events) were done$")]
+fn told_done_at(world: &mut Rebuild, place: String, count: u64, what: String) {
     read(world);
-    assert_eq!(
-        world.told.tournaments.get(done - 1).copied(),
-        Some(tournaments)
-    );
+    let done = &world.told.done;
+    let told = match place.as_str() {
+        "first" => done.first(),
+        "next" => done.get(1),
+        _ => done.last(),
+    }
+    .unwrap_or_else(|| panic!("It was told {done:?}."));
+    let of = match what.as_str() {
+        "streams" => told.streams,
+        _ => told.events,
+    };
+    assert_eq!(of, count, "It was told {done:?}.");
 }
 
-/// Checks Postgres had been told of no tournaments when the stream `done` was done: either never
-/// told of the table since it was emptied, which it says as -1, or told of it while it was empty.
+/// How many tournaments Postgres had been told of when the rebuild said `done` streams were done.
 ///
 /// # Panics
 ///
-/// Where nothing was made again yet, or the rebuild failed; where `done` is nought, which
-/// overflows; or where Postgres had been told of some tournaments, or nothing was asked then.
-#[then(
-    regex = r"^Postgres had been told of no tournaments when the (\d+)(?:st|nd|rd|th) stream was done$"
-)]
-fn told_of_none_when(world: &mut Rebuild, done: usize) {
+/// Where nothing was made again yet, or the rebuild failed; or where the rebuild never said that
+/// many were done.
+fn told_of_at(world: &Rebuild, done: u64) -> f32 {
     read(world);
-    let told = world.told.tournaments.get(done - 1).copied();
-    assert!(
-        told.is_some_and(|told| told <= 0.0),
-        "Postgres had been told of {told:?} tournaments"
-    );
+    let told = &world.told;
+    told.done
+        .iter()
+        .position(|each| each.streams == done)
+        .and_then(|place| told.tournaments.get(place).copied())
+        .unwrap_or_else(|| panic!("It never said {done} streams were done: {:?}", told.done))
+}
+
+/// Checks how many tournaments Postgres had been told of when the rebuild said `done` streams were
+/// done.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where it never said that many were
+/// done; or where Postgres had been told of another number.
+#[then(
+    regex = r"^Postgres had been told of (\d+) tournaments when (\d+) streams were said to be done$"
+)]
+fn told_of_when(world: &mut Rebuild, tournaments: f32, done: u64) {
+    assert_eq!(told_of_at(world, done), tournaments);
+}
+
+/// Checks Postgres had been told of no tournaments when the rebuild said `done` streams were done:
+/// either never told of the table since it was emptied, which it says as -1, or told of it while it
+/// was empty.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where it never said that many were
+/// done; or where Postgres had been told of some tournaments.
+#[then(
+    regex = r"^Postgres had been told of no tournaments when (\d+) streams were said to be done$"
+)]
+fn told_of_none_when(world: &mut Rebuild, done: u64) {
+    let told = told_of_at(world, done);
+    assert!(told <= 0.0, "Postgres had been told of {told} tournaments");
 }
 
 /// Checks the rebuild read `count` events.
