@@ -22,35 +22,57 @@ Feature: Rebuilding the read models turns database access off while it runs
   In order: access is turned off, with the minutes; the script waits a second,
   so that a site that reads the switch once in a second has seen it
   (`file_database_access.feature`); the script says how many streams the event
-  store has; the read models are made again, with an update as it goes; the
-  script says how long that took, in minutes; and access is turned on. It
-  says each as it is done, in words an administrator can read, and exits with
-  success.
+  store has, and how many events; the read models are made again, with an
+  update as it goes; the script says how long that took, in minutes; and
+  access is turned on. It says each as it is done, in words an administrator
+  can read, and exits with success.
 
   A rebuild can take a long time, and a script that says nothing for a quarter
   of an hour is one that is stopped by somebody who thought it had stuck. So
-  the number of streams is said before it begins, as "There are 12,345 streams
-  in the event store.", and an update is said every 10 seconds as it goes, as
-  "2,000 of 12,345 streams completed, approximately 6.250 minutes to
+  the number of streams and of events is said before it begins, as "There are
+  12,345 streams in the event store." and "The event store holds 98,765
+  events.", and an update is said as it goes, as "2,000 of 12,345 streams and
+  14,000 of 98,765 events completed, approximately 6.250 minutes to
   complete.". Numbers are written with commas, as a person reads them, and the
   minutes to three decimal places. A figure exactly halfway between two is
   rounded up.
 
-  Ten seconds is counted from the last update, or from when the read models
-  began to be made again, and an update is said as the stream being done when
-  it falls due is finished: a stream is not interrupted to say so. The minutes
-  left are worked out from how long the streams done so far took, for the
-  streams that are left. It is said as an estimate, "approximately", since
-  streams are not all the same size. No update is said once everything is
-  done, since the script says how long it took in the next line, and a rebuild
-  that is done within ten seconds has none.
+  An update is said each time the rebuild says it has read a hundred streams
+  and handed them over (`rebuild_read_models.feature`), and not by the clock:
+  the rebuild does its work a hundred streams at a time, and an update said in
+  the middle of a hundred says nothing the next will not. No update is said
+  once everything is done, since the script says how long it took in the next
+  line, so a rebuild of a hundred streams or fewer has none.
+
+  The minutes left are worked out from the events, and not from the streams.
+  A stream can hold one event or hundreds, and the streams come in the order of
+  their names, a kind at a time: the accounts first, each of a handful of
+  events, then the competitions, which hold most of the events there are. An
+  estimate from the streams was a fraction of what was left while the
+  accounts were being done, grew for thousands of streams once the
+  competitions began, and then fell far more slowly than time went by.
+
+  And they are worked out from how long the last ten updates took, for the
+  events that are left: from when the update ten before was said, or from when
+  the read models began to be made again where there have not been ten. Not
+  from everything done so far, since how long an event takes is not the same
+  for every kind of stream: an account's events take about a tenth of the time
+  a competition's do, and an estimate from everything done would be held down
+  by them long after the last was done. Ten updates is a thousand streams, long
+  enough that one slow hundred does not throw it, and short enough that a kind
+  of stream that is done with is soon left out. It is said as an estimate,
+  "approximately", since what is left is not all the same kind as what was done
+  last: the tournaments come last, and take longer for each event than the
+  competitions before them.
 
   What the page tells a reader is kept as true as the estimate is, once there
   is something to make it from. The first streams of a rebuild say little of
   the rest, as they may be the small ones or the large ones, and a reader
   told "about 5 minutes" at the start of a rebuild that takes an hour has been
   told something worse than what the administrator guessed. So the site's
-  expected return is left as it was said until a tenth of the streams are done.
+  expected return is left as it was said until a tenth of the events are done,
+  a tenth of the work rather than a tenth of the streams, which may be the
+  accounts alone.
   The updates the script says go on being said from the first. Each time
   an update is said, the site's expected return is moved to the minutes
   estimated to be left, rounded up to a whole minute, and five more, from now,
@@ -100,10 +122,11 @@ Feature: Rebuilding the read models turns database access off while it runs
 
   These scenarios run that function, with the arguments as the command line
   gives them, a switch the scenario can read, a clock it can move, and a
-  rebuild that takes as long as the scenario says, evenly over its streams,
-  of which it has a hundred where the scenario does not say. The rebuild it
-  is given on the site, of every read model the site has, is held to
-  `rebuild_read_models.feature`.
+  rebuild that takes as long as the scenario says, evenly over its events, and
+  says how far it has got as each hundred streams is done, as the rebuild of
+  the site does. It has a hundred streams where the scenario does not say, and
+  five events in each. The rebuild it is given on the site, of every read
+  model the site has, is held to `rebuild_read_models.feature`.
 
   Background:
     Given a database access file that does not exist
@@ -180,7 +203,7 @@ Feature: Rebuilding the read models turns database access off while it runs
       When the rebuild script is run with "--minutes 20"
       Then the rebuild script says database access is off for 20 minutes
 
-  Rule: The number of streams is said before the rebuild begins
+  Rule: The number of streams and of events is said before the rebuild begins
 
     Scenario: The streams are counted
       Given the rebuild takes 10 minutes over 2500 streams
@@ -207,76 +230,108 @@ Feature: Rebuilding the read models turns database access off while it runs
       When the rebuild script is run with "--minutes 20"
       Then the rebuild script says there is 1 stream in the event store
 
+    Scenario: The events are counted
+      Given the rebuild takes 10 minutes over 2500 streams
+      And each stream holds 3 events
+      When the rebuild script is run with "--minutes 20"
+      Then the rebuild script says the event store holds 7,500 events
+
+    Scenario: One event is an event
+      Given the rebuild takes 10 minutes over 1 stream
+      And each stream holds 1 event
+      When the rebuild script is run with "--minutes 20"
+      Then the rebuild script says the event store holds 1 event
+
     Scenario: The streams are said before the read models are made again
       Given the rebuild takes 10 minutes over 2500 streams
       When the rebuild script is run with "--minutes 20"
       Then the streams were said before the read models were made again
 
-  Rule: An update is said every 10 seconds
+  Rule: An update is said as each hundred streams is done
 
     Scenario: An update says how many are done and how long is left
       Given the rebuild takes 20 minutes over 12000 streams
       When the rebuild script is run with "--minutes 30"
-      Then the rebuild script says 100 of 12,000 streams completed, approximately 19.833 minutes to complete
+      Then the rebuild script says 100 of 12,000 streams and 500 of 60,000 events completed, approximately 19.833 minutes to complete
 
     Scenario: A later update says less is left
       Given the rebuild takes 20 minutes over 12000 streams
       When the rebuild script is run with "--minutes 30"
-      Then the rebuild script says 6,000 of 12,000 streams completed, approximately 10.000 minutes to complete
+      Then the rebuild script says 6,000 of 12,000 streams and 30,000 of 60,000 events completed, approximately 10.000 minutes to complete
 
-    Scenario: An update is said every ten seconds and no oftener
+    Scenario: An update is said as each hundred streams is done
       Given the rebuild takes 35 seconds over 350 streams
       When the rebuild script is run with "--minutes 20"
       Then the rebuild script said 3 updates
 
-    Scenario: The updates are ten seconds apart
-      Given the rebuild takes 35 seconds over 350 streams
+    Scenario: A rebuild done within ten seconds still has its updates
+      Given the rebuild takes 9 seconds over 1000 streams
       When the rebuild script is run with "--minutes 20"
-      Then the rebuild script said its updates 10 seconds apart
+      Then the rebuild script said 9 updates
 
     Scenario: No update is said when everything is done
       Given the rebuild takes 30 seconds over 300 streams
       When the rebuild script is run with "--minutes 20"
-      Then the rebuild script does not say 300 of 300 streams completed
+      Then the rebuild script does not say 300 of 300 streams
 
-    Scenario: A rebuild done within ten seconds has no update
-      Given the rebuild takes 9 seconds over 90 streams
+    Scenario: A rebuild of a hundred streams has no update
+      Given the rebuild takes 9 seconds over 100 streams
       When the rebuild script is run with "--minutes 20"
       Then the rebuild script said 0 updates
 
     Scenario: The minutes left are said to three decimal places
       Given the rebuild takes 1212 seconds over 12120 streams
       When the rebuild script is run with "--minutes 30"
-      Then the rebuild script says 100 of 12,120 streams completed, approximately 20.033 minutes to complete
+      Then the rebuild script says 100 of 12,120 streams and 500 of 60,600 events completed, approximately 20.033 minutes to complete
 
     Scenario: A few seconds left is not said to be none
       Given the rebuild takes 15 seconds over 150 streams
       When the rebuild script is run with "--minutes 20"
-      Then the rebuild script says 100 of 150 streams completed, approximately 0.083 minutes to complete
+      Then the rebuild script says 100 of 150 streams and 500 of 750 events completed, approximately 0.083 minutes to complete
 
     Scenario: Minutes left exactly halfway are rounded up
-      Given the rebuild takes 13750 milliseconds over 110 streams
+      Given the rebuild takes 7500 milliseconds over 200 streams
       When the rebuild script is run with "--minutes 20"
-      Then the rebuild script says 80 of 110 streams completed, approximately 0.063 minutes to complete
+      Then the rebuild script says 100 of 200 streams and 500 of 1,000 events completed, approximately 0.063 minutes to complete
 
     Scenario: The minutes left have commas
       Given the rebuild takes 2000 minutes over 200 streams
       When the rebuild script is run with "--minutes 1440"
-      Then the rebuild script says 1 of 200 streams completed, approximately 1,990.000 minutes to complete
+      Then the rebuild script says 100 of 200 streams and 500 of 1,000 events completed, approximately 1,000.000 minutes to complete
 
-    Scenario: The streams have commas
+    Scenario: The streams and the events have commas
       Given the rebuild takes 100 minutes over 1200000 streams
       When the rebuild script is run with "--minutes 120"
-      Then the rebuild script says 2,000 of 1,200,000 streams completed, approximately 99.833 minutes to complete
+      Then the rebuild script says 100 of 1,200,000 streams and 500 of 6,000,000 events completed, approximately 99.992 minutes to complete
 
     Scenario: The updates are said while the read models are being made
       Given the rebuild takes 35 seconds over 350 streams
       When the rebuild script is run with "--minutes 20"
       Then the updates were said while the read models were being made again
 
+  Rule: The minutes left go by the events of the last ten updates
+
+    Scenario: The minutes left go by the events and not the streams
+      Given the rebuild takes 10 minutes over 200 streams
+      And the first 100 streams hold 1 event each
+      When the rebuild script is run with "--minutes 20"
+      Then the rebuild script says 100 of 200 streams and 100 of 600 events completed, approximately 8.333 minutes to complete
+
+    Scenario: The minutes left go by the last ten updates
+      Given the rebuild takes 21 minutes over 3000 streams
+      And the first 1000 streams take 1 minute
+      When the rebuild script is run with "--minutes 30"
+      Then the rebuild script says 2,000 of 3,000 streams and 10,000 of 15,000 events completed, approximately 10.000 minutes to complete
+
+    Scenario: Before ten updates the minutes left go by everything done
+      Given the rebuild takes 21 minutes over 3000 streams
+      And the first 1000 streams take 1 minute
+      When the rebuild script is run with "--minutes 30"
+      Then the rebuild script says 1,000 of 3,000 streams and 5,000 of 15,000 events completed, approximately 2.000 minutes to complete
+
   Rule: The expected return follows the estimate, with five minutes in hand, once a tenth is done
 
-    Scenario: Before a tenth of the streams are done the return is not moved
+    Scenario: Before a tenth of the events are done the return is not moved
       Given the rebuild takes 20 minutes over 12000 streams
       When the rebuild script is run with "--minutes 30"
       Then the expected return was first moved when 1200 streams were done
@@ -284,7 +339,13 @@ Feature: Rebuilding the read models turns database access off while it runs
     Scenario: Updates before a tenth are done still say how far it has got
       Given the rebuild takes 20 minutes over 12000 streams
       When the rebuild script is run with "--minutes 30"
-      Then the rebuild script says 100 of 12,000 streams completed, approximately 19.833 minutes to complete
+      Then the rebuild script says 100 of 12,000 streams and 500 of 60,000 events completed, approximately 19.833 minutes to complete
+
+    Scenario: A tenth of the events is not a tenth of the streams
+      Given the rebuild takes 10 minutes over 1000 streams
+      And the first 500 streams hold 1 event each
+      When the rebuild script is run with "--minutes 20"
+      Then the expected return was first moved when 300 streams were done
 
     Scenario: The first move is to the minutes left and five
       Given the rebuild takes 20 minutes over 12000 streams
@@ -327,9 +388,9 @@ Feature: Rebuilding the read models turns database access off while it runs
       Then the rebuild script does not say expected back
 
     Scenario: It is never more than a day
-      Given the rebuild takes 2000 minutes over 200 streams
+      Given the rebuild takes 4000 minutes over 200 streams
       When the rebuild script is run with "--minutes 1440"
-      Then the expected return was first moved to "2026-10-14T13:20:01.000Z"
+      Then the expected return was first moved to "2026-10-15T19:20:01.000Z"
 
     Scenario: Access turned on by somebody else is not turned off again
       Given the rebuild takes 35 seconds over 350 streams
@@ -358,9 +419,9 @@ Feature: Rebuilding the read models turns database access off while it runs
 
     Scenario: The script says from how many events
       Given the rebuild takes 10 minutes
-      And there are 1234 events
+      And each stream holds 12 events
       When the rebuild script is run with "--minutes 20"
-      Then the rebuild script says every read model is made again from 1,234 events
+      Then the rebuild script says every read model is made again from 1,200 events
 
   Rule: How long it took is said in minutes
 

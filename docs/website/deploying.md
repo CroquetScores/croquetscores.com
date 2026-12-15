@@ -92,7 +92,7 @@ cd /srv/croquetscores/site
 withsettings src/target/release/croquetscores-rebuild-read-models --minutes 30
 ```
 
-It turns the site's database access off itself, for the minutes given, so that the site says it is down for maintenance rather than answer from read models that are about to change. It turns access on again when it is done, reports every ten seconds how many streams it has made, and says how long it took. It makes them all in one transaction, so a failure leaves them as they were, turns access on, and says what failed. The site does not have to be stopped.
+It turns the site's database access off itself, for the minutes given, so that the site says it is down for maintenance rather than answer from read models that are about to change. It turns access on again when it is done, reports as each hundred streams is made how many streams and events are done and about how many minutes are left, and says how long it took. It makes them all in one transaction, so a failure leaves them as they were, turns access on, and says what failed. The site does not have to be stopped.
 
 **Give it more minutes than you expect,** since it is the number readers are told. A rebuild was timed at 3.8 minutes before it told Postgres what it had written every 500 streams in place of every 5,000, and it has not been timed on a copy of production since, so time it on one and write the new time here. How long it takes follows the number of events, since every one is replayed, so time it again when there are many more.
 

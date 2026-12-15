@@ -5,6 +5,7 @@
 //! making them, so that a scenario can give it a rebuild that takes as long as it says and a clock
 //! it moves.
 
+use std::collections::VecDeque;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -16,7 +17,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::database_access_cli::{flags_of, minutes_of, refusal_said};
 use crate::maintenance::Exit;
-use crate::rebuild_read_models::{RebuildProgress, Rebuilding};
+use crate::rebuild_read_models::{RebuildProgress, Rebuilding, StreamsAndEvents};
 
 /// What the script is given of the world it runs in.
 #[async_trait]
@@ -33,11 +34,17 @@ pub trait ScriptWorld: Send + Sync {
 }
 
 const A_MINUTE: i64 = 60 * 1000;
-const AN_UPDATE_EVERY: i64 = 10 * 1000;
+// How many updates back the minutes left are worked out from. The streams come a kind at a time,
+// and an event of one kind can take ten times as long as one of another, so an estimate from
+// everything done so far is held down by the cheap accounts long after they are done. Ten updates
+// is a thousand streams: enough that one slow hundred does not throw the estimate, and few enough
+// that a kind that is done with is soon left out of it.
+const UPDATES_TO_GO_BY: usize = 10;
 // Minutes added to what is estimated to be left, when the site is told when it is expected back.
 const IN_HAND: i64 = 5;
-// How many times the streams done are to be fewer than the streams there are, for the estimate to
-// be told to readers: a tenth.
+// How many times the events done are to be fewer than the events there are, for the estimate to be
+// told to readers: a tenth. Of the events and not of the streams, since the first tenth of the
+// streams may be the accounts alone, which are a sliver of the work.
 const ENOUGH_TO_GO_BY: u64 = 10;
 // How long the site is given to see that access is off: it reads the switch at most once in a
 // second (file_database_access.feature).
@@ -66,9 +73,9 @@ fn count_said(count: u64) -> String {
     commas(&count.to_string())
 }
 
-fn streams_said(count: u64) -> String {
+fn counted_said(count: u64, what: &str) -> String {
     format!(
-        "{} stream{}",
+        "{} {what}{}",
         count_said(count),
         if count == 1 { "" } else { "s" }
     )
@@ -132,54 +139,67 @@ fn whole_minutes_left(milliseconds: f64) -> i64 {
     ((milliseconds / A_MINUTE as f64).ceil() as i64).max(1)
 }
 
-// What the script makes of how far the rebuild has got: an update every 10 seconds, counted from
-// the last or from when the streams were counted, said as the stream being done when it falls due
-// is finished and not interrupted, and the site's expected return moved with it.
+// What the script makes of how far the rebuild has got: an update each time the rebuild says a
+// hundred streams are done, and the site's expected return moved with it.
 struct Saying<'a> {
     world: &'a dyn ScriptWorld,
     access: &'a dyn DatabaseAccess,
     // Whether this script turned access off, and so has a return of its own to move.
     turned_off: bool,
-    total: u64,
+    total: StreamsAndEvents,
     began: i64,
-    last_update: i64,
+    // When each of the last updates was said and how many events were done then, the oldest first,
+    // with when the read models began to be made again standing for the update before the first.
+    gone_by: VecDeque<(i64, u64)>,
     said_it_could_not_move: bool,
 }
 
 #[async_trait]
 impl RebuildProgress for Saying<'_> {
-    async fn streams(&mut self, total: u64) {
+    async fn counted(&mut self, total: StreamsAndEvents) {
         self.total = total;
         self.world.say(&format!(
             "There {} {} in the event store.",
-            if total == 1 { "is" } else { "are" },
-            streams_said(total)
+            if total.streams == 1 { "is" } else { "are" },
+            counted_said(total.streams, "stream")
+        ));
+        self.world.say(&format!(
+            "The event store holds {}.",
+            counted_said(total.events, "event")
         ));
         self.began = self.world.now().to_millis();
-        self.last_update = self.began;
+        self.gone_by = VecDeque::from([(self.began, 0)]);
     }
 
     #[expect(
         clippy::cast_precision_loss,
-        reason = "a count of streams and a span of milliseconds are far from where a double loses a \
+        reason = "a count of events and a span of milliseconds are far from where a double loses a \
                   whole number"
     )]
-    async fn stream_done(&mut self, completed: u64) {
+    async fn done(&mut self, completed: StreamsAndEvents) {
         // Not when everything is done: the next line says how long it took.
-        if completed >= self.total {
+        if completed.streams >= self.total.streams {
             return;
         }
         let now = self.world.now();
         let at = now.to_millis();
-        if at - self.last_update < AN_UPDATE_EVERY {
-            return;
+        let (then, events_then) = self.gone_by.front().copied().unwrap_or((self.began, 0));
+        // A stream holds at least one event, so the events done since are never none unless the
+        // event store was changed under the rebuild; one is taken then rather than dividing by
+        // nothing.
+        let events_since = completed.events.saturating_sub(events_then).max(1);
+        let events_left = self.total.events.saturating_sub(completed.events);
+        let left = (at - then) as f64 / events_since as f64 * events_left as f64;
+        self.gone_by.push_back((at, completed.events));
+        if self.gone_by.len() > UPDATES_TO_GO_BY {
+            self.gone_by.pop_front();
         }
-        self.last_update = at;
-        let left = (at - self.began) as f64 / completed as f64 * (self.total - completed) as f64;
         self.world.say(&format!(
-            "{} of {} streams completed, approximately {} minutes to complete.",
-            count_said(completed),
-            count_said(self.total),
+            "{} of {} streams and {} of {} events completed, approximately {} minutes to complete.",
+            count_said(completed.streams),
+            count_said(self.total.streams),
+            count_said(completed.events),
+            count_said(self.total.events),
             minutes_left_said(left)
         ));
         self.move_return(completed, left, now).await;
@@ -187,14 +207,14 @@ impl RebuildProgress for Saying<'_> {
 }
 
 impl Saying<'_> {
-    async fn move_return(&mut self, completed: u64, left: f64, now: ReadOnlyDate) {
+    async fn move_return(&mut self, completed: StreamsAndEvents, left: f64, now: ReadOnlyDate) {
         // The return was set by somebody else, and is theirs to move.
         if !self.turned_off {
             return;
         }
-        // The first streams say little of the rest, so what a reader is told is left as it was
+        // The first events say little of the rest, so what a reader is told is left as it was
         // said until a tenth of them are done.
-        if completed * ENOUGH_TO_GO_BY < self.total {
+        if completed.events * ENOUGH_TO_GO_BY < self.total.events {
             return;
         }
         // What a reader is told follows what the rebuild has found out, with five minutes in hand,
@@ -306,9 +326,9 @@ pub async fn run_rebuild_read_models(
         world,
         access,
         turned_off,
-        total: 0,
+        total: StreamsAndEvents::default(),
         began: now,
-        last_update: now,
+        gone_by: VecDeque::new(),
         said_it_could_not_move: false,
     };
     let rebuilt = rebuilding.rebuild(&mut saying).await;

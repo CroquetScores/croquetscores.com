@@ -1,6 +1,6 @@
 //! The steps of `rebuild_read_models_cli.feature`: the script that makes the read models again, run
 //! as its own function with the arguments as the command line would give them, a rebuild that takes
-//! as long as the scenario says, evenly over its streams, and a clock the scenario moves. The
+//! as long as the scenario says, evenly over its events, and a clock the scenario moves. The
 //! switch is a file of the scenario's own, with a switch that reads it as the site does and another
 //! that the script writes with, so that what is read is what the script left in the file. What
 //! happened is kept in order, so that the order is what is asserted. Not a harness of cargo's:
@@ -18,12 +18,16 @@ use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
 use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::rebuild_read_models::{RebuildProgress, Rebuilding};
+use croquetscores_infrastructure::rebuild_read_models::{
+    RebuildProgress, Rebuilding, StreamsAndEvents,
+};
 use croquetscores_infrastructure::rebuild_read_models_cli::{ScriptWorld, run_rebuild_read_models};
 use cucumber::{World, given, then, when};
 
 /// The moment a scenario starts at, where it names none.
 const STARTS_AT: &str = "2026-10-13T10:00:00.000Z";
+/// How many streams the rebuild says it has done at a time, as the rebuild of the site does.
+const STREAMS_TO_A_READ: u64 = 100;
 
 /// Something that happened in the run, in the order it did.
 #[derive(Debug, Clone, PartialEq)]
@@ -45,7 +49,7 @@ struct Record {
     /// Each different moment the site was expected back at, as it was found. The first is what it
     /// was turned off with, and not a move.
     returns: Vec<ReadOnlyDate>,
-    /// How many streams were done when the return was first moved.
+    /// How many streams were said to be done when the return was first moved.
     first_moved_at_done: Option<u64>,
     /// How many times the script asked for the return to be moved, whether or not it could be.
     moves_asked: usize,
@@ -94,7 +98,13 @@ struct ToBe {
     /// How long counting the streams takes, before the rebuild says how many there are.
     counting: i64,
     streams: u64,
-    events: u64,
+    /// How many events a stream holds, where the scenario says nothing of the first streams.
+    each_holds: u64,
+    /// How many of the first streams hold how many events each, where the scenario says.
+    first_hold: Option<(u64, u64)>,
+    /// How many of the first streams take how many milliseconds, where the scenario says, the rest
+    /// of the time being spread over the events of the rest.
+    first_take: Option<(u64, f64)>,
     fails: bool,
     somebody_turns_it_on: bool,
     return_fails: bool,
@@ -107,7 +117,9 @@ impl Default for ToBe {
             takes: 10.0 * 60.0 * 1000.0,
             counting: 0,
             streams: 100,
-            events: 500,
+            each_holds: 5,
+            first_hold: None,
+            first_take: None,
             fails: false,
             somebody_turns_it_on: false,
             return_fails: false,
@@ -258,8 +270,43 @@ impl ScriptWorld for Clocked {
     }
 }
 
-/// A rebuild that takes as long as the scenario says, evenly over its streams, moving the clock as
-/// each is done.
+impl ToBe {
+    /// How many events the stream `place`, counted from one, holds.
+    fn holds(&self, place: u64) -> u64 {
+        match self.first_hold {
+            Some((first, each)) if place <= first => each,
+            _ => self.each_holds,
+        }
+    }
+
+    /// How many events the first `streams` hold between them.
+    fn events_of(&self, streams: u64) -> u64 {
+        (1..=streams).map(|place| self.holds(place)).sum()
+    }
+
+    /// How many milliseconds after it began the rebuild has done `events` of them, the time spread
+    /// evenly over the events, or over those of the first streams and of the rest apart where the
+    /// scenario says the first take a time of their own.
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "what a scenario says a rebuild takes is minutes, over far fewer events than a \
+                  double holds exactly"
+    )]
+    fn when_done(&self, events: u64, of: u64) -> f64 {
+        let Some((first, taking)) = self.first_take else {
+            return self.takes * events as f64 / of as f64;
+        };
+        let theirs = self.events_of(first);
+        if events <= theirs {
+            taking * events as f64 / theirs as f64
+        } else {
+            taking + (self.takes - taking) * (events - theirs) as f64 / (of - theirs) as f64
+        }
+    }
+}
+
+/// A rebuild that takes as long as the scenario says, evenly over its events, saying how far it has
+/// got as each hundred streams is done and moving the clock to when it was.
 struct TakesAsLongAsSaid {
     to_be: ToBe,
     writer: Arc<FileDatabaseAccess>,
@@ -293,7 +340,8 @@ impl TakesAsLongAsSaid {
 #[async_trait]
 impl Rebuilding for TakesAsLongAsSaid {
     /// Rebuilds the read models, which here takes as long as the scenario said, evenly over its
-    /// streams, moving the clock as each is done.
+    /// events, saying how far it has got as each hundred streams is done and moving the clock to
+    /// when it was.
     ///
     /// # Panics
     ///
@@ -302,10 +350,9 @@ impl Rebuilding for TakesAsLongAsSaid {
     /// the file cannot be removed. Never otherwise in practice: what the scenario says it takes is
     /// a matter of minutes, far from where a moment runs out.
     #[expect(
-        clippy::cast_precision_loss,
         clippy::cast_possible_truncation,
-        reason = "what a scenario says a rebuild takes is minutes, far from where a double loses a \
-                  whole number or a whole number runs out"
+        reason = "what a scenario says a rebuild takes is minutes, far from where a whole number of \
+                  milliseconds runs out"
     )]
     async fn rebuild(&self, progress: &mut dyn RebuildProgress) -> Result<u64, Failure> {
         record(&self.kept).calls += 1;
@@ -315,7 +362,13 @@ impl Rebuilding for TakesAsLongAsSaid {
             *moment = ReadOnlyDate::from_millis(moment.to_millis() + self.to_be.counting)
                 .expect("a moment");
         }
-        progress.streams(self.to_be.streams).await;
+        let events = self.to_be.events_of(self.to_be.streams);
+        progress
+            .counted(StreamsAndEvents {
+                streams: self.to_be.streams,
+                events,
+            })
+            .await;
         // The read models are touched from here, and what the site would find of its switch is
         // read as they are.
         let state = self.writer.current().await;
@@ -330,28 +383,34 @@ impl Rebuilding for TakesAsLongAsSaid {
                 kept.expected_back_at = Some(expected_back_at);
             }
         }
+        // What it was turned off with, so that a move is seen as one.
+        self.note_the_return(0).await;
         if self.to_be.fails {
             return Err("The database went away.".into());
         }
-        let each = self.to_be.takes / self.to_be.streams as f64;
         let started_at = now_of(&self.moment).to_millis();
+        let mut completed = StreamsAndEvents::default();
         for done in 1..=self.to_be.streams {
-            // Cut to the millisecond, as a moment is kept.
-            let at = started_at + (each * done as f64).trunc() as i64;
-            *self.moment.lock().expect("the moment") =
-                ReadOnlyDate::from_millis(at).expect("a moment");
-            let said_before = record(&self.kept).happened.len();
-            progress.stream_done(done).await;
-            // Looked at only when something was said, since nothing else can have moved it.
-            if done == 1 || record(&self.kept).happened.len() != said_before {
-                self.note_the_return(done).await;
+            completed.streams = done;
+            completed.events += self.to_be.holds(done);
+            if done % STREAMS_TO_A_READ == 0 || done == self.to_be.streams {
+                // Cut to the millisecond, as a moment is kept.
+                let at = started_at + self.to_be.when_done(completed.events, events).trunc() as i64;
+                *self.moment.lock().expect("the moment") =
+                    ReadOnlyDate::from_millis(at).expect("a moment");
+                let said_before = record(&self.kept).happened.len();
+                progress.done(completed).await;
+                // Looked at only when something was said, since nothing else can have moved it.
+                if record(&self.kept).happened.len() != said_before {
+                    self.note_the_return(done).await;
+                }
             }
             if self.to_be.somebody_turns_it_on && done == 150 {
                 self.writer.turn_on().await.expect("turned on");
             }
         }
         record(&self.kept).happened.push(Happened::Ended);
-        Ok(self.to_be.events)
+        Ok(events)
     }
 }
 
@@ -589,9 +648,19 @@ fn the_rebuild_fails(world: &mut Script) {
     world.to_be.fails = true;
 }
 
-#[given(expr = "there are {int} events")]
-fn there_are_events(world: &mut Script, events: u64) {
-    world.to_be.events = events;
+#[given(regex = r"^each stream holds (\d+) events?$")]
+fn each_stream_holds(world: &mut Script, events: u64) {
+    world.to_be.each_holds = events;
+}
+
+#[given(regex = r"^the first (\d+) streams hold (\d+) events? each$")]
+fn the_first_hold(world: &mut Script, streams: u64, events: u64) {
+    world.to_be.first_hold = Some((streams, events));
+}
+
+#[given(regex = r"^the first (\d+) streams take (\d+) minutes?$")]
+fn the_first_take(world: &mut Script, streams: u64, minutes: f64) {
+    world.to_be.first_take = Some((streams, minutes * 60_000.0));
 }
 
 // Running it ------------------------------------------------------------------
@@ -720,21 +789,6 @@ fn does_not_say(world: &mut Script, words: String) {
 #[then(regex = r"^the rebuild script said (\d+) updates?$")]
 fn said_updates(world: &mut Script, count: usize) {
     assert_eq!(world.updates_at().len(), count, "{}", world.all_said());
-}
-
-/// Checks the script said more than one update, each 10 seconds after the one before.
-///
-/// # Panics
-///
-/// Where it said fewer than two, or two were said further apart or closer, or where a lock on what
-/// is kept has been poisoned by a panic while it was held.
-#[then(expr = "the rebuild script said its updates 10 seconds apart")]
-fn updates_apart(world: &mut Script) {
-    let times: Vec<i64> = world.updates_at().iter().map(|(_, at)| *at).collect();
-    assert!(times.len() > 1, "There were not two updates.");
-    for pair in times.windows(2) {
-        assert_eq!(pair[1] - pair[0], 10_000);
-    }
 }
 
 /// Checks the script said `count` times that the expected return could not be moved.
@@ -968,7 +1022,7 @@ fn moved_times(world: &mut Script, count: usize) {
     assert_eq!(world.record().moves_asked, count);
 }
 
-/// Checks the expected return was first moved when `done` streams were done.
+/// Checks the expected return was first moved when the rebuild said `done` streams were done.
 ///
 /// # Panics
 ///
