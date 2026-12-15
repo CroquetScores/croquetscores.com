@@ -348,6 +348,23 @@ async fn the_region_is_offered(world: &mut WebWorld, region: String) {
     .await;
 }
 
+#[then(expr = "the region {string} is not offered")]
+async fn the_region_is_not_offered(world: &mut WebWorld, region: String) {
+    // Asked once the list has regions in it, since a list not yet filled offers nothing and would
+    // say so of any region.
+    eventually(world, || async {
+        let offered = offered_in(world, "Region").await?;
+        if offered.is_empty() {
+            Err("No region is offered yet.".to_owned())
+        } else if offered.contains(&region) {
+            Err(format!("{region} is offered."))
+        } else {
+            Ok(())
+        }
+    })
+    .await;
+}
+
 async fn chosen_in(world: &WebWorld, label: &str) -> Result<String, String> {
     Ok(said(
         field(world, label)
@@ -762,6 +779,18 @@ async fn the_tournament_is_kept_in_no_region(world: &mut WebWorld, name: String)
         match kept_called(world, &name).await.region {
             None => Ok(()),
             Some(region) => Err(format!("{name} is kept in the region {region}.")),
+        }
+    })
+    .await;
+}
+
+#[then(expr = "the tournament {string} is kept in the region {string}")]
+async fn the_tournament_is_kept_in_the_region(world: &mut WebWorld, name: String, region: String) {
+    retried(|| async {
+        match kept_called(world, &name).await.region {
+            Some(kept) if kept == region => Ok(()),
+            Some(kept) => Err(format!("{name} is kept in the region {kept}.")),
+            None => Err(format!("{name} is kept in no region.")),
         }
     })
     .await;

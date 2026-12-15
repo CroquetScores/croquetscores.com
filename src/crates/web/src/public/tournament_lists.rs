@@ -41,8 +41,7 @@ use crate::layout::{Frame, Shell, render};
 use crate::public::PublicPages;
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::remembered_filter::{
-    FILTER_LIST, Filter, asks_to_remember_filter, is_region_of, remember_filter,
-    remembered_filter_of,
+    FILTER_LIST, Filter, asks_to_remember_filter, region_of, remember_filter, remembered_filter_of,
 };
 use crate::remembered_sorting::{
     FORGET, KEEP, Sortable, remembered_of, set_in, settle_what_was_pressed, written_as_a_query,
@@ -299,7 +298,7 @@ pub fn asked_of(
     };
     let region = said
         .region
-        .filter(|region| is_region_of(said.country.as_deref(), region));
+        .and_then(|region| region_of(said.country.as_deref(), &region));
     let chose = Filter {
         region,
         sport: said.sport.filter(|_| offers_sport),
