@@ -29,4 +29,11 @@ update tournaments set created_at = changed_at where created_at is null;
 
 alter table tournaments alter column created_at set not null;
 
+-- The projection always says the moment. The default is for the site still
+-- running the code before this one, which creates a tournament without it in
+-- the seconds between migrating and restarting, and after going back to it
+-- (deploying.md §2 and §5): it is then given the moment it is written, which is
+-- when it was created, near enough.
+alter table tournaments alter column created_at set default now();
+
 create index tournaments_by_created_at on tournaments (created_at);
