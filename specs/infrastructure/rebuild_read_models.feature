@@ -39,7 +39,7 @@ Feature: Every read model is made again from every event kept
   The tables are emptied and filled in the one transaction, so Postgres has
   been told nothing of how big they are, and plans for tables that are almost
   empty: a few thousand streams in, it would be scanning every row to find a
-  few. So it is told what has been written every 5,000 streams, which these
+  few. So it is told what has been written every 500 streams, which these
   scenarios make fewer to see it done.
 
   These scenarios run against Postgres, on a database of the scenario's own,
@@ -180,11 +180,32 @@ Feature: Every read model is made again from every event kept
 
   Rule: Postgres is told what has been written as the rebuild goes
 
+    The streams come in the order of their names, so each kind comes as one
+    run: the accounts, then the competitions, and the tournaments last. A table
+    fills only while its kind of stream is being handed over, and is planned for
+    as it was when Postgres was last told of it. Told only every 5,000 streams,
+    the tournaments could all be made between two tellings, with every one of
+    them found by reading every tournament, and every row a tournament had been
+    before it was changed: a rebuild of 3,000 tournaments was timed at 8.7
+    minutes, and at 4.9 when Postgres was told every 500. Telling it takes a
+    little under half a second each time on a database of that size, which is
+    why it is not told after every stream.
+
     Scenario: The tables are analysed once enough streams are done
       Given 150 tournaments whose events are kept
       And the rebuild is to tell Postgres what has been written every 100 streams
       When every read model is made again
       Then Postgres had been told of 100 tournaments when the 101st stream was done
+
+    Scenario: The tables are analysed every 500 streams unless the rebuild is told otherwise
+      Given 600 tournaments whose events are kept
+      When every read model is made again
+      Then Postgres had been told of 500 tournaments when the 501st stream was done
+
+    Scenario: The tables are not analysed before 500 streams are done
+      Given 600 tournaments whose events are kept
+      When every read model is made again
+      Then Postgres had been told of no tournaments when the 500th stream was done
 
   Rule: A rebuild that fails leaves every read model as it was
 
