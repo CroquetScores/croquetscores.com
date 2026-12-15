@@ -47,6 +47,7 @@ fn first_region_of(country: &str) -> Option<&'static str> {
         "eg" => Some("cai"),
         "nz" => Some("auc"),
         "jp" => Some("aic"),
+        "es" => Some("and"),
         _ => None,
     }
 }
