@@ -8,8 +8,17 @@ Feature: The rankings tab of a tournament's page
   told what to do with it, since a manager sending results is not likely to
   know an address.
 
-  The tab says what the file is, in the same words whatever the sport, since
-  what is done with it afterwards is not the tab's to tell.
+  The tab begins by saying which competitions are not in the file, and why,
+  since the file leaves them out without a word, and a world ranking officer
+  who is not shown the Competitions tab could not otherwise tell a
+  competition its manager left out by mistake from one that cannot count.
+  It is first because it is what may need doing something about.
+
+  Beneath that the tab tells a manager what the file is, in the same words
+  whatever the sport, since what is done with it afterwards is not the tab's
+  to tell. A world ranking officer with no part in the tournament is not told
+  it: it says that managers need do nothing, which is the officer's own work
+  described to somebody else.
 
   Beneath that is one link, "Download games for world ranking", which leads to
   the file. It is a link rather than a button because it goes to an address
@@ -17,11 +26,6 @@ Feature: The rankings tab of a tournament's page
   the tournament has a game yet, since a file with nothing in it is still
   what is asked for, and a manager who presses it early learns what it will
   hold.
-
-  Beneath the link the tab says which competitions are not in the file, and
-  why, since the file leaves them out without a word, and a world ranking
-  officer who is not shown the Competitions tab could not otherwise tell a
-  competition its manager left out by mistake from one that cannot count.
 
   The tab is only in the page of a tournament that counts towards the world
   rankings, since only one has a file (`rankings.feature`). A manager of one
@@ -86,6 +90,35 @@ Feature: The rankings tab of a tournament's page
     and is not listed. Which are left out is asked each time the tab is
     opened, so that one a manager has added or changed in the Competitions tab
     since the page was opened is not missed.
+
+    It is said before anything else on the tab. Each competition's reason
+    follows its name on the same line, wrapping after it where the line will
+    not hold both, so that the two are read together, and the first
+    competition is one blank line beneath the words that head the list, so
+    that the list reads as theirs.
+
+    Scenario: The tab begins by saying all competitions are included
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      When the rankings of "Spring Open" are opened
+      Then the tab begins by saying "All competitions are included."
+
+    Scenario: The tab begins with the list of competitions not included
+      Given the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      When the rankings of "Spring Open" are opened
+      Then the tab begins by saying "The following competitions are not included:"
+
+    Scenario: A competition's reason begins on the line of its name
+      Given the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      When the rankings of "Spring Open" are opened
+      Then the reason given for "Block B" begins on the line of its name
+
+    Scenario: The first competition not included is one blank line beneath the list's heading
+      Given the competition is said not to count towards the world rankings
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      When the rankings of "Spring Open" are opened
+      Then the first competition listed as not included is one blank line beneath the list's heading
 
     Scenario: A tournament whose competitions all count says they are all included
       Given "organiser@example.com" has added the block "Block A" to "Spring Open"
@@ -233,6 +266,10 @@ Feature: The rankings tab of a tournament's page
 
   Rule: A world ranking officer has it too
 
+    All but what the file is, which tells managers they need do nothing. An
+    officer who also manages the tournament is its manager, and is told it as
+    any manager is.
+
     Scenario: An officer with no part in the tournament is offered the link
       Given "ranker@example.com" has an account, confirmed, with the password "another horse battery staple"
       And "ranker@example.com" has been given the role "AC World Ranking Officer"
@@ -257,6 +294,13 @@ Feature: The rankings tab of a tournament's page
       And the reader has signed in as "ranker@example.com" with the password "another horse battery staple"
       When the rankings of "Spring Open" are opened
       Then the reason given for "Block B" is "not ticked to count toward world rankings"
+
+    Scenario: An officer with no part in the tournament is not told what managers need do
+      Given "ranker@example.com" has an account, confirmed, with the password "another horse battery staple"
+      And "ranker@example.com" has been given the role "AC World Ranking Officer"
+      And the reader has signed in as "ranker@example.com" with the password "another horse battery staple"
+      When the rankings of "Spring Open" are opened
+      Then the tab does not say the words for "admin.rankings.file"
 
   Rule: Every word the tab says is in the reader's language
 

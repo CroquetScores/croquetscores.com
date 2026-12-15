@@ -2,10 +2,10 @@
 //!
 //! Read from the tab's own panel, in the words English gives each key with the test locale's
 //! marks taken off, so that a step says the same thing whatever language the page is in. The
-//! competitions the file leaves out are read from the list beneath the links, by row, each row's
-//! name and the reason beneath it.
+//! competitions the file leaves out are read from the list the tab begins with, by row, each
+//! row's name and the reason that follows it.
 use cucumber::{given, then, when};
-use playwright_rs::{AriaRole, Locator};
+use playwright_rs::{AriaRole, BoundingBox, Locator};
 
 use crate::public_rankings_the_file::request;
 use crate::support::languages::unmarked;
@@ -135,26 +135,40 @@ async fn the_tab_says(world: &mut WebWorld, words: String) {
     assert!(shown.contains(&words), "The tab says {shown:?}.");
 }
 
+#[then(expr = "the tab begins by saying {string}")]
+async fn the_tab_begins_by_saying(world: &mut WebWorld, words: String) {
+    let shown = said_in_the_tab(world).await;
+    assert!(
+        shown.trim_start().starts_with(&words),
+        "The tab says {shown:?}."
+    );
+}
+
 #[then(expr = "the tab does not say {string}")]
 async fn the_tab_does_not_say(world: &mut WebWorld, words: String) {
     let shown = said_in_the_tab(world).await;
     assert!(!shown.contains(&words), "The tab says {shown:?}.");
 }
 
+/// The rows of the list of competitions the file leaves out.
+fn rows_not_included(world: &WebWorld) -> Locator {
+    tab_panel(world).locator("ul.listed > .listed-item")
+}
+
 /// The rows of the list of competitions the file leaves out, each as its name and the reason
-/// beneath it, in the order the tab lists them; none where it lists none.
+/// that follows it, in the order the tab lists them; none where it lists none.
 async fn not_included(world: &WebWorld) -> Result<Vec<(String, String)>, String> {
-    let rows = tab_panel(world).locator("ul.listed > .listed-item");
+    let rows = rows_not_included(world);
     let count = read(rows.count().await, "The list could not be read")?;
     let mut listed = Vec::with_capacity(count);
     for at in 0..count {
         let row = rows.nth(i32::try_from(at).map_err(|failure| failure.to_string())?);
         let name = read(
-            row.locator(".listed-name").inner_text().await,
+            row.locator(".rankings-left-out-name").inner_text().await,
             "A name could not be read",
         )?;
         let why = read(
-            row.locator(".listed-about").inner_text().await,
+            row.locator(".rankings-left-out-why").inner_text().await,
             "A reason could not be read",
         )?;
         listed.push((
@@ -233,4 +247,65 @@ async fn the_reason_given_for_is(world: &mut WebWorld, name: String, why: String
         }
     })
     .await;
+}
+
+/// Where `found` is laid out, once it is on the page.
+///
+/// # Panics
+///
+/// Where it is not on the page, or cannot be measured.
+async fn laid_out(found: &Locator, what: &str) -> BoundingBox {
+    attached(found).await;
+    found
+        .bounding_box()
+        .await
+        .unwrap_or_else(|failure| panic!("{what} could not be measured: {failure}"))
+        .unwrap_or_else(|| panic!("{what} is not laid out."))
+}
+
+// The tops of the two are compared, which are the top of the line they begin on, since both are
+// in the same line and the same size of type. A reason beneath its name would begin a line lower.
+#[then(expr = "the reason given for {string} begins on the line of its name")]
+async fn the_reason_given_for_begins_on_the_line_of_its_name(world: &mut WebWorld, name: String) {
+    settled(world).await;
+    // Found by its whole name, as the other steps find one, so that "Block B" is not taken for
+    // "Block B2".
+    let at = names_not_included(world)
+        .await
+        .iter()
+        .position(|listed| *listed == name)
+        .unwrap_or_else(|| panic!("{name} is not listed as not included."));
+    let row = rows_not_included(world)
+        .nth(i32::try_from(at).unwrap_or_else(|failure| panic!("Too many rows: {failure}")));
+    let named = laid_out(&row.locator(".rankings-left-out-name"), "The name").await;
+    let why = laid_out(&row.locator(".rankings-left-out-why"), "The reason").await;
+    assert!(
+        (why.y - named.y).abs() < 1.0,
+        "The name's top is at {} and the reason's at {}.",
+        named.y,
+        why.y
+    );
+}
+
+// Measured from the bottom of the heading to the top of the first competition's row, which is the
+// top of the line its name is on, against a line of the heading, since a blank line is as tall as
+// a line of what is around it.
+#[then("the first competition listed as not included is one blank line beneath the list's heading")]
+async fn the_first_competition_is_one_blank_line_beneath_the_heading(world: &mut WebWorld) {
+    settled(world).await;
+    let heading = tab_panel(world).locator("#rankings-left-out");
+    let headed = laid_out(&heading, "The heading").await;
+    let first = laid_out(&rows_not_included(world).first(), "The first competition").await;
+    let line = heading
+        .evaluate::<f64, ()>(
+            "(element) => parseFloat(getComputedStyle(element).lineHeight)",
+            None,
+        )
+        .await
+        .unwrap_or_else(|failure| panic!("The heading's line could not be measured: {failure}"));
+    let gap = first.y - (headed.y + headed.height);
+    assert!(
+        (gap - line).abs() < 1.0,
+        "The gap is {gap} pixels, and a line {line}."
+    );
 }
