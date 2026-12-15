@@ -5,7 +5,12 @@ import { ModalDialog } from "../../../../../../ModalDialog.js";
 import { standardHelp } from "../../../../../../helpAddress.js";
 import { GroupedOptions } from "../../../../../../GroupedOptions.js";
 import { knows, say } from "../../../../../../words.js";
-import { Mark, Offers, useMatching } from "../../../WorldRankingPlayers.js";
+import {
+  Mark,
+  Offers,
+  useMatching,
+  useWorldRankingOffers,
+} from "../../../WorldRankingPlayers.js";
 import { restOf, useRepresenting } from "../../../useRepresenting.js";
 import { idInAddress } from "../../../../../../api.js";
 import { DialogStatus } from "../../../../../../DialogStatus.js";
@@ -24,8 +29,8 @@ import { useFlags } from "../../../../../../useFlags.js";
 // changed it follows only where the rankings do not know it, since they still
 // know a player by one they do when their name is corrected. Left empty, it
 // is sent as the name. Both offer the world ranking players as they are
-// typed, and the world ranking name is marked as known to the rankings or not
-// (WorldRankingPlayers.tsx).
+// typed, each with their country, and the world ranking name is marked as known
+// to the rankings or not (WorldRankingPlayers.tsx).
 //
 // What the player represents offers what players have been added
 // representing, in every sport (representing_matching.feature).
@@ -163,6 +168,33 @@ export const PlayerDialog = ({
     setWorldRankingName(name);
     setFollowingTheName(true);
   }, [player, followingTheName, worldRankingName, name, markedFor]);
+
+  // What typing a name does, and choosing one of the world ranking players
+  // offered for it, which is the same as typing their name.
+  const typeName = (typed: string): void => {
+    // Followed while a player is added, until it says something of its own.
+    if (
+      player === undefined
+        ? worldRankingName === "" || worldRankingName === name
+        : followingTheName
+    ) {
+      setWorldRankingName(typed);
+    }
+    setName(typed);
+    // Who was added is no longer the news once the next is typed.
+    setAdded(undefined);
+  };
+  const offeringForName = useWorldRankingOffers({
+    matching: offeredForName,
+    put: typeName,
+  });
+  const offeringForWorldRankingName = useWorldRankingOffers({
+    matching: offeredForWorldRankingName,
+    put: (typed) => {
+      setWorldRankingName(typed);
+      setFollowingTheName(false);
+    },
+  });
 
   const refusal = (code: string): Refusal => ({
     code,
@@ -322,26 +354,18 @@ export const PlayerDialog = ({
                 type="text"
                 placeholder=" "
                 autoComplete="off"
-                list={asksWorldRankingName ? "name-offers" : undefined}
+                {...(asksWorldRankingName
+                  ? offeringForName.input
+                  : {
+                      onChange: (
+                        event: React.ChangeEvent<HTMLInputElement>,
+                      ) => {
+                        typeName(event.target.value);
+                      },
+                    })}
                 value={name}
-                onChange={(event) => {
-                  // Followed while a player is added, until it says something
-                  // of its own.
-                  if (
-                    player === undefined
-                      ? worldRankingName === "" || worldRankingName === name
-                      : followingTheName
-                  ) {
-                    setWorldRankingName(event.target.value);
-                  }
-                  setName(event.target.value);
-                  // Who was added is no longer the news once the next is typed.
-                  setAdded(undefined);
-                }}
               />
-              {asksWorldRankingName ? (
-                <Offers id="name-offers" matching={offeredForName} />
-              ) : null}
+              {asksWorldRankingName ? offeringForName.list : null}
             </>
           )}
         </Field>
@@ -392,10 +416,7 @@ export const PlayerDialog = ({
                   <span className="field-ghost-rest">{completion.rest}</span>
                 </span>
               )}
-              <Offers
-                id="representing-offers"
-                matching={offeredForRepresenting}
-              />
+              <Offers id="representing-offers" names={offeredForRepresenting} />
             </>
           )}
         </Field>
@@ -463,17 +484,10 @@ export const PlayerDialog = ({
                   type="text"
                   placeholder=" "
                   autoComplete="off"
-                  list="worldRankingName-offers"
+                  {...offeringForWorldRankingName.input}
                   value={worldRankingName}
-                  onChange={(event) => {
-                    setWorldRankingName(event.target.value);
-                    setFollowingTheName(false);
-                  }}
                 />
-                <Offers
-                  id="worldRankingName-offers"
-                  matching={offeredForWorldRankingName}
-                />
+                {offeringForWorldRankingName.list}
               </>
             )}
           </Field>

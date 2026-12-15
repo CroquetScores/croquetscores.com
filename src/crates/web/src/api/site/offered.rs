@@ -1,6 +1,6 @@
 //! What the admin's player dialogs offer a manager as they type, and the flags they choose from
-//! (player.feature): the world ranking players a name typed may be, what players already added
-//! represent, and every flag a player can fly.
+//! (player.feature): the world ranking players a name typed may be, each with their country, what
+//! players already added represent, and every flag a player can fly.
 //!
 //! Each is answered to any reader signed in, since none says anything of a tournament: the world
 //! rankings are published, and what players represent is shown on the public pages.
@@ -19,7 +19,7 @@ use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 
 use super::{asked_once, flag_as_seen, listed_as, signed_in_or_refused};
-use crate::api::v1::conditional::{object, text};
+use crate::api::v1::conditional::{object, or_null, text};
 use crate::assets::Assets;
 use crate::country_order::{CountryToChoose, in_country_groups};
 use crate::errors::{Failed, not_there};
@@ -69,8 +69,35 @@ async fn world_ranking_players(
             typed: asked_once(request.uri().query(), "typed").unwrap_or_default(),
         })
         .await?;
+    // The country is named here, in the reader's language, as a flag is, rather than in the
+    // admin: the names of the countries are in the site's languages and nowhere else. A country
+    // the site has no code for is kept as the rankings wrote it (`world_ranking_website.rs`), and
+    // has no name in any language, so it is answered as it was written rather than not at all:
+    // it still tells two players of one name apart.
+    let speaking = speaking_of(request.extensions());
+    let players: Vec<String> = matching
+        .players
+        .iter()
+        .map(|player| {
+            object(&[
+                ("id", text(&player.id)),
+                ("name", text(&player.name)),
+                (
+                    "country",
+                    or_null(player.country.as_ref().map(|country| {
+                        let key = format!("country.{country}");
+                        if speaking.knows(&key) {
+                            text(&speaking.say(&key, &HashMap::new()))
+                        } else {
+                            text(country)
+                        }
+                    })),
+                ),
+            ])
+        })
+        .collect();
     Ok(listed_as(&object(&[
-        ("players", texts(&matching.players)),
+        ("players", format!("[{}]", players.join(","))),
         ("known", matching.known.to_string()),
     ])))
 }

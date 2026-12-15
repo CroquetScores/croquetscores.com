@@ -6,6 +6,7 @@
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::{
     PlayersMatching, WorldRankingPlayersMatching,
 };
+use croquetscores_application::world_ranking_lists::WorldRankingSport;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
@@ -40,6 +41,33 @@ impl Accounts {
             .as_ref()
             .unwrap_or_else(|| panic!("Finding them was refused: {:?}.", self.failure))
     }
+
+    /// The names of the players the last finding answered, in the order it answered them.
+    ///
+    /// # Panics
+    ///
+    /// Where finding them was refused, or nothing has been found yet.
+    fn names_found(&self) -> Vec<&str> {
+        self.found()
+            .players
+            .iter()
+            .map(|player| player.name.as_str())
+            .collect()
+    }
+
+    /// The name and country of each player the last finding answered, in the order it answered
+    /// them.
+    ///
+    /// # Panics
+    ///
+    /// Where finding them was refused, or nothing has been found yet.
+    fn found_with_countries(&self) -> Vec<(&str, Option<&str>)> {
+        self.found()
+            .players
+            .iter()
+            .map(|player| (player.name.as_str(), player.country.as_deref()))
+            .collect()
+    }
 }
 
 /// Puts a player of `sport` called `name` straight into what keeps them.
@@ -52,6 +80,41 @@ async fn players_include(world: &mut Accounts, sport: String, name: String) {
     world
         .world_ranking_players_kept()
         .put_in(sport_called(&sport), &name)
+        .await;
+}
+
+/// A golf croquet player of the country the scenario says, which is how two of one name are told
+/// apart, put in whether or not a player of that name is there already.
+///
+/// # Panics
+///
+/// Where the application's world ranking players are not stood up, or putting them in fails.
+#[given(regex = r#"^the golf croquet players include "([^"]*)" from "([^"]*)"$"#)]
+async fn golf_croquet_players_include_from(world: &mut Accounts, name: String, country: String) {
+    world
+        .world_ranking_players_kept()
+        .put_in_from(&name, &country)
+        .await;
+}
+
+// Put in as any is, and then given a country, which is what an association croquet player has once
+// the rankings' list has been read since they were added.
+/// An association croquet player of the country the scenario says.
+///
+/// # Panics
+///
+/// Where the application's world ranking players are not stood up, or putting them in or giving
+/// them a country fails.
+#[given(regex = r#"^the association croquet players include "([^"]*)" from "([^"]*)"$"#)]
+async fn association_croquet_players_include_from(
+    world: &mut Accounts,
+    name: String,
+    country: String,
+) {
+    let kept = world.world_ranking_players_kept();
+    kept.put_in(WorldRankingSport::AssociationCroquet, &name)
+        .await;
+    kept.is_from(WorldRankingSport::AssociationCroquet, &name, &country)
         .await;
 }
 
@@ -109,8 +172,41 @@ async fn found_for_the_sport(world: &mut Accounts, typed: String, sport: String)
 )]
 #[then(expr = "{string} is among the players found")]
 fn is_among(world: &mut Accounts, name: String) {
-    let players = &world.found().players;
-    assert!(players.contains(&name), "Found {players:?}.");
+    let names = world.names_found();
+    assert!(names.contains(&name.as_str()), "Found {names:?}.");
+}
+
+/// Checks a player called `name` from `country` is among the players found.
+///
+/// # Panics
+///
+/// Where nobody is, finding them was refused, or nothing has been found yet.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "{string} from {string} is among the players found")]
+fn is_among_from(world: &mut Accounts, name: String, country: String) {
+    let found = world.found_with_countries();
+    assert!(
+        found.contains(&(name.as_str(), Some(country.as_str()))),
+        "Found {found:?}."
+    );
+}
+
+/// Checks a player called `name` from no country is among the players found.
+///
+/// # Panics
+///
+/// Where nobody is, finding them was refused, or nothing has been found yet.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "{string} is among the players found from no country")]
+fn is_among_from_no_country(world: &mut Accounts, name: String) {
+    let found = world.found_with_countries();
+    assert!(found.contains(&(name.as_str(), None)), "Found {found:?}.");
 }
 
 /// Checks `name` is not among the players found.
@@ -124,8 +220,8 @@ fn is_among(world: &mut Accounts, name: String) {
 )]
 #[then(expr = "{string} is not among the players found")]
 fn is_not_among(world: &mut Accounts, name: String) {
-    let players = &world.found().players;
-    assert!(!players.contains(&name), "Found {players:?}.");
+    let names = world.names_found();
+    assert!(!names.contains(&name.as_str()), "Found {names:?}.");
 }
 
 /// Checks nobody was found.
@@ -135,7 +231,7 @@ fn is_not_among(world: &mut Accounts, name: String) {
 /// Where somebody was, finding them was refused, or nothing has been found yet.
 #[then(expr = "nobody is found")]
 fn nobody_is_found(world: &mut Accounts) {
-    assert_eq!(world.found().players, Vec::<String>::new());
+    assert_eq!(world.names_found(), Vec::<&str>::new());
 }
 
 /// Checks `name` is the first found.
@@ -149,7 +245,24 @@ fn nobody_is_found(world: &mut Accounts) {
 )]
 #[then(expr = "the first found is {string}")]
 fn the_first_found_is(world: &mut Accounts, name: String) {
-    assert_eq!(world.found().players.first(), Some(&name));
+    assert_eq!(world.names_found().first(), Some(&name.as_str()));
+}
+
+/// Checks the first found is called `name` and is from `country`.
+///
+/// # Panics
+///
+/// Where another is or nobody is, finding them was refused, or nothing has been found yet.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the first found is {string} from {string}")]
+fn the_first_found_is_from(world: &mut Accounts, name: String, country: String) {
+    assert_eq!(
+        world.found_with_countries().first(),
+        Some(&(name.as_str(), Some(country.as_str())))
+    );
 }
 
 /// Checks how many players were found.
