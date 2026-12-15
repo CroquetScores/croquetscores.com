@@ -757,21 +757,25 @@ async fn another_game(world: &mut Rebuild) {
     game_played(world).await;
 }
 
-// Each statement that writes to a table the rebuild fills notes the table and when the message it
-// came in arrived, which is the same moment for every statement of one message and another for the
-// next. So how many messages a table was written in is read from what was noted, with nothing put
-// between the rebuild and its connection. Noted in a schema of its own, so that it is not a table
-// the rebuild fills.
+// Each row written to a table the rebuild fills notes the table, when the message that wrote it
+// arrived, which is the same moment for every statement of one message and another for the next,
+// and the transaction it was written in, which is the rebuild's. So how many messages a table was
+// written in, and how many times its rows were written in each rebuild, are read from what was
+// noted, with nothing put between the rebuild and its connection. Noted for each row rather than
+// for each statement, since an insert that updates the row it finds instead is noted by Postgres
+// as both an insert and an update, and is one write of one row. Noted in a schema of its own, so
+// that it is not a table the rebuild fills.
 const NOTING: &str = "create schema noted;
-    create table noted.writes (table_name text not null, sent_at timestamptz not null);
+    create table noted.writes (table_name text not null, sent_at timestamptz not null,
+                               made_in bigint not null);
     create function noted.write() returns trigger language plpgsql as $$
       begin
-        insert into noted.writes values (tg_table_name, statement_timestamp());
+        insert into noted.writes values (tg_table_name, statement_timestamp(), txid_current());
         return null;
       end $$";
 
-/// Notes, for every table the rebuild fills, each statement that writes to it and the message it
-/// came in.
+/// Notes, for every table the rebuild fills, each row written to it, the message that wrote it and
+/// the transaction it was written in.
 ///
 /// # Panics
 ///
@@ -789,7 +793,7 @@ async fn messages_noted(world: &mut Rebuild) {
     for table in tables {
         sqlx::raw_sql(sqlx::AssertSqlSafe(format!(
             "create trigger noted after insert or update or delete on {table}
-               for each statement execute function noted.write()"
+               for each row execute function noted.write()"
         )))
         .execute(&mut connection)
         .await
@@ -950,6 +954,17 @@ async fn made_again(world: &mut Rebuild) {
     world.outcome =
         Some(outcome.map_err(|failure| sending_failed.unwrap_or_else(|| failure.to_string())));
     world.told = telling.told;
+}
+
+/// Makes every read model again, as a scenario stands on rather than asks about.
+///
+/// # Panics
+///
+/// As `made_again` does, and where the rebuild failed.
+#[given(expr = "every read model has been made again")]
+async fn made_before(world: &mut Rebuild) {
+    made_again(world).await;
+    read(world);
 }
 
 // What it made -----------------------------------------------------------------
@@ -1285,6 +1300,71 @@ async fn games_written_in(world: &mut Rebuild, count: i64) {
     .await
     .expect("counted");
     assert_eq!(messages, count);
+}
+
+/// Checks the tournament's players were written in `count` messages.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where what was written was not noted;
+/// or where the players were written in another number of messages.
+#[then(regex = r"^the tournament's players were written in (\d+) messages?$")]
+async fn players_written_in(world: &mut Rebuild, count: i64) {
+    read(world);
+    let messages: i64 = sqlx::query_scalar(
+        "select count(distinct sent_at) from noted.writes where table_name = 'tournament_players'",
+    )
+    .fetch_one(&world.database().await.pool())
+    .await
+    .expect("counted");
+    assert_eq!(messages, count);
+}
+
+/// How many times rows of `table` were written in each rebuild, the first rebuild first.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made, or what was written was not noted.
+async fn written_to_in_each(world: &mut Rebuild, table: &str) -> Vec<i64> {
+    sqlx::query_scalar(
+        "select count(*) from noted.writes where table_name = $1
+          group by made_in order by made_in",
+    )
+    .bind(table)
+    .fetch_all(&world.database().await.pool())
+    .await
+    .expect("counted")
+}
+
+/// Checks the block's games were written `count` times, all told, where the scenario made every read
+/// model again once.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where what was written was not noted;
+/// or where the games were written another number of times.
+#[then(regex = r"^the block's games were written to (\d+) times?$")]
+async fn games_written_to(world: &mut Rebuild, count: i64) {
+    read(world);
+    assert_eq!(
+        written_to_in_each(world, "competition_games").await,
+        vec![count]
+    );
+}
+
+/// Checks the block, the scenario's only competition, was written as many times in the last rebuild
+/// as in the one before it.
+///
+/// # Panics
+///
+/// Where nothing was made again yet, or the rebuild failed; where what was written was not noted, or
+/// was not made again twice; or where the two wrote it different numbers of times.
+#[then(expr = "the block was written to as often as when it was made before")]
+async fn block_written_to_as_often(world: &mut Rebuild) {
+    read(world);
+    let each = written_to_in_each(world, "competitions").await;
+    assert_eq!(each.len(), 2, "Made again {} times.", each.len());
+    assert_eq!(each[0], each[1]);
 }
 
 /// Checks what the rebuild failed with names `words`.

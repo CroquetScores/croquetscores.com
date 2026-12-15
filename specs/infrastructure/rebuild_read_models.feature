@@ -255,15 +255,22 @@ Feature: Every read model is made again from every event kept
 
     Every event of a competition moves when the competition, its tournament
     and the game it is about last changed, and each was written for every
-    event, so that a block of 28 games wrote its tournament and itself 28 times
-    over. Each is the latest of the moments written to it, so the latest of
+    event, so that a block of 28 games wrote itself 28 times over, and its
+    tournament as often where the tournament's stream had been handed over
+    first. Each is the latest of the moments written to it, so the latest of
     them written once leaves what writing each of them did. So the moments are
     written once for the events handed over together, which in a rebuild is
     the whole stream, and when the site projects is the events it has just
-    appended; and a game is added with the moment of the last of them about it
+    appended; and a game is added with the latest moment of them about it
     rather than added and then moved. Each read model's own feature holds that
     the moments come out as they did
     (`tournament_read_models_changed_at.feature`).
+
+    A rebuild hands the competitions' streams over before the tournaments',
+    since their names come first, so what is written of the tournament for a
+    competition's events finds no tournament yet, and these scenarios say
+    nothing of it: the tournament hears of its competitions when its own stream
+    is handed over.
 
     Scenario: Each game of a block is written once
       Given a tournament whose events are kept
@@ -288,19 +295,6 @@ Feature: Every read model is made again from every event kept
       And another game of the block between the two players
       When every read model is made again
       Then the block was written to as often as when it was made before
-
-    Scenario: A tournament is written to as often however many games its block has
-      Given a tournament whose events are kept
-      And a block of the tournament
-      And a player entered in the block
-      And another player entered in the block
-      And a game of the block between the two players
-      And the messages the writes are sent in are noted
-      And every read model has been made again
-      And another game of the block between the two players
-      And another game of the block between the two players
-      When every read model is made again
-      Then the tournament was written to as often as when it was made before
 
   Rule: A rebuild that fails leaves every read model as it was
 

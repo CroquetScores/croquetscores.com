@@ -14,6 +14,7 @@
 //! another in a rebuild, but a competition can be in no tournament until its tournament's stream
 //! has been handed over.
 
+use std::collections::BTreeMap;
 use std::str::FromStr;
 use std::sync::Arc;
 
@@ -217,19 +218,29 @@ impl Tournaments {
     )]
     async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         // A competition's own events say only when it last changed, since they do not say which
-        // tournament it is in. No other stream is held here.
+        // tournament it is in, and the latest of them written once leaves what each of them
+        // written in turn would. No other stream is held here.
         if stream.starts_with("competition/") {
+            let mut latest = None;
             for event in events {
-                self.competition_changed(stream, occurred_at(event)?)
-                    .await?;
+                latest = latest.max(Some(occurred_at(event)?));
+            }
+            if let Some(at) = latest {
+                self.competition_changed(stream, at).await?;
             }
             return Ok(());
         }
         if !stream.starts_with("tournament/") {
             return Ok(());
         }
+        let mut changed = Changed::default();
         for event in events {
             let at = occurred_at(event)?;
+            // A competition added may be one of the tournament's from now on, and what was told of
+            // every one of them before it was is not its to hear of.
+            if is_added(event) {
+                self.every_competition_changed(stream, &mut changed).await?;
+            }
             match event {
                 // The website and the moment it was created are written only here, since a
                 // tournament keeps both however it is updated afterwards. Written so that writing
@@ -372,65 +383,83 @@ impl Tournaments {
                 }
                 _ => {}
             }
-            self.tournament_changed(stream, event, at).await?;
+            changed.heard(event, at);
         }
-        Ok(())
+        self.tournament_changed(stream, &mut changed).await
     }
 
     // A tournament has changed when anything was kept of its own events, or of any of its
     // competitions'. A competition, when anything was kept of its own events, or of its
     // tournament's that are about it or that change what is told of every one of them. Each is
-    // written with the later of what is there and the event's moment, so that writing it twice,
-    // or in another order, leaves what writing it once did. The moment is no later than now,
-    // which is when the row is written, since an event may say it happened after it was written,
-    // as imported ones did, and a row given that moment would be told of by every answer of what
-    // has changed since.
+    // written with the later of what is there and the latest moment of the events handed over,
+    // which is what writing each of their moments in turn would leave, so that writing them twice,
+    // or in another order, leaves what writing them once did; and it is written once for all of
+    // them, since every write in a rebuild's one transaction leaves a row behind. The moment is no
+    // later than now, which is when the row is written, since an event may say it happened after
+    // it was written, as imported ones did, and a row given that moment would be told of by every
+    // answer of what has changed since.
     async fn tournament_changed(
         &self,
         tournament: &str,
-        event: &Event,
-        at: i64,
+        changed: &mut Changed,
     ) -> Result<(), Failure> {
-        self.unit_of_work
-            .write(
-                "update tournaments
-                set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
-              where tournament_id = $1",
-                &[tournament.into(), at.into()],
-            )
-            .await?;
-        if let Some(competition) = competition_of(event) {
+        self.every_competition_changed(tournament, changed).await?;
+        for (competition, at) in &changed.competitions {
             self.unit_of_work
                 .write(
                     "update competitions
                     set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
                   where competition_id = $1",
-                    &[(&competition).into(), at.into()],
+                    &[competition.into(), (*at).into()],
                 )
                 .await?;
-            // What the competition's own events said before it was known to be in this
-            // tournament is the tournament's to hear of now.
+        }
+        if let Some(at) = changed.tournament {
             self.unit_of_work
                 .write(
-                    "update tournaments t
-                    set changed_at = greatest(t.changed_at, c.changed_at)
-                   from competitions c
-                  where c.competition_id = $2 and t.tournament_id = $1",
-                    &[tournament.into(), (&competition).into()],
-                )
-                .await?;
-        } else if changes_what_is_told_of_competitions(event) {
-            // Which of its competitions a player is entered in is not held here, so it is every
-            // one of them: never earlier than it truly was.
-            self.unit_of_work
-                .write(
-                    "update competitions
+                    "update tournaments
                     set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
                   where tournament_id = $1",
                     &[tournament.into(), at.into()],
                 )
                 .await?;
         }
+        // What the competition's own events said before it was known to be in this tournament is
+        // the tournament's to hear of now.
+        for competition in changed.competitions.keys() {
+            self.unit_of_work
+                .write(
+                    "update tournaments t
+                    set changed_at = greatest(t.changed_at, c.changed_at)
+                   from competitions c
+                  where c.competition_id = $2 and t.tournament_id = $1",
+                    &[tournament.into(), competition.into()],
+                )
+                .await?;
+        }
+        Ok(())
+    }
+
+    // Which of its competitions a player is entered in is not held here, so what changes what is
+    // told of every competition moves every one of them: never earlier than it truly was. Written
+    // before a competition is added, as well as at the end, so that the competitions it moves are
+    // those that were the tournament's when it happened.
+    async fn every_competition_changed(
+        &self,
+        tournament: &str,
+        changed: &mut Changed,
+    ) -> Result<(), Failure> {
+        let Some(at) = changed.every_competition.take() else {
+            return Ok(());
+        };
+        self.unit_of_work
+            .write(
+                "update competitions
+                set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
+              where tournament_id = $1",
+                &[tournament.into(), at.into()],
+            )
+            .await?;
         Ok(())
     }
 
@@ -457,6 +486,38 @@ impl Tournaments {
             .await?;
         Ok(())
     }
+}
+
+// The latest moment of the events of a tournament handed over that each row has heard of, written
+// once they all have been (`Tournaments::tournament_changed`).
+#[derive(Default)]
+struct Changed {
+    tournament: Option<i64>,
+    // By id, so that each is written once, and in the same order however the events came.
+    competitions: BTreeMap<String, i64>,
+    // Not written yet: what is written is taken.
+    every_competition: Option<i64>,
+}
+
+impl Changed {
+    fn heard(&mut self, event: &Event, at: i64) {
+        self.tournament = self.tournament.max(Some(at));
+        if let Some(competition) = competition_of(event) {
+            let latest = self.competitions.entry(competition).or_insert(at);
+            *latest = (*latest).max(at);
+        } else if changes_what_is_told_of_competitions(event) {
+            self.every_competition = self.every_competition.max(Some(at));
+        }
+    }
+}
+
+// Adding a competition changes which are the tournament's, which is what moving every one of them
+// goes by (`Tournaments::every_competition_changed`).
+fn is_added(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::BlockAdded(_) | Event::KnockoutAdded(_) | Event::SwissAdded(_) | Event::TestAdded(_)
+    )
 }
 
 // The competition a tournament's event is about, where it is about one.

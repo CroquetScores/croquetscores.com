@@ -14,6 +14,7 @@
 //! it is about, and no stream has to come before another when the read model is made again. Each
 //! event is written so that writing it twice leaves what writing it once did.
 
+use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 use std::sync::Arc;
 
@@ -46,7 +47,7 @@ use sqlx::PgConnection;
 use crate::batching_connection::Value;
 use crate::competition_standings::{StandingsToMake, stand_competition};
 use crate::unit_of_work::UnitOfWork;
-use crate::world_ranking_ids::{look_for_ids_again, world_ranking_ids_of};
+use crate::world_ranking_ids::{Known, ids_among, known_by_name, look_for_ids_again};
 
 /// The read model.
 pub struct TournamentContents {
@@ -169,6 +170,139 @@ const MADE_SWISS: &str = "update competitions
         draw_places = null, draw_rounds = null, placed_by_order = null
   where competition_id = $1";
 
+// The name the world rankings know a player by: the one they were given, or their own.
+fn player_ranked_as(player: &TournamentPlayer) -> String {
+    player
+        .world_ranking_name()
+        .map_or_else(|| player.name().to_string(), ToString::to_string)
+}
+
+fn team_player_ranked_as(player: &TeamPlayer) -> String {
+    player
+        .world_ranking_name()
+        .map_or_else(|| player.name().to_string(), ToString::to_string)
+}
+
+// What the world ranking ids of a tournament's players are looked for by: the tournament's sport and
+// country, as the tournaments' read model holds them, and the rankings' players of that sport with
+// the names the events say. Read once for the events handed over together, the first time a player
+// is kept, rather than once for each player, since a read sends the writes kept back before it, and
+// a read for each player sent a tournament's players' writes a few at a time
+// (`rebuild_read_models.feature`). None of them is written while the events are written: the
+// tournament's sport and country are written by the tournaments' read model, which is handed them
+// first, and the rankings' players by nothing that projects.
+struct Looking {
+    // Every name the events say a player is known by in the world rankings.
+    names: HashSet<String>,
+    // What was read, once it has been.
+    read: Option<Read>,
+    // What each team is called, its short name first, as the events have said so far: a team's
+    // players are told apart by it, and it is written here, so what is written is what is read.
+    teams: HashMap<String, Vec<String>>,
+}
+
+struct Read {
+    sport: Option<String>,
+    country: Option<String>,
+    known: HashMap<String, Vec<Known>>,
+}
+
+impl Looking {
+    // A player whose event cannot be read is left out, and is refused where it is written, as it
+    // was.
+    fn for_events(events: &[Event]) -> Self {
+        let mut names = HashSet::new();
+        for event in events {
+            let ranked = if let Some((id, details)) = tournament_player_said(event) {
+                player_of(id, &details)
+                    .ok()
+                    .map(|player| player_ranked_as(&player))
+            } else if let Some((id, details)) = team_player_said(event) {
+                team_player_of(id, &details)
+                    .ok()
+                    .map(|player| team_player_ranked_as(&player))
+            } else {
+                None
+            };
+            names.extend(ranked);
+        }
+        Self {
+            names,
+            read: None,
+            teams: HashMap::new(),
+        }
+    }
+
+    // The ids of the world ranking player of the tournament `stream`'s sport known as `name`, told
+    // apart by what they represent or are called, as `ids_among` says.
+    async fn ids_of(
+        &mut self,
+        unit_of_work: &UnitOfWork,
+        stream: &str,
+        name: &str,
+        represents: &[String],
+    ) -> Result<(Option<String>, Option<String>), Failure> {
+        let read = match &mut self.read {
+            Some(read) => read,
+            empty => {
+                let mut connection = unit_of_work.connection_after_sending().await?;
+                let held: Option<(String, Option<String>)> = sqlx::query_as(
+                    "select sport, country from tournaments where tournament_id = $1",
+                )
+                .bind(stream)
+                .fetch_optional(&mut *connection.get())
+                .await?;
+                let (sport, country) =
+                    held.map_or((None, None), |(sport, country)| (Some(sport), country));
+                let names: Vec<String> = self.names.iter().cloned().collect();
+                let known = known_by_name(connection.get(), sport.as_deref(), &names).await?;
+                empty.insert(Read {
+                    sport,
+                    country,
+                    known,
+                })
+            }
+        };
+        // Every name is read with the first, so one that was not is one an event did not say,
+        // which is looked for on its own rather than taken to be nobody.
+        if !self.names.contains(name) {
+            let mut connection = unit_of_work.connection_after_sending().await?;
+            let found =
+                known_by_name(connection.get(), read.sport.as_deref(), &[name.to_owned()]).await?;
+            read.known.extend(found);
+            self.names.insert(name.to_owned());
+        }
+        let known = read.known.get(name).map_or(&[][..], Vec::as_slice);
+        Ok(ids_among(
+            read.sport.as_deref(),
+            known,
+            represents,
+            read.country.as_deref(),
+        ))
+    }
+
+    // What the team `team` is called, its short name first, or nothing where it is not kept.
+    async fn team_called(
+        &mut self,
+        unit_of_work: &UnitOfWork,
+        team: &str,
+    ) -> Result<Option<Vec<String>>, Failure> {
+        if !self.teams.contains_key(team) {
+            let mut connection = unit_of_work.connection_after_sending().await?;
+            let held: Option<(String, String)> =
+                sqlx::query_as("select short_name, name from tournament_teams where team_id = $1")
+                    .bind(team)
+                    .fetch_optional(&mut *connection.get())
+                    .await?;
+            let Some((short_name, name)) = held else {
+                return Ok(None);
+            };
+            self.teams.insert(team.to_owned(), vec![short_name, name]);
+        }
+        Ok(self.teams.get(team).cloned())
+    }
+}
+
 struct Rules<'a> {
     competition: &'a str,
     maximum_hoops: &'a Maybe<Number>,
@@ -237,6 +371,7 @@ impl TournamentContents {
         if !stream.starts_with("tournament/") {
             return Ok(());
         }
+        let mut looking = Looking::for_events(events);
         for event in events {
             match event {
                 // The sport or the country it is played in may be what is new, and a player's
@@ -264,8 +399,8 @@ impl TournamentContents {
                     look_for_ids_again(connection.get(), None, Some(stream)).await?;
                 }
                 _ => {
-                    self.project_players(stream, event).await?;
-                    self.project_teams(stream, event).await?;
+                    self.project_players(stream, event, &mut looking).await?;
+                    self.project_teams(stream, event, &mut looking).await?;
                 }
             }
             self.project_competitions(event).await?;
@@ -333,7 +468,12 @@ impl TournamentContents {
 
     // Each player is written alone, as their event says, so that a tournament with many players
     // changes one row for each event rather than every one of them.
-    async fn project_players(&self, stream: &str, event: &Event) -> Result<(), Failure> {
+    async fn project_players(
+        &self,
+        stream: &str,
+        event: &Event,
+        looking: &mut Looking,
+    ) -> Result<(), Failure> {
         match event {
             Event::TournamentPlayerAdded(added) => {
                 let player = player_of(
@@ -352,13 +492,14 @@ impl TournamentContents {
                     &player,
                     Some((&added.slug, position(&added.order)?)),
                     &added.occurred_at,
+                    looking,
                 )
                 .await?;
             }
             Event::TournamentPlayerUpdated(_) | Event::TournamentPlayerUpdatedV2(_) => {
                 if let Some((id, details, at)) = player_updated(event) {
                     let player = player_of(id, &details)?;
-                    self.keep_player(stream, &player, None, at).await?;
+                    self.keep_player(stream, &player, None, at, looking).await?;
                 }
             }
             // An archived player is put last, and one restored keeps the order they were put
@@ -425,7 +566,12 @@ impl TournamentContents {
         clippy::too_many_lines,
         reason = "one arm for each kind of event, read best side by side"
     )]
-    async fn project_teams(&self, stream: &str, event: &Event) -> Result<(), Failure> {
+    async fn project_teams(
+        &self,
+        stream: &str,
+        event: &Event,
+        looking: &mut Looking,
+    ) -> Result<(), Failure> {
         match event {
             Event::TeamAdded(added) => {
                 let team = team_of(
@@ -441,6 +587,7 @@ impl TournamentContents {
                     &team,
                     Some(position(&added.order)?),
                     &added.occurred_at,
+                    looking,
                 )
                 .await?;
             }
@@ -453,7 +600,7 @@ impl TournamentContents {
                         flag: updated.flag.as_deref(),
                     },
                 )?;
-                self.keep_team(stream, &team, None, &updated.occurred_at)
+                self.keep_team(stream, &team, None, &updated.occurred_at, looking)
                     .await?;
             }
             Event::TeamArchived(archived) => {
@@ -503,10 +650,12 @@ impl TournamentContents {
                     },
                 )?;
                 self.keep_team_player(
+                    stream,
                     &added.team_id,
                     &player,
                     Some((&added.slug, position(&added.order)?)),
                     &added.occurred_at,
+                    looking,
                 )
                 .await?;
             }
@@ -519,8 +668,15 @@ impl TournamentContents {
                         world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
                     },
                 )?;
-                self.keep_team_player(&updated.team_id, &player, None, &updated.occurred_at)
-                    .await?;
+                self.keep_team_player(
+                    stream,
+                    &updated.team_id,
+                    &player,
+                    None,
+                    &updated.occurred_at,
+                    looking,
+                )
+                .await?;
             }
             // The same update, whoever caused it (`follow_world_ranking_rename.feature`).
             Event::TeamPlayerUpdatedV2(updated) => {
@@ -532,8 +688,15 @@ impl TournamentContents {
                         world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
                     },
                 )?;
-                self.keep_team_player(&updated.team_id, &player, None, &updated.occurred_at)
-                    .await?;
+                self.keep_team_player(
+                    stream,
+                    &updated.team_id,
+                    &player,
+                    None,
+                    &updated.occurred_at,
+                    looking,
+                )
+                .await?;
             }
             Event::TeamPlayerArchived(archived) => {
                 self.write_moved(
@@ -599,7 +762,9 @@ impl TournamentContents {
         team: &Team,
         position: Option<i64>,
         occurred_at: &str,
+        looking: &mut Looking,
     ) -> Result<(), Failure> {
+        let (name, short_name) = (team.name().to_string(), team.short_name().to_string());
         self.unit_of_work
             .write(
                 "insert into tournament_teams
@@ -611,14 +776,17 @@ impl TournamentContents {
                 &[
                     team.id().value().into(),
                     stream.into(),
-                    team.name().to_string().into(),
-                    team.short_name().to_string().into(),
+                    (&name).into(),
+                    (&short_name).into(),
                     position.unwrap_or(ORDER_STEP).into(),
                     millis_of(occurred_at)?.into(),
                     team.flag().map(ToString::to_string).into(),
                 ],
             )
             .await?;
+        looking
+            .teams
+            .insert(team.id().value().to_owned(), vec![short_name, name]);
         let mut connection = self.unit_of_work.connection_after_sending().await?;
         look_for_ids_again(connection.get(), None, Some(stream)).await?;
         Ok(())
@@ -629,38 +797,26 @@ impl TournamentContents {
     // their team are called, in the tournament's sport and country.
     async fn keep_team_player(
         &self,
+        stream: &str,
         team: &str,
         player: &TeamPlayer,
         added: Option<(&str, i64)>,
         occurred_at: &str,
+        looking: &mut Looking,
     ) -> Result<(), Failure> {
         let name = player.name().to_string();
-        let world_ranking_name = player
-            .world_ranking_name()
-            .map_or_else(|| name.clone(), ToString::to_string);
-        let mut connection = self.unit_of_work.connection_after_sending().await?;
-        let held: Option<(String, Option<String>, String, String)> = sqlx::query_as(
-            "select t.sport, t.country, m.short_name, m.name
-               from tournament_teams m
-               join tournaments t on t.tournament_id = m.tournament_id
-              where m.team_id = $1",
-        )
-        .bind(team)
-        .fetch_optional(&mut *connection.get())
-        .await?;
-        let (sport, country, called) = held.map_or((None, None, Vec::new()), |held| {
-            (Some(held.0), held.1, vec![held.2, held.3])
-        });
-        let (ac, gc) = world_ranking_ids_of(
-            connection.get(),
-            sport.as_deref(),
-            &world_ranking_name,
-            &called,
-            country.as_deref(),
-        )
-        .await?;
-        // Let go of, so that the write can be kept back.
-        drop(connection);
+        let world_ranking_name = team_player_ranked_as(player);
+        // In the sport and country of the tournament whose events these are, since a tournament's
+        // events name only its own teams.
+        let (ac, gc) = match looking.team_called(&self.unit_of_work, team).await? {
+            Some(called) => {
+                looking
+                    .ids_of(&self.unit_of_work, stream, &world_ranking_name, &called)
+                    .await?
+            }
+            // A team that is not kept is in no tournament, so has no sport to look in.
+            None => (None, None),
+        };
         self.unit_of_work
             .write(
                 "insert into tournament_team_players
@@ -1195,35 +1351,20 @@ impl TournamentContents {
         player: &TournamentPlayer,
         added: Option<(&str, i64)>,
         occurred_at: &str,
+        looking: &mut Looking,
     ) -> Result<(), Failure> {
         let name = player.name().to_string();
-        let world_ranking_name = player
-            .world_ranking_name()
-            .map_or_else(|| name.clone(), ToString::to_string);
+        let world_ranking_name = player_ranked_as(player);
         let represents: Vec<String> = player
             .representing()
             .map(str::to_owned)
             .into_iter()
             .collect();
-        let mut connection = self.unit_of_work.connection_after_sending().await?;
-        let held: Option<(String, Option<String>)> =
-            sqlx::query_as("select sport, country from tournaments where tournament_id = $1")
-                .bind(stream)
-                .fetch_optional(&mut *connection.get())
-                .await?;
-        let (sport, country) = held.map_or((None, None), |(sport, country)| (Some(sport), country));
-        let (ac, gc) = world_ranking_ids_of(
-            connection.get(),
-            sport.as_deref(),
-            &world_ranking_name,
-            &represents,
-            country.as_deref(),
-        )
-        .await?;
+        let (ac, gc) = looking
+            .ids_of(&self.unit_of_work, stream, &world_ranking_name, &represents)
+            .await?;
         // Every moment is never later than now, as a read model's moments never are, since an
         // event can say anything.
-        // Let go of, so that the write can be kept back.
-        drop(connection);
         self.unit_of_work
             .write(
                 "insert into tournament_players
@@ -1550,6 +1691,59 @@ impl Asked for TournamentContents {
             },
         })
     }
+}
+
+// The player a tournament's event adds or updates, and what it says they are: read before any of
+// the events is written as well as when each is, so that every name the world rankings are asked
+// for is known before the first player is kept (`Looking`).
+fn tournament_player_said(event: &Event) -> Option<(&str, TournamentPlayerDetails<'_>)> {
+    match event {
+        Event::TournamentPlayerAdded(added) => Some((
+            added.player_id.as_str(),
+            TournamentPlayerDetails {
+                name: &added.name,
+                representing: added.representing.as_deref(),
+                handicap: added.handicap.as_deref(),
+                flag: added.flag.as_deref(),
+                world_ranking_name: added.world_ranking_name.as_deref(),
+                world_ranking_player_id: added.world_ranking_player_id.as_deref(),
+            },
+        )),
+        _ => player_updated(event).map(|(id, details, _)| (id, details)),
+    }
+}
+
+// The same of a team's player.
+fn team_player_said(event: &Event) -> Option<(&str, TeamPlayerDetails<'_>)> {
+    let (id, name, world_ranking_name, world_ranking_player_id) = match event {
+        Event::TeamPlayerAdded(added) => (
+            &added.player_id,
+            &added.name,
+            &added.world_ranking_name,
+            &added.world_ranking_player_id,
+        ),
+        Event::TeamPlayerUpdated(updated) => (
+            &updated.player_id,
+            &updated.name,
+            &updated.world_ranking_name,
+            &updated.world_ranking_player_id,
+        ),
+        Event::TeamPlayerUpdatedV2(updated) => (
+            &updated.player_id,
+            &updated.name,
+            &updated.world_ranking_name,
+            &updated.world_ranking_player_id,
+        ),
+        _ => return None,
+    };
+    Some((
+        id.as_str(),
+        TeamPlayerDetails {
+            name,
+            world_ranking_name: world_ranking_name.as_deref(),
+            world_ranking_player_id: world_ranking_player_id.as_deref(),
+        },
+    ))
 }
 
 // Either version of a player's update, which differ only in whether an account caused it

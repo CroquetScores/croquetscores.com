@@ -188,7 +188,7 @@ Feature: The tournaments' read models keep when each row last changed
       When the read model is rebuilt from the events
       Then the standing row of "Sam Someone" was last changed at "2026-09-27T10:00:00.000Z"
 
-    Scenario: A rebuild gives a game the moment of the last event about it
+    Scenario: A rebuild gives a game the moment of the latest event about it
       Given a game is added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z"
       And the game added to "Block A" of "Spring Open" at "2026-09-27T10:00:00.000Z" is corrected at "2026-09-28T10:00:00.000Z"
       When the read model is rebuilt from the events
