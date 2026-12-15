@@ -20,6 +20,10 @@ Feature: Changing what a tournament's player is
   has. A player keeps their slug, so that a link to them still finds them,
   and an update that changes nothing records nothing.
 
+  An update says again the world ranking player the player is tied to, as a
+  player is added with one (`add_player.feature`), and one that says none
+  leaves them tied to nobody.
+
   A forgotten account changes nobody, and is refused with `Account.Forgotten`.
 
   The update says the player again as they are, but for what the scenario says
@@ -59,6 +63,11 @@ Feature: Changing what a tournament's player is
       Given the update gives the player the world ranking name "Samuel Someone"
       When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
       Then the player updated has the world ranking name "Samuel Someone"
+
+    Scenario: The player is tied to the world ranking player they were updated with
+      Given the update ties the player to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the reader signed in to the account for "organiser@example.com" updates the player "Sam Someone"
+      Then the player updated is tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
 
     Scenario: What the update does not change is kept
       Given the update has the player represent "Melbourne"

@@ -82,6 +82,14 @@ Feature: A tournament's teams are added and changed through the API
       When the players of the team "Hampshire" of "Spring Open" are listed to the caller
       Then the site lists the team player "Pat Player"
 
+    Scenario: A player added to a team with a world ranking player is tied to them
+      Given the association croquet players include "Samuel Someone"
+      And "organiser@example.com" has added the team "Hampshire" to "Spring Open"
+      And the caller is signed in as "organiser@example.com"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      When the player "Pat Player" is added to the team "Hampshire" of "Spring Open"
+      Then the player "Pat Player" of the team "Hampshire" of "Spring Open" is tied to the world ranking player "Samuel Someone"
+
     Scenario: A player with no name is refused with its code
       Given "organiser@example.com" has added the team "Hampshire" to "Spring Open"
       And the caller is signed in as "organiser@example.com"

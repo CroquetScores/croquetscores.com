@@ -280,10 +280,12 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-player-added                  | handicap              |
         | tournament-player-added                  | flag                  |
         | tournament-player-added                  | worldRankingName      |
+        | tournament-player-added                  | worldRankingPlayerId  |
         | tournament-player-updated                | representing          |
         | tournament-player-updated                | handicap              |
         | tournament-player-updated                | flag                  |
         | tournament-player-updated                | worldRankingName      |
+        | tournament-player-updated                | worldRankingPlayerId  |
         | tournament-block-added                   | maximumHoops          |
         | tournament-block-added                   | advantage             |
         | tournament-block-updated                 | maximumHoops          |
@@ -302,7 +304,9 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-team-added                    | flag                  |
         | tournament-team-updated                  | flag                  |
         | tournament-team-player-added             | worldRankingName      |
+        | tournament-team-player-added             | worldRankingPlayerId  |
         | tournament-team-player-updated           | worldRankingName      |
+        | tournament-team-player-updated           | worldRankingPlayerId  |
         | tournament-test-added                    | group                 |
         | tournament-test-added                    | maximumHoops          |
         | tournament-test-added                    | advantage             |
@@ -359,10 +363,12 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-player-added                  | handicap              |
         | tournament-player-added                  | flag                  |
         | tournament-player-added                  | worldRankingName      |
+        | tournament-player-added                  | worldRankingPlayerId  |
         | tournament-player-updated                | representing          |
         | tournament-player-updated                | handicap              |
         | tournament-player-updated                | flag                  |
         | tournament-player-updated                | worldRankingName      |
+        | tournament-player-updated                | worldRankingPlayerId  |
         | tournament-block-added                   | advantage             |
         | tournament-block-updated                 | advantage             |
         | tournament-knockout-added                | losersOfCompetitionId |
@@ -375,7 +381,9 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | tournament-team-added                    | flag                  |
         | tournament-team-updated                  | flag                  |
         | tournament-team-player-added             | worldRankingName      |
+        | tournament-team-player-added             | worldRankingPlayerId  |
         | tournament-team-player-updated           | worldRankingName      |
+        | tournament-team-player-updated           | worldRankingPlayerId  |
         | tournament-test-added                    | group                 |
         | tournament-test-added                    | advantage             |
         | tournament-test-updated                  | group                 |

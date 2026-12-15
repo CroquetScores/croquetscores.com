@@ -438,7 +438,7 @@ Feature: A player is added to a team, or changed, in a modal dialog
         | Bye / Bassett |
         | Bye Someone   |
 
-  Rule: The dialog offers the world ranking players and marks the world ranking name as the player dialog does
+  Rule: The dialog offers the world ranking players, ties the one chosen and marks the world ranking name as the player dialog does
 
     Scenario: Typing in the name offers the world ranking players
       Given the association croquet players include "Keith Aiton"
@@ -473,6 +473,36 @@ Feature: A player is added to a team, or changed, in a modal dialog
       And "Add Player" is pressed
       When "Kei" is typed as the "Name"
       Then "Name" offers "Keith Aiton" from "England"
+
+    Scenario: A world ranking name chosen is tied to the player chosen
+      Given the association croquet players include "Keith Aiton"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And "Add Player" is pressed
+      And "K. Aiton" is typed as the "Name"
+      And "Kei" is typed as the "World Ranking Player Name"
+      And "Keith Aiton" with no country is chosen as the "World Ranking Player Name"
+      When "Add" is pressed
+      Then the player "K. Aiton" of the team "Australia" of "Spring Tests" is tied to the world ranking player "Keith Aiton"
+
+    Scenario: A world ranking name typed ties nothing
+      Given the association croquet players include "Keith Aiton"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And "Add Player" is pressed
+      And "K. Aiton" is typed as the "Name"
+      And "Keith Aiton" is typed as the "World Ranking Player Name"
+      When "Add" is pressed
+      Then the player "K. Aiton" of the team "Australia" of "Spring Tests" is tied to no world ranking player
+
+    Scenario: A player renamed as another player is tied to nobody
+      Given the association croquet players include "Samuel Someone"
+      And the player is to have the world ranking name "Samuel Someone"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      And "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And the page of the team "Australia" in "Spring Tests" is open
+      And the name of the player "Sam Someone" is pressed
+      And "Alex Another" is typed as the "Name"
+      When "Save" is pressed
+      Then the player "Alex Another" of the team "Australia" of "Spring Tests" is tied to no world ranking player
 
   Rule: Every word the dialog says is in the reader's language
 

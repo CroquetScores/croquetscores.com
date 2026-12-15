@@ -10,7 +10,9 @@ Feature: Changing a team player's world ranking name alone
   scorer among them, is refused with `Tournament.NotAManagerOrRankingOfficer`.
   A blank world ranking name leaves the player known in the rankings by their
   name, which is kept as their world ranking name, and changing it to what it
-  is records nothing. A change refused records nothing either.
+  is records nothing. A change refused records nothing either. The change
+  ties the player to the world ranking player it gives, and to nobody where
+  it gives none, as a tournament player's does.
 
   The tournament, the team and the player are named by their ids. A tournament
   there is not is refused as `ChangeTeamPlayerWorldRankingName.NoSuchTournament`,
@@ -45,6 +47,11 @@ Feature: Changing a team player's world ranking name alone
     Scenario: A manager changes a team player's world ranking name
       When the reader signed in to the account for "organiser@example.com" changes the world ranking name of the team's player "Sam Someone"
       Then the team's player "Sam Someone" has the world ranking name "Samuel Someone"
+
+    Scenario: The change ties the team's player to the world ranking player it gives
+      Given the change ties the player to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the reader signed in to the account for "ranker@example.com" changes the world ranking name of the team's player "Sam Someone"
+      Then the team's player "Sam Someone" is tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
 
     Scenario: What a world ranking officer changes is recorded as theirs
       When the reader signed in to the account for "ranker@example.com" changes the world ranking name of the team's player "Sam Someone"

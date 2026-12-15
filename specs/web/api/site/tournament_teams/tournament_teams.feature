@@ -203,7 +203,8 @@ Feature: A tournament's teams, their players and their tests, through the websit
   Rule: A manager lists a team's players
 
     In the team's order, the archived among them, each with the name the world
-    rankings know them by and whether they have played, since a player who has
+    rankings know them by, the world ranking player they are tied to where
+    they are tied to one, and whether they have played, since a player who has
     cannot be archived.
 
     Scenario: A player is listed
@@ -215,6 +216,14 @@ Feature: A tournament's teams, their players and their tests, through the websit
       Given the caller is signed in as "organiser@example.com"
       When the players of the team "Australia" of "Spring Tests" are asked for
       Then the team's players listed hold "Sam Someone" before "Alex Another"
+
+    Scenario: A player says the world ranking player they are tied to
+      Given the association croquet players include "Samuel Someone"
+      And the player is to be tied to the world ranking player "Samuel Someone"
+      And "organiser@example.com" has added the player "Pat Third" to the team "Australia" of "Spring Tests"
+      And the caller is signed in as "organiser@example.com"
+      When the players of the team "Australia" of "Spring Tests" are asked for
+      Then the team's player "Pat Third" listed is tied to the world ranking player "Samuel Someone"
 
     Scenario: A player of another team is not listed
       Given the caller is signed in as "organiser@example.com"
@@ -317,13 +326,23 @@ Feature: A tournament's teams, their players and their tests, through the websit
 
   Rule: A manager or a world ranking officer changes the name the world rankings know a team's player by
 
-    That name alone is changed, and nothing else about the player.
+    That name alone is changed, and nothing else about the player, tied to
+    the world ranking player sent with it, as a tournament's player's is
+    (`tournament_players.feature`).
 
     Scenario: A manager changes it
       Given the caller is signed in as "organiser@example.com"
       And the world ranking name to set for a team's player is "Samuel Someone"
       When the world ranking name of the team's player "Sam Someone" of "Australia" in "Spring Tests" is changed
       Then the website accepts it
+
+    Scenario: The world ranking name is tied to the world ranking player sent with it
+      Given the association croquet players include "Samuel Someone"
+      And the caller is signed in as "organiser@example.com"
+      And the world ranking name to set for a team's player is "Samuel Someone"
+      And the world ranking player to tie it to is "Samuel Someone"
+      When the world ranking name of the team's player "Sam Someone" of "Australia" in "Spring Tests" is changed
+      Then the player "Sam Someone" of the team "Australia" of "Spring Tests" is tied to the world ranking player "Samuel Someone"
 
     Scenario: The new name is listed afterwards
       Given the caller is signed in as "organiser@example.com"

@@ -112,3 +112,20 @@ Feature: Changing a player in a team's world ranking name alone
       And the tournament is rebuilt from the stream
       When the world ranking name of the player "Sam Someone" of the team "Australia" is changed to "Samuel Someone"
       Then it is refused for breaking "Tournament.NoWorldRankings"
+
+  Rule: A team player's world ranking name changed alone is tied to the world ranking player the change gives, or to nobody
+
+    As a tournament's player's is (`change_world_ranking_name.feature`).
+
+    Scenario: A change with a world ranking player ties the player to them
+      Given the tournament is rebuilt from the stream
+      And the change ties the player to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      When the world ranking name of the player "Sam Someone" of the team "Australia" is changed to "Samuel Someone"
+      Then the team "Australia"'s player "Sam Someone" is tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+
+    Scenario: A change with no world ranking player leaves the player tied to nobody
+      Given the player is to be tied to the world ranking player "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
+      And the player "Alex Another" was added to the team "Australia"
+      And the tournament is rebuilt from the stream
+      When the world ranking name of the player "Alex Another" of the team "Australia" is changed to "Alexander Another"
+      Then the team "Australia"'s player "Alex Another" is tied to no world ranking player
