@@ -20,7 +20,11 @@ Feature: A block's summary ranks its players
   games and net hoops carry their sign, as "+9" and "-9", so that ahead and
   behind read as such down the column; none is "0". Where the block is played
   as Advantage Golf Croquet, net hoops are headed "Net SF%" in place, as they
-  are on the grid (`block.feature`).
+  are on the grid (`block.feature`). What a player carries forward into the
+  block is counted in these numbers, as in the grid's totals, and is not shown
+  apart from them: the grid shows it on its own (`block.feature`), and columns
+  of it here would make the table for a phone as wide as what it is there to
+  spare a phone from.
 
   The rows are the players ranked (`public_block_of_tournament.feature`): by the
   share of their decided matches they have won, and those level on that as the

@@ -5,7 +5,9 @@ Feature: Changing what a tournament's knockout is
   draw's to say (`knockout_draw.feature`), and everything else asked of an
   update is asked of a knockout as it is of a block, and is specified with
   updating a block (`update_block.feature`). This says it again only enough to
-  show that it holds for a knockout too.
+  show that it holds for a knockout too. Updating one as another kind is refused,
+  and making it another kind is a change of kind
+  (`change_competition_kind.feature`).
 
   A knockout's draw can be changed after games have been played in it, since
   a draw is often found to be wrong only once it is under way. What cannot be

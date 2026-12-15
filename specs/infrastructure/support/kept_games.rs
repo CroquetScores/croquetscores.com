@@ -16,6 +16,7 @@ use croquetscores_application::operations::tournaments::games_to_tell::{
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCounts;
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::competition::{
     Competition, CompetitionError, CompetitionId, CompetitionPlayerId, CompetitionType, GameId,
@@ -1839,6 +1840,67 @@ fn player_kept_as_withdrawn(world: &mut HeldTournaments, player: String) {
 #[then(expr = "the player {string} is kept as not withdrawn")]
 fn player_kept_as_not_withdrawn(world: &mut HeldTournaments, player: String) {
     assert!(!world.entry_kept(&player).withdrawn);
+}
+
+/// Has the player `player` in `competition` of `tournament` carry forward `wins` match wins.
+///
+/// # Panics
+///
+/// Where `player` was not entered in `competition` of `tournament`, either cannot be read from what
+/// it recorded, the competition refuses the change, or the read models do not take what it records.
+/// Otherwise never in practice: only where `Competition::change_carry_forward` does, and it says
+/// why it does not.
+#[given(expr = "the player {string} in {string} of {string} carries forward {int} match wins")]
+async fn carries_forward(
+    world: &mut HeldTournaments,
+    player: String,
+    competition: String,
+    tournament: String,
+    wins: u32,
+) {
+    let id = world.the_entry(&player, &competition, &tournament);
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            let counts = CarryForwardCounts {
+                match_wins: Some(f64::from(wins)),
+                ..CarryForwardCounts::default()
+            };
+            each.change_carry_forward(&id, counts, with.told, with.by, with.at)
+        })
+        .await;
+}
+
+/// Checks what the player `player` is kept as carrying forward in the count called `count`: the
+/// number `carried`, or nothing where it is "no".
+///
+/// # Panics
+///
+/// Where nothing has been read back yet, the entry of `player` is not kept, or another number is
+/// kept, or a number where nothing is wanted or nothing where one is.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(
+    regex = r#"^the player "([^"]*)" is kept carrying forward (\d+|no) (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
+)]
+fn kept_carrying_forward(
+    world: &mut HeldTournaments,
+    player: String,
+    carried: String,
+    count: String,
+) {
+    let kept = world.entry_kept(&player).carried;
+    let held = match count.as_str() {
+        "match wins" => kept.match_wins,
+        "match losses" => kept.match_losses,
+        "game wins" => kept.game_wins,
+        "game losses" => kept.game_losses,
+        "hoops for" => kept.hoops_for,
+        _ => kept.hoops_against,
+    };
+    let wanted = (carried != "no").then(|| carried.parse::<i64>().expect("a whole number"));
+    assert_eq!(held, wanted);
 }
 
 /// Checks the players kept as withdrawn are those `said` names, in that order.

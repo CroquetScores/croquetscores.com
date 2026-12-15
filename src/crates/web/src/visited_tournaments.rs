@@ -17,7 +17,7 @@ use axum::http::HeaderMap;
 use url::form_urlencoded;
 
 use crate::cookies::decoded_cookie_of;
-use crate::remembered_sorting::kept_for_a_year;
+use crate::remembered_sorting::{forgotten, kept_for_a_year};
 
 /// The name of the cookie the tournaments visited are kept in.
 pub const VISITED_COOKIE: &str = "visited";
@@ -64,8 +64,37 @@ pub fn visit_remembered(headers: &HeaderMap, address: &str) -> String {
             .filter(|each| each != address),
     );
     now.truncate(MOST_VISITED);
+    cookie_of(&now)
+}
+
+/// The cookie that remembers what the device whose request carried `headers` remembers, without
+/// the tournament at `address` (`visited_tournaments.feature`), the others in the order they were
+/// in. Nothing is put in its place: only five were kept, so one pushed out before is not known.
+///
+/// An address not remembered changes nothing, and is not refused: the list is the reader's own,
+/// and there is nothing in it to protect from them. The cookie is sent all the same, for the
+/// reason a visit sends it.
+#[must_use]
+pub fn visit_forgotten(headers: &HeaderMap, address: &str) -> String {
+    let now: Vec<String> = visited_of(headers)
+        .into_iter()
+        .filter(|each| each != address)
+        .collect();
+    cookie_of(&now)
+}
+
+// The cookie that remembers `now`, in that order. Where there is nothing to remember it is
+// forgotten rather than kept empty, so that a device that has removed all it visited is the same
+// as one that has visited nothing. That leaves aside the addresses of tournaments since archived
+// or gone, which the cookie still holds though the list does not show them: they are kept, since
+// telling them apart would mean asking the database on a request that otherwise asks it nothing,
+// and later visits push them out.
+fn cookie_of(now: &[String]) -> String {
+    if now.is_empty() {
+        return forgotten(VISITED_COOKIE);
+    }
     let mut written = form_urlencoded::Serializer::new(String::new());
-    for each in &now {
+    for each in now {
         written.append_pair(FIELD, each);
     }
     kept_for_a_year(VISITED_COOKIE, &written.finish())

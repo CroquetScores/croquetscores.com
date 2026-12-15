@@ -517,8 +517,19 @@ impl Projection<Event> for CompetitionGames {
 }
 
 // An entry, then what it carries forward: match wins and losses, game wins and losses, and hoops
-// for and against.
-type EntryRow = (String, String, i32, bool, i32, i32, i32, i32, i32, i32);
+// for and against, each null where it was never carried.
+type EntryRow = (
+    String,
+    String,
+    i32,
+    bool,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+    Option<i32>,
+);
 
 type GameRow = (
     String,
@@ -566,7 +577,8 @@ fn game_kept(
     })
 }
 
-// The counts carried forward are kept as small numbers and told as the domain counts them.
+// The counts carried forward are kept as small numbers and told as the domain counts them, a
+// count never carried as nothing rather than 0, which the domain keeps apart.
 fn entry_kept(
     (
         id,
@@ -587,12 +599,12 @@ fn entry_kept(
         order: i64::from(order),
         withdrawn,
         carried: Carried {
-            match_wins: i64::from(match_wins),
-            match_losses: i64::from(match_losses),
-            game_wins: i64::from(game_wins),
-            game_losses: i64::from(game_losses),
-            hoops_for: i64::from(hoops_for),
-            hoops_against: i64::from(hoops_against),
+            match_wins: match_wins.map(i64::from),
+            match_losses: match_losses.map(i64::from),
+            game_wins: game_wins.map(i64::from),
+            game_losses: game_losses.map(i64::from),
+            hoops_for: hoops_for.map(i64::from),
+            hoops_against: hoops_against.map(i64::from),
         },
     }
 }
@@ -615,9 +627,8 @@ impl Asked for CompetitionGames {
         .await?;
         let entries: Vec<EntryRow> = sqlx::query_as(
             "select entry_id, tournament_player_id, position, withdrawn,
-                    coalesce(carry_match_wins, 0), coalesce(carry_match_losses, 0),
-                    coalesce(carry_game_wins, 0), coalesce(carry_game_losses, 0),
-                    coalesce(carry_hoops_for, 0), coalesce(carry_hoops_against, 0)
+                    carry_match_wins, carry_match_losses, carry_game_wins, carry_game_losses,
+                    carry_hoops_for, carry_hoops_against
                from competition_entries where competition_id = $1
               order by position",
         )

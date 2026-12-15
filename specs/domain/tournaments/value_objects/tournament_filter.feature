@@ -102,6 +102,20 @@ Feature: Which tournaments a reader asks to see
       When the filter is made
       Then it filters by the region "mt"
 
+  Rule: A code a region was once known by filters by the region it is part of now
+
+    A region chosen is kept in the address of the page that lists by it, so a
+    link made when Spain's regions were its provinces still says a province.
+    It finds the community the province is in, as a tournament recorded in
+    the province does (`countries.feature`), so the link lists what is played
+    there rather than being refused.
+
+    Scenario: A province of Spain filters by the community it is in
+      Given the country "es"
+      And the region "sev"
+      When the filter is made
+      Then it filters by the region "and"
+
   Rule: A sport is one the website offers
 
     Scenario Outline: A sport the website offers is filtered by

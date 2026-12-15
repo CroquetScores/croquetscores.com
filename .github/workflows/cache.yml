@@ -1,0 +1,88 @@
+name: Cache
+
+# The dependencies CI builds, built on main and kept for its runs to start from. A pull request's
+# run can read the caches of main, and of its own branch, and not those of another pull request,
+# so a cache is only of use to every pull request when it is saved here. CI saves no build of its
+# own, only playwright-rs's driver and browser where it finds none (ci.yml). Run on each merge to main, since a merge that changes Cargo.lock changes the key a
+# run looks for, and on request, from the Actions page.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# As ci.yml sets it: the variables cargo is given are part of a cache's key, so a cache saved
+# under others would not be found.
+env:
+  CARGO_INCREMENTAL: 0
+
+# One run at a time, the last: an older one saves nothing the newer will not.
+concurrency:
+  group: cache
+  cancel-in-progress: true
+
+jobs:
+  # What the check job of ci.yml builds, by the same command, so that it is the same build.
+  clippy:
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: rustup show active-toolchain
+        working-directory: src
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src -> target
+          shared-key: clippy
+
+      - run: cargo clippy --all-targets --locked -- -D warnings
+        working-directory: src
+
+  # What the web-build job of ci.yml builds, whose dependencies are nearly all of those of the
+  # specs job too, and the driver and browser of playwright-rs, which its shards run.
+  test:
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: rustup show active-toolchain
+        working-directory: src
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/playwright-rust
+            ~/.cache/ms-playwright
+          key: playwright-rust-${{ hashFiles('src/Cargo.lock') }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src -> target
+          shared-key: test
+
+      # As in ci.yml.
+      - run: compgen -G "$HOME/.cache/playwright-rust/*/playwright-*/" > /dev/null || cargo clean --package playwright-rs
+        working-directory: src
+
+      - run: cargo test --locked --no-run --test web
+        working-directory: src
+
+      - run: cargo build --locked --bins --package croquetscores-web --package croquetscores-infrastructure
+        working-directory: src
+
+      - run: |
+          drivers=(~/.cache/playwright-rust/*/playwright-*/)
+          driver=${drivers[0]}
+          "${driver}node" "${driver}package/cli.js" install chromium

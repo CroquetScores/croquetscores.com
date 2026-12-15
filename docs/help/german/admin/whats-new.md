@@ -6,6 +6,8 @@
 
 ### Wettbewerbe
 
+- **Die Art eines Wettbewerbs lässt sich ändern, bis ein Spiel darin gespeichert ist.** **Bearbeiten** fragt jetzt nach der Art, sodass aus einem Block, einem K.-o.-Turnier oder einem Schweizer System jede der anderen mit ihrer neuen Gestalt gemacht werden kann, statt ihn zu archivieren und neu hinzuzufügen. Sobald ein Spiel darin gespeichert ist, wird die Änderung abgelehnt. Die Art eines Verlierer-K.-o.-Turniers wird nicht angeboten.
+
 - **Nach einem Walkover wird gefragt, wie auch immer er geschrieben ist.** „wo“, „walkover“, „walk over“ und „walk-over“ in einem Ergebnis öffnen jetzt den Dialog, der fragt, ob der Gegner zurückgezogen werden soll, so wie „w/o“. Es sind die englischen Wörter, nach denen die Website sucht. Wörter, die die Buchstaben nur enthalten, wie „two“ oder „won“, tun das nicht.
 
 - **Der Reiter Ergebnisse zeigt auf dem Handy den Stift von Bearbeiten und den Papierkorb von Archivieren.** Die Schaltflächen wurden als leere Kästchen gezeichnet.

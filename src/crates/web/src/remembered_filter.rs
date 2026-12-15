@@ -39,18 +39,21 @@ pub struct Filter {
     pub sport: Option<String>,
 }
 
-/// Whether `region` is a region of the country whose code is `country`: a region is only a region
-/// of the country it is in.
+/// The code of the region of the country whose code is `country` that `region` finds, or nothing
+/// where it finds none: a region is only a region of the country it is in. It is the region's
+/// code now, so that a code it was once known by, a Spanish province's kept on a device or in a
+/// link, is shown chosen as the community it is part of, which is what the list is narrowed to.
 ///
 /// # Panics
 ///
 /// Where the domain's tables of countries are at fault, as `Countries::there_are` says, which is
 /// never so in practice.
 #[must_use]
-pub fn is_region_of(country: Option<&str>, region: &str) -> bool {
+pub fn region_of(country: Option<&str>, region: &str) -> Option<String> {
     country
         .and_then(|code| Countries::there_are().find(code))
-        .is_some_and(|country| country.find_region(region).is_some())
+        .and_then(|country| country.find_region(region))
+        .map(|found| found.code().to_owned())
 }
 
 // `chosen` less whatever `website` cannot mean by it: a country, region or sport it does not offer
@@ -68,7 +71,7 @@ fn meaningful(website: Website, chosen: Filter) -> Filter {
     });
     let region = chosen
         .region
-        .filter(|region| is_region_of(country.as_deref(), region));
+        .and_then(|region| region_of(country.as_deref(), &region));
     Filter {
         country,
         region,
