@@ -816,6 +816,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.hover.competitionPlayers.add", "Ielikt izvēlēto spēlētāju šajās sacensībās"),
     ("admin.hover.competitionPlayers.up", "Pārvietot šo spēlētāju augstāk sarakstā"),
     ("admin.hover.competitionPlayers.down", "Pārvietot šo spēlētāju zemāk sarakstā"),
+    ("admin.hover.competitionPlayers.drag", "Velciet, lai noliktu šo spēlētāju citā vietā"),
     ("admin.hover.competitionPlayers.remove", "Izņemt šo spēlētāju no sacensībām"),
     ("admin.hover.competitionPlayers.withdraw", "Izstādīt šo spēlētāju no sacensībām"),
     ("admin.hover.competitionPlayers.unwithdraw", "Ielikt šo izstājušos spēlētāju atpakaļ sacensībās"),

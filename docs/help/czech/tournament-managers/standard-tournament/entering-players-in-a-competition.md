@@ -42,7 +42,7 @@ Hráči pavouka poražených se nepřidávají ručně. Dosazují se podle toho,
 
 ## Pořadí
 
-Hráči jsou vypsáni v pořadí soutěže, podle kterého se losuje pavouk a podle kterého je blok vypsán na své veřejné stránce. **Nahoru** a **Dolů** posunou hráče o jedno místo.
+Hráči jsou vypsáni v pořadí soutěže, podle kterého se losuje pavouk a podle kterého je blok vypsán na své veřejné stránce. **Nahoru** a **Dolů** posunou hráče o jedno místo. Chcete-li hráče posunout o několik míst najednou, přetáhněte ho myší nebo prstem za úchyt na začátku jeho řádku, ⠿, a pusťte ho tam, kam má jít. Puštění tam, kde začal, nebo stisknutí klávesy Escape nikoho neposune. Bye se přetahuje jako hráč; odstoupivšího hráče přetáhnout nelze.
 
 ## Převod výsledků {#carry-forward}
 

@@ -75,7 +75,7 @@ Sagt den Wettbewerb und `players`, jeden Spieler und jedes Freilos in der Reihen
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Sagt den Wettbewerb und `standings`: für jeden Spieler `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (oder `null`) und `shared`, ob der Platz geteilt wird. Ein Block fügt `lost`, `gamesWon` und `netGames` hinzu, die ein Schweizer System nicht sagt.
+Sagt den Wettbewerb und `standings`: für jeden Spieler `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (oder `null`) und `shared`, ob der Platz geteilt wird. Ein Block fügt `lost`, `gamesWon` und `netGames` hinzu, und `displayOrder`, die Zeile der Tabelle des Blocks, in der der Spieler steht, die erste ist 1; nichts davon sagt ein Schweizer System.
 
 ## Die Spiele eines Wettbewerbs {#games}
 

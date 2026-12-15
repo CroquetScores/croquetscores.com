@@ -385,6 +385,35 @@ fn no_net_games(world: &mut Accounts, name: String) {
     assert_eq!(world.line_of(&name).net_games, None);
 }
 
+/// Checks the row of the block's grid a line of the standings answered says the player is in.
+///
+/// # Panics
+///
+/// Where no standings were answered, they have no line called `name`, or it says another row, or
+/// none.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the line of {string} is {int} in the block's order")]
+fn in_the_blocks_order(world: &mut Accounts, name: String, row: i64) {
+    assert_eq!(world.line_of(&name).display_order, Some(row));
+}
+
+/// Checks a line of the standings answered says nothing of the row of a grid.
+///
+/// # Panics
+///
+/// Where no standings were answered, they have no line called `name`, or it says a row.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the line of {string} says nothing of the block's order")]
+fn nothing_of_the_blocks_order(world: &mut Accounts, name: String) {
+    assert_eq!(world.line_of(&name).display_order, None);
+}
+
 /// Checks the place of a line of the standings answered.
 ///
 /// # Panics

@@ -75,7 +75,7 @@
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Λέει το αγώνισμα και τα `standings`: για κάθε παίκτη `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (ή `null`) και `shared`, αν η θέση μοιράζεται. Ένα μπλοκ προσθέτει `lost`, `gamesWon` και `netGames`, που ένα ελβετικό δεν λέει.
+Λέει το αγώνισμα και τα `standings`: για κάθε παίκτη `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (ή `null`) και `shared`, αν η θέση μοιράζεται. Ένα μπλοκ προσθέτει `lost`, `gamesWon` και `netGames`, και `displayOrder`, τη γραμμή του πίνακα του μπλοκ όπου βρίσκεται ο παίκτης, με την πρώτη να είναι 1· τίποτα από αυτά δεν λέει ένα ελβετικό.
 
 ## Τα παιχνίδια ενός αγωνίσματος {#games}
 

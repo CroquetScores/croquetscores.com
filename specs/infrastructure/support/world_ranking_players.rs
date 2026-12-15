@@ -797,9 +797,10 @@ async fn a_player_of_a_tournament(
     let tournament = format!("tournament/{}", uuid::Uuid::new_v4());
     sqlx::query(
         "insert into tournaments
-           (tournament_id, website, name, starts, finishes, address, country, sport, changed_at)
+           (tournament_id, website, name, starts, finishes, address, country, sport, changed_at,
+            created_at)
          values ($1, 'croquetscores.com', 'A Tournament', '2026-10-03', '2026-10-04',
-                 'Somewhere', $2, $3, now())",
+                 'Somewhere', $2, $3, now(), now())",
     )
     .bind(&tournament)
     .bind(&country)

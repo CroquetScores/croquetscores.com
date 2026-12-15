@@ -75,7 +75,7 @@ Sier konkurransen og `players`, hver spiller og bye i konkurransens rekkefølge,
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Sier konkurransen og `standings`: for hver spiller `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (eller `null`) og `shared`, om plasseringen deles. En blokk legger til `lost`, `gamesWon` og `netGames`, som en sveitsisk ikke sier.
+Sier konkurransen og `standings`: for hver spiller `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (eller `null`) og `shared`, om plasseringen deles. En blokk legger til `lost`, `gamesWon` og `netGames`, og `displayOrder`, raden i blokkens tabell spilleren står i, der den første er 1; ingenting av dette sier en sveitsisk.
 
 ## En konkurranses partier {#games}
 

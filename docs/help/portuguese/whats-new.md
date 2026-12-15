@@ -1,5 +1,11 @@
 # Novidades
 
+## Lançado em 2026-12-15
+
+### Para desenvolvedores de aplicativos
+
+- **A classificação de um bloco diz em que linha da sua grelha está cada jogador,** como `displayOrder`, sendo a primeira 1, para que um aplicativo possa dispor os jogadores como a página do bloco. A classificação continua na ordem das posições.
+
 ## Lançado em 2026-12-14
 
 - **O site foi convertido de TypeScript para Rust, para um melhor desempenho.**

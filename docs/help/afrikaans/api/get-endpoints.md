@@ -75,7 +75,7 @@ Sê die kompetisie, en `players`, elke speler en bye in die kompetisie se volgor
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Sê die kompetisie, en `standings`: vir elke speler `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (of `null`) en `shared`, of die posisie gedeel word. 'n Blok voeg `lost`, `gamesWon` en `netGames` by, wat 'n Switserse kompetisie nie sê nie.
+Sê die kompetisie, en `standings`: vir elke speler `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (of `null`) en `shared`, of die posisie gedeel word. 'n Blok voeg `lost`, `gamesWon` en `netGames` by, en `displayOrder`, die ry van die blok se rooster waarin die speler is, die eerste synde 1, waarvan 'n Switserse kompetisie niks sê nie.
 
 ## 'n Kompetisie se spelle {#games}
 

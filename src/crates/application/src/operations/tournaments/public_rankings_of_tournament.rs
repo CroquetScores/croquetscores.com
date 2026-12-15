@@ -388,6 +388,7 @@ fn winner_of_block(
             &kept.games,
             best_of,
             TieBreak::from_str(tie_break).map_err(as_refusal)?,
+            competition.advantage,
         )?),
         _ => None,
     };

@@ -393,24 +393,25 @@ async fn the_standings_list(world: &mut WebWorld, first: String, second: String)
 
 // Each said as one step, by what it says and the field it reads.
 #[then(
-    regex = r#"^the standing of "([^"]*)" says (their place is|they have played|they have won|they have lost|their net games are|their net hoops are) (-?\d+)( games)?$"#
+    regex = r#"^the standing of "([^"]*)" says (their place is|they have played|they have won|they have lost|their net games are|their net hoops are|they are) (-?\d+)( games| in the block's order)?$"#
 )]
 async fn the_standing_says(
     world: &mut WebWorld,
     name: String,
     said: String,
     value: i64,
-    games: String,
+    after: String,
 ) {
-    let field = match (said.as_str(), games.is_empty()) {
-        ("their place is", true) => "position",
-        ("they have played", true) => "played",
-        ("they have won", true) => "won",
-        ("they have lost", true) => "lost",
-        ("they have won", false) => "gamesWon",
-        ("their net games are", true) => "netGames",
-        ("their net hoops are", true) => "netHoops",
-        _ => panic!("No step says the standing of {name} says {said} {value}{games}."),
+    let field = match (said.as_str(), after.as_str()) {
+        ("their place is", "") => "position",
+        ("they have played", "") => "played",
+        ("they have won", "") => "won",
+        ("they have lost", "") => "lost",
+        ("they have won", " games") => "gamesWon",
+        ("their net games are", "") => "netGames",
+        ("their net hoops are", "") => "netHoops",
+        ("they are", " in the block's order") => "displayOrder",
+        _ => panic!("No step says the standing of {name} says {said} {value}{after}."),
     };
     assert_eq!(standing_of(world, &name).get(field), Some(&json!(value)));
 }
@@ -453,6 +454,11 @@ async fn the_standing_says_nothing_of_matches_lost(world: &mut WebWorld, name: S
 #[then(expr = "the standing of {string} says nothing of net games")]
 async fn the_standing_says_nothing_of_net_games(world: &mut WebWorld, name: String) {
     assert_eq!(standing_of(world, &name).get("netGames"), None);
+}
+
+#[then(expr = "the standing of {string} says nothing of the block's order")]
+async fn the_standing_says_nothing_of_the_blocks_order(world: &mut WebWorld, name: String) {
+    assert_eq!(standing_of(world, &name).get("displayOrder"), None);
 }
 
 #[then(expr = "the standing of {string} names them by the id the tournament keeps them by")]

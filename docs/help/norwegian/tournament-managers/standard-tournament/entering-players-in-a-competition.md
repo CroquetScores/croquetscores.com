@@ -42,7 +42,7 @@ Spillerne i en taperutslagning meldes ikke på for hånd. De settes inn etter hv
 
 ## Rekkefølge
 
-Spillerne står i konkurransens rekkefølge, som er rekkefølgen en utslagning trekkes i og en blokk står i på sin offentlige side. **Opp** og **Ned** flytter en spiller ett sted.
+Spillerne står i konkurransens rekkefølge, som er rekkefølgen en utslagning trekkes i og en blokk står i på sin offentlige side. **Opp** og **Ned** flytter en spiller ett sted. For å flytte en spiller flere plasser på én gang, dra spilleren i håndtaket først i raden, ⠿, med mus eller finger, og slipp der spilleren skal stå. Slipper du der spilleren begynte, eller trykker Escape, flyttes ingen. En bye dras som en spiller; en spiller som har trukket seg, kan ikke dras.
 
 ## Å føre videre {#carry-forward}
 

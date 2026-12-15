@@ -28,6 +28,8 @@ pub struct CompetitionToRank {
     /// A block's tie break, by its code; nothing where its rules are not kept yet, and for any other
     /// competition.
     pub tie_break: Option<String>,
+    /// Whether it is played as Advantage Golf Croquet, whose block counts no hoops carried forward.
+    pub advantage: bool,
 }
 
 /// What the rankings of a tournament are made of, besides its games and what its pages say of it.

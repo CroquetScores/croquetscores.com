@@ -1,5 +1,11 @@
 # Kas jauns
 
+## Izlaists 2026-12-15
+
+### Lietotņu izstrādātājiem
+
+- **Grupas kopvērtējums saka, kurā tās tabulas rindā ir katrs spēlētājs,** kā `displayOrder`, pirmā ir 1, lai lietotne varētu izkārtot spēlētājus tāpat kā grupas lapa. Kopvērtējums joprojām ir vietu secībā.
+
 ## Izlaists 2026-12-14
 
 - **Vietne ir pārveidota no TypeScript uz Rust, lai tā darbotos labāk.**

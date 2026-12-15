@@ -42,7 +42,7 @@ Zaudētāju izslēgšanas turnīra spēlētāji netiek ievadīti ar roku. Tie ti
 
 ## Kārtība
 
-Spēlētāji tiek uzskaitīti sacensību kārtībā, kādā tiek veikta izslēgšanas turnīra izloze un kādā grupa tiek uzskaitīta savā publiskajā lapā. **Uz augšu** un **Uz leju** pārvieto spēlētāju par vienu vietu.
+Spēlētāji tiek uzskaitīti sacensību kārtībā, kādā tiek veikta izslēgšanas turnīra izloze un kādā grupa tiek uzskaitīta savā publiskajā lapā. **Uz augšu** un **Uz leju** pārvieto spēlētāju par vienu vietu. Lai pārvietotu spēlētāju par vairākām vietām uzreiz, velciet viņu ar peli vai pirkstu aiz roktura rindas sākumā, ⠿, un atlaidiet tur, kur viņam jānonāk. Atlaižot tur, kur sāka, vai nospiežot Escape, neviens netiek pārvietots. Bye tiek vilkts tāpat kā spēlētājs; izstājies spēlētājs nevar tikt vilkts.
 
 ## Pārnese {#carry-forward}
 

@@ -56,6 +56,10 @@ path = "src/bin/rebuild_read_models.rs"
 name = "croquetscores-summarise-log"
 path = "src/bin/summarise_log.rs"
 
+[[bin]]
+name = "croquetscores-email-tournaments-added"
+path = "src/bin/email_tournaments_added.rs"
+
 [[test]]
 name = "address_to_log"
 path = "../../../specs/web-units/address_to_log.steps.rs"

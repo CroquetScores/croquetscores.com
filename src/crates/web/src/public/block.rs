@@ -44,6 +44,30 @@ pub fn initials_of(name: &str) -> String {
     )
 }
 
+// The words an Advantage block's last total is headed by.
+const NET_SF: &str = "block.netSf";
+
+// Whether a carry forward has a column beside `total`. An Advantage block's net SF% is percentage
+// points, which no count of a carry forward adds to: hoops carried forward count for nothing in it
+// (`public_block_of_tournament.feature`), so it has none.
+fn carried_into(total: &Total) -> bool {
+    total.word != NET_SF
+}
+
+// What of a player's carry forward the grid can show: in an Advantage block, nothing of the hoops,
+// which have no column, so that hoops alone carried forward do not show the group.
+fn shown_carried(carried: &Carried, advantage: bool) -> Carried {
+    if advantage {
+        Carried {
+            hoops_for: None,
+            hoops_against: None,
+            ..*carried
+        }
+    } else {
+        *carried
+    }
+}
+
 // A total of a player's, with the words it is headed by, and what a carry forward adds to it.
 // The two are one list so that the carried columns cannot come to be headed, or ordered, other
 // than the totals they are read beside.
@@ -64,36 +88,38 @@ fn net(more: Option<i64>, less: Option<i64>) -> Option<i64> {
 }
 
 // A player's totals. Where each match is a single game a game won is a match won, so the old
-// site's wins and net hoops are all there is to say; otherwise matches decide a block before
-// games, and games before hoops, and the totals are in that order. An Advantage block's net hoops
-// are the same sum, of percentage points, and are called so.
-fn totals_of(best_of: u32, advantage: bool) -> Vec<Total> {
+// site's wins and net hoops are all there is to say, unless `matches_apart`: a carry forward's
+// match wins and game wins are given apart, and the placings count the match wins, so where they
+// differ the matches are shown before the wins to say why the players are placed as they are.
+// Otherwise matches decide a block before games, and games before hoops, and the totals are in
+// that order. An Advantage block's net hoops are the same sum, of percentage points, and are
+// called so.
+fn totals_of(best_of: u32, advantage: bool, matches_apart: bool) -> Vec<Total> {
     let net_hoops = Total {
-        word: if advantage {
-            "block.netSf"
-        } else {
-            "block.netHoops"
-        },
+        word: if advantage { NET_SF } else { "block.netHoops" },
         of: |player| player.net_hoops,
         carried: |carried| net(carried.hoops_for, carried.hoops_against),
     };
+    let matches = Total {
+        word: "block.matches",
+        of: |player| player.matches_won,
+        carried: |carried| carried.match_wins,
+    };
     if best_of == 1 {
-        vec![
-            // The total is the games won, so what is carried into it is the game wins.
-            Total {
-                word: "block.wins",
-                of: |player| player.games_won,
-                carried: |carried| carried.game_wins,
-            },
-            net_hoops,
-        ]
+        // The total is the games won, so what is carried into it is the game wins.
+        let wins = Total {
+            word: "block.wins",
+            of: |player| player.games_won,
+            carried: |carried| carried.game_wins,
+        };
+        if matches_apart {
+            vec![matches, wins, net_hoops]
+        } else {
+            vec![wins, net_hoops]
+        }
     } else {
         vec![
-            Total {
-                word: "block.matches",
-                of: |player| player.matches_won,
-                carried: |carried| carried.match_wins,
-            },
+            matches,
             Total {
                 word: "block.netGames",
                 of: |player| player.net_games,
@@ -209,13 +235,20 @@ fn score_in(game: &GameOfBlock, player: &str, speaking: &Speaking<'_>) -> String
 pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> String {
     let nothing = HashMap::new();
     let say = |key: &str| speaking.say(key, &nothing);
-    let totals = totals_of(asked.block.best_of, asked.block.advantage);
+    // A withdrawn player's carry forward is counted here too, as it is in whether the group is
+    // shown, so that the carry forward the grid shows is all that was given. A count never carried
+    // is taken as 0, as the totals take it, so match wins of 0 and no game wins are not apart.
+    let matches_apart = asked.players.iter().any(|player| {
+        let counted = player.carried.counted();
+        counted.match_wins != counted.game_wins
+    });
+    let totals = totals_of(asked.block.best_of, asked.block.advantage, matches_apart);
     // A withdrawn player's carry forward counts for nothing, but it was given, and is shown struck
     // through, so it is enough to show the group.
     let anybody_carries = asked
         .players
         .iter()
-        .any(|player| player.carried.carries_anything());
+        .any(|player| shown_carried(&player.carried, asked.block.advantage).carries_anything());
     let heading: Vec<String> = asked
         .players
         .iter()
@@ -235,6 +268,7 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
     let carried_headings: Vec<String> = if anybody_carries {
         totals
             .iter()
+            .filter(|total| carried_into(total))
             .map(|total| {
                 let word = say(total.word);
                 format!(
@@ -262,7 +296,7 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
               </tr>
 "#,
             above(1 + asked.players.len()),
-            totals.len(),
+            carried_headings.len(),
             escape(&say("block.carryForward")),
             above(totals.len() + 1)
         )
@@ -377,6 +411,7 @@ fn row(
     let carried: Vec<String> = if anybody_carries {
         totals
             .iter()
+            .filter(|total| carried_into(total))
             .map(|total| {
                 format!(
                     r#"                <td class="block-grid-carried"{struck}>{}</td>"#,

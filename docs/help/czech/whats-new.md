@@ -1,5 +1,11 @@
 # Co je nového
 
+## Vydáno 2026-12-15
+
+### Pro vývojáře aplikací
+
+- **Pořadí bloku říká, ve kterém řádku jeho tabulky každý hráč je,** jako `displayOrder`, přičemž první je 1, aby aplikace mohla hráče rozložit tak jako stránka bloku. Pořadí je stále seřazeno podle umístění.
+
 ## Vydáno 2026-12-14
 
 - **Web byl převeden z TypeScriptu do Rustu kvůli lepšímu výkonu.**

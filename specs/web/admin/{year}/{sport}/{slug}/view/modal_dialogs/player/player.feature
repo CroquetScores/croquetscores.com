@@ -53,8 +53,12 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
   as they are typed, the players the world rankings know for the tournament's
   sport whose names the typing may be the start of
   (`world_ranking_players_matching.feature`), so that a manager can take a
-  player's name as the rankings spell it rather than typing it out. Choosing one
-  fills the field as typing it would, and the world ranking name follows a name
+  player's name as the rankings spell it rather than typing it out. Each is
+  offered with the country they are from, named in the reader's language, since
+  two golf croquet players of one name are two players and their countries are
+  all that tells them apart; an association croquet player the site knows no
+  country for yet is offered by their name alone. Choosing one fills the field
+  with their name as typing it would, and the world ranking name follows a name
   chosen as it follows one typed.
 
   Beside the world ranking name is a tick where the world rankings know it,
@@ -974,6 +978,71 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
       And "Add Player" is pressed
       When "Kei" is typed as the "Name"
       Then "Name" does not offer "Keith Aiton"
+
+  Rule: Each world ranking player is offered with their country, named in the reader's language
+
+    The country is named, as a flag is, and not given as the site's code for
+    it, since a manager tells two players apart by where they are from and not
+    by a code. Choosing a player fills the field with their name alone: the
+    country is for telling them apart, and is no part of a name.
+
+    Scenario: A golf croquet player is offered with their country
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Bil" is typed as the "Name"
+      Then "Name" offers "Bill Arliss" from "Wales"
+
+    Scenario: Two golf croquet players of one name are offered as two
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "england"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Bil" is typed as the "Name"
+      Then "Name" offers "Bill Arliss" from "England"
+      And "Name" offers "Bill Arliss" from "Wales"
+
+    Scenario: The world ranking name offers each player with their country
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Bil" is typed as the "World Ranking Player Name"
+      Then "World Ranking Player Name" offers "Bill Arliss" from "Wales"
+
+    Scenario: An association croquet player with a country is offered with it
+      Given the association croquet players include "Keith Aiton" from "england"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Kei" is typed as the "Name"
+      Then "Name" offers "Keith Aiton" from "England"
+
+    Scenario: An association croquet player with no country yet is offered by their name alone
+      Given the association croquet players include "Keith Aiton"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      When "Kei" is typed as the "Name"
+      Then "Name" offers "Keith Aiton" with no country
+
+    Scenario: The country is named in the reader's language
+      Given a browser that asks for "es"
+      And the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And the way to add a player is pressed
+      When "Bil" is typed into the player's name
+      Then the player's name offers "Bill Arliss" from "Gales"
+
+    Scenario: Choosing a player fills the field with their name alone
+      Given the tournament "Spring Open" is for the sport "gc"
+      And the golf croquet players include "Bill Arliss" from "wales"
+      And the page of "Spring Open" is open
+      And "Add Player" is pressed
+      And "Bil" is typed as the "Name"
+      When "Bill Arliss" from "Wales" is chosen as the "Name"
+      Then "Name" says "Bill Arliss"
 
   Rule: What the player represents offers what players have been added representing as it is typed
 

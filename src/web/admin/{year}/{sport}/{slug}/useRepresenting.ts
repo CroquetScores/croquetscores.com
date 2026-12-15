@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-import type { Matching } from "./WorldRankingPlayers.js";
-
 // How long typing must pause before what was typed is asked, as it is for the
 // world ranking players, so that a club typed at speed is asked once or twice
 // rather than once a letter.
@@ -15,14 +13,12 @@ const FEWEST_CHARACTERS = 2;
  * What players have been added representing that `typed` may be the start of
  * (player.feature): the answer for what was typed last, kept while what is
  * typed now is asked, so that the offers do not blink out with every letter.
- * Shaped as the world ranking players are so that the same `Offers` shows it;
- * `known` says nothing here, since nothing is marked for what is represented.
  */
 export const useRepresenting = (
   typed: string,
   asking: boolean,
-): Matching | undefined => {
-  const [offered, setOffered] = useState<Matching | undefined>();
+): readonly string[] | undefined => {
+  const [offered, setOffered] = useState<readonly string[] | undefined>();
   useEffect(() => {
     // What was offered for what was typed before is no answer for what is
     // typed after the field has been emptied or left, so it is not kept to be
@@ -53,11 +49,7 @@ export const useRepresenting = (
         .catch(() => undefined)
         .then((representing) => {
           if (current) {
-            setOffered(
-              representing === undefined
-                ? undefined
-                : { players: representing, known: false },
-            );
+            setOffered(representing);
           }
         });
     }, PAUSE_MILLISECONDS);
@@ -83,11 +75,11 @@ export const useRepresenting = (
  */
 export const restOf = (
   typed: string,
-  offered: Matching | undefined,
+  offered: readonly string[] | undefined,
 ): { readonly name: string; readonly rest: string } | undefined => {
   if (typed.trim() === "") return undefined;
   const wanted = typed.toLowerCase();
-  const name = offered?.players.find(
+  const name = offered?.find(
     (each) =>
       each.length > typed.length &&
       each.slice(0, typed.length).toLowerCase() === wanted,

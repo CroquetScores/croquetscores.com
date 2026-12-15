@@ -6,8 +6,8 @@ import { teamsHelp } from "../../../../../../../../helpAddress.js";
 import { knows, say } from "../../../../../../../../words.js";
 import {
   Mark,
-  Offers,
   useMatching,
+  useWorldRankingOffers,
 } from "../../../../../WorldRankingPlayers.js";
 import { idInAddress } from "../../../../../../../../api.js";
 import { DialogProblems } from "../../../../../../../../DialogProblems.js";
@@ -100,6 +100,29 @@ export const TeamPlayerDialog = ({
     worldRankingSport,
     worldRankingName.trim() === "" ? name : worldRankingName,
   );
+
+  // What typing a name does, and choosing one of the world ranking players
+  // offered for it, which is the same as typing their name.
+  const typeName = (typed: string): void => {
+    // Followed while a player is added, until it says something of its own.
+    if (
+      player === undefined &&
+      (worldRankingName === "" || worldRankingName === name)
+    ) {
+      setWorldRankingName(typed);
+    }
+    setName(typed);
+    // Who was added is no longer the news once the next is typed.
+    setAdded(undefined);
+  };
+  const offeringForName = useWorldRankingOffers({
+    matching: offeredForName,
+    put: typeName,
+  });
+  const offeringForWorldRankingName = useWorldRankingOffers({
+    matching: offeredForWorldRankingName,
+    put: setWorldRankingName,
+  });
 
   const refusal = (code: string): Refusal => ({
     code,
@@ -225,25 +248,16 @@ export const TeamPlayerDialog = ({
               type="text"
               placeholder=" "
               autoComplete="off"
-              list={asksWorldRankingName ? "name-offers" : undefined}
+              {...(asksWorldRankingName
+                ? offeringForName.input
+                : {
+                    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+                      typeName(event.target.value);
+                    },
+                  })}
               value={name}
-              onChange={(event) => {
-                // Followed while a player is added, until it says something of
-                // its own.
-                if (
-                  player === undefined &&
-                  (worldRankingName === "" || worldRankingName === name)
-                ) {
-                  setWorldRankingName(event.target.value);
-                }
-                setName(event.target.value);
-                // Who was added is no longer the news once the next is typed.
-                setAdded(undefined);
-              }}
             />
-            {asksWorldRankingName ? (
-              <Offers id="name-offers" matching={offeredForName} />
-            ) : null}
+            {asksWorldRankingName ? offeringForName.list : null}
           </>
         )}
       </Field>
@@ -264,16 +278,10 @@ export const TeamPlayerDialog = ({
                 type="text"
                 placeholder=" "
                 autoComplete="off"
-                list="worldRankingName-offers"
+                {...offeringForWorldRankingName.input}
                 value={worldRankingName}
-                onChange={(event) => {
-                  setWorldRankingName(event.target.value);
-                }}
               />
-              <Offers
-                id="worldRankingName-offers"
-                matching={offeredForWorldRankingName}
-              />
+              {offeringForWorldRankingName.list}
             </>
           )}
         </Field>

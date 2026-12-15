@@ -9,7 +9,7 @@ Feature: The tournaments and competitions that every read model of tournaments i
   A tournament is held once, with the facts that are true of it whoever asks:
   its name, its days, its address, the website it was created on, its country,
   its region, its sport, whether it is national or international, whether it
-  is archived, and when it last changed. A competition is held once too, with
+  is archived, when it was created and when it last changed. A competition is held once too, with
   the tournament it is in, whether it is archived and whether it counts
   towards the world rankings. What only one list needs stays in that list,
   which joins to these when it is asked.
@@ -199,6 +199,44 @@ Feature: The tournaments and competitions that every read model of tournaments i
       And "Spring Open" is restored
       When the tournaments are read back
       Then the tournament "Spring Open" is held as archived at no moment
+
+  Rule: A tournament is held with the moment it was created
+
+    The administrator is emailed each morning the tournaments created in the
+    day before (`tournaments_added_cli.feature`), which asks this when each
+    was created. When it last changed cannot stand in for it, since that moves
+    with every change, and asking the events would read the whole of them each
+    morning. The moment is the one its creation happened at and never moves
+    afterwards, so that making the read model again gives the same moment. As
+    no moment a read model keeps is, it is never later than now: a creation
+    that says it happened later, as imported ones did, is held at the moment
+    it is written.
+
+    Scenario: A tournament is held with the moment it was created
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      When the tournaments are read back
+      Then the tournament "Spring Open" is held as created at "2026-09-26T10:00:00Z"
+
+    Scenario: A tournament changed keeps the moment it was created
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And "Spring Open" is renamed "Autumn Open" at "2026-09-30T10:00:00Z"
+      When the tournaments are read back
+      Then the tournament "Autumn Open" is held as created at "2026-09-26T10:00:00Z"
+
+    Scenario: A tournament archived keeps the moment it was created
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com" at "2026-09-25T10:00:00Z"
+      And "Spring Open" is archived
+      When the tournaments are read back
+      Then the tournament "Spring Open" is held as created at "2026-09-25T10:00:00Z"
+
+    Scenario: A creation that is said to happen in the future is held as created no later than now
+      Given a tournament "Spring Open" to start on "2999-01-01"
+      And "Spring Open" is created by the account for "organiser@example.com" at "2999-01-01T00:00:00Z"
+      When the tournaments are read back
+      Then the tournament "Spring Open" is held as created no later than now
 
   Rule: A competition is held with the tournament it is in
 
@@ -391,6 +429,15 @@ Feature: The tournaments and competitions that every read model of tournaments i
       And the tournaments are read back
       Then it is rebuilt without failing
       And the tournament "Spring Open" is held as archived at "2026-09-26T10:00:00Z"
+
+    Scenario: A tournament rebuilt keeps the moment it was created
+      Given a tournament "Spring Open" to start on "2026-10-03"
+      And "Spring Open" is created by the account for "organiser@example.com" at "2026-09-25T10:00:00Z"
+      And "Spring Open" is renamed "Autumn Open" at "2026-09-30T10:00:00Z"
+      When the read model is rebuilt from the events
+      And the tournaments are read back
+      Then it is rebuilt without failing
+      And the tournament "Autumn Open" is held as created at "2026-09-25T10:00:00Z"
 
     Scenario: A competition rebuilt keeps what it is now
       Given a tournament "Spring Open" to start on "2026-10-03"

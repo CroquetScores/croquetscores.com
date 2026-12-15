@@ -5,7 +5,7 @@
 use std::future::Future;
 use std::time::Duration;
 
-use cucumber::{given, then};
+use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
 use serde_json::json;
@@ -26,36 +26,99 @@ where
     retried_for(Duration::from_secs(3), check).await;
 }
 
-// What a field offers is the list it names, read from the page, since the browser draws the list
-// itself and nothing in it can be pressed by a script.
-async fn offered_by(world: &WebWorld, label: &str) -> Result<Vec<String>, String> {
-    let offered = world
-        .page()
-        .locator("dialog[open]")
-        .get_by_label(label, true)
-        .evaluate::<Vec<String>, ()>(
+// What a field offers, each with the country it is offered with, where it is: the list of options
+// the field controls, drawn by the page, for the world ranking players, and the list the field
+// names, which the browser draws itself, for what players represent. The page's list is drawn only
+// while the field has the focus, so a field without it is refused rather than read as offering
+// nothing, which would let a scenario that nothing is offered pass without looking.
+async fn offered_by(field: &Locator) -> Result<Vec<(String, Option<String>)>, String> {
+    let offered = field
+        .evaluate::<Option<Vec<(String, Option<String>)>>, ()>(
             "(field) => {
+              if (field.getAttribute('role') === 'combobox') {
+                if (document.activeElement !== field) return null;
+                const controlled = field.getAttribute('aria-controls');
+                const list = controlled === null ? null : document.getElementById(controlled);
+                return list === null ? [] : Array.from(
+                  list.querySelectorAll('[role=\"option\"]'),
+                  (o) => [o.dataset.name, o.dataset.country ?? null],
+                );
+              }
               const list = field.list;
-              return list === null ? [] : Array.from(list.options, (o) => o.value);
+              return list === null ? [] : Array.from(list.options, (o) => [o.value, null]);
             }",
             None,
         )
         .await;
-    said(offered)
+    said(offered)?.ok_or_else(|| "The field does not have the focus, so offers nothing.".to_owned())
+}
+
+fn field_labelled(world: &WebWorld, label: &str) -> Locator {
+    world
+        .page()
+        .locator("dialog[open]")
+        .get_by_label(label, true)
+}
+
+// Asked until `offered` is among what the field offers.
+async fn offers_with(field: &Locator, offered: (String, Option<String>), any_country: bool) {
+    eventually(|| async {
+        let found = offered_by(field).await?;
+        let there = found
+            .iter()
+            .any(|(name, country)| *name == offered.0 && (any_country || *country == offered.1));
+        if there {
+            Ok(())
+        } else {
+            Err(format!("Offered {found:?}."))
+        }
+    })
+    .await;
 }
 
 #[then(expr = "{string} offers {string}")]
 async fn offers(world: &mut WebWorld, label: String, player: String) {
-    let world = &*world;
-    eventually(|| async {
-        let offered = offered_by(world, &label).await?;
-        if offered.contains(&player) {
-            Ok(())
-        } else {
-            Err(format!("Offered {offered:?}."))
-        }
-    })
-    .await;
+    let field = field_labelled(world, &label);
+    offers_with(&field, (player, None), true).await;
+}
+
+#[then(expr = "{string} offers {string} from {string}")]
+async fn offers_from(world: &mut WebWorld, label: String, player: String, country: String) {
+    let field = field_labelled(world, &label);
+    offers_with(&field, (player, Some(country)), false).await;
+}
+
+#[then(expr = "{string} offers {string} with no country")]
+async fn offers_with_no_country(world: &mut WebWorld, label: String, player: String) {
+    let field = field_labelled(world, &label);
+    offers_with(&field, (player, None), false).await;
+}
+
+// The name found by where it is rather than by its label, which is in the reader's language.
+#[then(expr = "the player's name offers {string} from {string}")]
+async fn the_players_name_offers_from(world: &mut WebWorld, player: String, country: String) {
+    let field = world.page().locator("dialog[open] #field-name");
+    offers_with(&field, (player, Some(country)), false).await;
+}
+
+// Pressed as a reader presses it, once it is offered, since it is offered only once what was typed
+// has been answered.
+#[given(expr = "{string} from {string} is chosen as the {string}")]
+#[when(expr = "{string} from {string} is chosen as the {string}")]
+async fn is_chosen_from(world: &mut WebWorld, player: String, country: String, label: String) {
+    let field = field_labelled(world, &label);
+    offers_with(&field, (player.clone(), Some(country.clone())), false).await;
+    let quoted = |text: &str| text.replace('\\', "\\\\").replace('"', "\\\"");
+    world
+        .page()
+        .locator(format!(
+            r#"dialog[open] [role="listbox"] [role="option"][data-name="{}"][data-country="{}"]"#,
+            quoted(&player),
+            quoted(&country)
+        ))
+        .click(None)
+        .await
+        .unwrap_or_else(|failure| panic!("{player} from {country} could not be chosen: {failure}"));
 }
 
 // Once what was typed has been answered, which is when the world ranking name is marked, so that
@@ -73,10 +136,13 @@ async fn does_not_offer(world: &mut WebWorld, label: String, player: String) {
             .await
             .unwrap_or_else(|failure| panic!("The world ranking name was never marked: {failure}"));
     }
-    let offered = offered_by(world, &label)
+    let offered = offered_by(&field_labelled(world, &label))
         .await
         .unwrap_or_else(|failure| panic!("What {label} offers could not be read: {failure}"));
-    assert!(!offered.contains(&player), "Offered {offered:?}.");
+    assert!(
+        !offered.iter().any(|(name, _)| *name == player),
+        "Offered {offered:?}."
+    );
 }
 
 fn mark(world: &WebWorld) -> Locator {
@@ -166,6 +232,31 @@ async fn the_question_mark_says_why_on_hovering_over_it(world: &mut WebWorld) {
 async fn what_the_question_mark_says_is_in_the_test_locale(world: &mut WebWorld) {
     let why = why_of(world).await;
     assert!(is_marked(&why), r#"It says "{why}"."#);
+}
+
+// From the country a scenario says, as the site writes it, which is how two golf croquet players
+// of one name are told apart, and what an association croquet player has once the rankings' list
+// has been read since they were added.
+#[given(
+    regex = r#"^the (association croquet|golf croquet) players include "([^"]*)" from "([^"]*)"$"#
+)]
+async fn the_players_include_from(
+    _world: &mut WebWorld,
+    sport: String,
+    name: String,
+    country: String,
+) {
+    let answer = call(
+        Method::Post,
+        "/world-ranking-players",
+        Some(json!({
+            "sport": if sport == "golf croquet" { "gc" } else { "ac" },
+            "name": name,
+            "country": country,
+        })),
+    )
+    .await;
+    assert_eq!(answer.status, 201, "{}", answer.body);
 }
 
 // Given the way an import would have left them, so that what is found among them is the

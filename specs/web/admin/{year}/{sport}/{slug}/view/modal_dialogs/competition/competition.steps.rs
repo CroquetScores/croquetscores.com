@@ -26,7 +26,7 @@ async fn count_of(found: &Locator) -> Result<usize, String> {
 }
 
 #[then(
-    regex = r#"^the (?:competition|player|team player|test|score) dialog does not ask for "([^"]*)"$"#
+    regex = r#"^the (?:competition|player|team player|test|score|carry forward) dialog does not ask for "([^"]*)"$"#
 )]
 async fn the_dialog_does_not_ask_for(world: &mut WebWorld, label: String) {
     opened(world).await;

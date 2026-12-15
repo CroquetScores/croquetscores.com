@@ -75,7 +75,7 @@ Säger tävlingen och `players`, varje spelare och bye i tävlingens ordning, so
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-Säger tävlingen, och `standings`: för varje spelare `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (eller `null`) och `shared`, om placeringen delas. Ett block lägger till `lost`, `gamesWon` och `netGames`, som en schweizer inte säger.
+Säger tävlingen, och `standings`: för varje spelare `playerId`, `name`, `withdrawn`, `played`, `won`, `netHoops`, `position` (eller `null`) och `shared`, om placeringen delas. Ett block lägger till `lost`, `gamesWon` och `netGames`, och `displayOrder`, den rad i blockets tabell som spelaren står på, där den första är 1; inget av det säger en schweizer.
 
 ## En tävlings partier {#games}
 

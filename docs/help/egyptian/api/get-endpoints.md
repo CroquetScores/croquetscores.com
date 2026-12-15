@@ -75,7 +75,7 @@
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/standings`
 
-بتقول المسابقة، و`standings`: لكل لاعب `playerId` و`name` و`withdrawn` و`played` و`won` و`netHoops` و`position` (أو `null`) و`shared`، يعني المركز متقسّم ولا لأ. البلوك بيزوّد `lost` و`gamesWon` و`netGames`، اللي السويسري ما بيقولهمش.
+بتقول المسابقة، و`standings`: لكل لاعب `playerId` و`name` و`withdrawn` و`played` و`won` و`netHoops` و`position` (أو `null`) و`shared`، يعني المركز متقسّم ولا لأ. البلوك بيزوّد `lost` و`gamesWon` و`netGames`، و`displayOrder`، الصف اللي اللاعب فيه في جدول البلوك، وأوله 1، وكل دول السويسري ما بيقولهمش.
 
 ## ألعاب مسابقة {#games}
 

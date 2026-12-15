@@ -206,16 +206,18 @@ fn send_away_without_scripting(path: Option<&str>) -> String {
 // is still found by it.
 const HOUSE: &str = r#"<svg class="menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5V20h4.5v-5.5h3V20H18v-9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
 
+const HOME: NavigationLink = NavigationLink {
+    href: "/",
+    words: "navigation.home",
+    icon: Some(HOUSE),
+};
+
 // The way home and the way to help, for every reader, and the way to the admin for a reader who
 // is signed in: the admin shows nothing to anybody else, so offering it to them would only send
 // them to sign in. Everything to do with an account is in the account menu beside them rather
 // than here, so that the bar carries one item for an account however many pages an account has.
 const EVERYONE: [NavigationLink; 3] = [
-    NavigationLink {
-        href: "/",
-        words: "navigation.home",
-        icon: Some(HOUSE),
-    },
+    HOME,
     NavigationLink {
         href: "/players",
         words: "tournament.players",
@@ -301,6 +303,50 @@ const MENU_SCRIPT: &str = r#"          <script>
           </script>
 "#;
 
+// One link of the navigation, marked where it is the page being read, and drawn as its picture
+// where it has one with its word kept for a reader who cannot see it. The house beside the menu
+// button is drawn by it too, so that it and the house among the links cannot come to differ.
+fn drawn_link(
+    link: &NavigationLink,
+    speaking: &Speaking<'_>,
+    current_path: Option<&str>,
+    class: &str,
+) -> String {
+    let here = if current_path == Some(link.href) {
+        r#" aria-current="page""#
+    } else {
+        ""
+    };
+    let class = if class.is_empty() {
+        String::new()
+    } else {
+        format!(r#" class="{class}""#)
+    };
+    let words = said(speaking, link.words);
+    let inside = match link.icon {
+        None => words,
+        Some(icon) => format!(r#"{icon}<span class="visually-hidden">{words}</span>"#),
+    };
+    format!(r#"<a{class} href="{}"{here}>{inside}</a>"#, link.href)
+}
+
+// The way home again, in the bar beside the menu button, which the stylesheet shows only where the
+// links are behind that button: there the house among them was two presses away, and the site's
+// name, the only way home in sight, does not look like a link. Outside the menu, since a closed
+// menu hides everything but its button. Hidden where the links are in the open, so that a screen
+// reader does not meet two links home there.
+fn house_in_bar(bar: &SiteBar<'_>) -> String {
+    format!(
+        "          {}",
+        drawn_link(
+            &HOME,
+            &bar.account.speaking,
+            bar.account.current_path,
+            "site-home"
+        )
+    )
+}
+
 fn menu(bar: &SiteBar<'_>, search: &str) -> String {
     let AccountMenu {
         speaking,
@@ -311,19 +357,9 @@ fn menu(bar: &SiteBar<'_>, search: &str) -> String {
     let items = navigation(signed_in)
         .iter()
         .map(|link| {
-            let here = if current_path == Some(link.href) {
-                r#" aria-current="page""#
-            } else {
-                ""
-            };
-            let words = said(&speaking, link.words);
-            let inside = match link.icon {
-                None => words,
-                Some(icon) => format!(r#"{icon}<span class="visually-hidden">{words}</span>"#),
-            };
             format!(
-                r#"            <li><a href="{}"{here}>{inside}</a></li>"#,
-                link.href
+                "            <li>{}</li>",
+                drawn_link(link, &speaking, current_path, "")
             )
         })
         .collect::<Vec<_>>()
@@ -673,11 +709,13 @@ pub fn site_bar(bar: &SiteBar<'_>) -> String {
           <a class="site-name" href="/">{}</a>
 {}
 {}
+{}
         </div>
       </div>
     </header>"##,
         said(&bar.account.speaking, "site.skipToContent"),
         escape(bar.site_name),
+        house_in_bar(bar),
         menu(bar, &search_box(bar)),
         account_menu(&bar.account),
     )
