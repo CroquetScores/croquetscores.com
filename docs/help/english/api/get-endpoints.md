@@ -54,7 +54,7 @@ Answers `countries`, each with `code` (such as `au`), `name` and `regions`, each
 Says what the list says of it, and:
 
 - `competitions`: each with `id`, `name`, `kind` (`block`, `swiss`, `knockout` or `test`), `uri`, `href`, `changedAt` and `etag`.
-- `players`, for a tournament played by players: each with `id`, `name`, `worldRankingName`, `handicap` as a number (or `null`), `representing` (or `null`) and `etag`.
+- `players`, for a tournament played by players: each with `id`, `name`, `worldRankingName`, `handicap` as a number (or `null`), `representing` (or `null`), `position`, their place in the tournament's order counted among the players listed, the first being 1, and `etag`. They are listed in the tournament's order, which is its seeding, and no longer by name.
 - `teams`, for a tournament played by teams, which has no players of its own: each with `id`, `name`, `shortName` and its `players`, each with `id`, `name` and `worldRankingName`.
 
 A key made for one tournament reads that one and no other, and is refused for any other with `ApiKey.LimitedToAnotherTournament`. The answer is `304` where the `ETag` or `Last-Modified` it sent is current.

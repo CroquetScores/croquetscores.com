@@ -32,7 +32,7 @@ y `total`, `page`, `pageSize` y `next`, que dice dónde está la página siguien
 Dice lo que dice la lista de él y, además:
 
 - `competitions`: cada una con `id`, `name`, `kind` (`block`, `swiss`, `knockout` o `test`), `uri`, `href`, `changedAt` y `etag`.
-- `players`, en un torneo que juegan jugadores: cada uno con `id`, `name`, `worldRankingName`, `handicap` como un número (o `null`), `representing` (o `null`) y `etag`.
+- `players`, en un torneo que juegan jugadores: cada uno con `id`, `name`, `worldRankingName`, `handicap` como un número (o `null`), `representing` (o `null`), `position`, su lugar en el orden del torneo, contado entre los jugadores listados, siendo el primero 1, y `etag`. Se listan en el orden del torneo, que es su siembra, y ya no por nombre.
 - `teams`, en un torneo que juegan equipos, que no tiene jugadores propios: cada uno con `id`, `name`, `shortName` y sus `players`, cada uno con `id`, `name` y `worldRankingName`.
 
 Una clave hecha para un torneo lee ese y ningún otro, y se rechaza para cualquier otro con `ApiKey.LimitedToAnotherTournament`. La respuesta es `304` donde el `ETag` o el `Last-Modified` enviado sigue vigente.

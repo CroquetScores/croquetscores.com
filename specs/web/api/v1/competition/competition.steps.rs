@@ -1,7 +1,8 @@
 //! The public API's answers about a competition: its standings, its games and its players
 //! (`standings.feature`, `games.feature`, `players.feature`), and the competition itself
 //! (`competition.feature`), asked as an app asks: plain requests, with the key as a bearer token
-//! when it has one.
+//! when it has one. The steps of the players listed serve a tournament's players as well
+//! (`tournament.feature`), whose answer lists them under the same name.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
@@ -755,13 +756,21 @@ async fn the_player_the_api_lists_is(world: &mut WebWorld, ordinal: String, who:
     }
 }
 
+// A competition's players say their place as `place`, and a tournament's, listed in the
+// tournament's order, as `position` (tournament.feature), the name that was settled for it first.
+// A tournament's answer is told from a competition's by the competitions it lists.
 #[then(expr = "the player {string} the API lists says the place {int}")]
 async fn the_player_the_api_lists_says_the_place(world: &mut WebWorld, name: String, place: u64) {
+    let field = if answered(world).field("competitions").is_some() {
+        "position"
+    } else {
+        "place"
+    };
     let player = listed(world, "players")
         .iter()
         .find(|player| player.get("name") == Some(&Value::String(name.clone())))
         .unwrap_or_else(|| panic!("The API listed no player {name}."));
-    assert_eq!(player.get("place"), Some(&json!(place)), "{player}");
+    assert_eq!(player.get(field), Some(&json!(place)), "{player}");
 }
 
 // An order is a whole number, and it is what names a bye to the actions on its players.

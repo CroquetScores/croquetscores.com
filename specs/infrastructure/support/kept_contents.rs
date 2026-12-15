@@ -6,6 +6,7 @@
 use std::str::FromStr;
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_domain::tournaments::orders::{Direction, ORDER_STEP};
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
@@ -49,6 +50,23 @@ impl HeldTournaments {
             .iter_mut()
             .find(|(each, _, _)| each == called)
             .unwrap_or_else(|| panic!("No player called {called} was added."))
+    }
+
+    /// The order a player put last in the tournament `called` is given: a step more than the
+    /// highest order there is, archived players' included, as the tournament gives one.
+    ///
+    /// # Panics
+    ///
+    /// Where no tournament called `called` was created, or its events cannot be read back as a
+    /// tournament, as `HeldTournaments::the_tournament` says.
+    fn next_player_order(&self, called: &str) -> i64 {
+        self.the_tournament(called)
+            .players()
+            .iter()
+            .map(|player| player.order())
+            .max()
+            .unwrap_or(0)
+            + ORDER_STEP
     }
 
     /// The player `called` changed as `change` leaves them, said as the whole of what they are now,
@@ -211,7 +229,7 @@ async fn is_added(world: &mut HeldTournaments, called: String, tournament: Strin
     said["createdBy"] = json!(MANAGER);
     said["occurredAt"] = json!(AT);
     said["slug"] = json!(called.to_lowercase().replace(' ', "-"));
-    said["order"] = json!(1);
+    said["order"] = json!(world.next_player_order(&tournament));
     world
         .players_made
         .push((called, tournament.clone(), player));
@@ -308,7 +326,8 @@ async fn is_archived(world: &mut HeldTournaments, called: String) {
 /// `HeldTournaments::append_to` says.
 #[given(expr = "the player {string} is archived at {string}")]
 async fn is_archived_at(world: &mut HeldTournaments, called: String, at: String) {
-    let order = json!({ "order": 1 });
+    let tournament = world.the_player_made(&called).1.clone();
+    let order = json!({ "order": world.next_player_order(&tournament) });
     world
         .player_event(&called, "tournament-player-archived", &at, &order)
         .await;
@@ -335,6 +354,53 @@ async fn is_restored(world: &mut HeldTournaments, called: String) {
 async fn is_restored_at(world: &mut HeldTournaments, called: String, at: String) {
     world
         .player_event(&called, "tournament-player-restored", &at, &json!({}))
+        .await;
+}
+
+/// Moves the player `called` up a place, as the tournament moves one, so that the order they are
+/// given, and any spacing out it takes first, is the tournament's.
+///
+/// # Panics
+///
+/// Where no player called `called` was added, their id cannot be read, or the tournament refuses
+/// the move or its events cannot be projected, as `HeldTournaments::done_to` says.
+#[given(expr = "the player {string} is moved up")]
+async fn is_moved_up(world: &mut HeldTournaments, called: String) {
+    let (_, tournament, player) = world.the_player_made(&called).clone();
+    let id = TournamentPlayerId::from_str(player["playerId"].as_str().expect("an id"))
+        .expect("a player's id");
+    world
+        .done_to(&tournament, |each, by, at| {
+            each.move_player(&id, Direction::Up, by, at)
+        })
+        .await;
+}
+
+// The tournament spaces its players out only on the way to moving one where there is no room left,
+// which takes a dozen moves to come to; the event it records is written here as it would be.
+/// Spaces the players of `tournament` out again, naming every one of them, archived or not, lowest
+/// order first, as the tournament would.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, or the event cannot be appended, as
+/// `HeldTournaments::append_to` says.
+#[given(expr = "the players of {string} are spaced out")]
+async fn are_spaced_out(world: &mut HeldTournaments, tournament: String) {
+    let held = world.the_tournament(&tournament);
+    let mut players = held.players();
+    players.sort_by_key(|player| player.order());
+    let ids: Vec<String> = players
+        .iter()
+        .map(|player| player.id().value().to_owned())
+        .collect();
+    let said = json!({
+        "createdBy": MANAGER,
+        "occurredAt": AT,
+        "playerIds": ids,
+    });
+    world
+        .append_to(&tournament, "tournament-players-spaced-out", &said)
         .await;
 }
 
@@ -387,6 +453,73 @@ async fn a_player_no_event_says(world: &mut HeldTournaments, tournament: String)
     .execute(&standing.database.pool())
     .await
     .expect("kept");
+}
+
+// As the table was before it kept an order, which no event of the scenario's can make: the
+// scenario's database was made from every migration, so the column is taken away again. The table
+// is the whole read model's, so every tournament held loses its players' order with the first. The
+// scenario's events are projected without being kept, so the tournament's are kept here, as the
+// event store would have kept them, for the migration to read.
+/// Takes away the order kept of the players of `tournament`, as it was before one was kept, and
+/// keeps the tournament's events in the events table.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, or the scenario's database cannot be made
+/// or reached, or does not take the change or the events.
+#[given(expr = "the players of {string} were kept before their order was")]
+async fn kept_before_their_order(world: &mut HeldTournaments, tournament: String) {
+    let (_, id, events) = world
+        .made
+        .iter()
+        .find(|(each, _, _)| *each == tournament)
+        .cloned()
+        .unwrap_or_else(|| panic!("No tournament called {tournament} was created."));
+    let standing = world.standing().await;
+    let pool = standing.database.pool();
+    for (version, event) in (1..).zip(&events) {
+        sqlx::query("insert into events (stream_id, version, name, data) values ($1, $2, $3, $4)")
+            .bind(id.value())
+            .bind(version)
+            .bind(event.name())
+            .bind(event.data())
+            .execute(&pool)
+            .await
+            .expect("kept");
+    }
+    sqlx::query("alter table tournament_players drop column if exists position")
+        .execute(&pool)
+        .await
+        .expect("taken away");
+}
+
+/// Applies the migration that keeps the players' order, alone, to the scenario's database. It is
+/// found by the end of its name, so that it is still found when it is numbered again to follow a
+/// migration that landed first.
+///
+/// # Panics
+///
+/// Where the migration cannot be found or read, or the database cannot be reached or does not take
+/// it.
+#[when("the database is migrated to keep the players' order")]
+async fn migrated_to_keep_the_order(world: &mut HeldTournaments) {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../src/infrastructure/database/migrations");
+    let file = std::fs::read_dir(&directory)
+        .expect("the migrations")
+        .map(|entry| entry.expect("a migration").path())
+        .find(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.ends_with("-tournament-players-position.sql"))
+        })
+        .expect("the migration that keeps the players' order");
+    let sql = std::fs::read_to_string(&file).expect("the migration");
+    let standing = world.standing().await;
+    sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+        .execute(&standing.database.pool())
+        .await
+        .expect("applied");
 }
 
 // The world rankings' players ---------------------------------------------------------------------
@@ -490,6 +623,7 @@ type PlayerRow = (
     Option<String>,
     Option<String>,
     i64,
+    Option<i64>,
 );
 
 /// Reads back the players the tournament `tournament` holds.
@@ -534,7 +668,7 @@ async fn read_back_of(world: &mut HeldTournaments, id: String) {
     let rows: Vec<PlayerRow> = sqlx::query_as(
         "select name, world_ranking_name, handicap::text, representing, flag, slug, archived,
                 ac_world_ranking_id, gc_world_ranking_id,
-                round(extract(epoch from changed_at) * 1000)::bigint
+                round(extract(epoch from changed_at) * 1000)::bigint, position::bigint
            from tournament_players
           where tournament_id = $1",
     )
@@ -545,7 +679,19 @@ async fn read_back_of(world: &mut HeldTournaments, id: String) {
     world.players_held = rows
         .into_iter()
         .map(
-            |(name, ranked, handicap, representing, flag, slug, archived, ac, gc, changed)| {
+            |(
+                name,
+                ranked,
+                handicap,
+                representing,
+                flag,
+                slug,
+                archived,
+                ac,
+                gc,
+                changed,
+                order,
+            )| {
                 json!({
                     "name": name,
                     "worldRankingName": ranked,
@@ -557,6 +703,7 @@ async fn read_back_of(world: &mut HeldTournaments, id: String) {
                     "ac": ac,
                     "gc": gc,
                     "changedAt": changed,
+                    "order": order,
                 })
             },
         )
@@ -585,6 +732,20 @@ fn players_held(world: &mut HeldTournaments, count: usize) {
 #[then(expr = "the player {string} is held")]
 fn is_held(world: &mut HeldTournaments, name: String) {
     world.held_player(&name);
+}
+
+/// Checks the player `name` is held with the order `order`, as the tournament keeps it.
+///
+/// # Panics
+///
+/// Where no player called `name` is among those read back, or where they are held with another.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the player {string} is held with the order {int}")]
+fn held_with_the_order(world: &mut HeldTournaments, name: String, order: i64) {
+    assert_eq!(world.held_player(&name)["order"], json!(order));
 }
 
 /// Checks the player `name` is held with the world ranking name `ranked`.
