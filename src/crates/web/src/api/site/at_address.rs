@@ -212,6 +212,20 @@ async fn tournament_page(
             json!({ "id": competition.id, "name": competition.name, "why": why })
         })
         .collect();
+    // A player in no team has the team left out, as every field with nothing in it is.
+    let renames: Vec<Value> = paged
+        .world_ranking_renames
+        .iter()
+        .map(|renamed| {
+            said_of(vec![
+                ("player", json!(renamed.player)),
+                ("team", json!(renamed.team)),
+                ("from", json!(renamed.from)),
+                ("to", json!(renamed.to)),
+                ("at", json!(renamed.at)),
+            ])
+        })
+        .collect();
     Ok(not_to_keep(
         StatusCode::OK,
         &said_of(vec![
@@ -234,6 +248,7 @@ async fn tournament_page(
             ),
             ("mayDelete", json!(paged.may_delete)),
             ("leftOutOfWorldRankings", Value::Array(left_out)),
+            ("worldRankingRenames", Value::Array(renames)),
         ]),
     ))
 }

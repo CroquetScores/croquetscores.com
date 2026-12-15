@@ -1,14 +1,17 @@
-/* The competitions the rankings file leaves out (rankings_tab.feature): the
-   words that head them, and the first one blank line beneath, so that the list
-   reads as theirs rather than as the next thing on the tab. Held together
-   rather than spaced as the tab's other parts are, which are further apart. The
-   blank line is beneath the heading rather than above the list, so that it is
-   one of the heading's own lines whatever size the list is set in. */
-.rankings-left-out > p {
+/* The competitions the rankings file leaves out, and the world ranking names
+   the site changed (rankings_tab.feature): the words that head each list, and
+   its first row one blank line beneath, so that the list reads as theirs
+   rather than as the next thing on the tab. Held together rather than spaced
+   as the tab's other parts are, which are further apart. The blank line is
+   beneath the heading rather than above the list, so that it is one of the
+   heading's own lines whatever size the list is set in. */
+.rankings-left-out > p,
+.rankings-renames > p {
   margin: 0 0 1lh;
 }
 
-.rankings-left-out .listed-item:first-child {
+.rankings-left-out .listed-item:first-child,
+.rankings-renames .listed-item:first-child {
   padding-block-start: 0;
 }
 
@@ -21,6 +24,22 @@
 }
 
 .rankings-left-out-why {
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* The world ranking names the site changed (rankings_tab.feature), laid out as
+   the competitions left out are, a row to each, heading and all: the player's
+   name stands out, and what is said of the change follows it on the same line
+   and wraps after it where the line will not hold it all. */
+.rankings-rename-player {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rankings-rename-team,
+.rankings-rename-names,
+.rankings-rename-day {
   color: var(--ink-muted);
   overflow-wrap: anywhere;
 }

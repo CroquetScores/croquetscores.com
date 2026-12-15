@@ -27,6 +27,10 @@ Feature: The rankings tab of a tournament's page
   what is asked for, and a manager who presses it early learns what it will
   hold.
 
+  Beneath the links are the world ranking names the site changed itself, to
+  follow the world rankings, in the tournament's players and its teams'
+  players: the last rule.
+
   The tab is only in the page of a tournament that counts towards the world
   rankings, since only one has a file (`rankings.feature`). A manager of one
   that does not is not offered a tab to say so; the address says why if it is
@@ -301,6 +305,148 @@ Feature: The rankings tab of a tournament's page
       And the reader has signed in as "ranker@example.com" with the password "another horse battery staple"
       When the rankings of "Spring Open" are opened
       Then the tab does not say the words for "admin.rankings.file"
+
+  Rule: Beneath the links, the world ranking names the site changed are listed
+
+    When the world rankings rename a player, the site renames every player
+    tied to them, in the tournament or in one of its teams, as the import and
+    the refresh of the world ranking players keep the new name
+    (`follow_world_ranking_rename.feature`). Nobody is asked, so a manager or
+    an officer who finds a world ranking name changed could otherwise only
+    guess which manager changed it. The tab lists the site's own changes, and
+    not a manager's, which a manager made and knows of. A world ranking
+    officer is shown them too, since the names are the ones sent to the
+    rankings.
+
+    Each is a row of the list every tab lists in: the player, as they are
+    called now, since that is who the reader knows them as; for a player in a
+    team, the team; the world ranking name before and after; and the day it
+    was made, counted in UTC as the site counts the moments it keeps, so that
+    every reader is told the same day. The newest is first, since the latest
+    is the one most likely to be asked about. Which changes are listed, and
+    in what order, is the tournament's (`world_ranking_renames.feature`).
+
+    They are beneath the links, since they are something to know about the
+    names in the file rather than something to do, and are asked for each time
+    the tab is opened, as the competitions not included are. They are read
+    from the tournament's own events, as the rest of its page is, rather than
+    from a table kept beside them, so there is nothing to make again after a
+    deployment and nothing that could come to disagree with the events. Where
+    the site has changed nobody's world ranking name in the tournament,
+    nothing is said of it, not even the words that would head the list, since
+    a heading over nothing is a question with no answer.
+
+    A fake of the world rankings' site stands in for the real one, and the
+    site follows a rename as it refreshes the association croquet names, as
+    the API's list of the players does when it is asked for from the start
+    (`world_ranking_players.feature`).
+
+    Background:
+      Given a fake of the world rankings
+      And the world ranking player "Keith Aiton" with the world ranking number 7
+      And the player is to have the world ranking name "Keith Aiton"
+      And the player is to be tied to the world ranking player "Keith Aiton"
+
+    Scenario: A tournament whose world ranking names the site has not changed says nothing of them
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      When the rankings of "Spring Open" are opened
+      Then the tab does not say the words for "admin.rankings.renames"
+
+    Scenario: A world ranking name the site changed is listed
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      When the rankings of "Spring Open" are opened
+      Then "K. Aiton" is listed among the changes
+
+    Scenario: The world ranking names changed are headed
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      When the rankings of "Spring Open" are opened
+      Then the tab says the words for "admin.rankings.renames"
+
+    Scenario: The world ranking names changed are beneath the link
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      When the rankings of "Spring Open" are opened
+      Then the world ranking names changed are beneath the link "Download games for world ranking"
+
+    Scenario: A change says the world ranking name before
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      When the rankings of "Spring Open" are opened
+      Then the change to "K. Aiton" was from "Keith Aiton"
+
+    Scenario: A change says the world ranking name after
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      When the rankings of "Spring Open" are opened
+      Then the change to "K. Aiton" was to "Keith Aitken"
+
+    Scenario: A change says the day it was made
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And the server's clock reads "2026-12-14T09:00:00Z"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      When the rankings of "Spring Open" are opened
+      Then the change to "K. Aiton" was made on "2026-12-14"
+
+    Scenario: A manager's change of a world ranking name is not listed
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And "organiser@example.com" has changed the world ranking name of "K. Aiton" in "Spring Open" to "Keith Aitken"
+      When the rankings of "Spring Open" are opened
+      Then the tab does not say the words for "admin.rankings.renames"
+
+    Scenario: The newest change is listed first
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And the world ranking player "Bill Aldridge" with the world ranking number 8
+      And the player is to have the world ranking name "Bill Aldridge"
+      And the player is to be tied to the world ranking player "Bill Aldridge"
+      And "organiser@example.com" has added the player "B. Aldridge" to "Spring Open"
+      And the server's clock reads "2026-12-14T09:00:00Z"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the association croquet list names "Bill Aldridge" as the number 8
+      And the site has refreshed the association croquet names
+      And the server's clock reads "2026-12-14T10:01:00Z"
+      And the association croquet list no longer names "Bill Aldridge"
+      And the association croquet list names "William Aldridge" as the number 8
+      And the site has refreshed the association croquet names
+      When the rankings of "Spring Open" are opened
+      Then the first change listed is to "B. Aldridge"
+      And the second change listed is to "K. Aiton"
+
+    Scenario: A change to a player in a team names the team
+      Given the tournament "Spring Open" is played in the format "Teams"
+      And "organiser@example.com" has added the team "Australia" to "Spring Open"
+      And "organiser@example.com" has added the player "Kim Aiton" to the team "Australia" of "Spring Open"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      When the rankings of "Spring Open" are opened
+      Then the change to "Kim Aiton" names the team "Australia"
+
+    Scenario: An officer with no part in the tournament is shown the changes
+      Given "organiser@example.com" has added the player "K. Aiton" to "Spring Open"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      And "ranker@example.com" has an account, confirmed, with the password "another horse battery staple"
+      And "ranker@example.com" has been given the role "AC World Ranking Officer"
+      And the reader has signed in as "ranker@example.com" with the password "another horse battery staple"
+      When the rankings of "Spring Open" are opened
+      Then "K. Aiton" is listed among the changes
+
+    Scenario: The changes are in the reader's language
+      Given the tournament "Spring Open" is played in the format "Teams"
+      And "organiser@example.com" has added the team "Australia" to "Spring Open"
+      And "organiser@example.com" has added the player "Kim Aiton" to the team "Australia" of "Spring Open"
+      And the association croquet list names "Keith Aitken" as the number 7
+      And the site has refreshed the association croquet names
+      And a browser that asks for "en-XA"
+      When the rankings of "Spring Open" are opened
+      Then every word in the tab but the names and the days is in the test locale
 
   Rule: Every word the tab says is in the reader's language
 

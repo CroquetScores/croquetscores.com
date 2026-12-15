@@ -15,6 +15,8 @@ mod players;
 mod teams;
 #[path = "support/tests.rs"]
 mod tests;
+#[path = "support/world_ranking_renames.rs"]
+mod world_ranking_renames;
 
 use std::collections::{HashMap, HashSet};
 use std::str::FromStr;

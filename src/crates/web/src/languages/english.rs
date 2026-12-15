@@ -793,6 +793,11 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.rankings.why.drawsAllowed", "(allows drawn results)"),
     ("admin.rankings.why.advantage", "(Advantage Golf Croquet)"),
     ("admin.rankings.why.saidNotTo", "(not ticked to count toward world rankings)"),
+    // The world ranking names the site changed to follow the rankings, which the tab lists beneath
+    // its links, and the team of a player renamed in one.
+    ("admin.rankings.renames", "World ranking names changed by the site, to follow the world rankings:"),
+    ("admin.rankings.renamed", "{from} became {to}"),
+    ("admin.rankings.renamedInTeam", "({team})"),
     ("rankings.notAvailable", "Rankings are not available"),
     (
         "rankings.notAvailable.sport",

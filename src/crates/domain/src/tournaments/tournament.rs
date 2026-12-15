@@ -22,6 +22,7 @@ mod managers;
 mod players;
 mod state;
 mod teams;
+mod world_ranking_renames;
 
 pub use details::TournamentDetails;
 pub use error::TournamentError;
@@ -36,6 +37,7 @@ pub use competition_reference::{
     CompetitionReferenceError,
 };
 pub use id::{TournamentId, TournamentKind};
+pub use world_ranking_renames::WorldRankingRename;
 
 use crate::accounts::asker::Asker;
 use crate::aggregate_root::AggregateRoot;

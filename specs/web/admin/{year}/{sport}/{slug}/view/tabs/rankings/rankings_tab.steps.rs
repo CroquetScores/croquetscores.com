@@ -3,9 +3,12 @@
 //! Read from the tab's own panel, in the words English gives each key with the test locale's
 //! marks taken off, so that a step says the same thing whatever language the page is in. The
 //! competitions the file leaves out are read from the list the tab begins with, by row, each
-//! row's name and the reason that follows it.
+//! row's name and the reason that follows it. The world ranking names the site changed are read
+//! from the list beneath the links, by row too: the player's name, the team's, what is said of
+//! the change, and the day it was made, as the page writes it for a machine.
 use cucumber::{given, then, when};
 use playwright_rs::{AriaRole, BoundingBox, Locator};
+use regex::Regex;
 
 use crate::public_rankings_the_file::request;
 use crate::support::languages::unmarked;
@@ -150,9 +153,10 @@ async fn the_tab_does_not_say(world: &mut WebWorld, words: String) {
     assert!(!shown.contains(&words), "The tab says {shown:?}.");
 }
 
-/// The rows of the list of competitions the file leaves out.
+/// The rows of the list of competitions the file leaves out, and not those of the list of world
+/// ranking names changed, which is laid out as the same kind of list.
 fn rows_not_included(world: &WebWorld) -> Locator {
-    tab_panel(world).locator("ul.listed > .listed-item")
+    tab_panel(world).locator(".rankings-left-out ul.listed > .listed-item")
 }
 
 /// The rows of the list of competitions the file leaves out, each as its name and the reason
@@ -308,4 +312,190 @@ async fn the_first_competition_is_one_blank_line_beneath_the_heading(world: &mut
         (gap - line).abs() < 1.0,
         "The gap is {gap} pixels, and a line {line}."
     );
+}
+
+// The world ranking names changed --------------------------------------------------------------
+
+/// A row of the list of world ranking names the site changed, as a reader sees it, with the test
+/// locale's marks taken off.
+#[derive(Debug)]
+struct Change {
+    player: String,
+    team: Option<String>,
+    said: String,
+    day: Option<String>,
+}
+
+fn rows_of_changes(world: &WebWorld) -> Locator {
+    tab_panel(world).locator(".rankings-renames ul.listed > .listed-item")
+}
+
+async fn changes(world: &WebWorld) -> Result<Vec<Change>, String> {
+    let rows = rows_of_changes(world);
+    let count = read(rows.count().await, "The list could not be read")?;
+    let mut listed = Vec::with_capacity(count);
+    for at in 0..count {
+        let row = rows.nth(i32::try_from(at).map_err(|failure| failure.to_string())?);
+        let player = read(
+            row.locator(".rankings-rename-player").inner_text().await,
+            "A player could not be read",
+        )?;
+        let team = row.locator(".rankings-rename-team");
+        let team = if read(team.count().await, "A team could not be read")? == 0 {
+            None
+        } else {
+            Some(read(team.inner_text().await, "A team could not be read")?)
+        };
+        let said = read(
+            row.locator(".rankings-rename-names").inner_text().await,
+            "A change could not be read",
+        )?;
+        let day = read(
+            row.locator("time").get_attribute("datetime").await,
+            "A day could not be read",
+        )?;
+        listed.push(Change {
+            player: unmarked(&player).trim().to_owned(),
+            team: team.map(|team| unmarked(&team).trim().to_owned()),
+            said: unmarked(&said).trim().to_owned(),
+            day,
+        });
+    }
+    Ok(listed)
+}
+
+/// Waits until the change to the player called `name` is listed and `holds` is true of it, since
+/// a tab chosen again may still be showing the one before it for a moment.
+///
+/// # Panics
+///
+/// Where it never is.
+async fn change_to(world: &WebWorld, name: &str, holds: impl Fn(&Change) -> bool) {
+    eventually(world, || async {
+        let listed = changes(world).await?;
+        if listed
+            .iter()
+            .any(|change| change.player == name && holds(change))
+        {
+            Ok(())
+        } else {
+            Err(format!("The tab lists the changes {listed:?}."))
+        }
+    })
+    .await;
+}
+
+/// Whether `said` is what English says for `key` with each place named in `filled` filled as it
+/// says, and any other place filled with anything. So a step names one thing of a phrase that
+/// names two, and the words around them are still the catalogue's.
+fn says(key: &str, filled: &[(&str, &str)], said: &str) -> bool {
+    let mut pattern = regex::escape(words_for(key));
+    for place in ["from", "to", "team"] {
+        let value = filled
+            .iter()
+            .find(|(name, _)| *name == place)
+            .map_or_else(|| ".+".to_owned(), |(_, value)| regex::escape(value));
+        pattern = pattern.replace(&regex::escape(&format!("{{{place}}}")), &value);
+    }
+    Regex::new(&format!("^{pattern}$"))
+        .unwrap_or_else(|failure| panic!("The words for {key} make no pattern: {failure}"))
+        .is_match(said)
+}
+
+#[then(expr = "{string} is listed among the changes")]
+async fn is_listed_among_the_changes(world: &mut WebWorld, name: String) {
+    change_to(world, &name, |_| true).await;
+}
+
+#[then(expr = "the change to {string} was from {string}")]
+async fn the_change_was_from(world: &mut WebWorld, name: String, from: String) {
+    change_to(world, &name, |change| {
+        says("admin.rankings.renamed", &[("from", &from)], &change.said)
+    })
+    .await;
+}
+
+#[then(expr = "the change to {string} was to {string}")]
+async fn the_change_was_to(world: &mut WebWorld, name: String, to: String) {
+    change_to(world, &name, |change| {
+        says("admin.rankings.renamed", &[("to", &to)], &change.said)
+    })
+    .await;
+}
+
+// Read from the day the page gives a machine, since the words it shows are the browser's to write
+// in the reader's language.
+#[then(expr = "the change to {string} was made on {string}")]
+async fn the_change_was_made_on(world: &mut WebWorld, name: String, day: String) {
+    change_to(world, &name, |change| {
+        change.day.as_deref() == Some(day.as_str())
+    })
+    .await;
+}
+
+#[then(expr = "the change to {string} names the team {string}")]
+async fn the_change_names_the_team(world: &mut WebWorld, name: String, team: String) {
+    change_to(world, &name, |change| {
+        change
+            .team
+            .as_deref()
+            .is_some_and(|said| says("admin.rankings.renamedInTeam", &[("team", &team)], said))
+    })
+    .await;
+}
+
+#[then(regex = r#"^the (first|second) change listed is to "([^"]*)"$"#)]
+async fn the_change_listed_is_to(world: &mut WebWorld, place: String, name: String) {
+    let at = usize::from(place == "second");
+    let world = &*world;
+    eventually(world, || async {
+        let listed = changes(world).await?;
+        if listed.get(at).is_some_and(|change| change.player == name) {
+            Ok(())
+        } else {
+            Err(format!("The tab lists the changes {listed:?}."))
+        }
+    })
+    .await;
+}
+
+// The top of the list's heading against the bottom of the link, since beneath is lower down the
+// tab, whatever lies between.
+#[then(expr = "the world ranking names changed are beneath the link {string}")]
+async fn the_changes_are_beneath_the_link(world: &mut WebWorld, name: String) {
+    settled(world).await;
+    let link = laid_out(&link_called(world, &name), "The link").await;
+    let heading = laid_out(
+        &tab_panel(world).locator("#rankings-renames"),
+        "The heading of the changes",
+    )
+    .await;
+    assert!(
+        heading.y >= link.y + link.height,
+        "The link's bottom is at {} and the heading's top at {}.",
+        link.y + link.height,
+        heading.y
+    );
+}
+
+// The player's name and the team's are what their managers called them, and a day's month is
+// named by the browser, so none is anybody's language. The team is said inside a phrase of the
+// catalogue's, which is marked whole, so it is not left out.
+#[then("every word in the tab but the names and the days is in the test locale")]
+async fn every_word_in_the_tab_but_the_names_and_the_days(world: &mut WebWorld) {
+    let world = &*world;
+    eventually(world, || async {
+        let stray = unmarked_within(
+            world,
+            "#tab-panel section",
+            &[".rankings-rename-player", "time"],
+        )
+        .await;
+        if stray.is_empty() {
+            Ok(())
+        } else {
+            Err(format!("Words in the tab came from elsewhere: {stray:?}"))
+        }
+    })
+    .await;
 }
