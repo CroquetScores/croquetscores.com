@@ -2056,6 +2056,66 @@ fn held_in_the_region(world: &mut HeldTournaments, name: String, region: String)
     assert_eq!(world.held(&name).region.as_deref(), Some(region.as_str()));
 }
 
+/// Holds the tournament `name` as played in the region `region`, written straight to the read
+/// model, as the projection held a tournament before what its region's code is read as changed.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, or the database cannot be reached or does not
+/// take the change.
+#[given(expr = "{string} is held as played in the region {string}, as it was before the migration")]
+async fn held_in_the_region_before_the_migration(
+    world: &mut HeldTournaments,
+    name: String,
+    region: String,
+) {
+    let id = world
+        .made
+        .iter()
+        .find(|(made, _, _)| *made == name)
+        .map_or_else(
+            || panic!("No tournament called {name} was made."),
+            |(_, id, _)| id.value().to_owned(),
+        );
+    let standing = world.standing().await;
+    sqlx::query("update tournaments set region = $2 where tournament_id = $1")
+        .bind(id)
+        .bind(region)
+        .execute(&standing.database.pool())
+        .await
+        .expect("held");
+}
+
+/// Applies the migration that moves Spain's provinces to their communities, alone, to the
+/// scenario's database. Its database was made from every migration already, so this applies it
+/// again to what the scenario has held since; it is found by the end of its name, so that it is
+/// still found when it is numbered again to follow a migration that landed first.
+///
+/// # Panics
+///
+/// Where the migration cannot be found or read, or the database cannot be reached or does not take
+/// it.
+#[when("the migration moving Spain's provinces to their communities is applied")]
+async fn the_spanish_migration_is_applied(world: &mut HeldTournaments) {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../src/infrastructure/database/migrations");
+    let file = std::fs::read_dir(&directory)
+        .expect("the migrations")
+        .map(|entry| entry.expect("a migration").path())
+        .find(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.ends_with("-spanish-regions-as-communities.sql"))
+        })
+        .expect("the migration moving Spain's provinces to their communities");
+    let sql = std::fs::read_to_string(&file).expect("the migration");
+    let standing = world.standing().await;
+    sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+        .execute(&standing.database.pool())
+        .await
+        .expect("applied");
+}
+
 /// Checks the tournament `name` is held as played in no region.
 ///
 /// # Panics

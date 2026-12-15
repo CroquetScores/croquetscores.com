@@ -101,6 +101,20 @@ pub struct Country {
     // By the code of each, and the order they are listed in: that of their names.
     regions: Vec<Region>,
     by_code: HashMap<String, usize>,
+    // The codes its regions were once known by, each to the region it is part of now, apart
+    // from `by_code` so that none of them is ever one of its regions.
+    once_given: HashMap<String, usize>,
+}
+
+/// Why a code a region was once known by cannot be kept.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OnceGivenRefusal {
+    /// It is still one of the country's regions, so there is no saying which it means.
+    StillARegion,
+    /// The region it is given for is not one of the country's, so it would find nothing.
+    ForNoRegion,
+    /// It was kept already, so there is no saying which of the two regions it finds.
+    GivenTwice,
 }
 
 impl Country {
@@ -144,7 +158,35 @@ impl Country {
             name,
             regions: made,
             by_code,
+            once_given: HashMap::new(),
         })
+    }
+
+    /// Keeps `code`, a code one of its regions was once known by, as finding the region coded
+    /// `now`, which it is part of now. A tournament recorded with it still finds a region, and
+    /// it is never one of the regions offered.
+    ///
+    /// # Errors
+    ///
+    /// Where `code` is still one of its regions' codes, or was kept already, or `now` is none of
+    /// its regions' codes.
+    pub fn keep_once_given(&mut self, code: &str, now: &str) -> Result<(), OnceGivenRefusal> {
+        let code = as_region_code(code);
+        if self.by_code.contains_key(&code) {
+            return Err(OnceGivenRefusal::StillARegion);
+        }
+        // Refused rather than the later taking the place of the earlier, as two regions with one
+        // code are, since a mistake in the table would otherwise move every tournament recorded
+        // with the code without anything saying so.
+        if self.once_given.contains_key(&code) {
+            return Err(OnceGivenRefusal::GivenTwice);
+        }
+        let at = *self
+            .by_code
+            .get(&as_region_code(now))
+            .ok_or(OnceGivenRefusal::ForNoRegion)?;
+        self.once_given.insert(code, at);
+        Ok(())
     }
 
     /// Its code, which is its flag's name, and how it is known.
@@ -171,12 +213,14 @@ impl Country {
         &self.regions
     }
 
-    /// The region whose code is `code`, taken as a region's code is, or nothing when it
-    /// has no region with that code.
+    /// The region whose code is `code`, taken as a region's code is, or the region it is part
+    /// of now where it is a code a region was once known by, or nothing when it is neither.
     #[must_use]
     pub fn find_region(&self, code: &str) -> Option<&Region> {
+        let code = as_region_code(code);
         self.by_code
-            .get(&as_region_code(code))
+            .get(&code)
+            .or_else(|| self.once_given.get(&code))
             .map(|at| &self.regions[*at])
     }
 }

@@ -5,16 +5,32 @@
 //! the two together and defines no steps of its own. Asking for the page's own steps are in
 //! `application/support/asking_for_tournament_pages.rs`, archiving the tournament's in
 //! `application/support/archiving_tournaments.rs`, and those every feature about tournaments shares
-//! in `application/support/tournaments.rs`. Not a harness of cargo's: cucumber reads the feature
+//! in `application/support/tournaments.rs`. The competitions its rankings file leaves out are made
+//! by the steps of adding blocks, players and games, and archiving competitions. Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (`AI.md` section 1).
 #[path = "../../support/accounts.rs"]
 #[allow(dead_code)]
 mod accounts;
+#[path = "../../support/adding_blocks.rs"]
+#[allow(dead_code)]
+mod adding_blocks;
+#[path = "../../support/adding_competitions.rs"]
+#[allow(dead_code)]
+mod adding_competitions;
+#[path = "../../support/adding_players.rs"]
+#[allow(dead_code)]
+mod adding_players;
+#[path = "../../support/archiving_competitions.rs"]
+#[allow(dead_code)]
+mod archiving_competitions;
 #[path = "../../support/archiving_tournaments.rs"]
 #[allow(dead_code)]
 mod archiving_tournaments;
 #[path = "../../support/asking_for_tournament_pages.rs"]
 mod asking_for_tournament_pages;
+#[path = "../../support/asking_games.rs"]
+#[allow(dead_code)]
+mod asking_games;
 #[path = "../../support/confirming.rs"]
 #[allow(dead_code)]
 mod confirming;
@@ -45,9 +61,15 @@ mod signing_in;
 #[path = "../../support/signing_in_with_google.rs"]
 #[allow(dead_code)]
 mod signing_in_with_google;
+#[path = "../../support/team_requests.rs"]
+#[allow(dead_code)]
+mod team_requests;
 #[path = "../../support/tournaments.rs"]
 #[allow(dead_code)]
 mod tournaments;
+#[path = "../../support/updating_competitions.rs"]
+#[allow(dead_code)]
+mod updating_competitions;
 
 use accounts::Accounts;
 use cucumber::World;

@@ -1,0 +1,26 @@
+/* The competitions the rankings file leaves out (rankings_tab.feature): the
+   words that head them, and the first one blank line beneath, so that the list
+   reads as theirs rather than as the next thing on the tab. Held together
+   rather than spaced as the tab's other parts are, which are further apart. The
+   blank line is beneath the heading rather than above the list, so that it is
+   one of the heading's own lines whatever size the list is set in. */
+.rankings-left-out > p {
+  margin: 0 0 1lh;
+}
+
+.rankings-left-out .listed-item:first-child {
+  padding-block-start: 0;
+}
+
+/* A competition's reason follows its name on the same line, and wraps after
+   it where the line will not hold both. Its name is not pressed, so it is not
+   made as tall as a thumb, as the names of the other tabs' lists are. */
+.rankings-left-out-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rankings-left-out-why {
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
