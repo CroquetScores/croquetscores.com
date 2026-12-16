@@ -417,6 +417,38 @@ impl TournamentPlayer {
             ));
         }
         self.ensure_movable()?;
+        self.updated(details)
+    }
+
+    /// The same player, as `details` describe them, where the site follows the rankings' rename
+    /// rather than a manager changing them: archived or not, and left so, since a player the
+    /// rankings knew by name and no tie finds again would otherwise lose them for good
+    /// (`follow_world_ranking_rename.feature`).
+    ///
+    /// # Errors
+    ///
+    /// `TournamentPlayer.Anonymised` for an anonymised player, since an update says their name
+    /// again; and otherwise the first rule the details break.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: the images there are make flags.
+    pub fn following_the_rankings(
+        &self,
+        details: &TournamentPlayerDetails<'_>,
+    ) -> Result<Self, TournamentPlayerError> {
+        if self.anonymised {
+            return Err(TournamentPlayerError::Player(
+                TournamentPlayerCode::Anonymised,
+            ));
+        }
+        self.updated(details)
+    }
+
+    fn updated(
+        &self,
+        details: &TournamentPlayerDetails<'_>,
+    ) -> Result<Self, TournamentPlayerError> {
         let given = Self::given_of(details)?;
         Ok(Self {
             name: given.name,
@@ -425,7 +457,6 @@ impl TournamentPlayer {
             flag: given.flag,
             world_ranking_name: given.world_ranking_name,
             world_ranking_player_id: given.world_ranking_player_id,
-            archived: false,
             ..self.clone()
         })
     }

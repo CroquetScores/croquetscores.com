@@ -14,11 +14,11 @@ Feature: Following the rankings' rename of a world ranking player
   them. A player whose world ranking name is the old name but who is tied to
   another world ranking player is left as they are, since their tie says they
   are somebody else, and so is one tied to them whose world ranking name is
-  already the new one. An archived player, a player of
-  an archived team, and every player of an archived tournament are left as they
-  are, since each can only be restored, and changing one is refused anywhere
-  else. A name the rankings give that is no world ranking name is followed by
-  nobody.
+  already the new one. A player tied to them who is archived, of an archived
+  team, or of an archived tournament is left as they are, since each can only
+  be restored, and changing one is refused anywhere else; their tie finds them
+  again once they are. A name the rankings give that is no world ranking name
+  is followed by nobody.
 
   Nobody asks for it, so no account caused it. It is recorded as a player
   being updated, as changing a world ranking name is, in the kinds of update
@@ -101,6 +101,12 @@ Feature: Following the rankings' rename of a world ranking player
     since the read models looked. Following does not tie them: a tie says that a
     manager chose that world ranking player, and nobody did.
 
+    One the rankings knew by name follows when archived, of an archived team or
+    of an archived tournament too. With no tie to find them again by, one left
+    with the old name would lose their world ranking player for good and stay
+    lost once restored, so following is not refused them as a manager's change
+    would be.
+
     Background:
       Given the player is to be tied to no world ranking player
       And the player "Keith Aiton" was added to it
@@ -140,12 +146,40 @@ Feature: Following the rankings' rename of a world ranking player
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
       Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aiton"
 
-    Scenario: An archived player the rankings knew by name keeps the old name
+    Scenario: An archived player the rankings knew by name takes the new name
       Given the player "Keith Aiton" was archived
       And the tournament is rebuilt from the stream
       And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
-      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aiton"
+      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aitken"
+
+    Scenario: An archived player the rankings knew by name stays archived
+      Given the player "Keith Aiton" was archived
+      And the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then the tournament's player "Keith Aiton" is archived
+
+    Scenario: A tournament rebuilt after an archived player the rankings knew by name followed has the new name
+      Given the player "Keith Aiton" was archived
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      And the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" was followed
+      When the tournament is rebuilt from the stream
+      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aitken"
+
+    Scenario: A tournament rebuilt after an archived player the rankings knew by name followed has them archived
+      Given the player "Keith Aiton" was archived
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      And the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" was followed
+      When the tournament is rebuilt from the stream
+      Then the tournament's player "Keith Aiton" is archived
+
+    Scenario: A player of an archived tournament the rankings knew by name takes the new name
+      Given it was archived
+      And the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aitken"
 
     Scenario: A tournament rebuilt after a player the rankings knew by name followed has the new name
       Given the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
@@ -185,7 +219,7 @@ Feature: Following the rankings' rename of a world ranking player
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to " " is followed
       Then it has recorded 0 events
 
-  Rule: What is archived is left as it is
+  Rule: What is archived and tied is left as it is
 
     Scenario: An archived player keeps the old name
       Given the player "K. Aiton" was archived

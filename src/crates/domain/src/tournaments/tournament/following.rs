@@ -23,15 +23,31 @@ pub struct RenameToFollow<'a> {
 }
 
 impl RenameToFollow<'_> {
-    // Whether a player tied to `tie`, known in the rankings as `known` and found by `id`, follows:
-    // one tied to the player renamed does, and so does one tied to nobody whom the read models
-    // knew by name as them, while the tournament still knows them by the old name. The read
-    // models may be a moment behind, and a manager may have changed the name since they looked.
-    fn reaches(&self, id: &str, tie: Option<&str>, known: &str) -> bool {
-        match tie {
-            Some(tie) => tie == self.world_ranking_player_id,
-            None => known == self.was && self.known_by_name.iter().any(|said| said == id),
+    // Whether a player tied to `tie`, with the world ranking name `known`, called `name`, found by
+    // `id` and archived, or of what is, when `archived`, follows. One tied to the player renamed
+    // does unless archived, since their tie finds them again once restored; one already known by
+    // the new name has nothing to follow.
+    //
+    // One tied to nobody follows where the read models knew them by name as the player renamed,
+    // archived or not: with no tie, one left with the old name would lose their world ranking
+    // player for good. The tournament still has to know them by the old name, since the read
+    // models may be a moment behind, and a manager may have changed it since they looked. A
+    // player given no world ranking name is known in the rankings by their own name, as the read
+    // models look for them, which a tie does not need.
+    fn reaches(
+        &self,
+        renamed: &str,
+        id: &str,
+        tie: Option<&str>,
+        known: Option<&str>,
+        name: &str,
+        archived: bool,
+    ) -> bool {
+        if let Some(tie) = tie {
+            return tie == self.world_ranking_player_id && known != Some(renamed) && !archived;
         }
+        let known = known.unwrap_or(name);
+        known == self.was && known != renamed && self.known_by_name.iter().any(|said| said == id)
     }
 }
 
@@ -40,9 +56,9 @@ impl Tournament {
     /// tournament, and of its teams, it reaches takes the new name as their world ranking name,
     /// and nothing else about them changes. It reaches a player tied to the world ranking player
     /// renamed, and one tied to nobody whom the rankings knew by name as them and who is still
-    /// known by the old name. A player already known by the new name, one archived, one
-    /// anonymised, one of an archived team and every one of an archived tournament is left as
-    /// they are, and so is every player where the name is no world ranking name. What is
+    /// known by the old name, archived or not. A player already known by the new name, one
+    /// anonymised, and a tied one archived, of an archived team or of an archived tournament is
+    /// left as they are, and so is every player where the name is no world ranking name. What is
     /// recorded is caused by no account, since nobody asked for it.
     ///
     /// # Panics
@@ -50,32 +66,29 @@ impl Tournament {
     /// Never in practice: a player updated with nothing changed but a world ranking name that is
     /// one is a player.
     pub fn follow_world_ranking_rename(&mut self, rename: &RenameToFollow<'_>, at: ReadOnlyDate) {
-        // Archived, the tournament can only be restored, and nothing else of it changes.
-        if self.archived() {
-            return;
-        }
         // A name the rankings give that is none the site would keep is followed by nobody, rather
         // than turning every player tied to them into one known by their own name.
         let Ok(Some(renamed)) = WorldRankingName::new(rename.name) else {
             return;
         };
         let renamed = renamed.to_string();
-        // A player given no world ranking name is known in the rankings by their own name, as the
-        // read models look for them.
-        let follows = |id: &str, tie: Option<&str>, known: String| {
-            known != renamed && rename.reaches(id, tie, &known)
-        };
+        let tournament_archived = self.archived();
+        // An anonymised player keeps nothing of who they were to follow by.
         let players: Vec<TournamentPlayer> = self
             .players()
             .into_iter()
-            .filter(|player| !player.archived() && !player.anonymised())
+            .filter(|player| !player.anonymised())
             .filter(|player| {
-                follows(
+                rename.reaches(
+                    &renamed,
                     player.id().value(),
                     player.world_ranking_player_id(),
                     player
                         .world_ranking_name()
-                        .map_or_else(|| player.name().to_string(), ToString::to_string),
+                        .map(ToString::to_string)
+                        .as_deref(),
+                    &player.name().to_string(),
+                    tournament_archived || player.archived(),
                 )
             })
             .map(|player| following(player, &renamed))
@@ -83,18 +96,21 @@ impl Tournament {
         let team_players: Vec<(TeamId, TeamPlayer)> = self
             .teams()
             .into_iter()
-            .filter(|team| !team.archived())
             .flat_map(|team| {
                 team.players()
                     .into_iter()
-                    .filter(|player| !player.archived() && !player.anonymised())
+                    .filter(|player| !player.anonymised())
                     .filter(|player| {
-                        follows(
+                        rename.reaches(
+                            &renamed,
                             player.id().value(),
                             player.world_ranking_player_id(),
                             player
                                 .world_ranking_name()
-                                .map_or_else(|| player.name().to_string(), ToString::to_string),
+                                .map(ToString::to_string)
+                                .as_deref(),
+                            &player.name().to_string(),
+                            tournament_archived || team.archived() || player.archived(),
                         )
                     })
                     .map(|player| (team.id().clone(), team_player_following(player, &renamed)))
@@ -115,7 +131,7 @@ fn following(player: &TournamentPlayer, renamed: &str) -> TournamentPlayer {
     let name = player.name().to_string();
     let flag = player.flag().map(ToString::to_string);
     player
-        .update(&TournamentPlayerDetails {
+        .following_the_rankings(&TournamentPlayerDetails {
             name: &name,
             representing: player.representing(),
             handicap: player.handicap(),
@@ -130,7 +146,7 @@ fn following(player: &TournamentPlayer, renamed: &str) -> TournamentPlayer {
 fn team_player_following(player: &TeamPlayer, renamed: &str) -> TeamPlayer {
     let name = player.name().to_string();
     player
-        .update(&TeamPlayerDetails {
+        .following_the_rankings(&TeamPlayerDetails {
             name: &name,
             world_ranking_name: Some(renamed),
             world_ranking_player_id: player.world_ranking_player_id(),

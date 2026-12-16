@@ -95,7 +95,8 @@ impl<E: EventStore<Event = Event>> RenamesFollowed for FollowingRenames<E> {
         at: ReadOnlyDate,
     ) -> Result<(), Failure> {
         for player in renamed {
-            // Each tournament once, whether its players are tied, known by name, or both.
+            // A tournament with players both tied and known by name is reached both ways, and
+            // following it twice would load and save it twice: once follows every player it has.
             let mut tournaments = self.tied.tournaments_tied_to(&player.id).await?;
             tournaments.extend(
                 player

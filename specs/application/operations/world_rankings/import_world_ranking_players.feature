@@ -158,8 +158,9 @@ Feature: Importing the players the world rankings know
     changed: the player's name, and everything else about them, stays as
     their managers entered it. A player whose world ranking name is the old
     name but who is tied to another world ranking player is left as they are,
-    since their tie says they are somebody else. An archived tournament, and an
-    archived player, are left as they are, since either can only be restored
+    since their tie says they are somebody else. A tied player of an archived
+    tournament, and an archived tied player, are left as they are, since either
+    can only be restored
     (`domain/tournaments/tournament/follow_world_ranking_rename`, which says
     the rest).
 
@@ -170,9 +171,11 @@ Feature: Importing the players the world rankings know
     old name, which then finds nobody, they would no longer be known to the
     rankings, and their games would be lost from them. Following gives them the
     new name, by which they are known to the rankings again, and does not tie
-    them, since nobody chose the world ranking player for them. A player tied
-    to nobody whose world ranking name the rankings did not know, or could not
-    tell apart, is left as they are.
+    them, since nobody chose the world ranking player for them. It is done in
+    an archived tournament too, since with no tie to find them again by, they
+    would stay lost once it was restored. A player tied to nobody whose world
+    ranking name the rankings did not know, or could not tell apart, is left as
+    they are.
 
     A rename is followed in the transaction the list is kept in, so a list not
     kept renames nobody, and a list kept has every rename it made followed.
@@ -320,7 +323,17 @@ Feature: Importing the players the world rankings know
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
       Then the team's player "K. Aiton" has the world ranking name "Keith Aitken"
 
-    Scenario: A player in an archived tournament is left as they are
+    Scenario: A player tied to nobody in an archived tournament whom the rankings knew by name is still known to the rankings
+      Given the world ranking players have been imported
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the player is to have the world ranking name "Keith Aiton"
+      And "organiser@example.com" has added the player "K. Aiton"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
+      When the reader signed in to the account for "admin@example.com" imports the world ranking players
+      Then the tournament's player "K. Aiton" is known to the rankings as "Keith Aitken"
+
+    Scenario: A tied player in an archived tournament is left as they are
       Given the world ranking players have been imported
       And "organiser@example.com" has created the tournament "Spring Open"
       And the player is to have the world ranking name "Keith Aiton"
