@@ -6,6 +6,8 @@ Feature: Following the rankings' rename of a world ranking player a player in a 
   left as it is and how it is recorded: as a player in a team being updated,
   in `tournament-team-player-updated-v2`, caused by no account. A player of an
   archived team is left as they are too, since the team can only be restored.
+  A player in a team tied to nobody whom the rankings knew by name as the
+  world ranking player renamed follows too, as a tournament's player does.
 
   A moment is said in milliseconds.
 
@@ -44,6 +46,27 @@ Feature: Following the rankings' rename of a world ranking player a player in a 
     Scenario: A player of an archived team keeps the old name
       Given the team "Australia" was archived
       And the tournament is rebuilt from the stream
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then it has recorded 0 events
+
+    Scenario: A player in a team tied to nobody whom the rankings knew by name takes the new name
+      Given the player is to be tied to no world ranking player
+      And the player is to have the world ranking name "Keith Aiton"
+      And the player "Keith Aiton" was added to the team "Australia"
+      And the world ranking player renamed was called "Keith Aiton"
+      And the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" of the team "Australia" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then the team "Australia"'s player "Keith Aiton" has the world ranking name "Keith Aitken"
+
+    Scenario: A player of an archived team whom the rankings knew by name keeps the old name
+      Given the player is to be tied to no world ranking player
+      And the player is to have the world ranking name "Keith Aiton"
+      And the player "Keith Aiton" was added to the team "Australia"
+      And the world ranking player renamed was called "Keith Aiton"
+      And the team "Australia" was archived
+      And the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" of the team "Australia" by name as the world ranking player renamed
       When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
       Then it has recorded 0 events
 

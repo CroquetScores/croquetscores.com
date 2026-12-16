@@ -524,12 +524,82 @@ fn giving_them_is_refused_with(world: &mut Players, code: String) {
 )]
 async fn the_keeping_says_renamed(world: &mut Players, sport: String, number: i32, name: String) {
     let (identifier, ..) = world.kept_of(sport_called(&sport), number).await;
+    let said: Vec<(&str, &str)> = world
+        .renamed
+        .iter()
+        .map(|renamed| (renamed.id.as_str(), renamed.name.as_str()))
+        .collect();
+    assert_eq!(said, vec![(identifier.as_str(), name.as_str())]);
+}
+
+/// What the last keeping said of renaming the player `number` of `sport`.
+///
+/// # Panics
+///
+/// Where there is no world ranking list for `sport`; where the scenario's database cannot be made
+/// or reached, or the table cannot be read; where nobody is kept as `number`; or where the keeping
+/// did not say it renamed them.
+async fn renamed_of(world: &mut Players, sport: &str, number: i32) -> RenamedWorldRankingPlayer {
+    let (identifier, ..) = world.kept_of(sport_called(sport), number).await;
+    world
+        .renamed
+        .iter()
+        .find(|renamed| renamed.id == identifier)
+        .unwrap_or_else(|| panic!("The keeping did not say player {number} was renamed."))
+        .clone()
+}
+
+/// Checks the last keeping said the player `number` of `sport` it renamed was called `was`.
+///
+/// # Panics
+///
+/// As `renamed_of` says, and where the keeping said they were called otherwise.
+#[then(
+    regex = r#"^the keeping says the (association croquet|golf croquet) player (\d+) was called "([^"]*)"$"#
+)]
+async fn the_keeping_says_was_called(world: &mut Players, sport: String, number: i32, was: String) {
+    assert_eq!(renamed_of(world, &sport, number).await.was, was);
+}
+
+/// Checks the last keeping said the tournament player, or team player, called `name` was kept with
+/// the id of the player `number` of `sport`, whom it renamed.
+///
+/// # Panics
+///
+/// As `renamed_of` says; where not exactly one tournament player or team player is called `name`;
+/// and where the keeping did not say them.
+#[then(
+    regex = r#"^the keeping says the tournament player "([^"]*)" was kept with the id of the (association croquet|golf croquet) player (\d+)$"#
+)]
+async fn the_keeping_says_kept_with_the_id(
+    world: &mut Players,
+    name: String,
+    sport: String,
+    number: i32,
+) {
+    let player = id_of_any_tournament_player(world, &name).await;
+    let renamed = renamed_of(world, &sport, number).await;
+    let said: Vec<&str> = renamed
+        .known_by_name
+        .iter()
+        .map(|known| known.player_id.as_str())
+        .collect();
+    assert_eq!(said, vec![player.as_str()]);
+}
+
+/// Checks the last keeping said no tournament player was kept with the id of the player `number`
+/// of `sport`, whom it renamed.
+///
+/// # Panics
+///
+/// As `renamed_of` says, and where the keeping said anybody.
+#[then(
+    regex = r"^the keeping says no tournament player was kept with the id of the (association croquet|golf croquet) player (\d+)$"
+)]
+async fn the_keeping_says_nobody_kept_with_the_id(world: &mut Players, sport: String, number: i32) {
     assert_eq!(
-        world.renamed,
-        vec![RenamedWorldRankingPlayer {
-            id: identifier,
-            name
-        }]
+        renamed_of(world, &sport, number).await.known_by_name,
+        Vec::new()
     );
 }
 
@@ -815,6 +885,25 @@ fn is_among_those_read(world: &mut Players, name: String, sport: String) {
 
 // A tournament's players ------------------------------------------------------------------------
 
+// A tournament of `sport` played in `country`, put straight into the tournaments' read model.
+async fn a_tournament(connection: &mut sqlx::PgConnection, sport: &str, country: &str) -> String {
+    let tournament = format!("tournament/{}", uuid::Uuid::new_v4());
+    sqlx::query(
+        "insert into tournaments
+           (tournament_id, website, name, starts, finishes, address, country, sport, changed_at,
+            created_at)
+         values ($1, 'croquetscores.com', 'A Tournament', '2026-10-03', '2026-10-04',
+                 'Somewhere', $2, $3, now(), now())",
+    )
+    .bind(&tournament)
+    .bind(country)
+    .bind(sport)
+    .execute(connection)
+    .await
+    .expect("a tournament");
+    tournament
+}
+
 /// Put straight into the tables the tournaments' read models keep them in, without the events that
 /// would have made them, since what is kept of the rankings' players is what the scenario is about.
 /// One tournament to a scenario, and one player of it.
@@ -834,20 +923,7 @@ async fn a_player_of_a_tournament(
     country: String,
 ) {
     let mut connection = world.standing().await.database.connect().await;
-    let tournament = format!("tournament/{}", uuid::Uuid::new_v4());
-    sqlx::query(
-        "insert into tournaments
-           (tournament_id, website, name, starts, finishes, address, country, sport, changed_at,
-            created_at)
-         values ($1, 'croquetscores.com', 'A Tournament', '2026-10-03', '2026-10-04',
-                 'Somewhere', $2, $3, now(), now())",
-    )
-    .bind(&tournament)
-    .bind(&country)
-    .bind(&sport)
-    .execute(&mut connection)
-    .await
-    .expect("a tournament");
+    let tournament = a_tournament(&mut connection, &sport, &country).await;
     sqlx::query(
         "insert into tournament_players
            (player_id, tournament_id, name, world_ranking_name, representing)
@@ -860,6 +936,63 @@ async fn a_player_of_a_tournament(
     .execute(&mut connection)
     .await
     .expect("a player");
+}
+
+/// A player of a team, put straight into the read models as `a_player_of_a_tournament` puts a
+/// tournament's player: one tournament to a scenario, one team of it, and one player of that.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, or does not take the tournament, the
+/// team or the player.
+#[given(
+    regex = r#"^a player "([^"]*)" of a team of a tournament of the sport "([^"]*)" played in "([^"]*)"$"#
+)]
+async fn a_player_of_a_team(world: &mut Players, name: String, sport: String, country: String) {
+    let mut connection = world.standing().await.database.connect().await;
+    let tournament = a_tournament(&mut connection, &sport, &country).await;
+    let team = format!("team/{}", uuid::Uuid::new_v4());
+    sqlx::query(
+        "insert into tournament_teams (team_id, tournament_id, name, short_name, position)
+         values ($1, $2, 'A Team', 'AT', 10000)",
+    )
+    .bind(&team)
+    .bind(&tournament)
+    .execute(&mut connection)
+    .await
+    .expect("a team");
+    sqlx::query(
+        "insert into tournament_team_players
+           (player_id, team_id, name, world_ranking_name, position)
+         values ($1, $2, $3, $3, 10000)",
+    )
+    .bind(format!("team-player/{}", uuid::Uuid::new_v4()))
+    .bind(&team)
+    .bind(&name)
+    .execute(&mut connection)
+    .await
+    .expect("a team player");
+}
+
+/// The id of the one tournament player or team player called `name`.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, or the tables cannot be read; and
+/// where not exactly one is called `name`.
+async fn id_of_any_tournament_player(world: &mut Players, name: &str) -> String {
+    let mut outside = world.standing().await.database.connect().await;
+    let ids: Vec<String> = sqlx::query_scalar(
+        "select player_id from tournament_players where name = $1
+         union all
+         select player_id from tournament_team_players where name = $1",
+    )
+    .bind(name)
+    .fetch_all(&mut outside)
+    .await
+    .expect("a read");
+    assert_eq!(ids.len(), 1, "{name} was not kept once.");
+    ids.into_iter().next().expect("one")
 }
 
 /// The ids the one tournament player is kept with, a column for each sport.

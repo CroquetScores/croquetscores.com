@@ -1,5 +1,5 @@
 //! The tournaments following the rankings when a list kept renames a world ranking player that one
-//! of their players is tied to (`import_world_ranking_players.feature`).
+//! of their players is tied to, or was known by name as (`import_world_ranking_players.feature`).
 
 use std::str::FromStr;
 use std::sync::Arc;
@@ -7,7 +7,9 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_domain::tournaments::tournament::{TournamentId, TournamentState};
+use croquetscores_domain::tournaments::tournament::{
+    RenameToFollow, TournamentId, TournamentState,
+};
 
 use serde_json::json;
 
@@ -59,7 +61,21 @@ impl<E: EventStore<Event = Event>> FollowingRenames<E> {
         let Some(mut tournament) = self.tournaments.load(&id).await? else {
             return Ok(());
         };
-        tournament.follow_world_ranking_rename(&player.id, &player.name, at);
+        let known_by_name: Vec<String> = player
+            .known_by_name
+            .iter()
+            .filter(|known| known.tournament_id == written)
+            .map(|known| known.player_id.clone())
+            .collect();
+        tournament.follow_world_ranking_rename(
+            &RenameToFollow {
+                world_ranking_player_id: &player.id,
+                was: &player.was,
+                name: &player.name,
+                known_by_name: &known_by_name,
+            },
+            at,
+        );
         self.tournaments.save(&mut tournament).await
     }
 }
@@ -79,7 +95,17 @@ impl<E: EventStore<Event = Event>> RenamesFollowed for FollowingRenames<E> {
         at: ReadOnlyDate,
     ) -> Result<(), Failure> {
         for player in renamed {
-            for written in self.tied.tournaments_tied_to(&player.id).await? {
+            // Each tournament once, whether its players are tied, known by name, or both.
+            let mut tournaments = self.tied.tournaments_tied_to(&player.id).await?;
+            tournaments.extend(
+                player
+                    .known_by_name
+                    .iter()
+                    .map(|known| known.tournament_id.clone()),
+            );
+            tournaments.sort();
+            tournaments.dedup();
+            for written in tournaments {
                 // Passed over, so that one tournament does not keep the new name from the list
                 // and from every other (`import_world_ranking_players.feature`). An append the
                 // store refuses is undone to its savepoint, so the transaction goes on.

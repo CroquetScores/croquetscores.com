@@ -354,3 +354,32 @@ fn the_administrator_cannot_be_emailed(world: &mut Accounts) {
         .queue_refusing
         .store(true, std::sync::atomic::Ordering::SeqCst);
 }
+
+/// Checks the tournament's player `name` is kept, in the read models of the tournaments' players,
+/// with the id of the world ranking player called `ranked`, by which the rankings find their games.
+///
+/// # Panics
+///
+/// Where they are kept with another or none; or where the scenario looks at no tournament, nothing
+/// is kept of it, or it has no player called `name`, or more than one.
+#[then(expr = "the tournament's player {string} is known to the rankings as {string}")]
+async fn the_tournaments_player_is_known_to_the_rankings_as(
+    world: &mut Accounts,
+    name: String,
+    ranked: String,
+) {
+    let tournament = world.the_tournament().await;
+    let called: Vec<_> = tournament
+        .players()
+        .into_iter()
+        .filter(|player| player.name().as_str() == name)
+        .collect();
+    let [player] = called.as_slice() else {
+        panic!("The tournament has {} players called {name}.", called.len());
+    };
+    let known = world
+        .world_ranking_players_kept()
+        .known_as(player.id().value())
+        .await;
+    assert_eq!(known, Some(ranked));
+}

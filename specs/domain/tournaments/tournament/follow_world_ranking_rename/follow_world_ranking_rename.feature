@@ -12,9 +12,9 @@ Feature: Following the rankings' rename of a world ranking player
   Only the world ranking name changes: the player's name, what they represent,
   their handicap, their flag and their tie stay as their managers entered
   them. A player whose world ranking name is the old name but who is tied to
-  nobody, or to another world ranking player, is left as they are, since
-  nothing says they are the player renamed, and so is one tied to them whose
-  world ranking name is already the new one. An archived player, a player of
+  another world ranking player is left as they are, since their tie says they
+  are somebody else, and so is one tied to them whose world ranking name is
+  already the new one. An archived player, a player of
   an archived team, and every player of an archived tournament are left as they
   are, since each can only be restored, and changing one is refused anywhere
   else. A name the rankings give that is no world ranking name is followed by
@@ -79,9 +79,83 @@ Feature: Following the rankings' rename of a world ranking player
       Then it has recorded 1 event
       And the first thing it recorded is a player being updated, caused by no account
 
-  Rule: A player not tied to the world ranking player renamed is left as they are
+  Rule: A player tied to nobody whom the rankings knew by name as the world ranking player renamed takes the new name
 
-    Scenario: A player tied to nobody keeps the old name
+    Most players are tied to nobody: only a world ranking name chosen from the
+    world ranking players since players could be tied is a tie, and the events
+    kept before then tie nobody. The read models know such a player as a world
+    ranking player all the same, by their world ranking name, where it tells
+    one world ranking player from the rest
+    (`infrastructure/postgres_world_ranking_players.feature`). When the rankings
+    rename that world ranking player, the old name finds nobody, so a player
+    left with it would no longer be known to the rankings at all, and their
+    games would be lost from them. So the players the rankings knew by name as
+    the one renamed are said to the tournament with the rename, and the
+    tournament has them follow it as it has a player tied to them follow it.
+
+    What the read models said may be a moment behind the tournament, so the
+    tournament holds each player said to what it knows of them itself. A player
+    said who is tied to another world ranking player is left as they are, since
+    a tie says more than a name. A player said whose world ranking name is no
+    longer the old name is left as they are, since a manager has changed it
+    since the read models looked. Following does not tie them: a tie says that a
+    manager chose that world ranking player, and nobody did.
+
+    Background:
+      Given the player is to be tied to no world ranking player
+      And the player "Keith Aiton" was added to it
+      And the world ranking player renamed was called "Keith Aiton"
+
+    Scenario: A player tied to nobody whom the rankings knew by name takes the new name
+      Given the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aitken"
+
+    Scenario: A player tied to nobody whom the rankings knew by name stays tied to nobody
+      Given the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then the tournament's player "Keith Aiton" is tied to no world ranking player
+
+    Scenario: Following for a player the rankings knew by name is recorded as caused by no account
+      Given the player "K. Aiton" was archived
+      And the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then it has recorded 1 event
+      And the first thing it recorded is a player being updated, caused by no account
+
+    Scenario: A player the rankings knew by name whose world ranking name has changed since is left as they are
+      Given the player "Keith Aiton" was updated to be known in the world rankings as "Keith Aiton Jnr"
+      And the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aiton Jnr"
+
+    Scenario: A player the rankings knew by name who is tied to another world ranking player is left as they are
+      Given the player "Keith Aiton" was updated to be tied to the world ranking player "ac-world-ranking-id/7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b"
+      And the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aiton"
+
+    Scenario: An archived player the rankings knew by name keeps the old name
+      Given the player "Keith Aiton" was archived
+      And the tournament is rebuilt from the stream
+      And the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      When the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" is followed
+      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aiton"
+
+    Scenario: A tournament rebuilt after a player the rankings knew by name followed has the new name
+      Given the rankings knew the player "Keith Aiton" by name as the world ranking player renamed
+      And the rename of "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e" to "Keith Aitken" was followed
+      When the tournament is rebuilt from the stream
+      Then the tournament's player "Keith Aiton" has the world ranking name "Keith Aitken"
+
+  Rule: A player not tied to the world ranking player renamed, nor known by name as them, is left as they are
+
+    Scenario: A player tied to nobody whom the rankings did not know by name keeps the old name
       Given the player is to be tied to no world ranking player
       And the player "Keith Aiton" was added to it
       And the tournament is rebuilt from the stream

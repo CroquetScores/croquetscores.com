@@ -419,6 +419,28 @@ fn the_player_was_added_to_the_team(world: &mut Tournaments, name: String, team:
     world.later.extend(tournament.hand_over());
 }
 
+/// Says the rankings knew the player called `name` of the team called `team` by name as the
+/// world ranking player renamed.
+///
+/// # Panics
+///
+/// Where the stream makes no tournament, or it has no such team or player.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(
+    expr = "the rankings knew the player {string} of the team {string} by name as the world ranking player renamed"
+)]
+fn the_rankings_knew_the_team_player_by_name(world: &mut Tournaments, name: String, team: String) {
+    let tournament = world.rebuilt().expect("a stream that makes a tournament");
+    let id = team_player_named(&team_named(&tournament, &team), &name)
+        .id()
+        .value()
+        .to_owned();
+    world.known_by_name.push(id);
+}
+
 /// Adds the player `name` to the team `team` of the tournament the stream makes, known by `id`.
 ///
 /// # Panics
