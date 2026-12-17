@@ -354,13 +354,14 @@ async fn the_player_listed_has_a_game_in_use(world: &mut WebWorld, name: String,
 // ---- What is carried forward
 
 /// What a feature calls a count that is carried forward, and what the website calls it.
-const COUNTS: [(&str, &str); 6] = [
+const COUNTS: [(&str, &str); 7] = [
     ("match wins", "matchWins"),
     ("match losses", "matchLosses"),
     ("game wins", "gameWins"),
     ("game losses", "gameLosses"),
     ("hoops for", "hoopsFor"),
     ("hoops against", "hoopsAgainst"),
+    ("net SF%", "netSf"),
 ];
 
 fn count_called(said: &str) -> &'static str {
@@ -377,7 +378,7 @@ fn count_called(said: &str) -> &'static str {
 struct ToSet(Map<String, Value>);
 
 #[given(
-    regex = r#"^the carry forward to set is "([^"]*)" for the (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
+    regex = r#"^the carry forward to set is "([^"]*)" for the (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"#
 )]
 async fn the_carry_forward_to_set_is(world: &mut WebWorld, typed: String, count: String) {
     world
@@ -409,7 +410,7 @@ async fn the_carry_forward_of_is_changed(
 }
 
 #[then(
-    regex = r#"^the player "([^"]*)" listed carries (\d+) (match wins|match losses|game wins|game losses|hoops for|hoops against) forward$"#
+    regex = r#"^the player "([^"]*)" listed carries (-?\d+) (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) forward$"#
 )]
 async fn the_player_listed_carries_forward(
     world: &mut WebWorld,
@@ -426,7 +427,7 @@ async fn the_player_listed_carries_forward(
 }
 
 #[then(
-    regex = r#"^the player "([^"]*)" listed carries no (match wins|match losses|game wins|game losses|hoops for|hoops against) forward$"#
+    regex = r#"^the player "([^"]*)" listed carries no (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) forward$"#
 )]
 async fn the_player_listed_carries_none_forward(world: &mut WebWorld, name: String, which: String) {
     let player = player_listed(world, &name);

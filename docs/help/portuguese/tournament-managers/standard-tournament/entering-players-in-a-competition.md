@@ -50,7 +50,7 @@ Os jogadores são listados na ordem da competição, que é a ordem em que um ma
 
 ![O diálogo Transferir](images/carry-forward-dialog.png)
 
-O diálogo pede seis contagens: partidas ganhas e perdidas, jogos ganhos e perdidos, e arcos a favor e contra. Todas são opcionais. Uma contagem deixada vazia não transfere nada, o que não é o mesmo que transferir 0, para que quem a alterar depois a veja como foi deixada. Pressione **Salvar** para guardar as seis.
+O diálogo pede seis contagens: partidas ganhas e perdidas, jogos ganhos e perdidos, e arcos a favor e contra. Numa competição jogada como Advantage, pede o saldo de SF% em vez dos arcos, que não contam nos seus pontos percentuais, e o saldo de SF% pode ser abaixo de 0. Todas são opcionais. Uma contagem deixada vazia não transfere nada, o que não é o mesmo que transferir 0, para que quem a alterar depois a veja como foi deixada. Pressione **Salvar** para guardá-las.
 
 Na grade do grupo, sempre que alguém no grupo transfere alguma coisa, o que cada jogador transfere aparece num grupo de colunas próprio com o título **Transportado**, ao lado dos totais em que é contado, para que o que foi jogado no grupo possa ser lido à parte. Uma contagem transferida como 0 aparece como 0, e uma deixada vazia fica em branco. O que um jogador desistente transfere aparece riscado, como os seus jogos, já que não conta.
 

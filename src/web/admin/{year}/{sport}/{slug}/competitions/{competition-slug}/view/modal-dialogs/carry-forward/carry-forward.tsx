@@ -9,15 +9,17 @@ import "./carry-forward.css";
 import { DialogProblems } from "../../../../../../../../DialogProblems.js";
 
 // The carry forward dialog (carry_forward.feature), over a competition's
-// Players tab: the six counts a player brings into the competition from play
-// it did not score, two to a row, what was won beside what was lost. It begins
-// as the player's carry forward is, a count they carry nothing forward in
-// empty rather than 0, and Save keeps all six and closes it. An Advantage
-// competition is not asked for hoops, which count for nothing in its
-// percentage points; what was carried in them is sent back as it began, so
-// that saving keeps it as it was rather than clearing what was never shown.
+// Players tab: the counts a player brings into the competition from play it
+// did not score, two to a row, what was won beside what was lost. It begins as
+// the player's carry forward is, a count they carry nothing forward in empty
+// rather than 0, and Save keeps every count and closes it. An Advantage
+// competition is asked for net SF% in place of hoops, which count for nothing
+// in its percentage points, and any other competition for hoops and not net
+// SF%. A count not asked for is sent back as it began, so that saving keeps it
+// as it was rather than clearing what was never shown.
 
-// In the order they are laid out and asked, matches, then games, then hoops.
+// In the order they are laid out and asked, matches, then games, then hoops or
+// net SF%.
 const COUNTS = [
   "matchWins",
   "matchLosses",
@@ -25,11 +27,13 @@ const COUNTS = [
   "gameLosses",
   "hoopsFor",
   "hoopsAgainst",
+  "netSf",
 ] as const;
 
 type Count = (typeof COUNTS)[number];
 
 const HOOPS: readonly Count[] = ["hoopsFor", "hoopsAgainst"];
+const NET_SF: readonly Count[] = ["netSf"];
 
 /** A competition's player, as the carry forward dialog changes them. */
 export interface CarryingForward {
@@ -43,7 +47,7 @@ interface Props {
   readonly tournament: string;
   /** The competition's id. */
   readonly competition: string;
-  /** Whether it is played as Advantage Golf Croquet, which asks for no hoops. */
+  /** Whether it is played as Advantage Golf Croquet, which asks for net SF% in place of hoops. */
   readonly advantage: boolean;
   readonly player: CarryingForward;
   /** Once the carry forward is kept, so that the list says so. */
@@ -68,9 +72,9 @@ export const CarryForwardDialog = ({
   kept,
   close,
 }: Props): React.JSX.Element => {
-  const asked = advantage
-    ? COUNTS.filter((count) => !HOOPS.includes(count))
-    : COUNTS;
+  const asked = COUNTS.filter(
+    (count) => !(advantage ? HOOPS : NET_SF).includes(count),
+  );
   // As typed, so that what was typed stays typed when it is refused. A count
   // carried forward as 0 begins as "0", and one carried as nothing empty.
   const [typed, setTyped] = useState<Readonly<Record<Count, string>>>(
@@ -176,7 +180,9 @@ export const CarryForwardDialog = ({
                   fields.current[count] = element;
                 }}
                 type="text"
-                inputMode="numeric"
+                // Net SF% can be below 0, and a phone's keypad of numbers
+                // has no minus sign.
+                inputMode={NET_SF.includes(count) ? undefined : "numeric"}
                 placeholder=" "
                 autoComplete="off"
                 value={typed[count]}

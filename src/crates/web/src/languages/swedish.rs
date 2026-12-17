@@ -903,6 +903,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Partiförluster"),
     ("admin.carryForward.hoopsFor", "Bågar för"),
     ("admin.carryForward.hoopsAgainst", "Bågar mot"),
+    ("admin.carryForward.netSf", "Netto-SF%"),
     ("CarryForward.MatchWinsNotWhole", "Ange ett heltal för matchvinster."),
     ("CarryForward.MatchWinsBelowZero", "Ange 0 eller fler matchvinster."),
     ("CarryForward.MatchLossesNotWhole", "Ange ett heltal för matchförluster."),
@@ -915,6 +916,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Ange 0 eller fler bågar för."),
     ("CarryForward.HoopsAgainstNotWhole", "Ange ett heltal för bågar mot."),
     ("CarryForward.HoopsAgainstBelowZero", "Ange 0 eller fler bågar mot."),
+    ("CarryForward.NetSfNotWhole", "Ange ett heltal för netto-SF%."),
     // En tävlings flik Resultat och resultatdialogen.
     ("admin.scores.add", "Lägg till resultat"),
     ("admin.scores.none", "Inga resultat"),

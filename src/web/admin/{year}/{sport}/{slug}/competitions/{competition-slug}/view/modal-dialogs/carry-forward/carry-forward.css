@@ -1,5 +1,6 @@
-/* The six counts two to a row, what was won beside what was lost: matches,
-   then games, then hoops. Two halves, since the counts are a few digits each
+/* The counts two to a row, what was won beside what was lost: matches, then
+   games, then hoops, or in an Advantage competition net SF% on a row of its
+   own, as the one left over. Two halves, since the counts are a few digits each
    and a phone has room for two of them side by side. */
 .carry-forward-counts {
   display: grid;

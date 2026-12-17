@@ -4,10 +4,10 @@ Feature: What a competition's player carries forward is changed in a modal dialo
   A manager says what a player brings into a competition from play it did not
   score by pressing "Carry Forward" on the player's row of the competition's
   Players tab (`competition_players_tab.feature`). That opens the carry
-  forward dialog over the page. It asks for the six counts of a carry forward
+  forward dialog over the page. It asks for the counts of a carry forward
   (`carry_forward.feature`): matches won and lost, games won and lost, and
   hoops for and against, except in a competition played as Advantage, where
-  it does not ask for hoops (rule below).
+  it asks for net SF% in place of the hoops (rule below).
 
   It is a modal dialog, as the player dialog is (`player.feature`): it sits
   over the page it was opened from, nothing outside it can be pressed or
@@ -16,7 +16,7 @@ Feature: What a competition's player carries forward is changed in a modal dialo
   nothing, and the reader is back on the Carry Forward they pressed.
 
   It is titled "Carry Forward" and the player's name, as "Carry Forward - Sam
-  Someone", since the six fields alone do not say whose carry forward it is.
+  Someone", since the fields alone do not say whose carry forward it is.
   It begins as the player's carry forward is. A count they carry nothing forward
   in begins empty rather than as 0, since the two are kept apart, and a field
   left empty carries nothing forward in that count. Every count is optional,
@@ -26,14 +26,16 @@ Feature: What a competition's player carries forward is changed in a modal dialo
   again, as it is after anything else is done on the tab, and the reader is
   back on the Carry Forward they pressed.
 
-  The six are two to a row, what was won beside what was lost: matches, then
-  games, then hoops for and against. Each is labelled whole, "Match wins"
+  The counts are two to a row, what was won beside what was lost: matches,
+  then games, then hoops for and against, or in an Advantage competition net
+  SF% on a row of its own. Each is labelled whole, "Match wins"
   rather than "Wins", since a label rests inside its own field (`STYLE.md`)
   and a screen reader reads each field alone. A count is a number, so each is
-  typed on a phone's keypad of numbers.
+  typed on a phone's keypad of numbers, but for net SF% (rule below).
 
   What is refused is said beneath the count it is about, by the refusal's code
-  (`carry_forward.feature`): a count below 0, or one that is not a whole number.
+  (`carry_forward.feature`): a count below 0, other than net SF%, or one that
+  is not a whole number.
   A count is read as the digits typed, so one typed any other way, such as
   "1e2", is not taken as the number it could be read as, but refused as not a
   whole number. What was typed stays typed so that it can be put right, the
@@ -281,16 +283,24 @@ Feature: What a competition's player carries forward is changed in a modal dialo
       When "Save" is pressed
       Then the address is "/admin/2026/ac/spring-open/competitions/block-a"
 
-  Rule: A competition played as Advantage is not asked for hoops
+  Rule: A competition played as Advantage is asked for net SF% in place of hoops
 
-    An Advantage competition's players are totalled in percentage points, which
-    hoops carried forward cannot be added to, so they count for nothing there
-    (`public_block_of_tournament.feature`, `public_swiss_of_tournament.feature`),
-    and the dialog does not ask for a count that would count for nothing. It
-    asks for the other four, two to a row as ever. Hoops a player already
-    carries forward, given before the competition was Advantage, are kept as
-    they were when the dialog is saved, since it did not show them to be
-    changed.
+    An Advantage competition's players are totalled in percentage points, so
+    what a player carries forward into one is their net SF%, which counts in
+    that total, and not their hoops, which cannot be added to it and count for
+    nothing there (`public_block_of_tournament.feature`,
+    `public_swiss_of_tournament.feature`). So the dialog asks for net SF% and
+    not for hoops, and a competition not played as Advantage is asked for
+    hoops and not for net SF%, for the same reason the other way about.
+
+    A count the dialog does not ask for is kept as it was when the dialog is
+    saved, since it did not show it to be changed: hoops carried forward
+    before the competition was Advantage, and net SF% carried forward before
+    it stopped being so.
+
+    Net SF% can be below 0, since more points can be made against a player
+    than they made, so it is typed on a keyboard that has a minus sign, which
+    a phone's keypad of numbers does not.
 
     Background:
       Given the tournament "Spring Open" is for the sport "gc"
@@ -320,6 +330,54 @@ Feature: What a competition's player carries forward is changed in a modal dialo
         | Game wins    |
         | Game losses  |
 
+    Scenario: The dialog asks for net SF%
+      Given the players of "Block G" in "Spring Open" are open
+      When "Carry Forward" is pressed on the player "Sam Someone"
+      Then the carry forward dialog asks for "Net SF%"
+
+    Scenario: A competition not played as Advantage is not asked for net SF%
+      Given the players of "Block A" in "Spring Open" are open
+      When "Carry Forward" is pressed on the player "Sam Someone"
+      Then the carry forward dialog does not ask for "Net SF%"
+
+    Scenario: Net SF% begins as the player's
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of net SF% of -30
+      And the players of "Block G" in "Spring Open" are open
+      When "Carry Forward" is pressed on the player "Sam Someone"
+      Then "Net SF%" says "-30"
+
+    Scenario: Net SF% saved is kept
+      Given the players of "Block G" in "Spring Open" are open
+      And "Carry Forward" is pressed on the player "Sam Someone"
+      And "-30" is typed as the "Net SF%"
+      When "Save" is pressed
+      Then the player "Sam Someone" in "Block G" of "Spring Open" carries forward net SF% of -30
+
+    Scenario: Net SF% emptied is kept as nothing carried forward
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of net SF% of 30
+      And the players of "Block G" in "Spring Open" are open
+      And "Carry Forward" is pressed on the player "Sam Someone"
+      And "Net SF%" is emptied
+      When "Save" is pressed
+      Then the player "Sam Someone" in "Block G" of "Spring Open" carries forward nothing in net SF%
+
+    Scenario: Net SF% that is not whole is refused beneath it
+      Given the players of "Block G" in "Spring Open" are open
+      And "Carry Forward" is pressed on the player "Sam Someone"
+      And "1.5" is typed as the "Net SF%"
+      When "Save" is pressed
+      Then "Net SF%" is refused with "CarryForward.NetSfNotWhole"
+
+    Scenario: Net SF% is typed on a keyboard that has a minus sign
+      Given the players of "Block G" in "Spring Open" are open
+      When "Carry Forward" is pressed on the player "Sam Someone"
+      Then "Net SF%" does not bring up a keypad of numbers
+
+    Scenario: Net SF% is on a row beneath the games
+      Given the players of "Block G" in "Spring Open" are open
+      When "Carry Forward" is pressed on the player "Sam Someone"
+      Then "Game wins" is above "Net SF%"
+
     Scenario: Hoops already carried forward are kept when the dialog is saved
       Given "organiser@example.com" has given the player "Sam Someone" in "Block G" of "Spring Open" a carry forward of hoops for of 20
       And the players of "Block G" in "Spring Open" are open
@@ -327,6 +385,14 @@ Feature: What a competition's player carries forward is changed in a modal dialo
       And "3" is typed as the "Match wins"
       When "Save" is pressed
       Then the player "Sam Someone" in "Block G" of "Spring Open" carries forward hoops for of 20
+
+    Scenario: Net SF% already carried forward is kept when a competition not played as Advantage is saved
+      Given "organiser@example.com" has given the player "Sam Someone" in "Block A" of "Spring Open" a carry forward of net SF% of 30
+      And the players of "Block A" in "Spring Open" are open
+      And "Carry Forward" is pressed on the player "Sam Someone"
+      And "3" is typed as the "Match wins"
+      When "Save" is pressed
+      Then the player "Sam Someone" in "Block A" of "Spring Open" carries forward net SF% of 30
 
     Scenario: A count asked for is still kept when the dialog is saved
       Given the players of "Block G" in "Spring Open" are open
@@ -423,6 +489,16 @@ Feature: What a competition's player carries forward is changed in a modal dialo
       When the carry forward dialog is sent as it is
       Then the carry forward dialog says what it refused
       And every word in the carry forward dialog but the player's name is in the test locale
+
+    Scenario: An Advantage competition's dialog is in the reader's language
+      Given a browser that asks for "en-XA"
+      And the tournament "Spring Open" is for the sport "gc"
+      And the competition is to be played as Advantage
+      And "organiser@example.com" has added the block "Block G" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block G" of "Spring Open"
+      And the players of "Block G" in "Spring Open" are open
+      When the way to change the carry forward of the player "Sam Someone" is pressed
+      Then every word in the carry forward dialog but the player's name is in the test locale
 
   Rule: The dialog is laid out for a phone first
 

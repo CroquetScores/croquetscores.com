@@ -50,7 +50,7 @@ The players are listed in the competition's order, which is the order a knockout
 
 ![The Carry Forward dialog](images/carry-forward-dialog.png)
 
-The dialog asks for six counts: matches won and lost, games won and lost, and hoops for and against. Every count is optional. A count left empty carries nothing forward, which is not the same as carrying forward 0, so that whoever changes it later sees it as it was left. Press **Save** to keep all six.
+The dialog asks for six counts: matches won and lost, games won and lost, and hoops for and against. In a competition played as Advantage it asks for net SF% in place of hoops, which count for nothing in its percentage points, and net SF% can be below 0. Every count is optional. A count left empty carries nothing forward, which is not the same as carrying forward 0, so that whoever changes it later sees it as it was left. Press **Save** to keep them.
 
 On the block's grid, wherever anybody in the block carries something forward, what each player carries is shown in a group of its own headed **Carry Forward**, beside the totals it is counted into, so that what was played in the block can be read apart from it. A count carried as 0 is shown as 0, and one left empty is left blank. A withdrawn player's carry forward is struck through, as their games are, since it counts for nothing.
 

@@ -901,6 +901,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Prohrané hry"),
     ("admin.carryForward.hoopsFor", "Branky pro"),
     ("admin.carryForward.hoopsAgainst", "Branky proti"),
+    ("admin.carryForward.netSf", "Rozdíl SF%"),
     ("CarryForward.MatchWinsNotWhole", "Zadejte celé číslo vyhraných zápasů."),
     ("CarryForward.MatchWinsBelowZero", "Zadejte 0 nebo více vyhraných zápasů."),
     ("CarryForward.MatchLossesNotWhole", "Zadejte celé číslo prohraných zápasů."),
@@ -913,6 +914,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Zadejte 0 nebo více branek pro."),
     ("CarryForward.HoopsAgainstNotWhole", "Zadejte celé číslo branek proti."),
     ("CarryForward.HoopsAgainstBelowZero", "Zadejte 0 nebo více branek proti."),
+    ("CarryForward.NetSfNotWhole", "Zadejte celé číslo pro rozdíl SF%."),
     // Karta Skóre soutěže a dialog skóre.
     ("admin.scores.add", "Přidat skóre"),
     ("admin.scores.none", "Žádné skóre"),

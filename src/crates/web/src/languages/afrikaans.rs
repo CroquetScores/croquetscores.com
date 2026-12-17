@@ -900,6 +900,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Spelverliese"),
     ("admin.carryForward.hoopsFor", "Hoepels voor"),
     ("admin.carryForward.hoopsAgainst", "Hoepels teen"),
+    ("admin.carryForward.netSf", "Netto SF%"),
     ("CarryForward.MatchWinsNotWhole", "Voer 'n heelgetal wedstrydoorwinnings in."),
     ("CarryForward.MatchWinsBelowZero", "Voer 0 of meer wedstrydoorwinnings in."),
     ("CarryForward.MatchLossesNotWhole", "Voer 'n heelgetal wedstrydverliese in."),
@@ -912,6 +913,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Voer 0 of meer hoepels voor in."),
     ("CarryForward.HoopsAgainstNotWhole", "Voer 'n heelgetal hoepels teen in."),
     ("CarryForward.HoopsAgainstBelowZero", "Voer 0 of meer hoepels teen in."),
+    ("CarryForward.NetSfNotWhole", "Voer 'n heelgetal vir netto SF% in."),
     // A competition's Scores tab and the score dialog.
     ("admin.scores.add", "Voeg uitslag by"),
     ("admin.scores.none", "Geen uitslae nie"),

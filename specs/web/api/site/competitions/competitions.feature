@@ -395,9 +395,10 @@ Feature: A tournament's competitions, their players and their games, through the
 
   Rule: A manager says what a player carries forward into a competition
 
-    All six counts are said again: matches and games won and lost, and hoops
-    for and against. A count left empty is nothing carried forward in it. Each
-    is a whole number, and none is below nothing.
+    All seven counts are said again: matches and games won and lost, hoops
+    for and against, and net SF%. A count left empty is nothing carried
+    forward in it. Each is a whole number, and none is below nothing but net
+    SF%, since more points can be made against a player than they made.
 
     Scenario: A carry forward is changed
       Given the caller is signed in as "organiser@example.com"
@@ -411,6 +412,13 @@ Feature: A tournament's competitions, their players and their games, through the
       And the carry forward of "Sam Someone" in "Block A" of "Spring Open" is changed
       When the players of "Block A" of "Spring Open" are asked for
       Then the player "Sam Someone" listed carries 3 match wins forward
+
+    Scenario: Net SF% carried forward is listed afterwards, below nothing as it may be
+      Given the caller is signed in as "organiser@example.com"
+      And the carry forward to set is "-30" for the net SF%
+      And the carry forward of "Sam Someone" in "Block A" of "Spring Open" is changed
+      When the players of "Block A" of "Spring Open" are asked for
+      Then the player "Sam Someone" listed carries -30 net SF% forward
 
     Scenario: A count that is left empty carries nothing forward
       Given the caller is signed in as "organiser@example.com"
@@ -438,6 +446,12 @@ Feature: A tournament's competitions, their players and their games, through the
       And the carry forward to set is "1e2" for the hoops for
       When the carry forward of "Sam Someone" in "Block A" of "Spring Open" is changed
       Then the website names the broken rule "CarryForward.HoopsForNotWhole"
+
+    Scenario: Net SF% that is not whole is refused
+      Given the caller is signed in as "organiser@example.com"
+      And the carry forward to set is "2.5" for the net SF%
+      When the carry forward of "Sam Someone" in "Block A" of "Spring Open" is changed
+      Then the website names the broken rule "CarryForward.NetSfNotWhole"
 
     Scenario: A refused carry forward changes nothing
       Given the caller is signed in as "organiser@example.com"

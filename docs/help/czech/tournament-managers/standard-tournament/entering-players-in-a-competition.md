@@ -50,7 +50,7 @@ Hráči jsou vypsáni v pořadí soutěže, podle kterého se losuje pavouk a po
 
 ![Dialog Převést výsledky](images/carry-forward-dialog.png)
 
-Dialog se ptá na šest počtů: vyhrané a prohrané zápasy, vyhrané a prohrané hry a branky pro a proti. Každý počet je nepovinný. Nevyplněný počet nepřenáší nic, což není totéž jako přenést 0, aby ten, kdo ho později změní, viděl, jak byl ponechán. Stisknutím **Uložit** uložíte všech šest.
+Dialog se ptá na šest počtů: vyhrané a prohrané zápasy, vyhrané a prohrané hry a branky pro a proti. V soutěži hrané jako Advantage se místo branek ptá na rozdíl SF%, protože branky se v jejích procentních bodech nepočítají, a rozdíl SF% může být pod 0. Každý počet je nepovinný. Nevyplněný počet nepřenáší nic, což není totéž jako přenést 0, aby ten, kdo ho později změní, viděl, jak byl ponechán. Stisknutím **Uložit** je uložíte.
 
 V tabulce bloku se tam, kde kdokoli v bloku něco převádí, zobrazuje to, co který hráč převádí, ve vlastní skupině sloupců s nadpisem **Převedeno**, vedle součtů, do kterých se započítává, aby se dalo odděleně přečíst, co se v bloku odehrálo. Počet převedený jako 0 se zobrazí jako 0 a počet ponechaný prázdný zůstane prázdný. Převedené výsledky odstoupivšího hráče jsou přeškrtnuté stejně jako jeho hry, protože se nepočítají.
 

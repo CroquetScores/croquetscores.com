@@ -499,8 +499,7 @@ async fn has_given_a_carry_forward(
 ) {
     let found = surely(player_in(world, &tournament, &competition, &player).await);
     // Every count kept is said again, so a count given in one step is kept beside those given
-    // before it, as a manager who opened the dialog again would keep the six it asks for. Net SF%
-    // is kept the same way here, through the test control; the dialog does not send it back yet.
+    // before it, as a manager who opened the dialog again would keep those it began with.
     let mut counts: Map<String, Value> =
         surely(carried_by(world, &player, &competition, &tournament).await)
             .into_iter()
@@ -541,7 +540,7 @@ async fn carried_by(
 }
 
 #[then(
-    regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"#
+    regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+(?:\.\d+)?)$"#
 )]
 async fn carries_forward(
     world: &mut WebWorld,
@@ -568,7 +567,7 @@ async fn carries_forward(
 }
 
 #[then(
-    regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" carries forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
+    regex = r#"^the player "([^"]*)" in "([^"]*)" of "([^"]*)" carries forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"#
 )]
 async fn carries_forward_nothing_in(
     world: &mut WebWorld,

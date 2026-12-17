@@ -570,7 +570,7 @@ async fn enter_players(
 }
 
 // What a competition's player carries forward, by the part of their id after
-// `competition-player/`: all six counts said again, each as it was typed.
+// `competition-player/`: all seven counts said again, each as it was typed.
 async fn change_carry_forward(
     State(mediator): State<Arc<Mediator>>,
     Path((id, competition, player)): Path<(String, String, String)>,
@@ -595,9 +595,7 @@ async fn change_carry_forward(
                 game_losses: count(CarryForwardCount::GameLosses),
                 hoops_for: count(CarryForwardCount::HoopsFor),
                 hoops_against: count(CarryForwardCount::HoopsAgainst),
-                // Not read yet: the dialog does not ask for net SF%, and nothing of the site's
-                // says what one sent here is to do until it does.
-                net_sf: None,
+                net_sf: count(CarryForwardCount::NetSf),
             },
             requested_at.moment(),
         ))

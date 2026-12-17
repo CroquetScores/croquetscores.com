@@ -927,6 +927,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Spielniederlagen"),
     ("admin.carryForward.hoopsFor", "Erzielte Tore"),
     ("admin.carryForward.hoopsAgainst", "Zugelassene Tore"),
+    ("admin.carryForward.netSf", "SF%-Differenz"),
     ("CarryForward.MatchWinsNotWhole", "Geben Sie eine ganze Zahl von Match-Siegen ein."),
     ("CarryForward.MatchWinsBelowZero", "Geben Sie 0 oder mehr Match-Siege ein."),
     ("CarryForward.MatchLossesNotWhole", "Geben Sie eine ganze Zahl von Match-Niederlagen ein."),
@@ -939,6 +940,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Geben Sie 0 oder mehr erzielte Tore ein."),
     ("CarryForward.HoopsAgainstNotWhole", "Geben Sie eine ganze Zahl zugelassener Tore ein."),
     ("CarryForward.HoopsAgainstBelowZero", "Geben Sie 0 oder mehr zugelassene Tore ein."),
+    ("CarryForward.NetSfNotWhole", "Geben Sie eine ganze Zahl für die SF%-Differenz ein."),
     // Der Reiter Ergebnisse eines Wettbewerbs und der Ergebnisdialog.
     ("admin.scores.add", "Ergebnis hinzufügen"),
     ("admin.scores.none", "Keine Ergebnisse"),
