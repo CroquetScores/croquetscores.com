@@ -336,6 +336,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | competition-player-carry-forward-changed | gameLosses            |
         | competition-player-carry-forward-changed | hoopsFor              |
         | competition-player-carry-forward-changed | hoopsAgainst          |
+        | competition-player-carry-forward-changed | netSf                 |
         | competition-game-corrected               | winnerId              |
         | competition-game-corrected               | loserId               |
 
@@ -420,6 +421,7 @@ Feature: Reading every event the site has kept, and keeping it as it was
         | competition-player-carry-forward-changed | gameLosses            |
         | competition-player-carry-forward-changed | hoopsFor              |
         | competition-player-carry-forward-changed | hoopsAgainst          |
+        | competition-player-carry-forward-changed | netSf                 |
         | competition-game-corrected               | winnerId              |
         | competition-game-corrected               | loserId               |
 

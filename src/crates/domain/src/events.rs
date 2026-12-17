@@ -821,6 +821,8 @@ kinds! {
         game_losses: optional_number,
         hoops_for: optional_number,
         hoops_against: optional_number,
+        // Added after carry forwards were kept, so left out of those kept before it.
+        net_sf: optional_number,
     },
     CompetitionPlayerRemoved => "competition-player-removed" {
         player_id: text,

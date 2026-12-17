@@ -595,6 +595,9 @@ async fn change_carry_forward(
                 game_losses: count(CarryForwardCount::GameLosses),
                 hoops_for: count(CarryForwardCount::HoopsFor),
                 hoops_against: count(CarryForwardCount::HoopsAgainst),
+                // Not read yet: the dialog does not ask for net SF%, and nothing of the site's
+                // says what one sent here is to do until it does.
+                net_sf: None,
             },
             requested_at.moment(),
         ))

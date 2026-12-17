@@ -3,22 +3,33 @@ Feature: What a player carries forward
   A player can come to a competition with results it did not score, such as
   those of an earlier stage, or of games played before the competition was
   scored here, and their standings in it are to begin from them rather than
-  from nothing. What they bring is their carry forward: six counts, of the
-  matches they won and lost, the games they won and lost, and the hoops they
-  scored and had scored against them. It belongs to the player in the
+  from nothing. What they bring is their carry forward: seven counts, of the
+  matches they won and lost, the games they won and lost, the hoops they
+  scored and had scored against them, and their net SF%. It belongs to the player in the
   competition (`competition/player.feature`), since the same person can bring
   something to one competition and nothing to another. How a carry forward is
   counted into a player's standings is to be specified with the standings, and
   is not written yet.
 
+  Net SF% is for a competition played as Advantage Golf Croquet, whose players
+  are totalled in the percentage points they made less those made against
+  them, and not in hoops: a hoop is worth however many points the target it
+  was scored against makes it, which a count of hoops does not say. So a
+  player coming into an Advantage competition brings their net SF% as it
+  was, in one count, since that is the figure the standings they come from
+  show. How it is counted is specified with the standings.
+
   Each count is optional, since a player may bring some of them and not
   others, and most players bring none. A count left out is nothing carried
   forward, and is kept as nothing rather than as 0, so that whoever changes
-  it later sees it as it was left. A count given is a whole number from
-  0 up, since nobody wins half a match or scores fewer than no hoops.
+  it later sees it as it was left. A count given is a whole number, since a
+  game's percentage is a whole number (`scoring_fraction.feature`) and nobody
+  wins half a match. Every count but net SF% is from 0 up, since nobody wins
+  fewer than no matches or scores fewer than no hoops; net SF% can be below
+  0, since a player can have had more points made against them than they made.
 
   Each count is refused by a code of its own, such as
-  `CarryForward.MatchWinsBelowZero`, rather than by one code for all six, so
+  `CarryForward.MatchWinsBelowZero`, rather than by one code for all seven, so
   that a form asking for them can say the refusal beside the count it is
   about. The counts are asked in the order they are named here, and the first
   one broken is the one refused.
@@ -44,6 +55,7 @@ Feature: What a player carries forward
         | game losses   | 4      |
         | hoops for     | 112    |
         | hoops against | 86     |
+        | net SF%       | 45     |
 
     Scenario Outline: A count of 0 is kept as 0
       Given the carry forward is to have <count> of 0
@@ -69,7 +81,7 @@ Feature: What a player carries forward
       When the carry forward is made
       Then it carries something forward
 
-  Rule: A count is a whole number from 0 up
+  Rule: A count is a whole number, from 0 up but for net SF%
 
     Scenario Outline: A count below 0 is refused for that count
       Given the carry forward is to have <count> of -1
@@ -98,6 +110,12 @@ Feature: What a player carries forward
         | game losses   | CarryForward.GameLossesNotWhole    |
         | hoops for     | CarryForward.HoopsForNotWhole      |
         | hoops against | CarryForward.HoopsAgainstNotWhole  |
+        | net SF%       | CarryForward.NetSfNotWhole         |
+
+    Scenario: Net SF% below 0 is kept
+      Given the carry forward is to have net SF% of -30
+      When the carry forward is made
+      Then its net SF% are -30
 
     Scenario: The first count broken is the one refused
       Given the carry forward is to have game wins of -1
@@ -116,6 +134,12 @@ Feature: What a player carries forward
     Scenario: Carry forwards with a count that differs are different
       Given a carry forward made with match wins of 3
       And another carry forward made with match wins of 2
+      When the carry forwards are compared
+      Then they are different carry forwards
+
+    Scenario: Carry forwards with net SF% that differs are different
+      Given a carry forward made with net SF% of 30
+      And another carry forward made with net SF% of -30
       When the carry forwards are compared
       Then they are different carry forwards
 

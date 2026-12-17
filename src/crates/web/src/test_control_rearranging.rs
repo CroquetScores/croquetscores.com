@@ -249,6 +249,8 @@ fn counts_said(said: &Value) -> CarryForwardCounts {
         game_losses: count(CarryForwardCount::GameLosses),
         hoops_for: count(CarryForwardCount::HoopsFor),
         hoops_against: count(CarryForwardCount::HoopsAgainst),
+        // As the site's API reads a carry forward, which does not read net SF% yet.
+        net_sf: None,
     }
 }
 

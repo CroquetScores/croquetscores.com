@@ -40,7 +40,7 @@ fn a_player_in_a_competition_who_has_withdrawn(world: &mut Competitions) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(
-    regex = r"^a player in a competition who carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"
+    regex = r"^a player in a competition who carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+(?:\.\d+)?)$"
 )]
 fn a_player_in_a_competition_who_carries_forward(
     world: &mut Competitions,
@@ -414,9 +414,9 @@ fn the_player_carries_nothing_forward(world: &mut Competitions) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r"^the player carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against) of (\d+)$"
+    regex = r"^the player carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+)$"
 )]
-fn the_player_carries_forward(world: &mut Competitions, count: String, number: u64) {
+fn the_player_carries_forward(world: &mut Competitions, count: String, number: i64) {
     let player = world.player.as_ref().expect("a player");
     assert_eq!(player.carry_forward().of(count_named(&count)), Some(number));
 }
@@ -432,7 +432,7 @@ fn the_player_carries_forward(world: &mut Competitions, count: String, number: u
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r"^the player carries forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against)$"
+    regex = r"^the player carries forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"
 )]
 fn the_player_carries_nothing_in(world: &mut Competitions, count: String) {
     let player = world.player.as_ref().expect("a player");

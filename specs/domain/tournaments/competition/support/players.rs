@@ -8,6 +8,7 @@ use croquetscores_domain::events::{CompetitionPlayerMoved, Event, Number};
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCounts;
 use croquetscores_domain::tournaments::competition::{Competition, CompetitionPlayerId};
 use cucumber::{given, then, when};
+use serde_json::json;
 
 use super::{
     Competitions, count_named, counts_of, direction_named, place_named, player_named, player_of,
@@ -379,7 +380,7 @@ fn the_archived_tournament_player_is_removed(world: &mut Competitions, name: Str
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(
-    regex = r"^the carry forward is to have (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"
+    regex = r"^the carry forward is to have (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+(?:\.\d+)?)$"
 )]
 fn the_carry_forward_is_to_have(world: &mut Competitions, name: String, number: f64) {
     world.counts = counts_of(&name, number);
@@ -402,7 +403,7 @@ fn the_carry_forward_is_to_have_no_counts(world: &mut Competitions) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(
-    regex = r#"^the player "([^"]*)" was given a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"#
+    regex = r#"^the player "([^"]*)" was given a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+(?:\.\d+)?)$"#
 )]
 fn the_player_was_given_a_carry_forward(
     world: &mut Competitions,
@@ -416,6 +417,38 @@ fn the_player_was_given_a_carry_forward(
     world.happened(|competition, by, at| {
         competition.change_carry_forward(&id, counts, &told, by, at)
     });
+}
+
+/// Gives the player called `name` a carry forward of `number` hoops for, as the competition's
+/// history, by an event kept before net SF% was carried forward, which says nothing of it. No
+/// request to the competition records one of these, so it is read as it was kept.
+///
+/// # Panics
+///
+/// Where the competition is not a test and has no player of the tournament player called `name`, or
+/// where the event cannot be read back.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(
+    regex = r#"^the player "([^"]*)" was given a carry forward of hoops for of (\d+), kept before net SF% was carried forward$"#
+)]
+fn the_player_was_given_a_carry_forward_kept_before_net_sf(
+    world: &mut Competitions,
+    name: String,
+    number: u64,
+) {
+    let id = world.competition_player_id(&name);
+    let data = json!({
+        "createdBy": world.by().to_string(),
+        "occurredAt": world.at().to_iso_string(),
+        "playerId": id.to_string(),
+        "hoopsFor": number,
+    });
+    let event = Event::from_stored("competition-player-carry-forward-changed", &data)
+        .expect("a carry forward as it was kept");
+    world.stream.push(event);
 }
 
 /// Asks the competition to give the player called `name` the carry forward the scenario gave.
@@ -598,7 +631,7 @@ fn the_competitions_player_carries_nothing_forward(world: &mut Competitions, nam
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r#"^the competition's player "([^"]*)" carries forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
+    regex = r#"^the competition's player "([^"]*)" carries forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"#
 )]
 fn the_competitions_player_carries_nothing_in(
     world: &mut Competitions,
@@ -622,13 +655,13 @@ fn the_competitions_player_carries_nothing_in(
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r#"^the competition's player "([^"]*)" carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against) of (\d+)$"#
+    regex = r#"^the competition's player "([^"]*)" carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+)$"#
 )]
 fn the_competitions_player_carries_forward(
     world: &mut Competitions,
     name: String,
     count: String,
-    number: u64,
+    number: i64,
 ) {
     let player = player_named(world.competition(), world, &name);
     assert_eq!(player.carry_forward().of(count_named(&count)), Some(number));

@@ -284,6 +284,7 @@ fn carry_forward_of(
     game_losses: Option<&Number>,
     hoops_for: Option<&Number>,
     hoops_against: Option<&Number>,
+    net_sf: Option<&Number>,
 ) -> Result<CarryForward, CompetitionError> {
     let counted = |number: Option<&Number>| number.and_then(Number::as_f64);
     CarryForward::new(CarryForwardCounts {
@@ -293,6 +294,7 @@ fn carry_forward_of(
         game_losses: counted(game_losses),
         hoops_for: counted(hoops_for),
         hoops_against: counted(hoops_against),
+        net_sf: counted(net_sf),
     })
     .map_err(|why| CompetitionError::CarryForward(why.code().as_str()))
 }
@@ -580,6 +582,7 @@ impl CompetitionState {
                     changed.game_losses.as_ref(),
                     changed.hoops_for.as_ref(),
                     changed.hoops_against.as_ref(),
+                    changed.net_sf.as_ref(),
                 )?;
                 if let Some(had) = self.player_mut(&id) {
                     let changed = had
@@ -1529,6 +1532,7 @@ impl Competition {
                 game_losses: count(CarryForwardCount::GameLosses),
                 hoops_for: count(CarryForwardCount::HoopsFor),
                 hoops_against: count(CarryForwardCount::HoopsAgainst),
+                net_sf: count(CarryForwardCount::NetSf),
             },
         ));
         Ok(())
