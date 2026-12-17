@@ -887,6 +887,11 @@ path = "../../../specs/application/operations/tournaments/anonymise_players.step
 harness = false
 
 [[test]]
+name = "players_to_anonymise"
+path = "../../../specs/application/operations/tournaments/players_to_anonymise.steps.rs"
+harness = false
+
+[[test]]
 name = "remove_notable_status"
 path = "../../../specs/application/operations/tournaments/remove_notable_status.steps.rs"
 harness = false

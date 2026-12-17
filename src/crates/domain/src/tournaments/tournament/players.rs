@@ -13,6 +13,7 @@ use crate::events::{
 };
 use crate::read_only_date::ReadOnlyDate;
 use crate::text::Slug;
+use crate::tournaments::anonymised_player::{PairSide, anonymised_name_of, anonymised_on_side};
 use crate::tournaments::free_slugs::first_free;
 use crate::tournaments::orders::{Direction, order_after, order_past};
 use crate::tournaments::tournament_player::{
@@ -370,7 +371,8 @@ impl Tournament {
     /// (`anonymise_player.feature`). What is recorded holds nothing of the person. Who may ask is
     /// the application's to say, since it is nobody the tournament knows of. An archived player,
     /// and a player of an archived tournament, is anonymised all the same, since archiving keeps a
-    /// name and this takes it away. Anonymising one who is anonymised records nothing.
+    /// name and this takes it away. Anonymising one who is anonymised whole records nothing; a pair
+    /// with one side anonymised is anonymised whole all the same, since the partner may ask too.
     ///
     /// # Errors
     ///
@@ -385,17 +387,68 @@ impl Tournament {
         by: &Asker,
         at: ReadOnlyDate,
     ) -> Result<(), TournamentError> {
-        if self.player_found(id)?.anonymised() {
+        if self.player_found(id)?.anonymised_whole() {
             return Ok(());
         }
+        self.record_anonymised(id, None, by, at);
+        Ok(())
+    }
+
+    /// That the `side` of the pair `id` is anonymised, and the partner keeps their name: the pair
+    /// is called by its name made again with the anonymous name in place of that side, and is
+    /// otherwise anonymised as `anonymise_player` does it (`anonymise_player.feature`). Where the
+    /// other side is anonymised already, the pair is anonymised whole. Anonymising the side
+    /// anonymised already, or a pair anonymised whole, records nothing.
+    ///
+    /// # Errors
+    ///
+    /// `Tournament.NoSuchPlayer` where there is no such player, and `Tournament.NotAPair` where
+    /// their name is not a pair's.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what is recorded is what a tournament can apply.
+    pub fn anonymise_pair_side(
+        &mut self,
+        id: &TournamentPlayerId,
+        side: PairSide,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        let player = self.player_found(id)?;
+        if player.anonymised_whole() {
+            return Ok(());
+        }
+        let name = player.name().as_str().to_owned();
+        let called = anonymised_on_side(&name, id.uuid(), side).ok_or(TournamentError::NotAPair)?;
+        if called == name {
+            return Ok(());
+        }
+        // Called by its id alone, it is said by the id alone, as a player anonymised whole is; and
+        // so is a pair whose new name is longer than a name may be, which the tournament could not
+        // read back.
+        let said = (called != anonymised_name_of(id.uuid())
+            && player.anonymise_as(&called).is_ok())
+        .then_some(called);
+        self.record_anonymised(id, said, by, at);
+        Ok(())
+    }
+
+    fn record_anonymised(
+        &mut self,
+        id: &TournamentPlayerId,
+        name: Option<String>,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) {
         self.record(Event::TournamentPlayerAnonymised(
             TournamentPlayerAnonymised {
                 created_by: by.account().to_string(),
                 occurred_at: at.to_iso_string(),
                 player_id: id.to_string(),
+                name,
             },
         ));
-        Ok(())
     }
 
     // The world ranking player a player is to be tied to, where the sport has world ranking players

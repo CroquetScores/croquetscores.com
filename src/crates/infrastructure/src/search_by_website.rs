@@ -20,6 +20,9 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::failure::as_refusal;
+use croquetscores_application::operations::tournaments::players_to_anonymise::{
+    FindsPlayersToAnonymise, PlayerToAnonymise, WritingKind, WritingToAnonymise,
+};
 use croquetscores_application::operations::tournaments::searching::{
     CompetitionFound, Limited, PlayerFound, PlayerOfWebsiteFound, SearchByWebsite as Asked,
     TournamentFound, TournamentFoundByName, TournamentOfPlayer,
@@ -30,10 +33,11 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{Slug, SlugError, folded_for_search, trim};
-use croquetscores_domain::tournaments::anonymised_player::anonymised_name_of;
+use croquetscores_domain::tournaments::anonymised_player::{anonymised_name_of, writes_out};
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
+use crate::player_event_anonymising::WRITING_REWRITTEN;
 use crate::postgres_world_ranking_players::literally;
 use crate::unit_of_work::UnitOfWork;
 
@@ -351,8 +355,13 @@ impl SearchByWebsite {
                 }
                 // Found by the name an anonymised player is called, which is their name and their
                 // world ranking name both, and so is no other player's person.
+                // A pair with one side anonymised is found by the name the event holds, which
+                // keeps the partner's.
                 Event::TournamentPlayerAnonymised(anonymised) => {
-                    let name = anonymised_name_of(uuid_of(&anonymised.player_id));
+                    let name = anonymised
+                        .name
+                        .clone()
+                        .unwrap_or_else(|| anonymised_name_of(uuid_of(&anonymised.player_id)));
                     self.player_kept(
                         &anonymised.player_id,
                         &name,
@@ -756,5 +765,165 @@ impl PlayersRepresenting for SearchByWebsite {
         .fetch_all(self.unit_of_work.connection()?.get())
         .await?;
         Ok(found)
+    }
+}
+
+// What the search keeps is each player's folded world ranking name and the person it makes; the
+// rest is the tournament's, in its own tables.
+type ToAnonymiseRow = (
+    String,
+    Option<String>,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    Option<String>,
+    bool,
+);
+
+// Every website, and what is archived as well, since a person's name is to come off wherever it is
+// (`players_to_anonymise.feature`). Each tournament's player on their own, since nothing says that
+// two of one name are one person; a person's together, the latest first.
+#[async_trait]
+impl FindsPlayersToAnonymise for SearchByWebsite {
+    async fn players_to_anonymise(
+        &self,
+        words: &[String],
+        most: usize,
+    ) -> Result<Limited<PlayerToAnonymise>, Failure> {
+        let rows: Vec<ToAnonymiseRow> = sqlx::query_as(
+            "with every_named as (
+               select player_id, tournament_id, null::text as team_id, name, world_ranking_name,
+                      archived
+                 from tournament_players
+               union all
+               select p.player_id, team.tournament_id, p.team_id, p.name, p.world_ranking_name,
+                      p.archived or team.archived
+                 from tournament_team_players p
+                 join tournament_teams team on team.team_id = p.team_id)
+             select e.tournament_id, e.team_id, e.player_id, e.name,
+                    coalesce(e.world_ranking_name, e.name), t.name, t.website,
+                    to_char(t.starts, 'YYYY-MM-DD'), team.name, e.archived or t.archived
+               from search_by_website_players p
+               join every_named e on e.player_id = p.player_id
+               join tournaments t on t.tournament_id = e.tournament_id
+               left join tournament_teams team on team.team_id = e.team_id
+              where p.folded_name like all($1)
+              order by p.folded_name, p.person, t.starts desc, t.tournament_id desc, e.player_id
+              limit $2",
+        )
+        .bind(patterns(words))
+        .bind(one_over(most))
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        let found = rows
+            .into_iter()
+            .map(
+                |(
+                    tournament_id,
+                    team_id,
+                    player_id,
+                    name,
+                    world_ranking_name,
+                    tournament,
+                    website,
+                    starts,
+                    team,
+                    archived,
+                )| PlayerToAnonymise {
+                    tournament_id,
+                    team_id,
+                    player_id,
+                    name,
+                    world_ranking_name,
+                    tournament,
+                    website,
+                    starts,
+                    team,
+                    archived,
+                    // Which side of a pair the words found is the application's to say.
+                    side: None,
+                },
+            )
+            .collect();
+        Ok(limited(found, most))
+    }
+
+    // Looked for in the events of every commentary and note, which keep what each said before it
+    // was edited or deleted as well as what it says now: first by every word being somewhere in
+    // what an event wrote, which the database can do, then by the name being written out whole,
+    // which only the domain says.
+    async fn writing_to_anonymise(
+        &self,
+        name: &str,
+        most: usize,
+    ) -> Result<Limited<WritingToAnonymise>, Failure> {
+        let words: Vec<String> = name
+            .split_whitespace()
+            .map(|word| format!("%{}%", literally(word)))
+            .collect();
+        if words.is_empty() {
+            return Ok(limited(Vec::new(), most));
+        }
+        let kinds: Vec<&str> = WRITING_REWRITTEN.iter().map(|(kind, _)| *kind).collect();
+        let said: Vec<(String, Option<String>, Option<String>, Option<String>)> = sqlx::query_as(
+            "select stream_id, data->>'title', data->>'text', data->>'description' from events
+              where name = any($1)
+                and concat_ws(' ', data->>'title', data->>'text', data->>'description') ilike all($2)",
+        )
+        .bind(&kinds)
+        .bind(&words)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        let mut streams: Vec<String> = Vec::new();
+        for (stream, title, text, description) in said {
+            let says = [title, text, description]
+                .iter()
+                .flatten()
+                .any(|written| writes_out(written, name));
+            if says && !streams.contains(&stream) {
+                streams.push(stream);
+            }
+        }
+        let rows: Vec<(String, String, String, String, String, String, String)> = sqlx::query_as(
+            "select 'commentary', c.commentary_id, c.tournament_id, c.title, t.name, t.website,
+                    to_char(t.starts, 'YYYY-MM-DD')
+               from commentaries_by_tournament c
+               join tournaments t on t.tournament_id = c.tournament_id
+              where c.commentary_id = any($1)
+             union all
+             select 'note', n.note_id, n.tournament_id, n.title, t.name, t.website,
+                    to_char(t.starts, 'YYYY-MM-DD')
+               from manager_notes_by_tournament n
+               join tournaments t on t.tournament_id = n.tournament_id
+              where n.note_id = any($1)
+              order by 7 desc, 5, 3, 4, 2",
+        )
+        .bind(&streams)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
+        let found = rows
+            .into_iter()
+            .map(
+                |(kind, id, tournament_id, title, tournament, website, starts)| {
+                    WritingToAnonymise {
+                        kind: if kind == "note" {
+                            WritingKind::Note
+                        } else {
+                            WritingKind::Commentary
+                        },
+                        id,
+                        tournament_id,
+                        title,
+                        tournament,
+                        website,
+                        starts,
+                    }
+                },
+            )
+            .collect();
+        Ok(limited(found, most))
     }
 }

@@ -134,6 +134,7 @@ use croquetscores_application::operations::tournaments::player_of_website::Playe
 use croquetscores_application::operations::tournaments::players_for_apps::PlayersForAppsHandler;
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::players_to_anonymise::PlayersToAnonymiseHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::PublicCommentariesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_commentary_of_tournament::PublicCommentaryOfTournamentHandler;
@@ -209,6 +210,7 @@ use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
 use croquetscores_infrastructure::competition_standings::CompetitionStandings;
+use croquetscores_infrastructure::player_event_anonymising::WritingAnonymising;
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::tournament_pages::TournamentPages;
 use croquetscores_infrastructure::tournament_rankings::TournamentRankings;
@@ -869,6 +871,10 @@ pub(super) fn register_roles_and_events(mediator: &mut Mediator, parts: &Tournam
         .handle_command(AnonymisePlayersHandler::new(
             Arc::clone(&parts.with.tournaments),
             Arc::clone(&parts.with.accounts),
+            PostgresAccounts::anonymisings(parts.postgres.projecting()),
+            Arc::new(WritingAnonymising::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
         ))
         .expect("registered");
     mediator
@@ -1000,6 +1006,12 @@ pub(super) fn register_tournament_lists(mediator: &mut Mediator, parts: &Tournam
         .handle_query(SearchPlayersOfWebsiteHandler::new(Arc::clone(
             &parts.postgres.kept.search_by_website,
         ) as _))
+        .expect("registered");
+    mediator
+        .handle_query(PlayersToAnonymiseHandler::new(
+            Arc::clone(&parts.with.accounts),
+            Arc::clone(&parts.postgres.kept.search_by_website) as _,
+        ))
         .expect("registered");
     mediator
         .handle_query(SearchHandler::new(

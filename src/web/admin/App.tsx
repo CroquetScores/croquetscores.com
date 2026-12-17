@@ -6,6 +6,7 @@ import { DatabaseStatus } from "./administrator/database-status/databaseStatus.j
 import { AdministratorSections } from "./administrator/AdministratorSections.js";
 import { Logs } from "./administrator/logs/logs.js";
 import { Countries } from "./administrator/countries/countries.js";
+import { AnonymisePlayer } from "./administrator/anonymise-player/anonymisePlayer.js";
 import { NotableTournament } from "./administrator/notable-tournament/notableTournament.js";
 import { ImportWorldRankingPlayers } from "./administrator/import-world-ranking-players/importWorldRankingPlayers.js";
 import { NewTournament } from "./tournaments/new/new.js";
@@ -80,7 +81,7 @@ export const App = (): React.JSX.Element => {
   // yet still marks Accounts, since it is one of theirs. The page where the
   // world ranking players are imported is the one address it is found at.
   const administrator =
-    /^\/admin\/administrator(\/accounts|\/import-world-ranking-players|\/logs|\/database-status|\/countries|\/api-keys|\/notable-tournament)?(\/.*)?$/.exec(
+    /^\/admin\/administrator(\/accounts|\/import-world-ranking-players|\/logs|\/database-status|\/countries|\/api-keys|\/anonymise-player|\/notable-tournament)?(\/.*)?$/.exec(
       path,
     );
   if (administrator !== null) {
@@ -98,6 +99,9 @@ export const App = (): React.JSX.Element => {
       administrator[1] === "/countries" && (administrator[2] ?? "/") === "/";
     const theApiKeysPage =
       administrator[1] === "/api-keys" && (administrator[2] ?? "/") === "/";
+    const theAnonymisePage =
+      administrator[1] === "/anonymise-player" &&
+      (administrator[2] ?? "/") === "/";
     // The email telling the administrator of a notable tournament links here,
     // which is none of the sections, so none is marked.
     const theNotableTournamentPage =
@@ -119,7 +123,9 @@ export const App = (): React.JSX.Element => {
                       ? "countries"
                       : theApiKeysPage
                         ? "api-keys"
-                        : undefined
+                        : theAnonymisePage
+                          ? "anonymise"
+                          : undefined
           }
         />
         <main id="content">
@@ -137,6 +143,8 @@ export const App = (): React.JSX.Element => {
                 <Countries />
               ) : theApiKeysPage ? (
                 <ApiKeys />
+              ) : theAnonymisePage ? (
+                <AnonymisePlayer />
               ) : theNotableTournamentPage ? (
                 <NotableTournament key={window.location.search} />
               ) : (

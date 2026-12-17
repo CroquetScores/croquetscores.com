@@ -21,7 +21,8 @@ use crate::text::{characters_in, trim};
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 // Room for a tournament's whole conditions of play, pasted in.
-const MOST_CHARACTERS: usize = 750_000;
+/// The most characters it may have, counted as a reader counts them.
+pub const MOST_CHARACTERS: usize = 750_000;
 
 /// The one thing a description is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

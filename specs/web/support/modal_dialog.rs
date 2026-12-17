@@ -7,6 +7,8 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
 
 use super::marks::unmarked_within;
+use super::page_reads::said;
+use super::tournament_page::retried;
 use super::world::WebWorld;
 
 const OPEN: &str = "dialog[open]";
@@ -183,6 +185,30 @@ async fn is_pressed_in_the_modal_dialog(world: &mut WebWorld, words: String) {
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{words} could not be pressed: {failure}"));
+}
+
+/// Checks the button of the open dialog with `words` can be pressed, or, where the step says
+/// `cannot`, that it cannot, waiting for the dialog to say so.
+///
+/// # Panics
+///
+/// Where no dialog opens, or the button is not as the step says in the time `retried` gives it.
+#[then(regex = r#"^"([^"]*)" (can|cannot) be pressed in the modal dialog$"#)]
+async fn can_be_pressed_in_the_modal_dialog(world: &mut WebWorld, words: String, can: String) {
+    opened(world).await;
+    let button = world.page().locator(format!(
+        "{OPEN} >> {BUTTONS} >> internal:has-text={}",
+        pattern_in_selector(&format!("^{words}$"))
+    ));
+    let (button, expected, words) = (&button, can == "can", &words);
+    retried(|| async move {
+        if said(button.is_enabled().await)? == expected {
+            Ok(())
+        } else {
+            Err(format!("{words} is not as the scenario says."))
+        }
+    })
+    .await;
 }
 
 // Somebody's name is theirs, and nobody's language; it is filled into the dialog's words, and

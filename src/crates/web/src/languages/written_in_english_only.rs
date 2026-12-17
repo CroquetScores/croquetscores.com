@@ -25,7 +25,7 @@ pub const WRITTEN_IN_ENGLISH_ONLY: [&str; 8] = [
 // The words of the page where an administrator judges a national or an international
 // tournament, which only an administrator reads. Written in English alone for the same reason,
 // and a language without them says them in English.
-const ADMINISTRATORS_PAGES: [&str; 18] = [
+const ADMINISTRATORS_PAGES: [&str; 21] = [
     "admin.notableTournament.",
     "admin.deleteTournament.",
     "admin.hover.deleteTournament.",
@@ -40,6 +40,10 @@ const ADMINISTRATORS_PAGES: [&str; 18] = [
     // The page where the limits of a key are changed, which only an administrator reads.
     "admin.apiKeys.",
     "admin.administrator.sections.apiKeys",
+    // The page where a player is anonymised, which only an administrator reads.
+    "admin.anonymisePlayer.",
+    "admin.hover.anonymisePlayer.",
+    "admin.administrator.sections.anonymise",
     "ApiKeyLimits.",
     "ChangeApiKeyLimits.",
     // The page where the events kept of a tournament are read, which only an administrator

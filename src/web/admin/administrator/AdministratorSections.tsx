@@ -4,7 +4,9 @@ import { say } from "../words.js";
 // back to the tournaments, and on to the accounts, to the page where the
 // world ranking players are imported, to the documents the import refused,
 // to the server's log, and to the page where database access is seen and set,
-// and to the tournaments played in countries the world rankings do not list.
+// and to the tournaments played in countries the world rankings do not list,
+// to the limits of the keys apps act with, and last to the page where players
+// are anonymised.
 // Tournaments is never marked
 // here, since the tournaments are not one of the administrator's pages; and
 // the administrator's pages at /admin/administrator itself are neither
@@ -22,6 +24,7 @@ interface Props {
     | "database-status"
     | "countries"
     | "api-keys"
+    | "anonymise"
     | undefined;
 }
 
@@ -86,6 +89,14 @@ export const AdministratorSections = ({
             aria-current={reading === "api-keys" ? "page" : undefined}
           >
             {say("admin.administrator.sections.apiKeys")}
+          </a>
+        </li>
+        <li>
+          <a
+            href="/admin/administrator/anonymise-player"
+            aria-current={reading === "anonymise" ? "page" : undefined}
+          >
+            {say("admin.administrator.sections.anonymise")}
           </a>
         </li>
       </ul>

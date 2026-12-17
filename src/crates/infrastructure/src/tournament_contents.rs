@@ -531,6 +531,7 @@ impl TournamentContents {
                 self.anonymise(
                     ANONYMISE_PLAYER,
                     &anonymised.player_id,
+                    anonymised.name.as_deref(),
                     &anonymised.occurred_at,
                 )
                 .await?;
@@ -724,6 +725,7 @@ impl TournamentContents {
                 self.anonymise(
                     ANONYMISE_TEAM_PLAYER,
                     &anonymised.player_id,
+                    None,
                     &anonymised.occurred_at,
                 )
                 .await?;
@@ -850,23 +852,25 @@ impl TournamentContents {
     }
 
     // The player `player` called, known in the world rankings and found by what an anonymised
-    // player is, written by `sql`, given the row's id, the name, the slug and the event's moment,
-    // in that order. Their slug is written over, as nothing else that changes a player writes
+    // player is, or called and known by `called` where a pair has one side anonymised, written by
+    // `sql`, given the row's id, the name, the slug and the event's moment, in that order. Their slug is written over, as nothing else that changes a player writes
     // over it, since the slug was made of the name. They are no longer one of the world rankings'
     // players, since the rankings know them by the name taken away.
     async fn anonymise(
         &self,
         sql: &'static str,
         player: &str,
+        called: Option<&str>,
         occurred_at: &str,
     ) -> Result<(), Failure> {
         let uuid = uuid_of(player);
+        let name = called.map_or_else(|| anonymised_name_of(uuid), str::to_owned);
         self.unit_of_work
             .write(
                 sql,
                 &[
                     player.into(),
-                    anonymised_name_of(uuid).into(),
+                    name.into(),
                     anonymised_slug_of(uuid).into(),
                     millis_of(occurred_at)?.into(),
                 ],

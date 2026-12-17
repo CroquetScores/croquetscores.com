@@ -42,6 +42,8 @@ pub enum TournamentError {
     PlayerNameTaken,
     /// The tournament has no such player.
     NoSuchPlayer,
+    /// A side of a pair was asked of a player whose name is not a pair's.
+    NotAPair,
     /// The tournament is played by teams, which play between their own players.
     PlayedByTeams,
     /// It holds what only its format can have, so its format is not changed.
@@ -186,6 +188,7 @@ impl TournamentError {
             Self::PlayerAlreadyAdded => "Tournament.PlayerAlreadyAdded",
             Self::PlayerNameTaken => "Tournament.PlayerNameTaken",
             Self::NoSuchPlayer => "Tournament.NoSuchPlayer",
+            Self::NotAPair => "Tournament.NotAPair",
             Self::PlayedByTeams => "Tournament.PlayedByTeams",
             Self::PlayedByTeamsFixed => "Tournament.PlayedByTeamsFixed",
             Self::NotAManagerOrRankingOfficer => "Tournament.NotAManagerOrRankingOfficer",

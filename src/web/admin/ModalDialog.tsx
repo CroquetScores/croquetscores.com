@@ -37,6 +37,11 @@ interface Props {
   };
   /** Whether what the first button does is still being done. */
   readonly busy?: boolean;
+  /**
+   * Whether the first button can be pressed: not while what it needs has not
+   * been written, so that it is not sent to be refused.
+   */
+  readonly ready?: boolean;
   /** Whether the one button is all it has, with no Cancel. */
   readonly alone?: boolean;
   /** Whether it is as wide as the window less the gutter, not a form's width. */
@@ -57,6 +62,7 @@ export const ModalDialog = ({
   cancel,
   alternative,
   busy,
+  ready = true,
   alone = false,
   wide = false,
   help,
@@ -132,7 +138,7 @@ export const ModalDialog = ({
         aria-busy={busy === true}
         onSubmit={(event) => {
           event.preventDefault();
-          act();
+          if (ready) act();
         }}
       >
         <div className="dialog-content stack">{children}</div>
@@ -152,6 +158,7 @@ export const ModalDialog = ({
               className="button button-submit"
               type="submit"
               title={hover}
+              disabled={!ready}
             >
               {action}
             </button>

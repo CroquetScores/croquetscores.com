@@ -1,8 +1,9 @@
 @postgres
 Feature: An administrator judges a tournament through the website's own interface
 
-  An administrator takes a tournament's notable status away, or deletes a
-  test tournament, from the website's admin pages. The administrator is known
+  An administrator takes a tournament's notable status away, deletes a test
+  tournament, or finds and anonymises the players a person asked to have their
+  name taken off, from the website's admin pages. The administrator is known
   by the session their browser holds, and by nothing else: these two are not
   offered to apps, so a key does not stand in for the session.
 
@@ -110,3 +111,142 @@ Feature: An administrator judges a tournament through the website's own interfac
       And the tournament is to be archived
       When the tournament "Spring Open" is deleted from the website
       Then the website says the reader is not signed in
+
+  Rule: An administrator searches for the players to anonymise
+
+    The search is the application's (`players_to_anonymise.feature`), asked
+    at /api/site/players-to-anonymise with what was typed as `search`, and
+    answered with the players found, each with what names them to be
+    anonymised, and whether there were more. A pair found says which of its
+    sides the search found, as `side`: "first", "second", or nothing. The
+    commentaries and notes that say the name written out whole are answered
+    too, as `writing`, each with what it is, `commentary` or `note`, as
+    `kind`, its title, its tournament and its id, and whether there were
+    more.
+
+    Scenario: An administrator finds a player to anonymise
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      When the players to anonymise are searched for "someone" on the website
+      Then the website finds the player "Sam Someone" to anonymise
+
+    Scenario: A pair found says which side the search found
+      Given "organiser@example.com" has added the player "Sam Someone & Alex Another" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      When the players to anonymise are searched for "alex" on the website
+      Then the website finds the player "Sam Someone & Alex Another" to anonymise by its "second" side
+
+    Scenario: A reader who is not signed in may not search
+      When the players to anonymise are searched for "someone" on the website
+      Then the website says the reader is not signed in
+
+    Scenario: A manager who is no administrator may not search
+      Given the caller is signed in as "organiser@example.com"
+      When the players to anonymise are searched for "someone" on the website
+      Then the website refuses it with "Account.NotAnAdministrator"
+
+    Scenario: A key does not stand in for the session when searching
+      Given "admin@example.com" has made a key that may read and write
+      And the caller sends that key
+      When the players to anonymise are searched for "someone" on the website
+      Then the website says the reader is not signed in
+
+  Rule: An administrator anonymises the players chosen
+
+    The players chosen are sent to /api/site/players/anonymise, each as the
+    search answered them, the side of a pair among it, with the comment the
+    administrator wrote, and are
+    anonymised as the application does it (`anonymise_players.feature`). A
+    request sent with no comment is refused as one with an empty comment is.
+    The commentaries and notes chosen are sent with them as `writing`, each
+    with its `kind` and its id as the search answered them, and the name to
+    take out of them, which is what was searched for, as `name`. A request
+    sent with no name is refused as one with an empty name is.
+
+    Scenario: An administrator anonymises a player found
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "someone" on the website
+      And the comment to send is "Please take my name off the site. Sam Someone"
+      When the players found are anonymised from the website
+      Then the API answers 204
+
+    Scenario: A player anonymised from the website is no longer found by their name
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "someone" on the website
+      And the comment to send is "Please take my name off the site. Sam Someone"
+      And the players found are anonymised from the website
+      When the players to anonymise are searched for "someone" on the website
+      Then the website finds no player to anonymise
+
+    Scenario: Choosing nobody is refused
+      Given the caller is signed in as "admin@example.com"
+      And the comment to send is "Please take my name off the site. Sam Someone"
+      When nobody is anonymised from the website
+      Then the website refuses it with "Request.Invalid"
+
+    Scenario: A reader who is not signed in may not anonymise
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "someone" on the website
+      And the caller is signed out
+      And the comment to send is "Please take my name off the site. Sam Someone"
+      When the players found are anonymised from the website
+      Then the website says the reader is not signed in
+
+    Scenario: A manager who is no administrator may not anonymise
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "someone" on the website
+      And the caller is signed in as "organiser@example.com"
+      And the comment to send is "Please take my name off the site. Sam Someone"
+      When the players found are anonymised from the website
+      Then the website refuses it with "Account.NotAnAdministrator"
+
+    Scenario: Anonymising with no comment is refused
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "someone" on the website
+      When the players found are anonymised from the website
+      Then the website refuses it with "Request.Invalid"
+
+    Scenario: Anonymising with no comment anonymises nobody
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "someone" on the website
+      And the players found are anonymised from the website
+      When the players to anonymise are searched for "someone" on the website
+      Then the website finds the player "Sam Someone" to anonymise
+
+    Scenario: Anonymising a pair found by one side keeps the partner's name
+      Given "organiser@example.com" has added the player "Sam Someone & Alex Another" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "sam" on the website
+      And the comment to send is "Please take my name off the site. Sam Someone"
+      And the players found are anonymised from the website
+      When the players to anonymise are searched for "another" on the website
+      Then the website finds a pair to anonymise that keeps "Alex Another"
+
+    Scenario: An administrator finds a commentary that says the name
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      When the players to anonymise are searched for "alan honey" on the website
+      Then the website finds the commentary "Alan Honey v John Levick" to anonymise
+
+    Scenario: An administrator takes the name out of the commentaries found
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "alan honey" on the website
+      And the comment to send is "Please take my name off the site. Alan Honey"
+      And the commentaries and notes found are anonymised from the website, with the name "Alan Honey"
+      When the players to anonymise are searched for "alan honey" on the website
+      Then the website finds no commentary or note to anonymise
+
+    Scenario: Taking the name out of a commentary with no name sent is refused
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "alan honey" on the website
+      And the comment to send is "Please take my name off the site. Alan Honey"
+      When the commentaries and notes found are anonymised from the website, with no name
+      Then the website refuses it with "Request.Invalid"

@@ -886,6 +886,7 @@ Regards,
     ("admin.administrator.sections.databaseStatus", "Database Access"),
     ("admin.administrator.sections.countries", "Countries"),
     ("admin.administrator.sections.apiKeys", "API Keys"),
+    ("admin.administrator.sections.anonymise", "Anonymise"),
     // The page where an administrator changes the limits of a key, in English
     // alone (written_in_english_only.rs).
     ("admin.apiKeys.title", "API Keys"),
@@ -1072,6 +1073,81 @@ Regards,
     (
         "admin.hover.notableTournament.yes",
         "Take the status away and email the tournament's managers",
+    ),
+    // The page where an administrator anonymises a player, in English only
+    // (written_in_english_only.rs).
+    ("admin.anonymisePlayer.title", "Anonymise a Player"),
+    (
+        "admin.anonymisePlayer.warning",
+        "Anonymising cannot be undone. Be sure the person asked for it, themselves or through somebody they asked: the site cannot tell.",
+    ),
+    ("admin.anonymisePlayer.name", "Name"),
+    ("admin.anonymisePlayer.search", "Search"),
+    ("admin.anonymisePlayer.none", "No players were found."),
+    (
+        "admin.anonymisePlayer.more",
+        "More players were found than are listed. More words find fewer.",
+    ),
+    (
+        "admin.anonymisePlayer.moreWriting",
+        "More commentaries and notes were found than are listed. More words find fewer.",
+    ),
+    ("admin.anonymisePlayer.commentaryOf", "A commentary of"),
+    ("admin.anonymisePlayer.noteOf", "A manager's note of"),
+    ("admin.anonymisePlayer.selectAll", "Select All"),
+    ("admin.anonymisePlayer.team", "for {team}"),
+    ("admin.anonymisePlayer.archived", "archived"),
+    (
+        "admin.anonymisePlayer.comesOff",
+        "{name} comes off; their partner keeps their name",
+    ),
+    (
+        "admin.anonymisePlayer.wholePair",
+        "Both names come off, since the search cannot tell which is the person",
+    ),
+    ("admin.anonymisePlayer.anonymise", "Anonymise"),
+    ("admin.anonymisePlayer.dialogTitle", "Anonymise players"),
+    (
+        "admin.anonymisePlayer.confirmOne",
+        "1 player is to be anonymised. This cannot be undone.",
+    ),
+    (
+        "admin.anonymisePlayer.confirm",
+        "{count} players are to be anonymised. This cannot be undone.",
+    ),
+    (
+        "admin.anonymisePlayer.takeOutOne",
+        "\u{201c}{name}\u{201d} is to be taken out of 1 commentary or note. This cannot be undone.",
+    ),
+    (
+        "admin.anonymisePlayer.takeOut",
+        "\u{201c}{name}\u{201d} is to be taken out of {count} commentaries and notes. This cannot be undone.",
+    ),
+    ("admin.anonymisePlayer.yes", "Yes, anonymise them"),
+    ("admin.anonymisePlayer.comment", "The request"),
+    (
+        "admin.anonymisePlayer.commentExplanation",
+        "Paste the email that asked for it, and say how you checked who sent it.",
+    ),
+    ("admin.anonymisePlayer.doneOne", "1 player was anonymised."),
+    ("admin.anonymisePlayer.done", "{count} players were anonymised."),
+    (
+        "admin.anonymisePlayer.takenOutOne",
+        "The name was taken out of 1 commentary or note.",
+    ),
+    (
+        "admin.anonymisePlayer.takenOut",
+        "The name was taken out of {count} commentaries and notes.",
+    ),
+    ("admin.anonymisePlayer.otherwise", "Something went wrong on the site."),
+    ("admin.hover.anonymisePlayer.search", "Find the players with this name"),
+    (
+        "admin.hover.anonymisePlayer.anonymise",
+        "Ask to anonymise the players ticked and take the name out of the writing ticked",
+    ),
+    (
+        "admin.hover.anonymisePlayer.yes",
+        "Take the name of every player ticked off the site, and out of every commentary and note ticked",
     ),
     ("admin.logs.title", "Logs"),
     ("admin.logs.severity", "Severity"),
