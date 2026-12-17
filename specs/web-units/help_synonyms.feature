@@ -108,8 +108,16 @@ Feature: Words readers use that the help does not
     pair is not carried further: an icon is not an app, and a reader asking
     about one should not be sent to pages about the other.
 
+    A reader may name the phone instead, an iPhone or an iPad, and the page
+    about the home screen is the one that says how it is done on each. The
+    question's other words are said by most pages, "site" most of all, and a
+    long page that says it often enough outranks the home screen without
+    having anything to do with an iPhone. So each is paired with home screen
+    too.
+
     A synonym does not match a word's other forms, so each form a reader is
-    likely to type is listed: installed, installing, apps and icons as well.
+    likely to type is listed: installed, installing, apps, icons, iPhones and
+    iPads as well.
 
     The pairs run from what readers say to what the help says and not back. A
     synonym of two words is not matched to the single words a question is made
@@ -137,6 +145,10 @@ Feature: Words readers use that the help does not
         | apps       | Are there apps?            |
         | icon       | Can I have an icon?        |
         | icons      | Where are the icons?       |
+        | iphone     | Can I put it on my iPhone? |
+        | iphones    | Does it work on iPhones?   |
+        | ipad       | Can I put it on my iPad?   |
+        | ipads      | Does it work on iPads?     |
 
     Scenario: A question in the help's own words is searched for as it was typed
       Given the help language "english"
