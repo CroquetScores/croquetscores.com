@@ -58,9 +58,23 @@ Feature: The players tab of a tournament's page
   offers Archive and Cancel. Cancel archives nobody. A player who is in no
   competition loses nothing by being archived, so Archive does not ask.
 
-  Up, Down and Restore do not ask first either: each is undone by pressing
-  the other way, and nothing is lost by any of them. Whatever is pressed, the
-  list is asked for again.
+  Moving a player several places with Up and Down is a press for each place,
+  so a player in use can also be dragged into another place among those in
+  use, with a mouse or a finger, by a handle at the start of their row, as a
+  competition's player can (`competition_players_tab.feature`). Letting go
+  puts them in the place of the row they were let go on, in one move, made
+  as Up and Down are made (`move_player.feature`), and the list is asked for
+  again. Only the handle drags, since the rest of a row is pressed for what
+  it offers and, on a phone, swiped to scroll the page. A drag let go where
+  it began, or given up with Escape, moves nobody. The archived players are
+  not places to be put in, so a player dragged past the last of those in use
+  is put last of them. The handle is offered where Up and Down are, on every
+  row of those in use, the first and the last included, so that it is in the
+  same place on every row, and not on a lone player, who has nowhere to go.
+
+  Up, Down, a drag and Restore do not ask first either: each is undone by
+  pressing the other way, or by dragging back, and nothing is lost by any of
+  them. Whatever is done, the list is asked for again.
 
   The tab has no address of its own (`view.feature`), so a scenario opens the
   tournament's page, whose first tab this is, which is what opening the
@@ -416,6 +430,145 @@ Feature: The players tab of a tournament's page
       When "Up" is pressed on the player "Alex Another"
       Then no modal dialog is open
 
+  Rule: A player dragged is put in the place they are let go in
+
+    Background:
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has added the player "Chris Third" to "Spring Open"
+
+    Scenario: A player dragged up comes where they were let go
+      Given the players of "Spring Open" are open
+      When the player "Chris Third" is dragged into the place of the first player listed
+      Then the first player listed is "Chris Third"
+
+    Scenario: A player dragged down comes where they were let go
+      Given the players of "Spring Open" are open
+      When the player "Sam Someone" is dragged into the place of the third player listed
+      Then the third player listed is "Sam Someone"
+
+    Scenario: The players passed over keep their order
+      Given the players of "Spring Open" are open
+      When the player "Chris Third" is dragged into the place of the first player listed
+      Then the second player listed is "Sam Someone"
+
+    Scenario: A player dragged with a finger comes where they were let go
+      Given the players of "Spring Open" are open
+      When a finger drags the player "Chris Third" into the place of the first player listed
+      Then the first player listed is "Chris Third"
+
+    Scenario: A player dragged is kept in their new place
+      Given the players of "Spring Open" are open
+      And the player "Chris Third" is dragged into the place of the first player listed
+      When the players of "Spring Open" are opened
+      Then the first player listed is "Chris Third"
+
+    Scenario: A player let go where they began stays there
+      Given the players of "Spring Open" are open
+      When the player "Sam Someone" is dragged into the place of the first player listed
+      Then the first player listed is "Sam Someone"
+
+    Scenario: A drag given up with Escape moves nobody
+      Given the players of "Spring Open" are open
+      And the player "Alex Another" is held in the place of the first player listed
+      When Escape is pressed
+      And the player is let go
+      Then the first player listed is "Sam Someone"
+
+    Scenario: Dragging does not ask first
+      Given the players of "Spring Open" are open
+      When the player "Alex Another" is dragged into the place of the first player listed
+      Then no modal dialog is open
+
+  Rule: The archived players are not places to be dragged into
+
+    The tab lists the archived players after those in use, whatever their
+    order, and the place a player is put in counts those in use alone
+    (`move_player.feature`). So a player let go on a row of those in use is
+    put in that row's place, however many have been archived, and one
+    dragged on to the archived is put last of those in use.
+
+    Alex Another is archived before Chris Third and Pat Player are added, so
+    that by order Alex Another lies between Sam Someone and them.
+
+    Background:
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has archived the player "Alex Another" in "Spring Open"
+      And "organiser@example.com" has added the player "Chris Third" to "Spring Open"
+      And "organiser@example.com" has added the player "Pat Player" to "Spring Open"
+
+    Scenario: A player dragged past an archived one comes where they were let go
+      Given the players of "Spring Open" are open
+      When the player "Pat Player" is dragged into the place of the first player listed
+      Then the first player listed is "Pat Player"
+
+    Scenario: A player dragged down past an archived one comes after the player let go on
+      Given the players of "Spring Open" are open
+      When the player "Sam Someone" is dragged into the place of the second player listed
+      Then the second player listed is "Sam Someone"
+
+    Scenario: A player dragged onto the archived players is put last of those in use
+      Given the players of "Spring Open" are open
+      When the player "Sam Someone" is dragged onto the archived players
+      Then the third player listed is "Sam Someone"
+
+    Scenario: A player dragged onto the archived players is not archived
+      Given the players of "Spring Open" are open
+      When the player "Sam Someone" is dragged onto the archived players
+      Then the player "Sam Someone" is not listed among the archived
+
+  Rule: Only a player who can be moved can be dragged
+
+    Scenario Outline: The first and the last of those in use can be dragged
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      When the players of "Spring Open" are opened
+      Then the player "<player>" can be dragged
+
+      Examples:
+        | player       |
+        | Sam Someone  |
+        | Alex Another |
+
+    Scenario: An archived player cannot be dragged
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has added the player "Chris Third" to "Spring Open"
+      And "organiser@example.com" has archived the player "Alex Another" in "Spring Open"
+      When the players of "Spring Open" are opened
+      Then the player "Alex Another" cannot be dragged
+
+    Scenario: A lone player cannot be dragged
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      When the players of "Spring Open" are opened
+      Then the player "Sam Someone" cannot be dragged
+
+  Rule: Dragging is for a pointer, and Up and Down are for the keyboard
+
+    As on a competition's Players tab (`competition_players_tab.feature`),
+    dragging is a quicker way to do what Up and Down already do, and they
+    stay as the way of doing it without dragging that WCAG 2.2 asks of
+    anything dragged (2.5.7, Dragging Movements). So the handle is not read
+    out, nor reached from the keyboard, and says what it does to a reader who
+    points at it, in the reader's language.
+
+    Background:
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+
+    Scenario: The handle is not read out
+      When the players of "Spring Open" are opened
+      Then the handle to drag the player "Sam Someone" is hidden from a reader who cannot see it
+
+    Scenario: The handle is not reached from the keyboard
+      When the players of "Spring Open" are opened
+      Then the handle to drag the player "Sam Someone" cannot be reached from the keyboard
+
+    Scenario: The handle says what it does to a reader who points at it
+      When the players of "Spring Open" are opened
+      Then the handle to drag the player "Sam Someone" says "Drag to put this player in another place" when pointed at
+
   Rule: Archive and Restore move a player between those in use and the archived
 
     Scenario: Archiving a player lists them among the archived
@@ -661,6 +814,13 @@ Feature: The players tab of a tournament's page
       When the players of "Spring Open" are opened
       Then every word in the tab but the players' own is in the test locale
 
+    Scenario: What the handle to drag a player by says is in the reader's language
+      Given a browser that asks for "en-XA"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      When the players of "Spring Open" are opened
+      Then what the handle to drag the player "Sam Someone" says when pointed at is in the test locale
+
   Rule: The tab is laid out for a phone first
 
     Scenario: Add Player can be pressed with a thumb
@@ -686,6 +846,12 @@ Feature: The players tab of a tournament's page
       Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
       When the players of "Spring Open" are opened
       Then the name of the player "Sam Someone" is at least 44 pixels tall
+
+    Scenario: The handle to drag a player by can be held with a thumb
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      When the players of "Spring Open" are opened
+      Then the handle to drag the player "Sam Someone" is at least 44 pixels tall
 
     Scenario: A long name wraps rather than widening the page
       Given the player is to represent "The Very Long Named Croquet And Lawn Bowls Club Of The Northern Districts"
@@ -740,6 +906,15 @@ Feature: The players tab of a tournament's page
         | Archive |
         | Up      |
         | Down    |
+
+    Scenario: A world ranking officer cannot drag a player
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "ranker@example.com" has an account, confirmed, with the password "another horse battery staple"
+      And "ranker@example.com" has been given the role "AC World Ranking Officer"
+      And the reader has signed in as "ranker@example.com" with the password "another horse battery staple"
+      When the players of "Spring Open" are open
+      Then the player "Sam Someone" cannot be dragged
 
     Scenario: A world ranking officer is offered Edit
       Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"

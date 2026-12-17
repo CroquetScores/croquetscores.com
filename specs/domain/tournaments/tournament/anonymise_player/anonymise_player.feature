@@ -33,6 +33,25 @@ Feature: Anonymising a tournament's player
   (`application/operations/tournaments/add_pair.feature`), so it keeps its
   name unless it is anonymised too.
 
+  A pair can be anonymised a side at a time, where the person who asked is one
+  of its two and their partner did not ask. Its name is made again as a pair's
+  name is (`value_objects/pair_name`), with "Anonymised Player" and the uuid in
+  the pair's own id in place of that side, and the other side as it was, so
+  that the partner keeps their name. Where the two shared a last name, said
+  once, as "Peter & Rosie Landrebe" says it, the partner is given it whole:
+  "Peter Landrebe". The pair is then anonymised as a player anonymised whole
+  is: found at the anonymous slug, known in the rankings by its new name, tied
+  to no world ranking player, and not to be updated. Its name can no longer be
+  said from its id alone, so the event that records it holds the name, which
+  holds nothing of the person. The partner may ask afterwards too, so a pair
+  with a side anonymised can still be anonymised on its other side, or whole,
+  either of which leaves it called by its id alone; anonymising the side
+  anonymised already records nothing. A side is refused for a player whose name
+  is not a pair's, for breaking `Tournament.NotAPair`. A pair whose new name
+  would be longer than a player's name may be, since the anonymous name is
+  longer than most, is anonymised whole: the person's name is taken off all the
+  same, and the tournament keeps no name it could not read back.
+
   An archived player, and a player of an archived tournament, can be
   anonymised, unlike anything else that changes a player: archiving hides a
   player from the tournament's pages and keeps their name, and the name is what
@@ -199,3 +218,86 @@ Feature: Anonymising a tournament's player
       Given the tournament is rebuilt from the stream
       When the player "tournament-player/5f0c7a2e-3b1d-4c8e-9f6a-2d4b8e1c7a3f" is anonymised by their id
       Then it is refused for breaking "Tournament.NoSuchPlayer"
+
+  Rule: Where the person is one side of a pair, the partner keeps their name
+
+    Background:
+      Given the player "Sam Someone & Alex Another" was added to it as "tournament-player/0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+
+    Scenario: Anonymising the first side of a pair keeps the second
+      Given the tournament is rebuilt from the stream
+      When the first side of the player "Sam Someone & Alex Another" is anonymised
+      Then the tournament has the player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another"
+
+    Scenario: Anonymising the second side of a pair keeps the first
+      Given the tournament is rebuilt from the stream
+      When the second side of the player "Sam Someone & Alex Another" is anonymised
+      Then the tournament has the player "Sam Someone & Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+
+    Scenario: A partner who shared a last name is given it whole
+      Given the player "Peter & Rosie Landrebe" was added to it as "tournament-player/5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8a9b"
+      And the tournament is rebuilt from the stream
+      When the second side of the player "Peter & Rosie Landrebe" is anonymised
+      Then the tournament has the player "Peter Landrebe & Anonymised Player 5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8a9b"
+
+    Scenario: Anonymising a side of a pair records it
+      Given the tournament is rebuilt from the stream
+      When the first side of the player "Sam Someone & Alex Another" is anonymised
+      Then it has recorded 1 event
+      And the first thing it recorded is a player being anonymised
+
+    Scenario: What anonymising a side recorded does not hold that side's name
+      Given the tournament is rebuilt from the stream
+      When the first side of the player "Sam Someone & Alex Another" is anonymised
+      Then what it recorded does not contain "Sam Someone"
+
+    Scenario: A pair with a side anonymised is found at an anonymous slug, by its id
+      Given the tournament is rebuilt from the stream
+      When the first side of the player "Sam Someone & Alex Another" is anonymised
+      Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another" has the slug "anonymised-player-0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+
+    Scenario: A pair with a side anonymised is known in the rankings by its new name
+      Given the tournament is rebuilt from the stream
+      When the first side of the player "Sam Someone & Alex Another" is anonymised
+      Then the tournament's player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another" has the world ranking name "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another"
+
+    Scenario: A tournament rebuilt after a side was anonymised calls the pair by its new name
+      Given the first side of the player "Sam Someone & Alex Another" was anonymised
+      When the tournament is rebuilt from the stream
+      Then the tournament has the player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another"
+
+    Scenario: A pair with a side anonymised cannot be updated
+      Given the first side of the player "Sam Someone & Alex Another" was anonymised
+      And the tournament is rebuilt from the stream
+      And the update calls the player "Sam Someone & Alex Another"
+      When the player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another" is updated
+      Then it is refused for breaking "TournamentPlayer.Anonymised"
+
+    Scenario: Anonymising the side anonymised already records nothing
+      Given the first side of the player "Sam Someone & Alex Another" was anonymised
+      And the tournament is rebuilt from the stream
+      When the first side of the player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another" is anonymised
+      Then it has recorded 0 events
+
+    Scenario: Anonymising the other side afterwards calls the pair by its id alone
+      Given the first side of the player "Sam Someone & Alex Another" was anonymised
+      And the tournament is rebuilt from the stream
+      When the second side of the player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another" is anonymised
+      Then the tournament has the player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+
+    Scenario: Anonymising the pair whole afterwards calls it by its id alone
+      Given the first side of the player "Sam Someone & Alex Another" was anonymised
+      And the tournament is rebuilt from the stream
+      When the player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a & Alex Another" is anonymised
+      Then the tournament has the player "Anonymised Player 0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a"
+
+    Scenario: A side of a player who is not a pair is refused
+      Given the tournament is rebuilt from the stream
+      When the first side of the player "Alex Another" is anonymised
+      Then it is refused for breaking "Tournament.NotAPair"
+
+    Scenario: A pair whose new name would be too long is anonymised whole
+      Given the player "Al" paired with a partner whose name is 220 letters long was added to it as "tournament-player/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+      And the tournament is rebuilt from the stream
+      When the first side of the pair with the long partner is anonymised
+      Then the tournament has the player "Anonymised Player 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"

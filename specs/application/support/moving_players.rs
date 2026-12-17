@@ -9,6 +9,7 @@ use croquetscores_application::operations::tournaments::move_player::MovePlayer;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
+use crate::entering_players::place_counted;
 
 impl Accounts {
     /// Asks as `account` to move the player `name` the way `way`, and keeps what was answered or
@@ -21,9 +22,26 @@ impl Accounts {
     /// stood up or cannot be read, or the mediator panics on the request. Where
     /// `player_asked_about` does, as it says.
     async fn move_the_player(&mut self, account: &str, name: &str, way: &str) {
+        self.move_the_player_to(account, name, way, None).await;
+    }
+
+    /// Asks as `account` to move the player `name` the way `way`, to the place `place` where it
+    /// says one, and keeps what was answered or why it was refused.
+    ///
+    /// # Panics
+    ///
+    /// As `move_the_player` does.
+    async fn move_the_player_to(
+        &mut self,
+        account: &str,
+        name: &str,
+        way: &str,
+        place: Option<i64>,
+    ) {
         let tournament = self.tournament_asked_about().await;
         let player = self.player_asked_about(Some(name)).await;
-        let command = MovePlayer::new(account, &tournament, &player, way, self.moment());
+        let command =
+            MovePlayer::new(account, &tournament, &player, way, self.moment()).to_place(place);
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -165,4 +183,35 @@ async fn second_player(world: &mut Accounts, name: String) {
 #[then(expr = "the tournament's third player is {string}")]
 async fn third_player(world: &mut Accounts, name: String) {
     assert_eq!(world.tournament_player_in_place(3).await, name);
+}
+
+/// Moves the player `name` to the place `place`, as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where `place` is not first to fifth, and as moving the player up or down does.
+#[when(
+    regex = r#"^the reader signed in to the account for "([^"]*)" moves the player "([^"]*)" to the (first|second|third|fourth|fifth) place$"#
+)]
+async fn moves_to_the_place(world: &mut Accounts, address: String, name: String, place: String) {
+    let account = world.account_id_for(&address);
+    world
+        .move_the_player_to(account.value(), &name, "to", Some(place_counted(&place)))
+        .await;
+}
+
+/// Moves the player `name` to a place without saying which, as the account registered at
+/// `address`.
+///
+/// # Panics
+///
+/// As moving the player up or down does.
+#[when(
+    regex = r#"^the reader signed in to the account for "([^"]*)" moves the player "([^"]*)" to no place$"#
+)]
+async fn moves_to_no_place(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address);
+    world
+        .move_the_player_to(account.value(), &name, "to", None)
+        .await;
 }

@@ -10,6 +10,7 @@ pub mod competitions;
 pub mod control;
 pub mod database_access;
 pub mod dialog_fields;
+pub mod dragging;
 pub mod drawn_lines;
 pub mod evaluate_with;
 pub mod fake_world_rankings;

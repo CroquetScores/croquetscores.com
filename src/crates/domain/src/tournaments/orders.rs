@@ -167,3 +167,52 @@ pub fn order_past(ordered: &[i64], at: usize, direction: Direction) -> Option<i6
     let halfway = (lower + upper).div_euclid(2);
     (halfway > lower && halfway < upper).then_some(halfway)
 }
+
+/// How something is moved among those in use: a place up or down, or straight to a place, the
+/// first being 1.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Moving {
+    /// A place up or down.
+    Way(Direction),
+    /// To the place said, counted among those in use.
+    To(i64),
+}
+
+/// That a place said is not one of those in use.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NoSuchPlace;
+
+/// Which of the `count` things in use the one at `from` is moved past, by its index among them,
+/// and which way, to be moved as `moving` says. A place up or down passes the one next to it, and a
+/// place passes whatever is in it now, so that what is put there comes just before it where it
+/// moves up and just after it where it moves down. Nothing, where it would stay where it is: the
+/// first moved up, the last moved down, or one put in the place it has.
+///
+/// # Errors
+///
+/// `NoSuchPlace` where `moving` is to a place before the first or past the last.
+pub fn passing(
+    from: usize,
+    count: usize,
+    moving: Moving,
+) -> Result<Option<(usize, Direction)>, NoSuchPlace> {
+    match moving {
+        Moving::Way(direction) => Ok(match direction {
+            Direction::Up => from.checked_sub(1),
+            Direction::Down => from.checked_add(1).filter(|index| *index < count),
+        }
+        .map(|index| (index, direction))),
+        Moving::To(place) => {
+            let to = usize::try_from(place)
+                .ok()
+                .and_then(|place| place.checked_sub(1))
+                .filter(|index| *index < count)
+                .ok_or(NoSuchPlace)?;
+            Ok(match to.cmp(&from) {
+                std::cmp::Ordering::Less => Some((to, Direction::Up)),
+                std::cmp::Ordering::Greater => Some((to, Direction::Down)),
+                std::cmp::Ordering::Equal => None,
+            })
+        }
+    }
+}

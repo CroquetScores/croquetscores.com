@@ -8,6 +8,8 @@ use serde_json::Value;
 use crate::api_site_advantage_api_scene::within;
 use crate::api_v1_api_of_apps::{answered, told};
 use crate::api_v1_permissions_permissions::bare;
+use crate::support::control::encoded;
+use crate::support::ordinals::ordinal as ordinal_of;
 use crate::support::world::WebWorld;
 
 fn action_of(done: &str) -> &'static str {
@@ -77,6 +79,53 @@ async fn the_competition_is_at_the_address_it_was_at(
         action_of(&done),
         "/api/site",
     );
+    told(world, Method::POST, &path, None).await;
+}
+
+// The address that puts the competition in a place, with the place as it was typed, or none.
+fn move_of(world: &WebWorld, competition: &str, tournament: &str, place: Option<&str>) -> String {
+    let address = address_of(world, competition, tournament, "move", "/api/v1");
+    match place {
+        Some(place) => format!("{address}?place={}", encoded(place)),
+        None => address,
+    }
+}
+
+#[given(
+    regex = r#"^the competition "([^"]*)" of "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+#[when(
+    regex = r#"^the competition "([^"]*)" of "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+async fn the_competition_is_put_in_the_place(
+    world: &mut WebWorld,
+    competition: String,
+    tournament: String,
+    ordinal: String,
+) {
+    let place = (ordinal_of(&ordinal) + 1).to_string();
+    let path = move_of(world, &competition, &tournament, Some(&place));
+    told(world, Method::POST, &path, None).await;
+}
+
+#[when(expr = "the competition {string} of {string} is put in the place {string}")]
+async fn the_competition_is_put_in_the_place_written(
+    world: &mut WebWorld,
+    competition: String,
+    tournament: String,
+    place: String,
+) {
+    let path = move_of(world, &competition, &tournament, Some(&place));
+    told(world, Method::POST, &path, None).await;
+}
+
+#[when(expr = "the competition {string} of {string} is put in no place")]
+async fn the_competition_is_put_in_no_place(
+    world: &mut WebWorld,
+    competition: String,
+    tournament: String,
+) {
+    let path = move_of(world, &competition, &tournament, None);
     told(world, Method::POST, &path, None).await;
 }
 

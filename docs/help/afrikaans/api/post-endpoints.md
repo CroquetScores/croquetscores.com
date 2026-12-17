@@ -87,11 +87,15 @@ Neem `kind`, een van `block`, `swiss`, `knockout` of `losers-knockout`, en 'n `n
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Skuif dit een plek op of af in die toernooi se lys, of argiveer dit, of herstel dit. Hulle neem geen liggaam nie en antwoord met `204`. 'n Toets word hiermee ook geskuif, geargiveer en herstel.
+
+`move` sit dit in die plek wat `place` noem, 'n heelgetal vanaf 1, met die kompetisies wat in gebruik is in die toernooi se volgorde meegetel, die geargiveerdes uitgelaat. 'n Plek wat nie 'n heelgetal vanaf 1 is nie, of te veel syfers het om gelees te word, word met `Request.Invalid` geweier, en 'n plek verby die laaste met `Tournament.NoSuchPlace`.
 
 ## 'n Kompetisie se spelers {#competition-players}
 
@@ -176,11 +180,15 @@ Voeg 'n speler by die toernooi. Neem `name`, en kan `representing`, `handicap`, 
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Skuif een van die toernooi se spelers een plek op of af, of argiveer of herstel hulle. Die `player` is die deel van hul id ná `tournament-player/`. Hulle neem geen liggaam nie en antwoord met `204`.
+
+`move` sit die speler in die plek wat `place` noem, 'n heelgetal vanaf 1, met die spelers wat in gebruik is in die toernooi se volgorde meegetel, die geargiveerdes uitgelaat. 'n Plek wat nie 'n heelgetal vanaf 1 is nie, of te veel syfers het om gelees te word, word met `Request.Invalid` geweier, en 'n plek verby die laaste met `Tournament.NoSuchPlace`.
 
 ## 'n Toernooi se spanne {#teams}
 

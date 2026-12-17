@@ -19,7 +19,8 @@ use std::fmt;
 use crate::text::{characters_in, trim};
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
-const MOST_CHARACTERS: usize = 100_000;
+/// The most characters a comment may have, counted as a reader counts them.
+pub const MOST_CHARACTERS: usize = 100_000;
 
 /// The one thing a comment is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

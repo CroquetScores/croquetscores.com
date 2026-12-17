@@ -72,7 +72,7 @@ Una eliminatoria que tiene una partida tiene a sus jugadores colocados en su cua
 
 ## Orden
 
-Las competiciones se listan en el orden del torneo, que es el orden en que aparecen en las páginas públicas y en la barra verde oscuro. **Subir** y **Bajar** mueven una competición un puesto.
+Las competiciones se listan en el orden del torneo, que es el orden en que aparecen en las páginas públicas y en la barra verde oscuro. **Subir** y **Bajar** mueven una competición un puesto. Para mover una competición varios puestos a la vez, arrástrala por el asa al principio de su fila, ⠿, con el ratón o con el dedo, y suéltala donde debe ir. Soltarla donde empezó, o pulsar Escape, no mueve nada. Una competición archivada no se puede arrastrar, y una competición soltada entre las archivadas queda última de las que están en uso.
 
 ## Ir a una competición
 

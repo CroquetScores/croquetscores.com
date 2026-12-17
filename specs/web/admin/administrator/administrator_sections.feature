@@ -14,7 +14,9 @@ Feature: The section bar of the administrator's pages
   played in countries the world rankings do not list, as Countries
   (`countries.feature`), which comes sixth; and to the page where the limits
   of the keys apps act with are changed, as API Keys (`api_keys.feature`), which
-  comes seventh.
+  comes seventh; and to the page where the players a person asked to have their
+  name taken off are anonymised, as Anonymise (`anonymise_player.feature`),
+  which comes last, eighth.
 
   Tournaments comes first, since it is the admin an administrator came from,
   then Accounts, and World Rankings after it. It leads to /admin/, the admin's own address for the
@@ -136,6 +138,22 @@ Feature: The section bar of the administrator's pages
     Scenario: API Keys is marked on the page where the limits of keys are changed
       When the page at "/admin/administrator/api-keys" is opened
       Then the section "API Keys" is marked as current
+
+    Scenario: The section bar offers Anonymise
+      When the page at "/admin/administrator" is opened
+      Then the section "Anonymise" is offered
+
+    Scenario: Anonymise comes eighth
+      When the page at "/admin/administrator" is opened
+      Then the eighth section is "Anonymise"
+
+    Scenario: Anonymise leads to the page where players are anonymised
+      When the page at "/admin/administrator" is opened
+      Then the section "Anonymise" leads to "/admin/administrator/anonymise-player"
+
+    Scenario: Anonymise is marked on the page where players are anonymised
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then the section "Anonymise" is marked as current
 
     Scenario: Tournaments leads to the admin's tournaments
       When the page at "/admin/administrator" is opened

@@ -84,7 +84,7 @@ Druk op 'n speler se naam, of op hul **Wysig**, om dieselfde dialoog op daardie 
 
 ## Hoe om spelers in volgorde te plaas
 
-Die spelers word in die toernooi se volgorde gelys, wat die volgorde is waarin hulle aangebied word wanneer hulle in kompetisies ingeskryf word, en die volgorde waarin 'n uitskakeling getrek word. **Op** en **Af**, die pyltjies aan die einde van elke ry, skuif 'n speler een plek. Die eerste speler kry nie Op aangebied nie en die laaste nie Af nie.
+Die spelers word in die toernooi se volgorde gelys, wat die volgorde is waarin hulle aangebied word wanneer hulle in kompetisies ingeskryf word, en die volgorde waarin 'n uitskakeling getrek word. **Op** en **Af**, die pyltjies aan die einde van elke ry, skuif 'n speler een plek. Die eerste speler kry nie Op aangebied nie en die laaste nie Af nie. Om 'n speler verskeie plekke op een slag te skuif, sleep hulle aan die handvatsel aan die begin van hul ry, ⠿, met 'n muis of 'n vinger, en los hulle waar hulle moet gaan. Om te los waar hulle begin het, of om Escape te druk, skuif niemand nie. 'n Geargiveerde speler kan nie gesleep word nie, en 'n speler wat tussen die geargiveerdes gelos word, gaan laaste van dié wat in gebruik is.
 
 ## Hoe om 'n speler te argiveer {#archiving-a-player}
 

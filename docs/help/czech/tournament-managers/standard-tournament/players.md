@@ -84,7 +84,7 @@ Hráč opravený tady je opraven všude: v každé soutěži, ve které je, i na
 
 ## Řazení hráčů
 
-Hráči jsou uvedeni v pořadí turnaje, což je pořadí, v jakém se nabízejí při zařazování do soutěží, a pořadí, v jakém se losuje pavouk. **Nahoru** a **Dolů**, šipky na konci každého řádku, posunou hráče o jedno místo. Prvnímu hráči se Nahoru nenabízí a poslednímu se nenabízí Dolů.
+Hráči jsou uvedeni v pořadí turnaje, což je pořadí, v jakém se nabízejí při zařazování do soutěží, a pořadí, v jakém se losuje pavouk. **Nahoru** a **Dolů**, šipky na konci každého řádku, posunou hráče o jedno místo. Prvnímu hráči se Nahoru nenabízí a poslednímu se nenabízí Dolů. Chcete-li hráče posunout o několik míst najednou, přetáhněte ho myší nebo prstem za úchyt na začátku jeho řádku, ⠿, a pusťte ho tam, kam má jít. Puštění tam, kde začal, nebo stisknutí klávesy Escape nikoho neposune. Archivovaného hráče přetáhnout nelze a hráč puštěný mezi archivované jde na konec těch, kteří se používají.
 
 ## Archivace hráče {#archiving-a-player}
 

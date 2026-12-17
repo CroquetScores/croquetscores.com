@@ -81,21 +81,23 @@ impl std::error::Error for ReadError {}
 
 // What an event's `Debug` leaves out: what is a person's own in an account's events (as
 // forgetting an account rewrites it), the hashes that stand for a password, a key or an
-// address, and the reference a link to move an address carries, so that nothing personal or
-// secret reaches whatever an event is written out to.
+// address, the reference a link to move an address carries, and an anonymising's comment, which
+// names the person who asked, so that nothing personal or secret reaches whatever an event is
+// written out to.
 fn withheld(kind: &str, field: &str) -> bool {
-    kind.starts_with("account-")
-        && matches!(
-            field,
-            "email_address"
-                | "email_address_hash"
-                | "name"
-                | "password_hash"
-                | "subject"
-                | "key_hash"
-                | "label"
-                | "reference"
-        )
+    (kind == "players-anonymised" && field == "comment")
+        || kind.starts_with("account-")
+            && matches!(
+                field,
+                "email_address"
+                    | "email_address_hash"
+                    | "name"
+                    | "password_hash"
+                    | "subject"
+                    | "key_hash"
+                    | "label"
+                    | "reference"
+            )
 }
 
 /// The struct for one kind of event, built a field at a time so that each can
@@ -900,6 +902,7 @@ kinds! {
     },
     TournamentPlayerAnonymised => "tournament-player-anonymised" {
         player_id: text,
+        name: optional_text,
     },
     TeamPlayerAnonymised => "tournament-team-player-anonymised" {
         team_id: text,
@@ -920,6 +923,18 @@ kinds! {
         name: text,
         world_ranking_name: optional_text,
         world_ranking_player_id: optional_text,
+    },
+    // The players are three lists read together, a player to each place, since a field here is
+    // text or a list of it; a tournament's own player has an empty team.
+    PlayersAnonymised => "players-anonymised" {
+        comment: text,
+        tournament_ids: texts,
+        team_ids: texts,
+        player_ids: texts,
+    },
+    WritingAnonymised => "writing-anonymised" {
+        commentary_ids: texts,
+        note_ids: texts,
     },
 }
 

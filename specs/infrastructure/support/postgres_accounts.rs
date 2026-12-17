@@ -94,6 +94,9 @@ use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::aggregate_root::AggregateRoot;
+use croquetscores_domain::anonymisings::anonymising::{
+    Anonymising, AnonymisingId, AnonymisingState,
+};
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId, CommentaryState};
@@ -259,6 +262,17 @@ impl PostgresAccounts {
             store,
             |id: ManagerNoteId, events: &[Event]| {
                 ManagerNote::from_stream(id, events).map_err(|failure| failure.code().into())
+            },
+        ))
+    }
+
+    fn anonymisings<E: EventStore<Event = Event>>(
+        store: E,
+    ) -> Arc<AggregateRepository<AnonymisingState, E>> {
+        Arc::new(AggregateRepository::new(
+            store,
+            |id: AnonymisingId, events: &[Event]| {
+                Anonymising::from_stream(id, events).map_err(|failure| failure.code().into())
             },
         ))
     }
@@ -516,6 +530,21 @@ impl KeepsTournaments for PostgresAccounts {
             .request(|| async { store.events(stream).await })
             .await
             .expect("its events")
+    }
+
+    /// The streams of every anonymising kept, in the order they were first kept.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario's database cannot be reached or does not take the query.
+    async fn anonymisings_kept(&self) -> Vec<String> {
+        sqlx::query_scalar(
+            "select stream_id from events where stream_id like 'anonymising/%'
+              group by stream_id order by min(id)",
+        )
+        .fetch_all(&mut self.kept.database.connect().await)
+        .await
+        .expect("listed")
     }
 
     /// Appends `events` to `stream`, which is at `expected`, through the projecting store in a

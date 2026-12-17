@@ -9,6 +9,7 @@ use croquetscores_domain::events::{
     Event, Number, TeamPlayerUpdated, TournamentPlayerAdded, TournamentPlayerMoved,
     TournamentPlayerUpdated, TournamentPlayersSpacedOut,
 };
+use croquetscores_domain::tournaments::anonymised_player::PairSide;
 use croquetscores_domain::tournaments::orders::Direction;
 use croquetscores_domain::tournaments::tournament::{RenameToFollow, Tournament};
 use croquetscores_domain::tournaments::tournament_player::{
@@ -17,7 +18,7 @@ use croquetscores_domain::tournaments::tournament_player::{
 use cucumber::{given, then, when};
 
 use super::{
-    PlayerSaid, Tournaments, code_of, direction_of, first_recorded_is, team_having,
+    PlayerSaid, Tournaments, code_of, direction_of, first_recorded_is, position_of, team_having,
     team_player_named,
 };
 
@@ -935,6 +936,24 @@ fn the_player_is_moved(world: &mut Tournaments, name: String, direction: String)
     });
 }
 
+/// Asks the tournament to put the player `name` in the place `ordinal` names among those in use.
+///
+/// # Panics
+///
+/// Where the tournament has no player called `name`, `ordinal` names no place, or the scenario has
+/// no tournament, names no moment, or names nobody to ask, as `ask` says; or the domain panics on
+/// it, which `Tournament::place_player` says never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(regex = r#"^the player "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#)]
+fn the_player_is_put_in_the_place(world: &mut Tournaments, name: String, ordinal: String) {
+    let id = player_named(world.tournament(), &name).id().clone();
+    let place = i64::try_from(position_of(&ordinal) + 1).expect("five places fit");
+    world.ask(|tournament, by, at| tournament.place_player(&id, place, by, at).map_err(code_of));
+}
+
 /// Asks the tournament to move the player known by `id` up.
 ///
 /// # Panics
@@ -1435,4 +1454,102 @@ fn the_tournaments_second_player_is(world: &mut Tournaments, name: String) {
 #[then(expr = "the tournament's third player is {string}")]
 fn the_tournaments_third_player_is(world: &mut Tournaments, name: String) {
     nth_player_is(world, 2, &name);
+}
+
+// The side of a pair a step names, as it writes it.
+fn side_named(written: &str) -> PairSide {
+    match written {
+        "first" => PairSide::First,
+        "second" => PairSide::Second,
+        other => panic!("{other} is no side of a pair"),
+    }
+}
+
+/// Says the `side` side of the pair `name` was anonymised.
+///
+/// # Panics
+///
+/// Where the stream's tournament has no player called `name`, or anonymising the side is refused,
+/// or as `happened` does; or the domain panics on it, which `Tournament::anonymise_pair_side` says
+/// never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(regex = r#"^the (first|second) side of the player "([^"]*)" was anonymised$"#)]
+fn the_side_of_the_player_was_anonymised(world: &mut Tournaments, side: String, name: String) {
+    let id = world.player_of(&name).id().clone();
+    let side = side_named(&side);
+    world.happened(|tournament, by, at| {
+        tournament
+            .anonymise_pair_side(&id, side, by, at)
+            .map_err(code_of)
+    });
+}
+
+/// Asks the tournament to anonymise the `side` side of the pair `name`.
+///
+/// # Panics
+///
+/// Where the tournament has no player called `name`, or the scenario has no tournament, names no
+/// moment, or names nobody to ask, as `ask` says; or the domain panics on it, which
+/// `Tournament::anonymise_pair_side` says never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(regex = r#"^the (first|second) side of the player "([^"]*)" is anonymised$"#)]
+fn the_side_of_the_player_is_anonymised(world: &mut Tournaments, side: String, name: String) {
+    let id = player_named(world.tournament(), &name).id().clone();
+    let side = side_named(&side);
+    world.ask(|tournament, by, at| {
+        tournament
+            .anonymise_pair_side(&id, side, by, at)
+            .map_err(code_of)
+    });
+}
+
+// The pair with the long partner, by the start of its name, which is all of it a scenario can say.
+const LONG_PAIR: &str = "Al & ";
+
+/// Says a pair of `first` and a partner of `count` letters was added to the stream's tournament as
+/// `id`.
+///
+/// # Panics
+///
+/// Where `id` is not a tournament player id, or as `add_player_as` does.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(
+    expr = "the player {string} paired with a partner whose name is {int} letters long was added to it as {string}"
+)]
+fn the_long_pair_was_added(world: &mut Tournaments, first: String, count: usize, id: String) {
+    let name = format!("{first} & {}", "b".repeat(count));
+    let said = std::mem::take(&mut world.player);
+    add_player_as(world, &name, player_id(&id));
+    world.player = said;
+}
+
+/// Asks the tournament to anonymise the first side of the pair with the long partner.
+///
+/// # Panics
+///
+/// Where the tournament has no such pair, or as `ask` says.
+#[when("the first side of the pair with the long partner is anonymised")]
+fn the_side_of_the_long_pair_is_anonymised(world: &mut Tournaments) {
+    let id = world
+        .tournament()
+        .players()
+        .into_iter()
+        .find(|player| player.name().as_str().starts_with(LONG_PAIR))
+        .expect("the pair with the long partner")
+        .id()
+        .clone();
+    world.ask(|tournament, by, at| {
+        tournament
+            .anonymise_pair_side(&id, PairSide::First, by, at)
+            .map_err(code_of)
+    });
 }

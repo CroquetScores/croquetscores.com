@@ -1,22 +1,30 @@
 @postgres
-Feature: Moving a tournament's competition up or down
+Feature: Moving a tournament's competition up, down or to a place
 
   A manager of the tournament can move one of its competitions up or down a
-  place among those not archived, and the account they are signed in to is
-  who moved it. The tournament and the competition are each named by their
-  id, and the way to move it is up or down. A tournament there is not is
-  refused as `MoveCompetition.NoSuchTournament`, a competition written as no
-  id could be with the id's own code, a way that is neither up nor down with
-  `Request.Invalid` and `MoveCompetition.NoSuchDirection`, and what the
-  tournament refuses, a competition it does not have, one that is archived,
-  or any in an archived tournament, is the tournament's to refuse
-  (`domain/tournaments/tournament/move_competition`). Only the tournament's
+  place among those not archived, or straight to a place among them, and the
+  account they are signed in to is who moved it. The tournament and the
+  competition are each named by their id, and the way to move it is up, down
+  or to a place, the place counted from the first among those in use. A
+  tournament there is not is refused as `MoveCompetition.NoSuchTournament`, a
+  competition written as no id could be with the id's own code, a way that is
+  none of them with `Request.Invalid` and `MoveCompetition.NoSuchDirection`,
+  a move to a place with no place said with `Request.Invalid` and
+  `MoveCompetition.NoSuchPlace`, and what the tournament refuses, a
+  competition it does not have, one that is archived, a place past the last
+  of those in use, or any in an archived tournament, is the tournament's to
+  refuse (`domain/tournaments/tournament/move_competition`). Only the tournament's
   managers can: anybody else, a scorer among them, is refused with
   `Tournament.NotAManager`
   (`domain/tournaments/tournament/only_managers.feature`).
 
-  Moving the first competition up or the last down records nothing, since
-  there is nowhere for it to go.
+  Moving the first competition up or the last down, or a competition to the
+  place it has, records nothing, since there is nowhere for it to go.
+
+  A move to a place is the same command as up and down, and not one of its
+  own, for the reason `move_player.feature` gives. A competition dragged on
+  the Competitions tab is put where it was let go in one move, rather than
+  one place at a time.
 
   A forgotten account moves nothing, and is refused with `Account.Forgotten`.
 
@@ -77,7 +85,42 @@ Feature: Moving a tournament's competition up or down
       When the reader signed in to the account for "organiser@example.com" moves the competition "Block B" down
       Then nothing more is recorded of the tournament
 
-  Rule: The way to move it is up or down
+  Rule: A competition moved to a place is kept there
+
+    Scenario: A competition moved to the first place is kept first
+      Given "organiser@example.com" has added the block "Block C"
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block C" to the first place
+      Then the tournament's first competition is "Block C"
+
+    Scenario: The competitions passed by one moved to a place come a place later
+      Given "organiser@example.com" has added the block "Block C"
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block C" to the first place
+      Then the tournament's third competition is "Block B"
+
+    Scenario: A competition moved to a place lower down is kept there
+      Given "organiser@example.com" has added the block "Block C"
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block A" to the third place
+      Then the tournament's third competition is "Block A"
+
+    Scenario: A competition moved to a place passes over an archived competition
+      Given "organiser@example.com" has archived the competition "Block B"
+      And "organiser@example.com" has added the block "Block C"
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block C" to the first place
+      Then the tournament's first competition is "Block C"
+
+    Scenario: Moving a competition to a place is recorded as done by whoever asked
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block B" to the first place
+      Then the last thing the tournament recorded was caused by the account for "organiser@example.com"
+
+    Scenario: Moving a competition to the place it has records nothing
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block B" to the second place
+      Then nothing more is recorded of the tournament
+
+    Scenario: A place past the last of those in use is refused as the tournament refuses it
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block A" to the third place
+      Then it is refused with "Tournament.NoSuchPlace"
+
+  Rule: The way to move it is up, down or to a place
 
     Scenario: A way that is neither is refused
       Given the way to move is written as "sideways"
@@ -94,6 +137,16 @@ Feature: Moving a tournament's competition up or down
     Scenario: A way that is neither moves nothing
       Given the way to move is written as "sideways"
       When the reader signed in to the account for "organiser@example.com" moves the competition "Block B" the way written
+      Then nothing more is recorded of the tournament
+
+    Scenario: A move to a place with no place said is refused
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block B" to no place
+      Then it is refused with "Request.Invalid"
+      And the first rule broken is "MoveCompetition.NoSuchPlace"
+      And that rule is about the place
+
+    Scenario: A move to a place with no place said moves nothing
+      When the reader signed in to the account for "organiser@example.com" moves the competition "Block B" to no place
       Then nothing more is recorded of the tournament
 
   Rule: What the tournament refuses is the tournament's to refuse

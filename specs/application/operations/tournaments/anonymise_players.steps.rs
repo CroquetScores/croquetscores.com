@@ -57,6 +57,9 @@ mod asking_for_tournament_fingerprints;
 #[path = "../../support/asking_games.rs"]
 #[allow(dead_code)]
 mod asking_games;
+#[path = "../../support/commentaries.rs"]
+#[allow(dead_code)]
+mod commentaries;
 #[path = "../../support/competition_requests.rs"]
 #[allow(dead_code)]
 mod competition_requests;
@@ -84,6 +87,9 @@ mod listing_games;
 #[path = "../../support/listing_players.rs"]
 #[allow(dead_code)]
 mod listing_players;
+#[path = "../../support/manager_notes.rs"]
+#[allow(dead_code)]
+mod manager_notes;
 #[path = "../../support/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;

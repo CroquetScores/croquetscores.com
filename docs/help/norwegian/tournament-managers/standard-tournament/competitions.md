@@ -72,7 +72,7 @@ En utslagning som har et parti, har spillere plassert i trekningen, og en endrin
 
 ## Rekkefølge
 
-Konkurransene står i turneringens rekkefølge, som er rekkefølgen de kommer i på de offentlige sidene og i den mørkegrønne linjen. **Opp** og **Ned** flytter en konkurranse ett sted.
+Konkurransene står i turneringens rekkefølge, som er rekkefølgen de kommer i på de offentlige sidene og i den mørkegrønne linjen. **Opp** og **Ned** flytter en konkurranse ett sted. For å flytte en konkurranse flere plasser på én gang, dra den i håndtaket først i raden, ⠿, med mus eller finger, og slipp der den skal stå. Slipper du der den begynte, eller trykker Escape, flyttes ingenting. En arkivert konkurranse kan ikke dras, og en konkurranse som slippes blant de arkiverte, havner sist av dem som er i bruk.
 
 ## Å gå til en konkurranse
 

@@ -591,7 +591,12 @@ impl TournamentState {
             Event::TournamentPlayerAnonymised(anonymised) => {
                 moment(&anonymised.occurred_at)?;
                 if let Some(had) = self.player_written(&anonymised.player_id) {
-                    let player = had.anonymise();
+                    let player = match &anonymised.name {
+                        None => had.anonymise(),
+                        Some(name) => had
+                            .anonymise_as(name)
+                            .map_err(|why| unreadable("the anonymised name", why))?,
+                    };
                     self.player_becomes(player);
                 }
             }

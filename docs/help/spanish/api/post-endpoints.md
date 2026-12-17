@@ -87,11 +87,15 @@ Un test es el partido entre dos equipos de un torneo por equipos. Recibe `firstT
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 La suben o la bajan un lugar en la lista del torneo, o la archivan, o la restauran. No reciben cuerpo y responden `204`. Un test también se mueve, se archiva y se restaura con estos.
+
+`move` la pone en el lugar que dice `place`, un número entero desde 1, contando las competiciones en uso en el orden del torneo, sin las archivadas. Un lugar que no es un número entero desde 1, o tiene demasiadas cifras para leerse, se rechaza con `Request.Invalid`, y un lugar más allá del último con `Tournament.NoSuchPlace`.
 
 ## Los jugadores de una competición {#competition-players}
 
@@ -176,11 +180,15 @@ Añade un jugador al torneo. Recibe `name`, y puede recibir `representing`, `han
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Suben o bajan a uno de los jugadores del torneo un lugar, o lo archivan o lo restauran. El `player` es la parte de su id que va después de `tournament-player/`. No reciben cuerpo y responden `204`.
+
+`move` pone al jugador en el lugar que dice `place`, un número entero desde 1, contando los jugadores en uso en el orden del torneo, sin los archivados. Un lugar que no es un número entero desde 1, o tiene demasiadas cifras para leerse, se rechaza con `Request.Invalid`, y un lugar más allá del último con `Tournament.NoSuchPlace`.
 
 ## Los equipos de un torneo {#teams}
 

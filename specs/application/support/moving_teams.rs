@@ -142,6 +142,18 @@ fn about_the_way(world: &mut Accounts) {
     );
 }
 
+// Where a page shows the rule last named: beside the place.
+/// Checks the rule last named is about the place to move to.
+///
+/// # Panics
+///
+/// Where no rule has been named yet, or the rule last named is about something else.
+#[then(expr = "that rule is about the place")]
+fn about_the_place(world: &mut Accounts) {
+    assert!(world.rules_checked > 0, "No rule has been named yet.");
+    assert_eq!(world.broken[world.rules_checked - 1].fields, vec!["place"]);
+}
+
 /// Checks the tournament's first team.
 ///
 /// # Panics

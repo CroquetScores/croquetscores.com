@@ -24,6 +24,8 @@ mod support;
 
 #[path = "admin/administrator/accounts/accounts.steps.rs"]
 mod admin_administrator_accounts_accounts;
+#[path = "admin/administrator/anonymise_player/anonymise_player.steps.rs"]
+mod admin_administrator_anonymise_player_anonymise_player;
 #[path = "admin/administrator/api_keys/api_keys.steps.rs"]
 mod admin_administrator_api_keys_api_keys;
 #[path = "admin/administrator/countries/countries.steps.rs"]

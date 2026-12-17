@@ -26,6 +26,11 @@ path = "../../../specs/domain/aggregate_root.steps.rs"
 harness = false
 
 [[test]]
+name = "anonymising_record"
+path = "../../../specs/domain/anonymisings/anonymising/record/record.steps.rs"
+harness = false
+
+[[test]]
 name = "api_key_id"
 path = "../../../specs/domain/accounts/account/api_key_id.steps.rs"
 harness = false

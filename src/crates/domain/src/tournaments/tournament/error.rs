@@ -42,6 +42,8 @@ pub enum TournamentError {
     PlayerNameTaken,
     /// The tournament has no such player.
     NoSuchPlayer,
+    /// A side of a pair was asked of a player whose name is not a pair's.
+    NotAPair,
     /// The tournament is played by teams, which play between their own players.
     PlayedByTeams,
     /// It holds what only its format can have, so its format is not changed.
@@ -122,6 +124,8 @@ pub enum TournamentError {
     KnockoutLaterRoundHasGames,
     /// The knockout has no such round that sends losers on.
     NoSuchRound,
+    /// The players or the competitions in use have no such place.
+    NoSuchPlace,
     /// A losers knockout has as many places as the round it takes losers from has matches.
     LosersKnockoutPlacesFixed,
     /// Another knockout takes the losers of this one, which a draw of another size would give
@@ -186,6 +190,7 @@ impl TournamentError {
             Self::PlayerAlreadyAdded => "Tournament.PlayerAlreadyAdded",
             Self::PlayerNameTaken => "Tournament.PlayerNameTaken",
             Self::NoSuchPlayer => "Tournament.NoSuchPlayer",
+            Self::NotAPair => "Tournament.NotAPair",
             Self::PlayedByTeams => "Tournament.PlayedByTeams",
             Self::PlayedByTeamsFixed => "Tournament.PlayedByTeamsFixed",
             Self::NotAManagerOrRankingOfficer => "Tournament.NotAManagerOrRankingOfficer",
@@ -224,6 +229,7 @@ impl TournamentError {
             Self::KnockoutRoundHasDecidedMatch => "Tournament.KnockoutRoundHasDecidedMatch",
             Self::KnockoutLaterRoundHasGames => "Tournament.KnockoutLaterRoundHasGames",
             Self::NoSuchRound => "Tournament.NoSuchRound",
+            Self::NoSuchPlace => "Tournament.NoSuchPlace",
             Self::LosersKnockoutPlacesFixed => "Tournament.LosersKnockoutPlacesFixed",
             Self::KnockoutHasLosersKnockouts => "Tournament.KnockoutHasLosersKnockouts",
             Self::KnockoutHasLosersKnockoutsInUse => "Tournament.KnockoutHasLosersKnockoutsInUse",
