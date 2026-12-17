@@ -33,13 +33,29 @@ Feature: The competitions tab of a tournament's page
   press through. Whatever is pressed, the list is asked for again, so that it
   says what the competitions are now rather than what was pressed.
 
+  Moving a competition several places with Up and Down is a press for each
+  place, so a competition in use can also be dragged into another place
+  among those in use, with a mouse or a finger, by a handle at the start of
+  its row, as a competition's player can (`competition_players_tab.feature`).
+  Letting go puts it in the place of the row it was let go on, in one move,
+  made as Up and Down are made (`move_competition.feature`), and the list is
+  asked for again. Only the handle drags, since the rest of a row is pressed
+  for what it offers and, on a phone, swiped to scroll the page. A drag let
+  go where it began, or given up with Escape, moves nothing, and none asks
+  first, since it is undone by dragging back. The archived competitions are
+  not places to be put in, so a competition dragged past the last of those
+  in use is put last of them. The handle is offered where Up and Down are,
+  on every row of those in use, the first and the last included, and not on
+  a lone competition, which has nowhere to go.
+
   A scorer sees the tab too, as the one tab they are offered (`view.feature`),
   to find the competition whose scores they are entering. They are shown the
   competitions in use alone, in the tournament's order, each with its name,
-  its kind and View, and nothing else: putting competitions in order,
-  archiving and restoring them are the managers' to do, and an archived
-  competition has no scores to enter (`competitions_of_tournament.feature`). So
-  a scorer's tab has no archived competitions and no heading for them.
+  its kind and View, and nothing else, and none can be dragged: putting
+  competitions in order, archiving and restoring them are the managers' to do,
+  and an archived competition has no scores to enter
+  (`competitions_of_tournament.feature`). So a scorer's tab has no archived
+  competitions and no heading for them.
 
   Every competition in use is offered Archive, whether or not it has games,
   which are kept with it and come back when it is restored
@@ -291,6 +307,141 @@ Feature: The competitions tab of a tournament's page
       When "Up" is pressed on the competition "Block B"
       Then the competition "Block B" does not offer "Up"
 
+  Rule: A competition dragged is put in the place it is let go in
+
+    Background:
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      And "organiser@example.com" has added the block "Block C" to "Spring Open"
+
+    Scenario: A competition dragged up comes where it was let go
+      Given the competitions of "Spring Open" are open
+      When the competition "Block C" is dragged into the place of the first competition listed
+      Then the first competition listed is "Block C"
+
+    Scenario: A competition dragged down comes where it was let go
+      Given the competitions of "Spring Open" are open
+      When the competition "Block A" is dragged into the place of the third competition listed
+      Then the third competition listed is "Block A"
+
+    Scenario: The competitions passed over keep their order
+      Given the competitions of "Spring Open" are open
+      When the competition "Block C" is dragged into the place of the first competition listed
+      Then the second competition listed is "Block A"
+
+    Scenario: A competition dragged with a finger comes where it was let go
+      Given the competitions of "Spring Open" are open
+      When a finger drags the competition "Block C" into the place of the first competition listed
+      Then the first competition listed is "Block C"
+
+    Scenario: A competition dragged is kept in its new place
+      Given the competitions of "Spring Open" are open
+      And the competition "Block C" is dragged into the place of the first competition listed
+      When the competitions of "Spring Open" are opened
+      Then the first competition listed is "Block C"
+
+    Scenario: A competition let go where it began stays there
+      Given the competitions of "Spring Open" are open
+      When the competition "Block A" is dragged into the place of the first competition listed
+      Then the first competition listed is "Block A"
+
+    Scenario: A drag given up with Escape moves nothing
+      Given the competitions of "Spring Open" are open
+      And the competition "Block B" is held in the place of the first competition listed
+      When Escape is pressed
+      And the competition is let go
+      Then the first competition listed is "Block A"
+
+    Scenario: Dragging does not ask first
+      Given the competitions of "Spring Open" are open
+      When the competition "Block B" is dragged into the place of the first competition listed
+      Then no modal dialog is open
+
+  Rule: The archived competitions are not places to be dragged into
+
+    The tab lists the archived competitions after those in use, whatever
+    their order, and the place a competition is put in counts those in use
+    alone (`move_competition.feature`). Block B is archived before Block C
+    and Block D are added, so that by order it lies between Block A and them.
+
+    Background:
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      And "organiser@example.com" has archived the competition "Block B" in "Spring Open"
+      And "organiser@example.com" has added the block "Block C" to "Spring Open"
+      And "organiser@example.com" has added the block "Block D" to "Spring Open"
+
+    Scenario: A competition dragged past an archived one comes where it was let go
+      Given the competitions of "Spring Open" are open
+      When the competition "Block D" is dragged into the place of the first competition listed
+      Then the first competition listed is "Block D"
+
+    Scenario: A competition dragged down past an archived one comes after the one let go on
+      Given the competitions of "Spring Open" are open
+      When the competition "Block A" is dragged into the place of the second competition listed
+      Then the second competition listed is "Block A"
+
+    Scenario: A competition dragged onto the archived competitions is put last of those in use
+      Given the competitions of "Spring Open" are open
+      When the competition "Block A" is dragged onto the archived competitions
+      Then the third competition listed is "Block A"
+
+    Scenario: A competition dragged onto the archived competitions is not archived
+      Given the competitions of "Spring Open" are open
+      When the competition "Block A" is dragged onto the archived competitions
+      Then the competition "Block A" is not listed among the archived
+
+  Rule: Only a competition that can be moved can be dragged
+
+    Scenario Outline: The first and the last of those in use can be dragged
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      When the competitions of "Spring Open" are opened
+      Then the competition "<competition>" can be dragged
+
+      Examples:
+        | competition |
+        | Block A     |
+        | Block B     |
+
+    Scenario: An archived competition cannot be dragged
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      And "organiser@example.com" has added the block "Block C" to "Spring Open"
+      And "organiser@example.com" has archived the competition "Block B" in "Spring Open"
+      When the competitions of "Spring Open" are opened
+      Then the competition "Block B (1)" cannot be dragged
+
+    Scenario: A lone competition cannot be dragged
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      When the competitions of "Spring Open" are opened
+      Then the competition "Block A" cannot be dragged
+
+  Rule: Dragging is for a pointer, and Up and Down are for the keyboard
+
+    As on a competition's Players tab (`competition_players_tab.feature`),
+    dragging is a quicker way to do what Up and Down already do, and they
+    stay as the way of doing it without dragging that WCAG 2.2 asks of
+    anything dragged (2.5.7, Dragging Movements). So the handle is not read
+    out, nor reached from the keyboard, and says what it does to a reader who
+    points at it, in the reader's language.
+
+    Background:
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+
+    Scenario: The handle is not read out
+      When the competitions of "Spring Open" are opened
+      Then the handle to drag the competition "Block A" is hidden from a reader who cannot see it
+
+    Scenario: The handle is not reached from the keyboard
+      When the competitions of "Spring Open" are opened
+      Then the handle to drag the competition "Block A" cannot be reached from the keyboard
+
+    Scenario: The handle says what it does to a reader who points at it
+      When the competitions of "Spring Open" are opened
+      Then the handle to drag the competition "Block A" says "Drag to put this competition in another place" when pointed at
+
   Rule: Archive and Restore move a competition between those in use and the archived
 
     Scenario: Archiving a competition lists it among the archived
@@ -429,6 +580,15 @@ Feature: The competitions tab of a tournament's page
         | Down    |
         | Archive |
 
+    Scenario: A scorer cannot drag a competition
+      Given "other@example.com" has an account, confirmed, with the password "another horse battery staple"
+      And "organiser@example.com" has made "other@example.com" a scorer of "Spring Open"
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      And the reader has signed in as "other@example.com" with the password "another horse battery staple"
+      When the competitions of "Spring Open" are opened
+      Then the competition "Block A" cannot be dragged
+
     Scenario: A scorer is not offered Add Competition
       Given "other@example.com" has an account, confirmed, with the password "another horse battery staple"
       And "organiser@example.com" has made "other@example.com" a scorer of "Spring Open"
@@ -477,6 +637,13 @@ Feature: The competitions tab of a tournament's page
       When the competitions of "Spring Open" are opened
       Then every word in the tab but the competitions' names is in the test locale
 
+    Scenario: What the handle to drag a competition by says is in the reader's language
+      Given a browser that asks for "en-XA"
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      When the competitions of "Spring Open" are opened
+      Then what the handle to drag the competition "Block A" says when pointed at is in the test locale
+
   Rule: The tab is laid out for a phone first
 
     Scenario Outline: What a competition offers can be pressed with a thumb
@@ -501,6 +668,12 @@ Feature: The competitions tab of a tournament's page
       Given "organiser@example.com" has added the block "Block A" to "Spring Open"
       When the competitions of "Spring Open" are opened
       Then the name of the competition "Block A" is at least 44 pixels tall
+
+    Scenario: The handle to drag a competition by can be held with a thumb
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      When the competitions of "Spring Open" are opened
+      Then the handle to drag the competition "Block A" is at least 44 pixels tall
 
     Scenario: A long name wraps rather than widening the page
       Given "organiser@example.com" has added the block "The Very Long Named Invitational Block Of The Season" to "Spring Open"
