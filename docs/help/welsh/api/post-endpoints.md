@@ -87,11 +87,15 @@ Prawf yw'r gêm rhwng dau dîm mewn twrnamaint timau. Mae'n cymryd `firstTeam` a
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Maent yn ei symud i fyny neu i lawr un lle yn rhestr y twrnamaint, neu'n ei harchifo, neu'n ei hadfer. Nid ydynt yn cymryd corff ac maent yn ateb `204`. Mae prawf hefyd yn cael ei symud, ei archifo a'i adfer gan y rhain.
+
+Mae `move` yn ei rhoi yn y lle y mae `place` yn ei enwi, cyfanrif o 1, gan gyfrif y cystadlaethau sy'n cael eu defnyddio yn nhrefn y twrnamaint, heb y rhai a archifwyd. Gwrthodir lle nad yw'n gyfanrif o 1, neu sydd â gormod o ddigidau i'w ddarllen, gyda `Request.Invalid`, a lle y tu hwnt i'r olaf gyda `Tournament.NoSuchPlace`.
 
 ## Chwaraewyr cystadleuaeth {#competition-players}
 
@@ -176,11 +180,15 @@ Mae'n ychwanegu chwaraewr at y twrnamaint. Mae'n cymryd `name`, a chaiff gymryd 
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Maent yn symud un o chwaraewyr y twrnamaint i fyny neu i lawr un lle, neu'n ei archifo neu'n ei adfer. Y `player` yw'r rhan o'i id sy'n dod ar ôl `tournament-player/`. Nid ydynt yn cymryd corff ac maent yn ateb `204`.
+
+Mae `move` yn rhoi'r chwaraewr yn y lle y mae `place` yn ei enwi, cyfanrif o 1, gan gyfrif y chwaraewyr sy'n cael eu defnyddio yn nhrefn y twrnamaint, heb y rhai a archifwyd. Gwrthodir lle nad yw'n gyfanrif o 1, neu sydd â gormod o ddigidau i'w ddarllen, gyda `Request.Invalid`, a lle y tu hwnt i'r olaf gyda `Tournament.NoSuchPlace`.
 
 ## Timau twrnamaint {#teams}
 

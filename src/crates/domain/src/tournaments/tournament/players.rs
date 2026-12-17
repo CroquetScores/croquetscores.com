@@ -15,7 +15,9 @@ use crate::read_only_date::ReadOnlyDate;
 use crate::text::Slug;
 use crate::tournaments::anonymised_player::{PairSide, anonymised_name_of, anonymised_on_side};
 use crate::tournaments::free_slugs::first_free;
-use crate::tournaments::orders::{Direction, order_after, order_past};
+use crate::tournaments::orders::{
+    Direction, Moving, NoSuchPlace, order_after, order_past, passing,
+};
 use crate::tournaments::tournament_player::{
     TournamentPlayer, TournamentPlayerDetails, TournamentPlayerId,
 };
@@ -278,6 +280,41 @@ impl Tournament {
         by: &Asker,
         at: ReadOnlyDate,
     ) -> Result<(), TournamentError> {
+        self.put_player(id, Moving::Way(direction), by, at)
+    }
+
+    /// That the player `id` is put in `place` among those not archived, the first being 1: just
+    /// before whoever is there where that is higher up, just after them where it is lower down,
+    /// given their order as a move up or down past them would give it. The archived are not
+    /// counted, since a list of the players in use does not show them. Putting a player in the
+    /// place they have records nothing.
+    ///
+    /// # Errors
+    ///
+    /// As `move_player`, and `Tournament.NoSuchPlace` for a place the players in use do not have.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `move_player` says.
+    pub fn place_player(
+        &mut self,
+        id: &TournamentPlayerId,
+        place: i64,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.put_player(id, Moving::To(place), by, at)
+    }
+
+    // What moving a player a place and putting them in one share: both put them past one of those
+    // in use, which is where a move up or down and a place differ.
+    fn put_player(
+        &mut self,
+        id: &TournamentPlayerId,
+        moving: Moving,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
         self.refuse_unless_manager(by)?;
         self.refuse_once_archived()?;
         self.player_found(id)?
@@ -292,15 +329,15 @@ impl Tournament {
             .iter()
             .position(|player| player.id() == id)
             .expect("a player there is, not archived, is in use");
-        let passed = match direction {
-            Direction::Up => place.checked_sub(1),
-            Direction::Down => place.checked_add(1),
-        }
-        .and_then(|index| in_use.get(index))
-        .map(|player| player.id().clone());
-        let Some(passed) = passed else {
+        let Some((passed, direction)) = passing(place, in_use.len(), moving)
+            .map_err(|NoSuchPlace| TournamentError::NoSuchPlace)?
+        else {
             return Ok(());
         };
+        let passed = in_use
+            .get(passed)
+            .map(|player| player.id().clone())
+            .expect("the place passed is one of those in use");
         let order_past_passed = |tournament: &Self| {
             let all = tournament.players_by_order();
             let orders: Vec<i64> = all.iter().map(|player| player.order()).collect();

@@ -72,7 +72,7 @@ Ein K.-o.-Turnier mit einem Spiel hat Spieler, die in seiner Auslosung platziert
 
 ## Reihenfolge
 
-Die Wettbewerbe sind in der Reihenfolge des Turniers aufgeführt; das ist die Reihenfolge, in der sie auf den öffentlichen Seiten und in der dunkelgrünen Leiste erscheinen. **Nach oben** und **Nach unten** verschieben einen Wettbewerb um einen Platz.
+Die Wettbewerbe sind in der Reihenfolge des Turniers aufgeführt; das ist die Reihenfolge, in der sie auf den öffentlichen Seiten und in der dunkelgrünen Leiste erscheinen. **Nach oben** und **Nach unten** verschieben einen Wettbewerb um einen Platz. Um einen Wettbewerb um mehrere Plätze auf einmal zu verschieben, ziehen Sie ihn mit der Maus oder dem Finger am Griff am Anfang seiner Zeile, ⠿, und lassen Sie ihn dort los, wo er hin soll. Wer dort loslässt, wo er begonnen hat, oder Escape drückt, verschiebt nichts. Ein archivierter Wettbewerb kann nicht gezogen werden, und ein Wettbewerb, der zwischen den archivierten losgelassen wird, kommt als letzter der verwendeten.
 
 ## Zu einem Wettbewerb gehen
 

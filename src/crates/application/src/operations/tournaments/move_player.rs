@@ -10,7 +10,7 @@ use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::orders::Direction;
+use croquetscores_domain::tournaments::orders::{Direction, Moving};
 use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 
@@ -33,8 +33,13 @@ pub struct MovePlayer {
     pub tournament: String,
     /// The player, as their id is written.
     pub player: String,
-    /// Which way they are moved: `up` or `down`, and nothing else, as it was written.
+    /// Which way they are moved: `up`, `down` or `to` a place, and nothing else, as it was
+    /// written.
     pub direction: String,
+    /// The place they moved to, the first being 1, counted among those in use. Read only
+    /// where the way is `to`: up and down need none, and a place sent with them says nothing of
+    /// where they go.
+    pub place: Option<i64>,
 }
 
 impl MovePlayer {
@@ -53,8 +58,33 @@ impl MovePlayer {
             tournament: tournament.into(),
             player: player.into(),
             direction: direction.into(),
+            place: None,
         }
     }
+}
+
+impl MovePlayer {
+    /// The same moving, to the place `place`, which a move `to` a place reads.
+    #[must_use]
+    pub fn to_place(self, place: Option<i64>) -> Self {
+        Self { place, ..self }
+    }
+}
+
+// The way `command` says, or the code of the rule it breaks: a way that is none of up, down and
+// to, or to with no place said.
+fn way_of(command: &MovePlayer) -> Result<Moving, &'static str> {
+    if command.direction == "to" {
+        return command
+            .place
+            .map(Moving::To)
+            .ok_or("MovePlayer.NoSuchPlace");
+    }
+    command
+        .direction
+        .parse::<Direction>()
+        .map(Moving::Way)
+        .map_err(|_| "MovePlayer.NoSuchDirection")
 }
 
 impl Command for MovePlayer {
@@ -65,7 +95,7 @@ impl Command for MovePlayer {
     }
 }
 
-/// Asked on the way in: that the way to move is up or down, as the field `direction`.
+/// Asked on the way in: that the way to move is up, down or to a place, as the field `direction`.
 #[derive(Debug, Default)]
 pub struct MovePlayerValidator;
 
@@ -73,13 +103,16 @@ impl CommandValidator for MovePlayerValidator {
     type Command = MovePlayer;
 
     fn validate(&self, command: &MovePlayer) -> Vec<BrokenRule> {
-        if command.direction.parse::<Direction>().is_ok() {
-            Vec::new()
-        } else {
-            vec![BrokenRule {
-                code: "MovePlayer.NoSuchDirection",
-                fields: vec!["direction".into()],
-            }]
+        match way_of(command) {
+            Ok(_) => Vec::new(),
+            Err(code) => vec![BrokenRule {
+                code,
+                fields: vec![if code == "MovePlayer.NoSuchPlace" {
+                    "place".into()
+                } else {
+                    "direction".into()
+                }],
+            }],
         }
     }
 }
@@ -125,7 +158,8 @@ impl<E: EventStore<Event = Event>> CommandHandler for MovePlayerHandler<E> {
     /// # Panics
     ///
     /// Where `EventStore::append_events` does, as it says an implementation may. Otherwise never in
-    /// practice: only where `Tournament::move_player` does, and it says why it does not.
+    /// practice: only where `Tournament::move_player` or `Tournament::place_player` does, and each
+    /// says why it does not.
     async fn handle(&self, command: &MovePlayer) -> Result<(), Failure> {
         let by = asked_by(&self.accounts, &command.account).await?;
         let mut tournament = tournament_for(
@@ -140,14 +174,16 @@ impl<E: EventStore<Event = Event>> CommandHandler for MovePlayerHandler<E> {
                 "The player asked about is not a tournament player's id.",
             )
         })?;
-        // Up or down, and nothing else, once the validator has let it in; refused as it would have
-        // been where nothing asked first.
-        let direction = command.direction.parse::<Direction>().map_err(|_| {
-            Refused::new("MovePlayer.NoSuchDirection", "A player moves up or down.")
-        })?;
-        tournament
-            .move_player(&player, direction, &by, command.stamp().requested_at())
-            .map_err(as_refusal)?;
+        // Up, down or to a place said, and nothing else, once the validator has let it in;
+        // refused as it would have been where nothing asked first.
+        let way = way_of(command)
+            .map_err(|code| Refused::new(code, "A player moves up, down, or to the place said."))?;
+        let at = command.stamp().requested_at();
+        match way {
+            Moving::Way(direction) => tournament.move_player(&player, direction, &by, at),
+            Moving::To(place) => tournament.place_player(&player, place, &by, at),
+        }
+        .map_err(as_refusal)?;
         self.tournaments.save(&mut tournament).await?;
         Ok(())
     }

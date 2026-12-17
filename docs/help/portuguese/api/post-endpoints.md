@@ -87,11 +87,15 @@ Um teste é a partida entre duas equipes de um torneio por equipes. Recebe `firs
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Movem-na um lugar para cima ou para baixo na lista do torneio, ou a arquivam, ou a restauram. Não recebem corpo e respondem `204`. Um teste também é movido, arquivado e restaurado por estes.
+
+`move` põe-na no lugar que `place` indica, um número inteiro a partir de 1, contando as competições em uso na ordem do torneio, sem as arquivadas. Um lugar que não é um número inteiro a partir de 1, ou tem algarismos demais para ser lido, é recusado com `Request.Invalid`, e um lugar além do último com `Tournament.NoSuchPlace`.
 
 ## Os jogadores de uma competição {#competition-players}
 
@@ -176,11 +180,15 @@ Adiciona um jogador ao torneio. Recebe `name`, e pode receber `representing`, `h
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Movem um dos jogadores do torneio um lugar para cima ou para baixo, ou os arquivam ou restauram. O `player` é a parte do id dele depois de `tournament-player/`. Não recebem corpo e respondem `204`.
+
+`move` põe o jogador no lugar que `place` indica, um número inteiro a partir de 1, contando os jogadores em uso na ordem do torneio, sem os arquivados. Um lugar que não é um número inteiro a partir de 1, ou tem algarismos demais para ser lido, é recusado com `Request.Invalid`, e um lugar além do último com `Tournament.NoSuchPlace`.
 
 ## As equipes de um torneio {#teams}
 

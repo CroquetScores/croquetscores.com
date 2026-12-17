@@ -1,4 +1,4 @@
-Feature: Moving a tournament's player up or down
+Feature: Moving a tournament's player up, down or to a place
 
   A tournament lists its players lowest order first (`add_player.feature`), and
   a manager puts them in the order that suits the tournament — by seeding, by
@@ -31,6 +31,14 @@ Feature: Moving a tournament's player up or down
   Moving the first player up, or the last down, records nothing, because there
   is nowhere for them to go: a button pressed twice is not a mistake worth
   refusing.
+
+  A player can also be put straight into a place, counted from the first,
+  rather than moved one place at a time, so that one dragged on the Players
+  tab is put where they were let go in one move. They are put just past
+  whoever is in that place now: before them where they move up, and after
+  them where they move down, given their order as a move up or down past that
+  player would give it. Putting a player in the place they have records
+  nothing, as moving the first up does.
 
   An archived tournament can only be restored (`restore.feature`), so moving a
   player in one is refused, and only its managers can move one
@@ -321,6 +329,153 @@ Feature: Moving a tournament's player up or down
       And the tournament is rebuilt from the stream
       When the player "Alex Another" is moved down
       Then it is not refused
+
+  Rule: A player can be put in a place among those in use
+
+    A place counts the players in use alone, in the tournament's order, since
+    those are the players a list of them shows and the archived are listed
+    after them whatever their order. So an archived player is passed over as
+    it is by a move up or down, and a place past the last of those in use is
+    refused, though the archived would make up the number.
+
+    Scenario: A player put in the first place comes first
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Pat Player" is put in the first place
+      Then the tournament's first player is "Pat Player"
+
+    Scenario: A player put in the first place is given half the order of the one they come before
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Pat Player" is put in the first place
+      Then the tournament's player "Pat Player" has the order 5000
+
+    Scenario: The players passed over keep their order
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Pat Player" is put in the first place
+      Then the tournament's player "Alex Another" has the order 20000
+
+    Scenario: A player put in a place higher up comes just before whoever was there
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Pat Player" is put in the second place
+      Then the tournament's player "Pat Player" has the order 15000
+
+    Scenario: A player put in a place lower down comes just after whoever was there
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is put in the second place
+      Then the tournament's player "Sam Someone" has the order 25000
+
+    Scenario: A player put in the last place is given 10,000 more than the highest order
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is put in the third place
+      Then the tournament's player "Sam Someone" has the order 40000
+
+    Scenario: Putting a player in a place records it
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Pat Player" is put in the first place
+      Then it has recorded 1 event
+      And the first thing it recorded is a player being moved
+
+    Scenario: Putting a player in the place they have records nothing
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Alex Another" is put in the second place
+      Then it has recorded 0 events
+
+    Scenario: Putting a player in the place they have is not refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Alex Another" is put in the second place
+      Then it is not refused
+
+    Scenario: An archived player is not counted among the places
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Alex Another" was archived
+      And the player "Pat Player" was added to it
+      And the player "Kim Keeper" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Kim Keeper" is put in the second place
+      Then the tournament's player "Kim Keeper" has the order 35000
+
+    Scenario: A place past the last of those in use is refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is put in the third place
+      Then it is refused for breaking "Tournament.NoSuchPlace"
+
+    Scenario: A place an archived player would make up is refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the player "Pat Player" was archived
+      And the tournament is rebuilt from the stream
+      When the player "Sam Someone" is put in the third place
+      Then it is refused for breaking "Tournament.NoSuchPlace"
+
+    Scenario: Putting a player in a place with no room spaces the players out first
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Pat Player" was added to it
+      And the player "Alex Another" was moved to the order 10001
+      And the tournament is rebuilt from the stream
+      When the player "Pat Player" is put in the second place
+      Then it has recorded 2 events
+      And the first thing it recorded is the players being spaced out
+      And the second thing it recorded is a player being moved
+
+    Scenario: Putting an archived player in a place is refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And the player "Alex Another" was archived
+      And the tournament is rebuilt from the stream
+      When the player "Alex Another" is put in the first place
+      Then it is refused for breaking "TournamentPlayer.Archived"
+
+    Scenario: Putting a player in a place in an archived tournament is refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the player "Sam Someone" was added to it
+      And the player "Alex Another" was added to it
+      And it was archived
+      And the tournament is rebuilt from the stream
+      When the player "Alex Another" is put in the first place
+      Then it is refused for breaking "Tournament.Archived"
 
   Rule: Only a player there is, and one not archived, can be moved
 

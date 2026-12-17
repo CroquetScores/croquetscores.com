@@ -87,11 +87,15 @@ En landskamp är matchen mellan två lag i en lagturnering. Tar `firstTeam` och 
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Flyttar den ett steg upp eller ner i turneringens lista, eller arkiverar den, eller återställer den. De tar inget innehåll och svarar `204`. En landskamp flyttas, arkiveras och återställs också med dessa.
+
+`move` sätter den på platsen som `place` anger, ett heltal från 1, där tävlingarna som används räknas i turneringens ordning, de arkiverade utelämnade. En plats som inte är ett heltal från 1, eller har för många siffror för att läsas, avvisas med `Request.Invalid`, och en plats bortom den sista med `Tournament.NoSuchPlace`.
 
 ## En tävlings spelare {#competition-players}
 
@@ -176,11 +180,15 @@ Lägger till en spelare i turneringen. Tar `name` och kan ta `representing`, `ha
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Flyttar en av turneringens spelare ett steg upp eller ner, eller arkiverar eller återställer dem. `player` är den del av deras id som står efter `tournament-player/`. De tar inget innehåll och svarar `204`.
+
+`move` sätter spelaren på platsen som `place` anger, ett heltal från 1, där spelarna som används räknas i turneringens ordning, de arkiverade utelämnade. En plats som inte är ett heltal från 1, eller har för många siffror för att läsas, avvisas med `Request.Invalid`, och en plats bortom den sista med `Tournament.NoSuchPlace`.
 
 ## En turnerings lag {#teams}
 

@@ -87,11 +87,15 @@
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 بيطلّعوها أو بينزّلوها مكان واحد في قايمة البطولة، أو بيأرشفوها، أو بيرجّعوها. مابياخدوش محتوى وبيردّوا بـ `204`. اللقاء كمان بيتنقل وبيتأرشف وبيترجّع بيهم.
+
+`move` بتحطها في المكان اللي `place` بيقوله، رقم صحيح من 1، والعدّ بيشمل المنافسات الشغالة بترتيب البطولة، من غير المؤرشفة. المكان اللي مش رقم صحيح من 1، أو أرقامه كتير قوي ومينفعش يتقري، بيترفض بـ `Request.Invalid`، والمكان اللي بعد الآخر بـ `Tournament.NoSuchPlace`.
 
 ## لاعبين المسابقة {#competition-players}
 
@@ -176,11 +180,15 @@
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 بيطلّعوا واحد من لاعبين البطولة أو بينزّلوه مكان واحد، أو بيأرشفوه أو بيرجّعوه. الـ `player` هو الجزء من id بتاعه اللي بعد `tournament-player/`. مابياخدوش محتوى وبيردّوا بـ `204`.
+
+`move` بتحط اللاعب في المكان اللي `place` بيقوله، رقم صحيح من 1، والعدّ بيشمل اللاعبين الشغالين بترتيب البطولة، من غير المؤرشفين. المكان اللي مش رقم صحيح من 1، أو أرقامه كتير قوي ومينفعش يتقري، بيترفض بـ `Request.Invalid`، والمكان اللي بعد الآخر بـ `Tournament.NoSuchPlace`.
 
 ## فرق البطولة {#teams}
 

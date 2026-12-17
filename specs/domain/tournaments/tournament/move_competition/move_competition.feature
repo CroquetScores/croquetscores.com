@@ -1,4 +1,4 @@
-Feature: Moving a tournament's competition up or down
+Feature: Moving a tournament's competition up, down or to a place
 
   A tournament lists its competitions lowest order first (`add_block.feature`),
   and a manager puts them in the order that suits the tournament by moving
@@ -35,6 +35,14 @@ Feature: Moving a tournament's competition up or down
   Moving the first competition up, or the last one down, records nothing,
   because there is nowhere for it to go: a button pressed twice is not a
   mistake worth refusing.
+
+  A competition can also be put straight into a place, counted from the
+  first, rather than moved one place at a time, so that one dragged on the
+  Competitions tab is put where it was let go in one move. It is put just
+  past whichever competition is in that place now: before it where it moves
+  up, and after it where it moves down, given its order as a move up or down
+  past that competition would give it. Putting a competition in the place it
+  has records nothing, as moving the first up does.
 
   An archived tournament can only be restored (`restore.feature`), so moving a
   competition in one is refused, and only its managers can move one
@@ -339,6 +347,166 @@ Feature: Moving a tournament's competition up or down
       And the tournament is rebuilt from the stream
       When the competition "Block B" is moved down
       Then it is not refused
+
+  Rule: A competition can be put in a place among those in use
+
+    A place counts the competitions in use alone, in the tournament's order,
+    since those are the ones a list of them shows and the archived are listed
+    after them whatever their order. So an archived competition is passed
+    over as it is by a move up or down, and a place past the last of those in
+    use is refused, though the archived would make up the number.
+
+    Scenario: A competition put in the first place comes first
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the block "Block C" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block C" is put in the first place
+      Then the tournament's first competition is "Block C"
+
+    Scenario: A competition put in the first place is given half the order of the one it comes before
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the block "Block C" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block C" is put in the first place
+      Then the tournament's competition "Block C" has the order 5000
+
+    Scenario: The competitions passed over keep their order
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the block "Block C" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block C" is put in the first place
+      Then the tournament's competition "Block B" has the order 20000
+
+    Scenario: A competition put in a place higher up comes just before the one that was there
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the block "Block C" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block C" is put in the second place
+      Then the tournament's competition "Block C" has the order 15000
+
+    Scenario: A competition put in a place lower down comes just after the one that was there
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the block "Block C" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block A" is put in the second place
+      Then the tournament's competition "Block A" has the order 25000
+
+    Scenario: A competition put in the last place is given 10,000 more than the highest order
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the block "Block C" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block A" is put in the third place
+      Then the tournament's competition "Block A" has the order 40000
+
+    Scenario Outline: A competition of any kind can be put in a place
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the <kind> "Final Stage" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Final Stage" is put in the first place
+      Then the tournament's first competition is "Final Stage"
+
+      Examples:
+        | kind     |
+        | block    |
+        | knockout |
+        | Swiss    |
+
+    Scenario: Putting a competition in a place records it
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block B" is put in the first place
+      Then it has recorded 1 event
+      And the first thing it recorded is a competition being moved
+
+    Scenario: Putting a competition in the place it has records nothing
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block B" is put in the second place
+      Then it has recorded 0 events
+
+    Scenario: Putting a competition in the place it has is not refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block B" is put in the second place
+      Then it is not refused
+
+    Scenario: An archived competition is not counted among the places
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the competition "Block B" was archived
+      And the block "Block C" was added to it
+      And the block "Block D" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block D" is put in the second place
+      Then the tournament's competition "Block D" has the order 35000
+
+    Scenario: A place past the last of those in use is refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the tournament is rebuilt from the stream
+      When the competition "Block A" is put in the third place
+      Then it is refused for breaking "Tournament.NoSuchPlace"
+
+    Scenario: A place an archived competition would make up is refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the block "Block C" was added to it
+      And the competition "Block C" was archived
+      And the tournament is rebuilt from the stream
+      When the competition "Block A" is put in the third place
+      Then it is refused for breaking "Tournament.NoSuchPlace"
+
+    Scenario: Putting a competition in a place with no room spaces the competitions out first
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the block "Block C" was added to it
+      And the competition "Block B" was moved to the order 10001
+      And the tournament is rebuilt from the stream
+      When the competition "Block C" is put in the second place
+      Then it has recorded 2 events
+      And the first thing it recorded is the competitions being spaced out
+      And the second thing it recorded is a competition being moved
+
+    Scenario: Putting an archived competition in a place is refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And the competition "Block B" was archived
+      And the tournament is rebuilt from the stream
+      When the competition "Block B (1)" is put in the first place
+      Then it is refused for breaking "Tournament.CompetitionArchived"
+
+    Scenario: Putting a competition in a place in an archived tournament is refused
+      Given a stream where a tournament was created as "Spring Open"
+      And the block "Block A" was added to it
+      And the block "Block B" was added to it
+      And it was archived
+      And the tournament is rebuilt from the stream
+      When the competition "Block B" is put in the first place
+      Then it is refused for breaking "Tournament.Archived"
 
   Rule: Only a competition there is, and one not archived, can be moved
 

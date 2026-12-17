@@ -84,7 +84,7 @@ A player corrected here is corrected everywhere: in every competition they are i
 
 ## Putting players in order
 
-The players are listed in the tournament's order, which is the order they are offered in when they are entered into competitions, and the order a knockout is drawn in. **Up** and **Down**, the arrows at the end of each row, move a player one place. The first player is not offered Up and the last is not offered Down.
+The players are listed in the tournament's order, which is the order they are offered in when they are entered into competitions, and the order a knockout is drawn in. **Up** and **Down**, the arrows at the end of each row, move a player one place. The first player is not offered Up and the last is not offered Down. To move a player several places at once, drag them by the handle at the start of their row, ⠿, with a mouse or a finger, and let go where they are to go. Letting go where they began, or pressing Escape, moves nobody. An archived player cannot be dragged, and a player let go among the archived goes last of those in use.
 
 ## Archiving a player {#archiving-a-player}
 

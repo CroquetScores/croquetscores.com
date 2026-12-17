@@ -87,11 +87,15 @@ Test je zápas mezi dvěma týmy v týmovém turnaji. Přijímá `firstTeam` a `
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Posunou ji v seznamu turnaje o místo nahoru nebo dolů, archivují ji nebo ji obnoví. Nepřijímají tělo a odpovídají `204`. Test se těmito také posouvá, archivuje a obnovuje.
+
+`move` ji dá na místo, které určuje `place`, celé číslo od 1, počítaje soutěže, které se používají, v pořadí turnaje, archivované vynechány. Místo, které není celé číslo od 1 nebo má příliš mnoho číslic na přečtení, je odmítnuto s `Request.Invalid` a místo za posledním s `Tournament.NoSuchPlace`.
 
 ## Hráči soutěže {#competition-players}
 
@@ -176,11 +180,15 @@ Přidá do turnaje hráče. Přijímá `name` a může přijmout `representing`,
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Posunou jednoho z hráčů turnaje o místo nahoru nebo dolů, nebo ho archivují či obnoví. `player` je část jeho id za `tournament-player/`. Nepřijímají tělo a odpovídají `204`.
+
+`move` dá hráče na místo, které určuje `place`, celé číslo od 1, počítaje hráče, kteří se používají, v pořadí turnaje, archivované vynechány. Místo, které není celé číslo od 1 nebo má příliš mnoho číslic na přečtení, je odmítnuto s `Request.Invalid` a místo za posledním s `Tournament.NoSuchPlace`.
 
 ## Týmy turnaje {#teams}
 

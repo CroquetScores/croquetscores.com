@@ -5,7 +5,13 @@ use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::has_the_focus;
+use crate::support::dragging::{
+    draggable, finger_dragged, handle_hidden, handle_out_of_reach, handle_tall_enough,
+    mouse_dragged, mouse_held_over, row_listed, rows_of, said_in_the_test_locale,
+    said_when_pointed_at,
+};
 use crate::support::marks::unmarked_within;
+use crate::support::ordinals::ordinal;
 use crate::support::matching::{exact_role, exactly};
 use crate::support::page_reads::{attached_within, attribute_within, read, trimmed};
 use crate::support::tournament_page::{Tab, eventually, open_tab, settled, tab_panel};
@@ -122,12 +128,13 @@ async fn the_competition_is_listed(world: &mut WebWorld, name: String) {
     .await;
 }
 
-#[then(regex = r#"^the first (?:competition|test) listed is "([^"]*)"$"#)]
-async fn the_first_competition_listed_is(world: &mut WebWorld, name: String) {
+#[then(regex = r#"^the (first|second|third|fourth) (?:competition|test) listed is "([^"]*)"$"#)]
+async fn the_nth_competition_listed_is(world: &mut WebWorld, place: String, name: String) {
     let world = &*world;
+    let at = ordinal(&place);
     eventually(world, || async {
         let names = names_in(world, List::InUse).await?;
-        if names.first() == Some(&name) {
+        if names.get(at) == Some(&name) {
             Ok(())
         } else {
             Err(format!("The competitions in use are {names:?}."))
@@ -527,4 +534,82 @@ async fn the_competitions_tab_says_it_was_refused_with(world: &mut WebWorld, cod
         }
     })
     .await;
+}
+
+// Dragging a competition into another place ---------------------------------------------------
+//
+// The dragging is `support/dragging.rs`, shared with the tabs whose players are dragged.
+
+#[given(
+    regex = r#"^the competition "([^"]*)" is dragged into the place of the (first|second|third|fourth) competition listed$"#
+)]
+#[when(
+    regex = r#"^the competition "([^"]*)" is dragged into the place of the (first|second|third|fourth) competition listed$"#
+)]
+async fn the_competition_is_dragged_into_the_place_of(
+    world: &mut WebWorld,
+    name: String,
+    place: String,
+) {
+    mouse_dragged(world, &row_of(world, &name), &row_listed(world, &place)).await;
+}
+
+#[when(expr = "the competition {string} is dragged onto the archived competitions")]
+async fn is_dragged_onto_the_archived_competitions(world: &mut WebWorld, name: String) {
+    mouse_dragged(
+        world,
+        &row_of(world, &name),
+        &rows_of(world, List::Archived.name()).first(),
+    )
+    .await;
+}
+
+#[given(
+    regex = r#"^the competition "([^"]*)" is held in the place of the (first|second|third|fourth) competition listed$"#
+)]
+async fn is_held_in_the_place_of(world: &mut WebWorld, name: String, place: String) {
+    mouse_held_over(world, &row_of(world, &name), &row_listed(world, &place)).await;
+}
+
+#[when(
+    regex = r#"^a finger drags the competition "([^"]*)" into the place of the (first|second|third|fourth) competition listed$"#
+)]
+async fn a_finger_drags_the_competition(world: &mut WebWorld, name: String, place: String) {
+    finger_dragged(world, &row_of(world, &name), &row_listed(world, &place)).await;
+}
+
+#[then(regex = r#"^the competition "([^"]*)" (can|cannot) be dragged$"#)]
+async fn the_competition_can_be_dragged(world: &mut WebWorld, name: String, can: String) {
+    let world = &*world;
+    draggable(world, &row_of(world, &name), &name, can == "can").await;
+}
+
+#[then(
+    expr = "the handle to drag the competition {string} is hidden from a reader who cannot see it"
+)]
+async fn the_handle_is_hidden(world: &mut WebWorld, name: String) {
+    handle_hidden(world, &row_of(world, &name)).await;
+}
+
+#[then(expr = "the handle to drag the competition {string} cannot be reached from the keyboard")]
+async fn the_handle_cannot_be_reached(world: &mut WebWorld, name: String) {
+    handle_out_of_reach(world, &row_of(world, &name)).await;
+}
+
+#[then(expr = "the handle to drag the competition {string} says {string} when pointed at")]
+async fn the_handle_says(world: &mut WebWorld, name: String, words: String) {
+    let said = said_when_pointed_at(world, &row_of(world, &name), &name).await;
+    assert_eq!(said, words, "The handle says {said:?}.");
+}
+
+#[then(
+    expr = "what the handle to drag the competition {string} says when pointed at is in the test locale"
+)]
+async fn what_the_handle_says_is_in_the_test_locale(world: &mut WebWorld, name: String) {
+    said_in_the_test_locale(world, &row_of(world, &name), &name).await;
+}
+
+#[then(expr = "the handle to drag the competition {string} is at least {int} pixels tall")]
+async fn the_handle_is_tall_enough(world: &mut WebWorld, name: String, pixels: i32) {
+    handle_tall_enough(world, &row_of(world, &name), pixels).await;
 }

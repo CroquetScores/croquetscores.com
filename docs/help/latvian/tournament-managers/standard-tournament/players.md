@@ -84,7 +84,7 @@ Nospiediet spēlētāja vārdu vai viņa **Labot**, lai atvērtu to pašu dialog
 
 ## Spēlētāju sakārtošana
 
-Spēlētāji tiek uzskaitīti turnīra kārtībā, kādā tie tiek piedāvāti, kad tos ievada sacensībās, un kādā tiek veikta izslēgšanas turnīra izloze. **Uz augšu** un **Uz leju**, bultiņas katras rindas beigās, pārvieto spēlētāju par vienu vietu. Pirmajam spēlētājam netiek piedāvāts Uz augšu, bet pēdējam Uz leju.
+Spēlētāji tiek uzskaitīti turnīra kārtībā, kādā tie tiek piedāvāti, kad tos ievada sacensībās, un kādā tiek veikta izslēgšanas turnīra izloze. **Uz augšu** un **Uz leju**, bultiņas katras rindas beigās, pārvieto spēlētāju par vienu vietu. Pirmajam spēlētājam netiek piedāvāts Uz augšu, bet pēdējam Uz leju. Lai pārvietotu spēlētāju par vairākām vietām uzreiz, velciet viņu ar peli vai pirkstu aiz roktura rindas sākumā, ⠿, un atlaidiet tur, kur viņam jānonāk. Atlaižot tur, kur sāka, vai nospiežot Escape, neviens netiek pārvietots. Arhivētu spēlētāju vilkt nevar, un spēlētājs, kas atlaists starp arhivētajiem, nonāk pēdējais no lietotajiem.
 
 ## Spēlētāja arhivēšana {#archiving-a-player}
 

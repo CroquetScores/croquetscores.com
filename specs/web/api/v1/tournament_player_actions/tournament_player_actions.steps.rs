@@ -8,7 +8,9 @@ use serde_json::{Value, json};
 use crate::api_site_advantage_api_scene::within;
 use crate::api_v1_api_of_apps::{answered, told};
 use crate::api_v1_permissions_permissions::{bare, listed_to_the_caller};
+use crate::support::control::encoded;
 use crate::support::ids::part_of;
+use crate::support::ordinals::ordinal as ordinal_of;
 use crate::support::world::WebWorld;
 
 fn action_of(what: &str) -> &'static str {
@@ -63,6 +65,55 @@ async fn the_tournament_player_is_acted_on_at_the_old_address(
     what: String,
 ) {
     let path = address_of(world, &name, &tournament, action_of(&what), "/api/site");
+    told(world, Method::POST, &path, None).await;
+}
+
+// Putting in a place ----------------------------------------------------------------------------
+
+// The address that puts the player in a place, with the place as it was typed, or none.
+fn move_of(world: &WebWorld, name: &str, tournament: &str, place: Option<&str>) -> String {
+    let address = address_of(world, name, tournament, "move", "/api/v1");
+    match place {
+        Some(place) => format!("{address}?place={}", encoded(place)),
+        None => address,
+    }
+}
+
+#[given(
+    regex = r#"^the tournament player "([^"]*)" of "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+#[when(
+    regex = r#"^the tournament player "([^"]*)" of "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+async fn the_tournament_player_is_put_in_the_place(
+    world: &mut WebWorld,
+    name: String,
+    tournament: String,
+    ordinal: String,
+) {
+    let place = (ordinal_of(&ordinal) + 1).to_string();
+    let path = move_of(world, &name, &tournament, Some(&place));
+    told(world, Method::POST, &path, None).await;
+}
+
+#[when(expr = "the tournament player {string} of {string} is put in the place {string}")]
+async fn the_tournament_player_is_put_in_the_place_written(
+    world: &mut WebWorld,
+    name: String,
+    tournament: String,
+    place: String,
+) {
+    let path = move_of(world, &name, &tournament, Some(&place));
+    told(world, Method::POST, &path, None).await;
+}
+
+#[when(expr = "the tournament player {string} of {string} is put in no place")]
+async fn the_tournament_player_is_put_in_no_place(
+    world: &mut WebWorld,
+    name: String,
+    tournament: String,
+) {
+    let path = move_of(world, &name, &tournament, None);
     told(world, Method::POST, &path, None).await;
 }
 

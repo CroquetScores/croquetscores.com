@@ -72,7 +72,7 @@ A knockout that has a game has players placed in its draw, and a change to its p
 
 ## Order
 
-The competitions are listed in the tournament's order, which is the order they appear in on the public pages and in the dark green bar. **Up** and **Down** move a competition one place.
+The competitions are listed in the tournament's order, which is the order they appear in on the public pages and in the dark green bar. **Up** and **Down** move a competition one place. To move a competition several places at once, drag it by the handle at the start of its row, ⠿, with a mouse or a finger, and let go where it is to go. Letting go where it began, or pressing Escape, moves nothing. An archived competition cannot be dragged, and a competition let go among the archived goes last of those in use.
 
 ## Going to a competition
 

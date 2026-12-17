@@ -87,11 +87,15 @@ En test er kampen mellom to lag i en lagturnering. Tar `firstTeam` og `secondTea
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Flytter den en plass opp eller ned i turneringens liste, eller arkiverer den, eller gjenoppretter den. De tar ingen kropp og svarer `204`. En test flyttes, arkiveres og gjenopprettes også med disse.
+
+`move` setter den på plassen `place` angir, et heltall fra 1, der konkurransene i bruk telles i turneringens rekkefølge, de arkiverte utelatt. En plass som ikke er et heltall fra 1, eller har for mange sifre til å leses, avvises med `Request.Invalid`, og en plass forbi den siste med `Tournament.NoSuchPlace`.
 
 ## En konkurranses spillere {#competition-players}
 
@@ -176,11 +180,15 @@ Legger en spiller til turneringen. Tar `name`, og kan ta `representing`, `handic
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Flytter en av turneringens spillere en plass opp eller ned, eller arkiverer eller gjenoppretter dem. `player` er den delen av id-en deres som står etter `tournament-player/`. De tar ingen kropp og svarer `204`.
+
+`move` setter spilleren på plassen `place` angir, et heltall fra 1, der spillerne i bruk telles i turneringens rekkefølge, de arkiverte utelatt. En plass som ikke er et heltall fra 1, eller har for mange sifre til å leses, avvises med `Request.Invalid`, og en plass forbi den siste med `Tournament.NoSuchPlace`.
 
 ## En turnerings lag {#teams}
 

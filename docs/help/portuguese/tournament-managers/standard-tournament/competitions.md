@@ -72,7 +72,7 @@ Um mata-mata que tem um jogo tem jogadores colocados na sua chave, e uma altera�
 
 ## Ordem
 
-As competições são listadas na ordem do torneio, que é a ordem em que aparecem nas páginas públicas e na barra verde-escura. **Subir** e **Descer** movem uma competição uma posição.
+As competições são listadas na ordem do torneio, que é a ordem em que aparecem nas páginas públicas e na barra verde-escura. **Subir** e **Descer** movem uma competição uma posição. Para mover uma competição várias posições de uma vez, arraste-a pela pega no início da sua linha, ⠿, com o rato ou com o dedo, e solte-a onde deve ficar. Soltá-la onde começou, ou premir Escape, não move nada. Uma competição arquivada não pode ser arrastada, e uma competição solta entre as arquivadas fica em último das que estão em uso.
 
 ## Ir a uma competição
 

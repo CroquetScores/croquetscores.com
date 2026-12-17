@@ -19,7 +19,6 @@ use std::sync::Arc;
 use axum::Extension;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
-use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use axum::routing::{MethodRouter, post};
 use croquetscores_application::mediator::Mediator;
@@ -27,11 +26,10 @@ use croquetscores_application::operations::competitions::move_competition_player
 use croquetscores_application::operations::competitions::remove_player::RemovePlayer;
 use croquetscores_application::operations::competitions::reverse_withdrawal::ReverseWithdrawal;
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayer;
-use url::form_urlencoded;
 
+use crate::api::v1::places::{invalid, named_in, place_of};
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed};
-use crate::api::v1::{refusal, with_headers};
 use crate::requested_at::RequestedAt;
 
 /// What is done to a competition's player, by the last segment of its address.
@@ -177,19 +175,6 @@ async fn player_changed(
     changed(sent, &asked.headers)
 }
 
-// The request refused as invalid for what `field` says, with the headers its answer carries.
-fn invalid(message: &str, field: &str, headers: &HeaderMap) -> Response {
-    with_headers(
-        refusal(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "Request.Invalid",
-            message,
-            Some(field),
-        ),
-        headers,
-    )
-}
-
 // The place `action` puts a player in. Only a move reads a place, and it has to have one: up and
 // down are a place either way.
 fn place_for(action: CompetitionPlayerAction, places: &[String]) -> Result<Option<i64>, ()> {
@@ -198,32 +183,6 @@ fn place_for(action: CompetitionPlayerAction, places: &[String]) -> Result<Optio
     }
     match place_of(places) {
         Ok(Some(place)) => Ok(Some(place)),
-        _ => Err(()),
-    }
-}
-
-// Every value the query gives `field`, as written, decoded as a query is. Nothing where it names
-// none.
-fn named_in(query: &str, field: &str) -> Vec<String> {
-    form_urlencoded::parse(query.as_bytes())
-        .filter(|(name, _)| name == field)
-        .map(|(_, value)| value.into_owned())
-        .collect()
-}
-
-// The place `places` names: nothing where none is given, and refused where what is given is
-// anything but one whole number from 1 written in digits alone, for the reasons a bye's order is
-// read strictly. A place of 0 is no place, since the first is 1, so it is refused with the rest
-// rather than left for the competition to find it has no such place.
-fn place_of(places: &[String]) -> Result<Option<i64>, ()> {
-    match places {
-        [] => Ok(None),
-        [place] if !place.is_empty() && place.bytes().all(|byte| byte.is_ascii_digit()) => place
-            .parse::<i64>()
-            .ok()
-            .filter(|place| *place >= 1)
-            .map(Some)
-            .ok_or(()),
         _ => Err(()),
     }
 }
