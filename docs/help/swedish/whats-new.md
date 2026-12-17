@@ -1,10 +1,34 @@
 # Nytt
 
-## Släppt 2026-12-15
+## Släppt 2026-12-18
+
+- **Ett turneringsnamn rullar bort med sidan.** Det står på en remsa under den gröna raden som sitter fast överst i fönstret, med turneringens undertitel, i stället för i raden, så ett långt namn tar inte längre två eller tre rader av varje skärm. Raden visar webbplatsens namn, sökningen, menyn och ditt konto, och är en rad på varje sida. Sökningens och spelarnas sidor har sina namn på remsan också.
+
+- **På en telefon finns vägen hem bredvid menyknappen.** Huset som leder till listan över turneringar låg bakom knappen. Det finns nu också i den fasta raden, där länkarna annars ligger bakom knappen, så det syns hela tiden när sidan rullas.
+
+- **En turnering kan tas bort från Dina senaste turneringar.** Varje rad slutar med ett kryss som tar bort den turneringen från listan, och behåller ditt filter och din sortering, så en som öppnats av misstag stannar inte kvar tills fem andra trycker undan den.
+
+- **Länken under kommande turneringar går till åren de startar.** Den gick alltid till det här året, så sent på året, när de kommande turneringarna är nästa års, ledde den till en sida som inte visade dem. Nu finns en länk för varje år som de kommande turneringarna startar, det tidigaste först.
+
+- **Sökningens och en spelares turneringar har datum som de andra listorna på en telefon.** Datum som går över i en annan månad bryts före bindestrecket, och ett annat år än i år hamnar under datumen, så att namnen får mer plats.
+
+- **Blocktabellen visar vad varje spelare förde över.** Där någon i blocket för över något står en grupp kolumner med rubriken **Överfört** mellan spelarnas kolumner och summorna, och visar vad som förs över till varje summa, så att summan minus det som förts över är det som spelats. En utgången spelares överförda poäng är överstrukna, precis som hens partier.
+
+- **Ett block med enkla partier visar matcher också där de skiljer sig från vinster.** Dess placeringar räknar matchvinster, med de överförda inräknade, så där en spelare för över matchvinster som inte är samma som partivinsterna visar tabellen **Matcher**, **Vinster** och **Nettobågar**, och den förklarar varför en spelare placeras där hen står.
+
+- **En Advantage-tävling räknar netto-SF% som förts över, och inte bågar.** En båge som förts över är inte en procentenhet, så den räknas inte längre mot en spelares netto-SF% i ett Advantage-block eller i Schweizer. Netto-SF% kan i stället föras över, och en Advantage-blocktabell visar den under **Netto-SF%**.
+
+- **Spaniens regioner är dess autonoma samfund,** där de var dess provinser, eftersom spansk croquet organiseras efter samfund. En turnering som hålls i en provins finns i provinsens samfund.
 
 ### För apputvecklare
 
 - **Ett blocks ställning säger på vilken rad i tabellen varje spelare står,** som `displayOrder`, där den första är 1, så att en app kan ställa upp spelarna som blockets sida gör. Ställningen är fortfarande i placeringarnas ordning.
+
+- **Turneringens spelare listas i turneringens egen ordning,** var och en med `position`, deras plats bland de spelare som används räknad från 1. De listades efter namn.
+
+- **Spelarna och byes i en tävling kan läsas** på `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, i tävlingens ordning, var och en med sin plats räknad från 1. En spelare eller ett bye kan anges på en plats, och flyttas direkt till en annan med `move?place=n`, så att en app kan sätta byes där dess lottning har dem. Turneringens spelare och tävlingar kan flyttas till en plats på samma sätt.
+
+- **En sport som webbplatsen inte erbjuder avvisas som okänd.** `sport=gb` till croquetscores.com, eller `sport=ac` till gateballscores.com, gav 500. Nu svarar den 400 med `Tournaments.SportUnknown`.
 
 ## Släppt 2026-12-14
 

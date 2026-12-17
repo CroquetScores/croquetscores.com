@@ -1,10 +1,34 @@
 # Novedades
 
-## Publicado el 2026-12-15
+## Publicado el 2026-12-18
+
+- **El nombre de un torneo se desplaza con la página.** Está en una franja bajo la barra verde fijada en la parte superior de la ventana, con el subtítulo del torneo, en lugar de en la barra, así que un nombre largo ya no ocupa dos o tres líneas de cada pantalla. La barra tiene el nombre del sitio, la búsqueda, el menú y tu cuenta, y ocupa una sola fila en todas las páginas. Las páginas de búsqueda y de jugadores también tienen su nombre en la franja.
+
+- **En un teléfono, el icono de casa que lleva a la lista de torneos está junto al botón del menú.** Estaba detrás del botón. Ahora está también en la barra fijada, en el lugar donde están los enlaces detrás del botón, así que sigue a la vista al desplazarse por la página.
+
+- **Un torneo puede quitarse de Tus torneos recientes.** Cada fila termina en una cruz que quita ese torneo de la lista, conservando tu filtro y tu orden, así que uno abierto por error ya no se queda hasta que otros cinco lo empujan fuera.
+
+- **El enlace bajo los próximos torneos lleva a los años en que empiezan.** Siempre llevaba a este año, así que a final de año, cuando los próximos torneos son del año siguiente, llevaba a una página que no los listaba. Ahora hay un enlace por cada año en que empiezan los próximos torneos, primero el más temprano.
+
+- **Las fechas de la búsqueda y de los torneos de un jugador se muestran como en las demás listas en un teléfono.** Las fechas que pasan a otro mes se parten antes del guion, y un año distinto de este va debajo de las fechas, para que los nombres tengan más sitio.
+
+- **La cuadrícula de un bloque muestra lo que cada jugador trasladó.** Cuando alguien del bloque traslada algo, un grupo de columnas con el título **Trasladado** se sitúa entre las columnas de los jugadores y los totales, con lo que se traslada a cada total, de modo que un total menos lo trasladado es lo jugado. Lo trasladado por un jugador retirado va tachado, como sus partidas.
+
+- **Un bloque de partidas sueltas muestra los partidos además de las victorias donde difieren.** Sus puestos cuentan las victorias de partido, las trasladadas incluidas, así que cuando un jugador traslada victorias de partido distintas de sus victorias de partida, la cuadrícula muestra **Partidos**, **Victorias** y **Aros netos**, y explica por qué un jugador está donde está.
+
+- **Una competición Advantage cuenta el SF% neto trasladado, y no los aros.** Un aro trasladado no es un punto porcentual, así que ya no suma al SF% neto de un bloque Advantage ni de un suizo. El SF% neto puede trasladarse en su lugar, y la cuadrícula de un bloque Advantage lo muestra bajo **SF% neto**.
+
+- **Las regiones de España son sus comunidades autónomas,** donde antes eran sus provincias, ya que el croquet español se organiza por comunidad. Un torneo celebrado en una provincia está en la comunidad de esa provincia.
 
 ### Para desarrolladores de aplicaciones
 
 - **La clasificación de un bloque dice en qué fila de su cuadrícula está cada jugador,** como `displayOrder`, siendo la primera 1, para que una aplicación pueda colocar a sus jugadores como lo hace la página del bloque. La clasificación sigue en el orden de los puestos.
+
+- **Los jugadores de un torneo aparecen en el orden propio del torneo,** cada uno con `position`, su puesto entre los jugadores en uso contado desde 1. Antes aparecían por nombre.
+
+- **Se pueden leer los jugadores y los byes de una competición** en `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, en el orden de la competición, cada uno con su puesto contado desde 1. Un jugador o un bye puede introducirse en un puesto, y pasarse directamente a otro con `move?place=n`, para que una aplicación pueda colocar los byes de una eliminatoria donde los tiene su cuadro. Los jugadores y las competiciones de un torneo pueden moverse a un puesto de la misma manera.
+
+- **Un deporte que el sitio no ofrece se rechaza como desconocido.** Pedir `sport=gb` a croquetscores.com, o `sport=ac` a gateballscores.com, daba un 500. Ahora responde 400 con `Tournaments.SportUnknown`.
 
 ## Publicado el 2026-12-14
 

@@ -1,10 +1,34 @@
 # Beth sy'n newydd
 
-## Rhyddhawyd 2026-12-15
+## Rhyddhawyd 2026-12-18
+
+- **Mae enw twrnamaint yn sgrolio i ffwrdd gyda'r dudalen.** Mae ar stribed o dan y bar gwyrdd sydd wedi'i binio ar frig y ffenestr, gyda is-deitl y twrnamaint, yn hytrach nag yn y bar, fel nad yw enw hir bellach yn cymryd dwy neu dair llinell ar bob sgrin. Mae'r bar yn dal enw'r wefan, y chwilio, y ddewislen a'ch cyfrif, ac mae'n un rhes ar bob tudalen. Mae gan dudalennau'r chwilio a'r chwaraewyr eu henwau ar y stribed hefyd.
+
+- **Ar ffôn mae'r ffordd adref wrth ymyl y botwm dewislen.** Roedd yr eicon hafan, sy'n arwain at restr y twrnameintiau, y tu ôl i'r botwm. Mae bellach yn y bar sydd wedi'i binio hefyd, lle bynnag mae'r dolenni y tu ôl i'r botwm, felly mae yn y golwg wrth i'r dudalen sgrolio.
+
+- **Gellir tynnu twrnamaint oddi ar Eich twrnameintiau diweddar.** Mae pob rhes yn gorffen â chroes sy'n tynnu'r twrnamaint hwnnw oddi ar y rhestr, gan gadw eich hidlydd a'ch trefn, fel nad yw un a agorwyd ar gam yn aros nes bod pump arall yn ei wthio allan.
+
+- **Mae'r ddolen o dan y twrnameintiau i ddod yn mynd at y blynyddoedd y maent yn dechrau ynddynt.** Roedd bob amser yn mynd i eleni, felly yn hwyr yn y flwyddyn, pan mae'r twrnameintiau i ddod yn rhai'r flwyddyn nesaf, roedd yn arwain at dudalen nad oedd yn eu rhestru. Mae yna ddolen bellach ar gyfer pob blwyddyn y maent yn dechrau ynddi, y gynharaf yn gyntaf.
+
+- **Mae dyddiadau chwilio a thwrnameintiau chwaraewr yn cael eu dangos fel y dangosir y rhestrau eraill ar ffôn.** Mae dyddiadau sy'n ymestyn i fis arall yn torri cyn y cysylltnod, a bydd blwyddyn heblaw'r un hon yn mynd o dan y dyddiadau, fel bod mwy o le i'r enwau.
+
+- **Mae grid bloc yn dangos yr hyn a gariodd pob chwaraewr ymlaen.** Lle mae unrhyw un yn y bloc yn cario rhywbeth ymlaen, mae grŵp o golofnau â'r pennawd **Wedi'i gario ymlaen** yn sefyll rhwng colofnau'r chwaraewyr a'r cyfansymiau, ac yn dal yr hyn a gariwyd i bob cyfanswm, fel mai cyfanswm llai'r hyn a gariwyd yw'r hyn a chwaraewyd. Mae'r hyn a gariodd chwaraewr a dynnwyd yn ôl ymlaen wedi'i groesi allan, fel y mae eu gemau.
+
+- **Mae bloc o gemau unigol yn dangos gemau yn ogystal â buddugoliaethau lle maent yn wahanol.** Mae ei safleoedd yn cyfrif buddugoliaethau gemau, gan gynnwys y rhai a gariwyd ymlaen, felly lle mae chwaraewr yn cario buddugoliaethau gemau ymlaen sy'n wahanol i'w fuddugoliaethau gemau eraill, mae'r grid yn rhoi **Gemau**, **Buddugoliaethau** a **Cylchau net**, ac yn dweud pam mae chwaraewr wedi'i osod lle mae.
+
+- **Mae cystadleuaeth Advantage yn cyfrif SF% net a gariwyd ymlaen, ac nid cylchau.** Nid yw cylch a gariwyd ymlaen yn bwynt canran, felly nid yw bellach yn cyfrif tuag at SF% net chwaraewr mewn bloc Advantage neu Swisaidd. Gellir cario SF% net ymlaen yn lle, ac mae grid bloc Advantage yn ei ddangos o dan **SF% net**.
+
+- **Cymunedau ymreolaethol yw rhanbarthau Sbaen,** lle roeddent yn daleithiau, gan fod croce Sbaen yn cael ei drefnu yn ôl cymuned. Mae twrnamaint a gynhelir mewn talaith yng nghymuned y dalaith honno.
 
 ### I ddatblygwyr apiau
 
-- **Mae safleoedd bloc yn dweud ym mha res o'i grid y mae pob chwaraewr,** fel `displayOrder`, a'r gyntaf yn 1, fel y gall ap osod ei chwaraewyr fel y mae tudalen y bloc yn ei wneud. Mae'r safleoedd yn dal yn nhrefn y safleoedd.
+- **Mae safleoedd bloc yn dweud ym mha res o'i grid y mae pob chwaraewr,** fel `displayOrder`, y cyntaf yn 1, fel y gall ap osod ei chwaraewyr fel y mae tudalen y bloc yn ei wneud. Mae'r safleoedd yn dal yn nhrefn y safleoedd.
+
+- **Rhestrir chwaraewyr twrnamaint yn nhrefn y twrnamaint ei hun,** pob un â `position`, eu lle ymhlith y chwaraewyr sydd ar waith, wedi'i gyfrif o 1. Roeddent yn cael eu rhestru yn ôl enw.
+
+- **Gellir darllen chwaraewyr a byes cystadleuaeth** yn `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, yn nhrefn y gystadleuaeth, pob un â'i le wedi'i gyfrif o 1. Gellir rhoi chwaraewr neu bye mewn lle, a'i symud yn syth i un gyda `move?place=n`, fel y gall ap roi byes cnoc-owt lle mae ei ddraw yn eu cael. Gellir symud chwaraewyr a chystadlaethau twrnamaint i le yn yr un ffordd.
+
+- **Gwrthodir camp nad yw'r wefan yn ei chynnig fel un anhysbys.** Roedd cais i croquetscores.com am `sport=gb`, neu i gateballscores.com am `sport=ac`, yn cael ateb 500. Mae bellach yn cael ateb 400 gyda `Tournaments.SportUnknown`.
 
 ## Rhyddhawyd 2026-12-14
 

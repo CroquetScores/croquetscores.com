@@ -1,10 +1,34 @@
 # Hva som er nytt
 
-## Utgitt 2026-12-15
+## Utgitt 2026-12-18
+
+- **Navnet på en turnering ruller bort med siden.** Det står på en stripe under den grønne linjen som er festet øverst i vinduet, sammen med turneringens undertittel, og ikke i linjen, slik at et langt navn ikke lenger tar to eller tre linjer på hver skjerm. Linjen har nettstedets navn, søket, menyen og kontoen din, og er én rad på alle sider. Sidene for søket og for en spiller har også navnene sine på stripen.
+
+- **På en telefon er veien hjem ved siden av menyknappen.** Hjem-symbolet som fører til listen over turneringer, lå bak knappen. Det er nå også i den festede linjen, der lenkene ellers ligger bak knappen, slik at det er synlig mens siden ruller.
+
+- **En turnering kan fjernes fra Dine nylige turneringer.** Hver rad ender med et kryss som fjerner den turneringen fra listen og beholder filteret og sorteringen din, slik at en turnering åpnet ved en feil ikke blir værende til fem andre skyver den ut.
+
+- **Lenken under de kommende turneringene går til årene de starter i.** Den gikk alltid til dette året, så sent i året, når de kommende turneringene er neste års, førte den til en side som ikke listet dem. Det er nå en lenke for hvert år de kommende turneringene starter i, det tidligste først.
+
+- **Søkets og en spillers turneringer dateres som de andre listene på en telefon.** Datoer som går over i en ny måned, brytes før bindestreken, og et år som ikke er dette, står under datoene, slik at navnene får mer plass.
+
+- **En blokks rutenett viser hva hver spiller har ført videre.** Der noen i blokken fører noe videre, står en gruppe kolonner med overskriften **Overført** mellom spillerkolonnene og totalene, med det som føres inn i hver total, slik at en total minus det som føres videre, er det som ble spilt. Når en spiller har trukket seg, er det de har ført videre gjennomstreket, slik partiene deres er.
+
+- **En blokk med enkeltpartier viser kamper i tillegg til seiere der de to er forskjellige.** Plasseringene teller kampseiere, også de som er ført videre, så der en spiller fører med seg kampseiere som ikke er det samme som partiseirene, viser rutenettet **Kamper**, **Seiere** og **Nettobuer**, og sier hvorfor en spiller står der hen står.
+
+- **En Advantage-konkurranse fører nettoprosent SF% videre, ikke buer.** En bue som føres videre, er ikke et prosentpoeng, så den teller ikke lenger mot en spillers netto SF% i en Advantage-blokk eller sveitsisk. Netto SF% kan føres videre i stedet, og rutenettet til en Advantage-blokk viser den under **Netto SF%**.
+
+- **Spanias regioner er dets autonome samfunn,** der de før var provinser, siden spansk croquet organiseres etter samfunn. En turnering som holdes i en provins, hører til det autonome samfunnet provinsen ligger i.
 
 ### For apputviklere
 
-- **En blokks stilling sier hvilken rad i tabellen hver spiller står i,** som `displayOrder`, der den første er 1, slik at en app kan stille opp spillerne slik blokkens side gjør. Stillingen er fortsatt i rekkefølgen av plasseringene.
+- **En blokks stilling sier hvilken rad i rutenettet hver spiller står i,** som `displayOrder`, der den første er 1, slik at en app kan stille opp spillerne slik blokkens side gjør. Stillingen er fortsatt i rekkefølgen av plasseringene.
+
+- **En turnerings spillere leses i turneringens egen rekkefølge,** hver med `position`, som er deres plass blant spillerne i bruk, talt fra 1. De ble listet etter navn.
+
+- **En konkurransens spillere og Bye-er kan leses** på `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, i konkurransens rekkefølge, hver med sin plass talt fra 1. En spiller eller en Bye kan føres inn på en plass, og flyttes rett til en med `move?place=n`, slik at en app kan sette Bye-ene der utslagningen har dem. En turnerings spillere og konkurranser kan flyttes til en plass på samme måte.
+
+- **Et sport nettstedet ikke tilbyr, avvises som ukjent.** Å be croquetscores.com om `sport=gb`, eller gateballscores.com om `sport=ac`, ble besvart med 500. Det besvares nå med 400 og `Tournaments.SportUnknown`.
 
 ## Utgitt 2026-12-14
 

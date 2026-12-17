@@ -1,5 +1,43 @@
 # Kas jauns turnīru pārvaldniekiem
 
+## Izdots 2026-12-18
+
+### Turnīrs
+
+- **Spēlētājus un sacensības var pavilkt kārtībā.** Turnīra cilnēs **Spēlētāji** un **Sacensības** un sacensības cilnē **Spēlētāji** rindas sākumā esošs rokturis velk to ar peli vai pirkstu citā vietā vienā kustībā, nevis nospiežot katrai vietai **Uz augšu** vai **Uz leju**. Atlaižot tajā pašā vietā, no kurienes sākts, vai nospiežot Escape, nekas nepārvietojas. Rokturis ir visur, kur ir **Uz augšu** un **Uz leju**, un tie joprojām ir pieejami ar tastatūru.
+
+### Spēlētāji
+
+- **Katrs piedāvātais pasaules ranga spēlētājs norāda valsti, no kuras ir,** tāpēc divus vienāda vārda spēlētājus var atšķirt, un divus golfa kroketa spēlētājus ar vienādu vārdu piedāvā kā divus.
+
+- **Pasaules ranga vārds seko vārdam, kas mainīts uz cita spēlētāja vārdu.** Ja mainiet spēlētāja vārdu uz tādu, kuram nav neviena kopīga vārda ar iepriekšējo, neatkarīgi no lielajiem burtiem un garumzīmēm, pasaules ranga vārds seko, kā tas jau sekoja vārda labojumam, ko pasaules rangs nepazīst. Tas atgriežas, kad vārds atkal ir labojums, un pasaules ranga vārdu, ko esat ievadījis pats, nekad nemaina.
+
+- **Pasaules ranga vārds, kas izvēlēts no piedāvājumiem, ir piesaistīts šim pasaules ranga spēlētājam,** tāpēc, kad pasaules rangs viņu pārdēvē, katrs ar viņu saistītais spēlētājs tiek pārdēvēts kopā ar viņu. Cilnē **Rangi** ir uzskaitīta katra pārdēvēšana, ko veica vietne, ar vārdiem pirms un pēc un dienu, lai turnīra pārvaldnieks, kas redz pasaules ranga vārdu nomainītu, varētu saprast, kāpēc.
+
+### Sacensības
+
+- **Cilne Rangi sākas ar to, kuras sacensības pasaules ranga fails neiekļauj un kāpēc:** tās, kas spēlētas ar handikapu, atļauj neizšķirtus rezultātus, ir Advantage golfa krokets vai nav atzīmētas kā skaitāmas pasaules rangā. Ja neiekļauj nevienu, tur rakstīts «Visas sacensības ir iekļautas.» Pasaules ranga atbildīgais, kuram nerāda cilni **Sacensības**, tagad var atšķirt kļūdu no izvēles.
+
+- **Grupas tabula rāda, ko katrs spēlētājs ir pārnesis,** kolonnu grupā ar virsrakstu **Pārnests** starp spēlētāju kolonnām un kopsummām, ja kāds grupā kaut ko pārnes. Pārnests skaitlis 0 rādās kā 0, bet tas, ko nekad nav pārnests, ir tukšs. Grupā, kurā spēlē atsevišķas partijas, un kur spēlētājs pārnes mača uzvaras, kas nav viņa partiju uzvaras, tabula rāda **Mači**, **Uzvaras** un **Vārtiņu starpība**.
+
+- **Advantage sacensība pārnes SF% starpību, nevis vārtiņus.** Pārnests vārtiņš nav procentpunkts, tāpēc tas vairs neskaitās SF% starpībai Advantage grupā vai Šveices sistēmā. Sacensības dialogā **Pārnests** tiek prasīta SF% starpība vārtiņu vietā; tā var būt arī zem 0, un Advantage grupas tabula to rāda zem **SF% starpība**. Dialoga saglabāšana patur katru skaitli, ko tas neprasa.
+
+### Ko redz sabiedrība
+
+- **Turnīra nosaukums aizritas kopā ar lapu,** joslā zem piespraustās zaļās joslas, lai garš nosaukums vairs neaizņemtu divas vai trīs rindas katrā ekrānā.
+
+- **Mobilajā ierīcē ceļš uz sākumu ir blakus izvēlnes pogai,** piespraustajā joslā.
+
+- **Lasītāji var noņemt turnīru no sadaļas Jūsu nesenie turnīri,** ar krustiņu rindas beigās.
+
+- **Spānijas reģioni ir tās autonomās kopienas,** kur iepriekš bija provinces. Turnīrs, kas notiek provincē, pieder šīs provinces kopienai.
+
+### Lietotnes
+
+- **Sacensības spēlētāji un bye var nolasīt un ievietot vietā.** `GET .../competitions/{competition}/players` tos uzskaita sacensības secībā, katru ar savu vietu, skaitot no 1. Spēlētāju vai bye var ievadīt vietā, un pārvietot tieši uz vietu ar `move?place=n`, lai lietotne, kas veido savu izslēgšanas turnīru, varētu novietot bye tur, kur to paredz tās izloze. Turnīra spēlētājus un sacensības var pārvietot uz vietu tādā pašā veidā.
+
+- **Turnīra spēlētāji tiek nolasīti turnīra secībā,** katrs ar `position`, un grupas kopvērtējums saka, kurā tabulas rindā ir katrs spēlētājs, kā `displayOrder`.
+
 ## Izdots 2026-12-14
 
 - **Vietne ir pārveidota no TypeScript uz Rust, lai tā darbotos labāk.**

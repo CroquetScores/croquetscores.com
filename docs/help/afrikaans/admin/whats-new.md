@@ -1,5 +1,43 @@
 # Wat is nuut vir toernooibestuurders
 
+## Vrygestel 2026-12-18
+
+### Die toernooi
+
+- **Spelers en kompetisies kan in volgorde gesleep word.** Op die toernooi se **Spelers**- en **Kompetisies**-oortjies, en op 'n kompetisie se **Spelers**-oortjie, sleep 'n handvatsel aan die begin van elke ry dit met 'n muis of 'n vinger na 'n ander plek, in een skuif, in plaas van 'n druk op **Op** of **Af** vir elke plek. Los dit waar dit begin het, of druk Escape, en niks skuif nie. Die handvatsel word aangebied waar **Op** en **Af** is, en hulle bly vir die sleutelbord.
+
+### Spelers
+
+- **Elke wêreldranglysspeler wat aangebied word, sê die land waarvandaan hulle is,** sodat twee spelers van dieselfde naam uitmekaar geken kan word, en twee Golf Croquet-spelers van dieselfde naam word as twee aangebied.
+
+- **'n Wêreldranglysnaam volg 'n naam wat tot 'n ander naam verander is.** Waar jy 'n speler se naam verander na een wat geen woord met die naam wat hulle gehad het gemeen het nie, ongeag hoofletters en aksente, volg die wêreldranglysnaam dit, soos dit reeds 'n regstelling van 'n naam wat die ranglyste nie ken, gevolg het. Dit gaan terug sodra die naam weer 'n regstelling is, en 'n wêreldranglysnaam wat jy self ingetik het, word nooit verander nie.
+
+- **'n Wêreldranglysnaam wat uit die aanbiedings gekies is, word aan daardie wêreldranglysspeler gekoppel,** sodat wanneer die wêreldranglyste hulle hernoem, elke speler wat daaraan gekoppel is, saam met hulle hernoem word. Die **Ranglyste**-oortjie lys elke hernoeming wat die webwerf gedoen het, met die name voor en na en die dag, sodat 'n bestuurder wat 'n wêreldranglysnaam verander sien, kan sien hoekom.
+
+### Kompetisies
+
+- **Die Ranglyste-oortjie begin deur te sê watter kompetisies die ranglyslêer uitlaat, en hoekom:** gespeel onder handicap, gelykop uitslae toegelaat, Advantage Golf Croquet, of nie aangekruis om na die wêreldranglyste te tel nie. Waar niks uitgelaat word nie, sê dit "Alle kompetisies is ingesluit." 'n Wêreldranglysbeampte, wat nie die **Kompetisies**-oortjie gewys word nie, kan nou 'n fout onderskei van 'n keuse.
+
+- **'n Blok se rooster wys wat elke speler oorgedra het,** in 'n groep kolomme met die kop **Oorgedra** tussen die spelers se kolomme en die totale, waar iemand in die blok iets oordra. 'n Telling wat as 0 oorgedra is, wys as 0, en een wat nooit oorgedra is nie, is leeg. In 'n blok van enkelspelle waar 'n speler wedstrydoorwinnings oordra wat nie hul speloorwinnings is nie, gee die rooster **Wedstryde**, **Oorwinnings** en **Netto hoepels**.
+
+- **'n Advantage-kompetisie dra netto SF% oor, en nie hoepels nie.** 'n Hoepel wat oorgedra is, is nie 'n persentasiepunt nie, so dit tel nie meer na netto SF% in 'n Advantage-blok of Switsers nie. Die **Dra oor**-dialoog van 'n Advantage-kompetisie vra vir netto SF% in plaas van hoepels, wat onder 0 kan wees, en 'n Advantage-blok se rooster wys dit onder **Netto SF%**. Die stoor van die dialoog behou enige telling wat hy nie vra nie.
+
+### Wat die publiek sien
+
+- **'n Toernooi se naam rol weg met die bladsy,** op 'n strook onder die vasgepende groen balk, sodat 'n lang naam nie meer twee of drie reëls van elke skerm neem nie.
+
+- **Op 'n foon is die weg huis toe langs die kieslysknoppie,** in die vasgepende balk.
+
+- **Lesers kan 'n toernooi uit Jou onlangse toernooie verwyder,** met die kruisie aan die einde van sy ry.
+
+- **Spanje se streke is sy outonome gemeenskappe,** waar hulle voorheen provinsies was. 'n Toernooi wat in 'n provinsie gehou word, is in daardie provinsie se gemeenskap.
+
+### Toepassings
+
+- **'n Kompetisie se spelers en byes kan gelees word, en op 'n plek gesit word.** `GET .../competitions/{competition}/players` lys hulle in die kompetisie se volgorde, elk met sy plek van 1 af getel. 'n Speler of 'n bye kan op 'n plek ingevoer word, en reguit na een geskuif word met `move?place=n`, sodat 'n toepassing wat sy eie uitklopskema maak, die byes kan sit waar die skema hulle het. 'n Toernooi se spelers en kompetisies kan op dieselfde manier na 'n plek geskuif word.
+
+- **'n Toernooi se spelers word in die toernooi se volgorde gelees,** elk met `position`, en 'n blok se stand sê in watter ry van sy rooster elke speler is, as `displayOrder`.
+
 ## Vrygestel 2026-12-14
 
 - **Die webwerf is van TypeScript na Rust omgeskakel, vir beter werkverrigting.**

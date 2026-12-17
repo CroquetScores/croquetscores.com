@@ -1,5 +1,43 @@
 # Nytt för arrangörer
 
+## Släppt 2026-12-18
+
+### Turneringen
+
+- **Spelare och tävlingar kan dras i ordning.** På flikarna **Spelare** och **Tävlingar** i turneringen, och på en tävlings flik **Spelare**, drar ett handtag i början av varje rad den med musen eller fingret till en annan plats, i ett enda steg, i stället för att trycka på **Upp** eller **Ner** för varje plats. Att släppa där den började, eller trycka på Escape, flyttar ingenting. Handtaget finns där **Upp** och **Ner** finns, och de finns kvar för tangentbordet.
+
+### Spelare
+
+- **Varje världsrankingspelare som erbjuds anger vilket land hen kommer från,** så att två spelare med samma namn kan skiljas åt, och två golfcroquetspelare med samma namn erbjuds som två.
+
+- **Ett världsrankingnamn följer ett namn som ändrats till en annan spelares.** Där du ändrar en spelares namn till ett utan något ord gemensamt med det namn hen hade, oavsett versal och accenter, följer världsrankingnamnet med, precis som det redan följde en rättelse av ett namn som rankingen inte känner till. Det går tillbaka när namnet är en rättelse igen, och ett världsrankingnamn som du själv skrivit in ändras aldrig.
+
+- **Ett världsrankingnamn som väljs från erbjudandena knyts till den världsrankingspelaren,** så att när världsrankingen byter namn på dem, byts namnet på varje spelare knuten till dem också. Fliken **Rankingar** listar varje namnbyte som sajten gjort, med namnen före och efter och dagen, så att en arrangör som hittar ett ändrat världsrankingnamn kan se varför.
+
+### Tävlingar
+
+- **Fliken Rankingar börjar med att säga vilka tävlingar som rankingfilen utelämnar, och varför:** de som spelas med handikapp, de som tillåter oavgjorda resultat, Advantage Golfcroquet, eller de som inte bockats för att räknas i världsrankingen. Där ingen utelämnas står det "Alla tävlingar är med." En världsrankingsansvarig, som inte visas fliken **Tävlingar**, kan nu skilja ett misstag från ett val.
+
+- **Blocktabellen visar vad varje spelare förde över,** i en grupp kolumner med rubriken **Överfört** mellan spelarnas kolumner och summorna, där någon i blocket för över något. Ett antal som förts över som 0 visas som 0, och ett som aldrig förts över är tomt. I ett block med enkla partier där en spelare för över matchvinster som inte är samma som partivinsterna visar tabellen **Matcher**, **Vinster** och **Nettobågar**.
+
+- **En Advantage-tävling för över netto-SF%, och inte bågar.** En båge som förts över är inte en procentenhet, så den räknas inte längre mot netto-SF% i ett Advantage-block eller i Schweizer. Dialogrutan **Överfört** för en Advantage-tävling frågar efter netto-SF% i stället för bågar, vilket kan vara under 0, och en Advantage-blocktabell visar den under **Netto-SF%**. Att spara dialogrutan behåller de antal den inte frågar efter.
+
+### Vad allmänheten ser
+
+- **Ett turneringsnamn rullar bort med sidan,** på en remsa under den gröna raden som sitter fast överst, så att ett långt namn inte längre tar två eller tre rader av varje skärm.
+
+- **På en telefon finns vägen hem bredvid menyknappen,** i den fasta raden.
+
+- **Läsare kan ta bort en turnering från Dina senaste turneringar,** med krysset i slutet av dess rad.
+
+- **Spaniens regioner är dess autonoma samfund,** där de var dess provinser. En turnering som hålls i en provins finns i provinsens samfund.
+
+### Appar
+
+- **Spelarna och byes i en tävling kan läsas, och sättas på en plats.** `GET .../competitions/{competition}/players` listar dem i tävlingens ordning, var och en med sin plats räknad från 1. En spelare eller ett bye kan anges på en plats, och flyttas direkt till en annan med `move?place=n`, så att en app som gör sin egen utslagningslottning kan sätta byes där lottningen har dem. Turneringens spelare och tävlingar kan flyttas till en plats på samma sätt.
+
+- **Turneringens spelare läses i turneringens ordning,** var och en med `position`, och ett blocks ställning säger på vilken rad i tabellen varje spelare står, som `displayOrder`.
+
 ## Släppt 2026-12-14
 
 - **Webbplatsen har gjorts om från TypeScript till Rust, för bättre prestanda.**

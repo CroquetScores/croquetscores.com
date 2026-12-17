@@ -1,10 +1,34 @@
 # What's new
 
-## Released 2026-12-15
+## Released 2026-12-18
+
+- **A tournament's name scrolls away with the page.** It is on a strip beneath the green bar pinned to the top of the window, with the tournament's subtitle, rather than in the bar, so a long name no longer takes two or three lines of every screen. The bar holds the site's name, the search, the menu and your account, and is one row on every page. The search's and the players' pages have their names on the strip too.
+
+- **On a phone the way home is beside the menu button.** The house that leads to the list of tournaments was behind the button. It is now in the pinned bar as well, wherever the links are behind the button, so it stays in sight as the page scrolls.
+
+- **A tournament can be taken off Your Recent Tournaments.** Each row ends in a cross that removes that tournament from the list, keeping your filter and sorting, so one opened by mistake no longer stays until five others push it off.
+
+- **The link beneath the upcoming tournaments goes to the years they start in.** It always went to this year, so late in the year, when the upcoming tournaments are next year's, it led to a page that did not list them. There is now a link for each year the upcoming tournaments start in, the earlier first.
+
+- **The search's and a player's tournaments are dated as the other lists are on a phone.** Dates that run into another month break before the hyphen, and a year other than this one goes beneath the dates, so the names have more room.
+
+- **A block's grid shows what each player carried forward.** Where anybody in the block carries something forward, a group of columns headed **Carry Forward** stands between the players' columns and the totals, holding what is carried into each total, so a total less what is carried is what was played. A withdrawn player's carry forward is struck through, as their games are.
+
+- **A block of single games shows matches as well as wins where the two differ.** Its placings count match wins, carried ones included, so where a player carries forward match wins other than their game wins the grid gives **Matches**, **Wins** and **Net Hoops**, and says why a player is placed where they are.
+
+- **An Advantage competition counts net SF% carried forward, and not hoops.** A hoop carried forward is not a percentage point, so it no longer counts towards a player's net SF% in an Advantage block or Swiss. Net SF% can be carried forward instead, and an Advantage block's grid shows it beneath **Net SF%**.
+
+- **Spain's regions are its autonomous communities**, where they were its provinces, since Spanish croquet is organised by community. A tournament held in a province is in that province's community.
 
 ### For app developers
 
 - **A block's standings say the row of its grid each player is in,** as `displayOrder`, the first being 1, so that an app can lay its players out as the block's page does. The standings are still in the order of the places.
+
+- **A tournament's players are listed in the tournament's own order,** each with `position`, their place among the players in use counted from 1. They were listed by name.
+
+- **A competition's players and byes can be read** at `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, in the competition's order, each with its place counted from 1. A player or a bye can be entered at a place, and moved straight to one with `move?place=n`, so an app can put a knockout's byes where its draw has them. A tournament's players and competitions can be moved to a place in the same way.
+
+- **A sport the website does not offer is refused as unknown.** Asking croquetscores.com for `sport=gb`, or gateballscores.com for `sport=ac`, was answered 500. It is now answered 400 with `Tournaments.SportUnknown`.
 
 ## Released 2026-12-14
 

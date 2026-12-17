@@ -1,10 +1,34 @@
 # Kas jauns
 
-## Izlaists 2026-12-15
+## Izlaists 2026-12-18
+
+- **Turnīra nosaukums aizritas kopā ar lapu.** Tas atrodas joslā zem piespraustās zaļās joslas, kopā ar turnīra apakšvirsrakstu, nevis pašā joslā, tāpēc garš nosaukums vairs neaizņem divas vai trīs rindas katrā ekrānā. Joslā ir vietnes nosaukums, meklēšana, izvēlne un jūsu konts, un tā ir viena rinda katrā lapā. Meklēšanas un spēlētāju lapām nosaukums arī ir šajā joslā.
+
+- **Mobilajā ierīcē ceļš uz sākumu ir blakus izvēlnes pogai.** Mājiņa, kas ved uz turnīru sarakstu, bija aiz pogas. Tagad tā ir arī piespraustajā joslā, kur vien saites atrodas aiz pogas, tāpēc tā paliek redzama, kamēr lapa ritinās.
+
+- **Turnīru var noņemt no sadaļas Jūsu nesenie turnīri.** Katras rindas beigās ir krustiņš, kas noņem šo turnīru no saraksta, saglabājot jūsu filtru un kārtošanu, tāpēc turnīrs, kas atvērts kļūdas dēļ, vairs nepaliek, kamēr to nenostumj pieci citi.
+
+- **Saite zem gaidāmajiem turnīriem ved uz gadiem, kuros tie sākas.** Vienmēr veda uz šo gadu, tāpēc vēlā gada laikā, kad gaidāmie turnīri ir nākamā gada, tā veda uz lapu, kurā tie nav uzskaitīti. Tagad ir saite katram gadam, kurā sākas gaidāmie turnīri, vispirms agrākajam.
+
+- **Meklēšanas un spēlētāja turnīri mobilajā ierīcē ir datēti tāpat kā citi saraksti.** Datumi, kas pāriet citā mēnesī, tiek lauzti pirms domuzīmes, un gads, kas nav šis gads, parādās zem datumiem, lai nosaukumiem būtu vairāk vietas.
+
+- **Grupas tabula rāda, ko katrs spēlētājs ir pārnesis.** Ja kāds grupā kaut ko pārnes, starp spēlētāju kolonnām un kopsummām ir kolonnu grupa ar virsrakstu **Pārnests**, kurā redzams, kas tiek pārnests katrā kopsummā, tāpēc kopsumma mīnus pārnestais ir nospēlētais. Atsaukta spēlētāja pārnestais ir pārsvītrots, tāpat kā viņa partijas.
+
+- **Grupa, kurā spēlē atsevišķas partijas, rāda mačus, kā arī uzvaras, kur tie atšķiras.** Vietas nosaka mača uzvaras, arī pārnestās, tāpēc, kur spēlētājs pārnes mača uzvaras, kas nav viņa partiju uzvaras, tabula rāda **Mači**, **Uzvaras** un **Vārtiņu starpība** un saka, kāpēc spēlētājs ir savā vietā.
+
+- **Advantage sacensība pārnes SF% starpību, nevis vārtiņus.** Pārnests vārtiņš nav procentpunkts, tāpēc tas vairs neskaitās SF% starpībai Advantage grupā vai Šveices sistēmā. SF% starpību var pārnest tā vietā, un Advantage grupas tabula to rāda zem **SF% starpība**.
+
+- **Spānijas reģioni ir tās autonomās kopienas,** kur iepriekš bija provinces, jo spāņu kroketu organizē pēc kopienām. Turnīrs, kas notiek provincē, pieder šīs provinces kopienai.
 
 ### Lietotņu izstrādātājiem
 
 - **Grupas kopvērtējums saka, kurā tās tabulas rindā ir katrs spēlētājs,** kā `displayOrder`, pirmā ir 1, lai lietotne varētu izkārtot spēlētājus tāpat kā grupas lapa. Kopvērtējums joprojām ir vietu secībā.
+
+- **Turnīra spēlētāji tiek uzskaitīti turnīra pašu secībā,** katrs ar `position`, viņa vieta starp spēlētājiem, kas tiek izmantoti, skaitot no 1. Iepriekš tie bija uzskaitīti pēc vārda.
+
+- **Sacensības spēlētājus un bye var nolasīt** pie `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, sacensības secībā, katrs ar savu vietu, skaitot no 1. Spēlētāju vai bye var ievadīt vietā un pārvietot tieši uz citu ar `move?place=n`, lai lietotne varētu novietot izslēgšanas turnīra bye tur, kur to paredz tās izloze. Turnīra spēlētājus un sacensības var pārvietot uz vietu tādā pašā veidā.
+
+- **Sporta veids, ko vietne nepiedāvā, tiek noraidīts kā nezināms.** Pieprasījums croquetscores.com ar `sport=gb` vai gateballscores.com ar `sport=ac` tika atbildēts ar 500. Tagad tas tiek atbildēts ar 400 un `Tournaments.SportUnknown`.
 
 ## Izlaists 2026-12-14
 

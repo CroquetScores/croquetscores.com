@@ -1,5 +1,43 @@
 # Beth sy'n newydd i Reolwyr Twrnameintiau
 
+## Rhyddhawyd 2026-12-18
+
+### Y twrnamaint
+
+- **Gellir llusgo chwaraewyr a chystadlaethau i'w trefn.** Ar y tabiau **Chwaraewyr** a **Cystadlaethau** y twrnamaint, ac ar y tab **Chwaraewyr** cystadleuaeth, mae dolen lusgo ar ddechrau pob rhes yn ei llusgo â llygoden neu fys i le arall, mewn un symudiad, yn lle pwyso **I fyny** neu **I lawr** ar gyfer pob lle. Mae gollwng yn y lle y dechreuodd, neu wasgu Escape, yn symud dim. Mae'r ddolen ar gael lle mae **I fyny** a **I lawr**, ac maent yn dal yno ar gyfer y bysellfwrdd.
+
+### Chwaraewyr
+
+- **Mae pob chwaraewr detholion y byd a gynigir yn dweud y wlad y mae ohoni,** fel y gellir gwahaniaethu rhwng dau chwaraewr o'r un enw, ac mae dau chwaraewr Golf Croquet o'r un enw yn cael eu cynnig fel dau.
+
+- **Mae enw detholion y byd yn dilyn enw wedi'i newid i enw chwaraewr arall.** Lle rydych yn newid enw chwaraewr i un heb unrhyw air yn gyffredin â'r enw a oedd ganddo, beth bynnag fo'r llythrennau mawr a bach a'r acenion, mae enw detholion y byd yn dilyn, fel yr oedd eisoes yn dilyn cywiriad i enw nad yw'r detholion yn ei wybod. Mae'n mynd yn ôl unwaith y bydd yr enw yn gywiriad eto, ac ni newidir byth enw detholion y byd a deipiwyd gennych eich hun.
+
+- **Mae enw detholion y byd a ddewisir o'r cynigion wedi'i gysylltu â'r chwaraewr detholion y byd hwnnw,** fel pan fydd y detholion yn ailenwi'r chwaraewr, bod pob chwaraewr sydd wedi'i gysylltu ag ef yn cael ei ailenwi gydag ef. Mae'r tab **Detholion** yn rhestru pob ailenwi a wnaeth y wefan, gyda'r enwau cyn ac ar ôl a'r diwrnod, fel y gall rheolwr sy'n gweld enw detholion y byd wedi'i newid weld pam.
+
+### Cystadlaethau
+
+- **Mae tab Detholion yn dechrau drwy ddweud pa gystadlaethau y mae ffeil detholion y byd yn eu gadael allan, a pham:** chwarae gyda handicapiau; caniatáu canlyniadau cyfartal; Golf Croquet Advantage; neu heb ei thicio i gyfrif tuag at restr detholion y byd. Lle na adewir dim allan, mae'n dweud "Mae pob cystadleuaeth wedi'i chynnwys." Gall swyddog detholion y byd, nad yw'n gweld y tab **Cystadlaethau**, bellach wahaniaethu rhwng camgymeriad a dewis.
+
+- **Mae grid bloc yn dangos yr hyn a gariodd pob chwaraewr ymlaen,** mewn grŵp o golofnau â'r pennawd **Wedi'i gario ymlaen** rhwng colofnau'r chwaraewyr a'r cyfansymiau, lle mae unrhyw un yn y bloc yn cario rhywbeth ymlaen. Mae cyfrif a gariwyd fel 0 yn dangos 0, ac mae un na chariwyd erioed yn wag. Mewn bloc o gemau unigol lle mae chwaraewr yn cario buddugoliaethau gemau ymlaen sy'n wahanol i'w fuddugoliaethau eraill, mae'r grid yn rhoi **Gemau**, **Buddugoliaethau** a **Cylchau net**.
+
+- **Mae cystadleuaeth Advantage yn cario SF% net ymlaen, ac nid cylchau.** Nid yw cylch a gariwyd ymlaen yn bwynt canran, felly nid yw bellach yn cyfrif tuag at SF% net mewn bloc Advantage na Swisaidd. Mae'r ddeialog **Cario ymlaen** cystadleuaeth Advantage yn gofyn am SF% net yn lle cylchau, a all fod yn is na 0, ac mae grid bloc Advantage yn dangos hynny o dan **SF% net**. Mae cadw'r ddeialog yn cadw unrhyw gyfrif nad yw'n gofyn amdano.
+
+### Beth mae'r cyhoedd yn ei weld
+
+- **Mae enw twrnamaint yn sgrolio i ffwrdd gyda'r dudalen,** ar stribed o dan y bar gwyrdd sydd wedi'i binio, fel nad yw enw hir bellach yn cymryd dwy neu dair llinell ar bob sgrin.
+
+- **Ar ffôn mae'r ffordd adref wrth ymyl y botwm dewislen,** yn y bar sydd wedi'i binio.
+
+- **Gall darllenwyr dynnu twrnamaint oddi ar Eich twrnameintiau diweddar,** â'r groes ar ddiwedd ei rhes.
+
+- **Cymunedau ymreolaethol yw rhanbarthau Sbaen,** lle roeddent yn daleithiau. Mae twrnamaint a gynhelir mewn talaith yng nghymuned y dalaith honno.
+
+### Apiau
+
+- **Gellir darllen chwaraewyr a byes cystadleuaeth, a'u rhoi mewn lle.** Mae `GET .../competitions/{competition}/players` yn eu rhestru yn nhrefn y gystadleuaeth, pob un â'i le wedi'i gyfrif o 1. Gellir rhoi chwaraewr neu bye mewn lle, a'i symud yn syth i un gyda `move?place=n`, fel y gall ap sy'n gwneud ei ddraw cnoc-owt ei hun roi'r byes lle mae'r draw yn eu cael. Gellir symud chwaraewyr a chystadlaethau twrnamaint i le yn yr un ffordd.
+
+- **Darllenir chwaraewyr twrnamaint yn nhrefn y twrnamaint,** pob un â `position`, ac mae safleoedd bloc yn dweud y rhes o'i grid y mae pob chwaraewr ynddi, fel `displayOrder`.
+
 ## Rhyddhawyd 2026-12-14
 
 - **Mae'r wefan wedi'i throsi o TypeScript i Rust, er mwyn perfformio'n well.**

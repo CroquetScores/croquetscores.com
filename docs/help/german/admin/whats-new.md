@@ -1,5 +1,43 @@
 # Was ist neu für Verantwortliche
 
+## Veröffentlicht am 2026-12-18
+
+### Das Turnier
+
+- **Spieler und Wettbewerbe lassen sich per Ziehen in die richtige Reihenfolge bringen.** Auf den Reitern **Spieler** und **Wettbewerbe** eines Turniers und auf dem Reiter **Spieler** eines Wettbewerbs bringt ein Griff am Anfang jeder Zeile sie mit Maus oder Finger in einem Zug an eine andere Stelle, statt für jeden Platz einmal **Nach oben** oder **Nach unten** zu drücken. Loslassen an der Stelle, an der man angefangen hat, oder Escape drücken, verschiebt nichts. Der Griff steht überall dort, wo **Nach oben** und **Nach unten** stehen, und die beiden bleiben für die Tastatur erhalten.
+
+### Spieler
+
+- **Jeder angebotene Weltranglistenspieler nennt das Land, aus dem er kommt,** damit sich zwei Spieler gleichen Namens unterscheiden lassen, und zwei Golf-Croquet-Spieler gleichen Namens werden als zwei angeboten.
+
+- **Ein Weltranglisten-Name folgt einem Namen, der auf den eines anderen Spielers geändert wurde.** Wird der Name eines Spielers in einen geändert, der mit dem bisherigen kein Wort gemeinsam hat, ohne Rücksicht auf Groß- und Kleinschreibung und Akzente, folgt der Weltranglisten-Name ihm, so wie er schon einer Korrektur eines Namens folgte, den die Ranglisten nicht kennen. Er geht zurück, sobald der Name wieder eine Korrektur ist, und ein Weltranglisten-Name, den Sie selbst eingetragen haben, wird nie geändert.
+
+- **Ein aus den Angeboten gewählter Weltranglisten-Name ist an diesen Weltranglistenspieler gebunden,** sodass, wenn die Weltranglisten ihn umbenennen, jeder Spieler, der an ihn gebunden ist, mit umbenannt wird. Der Reiter **Ranglisten** listet jede Umbenennung auf, die die Website vorgenommen hat, mit den Namen davor und danach und dem Tag, damit, wer einen geänderten Weltranglisten-Namen findet, sehen kann, warum.
+
+### Wettbewerbe
+
+- **Der Reiter Ranglisten beginnt mit der Angabe, welche Wettbewerbe die Datei für die Weltrangliste auslässt, und warum:** mit Vorgaben gespielt, Unentschieden zugelassen, Advantage Golf Croquet oder nicht als für die Weltranglisten zählend angekreuzt. Wo keiner ausgelassen wird, steht da „Alle Wettbewerbe sind enthalten.“ Ein Weltranglistenbeauftragter, dem der Reiter **Wettbewerbe** nicht gezeigt wird, kann jetzt einen Fehler von einer Entscheidung unterscheiden.
+
+- **Das Raster eines Blocks zeigt, was jeder Spieler übertragen hat,** in einer Gruppe von Spalten mit der Überschrift **Übertrag** zwischen den Spalten der Spieler und den Summen, sobald jemand im Block etwas überträgt. Ein mit 0 übertragener Wert zeigt sich als 0, einer, der nie übertragen wurde, bleibt leer. In einem Block aus Einzelspielen, in dem ein Spieler übertragene Match-Siege hat, die nicht seine Siege in Spielen sind, zeigt das Raster **Matches**, **Siege** und **Tordifferenz**.
+
+- **Ein Advantage-Wettbewerb überträgt die SF%-Differenz, nicht die Tore.** Ein übertragenes Tor ist kein Prozentpunkt, deshalb zählt es nicht mehr zur SF%-Differenz eines Spielers in einem Advantage-Block oder im Schweizer System. Der Dialog Übertrag eines Advantage-Wettbewerbs fragt statt nach Toren nach der SF%-Differenz, die auch unter 0 liegen darf, und das Raster eines Advantage-Blocks zeigt sie unter **SF%-Differenz**. Beim Speichern des Dialogs bleibt jede Zahl erhalten, nach der er nicht fragt.
+
+### Was die Öffentlichkeit sieht
+
+- **Der Name eines Turniers scrollt mit der Seite weg,** auf einem Streifen unter der grünen Leiste oben am Fenster, damit ein langer Name nicht mehr zwei oder drei Zeilen jedes Bildschirms belegt.
+
+- **Auf dem Handy liegt der Weg nach Hause neben der Menü-Schaltfläche,** in der festgepinnten Leiste.
+
+- **Leser können ein Turnier von Zuletzt besuchte Turniere entfernen,** über das Kreuz am Ende seiner Zeile.
+
+- **Die Regionen Spaniens sind seine autonomen Gemeinschaften,** wo sie früher seine Provinzen waren. Ein Turnier, das in einer Provinz stattfindet, gehört zur Gemeinschaft dieser Provinz.
+
+### Apps
+
+- **Die Spieler und Freilose eines Wettbewerbs lassen sich lesen und an einen Platz setzen.** `GET .../competitions/{competition}/players` listet sie in der Reihenfolge des Wettbewerbs auf, jeder mit seinem Platz, von 1 an gezählt. Ein Spieler oder ein Freilos lässt sich an einem Platz eintragen und mit `move?place=n` direkt an einen anderen verschieben, sodass eine App ihre eigene K.-o.-Auslosung so machen kann, dass die Freilose dort stehen, wo die Auslosung sie hat. Die Spieler und Wettbewerbe eines Turniers lassen sich auf dieselbe Weise an einen Platz verschieben.
+
+- **Die Spieler eines Turniers werden in der Reihenfolge des Turniers gelesen,** jeder mit `position`, und die Tabelle eines Blocks nennt als `displayOrder`, in welcher Zeile seines Rasters jeder Spieler steht.
+
 ## Veröffentlicht am 2026-12-14
 
 - **Die Website wurde von TypeScript auf Rust umgestellt, für eine bessere Leistung.**

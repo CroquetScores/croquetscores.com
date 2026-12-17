@@ -1,10 +1,34 @@
 # Was ist neu
 
-## Veröffentlicht am 15.12.2026
+## Veröffentlicht am 18.12.2026
+
+- **Der Name eines Turniers scrollt mit der Seite weg.** Er steht auf einem Streifen unter der grünen Leiste, die oben am Fenster festgepinnt ist, zusammen mit dem Untertitel des Turniers, statt in der Leiste selbst, sodass ein langer Name nicht mehr zwei oder drei Zeilen jedes Bildschirms belegt. Die Leiste enthält den Namen der Website, die Suche, das Menü und Ihr Konto und ist auf jeder Seite eine Zeile hoch. Auf den Seiten der Suche und der Spieler steht der Name ebenfalls auf dem Streifen.
+
+- **Auf dem Handy liegt der Weg nach Hause neben der Menü-Schaltfläche.** Das Haus, das zur Liste der Turniere führt, lag hinter der Schaltfläche. Es steht jetzt ebenfalls in der festgepinnten Leiste, überall dort, wo die Links hinter der Schaltfläche liegen, und bleibt so beim Scrollen der Seite sichtbar.
+
+- **Ein Turnier lässt sich von Zuletzt besuchte Turniere entfernen.** Jede Zeile endet mit einem Kreuz, das dieses Turnier aus der Liste nimmt und Ihren Filter und Ihre Sortierung beibehält, sodass ein versehentlich geöffnetes Turnier nicht mehr bleibt, bis fünf andere es verdrängen.
+
+- **Der Link unter den kommenden Turnieren führt zu den Jahren, in denen sie beginnen.** Er führte immer zu diesem Jahr, sodass er spät im Jahr, wenn die kommenden Turniere die des nächsten Jahres sind, auf eine Seite führte, die sie nicht auflistete. Jetzt gibt es einen Link für jedes Jahr, in dem die kommenden Turniere beginnen, das frühere zuerst.
+
+- **Die Turniere in der Suche und bei einem Spieler sind auf dem Handy so datiert wie die anderen Listen.** Daten, die in einen anderen Monat reichen, brechen vor dem Bindestrich um, und ein anderes Jahr als dieses steht unter den Daten, sodass die Namen mehr Platz haben.
+
+- **Das Raster eines Blocks zeigt, was jeder Spieler übertragen hat,** in einer Gruppe von Spalten mit der Überschrift **Übertrag** zwischen den Spalten der Spieler und den Summen, sobald jemand im Block etwas überträgt, sodass eine Summe abzüglich des Übertrags das ist, was gespielt wurde. Der Übertrag eines zurückgezogenen Spielers ist durchgestrichen, wie seine Spiele.
+
+- **Ein Block aus Einzelspielen zeigt Matches neben Siegen, wo sich beide unterscheiden.** Seine Platzierungen zählen Match-Siege, auch übertragene. Hat ein Spieler übertragene Match-Siege, die nicht seine Siege in Spielen sind, zeigt das Raster **Matches**, **Siege** und **Tordifferenz** und sagt, warum ein Spieler dort platziert ist.
+
+- **Ein Advantage-Wettbewerb überträgt die SF%-Differenz, nicht die Tore.** Ein übertragener Tor ist kein Prozentpunkt, deshalb zählt er nicht mehr zur SF%-Differenz eines Spielers in einem Advantage-Block oder im Schweizer System. Die SF%-Differenz kann stattdessen übertragen werden, und das Raster eines Advantage-Blocks zeigt sie unter **SF%-Differenz**.
+
+- **Die Regionen Spaniens sind seine autonomen Gemeinschaften,** wo sie früher seine Provinzen waren, da das spanische Croquet nach Gemeinschaften organisiert ist. Ein Turnier, das in einer Provinz stattfindet, gehört zur Gemeinschaft dieser Provinz.
 
 ### Für App-Entwickler
 
 - **Die Tabelle eines Blocks sagt, in welcher Zeile seines Rasters jeder Spieler steht,** als `displayOrder`, die erste ist 1, damit eine App seine Spieler so anordnen kann wie die Seite des Blocks. Die Tabelle steht weiterhin in der Reihenfolge der Plätze.
+
+- **Die Spieler eines Turniers werden in der Reihenfolge des Turniers aufgelistet,** jeder mit `position`, ihrem Platz unter den verwendeten Spielern, von 1 an gezählt. Sie wurden nach Namen aufgelistet.
+
+- **Die Spieler und Freilose eines Wettbewerbs lassen sich lesen,** unter `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, in der Reihenfolge des Wettbewerbs, jeder mit seinem Platz, von 1 an gezählt. Ein Spieler oder ein Freilos lässt sich an einem Platz eintragen und mit `move?place=n` direkt an einen anderen verschieben, sodass eine App die Freilose eines K.-o.-Turniers dorthin setzen kann, wo dessen Auslosung sie hat. Die Spieler und Wettbewerbe eines Turniers lassen sich auf dieselbe Weise an einen Platz verschieben.
+
+- **Eine Sportart, die die Website nicht anbietet, wird als unbekannt abgelehnt.** Wenn man croquetscores.com nach `sport=gb` oder gateballscores.com nach `sport=ac` fragte, antwortete die Website mit 500. Jetzt wird mit 400 und `Tournaments.SportUnknown` geantwortet.
 
 ## Veröffentlicht am 14.12.2026
 

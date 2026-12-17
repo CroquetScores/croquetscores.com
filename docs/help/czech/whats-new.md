@@ -1,10 +1,34 @@
 # Co je nového
 
-## Vydáno 2026-12-15
+## Vydáno 2026-12-18
+
+- **Název turnaje se posouvá pryč spolu se stránkou.** Je na pruhu pod zelenou lištou připnutou nahoře okna, spolu s podtitulem turnaje, a ne v liště, takže dlouhý název už nezabírá dva nebo tři řádky každé obrazovky. Lišta nese název webu, hledání, menu a váš účet a na každé stránce je jednou řádkou. Stránky hledání a hráčů mají své názvy na pruhu také.
+
+- **Na telefonu je cesta domů vedle tlačítka menu.** Domeček, který vede na seznam turnajů, byl za tlačítkem. Je nyní také v připnuté liště, kde jsou odkazy za tlačítkem, takže zůstává na očích, jak se stránka posouvá.
+
+- **Turnaj lze odebrat z části Vaše nedávné turnaje.** Každý řádek končí křížkem, který ten turnaj ze seznamu odebere a ponechá váš filtr a řazení, takže turnaj otevřený omylem nezůstává, dokud ho nevytlačí pět dalších.
+
+- **Odkaz pod nadcházejícími turnaji vede na roky, ve kterých začínají.** Vždy vedl na letošní rok, takže pozdě v roce, kdy jsou nadcházející turnaje příštího roku, vedl na stránku, která je nevypisovala. Nyní je odkaz pro každý rok, ve kterém nadcházející turnaje začínají, ten dřívější první.
+
+- **Hledání a turnaje hráče jsou na telefonu datovány jako ostatní seznamy.** Data, která přecházejí do jiného měsíce, se lámou před spojovníkem a rok jiný než letošní se píše pod data, takže jména mají víc místa.
+
+- **Rozpis bloku ukazuje, co každý hráč převedl.** Kde kdokoli v bloku něco převádí, je mezi sloupci hráčů a součty skupina sloupců s nadpisem **Převedeno**, která drží, co se převádí do každého součtu, takže součet minus převedené je to, co se odehrálo. Převod odstoupivšího hráče je přeškrtnutý, stejně jako jeho hry.
+
+- **Blok jednotlivých her ukazuje zápasy i výhry, kde se liší.** Jeho umístění počítají výhry v zápasech, včetně převedených, takže kde hráč převádí výhry v zápasech, které nejsou jeho výhrami ve hrách, rozpis ukazuje **Zápasy**, **Výhry** a **Rozdíl branek** a říká, proč je hráč umístěn tam, kde je.
+
+- **Soutěž Advantage počítá převedený rozdíl SF%, ne branky.** Převedená branka není procentní bod, takže se už nepočítá do rozdílu SF% hráče v bloku Advantage nebo švýcarském systému. Místo ní lze převést rozdíl SF%, a rozpis bloku Advantage ho ukazuje pod **Rozdíl SF%**.
+
+- **Regiony Španělska jsou jeho autonomní společenství,** kde dříve byly provincie, protože španělský kroket se organizuje podle společenství. Turnaj konaný v provincii je ve společenství té provincie.
 
 ### Pro vývojáře aplikací
 
 - **Pořadí bloku říká, ve kterém řádku jeho tabulky každý hráč je,** jako `displayOrder`, přičemž první je 1, aby aplikace mohla hráče rozložit tak jako stránka bloku. Pořadí je stále seřazeno podle umístění.
+
+- **Hráči turnaje jsou vypsáni v pořadí turnaje,** každý s `position`, tedy místem mezi hráči v užívání počítaným od 1. Dříve byli vypsáni podle jména.
+
+- **Hráče a byes soutěže lze číst** na `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, v pořadí soutěže, každého s místem počítaným od 1. Hráč nebo bye lze zadat na místo a přesunout přímo na něj pomocí `move?place=n`, takže aplikace může dát byes tam, kde je má její rozpis vyřazovací soutěže. Hráče a soutěže turnaje lze přesunout na místo stejným způsobem.
+
+- **Sport, který web nenabízí, je odmítnut jako neznámý.** Dotaz na croquetscores.com s `sport=gb` nebo na gateballscores.com s `sport=ac` dostal 500. Nyní dostane 400 a `Tournaments.SportUnknown`.
 
 ## Vydáno 2026-12-14
 

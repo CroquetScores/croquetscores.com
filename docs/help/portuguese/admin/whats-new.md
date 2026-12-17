@@ -1,5 +1,43 @@
 # Novidades para organizadores de torneios
 
+## Lançado em 2026-12-18
+
+### O torneio
+
+- **Jogadores e competições podem ser arrastados para a ordem certa.** Nos separadores **Jogadores** e **Competições** do torneio, e no separador **Jogadores** de uma competição, uma alça no início de cada linha arrasta-a com o rato ou o dedo para outro lugar, num só movimento, em vez de carregar em **Subir** ou **Descer** por cada posição. Largar onde começou, ou carregar em Escape, não move nada. A alça é oferecida onde estão **Subir** e **Descer**, e estes continuam lá para o teclado.
+
+### Jogadores
+
+- **Cada jogador do ranking mundial oferecido diz o país de onde é,** para que dois jogadores com o mesmo nome possam ser distinguidos, e dois jogadores de golf croquet com o mesmo nome são oferecidos como dois.
+
+- **Um nome do ranking mundial acompanha um nome mudado para o de outro jogador.** Quando muda o nome de um jogador para um que não tem nenhuma palavra em comum com o nome que tinha, independentemente de maiúsculas e acentos, o nome do ranking mundial acompanha-o, como já acompanhava a correção de um nome que os rankings não conhecem. Volta atrás quando o nome for de novo uma correção, e um nome do ranking mundial que você mesmo tenha escrito nunca é alterado.
+
+- **Um nome do ranking mundial escolhido entre as ofertas fica ligado a esse jogador do ranking mundial,** de modo que, quando os rankings mundiais o renomeiam, todos os jogadores ligados a ele são renomeados com ele. O separador **Rankings** lista cada renomeação que o site fez, com os nomes antes e depois e o dia, para que um organizador que encontre um nome do ranking mundial alterado possa ver porquê.
+
+### Competições
+
+- **O separador Rankings começa por dizer quais competições o ficheiro de rankings deixa de fora, e porquê:** jogadas com handicap, permitindo resultados empatados, Advantage Golf Croquet, ou não marcadas para contar para os rankings mundiais. Quando nenhuma fica de fora, diz "Todas as competições estão incluídas." Um responsável pelo ranking mundial, a quem não é mostrado o separador **Competições**, pode agora distinguir um erro de uma escolha.
+
+- **A grelha de um bloco mostra o que cada jogador transportou,** num grupo de colunas com o cabeçalho **Transportado** entre as colunas dos jogadores e os totais, onde quer que alguém do bloco transporte algo. Uma contagem transportada como 0 aparece como 0, e uma nunca transportada fica em branco. Num bloco de jogos individuais em que um jogador transporta vitórias por partidas diferentes das vitórias em jogos, a grelha mostra **Partidas**, **Vitórias** e **Saldo de arcos**.
+
+- **Uma competição Advantage transporta SF% líquido, e não arcos.** Um arco transportado não é um ponto percentual, por isso deixa de contar para o saldo de SF% num bloco Advantage ou suíço. A caixa de diálogo **Transferir** de uma competição Advantage pede o saldo de SF% em vez de arcos, que pode estar abaixo de 0, e a grelha de um bloco Advantage mostra-o por baixo de **Saldo de SF%**. Guardar a caixa de diálogo mantém qualquer contagem que ela não pergunte.
+
+### O que o público vê
+
+- **O nome de um torneio desliza com a página,** numa faixa por baixo da barra verde fixada, para que um nome longo deixe de ocupar duas ou três linhas em cada ecrã.
+
+- **No telemóvel, o caminho para casa fica ao lado do botão do menu,** na barra fixada.
+
+- **Os leitores podem retirar um torneio de Os seus torneios recentes,** pela cruz no fim da sua linha.
+
+- **As regiões da Espanha são as suas comunidades autónomas,** onde antes eram províncias. Um torneio realizado numa província fica na comunidade dessa província.
+
+### Aplicativos
+
+- **Os jogadores e os byes de uma competição podem ser lidos e postos numa posição.** `GET .../competitions/{competition}/players` lista-os na ordem da competição, cada um com a sua posição contada a partir de 1. Um jogador ou um bye pode ser inserido numa posição e movido diretamente para uma com `move?place=n`, para que um aplicativo que faz o seu próprio mata-mata possa pôr os byes onde o sorteio os tem. Os jogadores e as competições de um torneio podem ser movidos para uma posição da mesma forma.
+
+- **Os jogadores de um torneio são lidos na ordem do torneio,** cada um com `position`, e a classificação de um bloco diz em que linha da grelha está cada jogador, como `displayOrder`.
+
 ## Lançado em 2026-12-14
 
 - **O site foi convertido de TypeScript para Rust, para um melhor desempenho.**
