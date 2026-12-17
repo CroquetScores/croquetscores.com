@@ -84,7 +84,7 @@ Un jugador corregido aquí queda corregido en todas partes: en todas las competi
 
 ## Poner en orden a los jugadores
 
-Los jugadores se listan en el orden del torneo, que es el orden en que se ofrecen al inscribirlos en las competiciones y el orden en que se sortea una eliminatoria. **Subir** y **Bajar**, las flechas al final de cada fila, mueven a un jugador un puesto. Al primer jugador no se le ofrece Subir y al último no se le ofrece Bajar.
+Los jugadores se listan en el orden del torneo, que es el orden en que se ofrecen al inscribirlos en las competiciones y el orden en que se sortea una eliminatoria. **Subir** y **Bajar**, las flechas al final de cada fila, mueven a un jugador un puesto. Al primer jugador no se le ofrece Subir y al último no se le ofrece Bajar. Para mover a un jugador varios puestos a la vez, arrástralo por el asa al principio de su fila, ⠿, con el ratón o con el dedo, y suéltalo donde debe ir. Soltarlo donde empezó, o pulsar Escape, no mueve a nadie. Un jugador archivado no se puede arrastrar, y un jugador soltado entre los archivados queda último de los que están en uso.
 
 ## Archivar un jugador {#archiving-a-player}
 

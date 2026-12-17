@@ -72,7 +72,7 @@ En utslagning som har ett parti har spelare placerade i sin lottning, och en än
 
 ## Ordning
 
-Tävlingarna listas i turneringens ordning, som är den ordning de visas i på de offentliga sidorna och i det mörkgröna fältet. **Upp** och **Ner** flyttar en tävling ett steg.
+Tävlingarna listas i turneringens ordning, som är den ordning de visas i på de offentliga sidorna och i det mörkgröna fältet. **Upp** och **Ner** flyttar en tävling ett steg. För att flytta en tävling flera steg på en gång drar du den i handtaget först på raden, ⠿, med musen eller fingret, och släpper där den ska stå. Att släppa där den började, eller trycka på Escape, flyttar ingenting. En arkiverad tävling kan inte dras, och en tävling som släpps bland de arkiverade hamnar sist av dem som används.
 
 ## Gå till en tävling
 

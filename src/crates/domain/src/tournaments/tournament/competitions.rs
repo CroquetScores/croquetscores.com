@@ -25,7 +25,9 @@ use crate::read_only_date::ReadOnlyDate;
 use crate::text::Slug;
 use crate::tournaments::competition::CompetitionId;
 use crate::tournaments::free_slugs::first_free;
-use crate::tournaments::orders::{Direction, order_after, order_past};
+use crate::tournaments::orders::{
+    Direction, Moving, NoSuchPlace, order_after, order_past, passing,
+};
 use crate::tournaments::value_objects::best_of::BestOf;
 use crate::tournaments::value_objects::competition_name::CompetitionName;
 use crate::tournaments::value_objects::knockout_draw::KnockoutDraw;
@@ -1136,6 +1138,42 @@ impl Tournament {
         by: &Asker,
         at: ReadOnlyDate,
     ) -> Result<(), TournamentError> {
+        self.put_competition(id, Moving::Way(direction), by, at)
+    }
+
+    /// That the competition `id` is put in `place` among those not archived, the first being 1:
+    /// just before the one there where that is higher up, just after it where it is lower down,
+    /// given its order as a move up or down past that one would give it. The archived are not
+    /// counted, since a list of the competitions in use does not show them. Putting a competition
+    /// in the place it has records nothing.
+    ///
+    /// # Errors
+    ///
+    /// As `move_competition`, and `Tournament.NoSuchPlace` for a place the competitions in use do
+    /// not have.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `move_competition` says.
+    pub fn place_competition(
+        &mut self,
+        id: &CompetitionId,
+        place: i64,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
+        self.put_competition(id, Moving::To(place), by, at)
+    }
+
+    // What moving a competition a place and putting it in one share: both put it past one of those
+    // in use, which is where a move up or down and a place differ.
+    fn put_competition(
+        &mut self,
+        id: &CompetitionId,
+        moving: Moving,
+        by: &Asker,
+        at: ReadOnlyDate,
+    ) -> Result<(), TournamentError> {
         self.refuse_unless_manager(by)?;
         self.refuse_once_archived()?;
         if self.competition_found(id)?.reference.archived() {
@@ -1150,15 +1188,15 @@ impl Tournament {
             .iter()
             .position(|competition| competition.reference.id() == id)
             .expect("a competition there is, not archived, is in use");
-        let passed = match direction {
-            Direction::Up => place.checked_sub(1),
-            Direction::Down => place.checked_add(1),
-        }
-        .and_then(|index| in_use.get(index))
-        .map(|competition| competition.reference.id().clone());
-        let Some(passed) = passed else {
+        let Some((passed, direction)) = passing(place, in_use.len(), moving)
+            .map_err(|NoSuchPlace| TournamentError::NoSuchPlace)?
+        else {
             return Ok(());
         };
+        let passed = in_use
+            .get(passed)
+            .map(|competition| competition.reference.id().clone())
+            .expect("the place passed is one of those in use");
         let order_past_passed = |tournament: &Self| {
             let all = tournament.competitions_by_order();
             let orders: Vec<i64> = all

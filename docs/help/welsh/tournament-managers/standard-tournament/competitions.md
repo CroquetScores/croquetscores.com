@@ -72,7 +72,7 @@ Mae gan gystadleuaeth cnoc-owt sydd â gêm chwaraewyr wedi'u gosod yn ei siart,
 
 ## Trefn
 
-Rhestrir y cystadlaethau yn nhrefn y twrnamaint, sef y drefn y maent yn ymddangos ynddi ar y tudalennau cyhoeddus ac yn y bar gwyrdd tywyll. Mae **I fyny** ac **I lawr** yn symud cystadleuaeth un lle.
+Rhestrir y cystadlaethau yn nhrefn y twrnamaint, sef y drefn y maent yn ymddangos ynddi ar y tudalennau cyhoeddus ac yn y bar gwyrdd tywyll. Mae **I fyny** ac **I lawr** yn symud cystadleuaeth un lle. I symud cystadleuaeth sawl lle ar unwaith, llusgwch hi gerfydd y ddolen ar ddechrau ei rhes, ⠿, â llygoden neu fys, a'i gollwng lle mae hi i fynd. Nid yw ei gollwng lle dechreuodd hi, na phwyso Escape, yn symud dim. Ni ellir llusgo cystadleuaeth sydd wedi'i harchifo, ac mae cystadleuaeth a ollyngir ymhlith y rhai a archifwyd yn mynd yn olaf o'r rhai sy'n cael eu defnyddio.
 
 ## Mynd i gystadleuaeth
 

@@ -50,6 +50,7 @@ pub mod formats;
 pub mod hrefs;
 pub mod manager_notes;
 pub mod permissions;
+pub mod places;
 pub mod rate_limit;
 pub mod sports;
 pub mod team_actions;
@@ -248,6 +249,14 @@ fn competition_change_routes() -> Router<Arc<Mediator>> {
             &format!("{API_V1_PATH}/tournaments/{{id}}/players/{{player}}"),
             tournament_player_actions::doing,
         ))
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/move"),
+            counted_only_by(competition_actions::moving_to_a_place()),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/players/{{player}}/move"),
+            counted_only_by(tournament_player_actions::moving_to_a_place()),
+        )
         .merge(at_each_action(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}"),
             team_actions::doing,

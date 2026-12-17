@@ -1434,6 +1434,31 @@ fn the_competition_is_moved(world: &mut Tournaments, name: String, direction: St
     });
 }
 
+/// Asks the tournament to put the competition `name` in the place `ordinal` names among those in
+/// use.
+///
+/// # Panics
+///
+/// Where `ordinal` names no place; where the scenario has no tournament, or has named no moment or
+/// nobody to ask, as `ask` says; or where the domain panics on it, which
+/// `Tournament::place_competition` says never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(
+    regex = r#"^the competition "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#
+)]
+fn the_competition_is_put_in_the_place(world: &mut Tournaments, name: String, ordinal: String) {
+    let (_, id) = found_or_new(world, &name);
+    let place = i64::try_from(position_of(&ordinal) + 1).expect("five places fit");
+    world.ask(|tournament, by, at| {
+        tournament
+            .place_competition(&id, place, by, at)
+            .map_err(code_of)
+    });
+}
+
 /// Asks the tournament to move the competition known by `id` up.
 ///
 /// # Panics

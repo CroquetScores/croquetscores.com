@@ -72,7 +72,7 @@ Izslēgšanas turnīram, kuram ir partija, izlozē ir ievietoti spēlētāji, un
 
 ## Kārtība
 
-Sacensības tiek uzskaitītas turnīra kārtībā, kādā tās parādās publiskajās lapās un tumši zaļajā joslā. **Uz augšu** un **Uz leju** pārvieto sacensības par vienu vietu.
+Sacensības tiek uzskaitītas turnīra kārtībā, kādā tās parādās publiskajās lapās un tumši zaļajā joslā. **Uz augšu** un **Uz leju** pārvieto sacensības par vienu vietu. Lai pārvietotu sacensības par vairākām vietām uzreiz, velciet tās ar peli vai pirkstu aiz roktura rindas sākumā, ⠿, un atlaidiet tur, kur tām jānonāk. Atlaižot tur, kur tās sāka, vai nospiežot Escape, nekas netiek pārvietots. Arhivētas sacensības vilkt nevar, un sacensības, kas atlaistas starp arhivētajām, nonāk pēdējās no lietotajām.
 
 ## Došanās uz sacensībām
 

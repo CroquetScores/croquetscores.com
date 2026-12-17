@@ -87,11 +87,15 @@ Ein Test ist das Match zwischen zwei Teams eines Teamturniers. Nimmt `firstTeam`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Verschieben ihn in der Liste des Turniers einen Platz nach oben oder unten, archivieren ihn oder stellen ihn wieder her. Sie nehmen keinen Body und antworten mit `204`. Ein Test wird von diesen ebenfalls verschoben, archiviert und wiederhergestellt.
+
+`move` setzt ihn an den Platz, den `place` nennt, eine ganze Zahl ab 1, wobei die verwendeten Wettbewerbe in der Reihenfolge des Turniers zählen, die archivierten nicht. Ein Platz, der keine ganze Zahl ab 1 ist oder zu viele Ziffern hat, um gelesen zu werden, wird mit `Request.Invalid` abgelehnt, und ein Platz hinter dem letzten mit `Tournament.NoSuchPlace`.
 
 ## Die Spieler eines Wettbewerbs {#competition-players}
 
@@ -176,11 +180,15 @@ Fügt dem Turnier einen Spieler hinzu. Nimmt `name` und kann `representing`, `ha
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Verschieben einen der Spieler des Turniers einen Platz nach oben oder unten oder archivieren oder stellen ihn wieder her. Der `player` ist der Teil seiner ID nach `tournament-player/`. Sie nehmen keinen Body und antworten mit `204`.
+
+`move` setzt den Spieler an den Platz, den `place` nennt, eine ganze Zahl ab 1, wobei die verwendeten Spieler in der Reihenfolge des Turniers zählen, die archivierten nicht. Ein Platz, der keine ganze Zahl ab 1 ist oder zu viele Ziffern hat, um gelesen zu werden, wird mit `Request.Invalid` abgelehnt, und ein Platz hinter dem letzten mit `Tournament.NoSuchPlace`.
 
 ## Die Teams eines Turniers {#teams}
 

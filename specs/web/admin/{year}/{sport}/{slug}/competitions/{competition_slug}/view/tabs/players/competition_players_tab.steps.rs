@@ -2,19 +2,22 @@
 //! tournament's Players tab's is, so the steps that read a player's row are that tab's
 //! (`players_tab.steps.rs`); these are what this tab has of its own: the drop-down of players to
 //! add, those playing and the withdrawn, asking before removing or withdrawing, and dragging a
-//! player into another place.
+//! player into another place, in this tab or the tournament's Players tab.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
-use playwright_rs::protocol::{CDPSession, FilterOptions, MouseOptions, SelectOption};
-use serde_json::{Value, json};
+use playwright_rs::protocol::{FilterOptions, SelectOption};
 
+use crate::support::dragging::{
+    draggable, finger_dragged, handle_hidden, handle_out_of_reach, handle_tall_enough,
+    mouse_dragged, mouse_held_over, row_listed, rows_of, said_in_the_test_locale,
+    said_when_pointed_at,
+};
 use crate::support::kept::kept_of;
 use crate::support::languages::unmarked;
 use crate::support::marks::{is_marked, unmarked_within};
 use crate::support::matching::exactly;
 use crate::support::modal_dialog::{dialog_of, opened};
-use crate::support::ordinals::ordinal;
-use crate::support::page_reads::{attached_within, attribute_within, nth, read, trimmed};
+use crate::support::page_reads::{attached_within, attribute_within, read, trimmed};
 use crate::support::tournament_page::{eventually, settled, tab_panel};
 use crate::support::words::words_for;
 use crate::support::world::WebWorld;
@@ -569,113 +572,10 @@ async fn every_word_in_the_question_but_the_players_name(world: &mut WebWorld) {
 }
 
 // Dragging a player into another place ---------------------------------------------------------
-
-/// What a player is dragged by.
-fn handle_in(row: &Locator) -> Locator {
-    row.locator(".listed-handle")
-}
-
-/// The row at `place` among every row listed, those playing first, since a knockout's byes are
-/// all called Bye.
-fn row_listed(world: &WebWorld, place: &str) -> Locator {
-    nth(
-        &tab_panel(world).locator("ul[data-listed] > .listed-item"),
-        ordinal(place),
-    )
-}
-
-fn withdrawn_rows(world: &WebWorld) -> Locator {
-    tab_panel(world).locator(r#"ul[data-listed="withdrawn"] > .listed-item"#)
-}
-
-/// The middle of `found` in the window, once it is drawn.
-async fn middle_of(found: &Locator, what: &str) -> (f64, f64) {
-    attached_within(found, 5_000.0)
-        .await
-        .unwrap_or_else(|failure| panic!("{what} is not there: {failure}"));
-    let found = found
-        .bounding_box()
-        .await
-        .unwrap_or_else(|failure| panic!("{what} could not be measured: {failure}"))
-        .unwrap_or_else(|| panic!("{what} is not laid out."));
-    (found.x + found.width / 2.0, found.y + found.height / 2.0)
-}
-
-/// The box `found` is drawn in, once it is drawn.
-async fn box_of(found: &Locator, what: &str) -> (f64, f64) {
-    attached_within(found, 5_000.0)
-        .await
-        .unwrap_or_else(|failure| panic!("{what} is not there: {failure}"));
-    let found = found
-        .bounding_box()
-        .await
-        .unwrap_or_else(|failure| panic!("{what} could not be measured: {failure}"))
-        .unwrap_or_else(|| panic!("{what} is not laid out."));
-    (found.y, found.y + found.height)
-}
-
-/// Where a drag of `row` onto `onto` begins and ends: on the row's handle, and as far down or up
-/// as the middle of `onto` is from the middle of the row, so that the row's middle comes to rest
-/// on the other's, which is letting it go there. The page is scrolled first so that both rows are
-/// in the middle of the window, since a pointer is only ever in the window, and one held near its
-/// edge scrolls the page.
-async fn drag_path(world: &WebWorld, row: &Locator, onto: &Locator) -> ((f64, f64), f64) {
-    settled(world).await;
-    let (row_top, row_bottom) = box_of(row, "The row dragged").await;
-    let (onto_top, onto_bottom) = box_of(onto, "The row let go on").await;
-    let middle = f64::midpoint(row_top.min(onto_top), row_bottom.max(onto_bottom));
-    world
-        .page()
-        .evaluate_expression(&format!(
-            "window.scrollBy(0, {middle} - window.innerHeight / 2)"
-        ))
-        .await
-        .unwrap_or_else(|failure| panic!("The page could not be scrolled: {failure}"));
-    let (x, y) = middle_of(&handle_in(row), "The handle").await;
-    let (_, from) = middle_of(row, "The row dragged").await;
-    let (_, to) = middle_of(onto, "The row let go on").await;
-    ((x, y), y + to - from)
-}
-
-// Moved in several steps, so that the page is told of the pointer on its way, as a hand moves
-// it, and first by a little, as a hand lifts a row before taking it anywhere.
-const STEPS: u32 = 10;
-
-async fn mouse_held(world: &WebWorld, (x, y): (f64, f64), to: f64) {
-    let mouse = world.page().mouse();
-    let moving = |steps| MouseOptions::builder().steps(steps).build();
-    mouse
-        .move_to(x, y, None)
-        .await
-        .unwrap_or_else(|failure| panic!("The pointer could not be moved: {failure}"));
-    mouse
-        .down(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The handle could not be pressed: {failure}"));
-    mouse
-        .move_to(x, y + if to < y { -8.0 } else { 8.0 }, moving(2))
-        .await
-        .unwrap_or_else(|failure| panic!("The row could not be lifted: {failure}"));
-    mouse
-        .move_to(x, to, moving(STEPS))
-        .await
-        .unwrap_or_else(|failure| panic!("The row could not be dragged: {failure}"));
-}
-
-async fn mouse_let_go(world: &WebWorld) {
-    world
-        .page()
-        .mouse()
-        .up(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The row could not be let go: {failure}"));
-}
-
-async fn mouse_dragged(world: &WebWorld, row: &Locator, onto: &Locator) {
-    let (from, to) = drag_path(world, row, onto).await;
-    mouse_held(world, from, to).await;
-    mouse_let_go(world).await;
-}
+//
+// The dragging is `support/dragging.rs`, shared with the tabs of a tournament's players and its
+// competitions, whose players' steps are these: the tournament's Players tab lists its rows as this
+// tab does, and these find a row in whichever tab is open.
 
 #[given(
     regex = r#"^the player "([^"]*)" is dragged into the place of the (first|second|third|fourth) player listed$"#
@@ -707,12 +607,12 @@ async fn the_nth_player_listed_is_dragged_into_the_place_of(
     mouse_dragged(world, &row_listed(world, &from), &row_listed(world, &place)).await;
 }
 
-#[when(expr = "the player {string} is dragged onto the withdrawn players")]
-async fn is_dragged_onto_the_withdrawn_players(world: &mut WebWorld, name: String) {
+#[when(regex = r#"^the player "([^"]*)" is dragged onto the (withdrawn|archived) players$"#)]
+async fn is_dragged_onto_the_players_set_apart(world: &mut WebWorld, name: String, list: String) {
     mouse_dragged(
         world,
         &listed_item(world, &name),
-        &withdrawn_rows(world).first(),
+        &rows_of(world, &list).first(),
     )
     .await;
 }
@@ -721,35 +621,10 @@ async fn is_dragged_onto_the_withdrawn_players(world: &mut WebWorld, name: Strin
     regex = r#"^the player "([^"]*)" is held in the place of the (first|second|third|fourth) player listed$"#
 )]
 async fn is_held_in_the_place_of(world: &mut WebWorld, name: String, place: String) {
-    let (from, to) = drag_path(
+    mouse_held_over(
         world,
         &listed_item(world, &name),
         &row_listed(world, &place),
-    )
-    .await;
-    mouse_held(world, from, to).await;
-}
-
-#[when("the player is let go")]
-async fn the_player_is_let_go(world: &mut WebWorld) {
-    mouse_let_go(world).await;
-}
-
-// Chromium is told to behave as a touch screen, and a finger is put on the page through its own
-// protocol, as `text_size.steps.rs` does, so that what is tried is what a finger does to the
-// browser, scrolling and all, rather than events written for the page to receive.
-async fn sent(session: &CDPSession, method: &str, params: Value) {
-    session
-        .send(method, Some(params))
-        .await
-        .unwrap_or_else(|failure| panic!("{method} was refused: {failure}"));
-}
-
-async fn touched(session: &CDPSession, kind: &str, x: f64, y: f64) {
-    sent(
-        session,
-        "Input.dispatchTouchEvent",
-        json!({ "type": kind, "touchPoints": [{ "x": x, "y": y, "id": 1 }] }),
     )
     .await;
 }
@@ -758,56 +633,11 @@ async fn touched(session: &CDPSession, kind: &str, x: f64, y: f64) {
     regex = r#"^a finger drags the player "([^"]*)" into the place of the (first|second|third|fourth) player listed$"#
 )]
 async fn a_finger_drags_the_player(world: &mut WebWorld, name: String, place: String) {
-    let ((x, y), to) = drag_path(
+    finger_dragged(
         world,
         &listed_item(world, &name),
         &row_listed(world, &place),
     )
-    .await;
-    let session = world
-        .context()
-        .new_cdp_session(world.page())
-        .await
-        .expect("a session of the browser's protocol");
-    sent(
-        &session,
-        "Emulation.setTouchEmulationEnabled",
-        json!({ "enabled": true, "maxTouchPoints": 1 }),
-    )
-    .await;
-    touched(&session, "touchStart", x, y).await;
-    for step in 1..=STEPS {
-        let at = y + (to - y) * f64::from(step) / f64::from(STEPS);
-        touched(&session, "touchMove", x, at).await;
-    }
-    sent(
-        &session,
-        "Input.dispatchTouchEvent",
-        json!({ "type": "touchEnd", "touchPoints": [] }),
-    )
-    .await;
-    session.detach().await.expect("the session let go of");
-}
-
-/// How many handles `row` offers, once the row itself is there.
-async fn handles_on(row: &Locator, what: &str) -> Result<usize, String> {
-    match read(row.count().await, "The rows could not be counted")? {
-        1 => read(
-            handle_in(row).count().await,
-            "The handles could not be counted",
-        ),
-        count => Err(format!("There are {count} rows of {what}.")),
-    }
-}
-
-async fn draggable(world: &WebWorld, row: &Locator, what: &str, can: bool) {
-    eventually(world, || async {
-        let handles = handles_on(row, what).await?;
-        match (handles, can) {
-            (1, true) | (0, false) => Ok(()),
-            (handles, _) => Err(format!("{what} has {handles} handles to drag by.")),
-        }
-    })
     .await;
 }
 
@@ -829,49 +659,19 @@ async fn the_nth_player_listed_can_be_dragged(world: &mut WebWorld, place: Strin
     .await;
 }
 
-/// The handle to drag the player `name` by, once it is there.
-async fn handle_of(world: &WebWorld, name: &str) -> Locator {
-    let handle = handle_in(&listed_item(world, name));
-    eventually(world, || attached_within(&handle, 500.0)).await;
-    handle
-}
-
 #[then(expr = "the handle to drag the player {string} is hidden from a reader who cannot see it")]
 async fn the_handle_is_hidden_from_a_reader_who_cannot_see_it(world: &mut WebWorld, name: String) {
-    let handle = handle_of(world, &name).await;
-    let hidden = handle
-        .get_attribute("aria-hidden")
-        .await
-        .unwrap_or_else(|failure| panic!("The handle could not be read: {failure}"));
-    assert_eq!(hidden.as_deref(), Some("true"), "The handle is read out.");
+    handle_hidden(world, &listed_item(world, &name)).await;
 }
 
-// Not a stop of the keyboard's: what is focusable has a place in the order Tab goes in.
 #[then(expr = "the handle to drag the player {string} cannot be reached from the keyboard")]
 async fn the_handle_cannot_be_reached_from_the_keyboard(world: &mut WebWorld, name: String) {
-    let handle = handle_of(world, &name).await;
-    let reached: bool = read(
-        handle
-            .evaluate("(element) => element.tabIndex >= 0", None::<()>)
-            .await,
-        "The handle could not be asked",
-    )
-    .unwrap_or_else(|failure| panic!("{failure}"));
-    assert!(!reached, "The handle can be reached from the keyboard.");
-}
-
-async fn said_when_pointed_at(world: &WebWorld, name: &str) -> String {
-    handle_of(world, name)
-        .await
-        .get_attribute("title")
-        .await
-        .unwrap_or_else(|failure| panic!("The handle could not be read: {failure}"))
-        .unwrap_or_else(|| panic!("The handle to drag {name} says nothing when pointed at."))
+    handle_out_of_reach(world, &listed_item(world, &name)).await;
 }
 
 #[then(expr = "the handle to drag the player {string} says {string} when pointed at")]
 async fn the_handle_says_when_pointed_at(world: &mut WebWorld, name: String, words: String) {
-    let said = said_when_pointed_at(world, &name).await;
+    let said = said_when_pointed_at(world, &listed_item(world, &name), &name).await;
     assert_eq!(said, words, "The handle says {said:?}.");
 }
 
@@ -879,21 +679,10 @@ async fn the_handle_says_when_pointed_at(world: &mut WebWorld, name: String, wor
     expr = "what the handle to drag the player {string} says when pointed at is in the test locale"
 )]
 async fn what_the_handle_says_is_in_the_test_locale(world: &mut WebWorld, name: String) {
-    let said = said_when_pointed_at(world, &name).await;
-    assert!(is_marked(&said), "The handle says {said:?}.");
+    said_in_the_test_locale(world, &listed_item(world, &name), &name).await;
 }
 
 #[then(expr = "the handle to drag the player {string} is at least {int} pixels tall")]
 async fn the_handle_is_at_least_pixels_tall(world: &mut WebWorld, name: String, pixels: i32) {
-    let handle = handle_of(world, &name).await;
-    let found = handle
-        .bounding_box()
-        .await
-        .unwrap_or_else(|failure| panic!("The handle could not be measured: {failure}"))
-        .expect("The handle is not laid out.");
-    assert!(
-        found.height >= f64::from(pixels),
-        "The handle is {} pixels tall.",
-        found.height
-    );
+    handle_tall_enough(world, &listed_item(world, &name), pixels).await;
 }

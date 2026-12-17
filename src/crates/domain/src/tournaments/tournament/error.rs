@@ -122,6 +122,8 @@ pub enum TournamentError {
     KnockoutLaterRoundHasGames,
     /// The knockout has no such round that sends losers on.
     NoSuchRound,
+    /// The players or the competitions in use have no such place.
+    NoSuchPlace,
     /// A losers knockout has as many places as the round it takes losers from has matches.
     LosersKnockoutPlacesFixed,
     /// Another knockout takes the losers of this one, which a draw of another size would give
@@ -224,6 +226,7 @@ impl TournamentError {
             Self::KnockoutRoundHasDecidedMatch => "Tournament.KnockoutRoundHasDecidedMatch",
             Self::KnockoutLaterRoundHasGames => "Tournament.KnockoutLaterRoundHasGames",
             Self::NoSuchRound => "Tournament.NoSuchRound",
+            Self::NoSuchPlace => "Tournament.NoSuchPlace",
             Self::LosersKnockoutPlacesFixed => "Tournament.LosersKnockoutPlacesFixed",
             Self::KnockoutHasLosersKnockouts => "Tournament.KnockoutHasLosersKnockouts",
             Self::KnockoutHasLosersKnockoutsInUse => "Tournament.KnockoutHasLosersKnockoutsInUse",

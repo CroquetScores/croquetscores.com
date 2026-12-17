@@ -84,7 +84,7 @@ Um jogador corrigido aqui é corrigido em todo lugar: em todas as competições 
 
 ## Colocar os jogadores em ordem
 
-Os jogadores são listados na ordem do torneio, que é a ordem em que são oferecidos quando são inscritos nas competições, e a ordem em que um mata-mata é sorteado. **Subir** e **Descer**, as setas no fim de cada linha, movem um jogador uma posição. O primeiro jogador não recebe Subir, e o último não recebe Descer.
+Os jogadores são listados na ordem do torneio, que é a ordem em que são oferecidos quando são inscritos nas competições, e a ordem em que um mata-mata é sorteado. **Subir** e **Descer**, as setas no fim de cada linha, movem um jogador uma posição. O primeiro jogador não recebe Subir, e o último não recebe Descer. Para mover um jogador várias posições de uma vez, arraste-o pela pega no início da sua linha, ⠿, com o rato ou com o dedo, e solte-o onde deve ficar. Soltá-lo onde começou, ou premir Escape, não move ninguém. Um jogador arquivado não pode ser arrastado, e um jogador solto entre os arquivados fica em último dos que estão em uso.
 
 ## Arquivar um jogador {#archiving-a-player}
 

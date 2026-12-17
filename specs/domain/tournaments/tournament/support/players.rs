@@ -17,7 +17,7 @@ use croquetscores_domain::tournaments::tournament_player::{
 use cucumber::{given, then, when};
 
 use super::{
-    PlayerSaid, Tournaments, code_of, direction_of, first_recorded_is, team_having,
+    PlayerSaid, Tournaments, code_of, direction_of, first_recorded_is, position_of, team_having,
     team_player_named,
 };
 
@@ -933,6 +933,24 @@ fn the_player_is_moved(world: &mut Tournaments, name: String, direction: String)
             .move_player(&id, direction, by, at)
             .map_err(code_of)
     });
+}
+
+/// Asks the tournament to put the player `name` in the place `ordinal` names among those in use.
+///
+/// # Panics
+///
+/// Where the tournament has no player called `name`, `ordinal` names no place, or the scenario has
+/// no tournament, names no moment, or names nobody to ask, as `ask` says; or the domain panics on
+/// it, which `Tournament::place_player` says never happens in practice.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[when(regex = r#"^the player "([^"]*)" is put in the (first|second|third|fourth|fifth) place$"#)]
+fn the_player_is_put_in_the_place(world: &mut Tournaments, name: String, ordinal: String) {
+    let id = player_named(world.tournament(), &name).id().clone();
+    let place = i64::try_from(position_of(&ordinal) + 1).expect("five places fit");
+    world.ask(|tournament, by, at| tournament.place_player(&id, place, by, at).map_err(code_of));
 }
 
 /// Asks the tournament to move the player known by `id` up.
