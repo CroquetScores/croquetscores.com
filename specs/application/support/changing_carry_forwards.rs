@@ -43,6 +43,7 @@ fn set(counts: &mut CarryForwardCounts, count: CarryForwardCount, value: f64) {
         CarryForwardCount::GameLosses => &mut counts.game_losses,
         CarryForwardCount::HoopsFor => &mut counts.hoops_for,
         CarryForwardCount::HoopsAgainst => &mut counts.hoops_against,
+        CarryForwardCount::NetSf => &mut counts.net_sf,
     };
     *slot = Some(value);
 }
@@ -86,7 +87,7 @@ impl Accounts {
         competition: &str,
         name: &str,
         count: CarryForwardCount,
-    ) -> Option<u64> {
+    ) -> Option<i64> {
         self.competitor_as_kept(competition, name)
             .await
             .carry_forward()
@@ -245,7 +246,7 @@ async fn carries_forward(
     name: String,
     competition: String,
     count: String,
-    value: u64,
+    value: i64,
 ) {
     assert_eq!(
         world

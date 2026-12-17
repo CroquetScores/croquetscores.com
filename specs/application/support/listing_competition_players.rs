@@ -317,7 +317,7 @@ fn answered_with_no_game_in_use(world: &mut Accounts, name: String) {
 #[then(
     regex = r#"^the competition's player "([^"]*)" is answered carrying forward (match wins|match losses|game wins|game losses|hoops for|hoops against) of ([0-9]+)$"#
 )]
-fn answered_carrying_forward(world: &mut Accounts, name: String, count: String, value: u64) {
+fn answered_carrying_forward(world: &mut Accounts, name: String, count: String, value: i64) {
     assert_eq!(
         world
             .competition_player_answered(&name)

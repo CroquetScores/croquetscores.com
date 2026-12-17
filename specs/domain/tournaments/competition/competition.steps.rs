@@ -60,6 +60,7 @@ fn count_named(name: &str) -> CarryForwardCount {
         "game losses" => CarryForwardCount::GameLosses,
         "hoops for" => CarryForwardCount::HoopsFor,
         "hoops against" => CarryForwardCount::HoopsAgainst,
+        "net SF%" => CarryForwardCount::NetSf,
         other => panic!("no such count as {other}"),
     }
 }
@@ -78,6 +79,7 @@ fn counts_of(name: &str, number: f64) -> CarryForwardCounts {
         CarryForwardCount::GameLosses => &mut counts.game_losses,
         CarryForwardCount::HoopsFor => &mut counts.hoops_for,
         CarryForwardCount::HoopsAgainst => &mut counts.hoops_against,
+        CarryForwardCount::NetSf => &mut counts.net_sf,
     };
     *slot = Some(number);
     counts

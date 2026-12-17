@@ -1,10 +1,10 @@
 Feature: Changing what a competition's player carries forward
 
   A player in a competition may carry results forward into it: the matches,
-  games and hoops they bring from play it did not score
+  games and hoops, and the net SF%, they bring from play it did not score
   (`carry_forward.feature`). A player is entered carrying nothing forward
   (`competition/player.feature`), and is given a carry forward afterwards, as
-  many times as it needs correcting. Each time says all six counts again, so a
+  many times as it needs correcting. Each time says all seven counts again, so a
   count left out is taken away. The player keeps their id and their order.
 
   A carry forward is for the standings a player's results are counted into,
@@ -23,6 +23,11 @@ Feature: Changing what a competition's player carries forward
 
   The player is found by their id. An id that is no player's in the
   competition is refused.
+
+  Net SF% was added to a carry forward after carry forwards had been kept,
+  and a carry forward kept before then says nothing of it. It is read back
+  as carrying nothing forward in net SF%, which is what it carried, rather
+  than refused, so that every carry forward kept is still read back.
 
   Giving a player the carry forward they already have records nothing,
   because nothing happened: a form sent twice is not a mistake worth refusing.
@@ -59,6 +64,7 @@ Feature: Changing what a competition's player carries forward
         | game losses   | 4      |
         | hoops for     | 112    |
         | hoops against | 86     |
+        | net SF%       | -30    |
 
     Scenario: A player given a carry forward keeps their order
       Given the tournament player "Alex Another" was entered in it
@@ -77,6 +83,21 @@ Feature: Changing what a competition's player carries forward
       Given the player "Sam Someone" was given a carry forward of match wins of 3
       When the competition is rebuilt from its stream
       Then the competition's player "Sam Someone" carries forward match wins of 3
+
+    Scenario: A competition rebuilt after net SF% was carried forward has it
+      Given the player "Sam Someone" was given a carry forward of net SF% of -30
+      When the competition is rebuilt from its stream
+      Then the competition's player "Sam Someone" carries forward net SF% of -30
+
+    Scenario: A carry forward kept before net SF% was carried forward carries nothing in net SF%
+      Given the player "Sam Someone" was given a carry forward of hoops for of 40, kept before net SF% was carried forward
+      When the competition is rebuilt from its stream
+      Then the competition's player "Sam Someone" carries forward nothing in net SF%
+
+    Scenario: A carry forward kept before net SF% was carried forward keeps what it carried
+      Given the player "Sam Someone" was given a carry forward of hoops for of 40, kept before net SF% was carried forward
+      When the competition is rebuilt from its stream
+      Then the competition's player "Sam Someone" carries forward hoops for of 40
 
     Scenario: A player entered carries nothing forward
       When the competition is rebuilt from its stream

@@ -1,12 +1,13 @@
 //! What a player brings into a competition from play it did not score: the matches, games
-//! and hoops won and lost. Each count is optional, and one left out is kept as nothing
-//! rather than as 0, so that whoever changes it later sees it as it was left.
+//! and hoops won and lost, and the net SF% of an Advantage competition. Each count is
+//! optional, and one left out is kept as nothing rather than as 0, so that whoever changes it
+//! later sees it as it was left.
 
 use crate::validation::{
     Broken, Code, Field, FieldRule, ValidationError, Validator, is_safe_integer,
 };
 
-/// The six counts, in the order they are asked.
+/// The seven counts, in the order they are asked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CarryForwardCount {
     /// The match wins.
@@ -21,17 +22,21 @@ pub enum CarryForwardCount {
     HoopsFor,
     /// The hoops against.
     HoopsAgainst,
+    /// The net SF%: the percentage points made less those made against, which an Advantage
+    /// competition totals in place of hoops.
+    NetSf,
 }
 
 impl CarryForwardCount {
     /// Every count, in the order they are asked.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         CarryForwardCount::MatchWins,
         CarryForwardCount::MatchLosses,
         CarryForwardCount::GameWins,
         CarryForwardCount::GameLosses,
         CarryForwardCount::HoopsFor,
         CarryForwardCount::HoopsAgainst,
+        CarryForwardCount::NetSf,
     ];
 }
 
@@ -44,6 +49,7 @@ impl Field for CarryForwardCount {
             Self::GameLosses => "gameLosses",
             Self::HoopsFor => "hoopsFor",
             Self::HoopsAgainst => "hoopsAgainst",
+            Self::NetSf => "netSf",
         }
     }
 }
@@ -76,6 +82,9 @@ pub enum CarryForwardCode {
     HoopsAgainstNotWhole,
     /// Hoops against is below 0.
     HoopsAgainstBelowZero,
+    /// Net SF% is not a whole number held exactly. It has no rule against being below 0, since
+    /// more points can be made against a player than they made.
+    NetSfNotWhole,
 }
 
 impl Code for CarryForwardCode {
@@ -93,6 +102,7 @@ impl Code for CarryForwardCode {
             Self::HoopsForBelowZero => "CarryForward.HoopsForBelowZero",
             Self::HoopsAgainstNotWhole => "CarryForward.HoopsAgainstNotWhole",
             Self::HoopsAgainstBelowZero => "CarryForward.HoopsAgainstBelowZero",
+            Self::NetSfNotWhole => "CarryForward.NetSfNotWhole",
         }
     }
 }
@@ -113,6 +123,8 @@ pub struct CarryForwardCounts {
     pub hoops_for: Option<f64>,
     /// The hoops against, or nothing where nothing is carried forward.
     pub hoops_against: Option<f64>,
+    /// The net SF%, or nothing where nothing is carried forward.
+    pub net_sf: Option<f64>,
 }
 
 impl CarryForwardCounts {
@@ -124,6 +136,7 @@ impl CarryForwardCounts {
             CarryForwardCount::GameLosses => self.game_losses,
             CarryForwardCount::HoopsFor => self.hoops_for,
             CarryForwardCount::HoopsAgainst => self.hoops_against,
+            CarryForwardCount::NetSf => self.net_sf,
         }
     }
 }
@@ -142,8 +155,9 @@ macro_rules! rule {
     };
 }
 
-// A whole number the platform holds exactly, as an order is. Asked a count at a time, in the
-// order the counts are named, so the first count broken is the one refused.
+// A whole number the platform holds exactly, as an order is, and from 0 up but for net SF%.
+// Asked a count at a time, in the order the counts are named, so the first count broken is the
+// one refused.
 static COUNTS: Validator<CarryForwardCounts, CarryForwardCount, CarryForwardCode> = Validator::new(
     &[
         rule!(MatchWins, match_wins, MatchWinsNotWhole, |value| {
@@ -182,6 +196,9 @@ static COUNTS: Validator<CarryForwardCounts, CarryForwardCount, CarryForwardCode
             HoopsAgainstBelowZero,
             |value| value < 0.0
         ),
+        rule!(NetSf, net_sf, NetSfNotWhole, |value| {
+            !is_safe_integer(value)
+        }),
     ],
     &[],
 );
@@ -189,12 +206,13 @@ static COUNTS: Validator<CarryForwardCounts, CarryForwardCount, CarryForwardCode
 /// What a player brings into a competition from play it did not score.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct CarryForward {
-    match_wins: Option<u64>,
-    match_losses: Option<u64>,
-    game_wins: Option<u64>,
-    game_losses: Option<u64>,
-    hoops_for: Option<u64>,
-    hoops_against: Option<u64>,
+    match_wins: Option<i64>,
+    match_losses: Option<i64>,
+    game_wins: Option<i64>,
+    game_losses: Option<i64>,
+    hoops_for: Option<i64>,
+    hoops_against: Option<i64>,
+    net_sf: Option<i64>,
 }
 
 impl CarryForward {
@@ -205,12 +223,13 @@ impl CarryForward {
     /// The first count broken, in the order the counts are named.
     pub fn new(given: CarryForwardCounts) -> Result<Self, ValidationError<CarryForwardCode>> {
         COUNTS.ensure_valid(&given)?;
+        // Signed, every count alike, since net SF% can be below 0 and one type for all seven
+        // keeps `of` one answer; the rules above keep the rest from 0 up.
         #[expect(
             clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "whole numbers from 0 up that are exactly held, or nothing, so they fit"
+            reason = "whole numbers that are exactly held, or nothing, so they fit"
         )]
-        let kept = |count: CarryForwardCount| given.of(count).map(|value| value as u64);
+        let kept = |count: CarryForwardCount| given.of(count).map(|value| value as i64);
         Ok(Self {
             match_wins: kept(CarryForwardCount::MatchWins),
             match_losses: kept(CarryForwardCount::MatchLosses),
@@ -218,6 +237,7 @@ impl CarryForward {
             game_losses: kept(CarryForwardCount::GameLosses),
             hoops_for: kept(CarryForwardCount::HoopsFor),
             hoops_against: kept(CarryForwardCount::HoopsAgainst),
+            net_sf: kept(CarryForwardCount::NetSf),
         })
     }
 
@@ -236,7 +256,7 @@ impl CarryForward {
 
     /// The count `count`, or nothing where nothing is carried forward in it.
     #[must_use]
-    pub fn of(&self, count: CarryForwardCount) -> Option<u64> {
+    pub fn of(&self, count: CarryForwardCount) -> Option<i64> {
         match count {
             CarryForwardCount::MatchWins => self.match_wins,
             CarryForwardCount::MatchLosses => self.match_losses,
@@ -244,6 +264,7 @@ impl CarryForward {
             CarryForwardCount::GameLosses => self.game_losses,
             CarryForwardCount::HoopsFor => self.hoops_for,
             CarryForwardCount::HoopsAgainst => self.hoops_against,
+            CarryForwardCount::NetSf => self.net_sf,
         }
     }
 

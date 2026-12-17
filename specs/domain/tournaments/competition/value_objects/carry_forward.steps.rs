@@ -34,6 +34,7 @@ fn count_called(words: &str) -> CarryForwardCount {
         "game losses" => CarryForwardCount::GameLosses,
         "hoops for" => CarryForwardCount::HoopsFor,
         "hoops against" => CarryForwardCount::HoopsAgainst,
+        "net SF%" => CarryForwardCount::NetSf,
         other => panic!("there is no count called {other}"),
     }
 }
@@ -52,6 +53,7 @@ fn set(counts: &mut CarryForwardCounts, count: CarryForwardCount, value: f64) {
         CarryForwardCount::GameLosses => &mut counts.game_losses,
         CarryForwardCount::HoopsFor => &mut counts.hoops_for,
         CarryForwardCount::HoopsAgainst => &mut counts.hoops_against,
+        CarryForwardCount::NetSf => &mut counts.net_sf,
     };
     *place = Some(value);
 }
@@ -75,7 +77,7 @@ impl Worlds {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(
-    regex = r"^the carry forward is to have (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"
+    regex = r"^the carry forward is to have (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+(?:\.\d+)?)$"
 )]
 fn the_carry_forward_is_to_have(world: &mut Worlds, count: String, value: String) {
     set(
@@ -100,7 +102,7 @@ fn the_carry_forward_is_to_have_no_counts(world: &mut Worlds) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(
-    regex = r"^a carry forward made with (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"
+    regex = r"^a carry forward made with (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+(?:\.\d+)?)$"
 )]
 fn a_carry_forward_made_with(world: &mut Worlds, count: String, value: String) {
     let counts = counts_of(count_called(&count), value.parse().expect("a number"));
@@ -118,7 +120,7 @@ fn a_carry_forward_made_with(world: &mut Worlds, count: String, value: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(
-    regex = r"^another carry forward made with (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"
+    regex = r"^another carry forward made with (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+(?:\.\d+)?)$"
 )]
 fn another_carry_forward_made_with(world: &mut Worlds, count: String, value: String) {
     let counts = counts_of(count_called(&count), value.parse().expect("a number"));
@@ -163,7 +165,7 @@ fn the_carry_forwards_are_compared(world: &mut Worlds) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r"^its (match wins|match losses|game wins|game losses|hoops for|hoops against) are (-?\d+(?:\.\d+)?)$"
+    regex = r"^its (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) are (-?\d+(?:\.\d+)?)$"
 )]
 fn its_count_are(world: &mut Worlds, count: String, value: String) {
     let expected: f64 = value.parse().expect("a number");
@@ -186,7 +188,7 @@ fn its_count_are(world: &mut Worlds, count: String, value: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r"^its (match wins|match losses|game wins|game losses|hoops for|hoops against) are nothing$"
+    regex = r"^its (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) are nothing$"
 )]
 fn its_count_are_nothing(world: &mut Worlds, count: String) {
     assert_eq!(world.carry_forward().of(count_called(&count)), None);
