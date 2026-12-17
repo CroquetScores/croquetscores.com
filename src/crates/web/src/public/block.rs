@@ -44,34 +44,22 @@ pub fn initials_of(name: &str) -> String {
     )
 }
 
-// The words an Advantage block's last total is headed by.
-const NET_SF: &str = "block.netSf";
-
-// Whether a carry forward has a column beside `total`. An Advantage block's net SF% is percentage
-// points, which hoops carried forward count for nothing in (`public_block_of_tournament.feature`),
-// so it has none. The net SF% carried forward is counted in that total, and has no column yet
-// either: the grid is to show it before the Carry Forward dialog lets one be given, and until then
-// nothing of the site gives one.
-fn carried_into(total: &Total) -> bool {
-    total.word != NET_SF
-}
-
 // What of a player's carry forward the grid can show: in an Advantage block, nothing of the hoops,
-// which have no column, so that hoops alone carried forward do not show the group. Nothing of the
-// net SF% either, in any block, until the grid has a column for it.
+// which cannot be added to its percentage points, and anywhere else nothing of the net SF%, which
+// cannot be added to hoops (`public_block_of_tournament.feature`), so that a count that counts for
+// nothing does not show the group on its own.
 fn shown_carried(carried: &Carried, advantage: bool) -> Carried {
-    let shown = Carried {
-        net_sf: None,
-        ..*carried
-    };
     if advantage {
         Carried {
             hoops_for: None,
             hoops_against: None,
-            ..shown
+            ..*carried
         }
     } else {
-        shown
+        Carried {
+            net_sf: None,
+            ..*carried
+        }
     }
 }
 
@@ -100,12 +88,20 @@ fn net(more: Option<i64>, less: Option<i64>) -> Option<i64> {
 // differ the matches are shown before the wins to say why the players are placed as they are.
 // Otherwise matches decide a block before games, and games before hoops, and the totals are in
 // that order. An Advantage block's net hoops are the same sum, of percentage points, and are
-// called so.
+// called so, with the net SF% carried forward beneath them in place of the hoops.
 fn totals_of(best_of: u32, advantage: bool, matches_apart: bool) -> Vec<Total> {
     let net_hoops = Total {
-        word: if advantage { NET_SF } else { "block.netHoops" },
+        word: if advantage {
+            "block.netSf"
+        } else {
+            "block.netHoops"
+        },
         of: |player| player.net_hoops,
-        carried: |carried| net(carried.hoops_for, carried.hoops_against),
+        carried: if advantage {
+            |carried: &Carried| carried.net_sf
+        } else {
+            |carried: &Carried| net(carried.hoops_for, carried.hoops_against)
+        },
     };
     let matches = Total {
         word: "block.matches",
@@ -276,7 +272,6 @@ pub fn grid(asked: &BlockToRead, speaking: &Speaking<'_>, assets: &Assets) -> St
     let carried_headings: Vec<String> = if anybody_carries {
         totals
             .iter()
-            .filter(|total| carried_into(total))
             .map(|total| {
                 let word = say(total.word);
                 format!(
@@ -419,7 +414,6 @@ fn row(
     let carried: Vec<String> = if anybody_carries {
         totals
             .iter()
-            .filter(|total| carried_into(total))
             .map(|total| {
                 format!(
                     r#"                <td class="block-grid-carried"{struck}>{}</td>"#,
