@@ -1,5 +1,43 @@
 # Hva er nytt for turneringsarrangører
 
+## Lansert 2026-12-18
+
+### Turneringen
+
+- **Spillere og konkurranser kan dras i rekkefølge.** På fanene **Spillere** og **Konkurranser** i turneringen, og på fanen **Spillere** i en konkurranse, drar et håndtak i begynnelsen av hver rad den med mus eller finger til et annet sted, i ett trekk, i stedet for et trykk på **Opp** eller **Ned** for hver plass. Slipper du der den begynte, eller trykker på Escape, flyttes ingenting. Håndtaket tilbys der **Opp** og **Ned** er, og de er der fortsatt for tastaturet.
+
+### Spillere
+
+- **Hver verdensrangeringsspiller som tilbys, sier hvilket land de er fra,** slik at to spillere med samme navn kan skilles fra hverandre, og to golf croquet-spillere med samme navn tilbys som to.
+
+- **Et verdensrangeringsnavn følger et navn som er endret til en annen spillers.** Der du endrer en spillers navn til et uten ord felles med navnet de hadde, uansett store og små bokstaver og aksenter, følger verdensrangeringsnavnet med, slik det allerede fulgte en retting av et navn rangeringene ikke kjenner. Det går tilbake når navnet er en retting igjen, og et verdensrangeringsnavn du selv har skrevet, endres aldri.
+
+- **Et verdensrangeringsnavn valgt fra tilbudene er knyttet til den verdensrangeringsspilleren,** slik at når verdensrangeringene gir dem nytt navn, får hver spiller som er knyttet til dem, nytt navn med dem. Fanen **Rangeringer** lister hver omdøping siden gjorde, med navnene før og etter og dagen, slik at en leder som finner et verdensrangeringsnavn endret, kan se hvorfor.
+
+### Konkurranser
+
+- **Fanen Rangeringer begynner med å si hvilke konkurranser rangeringsfilen utelater, og hvorfor:** spilt med handicap, med tillatte uavgjorte resultater, Advantage Golf Croquet, eller ikke krysset av for å telle mot verdensrangeringene. Der ingen utelates, står det «Alle konkurranser er tatt med.» En verdensrangeringsansvarlig, som ikke får se fanen **Konkurranser**, kan nå skille en feil fra et valg.
+
+- **En blokks rutenett viser hva hver spiller har ført videre,** i en gruppe kolonner med overskriften **Overført** mellom spillerkolonnene og totalene, der noen i blokken fører noe videre. Et tall ført videre som 0 vises som 0, og et som aldri er ført videre, er tomt. I en blokk med enkeltpartier der en spiller fører kampseiere videre som ikke er partiseirene, viser rutenettet **Kamper**, **Seiere** og **Nettobuer**.
+
+- **En Advantage-konkurranse fører netto SF% videre, ikke buer.** En bue som føres videre, er ikke et prosentpoeng, så den teller ikke lenger mot netto SF% i en Advantage-blokk eller sveitsisk. Dialogen **Før videre** for en Advantage-konkurranse spør om netto SF% i stedet for buer, som kan være under 0, og rutenettet til en Advantage-blokk viser den under **Netto SF%**. Å lagre dialogen beholder alle tall den ikke spør om.
+
+### Hva publikum ser
+
+- **Navnet på en turnering ruller bort med siden,** på en stripe under den festede grønne linjen, slik at et langt navn ikke lenger tar to eller tre linjer på hver skjerm.
+
+- **På en telefon er veien hjem ved siden av menyknappen,** i den festede linjen.
+
+- **Lesere kan fjerne en turnering fra Dine nylige turneringer,** med krysset på slutten av raden.
+
+- **Spanias regioner er dets autonome samfunn,** der de før var provinser. En turnering som holdes i en provins, hører til den provinsens samfunn.
+
+### Apper
+
+- **En konkurransens spillere og Bye-er kan leses, og settes på en plass.** `GET .../competitions/{competition}/players` lister dem i konkurransens rekkefølge, hver med sin plass talt fra 1. En spiller eller en Bye kan føres inn på en plass og flyttes rett til en med `move?place=n`, slik at en app som lager sin egen utslagning kan sette Bye-ene der trekningen har dem. En turnerings spillere og konkurranser kan flyttes til en plass på samme måte.
+
+- **En turnerings spillere leses i turneringens rekkefølge,** hver med `position`, og en blokks stilling sier hvilken rad i rutenettet hver spiller står i, som `displayOrder`.
+
 ## Lansert 2026-12-14
 
 - **Nettstedet er gjort om fra TypeScript til Rust, for bedre ytelse.**

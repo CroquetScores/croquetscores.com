@@ -1,10 +1,34 @@
 # Wat is nuut
 
-## Vrygestel 2026-12-15
+## Vrygestel 2026-12-18
+
+- **'n Toernooi se naam rol weg met die bladsy.** Dit staan op 'n strook onder die groen balk wat bo-aan die venster vasgepen is, saam met die toernooi se onderskrif, eerder as in die balk, sodat 'n lang naam nie meer twee of drie reëls van elke skerm neem nie. Die balk hou die webwerf se naam, die soektog, die kieslys en jou rekening, en is een ry op elke bladsy. Die soek- en spelersbladsye het hul name ook op die strook.
+
+- **Op 'n foon is die weg huis toe langs die kieslysknoppie.** Die huisie wat na die lys van toernooie lei, was agter die knoppie. Dit is nou ook in die vasgepende balk, waar die skakels agter die knoppie ook is, sodat dit in sig bly soos die bladsy rol.
+
+- **'n Toernooi kan uit Jou onlangse toernooie verwyder word.** Elke ry eindig in 'n kruisie wat daardie toernooi van die lys verwyder en jou filter en sortering behou, sodat een wat per ongeluk oopgemaak is, nie bly staan totdat vyf ander dit wegstoot nie.
+
+- **Die skakel onder die komende toernooie gaan na die jare waarin hulle begin.** Dit het altyd na hierdie jaar gegaan, so laat in die jaar, wanneer die komende toernooie dié van volgende jaar is, het dit na 'n bladsy gelei wat hulle nie lys nie. Daar is nou 'n skakel vir elke jaar waarin die komende toernooie begin, die vroegste eerste.
+
+- **Die soekbladsy en 'n speler se toernooie word op 'n foon gedateer soos die ander lyste.** Datums wat in 'n ander maand loop, breek voor die koppelteken, en 'n jaar anders as hierdie een staan onder die datums, sodat die name meer ruimte kry.
+
+- **'n Blok se rooster wys wat elke speler oorgedra het.** Waar iemand in die blok iets oordra, staan 'n groep kolomme met die kop **Oorgedra** tussen die spelers se kolomme en die totale, wat hou wat in elke totaal oorgedra is, sodat 'n totaal minus wat oorgedra is, is wat gespeel is. Die oordrag van 'n onttrekte speler is deurgehaal, soos hul spelle.
+
+- **'n Blok van enkelspelle wys wedstryde sowel as oorwinnings waar die twee verskil.** Sy plekke tel wedstrydoorwinnings, ook die oorgedragte, so waar 'n speler wedstrydoorwinnings oordra wat nie hul speloorwinnings is nie, gee die rooster **Wedstryde**, **Oorwinnings** en **Netto hoepels**, en sê hoekom 'n speler waar hulle is, geplaas word.
+
+- **'n Advantage-kompetisie tel netto SF% wat oorgedra is, en nie hoepels nie.** 'n Hoepel wat oorgedra is, is nie 'n persentasiepunt nie, so dit tel nie meer na 'n speler se netto SF% in 'n Advantage-blok of Switsers nie. Netto SF% kan eerder oorgedra word, en 'n Advantage-blok se rooster wys dit onder **Netto SF%**.
+
+- **Spanje se streke is sy outonome gemeenskappe,** waar hulle voorheen provinsies was, want Spaanse croquet word volgens gemeenskap georganiseer. 'n Toernooi wat in 'n provinsie gehou word, is in daardie provinsie se gemeenskap.
 
 ### Vir toepassingontwikkelaars
 
 - **'n Blok se stand sê in watter ry van sy rooster elke speler is,** as `displayOrder`, die eerste synde 1, sodat 'n toepassing sy spelers kan uitlê soos die blok se bladsy doen. Die stand is steeds in die volgorde van die plekke.
+
+- **'n Toernooi se spelers word in die toernooi se eie volgorde gelys,** elk met `position`, hul plek onder die spelers wat in gebruik is, van 1 af getel. Hulle is voorheen op naam gelys.
+
+- **'n Kompetisie se spelers en byes kan gelees word** by `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, in die kompetisie se volgorde, elk met sy plek van 1 af getel. 'n Speler of 'n bye kan op 'n plek ingevoer word, en reguit na een geskuif word met `move?place=n`, sodat 'n toepassing die byes kan sit waar sy uitklopskema hulle het. 'n Toernooi se spelers en kompetisies kan op dieselfde manier na 'n plek geskuif word.
+
+- **'n Sport wat die webwerf nie aanbied nie, word as onbekend geweier.** Om croquetscores.com vir `sport=gb` te vra, of gateballscores.com vir `sport=ac`, is met 500 beantwoord. Dit word nou met 400 en `Tournaments.SportUnknown` beantwoord.
 
 ## Vrygestel 2026-12-14
 

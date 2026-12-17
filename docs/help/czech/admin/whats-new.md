@@ -1,5 +1,43 @@
 # Novinky pro organizátory turnajů
 
+## Vydáno 2026-12-18
+
+### Turnaj
+
+- **Hráče a soutěže lze přetáhnout do pořadí.** Na záložkách **Hráči** a **Soutěže** turnaje a na záložce **Hráči** soutěže úchyt na začátku každého řádku přetáhne hráče nebo soutěž myší nebo prstem na jiné místo jedním tahem, místo stisknutí **Nahoru** nebo **Dolů** pro každé místo. Pustíte-li ho tam, kde začal, nebo stisknete Esc, nic se nepřesune. Úchyt se nabízí všude, kde jsou **Nahoru** a **Dolů**, a ty zůstávají pro klávesnici.
+
+### Hráči
+
+- **Každý nabízený hráč světového žebříčku uvádí zemi, ze které je,** takže dva hráči stejného jména se dají rozlišit, a dva hráči golf croquetu stejného jména jsou nabídnuti jako dva.
+
+- **Jméno ve světovém žebříčku sleduje jméno změněné na jiné.** Když změníte jméno hráče na jiné, které s tím původním nemá společné žádné slovo, bez ohledu na velikost písmen a diakritiku, jméno ve světovém žebříčku ho sleduje, jako už sledovalo opravu jména, které žebříčky neznají. Vrátí se, jakmile je jméno zase opravou, a jméno ve světovém žebříčku, které jste zadali sami, se nikdy nemění.
+
+- **Jméno ve světovém žebříčku vybrané z nabídek je navázáno na tohoto hráče světového žebříčku,** takže když ho žebříčky přejmenují, přejmenuje se s ním každý hráč k němu navázaný. Záložka **Žebříčky** vypisuje každé přejmenování, které web provedl, se jmény před a po a dnem, takže správce, který uvidí změněné jméno ve světovém žebříčku, může zjistit proč.
+
+### Soutěže
+
+- **Záložka Žebříčky začíná tím, že řekne, které soutěže soubor žebříčku vynechává, a proč:** hrané s handicapem, s povolenými remízami, Advantage Golf Croquet, nebo neoznačené jako počítané do světových žebříčků. Kde se nic nevynechává, píše "Všechny soutěže jsou zahrnuty." Správce světového žebříčku, kterému se záložka **Soutěže** nezobrazuje, nyní pozná chybu od volby.
+
+- **Rozpis bloku ukazuje, co každý hráč převedl,** ve skupině sloupců s nadpisem **Převedeno** mezi sloupci hráčů a součty, kde kdokoli v bloku něco převádí. Počet převedený jako 0 se ukáže jako 0 a ten, který nikdy převeden nebyl, je prázdný. V bloku jednotlivých her, kde hráč převádí výhry v zápasech, které nejsou jeho výhrami ve hrách, rozpis ukazuje **Zápasy**, **Výhry** a **Rozdíl branek**.
+
+- **Soutěž Advantage převádí rozdíl SF%, ne branky.** Dialog **Převést výsledky** soutěže Advantage se ptá na rozdíl SF% místo branek, který může být pod 0, a rozpis bloku Advantage ho ukazuje pod **Rozdíl SF%**. Uložení dialogu zachová každý počet, na který se neptá.
+
+### Co vidí veřejnost
+
+- **Název turnaje se posouvá pryč spolu se stránkou,** na pruhu pod připnutou zelenou lištou, takže dlouhý název už nezabírá dva nebo tři řádky každé obrazovky.
+
+- **Na telefonu je cesta domů vedle tlačítka menu,** v připnuté liště.
+
+- **Čtenáři mohou odebrat turnaj z části Vaše nedávné turnaje,** křížkem na konci jeho řádku.
+
+- **Regiony Španělska jsou jeho autonomní společenství,** kde dříve byly provincie. Turnaj konaný v provincii je ve společenství té provincie.
+
+### Aplikace
+
+- **Hráče a byes soutěže lze číst a zařadit na místo.** `GET .../competitions/{competition}/players` je vypisuje v pořadí soutěže, každého s místem počítaným od 1. Hráč nebo bye lze zadat na místo a přesunout přímo na něj pomocí `move?place=n`, takže aplikace, která si dělá vlastní vyřazovací rozpis, může dát byes tam, kde je rozpis má. Hráče a soutěže turnaje lze přesunout na místo stejným způsobem.
+
+- **Hráči turnaje se čtou v pořadí turnaje,** každý s `position`, a rozpis bloku říká, ve kterém řádku jeho tabulky je každý hráč, jako `displayOrder`.
+
 ## Vydáno 2026-12-14
 
 - **Web byl převeden z TypeScriptu do Rustu kvůli lepšímu výkonu.**

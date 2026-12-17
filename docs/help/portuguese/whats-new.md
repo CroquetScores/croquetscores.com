@@ -1,10 +1,34 @@
 # Novidades
 
-## Lançado em 2026-12-15
+## Lançado em 2026-12-18
+
+- **O nome de um torneio desliza com a página.** Fica numa faixa por baixo da barra verde fixada no topo da janela, com o subtítulo do torneio, e não na barra, de modo que um nome longo deixa de ocupar duas ou três linhas em cada ecrã. A barra tem o nome do site, a pesquisa, o menu e a sua conta, e é uma só linha em todas as páginas. As páginas da pesquisa e dos jogadores também têm os seus nomes na faixa.
+
+- **No telemóvel, o caminho para casa fica ao lado do botão do menu.** O ícone de casa que leva à lista de torneios ficava atrás do botão. Agora fica também na barra fixada, onde quer que as ligações estejam atrás do botão, para continuar visível enquanto a página desliza.
+
+- **Pode retirar um torneio de Os seus torneios recentes.** Cada linha termina com uma cruz que retira esse torneio da lista, mantendo o seu filtro e a ordenação, de modo que um aberto por engano deixa de ficar até que cinco outros o empurrem para fora.
+
+- **A ligação por baixo dos próximos torneios vai para os anos em que começam.** Ia sempre para este ano, por isso, no fim do ano, quando os próximos torneios são do ano seguinte, levava a uma página que não os listava. Há agora uma ligação para cada ano em que os próximos torneios começam, o mais cedo primeiro.
+
+- **Os torneios da pesquisa e de um jogador têm as datas como as outras listas no telemóvel.** As datas que passam para outro mês quebram antes do hífen, e um ano que não seja este fica por baixo das datas, para que os nomes tenham mais espaço.
+
+- **A grelha de um bloco mostra o que cada jogador transportou.** Onde alguém do bloco transporta algo, um grupo de colunas com o cabeçalho **Transportado** fica entre as colunas dos jogadores e os totais, com o que é transportado para cada total, de modo que um total menos o que é transportado é o que foi jogado. O transporte de um jogador que desistiu fica riscado, como os seus jogos.
+
+- **Um bloco de jogos individuais mostra partidas além de vitórias quando as duas diferem.** As suas classificações contam as vitórias por partidas, incluindo as transportadas, por isso, onde um jogador transporta vitórias por partidas diferentes das vitórias em jogos, a grelha mostra **Partidas**, **Vitórias** e **Saldo de arcos**, e diz porque é que um jogador está onde está.
+
+- **Uma competição Advantage conta o SF% líquido transportado, e não os arcos.** Um arco transportado não é um ponto percentual, por isso deixa de contar para o saldo de SF% de um bloco Advantage ou suíço. O saldo de SF% pode ser transportado em vez disso, e a grelha de um bloco Advantage mostra-o por baixo de **Saldo de SF%**.
+
+- **As regiões da Espanha são as suas comunidades autónomas,** onde antes eram províncias, já que o croquet espanhol é organizado por comunidade. Um torneio realizado numa província fica na comunidade dessa província.
 
 ### Para desenvolvedores de aplicativos
 
 - **A classificação de um bloco diz em que linha da sua grelha está cada jogador,** como `displayOrder`, sendo a primeira 1, para que um aplicativo possa dispor os jogadores como a página do bloco. A classificação continua na ordem das posições.
+
+- **Os jogadores de um torneio são listados na ordem do próprio torneio,** cada um com `position`, a sua posição entre os jogadores em uso, contada a partir de 1. Antes eram listados por nome.
+
+- **Os jogadores e os byes de uma competição podem ser lidos** em `/api/v1/tournaments/{tournament}/competitions/{competition}/players`, na ordem da competição, cada um com a sua posição contada a partir de 1. Um jogador ou um bye pode ser inserido numa posição e movido diretamente para uma com `move?place=n`, para que um aplicativo possa pôr os byes de um mata-mata onde o seu sorteio os tem. Os jogadores e as competições de um torneio podem ser movidos para uma posição da mesma forma.
+
+- **Um esporte que o site não oferece é recusado como desconhecido.** Pedir a croquetscores.com `sport=gb`, ou a gateballscores.com `sport=ac`, recebia a resposta 500. Agora recebe 400 com `Tournaments.SportUnknown`.
 
 ## Lançado em 2026-12-14
 

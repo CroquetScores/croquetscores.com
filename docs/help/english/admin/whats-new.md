@@ -1,5 +1,43 @@
 # What's new for Tournament Managers
 
+## Released 2026-12-18
+
+### The tournament
+
+- **Players and competitions can be dragged into order.** On the tournament's **Players** and **Competitions** tabs, and on a competition's **Players** tab, a handle at the start of each row drags it with a mouse or a finger into another place, in one move, rather than a press of **Up** or **Down** for each place. Letting go where it began, or pressing Escape, moves nothing. The handle is offered wherever **Up** and **Down** are, and they are still there for the keyboard.
+
+### Players
+
+- **Each world ranking player offered says the country they are from,** so two players of one name can be told apart, and two golf croquet players of one name are offered as two.
+
+- **A world ranking name follows a name changed to another player's.** Where you change a player's name to one with no word in common with the name they had, whatever the case and accents, the world ranking name follows it, as it already followed a correction of a name the rankings do not know. It goes back once the name is a correction again, and a world ranking name you have typed in yourself is never changed.
+
+- **A world ranking name chosen from the offers is tied to that world ranking player,** so that when the world rankings rename them, every player tied to them is renamed with them. The **Rankings** tab lists each rename the site made, with the names before and after and the day, so a manager who finds a world ranking name changed can see why.
+
+### Competitions
+
+- **The Rankings tab begins by saying which competitions the rankings file leaves out, and why:** played under handicap, allowing drawn results, Advantage Golf Croquet, or not ticked to count towards the world rankings. Where none is left out it says "All competitions are included." A world ranking officer, who is not shown the **Competitions** tab, can now tell a mistake from a choice.
+
+- **A block's grid shows what each player carried forward,** in a group of columns headed **Carry Forward** between the players' columns and the totals, wherever anybody in the block carries something forward. A count carried as 0 shows as 0, and one never carried is blank. In a block of single games where a player carries forward match wins other than their game wins, the grid gives **Matches**, **Wins** and **Net Hoops**.
+
+- **An Advantage competition carries forward net SF%, and not hoops.** A hoop carried forward is not a percentage point, so it no longer counts towards net SF% in an Advantage block or Swiss. The **Carry Forward** dialog of an Advantage competition asks for net SF% in place of hoops, which may be below 0, and an Advantage block's grid shows it beneath **Net SF%**. Saving the dialog keeps any count it does not ask for.
+
+### What the public sees
+
+- **A tournament's name scrolls away with the page,** on a strip beneath the pinned green bar, so a long name no longer takes two or three lines of every screen.
+
+- **On a phone the way home is beside the menu button,** in the pinned bar.
+
+- **Readers can take a tournament off Your Recent Tournaments,** by the cross at the end of its row.
+
+- **Spain's regions are its autonomous communities,** where they were its provinces. A tournament held in a province is in that province's community.
+
+### Apps
+
+- **A competition's players and byes can be read, and put in a place.** `GET .../competitions/{competition}/players` lists them in the competition's order, each with its place counted from 1. A player or a bye can be entered at a place, and moved straight to one with `move?place=n`, so an app making its own knockout draw can put the byes where the draw has them. A tournament's players and competitions can be moved to a place in the same way.
+
+- **A tournament's players are read in the tournament's order,** each with `position`, and a block's standings say the row of its grid each player is in, as `displayOrder`.
+
 ## Released 2026-12-14
 
 - **The site has been converted from TypeScript to Rust, for better performance.**

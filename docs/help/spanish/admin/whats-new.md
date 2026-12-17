@@ -1,5 +1,43 @@
 # Novedades para los gestores de torneo
 
+## Publicado el 2026-12-18
+
+### El torneo
+
+- **Los jugadores y las competiciones se pueden arrastrar para ponerlos en orden.** En las pestañas **Jugadores** y **Competiciones** del torneo, y en la pestaña **Jugadores** de una competición, un asa al inicio de cada fila la arrastra con el ratón o con el dedo a otro puesto, en un solo movimiento, en lugar de pulsar **Subir** o **Bajar** por cada puesto. Soltarla donde empezó, o pulsar Escape, no mueve nada. El asa aparece donde están **Subir** y **Bajar**, y estos siguen ahí para el teclado.
+
+### Jugadores
+
+- **Cada jugador del ranking mundial que se ofrece dice de qué país es,** para que dos jugadores con el mismo nombre se distingan, y dos jugadores de croquet golf con el mismo nombre se ofrecen como dos.
+
+- **Un nombre del ranking mundial sigue a un nombre cambiado por el de otro jugador.** Cuando cambias el nombre de un jugador por uno que no comparte ninguna palabra con el que tenía, sin importar mayúsculas ni acentos, el nombre del ranking mundial lo sigue, como ya seguía la corrección de un nombre que los rankings no conocen. Vuelve atrás una vez que el nombre vuelve a ser una corrección, y un nombre del ranking mundial que hayas escrito tú nunca se cambia.
+
+- **Un nombre del ranking mundial elegido de las ofertas queda ligado a ese jugador del ranking mundial,** de modo que cuando los rankings mundiales lo renombran, todos los jugadores ligados a él se renombran con él. La pestaña **Rankings** enumera cada cambio de nombre que hizo el sitio, con los nombres antes y después y el día, para que un gestor que encuentre un nombre del ranking mundial cambiado vea por qué.
+
+### Competiciones
+
+- **La pestaña Rankings empieza diciendo qué competiciones deja fuera el archivo de rankings, y por qué:** las que se juegan con hándicap, las que permiten resultados empatados, las Advantage Golf Croquet, o las que no están marcadas para contar en el ranking mundial. Cuando no se deja ninguna fuera, dice "Se incluyen todas las competiciones." Un responsable del ranking mundial, al que no se le muestra la pestaña **Competiciones**, ahora puede distinguir un error de una decisión.
+
+- **La cuadrícula de un bloque muestra lo que cada jugador trasladó,** en un grupo de columnas con el título **Trasladado** entre las columnas de los jugadores y los totales, siempre que alguien del bloque traslade algo. Un recuento trasladado como 0 se muestra como 0, y uno que nunca se trasladó queda en blanco. En un bloque de partidas sueltas donde un jugador traslada victorias de partido distintas de sus victorias de partida, la cuadrícula muestra **Partidos**, **Victorias** y **Aros netos**.
+
+- **Una competición Advantage traslada el SF% neto, y no los aros.** Un aro trasladado no es un punto porcentual, así que ya no cuenta para el SF% neto de un bloque Advantage ni de un suizo. El cuadro de **Trasladado** de una competición Advantage pide el SF% neto en lugar de los aros, que puede ser inferior a 0, y la cuadrícula de un bloque Advantage lo muestra bajo **SF% neto**. Guardar el cuadro conserva los recuentos que no pide.
+
+### Lo que ve el público
+
+- **El nombre de un torneo se desplaza con la página,** en una franja bajo la barra verde fijada, así que un nombre largo ya no ocupa dos o tres líneas de cada pantalla.
+
+- **En un teléfono, el icono de casa que lleva a la lista de torneos está junto al botón del menú,** en la barra fijada.
+
+- **Los lectores pueden quitar un torneo de Tus torneos recientes,** con la cruz al final de su fila.
+
+- **Las regiones de España son sus comunidades autónomas,** donde antes eran sus provincias. Un torneo celebrado en una provincia está en la comunidad de esa provincia.
+
+### Aplicaciones
+
+- **Se pueden leer los jugadores y los byes de una competición, y colocarlos en un puesto.** `GET .../competitions/{competition}/players` los enumera en el orden de la competición, cada uno con su puesto contado desde 1. Un jugador o un bye puede introducirse en un puesto, y pasarse directamente a otro con `move?place=n`, de modo que una aplicación que hace su propio cuadro de eliminatoria pueda poner los byes donde los tiene el cuadro. Los jugadores y las competiciones de un torneo pueden moverse a un puesto de la misma manera.
+
+- **Los jugadores de un torneo se leen en el orden del torneo,** cada uno con `position`, y la clasificación de un bloque dice en qué fila de su cuadrícula está cada jugador, como `displayOrder`.
+
 ## Publicado el 2026-12-14
 
 - **El sitio se ha convertido de TypeScript a Rust, para un mejor rendimiento.**
