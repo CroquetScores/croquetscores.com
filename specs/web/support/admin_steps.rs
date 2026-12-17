@@ -473,6 +473,7 @@ fn count_named(words: &str) -> &'static str {
         "game losses" => "gameLosses",
         "hoops for" => "hoopsFor",
         "hoops against" => "hoopsAgainst",
+        "net SF%" => "netSf",
         _ => "",
     }
 }
@@ -485,7 +486,7 @@ fn number(value: &str) -> Number {
 }
 
 #[given(
-    regex = r#"^"([^"]*)" has given the player "([^"]*)" in "([^"]*)" of "([^"]*)" a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?\d+(?:\.\d+)?)$"#
+    regex = r#"^"([^"]*)" has given the player "([^"]*)" in "([^"]*)" of "([^"]*)" a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+(?:\.\d+)?)$"#
 )]
 async fn has_given_a_carry_forward(
     world: &mut WebWorld,
@@ -497,9 +498,9 @@ async fn has_given_a_carry_forward(
     value: String,
 ) {
     let found = surely(player_in(world, &tournament, &competition, &player).await);
-    // The dialog opens on the carry forward as it is and Save keeps all six, so a count given in
-    // one step is kept beside those given before it, as a manager who opened the dialog again
-    // would keep them.
+    // Every count kept is said again, so a count given in one step is kept beside those given
+    // before it, as a manager who opened the dialog again would keep the six it asks for. Net SF%
+    // is kept the same way here, through the test control; the dialog does not send it back yet.
     let mut counts: Map<String, Value> =
         surely(carried_by(world, &player, &competition, &tournament).await)
             .into_iter()

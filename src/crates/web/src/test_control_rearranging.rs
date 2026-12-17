@@ -238,7 +238,8 @@ fn team_player_said(said: &Value) -> TeamPlayerRequest {
 }
 
 // What a player carries forward as `{"counts": {"matchWins": 3, …}}` says it, each count by the
-// name the dialog gives it, and nothing carried of a count it does not name.
+// name the dialog gives it, and net SF%, which the dialog does not ask for yet, as `netSf`, the
+// name the domain gives it. Nothing is carried of a count it does not name.
 fn counts_said(said: &Value) -> CarryForwardCounts {
     let counts = said.get("counts").unwrap_or(&Value::Null);
     let count = |count: CarryForwardCount| counts.get(count.name()).and_then(Value::as_f64);
@@ -249,8 +250,7 @@ fn counts_said(said: &Value) -> CarryForwardCounts {
         game_losses: count(CarryForwardCount::GameLosses),
         hoops_for: count(CarryForwardCount::HoopsFor),
         hoops_against: count(CarryForwardCount::HoopsAgainst),
-        // As the site's API reads a carry forward, which does not read net SF% yet.
-        net_sf: None,
+        net_sf: count(CarryForwardCount::NetSf),
     }
 }
 
