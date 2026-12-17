@@ -396,7 +396,7 @@ fn net_hoops(world: &mut Accounts, name: String, count: i64) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r#"^the player of the block "([^"]*)" is answered as carrying forward (\d+|no) (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
+    regex = r#"^the player of the block "([^"]*)" is answered as carrying forward (-?\d+|no) (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"#
 )]
 fn carrying_forward(world: &mut Accounts, name: String, carried: String, count: String) {
     let given = world.player_of_the_block(&name).carried;
@@ -406,7 +406,9 @@ fn carrying_forward(world: &mut Accounts, name: String, carried: String, count: 
         "game wins" => given.game_wins,
         "game losses" => given.game_losses,
         "hoops for" => given.hoops_for,
-        _ => given.hoops_against,
+        "hoops against" => given.hoops_against,
+        "net SF%" => given.net_sf,
+        other => panic!("{other} is not a count a carry forward has"),
     };
     let wanted = (carried != "no").then(|| carried.parse::<i64>().expect("a whole number"));
     assert_eq!(answered, wanted);

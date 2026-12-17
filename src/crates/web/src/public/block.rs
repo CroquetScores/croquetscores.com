@@ -48,23 +48,30 @@ pub fn initials_of(name: &str) -> String {
 const NET_SF: &str = "block.netSf";
 
 // Whether a carry forward has a column beside `total`. An Advantage block's net SF% is percentage
-// points, which no count of a carry forward adds to: hoops carried forward count for nothing in it
-// (`public_block_of_tournament.feature`), so it has none.
+// points, which hoops carried forward count for nothing in (`public_block_of_tournament.feature`),
+// so it has none. The net SF% carried forward is counted in that total, and has no column yet
+// either: the grid is to show it before the Carry Forward dialog lets one be given, and until then
+// nothing of the site gives one.
 fn carried_into(total: &Total) -> bool {
     total.word != NET_SF
 }
 
 // What of a player's carry forward the grid can show: in an Advantage block, nothing of the hoops,
-// which have no column, so that hoops alone carried forward do not show the group.
+// which have no column, so that hoops alone carried forward do not show the group. Nothing of the
+// net SF% either, in any block, until the grid has a column for it.
 fn shown_carried(carried: &Carried, advantage: bool) -> Carried {
+    let shown = Carried {
+        net_sf: None,
+        ..*carried
+    };
     if advantage {
         Carried {
             hoops_for: None,
             hoops_against: None,
-            ..*carried
+            ..shown
         }
     } else {
-        *carried
+        shown
     }
 }
 

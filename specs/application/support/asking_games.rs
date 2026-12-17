@@ -1042,9 +1042,9 @@ async fn moved(world: &mut Accounts, name: String, direction: String) {
 /// Otherwise never in practice: only where `Competition::change_carry_forward` does, and it says
 /// why it does not.
 #[given(
-    regex = r#"^"([^"]*)" has been given a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against) of (\d+)$"#
+    regex = r#"^"([^"]*)" has been given a carry forward of (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?\d+)$"#
 )]
-async fn carried_forward(world: &mut Accounts, name: String, what: String, count: u32) {
+async fn carried_forward(world: &mut Accounts, name: String, what: String, count: i32) {
     let by = world.first_manager().await;
     let count = Some(f64::from(count));
     let mut counts = CarryForwardCounts::default();
@@ -1054,7 +1054,9 @@ async fn carried_forward(world: &mut Accounts, name: String, what: String, count
         "game wins" => counts.game_wins = count,
         "game losses" => counts.game_losses = count,
         "hoops for" => counts.hoops_for = count,
-        _ => counts.hoops_against = count,
+        "hoops against" => counts.hoops_against = count,
+        "net SF%" => counts.net_sf = count,
+        other => panic!("{other} is not a count a carry forward has"),
     }
     world
         .change_the_competition(|competition, told, at, tournament| {

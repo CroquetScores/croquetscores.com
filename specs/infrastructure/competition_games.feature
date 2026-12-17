@@ -229,6 +229,11 @@ Feature: The games of a competition, kept for the API
       When the players of "Block A" of "Spring Open" are read back
       Then the player "Alex Another" is kept carrying forward 2 match wins
 
+    Scenario: A player is kept with the net SF% they carry forward
+      Given the player "Alex Another" in "Block A" of "Spring Open" carries forward -30 net SF%
+      When the players of "Block A" of "Spring Open" are read back
+      Then the player "Alex Another" is kept carrying forward -30 net SF%
+
     Scenario: A count not carried is kept as nothing
       Given the player "Alex Another" in "Block A" of "Spring Open" carries forward 2 match wins
       When the players of "Block A" of "Spring Open" are read back

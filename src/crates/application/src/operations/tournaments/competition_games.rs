@@ -67,6 +67,8 @@ pub struct Carried {
     pub hoops_for: Option<i64>,
     /// Hoops scored against them.
     pub hoops_against: Option<i64>,
+    /// Their net SF%, which can be below 0.
+    pub net_sf: Option<i64>,
 }
 
 /// What a player carries forward as the totals count it, 0 in a count never carried.
@@ -84,6 +86,8 @@ pub struct Counted {
     pub hoops_for: i64,
     /// Hoops scored against them.
     pub hoops_against: i64,
+    /// Percentage points, 0 in a competition not played as Advantage.
+    pub net_sf: i64,
 }
 
 impl Carried {
@@ -97,6 +101,7 @@ impl Carried {
             self.game_losses,
             self.hoops_for,
             self.hoops_against,
+            self.net_sf,
         ]
         .iter()
         .any(Option::is_some)
@@ -105,8 +110,10 @@ impl Carried {
     /// Each count as the totals of a competition count it, `advantage` saying whether it is played
     /// as Advantage Golf Croquet. Its net hoops are percentage points, and a hoop carried forward
     /// is worth however many points a target the carry forward does not say makes it, so there
-    /// the hoops count for nothing (`public_block_of_tournament.feature`). They are kept all the
-    /// same, and count again in a competition no longer played as Advantage.
+    /// the hoops count for nothing and the net SF% carried forward counts in their place
+    /// (`public_block_of_tournament.feature`). Anywhere else it is the other way about, since
+    /// percentage points cannot be added to hoops. Both are kept all the same, and count again
+    /// should the competition change what it is played as.
     #[must_use]
     pub fn counted(&self, advantage: bool) -> Counted {
         let hoops = |count: Option<i64>| if advantage { 0 } else { count.unwrap_or(0) };
@@ -117,6 +124,11 @@ impl Carried {
             game_losses: self.game_losses.unwrap_or(0),
             hoops_for: hoops(self.hoops_for),
             hoops_against: hoops(self.hoops_against),
+            net_sf: if advantage {
+                self.net_sf.unwrap_or(0)
+            } else {
+                0
+            },
         }
     }
 }

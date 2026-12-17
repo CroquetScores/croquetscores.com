@@ -17,7 +17,7 @@ pub struct StandingOfSwiss {
     /// Games won, with the game wins they carry forward.
     pub games_won: i64,
     /// Points scored less points scored against, with the hoops for and against they carry
-    /// forward, except in a Swiss played as Advantage.
+    /// forward, or in a Swiss played as Advantage, the net SF% they carry forward.
     pub net_hoops: i64,
 }
 
@@ -26,7 +26,8 @@ pub struct StandingOfSwiss {
 /// has played no game has no share, and comes after every player who has, since nothing yet says
 /// where they stand; a player who has withdrawn comes after everybody who has not. Nobody shares a
 /// place in a Swiss: the order is the places. A Swiss played as Advantage, as `advantage` says,
-/// counts no hoops carried forward (`Carried::counted`).
+/// counts the net SF% carried forward and no hoops, and any other Swiss the hoops and no net SF%
+/// (`Carried::counted`).
 ///
 /// # Errors
 ///
@@ -65,7 +66,7 @@ pub fn stand_swiss(
                 .filter(|game| !game.drawn && game.winner == entry.id)
                 .count() as i64
                 + carried.game_wins,
-            net_hoops: margins + carried.hoops_for - carried.hoops_against,
+            net_hoops: margins + carried.hoops_for - carried.hoops_against + carried.net_sf,
         });
     }
     // Compared as fractions, by multiplying across, so that two equal shares are equal however
