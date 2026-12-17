@@ -135,8 +135,18 @@ Feature: Keeping the world ranking players in Postgres
     tournaments whose players are tied to them follow the rename
     (`application/operations/world_rankings/import_world_ranking_players.feature`),
     so keeping a list says which of its players it renamed, by the identifier
-    of the site's own, with the name they now have. A player kept before under
-    the same name is not renamed, nor is a player kept for the first time.
+    of the site's own, with the name they now have and the name they had. A
+    player kept before under the same name is not renamed, nor is a player kept
+    for the first time.
+
+    It also says, of each player renamed, which players of tournaments, and of
+    their teams, were kept with that player's id, tied or not, since those are
+    the players the rankings knew by name as the one renamed, and they follow
+    the rename too. It is said as they were before the list was kept: keeping
+    it looks for the id of every tournament player again by the name they are
+    known by (below), and the old name finds nobody once the rankings have
+    renamed them, so afterwards they are kept with no id until their tournament
+    follows the rename, when they are looked for by the new name.
 
     Scenario: A player given under another name is said to be renamed
       Given the association croquet player 3 called "Keith Aiton" has been given
@@ -156,6 +166,42 @@ Feature: Keeping the world ranking players in Postgres
       Given the golf croquet player 7 called "Bill Arliss" has been given
       When the golf croquet player 7 called "Bill Arlis" is given
       Then the keeping says the golf croquet player 7 was renamed "Bill Arlis"
+
+    Scenario: A player renamed is said with the name they had
+      Given the association croquet player 3 called "Keith Aiton" has been given
+      When the association croquet player 3 called "Keith Aitken" is given
+      Then the keeping says the association croquet player 3 was called "Keith Aiton"
+
+    Scenario: A player renamed is said with the tournament players kept with their id
+      Given a player "Keith Aiton" of a tournament of the sport "ac" played in "au"
+      And the association croquet player 3 called "Keith Aiton" has been given
+      When the association croquet player 3 called "Keith Aitken" is given
+      Then the keeping says the tournament player "Keith Aiton" was kept with the id of the association croquet player 3
+
+    Scenario: A player renamed is said with the team players kept with their id
+      Given a player "Keith Aiton" of a team of a tournament of the sport "ac" played in "au"
+      And the association croquet player 3 called "Keith Aiton" has been given
+      When the association croquet player 3 called "Keith Aitken" is given
+      Then the keeping says the tournament player "Keith Aiton" was kept with the id of the association croquet player 3
+
+    Scenario: A golf croquet player renamed is said with the tournament players kept with their id
+      Given a player "Bill Arliss" of a tournament of the sport "gc" played in "england"
+      And the golf croquet player 7 called "Bill Arliss" from "england" has been given
+      When the golf croquet player 7 called "Bill Arlis" from "england" is given
+      Then the keeping says the tournament player "Bill Arliss" was kept with the id of the golf croquet player 7
+
+    Scenario: A tournament player kept with another player's id is not said
+      Given a player "Bill Aldridge" of a tournament of the sport "ac" played in "au"
+      And the association croquet player 3 called "Keith Aiton" has been given
+      And the association croquet player 4 called "Bill Aldridge" has been given
+      When the association croquet player 3 called "Keith Aitken" is given
+      Then the keeping says no tournament player was kept with the id of the association croquet player 3
+
+    Scenario: A tournament player known by the old name is kept with no id once the list is kept
+      Given a player "Keith Aiton" of a tournament of the sport "ac" played in "au"
+      And the association croquet player 3 called "Keith Aiton" has been given
+      When the association croquet player 3 called "Keith Aitken" is given
+      Then the tournament player "Keith Aiton" is kept with no world ranking id
 
   Rule: A name is kept for one association croquet player only
 

@@ -267,6 +267,29 @@ impl TeamPlayer {
             return Err(TeamPlayerError::Player(TeamPlayerCode::Anonymised));
         }
         self.ensure_in_use()?;
+        self.updated(details)
+    }
+
+    /// The same player, as `details` describe them, where the site follows the rankings' rename
+    /// rather than a manager changing them: archived or not, and left so, since a player the
+    /// rankings knew by name and no tie finds again would otherwise lose them for good
+    /// (`follow_team_player_world_ranking_rename.feature`).
+    ///
+    /// # Errors
+    ///
+    /// `TeamPlayer.Anonymised` for an anonymised player, since an update says their name again;
+    /// and otherwise the first rule the details break.
+    pub fn following_the_rankings(
+        &self,
+        details: &TeamPlayerDetails<'_>,
+    ) -> Result<Self, TeamPlayerError> {
+        if self.anonymised {
+            return Err(TeamPlayerError::Player(TeamPlayerCode::Anonymised));
+        }
+        self.updated(details)
+    }
+
+    fn updated(&self, details: &TeamPlayerDetails<'_>) -> Result<Self, TeamPlayerError> {
         let named = Self::named_of(details)?;
         Ok(Self {
             id: self.id.clone(),
@@ -275,7 +298,7 @@ impl TeamPlayer {
             world_ranking_player_id: world_ranking_player_id_of(details.world_ranking_player_id),
             slug: self.slug.clone(),
             order: self.order,
-            archived: false,
+            archived: self.archived,
             anonymised: false,
         })
     }

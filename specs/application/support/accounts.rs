@@ -1031,6 +1031,16 @@ pub trait KeepsWorldRankings: Send + Sync {
     /// Implementations may panic where the database cannot be reached or does not take the change,
     /// or where no tournament's player is tied to them.
     async fn tie_an_unreadable_tournament_to(&self, name: &str);
+
+    /// The name of the world ranking player, of either sport, that the tournament player whose id
+    /// is `player` is kept with in the read models of the tournaments' players, or nothing where
+    /// they are kept with none.
+    ///
+    /// # Panics
+    ///
+    /// Implementations may panic where the database cannot be reached or does not take the query,
+    /// or where no tournament player has that id.
+    async fn known_as(&self, player: &str) -> Option<String>;
 }
 
 /// The world rankings', in `support/world_rankings.rs` and beside it.

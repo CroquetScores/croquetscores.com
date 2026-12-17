@@ -9,13 +9,30 @@ use crate::failure::Failure;
 use crate::world_ranking_lists::{ListedPlayer, WorldRankingSport};
 
 /// A world ranking player a list kept gave another name: by the site's own identifier for them,
-/// which a renaming keeps, with the name they now have.
+/// which a renaming keeps, with the name they now have, the name they had, and the players of
+/// tournaments the rankings knew by name as them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RenamedWorldRankingPlayer {
     /// The site's own identifier for them, which the players tied to them are tied by.
     pub id: String,
     /// The name the rankings now give them.
     pub name: String,
+    /// The name the rankings gave them before.
+    pub was: String,
+    /// The players of tournaments, and of their teams, kept with their id before the list was
+    /// kept, tied or not: those the rankings knew by name as them, who follow the rename too,
+    /// though the old name finds nobody once it is kept.
+    pub known_by_name: Vec<KnownByName>,
+}
+
+/// A player of a tournament, or of one of its teams, the rankings knew by name as a world ranking
+/// player.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KnownByName {
+    /// The tournament they are a player of.
+    pub tournament_id: String,
+    /// Their own id, a tournament player's or a team player's.
+    pub player_id: String,
 }
 
 /// The tournaments that have a player, or a player in a team, tied to a world ranking player, as
@@ -34,8 +51,8 @@ pub trait TournamentsTiedTo: Send + Sync + 'static {
 /// Where the tournaments follow the rankings' renames (`follow_world_ranking_rename.feature`).
 #[async_trait]
 pub trait RenamesFollowed: Send + Sync + 'static {
-    /// Has every tournament with a player tied to one of `renamed` follow the rename, at `at`, in
-    /// the transaction underway.
+    /// Has every tournament with a player tied to one of `renamed`, or known by name as them,
+    /// follow the rename, at `at`, in the transaction underway.
     ///
     /// # Errors
     ///

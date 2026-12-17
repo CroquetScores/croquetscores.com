@@ -26,6 +26,7 @@ mod world_ranking_renames;
 
 pub use details::TournamentDetails;
 pub use error::TournamentError;
+pub use following::RenameToFollow;
 pub use state::TournamentState;
 
 pub use competition_in_tournament::{

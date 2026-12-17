@@ -144,7 +144,7 @@ Feature: Importing the players the world rankings know
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
       Then 2 association croquet players are kept
 
-  Rule: A player renamed by the rankings is renamed in every tournament whose players are tied to them
+  Rule: A player renamed by the rankings is renamed in every tournament whose players are tied to them or known by name as them
 
     A player in a tournament, or in a team, whose world ranking name was
     chosen from the world ranking players is tied to the one chosen
@@ -157,12 +157,25 @@ Feature: Importing the players the world rankings know
     sent with the names its players have then. Only the world ranking name is
     changed: the player's name, and everything else about them, stays as
     their managers entered it. A player whose world ranking name is the old
-    name but who is tied to nobody, or to another world ranking player, is
-    left as they are, since nothing says they are the player renamed. An
-    archived tournament, and an archived player, are left as they are, since
-    either can only be restored
+    name but who is tied to another world ranking player is left as they are,
+    since their tie says they are somebody else. A tied player of an archived
+    tournament, and an archived tied player, are left as they are, since either
+    can only be restored
     (`domain/tournaments/tournament/follow_world_ranking_rename`, which says
     the rest).
+
+    A player tied to nobody, as every player kept before players could be tied
+    is, follows too where the rankings knew them by name as the player renamed:
+    where their world ranking name told that world ranking player from the rest
+    (`infrastructure/postgres_world_ranking_players.feature`). Left with the
+    old name, which then finds nobody, they would no longer be known to the
+    rankings, and their games would be lost from them. Following gives them the
+    new name, by which they are known to the rankings again, and does not tie
+    them, since nobody chose the world ranking player for them. It is done in
+    an archived tournament too, since with no tie to find them again by, they
+    would stay lost once it was restored. A player tied to nobody whose world
+    ranking name the rankings did not know, or could not tell apart, is left as
+    they are.
 
     A rename is followed in the transaction the list is kept in, so a list not
     kept renames nobody, and a list kept has every rename it made followed.
@@ -172,7 +185,8 @@ Feature: Importing the players the world rankings know
     and not somebody.
 
     The tournaments to follow are found from the read models of their players,
-    by the world ranking player each is tied to, while the list is being kept,
+    by the world ranking player each is tied to, and, for those known by name,
+    by the id they were kept with before the list was kept, while the list is being kept,
     so however long finding them takes, the list's transaction is held open for
     it. The read models of a tournament's players and of a team's players are
     indexed by the tie, so that finding them reads only the players tied to the
@@ -226,14 +240,42 @@ Feature: Importing the players the world rankings know
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
       Then the last thing the tournament recorded was caused by no account
 
-    Scenario: A player tied to nobody keeps the old name
+    Scenario: A player tied to nobody whom the rankings knew by name takes the new name
       Given the world ranking players have been imported
       And "organiser@example.com" has created the tournament "Spring Open"
       And the player is to have the world ranking name "Keith Aiton"
       And "organiser@example.com" has added the player "K. Aiton"
       And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
-      Then the tournament's player "K. Aiton" has the world ranking name "Keith Aiton"
+      Then the tournament's player "K. Aiton" has the world ranking name "Keith Aitken"
+
+    Scenario: A player tied to nobody whom the rankings knew by name is still known to the rankings
+      Given the world ranking players have been imported
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the player is to have the world ranking name "Keith Aiton"
+      And "organiser@example.com" has added the player "K. Aiton"
+      And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
+      When the reader signed in to the account for "admin@example.com" imports the world ranking players
+      Then the tournament's player "K. Aiton" is known to the rankings as "Keith Aitken"
+
+    Scenario: A player tied to nobody whose world ranking name the rankings did not know keeps it
+      Given the world ranking players have been imported
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the player is to have the world ranking name "Keith A."
+      And "organiser@example.com" has added the player "K. Aiton"
+      And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
+      When the reader signed in to the account for "admin@example.com" imports the world ranking players
+      Then nothing more is recorded of the tournament
+
+    Scenario: A golf croquet player tied to nobody whom the rankings knew by name takes the new name
+      Given the world ranking players have been imported
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the tournament has been moved to the sport "gc"
+      And the player is to have the world ranking name "Bill Arliss"
+      And "organiser@example.com" has added the player "Bill Arliss"
+      And the golf croquet list names the player who was "Bill Arliss" as "Bill Arlis"
+      When the reader signed in to the account for "admin@example.com" imports the world ranking players
+      Then the tournament's player "Bill Arliss" has the world ranking name "Bill Arlis"
 
     Scenario: A player tied to another world ranking player is left as they are
       Given the world ranking players have been imported
@@ -269,7 +311,7 @@ Feature: Importing the players the world rankings know
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
       Then the team's player "K. Aiton" has the world ranking name "Keith Aitken"
 
-    Scenario: A team player tied to nobody keeps the old name
+    Scenario: A team player tied to nobody whom the rankings knew by name takes the new name
       Given the world ranking players have been imported
       And the tournament is to be played as "Teams"
       And "organiser@example.com" has created the tournament "Spring Tests"
@@ -279,9 +321,19 @@ Feature: Importing the players the world rankings know
       And "organiser@example.com" has added the player described to the team
       And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
       When the reader signed in to the account for "admin@example.com" imports the world ranking players
-      Then the team's player "K. Aiton" has the world ranking name "Keith Aiton"
+      Then the team's player "K. Aiton" has the world ranking name "Keith Aitken"
 
-    Scenario: A player in an archived tournament is left as they are
+    Scenario: A player tied to nobody in an archived tournament whom the rankings knew by name is still known to the rankings
+      Given the world ranking players have been imported
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And the player is to have the world ranking name "Keith Aiton"
+      And "organiser@example.com" has added the player "K. Aiton"
+      And "organiser@example.com" has archived the tournament "Spring Open"
+      And the association croquet list names the player who was "Keith Aiton" as "Keith Aitken"
+      When the reader signed in to the account for "admin@example.com" imports the world ranking players
+      Then the tournament's player "K. Aiton" is known to the rankings as "Keith Aitken"
+
+    Scenario: A tied player in an archived tournament is left as they are
       Given the world ranking players have been imported
       And "organiser@example.com" has created the tournament "Spring Open"
       And the player is to have the world ranking name "Keith Aiton"

@@ -246,6 +246,28 @@ impl KeepsWorldRankings for KeptPlayers {
         .await
         .expect("a tie made");
     }
+
+    /// The name of the world ranking player, of either sport, that the tournament player whose id
+    /// is `player` is kept with, or nothing where they are kept with none.
+    ///
+    /// # Panics
+    ///
+    /// Where the database cannot be reached or does not take the query, as
+    /// `ScenarioDatabase::connect` says, or where no tournament player has that id.
+    async fn known_as(&self, player: &str) -> Option<String> {
+        let mut outside = self.database.connect().await;
+        sqlx::query_scalar(
+            "select coalesce(ac.name, gc.name)
+               from tournament_players p
+               left join ac_world_ranking_players ac using (ac_world_ranking_id)
+               left join gc_world_ranking_players gc using (gc_world_ranking_id)
+              where p.player_id = $1",
+        )
+        .bind(player)
+        .fetch_one(&mut outside)
+        .await
+        .expect("a tournament player of that id")
+    }
 }
 
 impl KeptPlayers {

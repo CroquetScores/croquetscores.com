@@ -10,7 +10,7 @@ use croquetscores_application::world_ranking_lists::{
     ListRefused, ListedPlayer, WorldRankingSport,
 };
 use croquetscores_application::world_ranking_players::{
-    KeptWorldRankingPlayer, RenamedWorldRankingPlayer, WorldRankingPlayerNames,
+    KeptWorldRankingPlayer, KnownByName, RenamedWorldRankingPlayer, WorldRankingPlayerNames,
     WorldRankingPlayerOffered, WorldRankingPlayers, WorldRankingPlayersKept,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
@@ -165,7 +165,11 @@ impl PostgresWorldRankingPlayers {
     }
 
     // Who the list renames: a player kept before under another name, by the number the rankings
-    // keep for them, who keeps their identifier under the new one.
+    // keep for them, who keeps their identifier under the new one. Each is said with the players
+    // of tournaments kept with their id, which the tournaments' players are kept with under the
+    // same name as the rankings' table keeps it: read now, since keeping the list looks for every
+    // tournament player's id again by the name they are known by, and the old name then finds
+    // nobody (`postgres_world_ranking_players.feature`).
     async fn renamed_by(
         &self,
         sport: WorldRankingSport,
@@ -173,8 +177,8 @@ impl PostgresWorldRankingPlayers {
         names: &[&str],
     ) -> Result<Vec<RenamedWorldRankingPlayer>, Failure> {
         let (table, identifier) = (table_of(sport), identifier_of(sport));
-        let renamed: Vec<(String, String)> = sqlx::query_as(AssertSqlSafe(format!(
-            "select kept.{identifier}, given.name
+        let renamed: Vec<(String, String, String)> = sqlx::query_as(AssertSqlSafe(format!(
+            "select kept.{identifier}, given.name, kept.name
                from unnest($1::integer[], $2::text[]) as given (world_ranking_id, name)
                join {table} kept using (world_ranking_id)
               where kept.name is distinct from given.name
@@ -184,9 +188,41 @@ impl PostgresWorldRankingPlayers {
         .bind(names)
         .fetch_all(self.unit_of_work.connection()?.get())
         .await?;
+        if renamed.is_empty() {
+            return Ok(Vec::new());
+        }
+        let ids: Vec<&str> = renamed.iter().map(|(id, _, _)| id.as_str()).collect();
+        // Read in one go for every player renamed, since a list renames few. The column is not
+        // indexed: keeping a list reads every tournament player again anyway.
+        let known: Vec<(String, String, String)> = sqlx::query_as(AssertSqlSafe(format!(
+            "select p.{identifier}, p.tournament_id, p.player_id
+               from tournament_players p
+              where p.{identifier} = any($1)
+             union all
+             select p.{identifier}, m.tournament_id, p.player_id
+               from tournament_team_players p
+               join tournament_teams m on m.team_id = p.team_id
+              where p.{identifier} = any($1)
+             order by 1, 2, 3"
+        )))
+        .bind(&ids)
+        .fetch_all(self.unit_of_work.connection()?.get())
+        .await?;
         Ok(renamed
             .into_iter()
-            .map(|(id, name)| RenamedWorldRankingPlayer { id, name })
+            .map(|(id, name, was)| RenamedWorldRankingPlayer {
+                known_by_name: known
+                    .iter()
+                    .filter(|(kept_with, _, _)| *kept_with == id)
+                    .map(|(_, tournament_id, player_id)| KnownByName {
+                        tournament_id: tournament_id.clone(),
+                        player_id: player_id.clone(),
+                    })
+                    .collect(),
+                id,
+                name,
+                was,
+            })
             .collect())
     }
 }

@@ -8,6 +8,7 @@ use std::str::FromStr;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::anonymised_player::anonymised_name_of;
 use croquetscores_domain::tournaments::orders::{Direction, ORDER_STEP};
+use croquetscores_domain::tournaments::tournament::RenameToFollow;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
@@ -204,7 +205,16 @@ async fn the_rename_is_followed_in(
 ) {
     world
         .done_to(&tournament, |each, _, at| {
-            each.follow_world_ranking_rename(&id, &name, at);
+            // Only players tied to them, as nothing here says who the rankings knew by name.
+            each.follow_world_ranking_rename(
+                &RenameToFollow {
+                    world_ranking_player_id: &id,
+                    was: "",
+                    name: &name,
+                    known_by_name: &[],
+                },
+                at,
+            );
             Ok(())
         })
         .await;

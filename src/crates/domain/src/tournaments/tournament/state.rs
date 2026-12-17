@@ -493,16 +493,22 @@ impl TournamentState {
                 // What is kept of a player the tournament does not have is passed over unread.
                 if let Some(had) = self.player_written(&updated.player_id) {
                     let from = known_by(had.world_ranking_name(), had.name());
-                    let player = had
-                        .update(&TournamentPlayerDetails {
-                            name: &updated.name,
-                            representing: updated.representing.as_deref(),
-                            handicap: updated.handicap.as_deref(),
-                            flag: updated.flag.as_deref(),
-                            world_ranking_name: updated.world_ranking_name.as_deref(),
-                            world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
-                        })
-                        .map_err(|why| unreadable("the player", why.code()))?;
+                    let details = TournamentPlayerDetails {
+                        name: &updated.name,
+                        representing: updated.representing.as_deref(),
+                        handicap: updated.handicap.as_deref(),
+                        flag: updated.flag.as_deref(),
+                        world_ranking_name: updated.world_ranking_name.as_deref(),
+                        world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
+                    };
+                    // Nobody caused it, so the site followed the rankings, which it does for an
+                    // archived player too, and leaves them archived.
+                    let player = if updated.created_by.is_none() {
+                        had.following_the_rankings(&details)
+                    } else {
+                        had.update(&details)
+                    }
+                    .map_err(|why| unreadable("the player", why.code()))?;
                     // A manager's update is written in the same kind, with their account, so only
                     // one no account caused is the site following the rankings.
                     if updated.created_by.is_none() {
@@ -1046,11 +1052,18 @@ impl TournamentState {
         };
         let from = known(self);
         self.team_player_becomes(&updated.team_id, &updated.player_id, |had| {
-            had.update(&TeamPlayerDetails {
+            let details = TeamPlayerDetails {
                 name: &updated.name,
                 world_ranking_name: updated.world_ranking_name.as_deref(),
                 world_ranking_player_id: updated.world_ranking_player_id.as_deref(),
-            })
+            };
+            // Nobody caused it, so the site followed the rankings, which it does for an archived
+            // player too, and leaves them archived.
+            if updated.created_by.is_none() {
+                had.following_the_rankings(&details)
+            } else {
+                had.update(&details)
+            }
             .map_err(|why| unreadable("the player", why.code()))
         })?;
         // Only one no account caused, as in `apply_a_player_updated`. What is kept of

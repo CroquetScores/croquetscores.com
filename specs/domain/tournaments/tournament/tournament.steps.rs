@@ -312,6 +312,10 @@ struct Tournaments {
     player_update: PlayerSaid,
     /// The world ranking player the next world ranking name changed alone is to be tied to.
     change_ties_to: Option<String>,
+    /// What the world ranking player the rankings rename was called before, and the ids of the
+    /// players the rankings knew by name as them, as the rename is said to the tournament.
+    renamed_was: String,
+    known_by_name: Vec<String>,
     /// The players, by name, that whatever asks says have played games.
     players_with_games: HashSet<String>,
     /// The account the Background names, which created the tournament and so manages it.
