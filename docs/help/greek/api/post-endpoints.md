@@ -87,11 +87,15 @@
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Το μετακινούν μια θέση πάνω ή κάτω στη λίστα του τουρνουά, ή το αρχειοθετούν, ή το επαναφέρουν. Δεν δέχονται σώμα και απαντούν `204`. Ένα τεστ μετακινείται, αρχειοθετείται και επαναφέρεται και με αυτά.
+
+Το `move` το βάζει στη θέση που λέει το `place`, έναν ακέραιο από το 1, μετρώντας τα αγωνίσματα που χρησιμοποιούνται στη σειρά του τουρνουά, χωρίς τα αρχειοθετημένα. Μια θέση που δεν είναι ακέραιος από το 1, ή έχει πάρα πολλά ψηφία για να διαβαστεί, απορρίπτεται με `Request.Invalid`, και μια θέση πέρα από την τελευταία με `Tournament.NoSuchPlace`.
 
 ## Οι παίκτες ενός αγωνίσματος {#competition-players}
 
@@ -176,11 +180,15 @@
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Μετακινούν έναν από τους παίκτες του τουρνουά μια θέση πάνω ή κάτω, ή τον αρχειοθετούν ή τον επαναφέρουν. Το `player` είναι το μέρος του id του μετά το `tournament-player/`. Δεν δέχονται σώμα και απαντούν `204`.
+
+Το `move` βάζει τον παίκτη στη θέση που λέει το `place`, έναν ακέραιο από το 1, μετρώντας τους παίκτες που χρησιμοποιούνται στη σειρά του τουρνουά, χωρίς τους αρχειοθετημένους. Μια θέση που δεν είναι ακέραιος από το 1, ή έχει πάρα πολλά ψηφία για να διαβαστεί, απορρίπτεται με `Request.Invalid`, και μια θέση πέρα από την τελευταία με `Tournament.NoSuchPlace`.
 
 ## Οι ομάδες ενός τουρνουά {#teams}
 

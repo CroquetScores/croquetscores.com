@@ -20,7 +20,8 @@ use crate::text::{can_make_a_slug, characters_in, trim};
 use crate::validation::{Code, Field, FieldRule, ValidationError, Validator};
 
 // As a commentary's title, so that a title fits a line of the list on a phone.
-const MOST_CHARACTERS: usize = 100;
+/// The most characters it may have, counted as a reader counts them.
+pub const MOST_CHARACTERS: usize = 100;
 
 /// The one thing a title is made of, which its rules read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

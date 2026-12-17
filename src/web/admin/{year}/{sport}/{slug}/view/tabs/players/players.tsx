@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { ModalDialog } from "../../../../../../ModalDialog.js";
 import { standardHelp } from "../../../../../../helpAddress.js";
@@ -14,6 +14,7 @@ import { noOption, optionFace } from "../../../../../../optionFace.js";
 import { idInAddress } from "../../../../../../api.js";
 import "../../../../../../listed.css";
 import { useListed } from "../../../../../../useListed.js";
+import { useDragToPlace } from "../../../../../../useDragToPlace.js";
 
 // The Players tab (players_tab.feature): the players in use in the
 // tournament's order, each with what they represent and the flag they fly,
@@ -22,7 +23,9 @@ import { useListed } from "../../../../../../useListed.js";
 // (players.feature). Add Player, a player's name and Edit open the player
 // dialog. A player who has played is not offered Archive, since the games would then be against
 // somebody who is no longer there, and archiving one who is in competitions
-// asks first, since it removes them from each. Whatever is pressed, and
+// asks first, since it removes them from each. A player in use, where Up and
+// Down are offered, can also be dragged by a handle at the start of their row
+// into another place among those in use, in one move. Whatever is done, and
 // whenever the dialog keeps a player, the list is asked for again.
 
 interface Props {
@@ -65,8 +68,10 @@ export const PlayersTab = ({
   // The player a manager is asked about before they are archived.
   const [archiving, setArchiving] = useState<Listed | undefined>();
   const at = `/api/site/tournaments/${idInAddress(tournament)}/players`;
+  const v1 = at.replace("/api/site/", "/api/v1/");
+  const inUseList = useRef<HTMLUListElement>(null);
 
-  const { listed, asking, answered, askAgain } = useListed<Listed>(
+  const { listed, asking, answered, askAgain, redraw } = useListed<Listed>(
     at,
     "players",
   );
@@ -79,12 +84,9 @@ export const PlayersTab = ({
   ): Promise<void> => {
     setActing(true);
     try {
-      await fetch(
-        `${at.replace("/api/site/", "/api/v1/")}/${idInAddress(player.id)}/${action}`,
-        {
-          method: "POST",
-        },
-      );
+      await fetch(`${v1}/${idInAddress(player.id)}/${action}`, {
+        method: "POST",
+      });
     } catch {
       // A request that never arrived is said by the list asked for again.
     } finally {
@@ -95,6 +97,29 @@ export const PlayersTab = ({
 
   const inUse = listed?.filter(({ archived }) => !archived) ?? [];
   const archived = listed?.filter((player) => player.archived) ?? [];
+
+  // Put in the place of whoever was let go on, counted among those in use, as
+  // the API counts it: the archived are listed after them whatever their
+  // order, so are no place to be put in. The list is redrawn in the order let
+  // go in at once, rather than jumping back while it is asked for again; what
+  // comes back is what the tournament says, refused or not.
+  const putInPlace = (from: number, to: number): void => {
+    const moving = inUse[from];
+    if (moving === undefined || to < 0 || to >= inUse.length) return;
+    const others = inUse.filter((each) => each !== moving);
+    redraw([...others.slice(0, to), moving, ...others.slice(to), ...archived]);
+    setActing(true);
+    void fetch(`${v1}/${idInAddress(moving.id)}/move?place=${String(to + 1)}`, {
+      method: "POST",
+    })
+      .catch(() => {
+        // A request that never arrived is said by the list asked for again.
+      })
+      .finally(() => {
+        askAgain();
+        setActing(false);
+      });
+  };
 
   const button = (
     player: Listed,
@@ -139,14 +164,41 @@ export const PlayersTab = ({
   // everybody has played archives nobody.
   const anyArchive = manages && inUse.some(({ hasPlayed }) => !hasPlayed);
   const anyMove = manages && inUse.length > 1;
+  const drag = useDragToPlace(
+    inUseList,
+    inUse.map(({ id }) => id).join(" "),
+    !acting && answered === asking,
+    putInPlace,
+  );
+
+  // Dragged where Up and Down are offered, and on every row of those in use,
+  // the first and last too, so that the handle is in the same place on each.
+  const draggable = (player: Listed): boolean => anyMove && !player.archived;
+  const dragged = (player: Listed, place: number): boolean =>
+    draggable(player) && drag.dragging(place);
 
   const row = (player: Listed, place: number): React.JSX.Element => (
     <li
       key={player.id}
       className="listed-item"
       data-archived={player.archived ? "" : undefined}
+      data-dragging={dragged(player, place) ? "" : undefined}
+      style={draggable(player) ? drag.style(place) : undefined}
     >
       <span className="listed-who">
+        {draggable(player) ? (
+          // Up and Down are the way for a keyboard and a screen reader, and
+          // stay, so the handle is neither read out nor a stop of the
+          // keyboard's: one that did nothing from it would lead nowhere.
+          <span
+            className="listed-handle"
+            aria-hidden="true"
+            title={say("admin.hover.players.drag")}
+            {...drag.handle(place)}
+          >
+            ⠿
+          </span>
+        ) : null}
         {/* An archived player can only be restored, so their name opens
             nothing. */}
         {player.archived ? (
@@ -259,7 +311,7 @@ export const PlayersTab = ({
       ) : (
         <>
           {inUse.length > 0 ? (
-            <ul className="listed" data-listed="in-use">
+            <ul className="listed" data-listed="in-use" ref={inUseList}>
               {inUse.map(row)}
             </ul>
           ) : null}

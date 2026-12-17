@@ -84,7 +84,7 @@ En spelare som rättas här rättas överallt: i varje tävling spelaren är med
 
 ## Ordna spelarna
 
-Spelarna listas i turneringens ordning, som är den ordning de erbjuds i när de sätts in i tävlingar, och den ordning en utslagning lottas i. **Upp** och **Ner**, pilarna i slutet av varje rad, flyttar en spelare ett steg. Den första spelaren erbjuds inte Upp och den sista erbjuds inte Ner.
+Spelarna listas i turneringens ordning, som är den ordning de erbjuds i när de sätts in i tävlingar, och den ordning en utslagning lottas i. **Upp** och **Ner**, pilarna i slutet av varje rad, flyttar en spelare ett steg. Den första spelaren erbjuds inte Upp och den sista erbjuds inte Ner. För att flytta en spelare flera steg på en gång drar du spelaren i handtaget först på raden, ⠿, med musen eller fingret, och släpper där spelaren ska stå. Att släppa där spelaren började, eller trycka på Escape, flyttar ingen. En arkiverad spelare kan inte dras, och en spelare som släpps bland de arkiverade hamnar sist av dem som används.
 
 ## Arkivera en spelare {#archiving-a-player}
 

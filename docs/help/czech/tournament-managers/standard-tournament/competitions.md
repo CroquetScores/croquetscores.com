@@ -72,7 +72,7 @@ Pavouk, který má hru, má v losu umístěné hráče a změna jeho míst by je
 
 ## Pořadí
 
-Soutěže jsou uvedeny v pořadí turnaje, což je pořadí, v jakém se objevují na veřejných stránkách a v tmavě zelené liště. **Nahoru** a **Dolů** posunou soutěž o jedno místo.
+Soutěže jsou uvedeny v pořadí turnaje, což je pořadí, v jakém se objevují na veřejných stránkách a v tmavě zelené liště. **Nahoru** a **Dolů** posunou soutěž o jedno místo. Chcete-li soutěž posunout o několik míst najednou, přetáhněte ji myší nebo prstem za úchyt na začátku jejího řádku, ⠿, a pusťte ji tam, kam má jít. Puštění tam, kde začala, nebo stisknutí klávesy Escape nic neposune. Archivovanou soutěž přetáhnout nelze a soutěž puštěná mezi archivované jde na konec těch, které se používají.
 
 ## Přechod do soutěže
 

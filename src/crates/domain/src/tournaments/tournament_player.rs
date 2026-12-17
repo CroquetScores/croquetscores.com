@@ -395,6 +395,34 @@ impl TournamentPlayer {
         }
     }
 
+    /// Whether they are called by their id alone, as a player anonymised whole is, and not a pair
+    /// with one side anonymised, which still says the partner's name.
+    #[must_use]
+    pub fn anonymised_whole(&self) -> bool {
+        self.anonymised && self.name.as_str() == anonymised_name_of(self.id.uuid())
+    }
+
+    /// The same player, anonymised as `anonymise` does it, but called, and known in the world
+    /// rankings, by `name`: what a pair with one side anonymised is called, which says its
+    /// partner's name and so cannot be said from the id alone.
+    ///
+    /// # Errors
+    ///
+    /// The rule `name` breaks, where it is no name a player can have.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: what an anonymised player is found at is a slug.
+    pub fn anonymise_as(&self, name: &str) -> Result<Self, String> {
+        let called = PersonName::new(name).map_err(|why| why.to_string())?;
+        let known = WorldRankingName::new(name).map_err(|why| why.to_string())?;
+        Ok(Self {
+            name: called,
+            world_ranking_name: known,
+            ..self.anonymise()
+        })
+    }
+
     /// The same player, as `details` describe them: everything said again, and each asked what it
     /// is asked of a new player.
     ///

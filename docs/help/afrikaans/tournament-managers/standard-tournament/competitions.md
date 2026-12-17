@@ -72,7 +72,7 @@ Druk op **Voeg by**. Die kompetisie word bygevoeg, die dialoog sê so, en die na
 
 ## Volgorde
 
-Die kompetisies word in die toernooi se volgorde gelys, wat die volgorde is waarin hulle op die openbare bladsye en in die donkergroen balk verskyn. **Op** en **Af** skuif 'n kompetisie een plek.
+Die kompetisies word in die toernooi se volgorde gelys, wat die volgorde is waarin hulle op die openbare bladsye en in die donkergroen balk verskyn. **Op** en **Af** skuif 'n kompetisie een plek. Om 'n kompetisie verskeie plekke op een slag te skuif, sleep dit aan die handvatsel aan die begin van sy ry, ⠿, met 'n muis of 'n vinger, en los dit waar dit moet gaan. Om te los waar dit begin het, of om Escape te druk, skuif niks nie. 'n Geargiveerde kompetisie kan nie gesleep word nie, en 'n kompetisie wat tussen die geargiveerdes gelos word, gaan laaste van dié wat in gebruik is.
 
 ## Hoe om na 'n kompetisie te gaan
 

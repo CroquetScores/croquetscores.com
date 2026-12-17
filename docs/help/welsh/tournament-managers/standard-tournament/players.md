@@ -84,7 +84,7 @@ Mae chwaraewr a gywirir yma wedi'i gywiro ym mhob man: ym mhob cystadleuaeth y m
 
 ## Rhoi chwaraewyr mewn trefn
 
-Rhestrir y chwaraewyr yn nhrefn y twrnamaint, sef y drefn y cânt eu cynnig ynddi pan gânt eu rhoi mewn cystadlaethau, a'r drefn y caiff cystadleuaeth cnoc-owt ei thynnu ynddi. Mae **I fyny** ac **I lawr**, y saethau ar ddiwedd pob rhes, yn symud chwaraewr un lle. Ni chynigir I fyny i'r chwaraewr cyntaf ac ni chynigir I lawr i'r olaf.
+Rhestrir y chwaraewyr yn nhrefn y twrnamaint, sef y drefn y cânt eu cynnig ynddi pan gânt eu rhoi mewn cystadlaethau, a'r drefn y caiff cystadleuaeth cnoc-owt ei thynnu ynddi. Mae **I fyny** ac **I lawr**, y saethau ar ddiwedd pob rhes, yn symud chwaraewr un lle. Ni chynigir I fyny i'r chwaraewr cyntaf ac ni chynigir I lawr i'r olaf. I symud chwaraewr sawl lle ar unwaith, llusgwch nhw gerfydd y ddolen ar ddechrau eu rhes, ⠿, â llygoden neu fys, a'u gollwng lle maen nhw i fynd. Nid yw eu gollwng lle dechreuon nhw, na phwyso Escape, yn symud neb. Ni ellir llusgo chwaraewr sydd wedi'i archifo, ac mae chwaraewr a ollyngir ymhlith y rhai a archifwyd yn mynd yn olaf o'r rhai sy'n cael eu defnyddio.
 
 ## Archifo chwaraewr {#archiving-a-player}
 

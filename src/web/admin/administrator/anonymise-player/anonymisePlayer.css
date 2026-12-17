@@ -1,0 +1,65 @@
+/* The page where an administrator anonymises a player (anonymise_player.feature):
+   the warning, the search, and a line for each player found and each
+   commentary or note that says the name, each a tick box a thumb can press.
+   What tells one from another wraps rather than being cut short or scrolled
+   sideways on a phone. */
+
+.anonymise-warning {
+  font-weight: bold;
+}
+
+.anonymise-search {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.anonymise-search label {
+  display: grid;
+  gap: var(--space-1);
+}
+
+@media (min-width: 40rem) {
+  .anonymise-search {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.anonymise-found,
+.anonymise-writing {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anonymise-choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+.anonymise-choice input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.625rem 0;
+}
+
+.anonymise-about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  align-self: center;
+}
+
+.anonymise-about [data-name] {
+  font-weight: bold;
+}
+
+.anonymise-button {
+  min-height: 2.75rem;
+}

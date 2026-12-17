@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAdvantageOffered } from "../../../../../../useAdvantageOffered.js";
 import { knows, say } from "../../../../../../words.js";
@@ -12,14 +12,17 @@ import { idInAddress } from "../../../../../../api.js";
 import "../../../../../../listed.css";
 import { sectionsChanged } from "../../../sectionsChanged.js";
 import { useListed } from "../../../../../../useListed.js";
+import { useDragToPlace } from "../../../../../../useDragToPlace.js";
 import { Pencil } from "../../../../../../Pencil.js";
 
 // The Competitions tab (competitions_tab.feature): the competitions in use in
 // the tournament's order, each offering Edit, View, Archive, Up and Down, and
 // after them the archived ones, offering Restore alone. Add Competition and
-// Edit open the competition dialog. Whatever is pressed, and whenever the
-// dialog keeps a competition, the list is asked for again, so that it says
-// what the competitions are now rather than what was pressed.
+// Edit open the competition dialog. A competition in use, where Up and Down
+// are offered, can also be dragged by a handle at the start of its row into
+// another place among those in use, in one move. Whatever is done, and
+// whenever the dialog keeps a competition, the list is asked for again, so
+// that it says what the competitions are now rather than what was done.
 
 interface Props {
   /** The tournament's id. */
@@ -65,15 +68,14 @@ export const CompetitionsTab = ({
   const [editing, setEditing] = useState<Listed | undefined>();
   const at = `/api/site/tournaments/${idInAddress(tournament)}/competitions`;
 
-  const { listed, asking, answered, askAgain } = useListed<Listed>(
+  const { listed, asking, answered, askAgain, redraw } = useListed<Listed>(
     at,
     "competitions",
   );
+  const inUseList = useRef<HTMLUListElement>(null);
 
-  const act = async (
-    competition: Listed,
-    action: "up" | "down" | "archive" | "restore",
-  ): Promise<void> => {
+  // `action` is the last segment of the address, with what it says after it.
+  const act = async (competition: Listed, action: string): Promise<void> => {
     setActing(true);
     // Asked again whether or not it was done, since the list is to say what
     // the competitions are now.
@@ -101,21 +103,68 @@ export const CompetitionsTab = ({
 
   const inUse = listed?.filter(({ archived }) => !archived) ?? [];
   const archived = listed?.filter((competition) => competition.archived) ?? [];
+
+  // Put in the place of the one let go on, counted among those in use, as the
+  // API counts it: the archived are listed after them whatever their order,
+  // so are no place to be put in. The list is redrawn in the order let go in
+  // at once, rather than jumping back while it is asked for again; what comes
+  // back is what the tournament says, refused or not.
+  const putInPlace = (from: number, to: number): void => {
+    const moving = inUse[from];
+    if (moving === undefined || to < 0 || to >= inUse.length) return;
+    const others = inUse.filter((each) => each !== moving);
+    redraw([...others.slice(0, to), moving, ...others.slice(to), ...archived]);
+    void act(moving, `move?place=${String(to + 1)}`);
+  };
+  // Dragged where Up and Down are offered, and on every row of those in use,
+  // the first and last too, so that the handle is in the same place on each.
+  const anyMove = part === "manager" && inUse.length > 1;
+  const drag = useDragToPlace(
+    inUseList,
+    inUse.map(({ id }) => id).join(" "),
+    !acting && answered === asking,
+    putInPlace,
+  );
   const pageOf = (competition: Listed): string =>
     `/admin/${address}/competitions/${competition.slug}`;
 
+  // `place` is the row's among those in use, where it can be dragged.
   const row = (
     competition: Listed,
     options: React.JSX.Element[],
+    place?: number,
   ): React.JSX.Element => (
     <li
       key={competition.id}
       className="listed-item"
       data-archived={competition.archived ? "" : undefined}
+      data-dragging={
+        place !== undefined && drag.dragging(place) ? "" : undefined
+      }
+      style={place === undefined ? undefined : drag.style(place)}
     >
-      <a className="listed-name" href={pageOf(competition)}>
-        {competition.name}
-      </a>
+      {place === undefined ? (
+        <a className="listed-name" href={pageOf(competition)}>
+          {competition.name}
+        </a>
+      ) : (
+        <span className="listed-who">
+          {/* Up and Down are the way for a keyboard and a screen reader, and
+              stay, so the handle is neither read out nor a stop of the
+              keyboard's: one that did nothing from it would lead nowhere. */}
+          <span
+            className="listed-handle"
+            aria-hidden="true"
+            title={say("admin.hover.competitions.drag")}
+            {...drag.handle(place)}
+          >
+            ⠿
+          </span>
+          <a className="listed-name" href={pageOf(competition)}>
+            {competition.name}
+          </a>
+        </span>
+      )}
       <span className="listed-about">
         {say(`admin.competitions.${competition.kind}`)}
       </span>
@@ -181,58 +230,62 @@ export const CompetitionsTab = ({
         <p className="listed-none">{say("admin.competitions.none")}</p>
       ) : (
         <>
-          <ul className="listed" data-listed="in-use">
+          <ul className="listed" data-listed="in-use" ref={inUseList}>
             {inUse.map((competition, place) =>
-              row(competition, [
-                // Before View, so that what is done to a competition is
-                // offered ahead of going to it.
-                ...(part === "manager"
-                  ? [
-                      <button
-                        key="edit"
-                        type="button"
-                        className="button"
-                        title={say("admin.hover.competitions.edit")}
-                        aria-label={say("admin.competitions.edit")}
-                        onClick={() => {
-                          setEditing(competition);
-                        }}
-                      >
-                        <Pencil />
-                      </button>,
-                    ]
-                  : []),
-                <a
-                  key="view"
-                  className="button"
-                  href={pageOf(competition)}
-                  title={say("admin.hover.competitions.view")}
-                >
-                  {say("admin.competitions.view")}
-                </a>,
-                ...(part === "manager"
-                  ? [
-                      button(competition, "archive"),
-                      // Last, where they are in the same place on every row.
-                      // Nowhere to go is nothing to press, but its room is
-                      // kept, so the rest lines up (optionFace.tsx); a lone
-                      // competition has nothing to line up with.
-                      ...(inUse.length < 2
-                        ? []
-                        : [
-                            place > 0
-                              ? button(competition, "up")
-                              : noOption("up", say("admin.competitions.up")),
-                            place < inUse.length - 1
-                              ? button(competition, "down")
-                              : noOption(
-                                  "down",
-                                  say("admin.competitions.down"),
-                                ),
-                          ]),
-                    ]
-                  : []),
-              ]),
+              row(
+                competition,
+                [
+                  // Before View, so that what is done to a competition is
+                  // offered ahead of going to it.
+                  ...(part === "manager"
+                    ? [
+                        <button
+                          key="edit"
+                          type="button"
+                          className="button"
+                          title={say("admin.hover.competitions.edit")}
+                          aria-label={say("admin.competitions.edit")}
+                          onClick={() => {
+                            setEditing(competition);
+                          }}
+                        >
+                          <Pencil />
+                        </button>,
+                      ]
+                    : []),
+                  <a
+                    key="view"
+                    className="button"
+                    href={pageOf(competition)}
+                    title={say("admin.hover.competitions.view")}
+                  >
+                    {say("admin.competitions.view")}
+                  </a>,
+                  ...(part === "manager"
+                    ? [
+                        button(competition, "archive"),
+                        // Last, where they are in the same place on every row.
+                        // Nowhere to go is nothing to press, but its room is
+                        // kept, so the rest lines up (optionFace.tsx); a lone
+                        // competition has nothing to line up with.
+                        ...(inUse.length < 2
+                          ? []
+                          : [
+                              place > 0
+                                ? button(competition, "up")
+                                : noOption("up", say("admin.competitions.up")),
+                              place < inUse.length - 1
+                                ? button(competition, "down")
+                                : noOption(
+                                    "down",
+                                    say("admin.competitions.down"),
+                                  ),
+                            ]),
+                      ]
+                    : []),
+                ],
+                anyMove ? place : undefined,
+              ),
             )}
           </ul>
           {archived.length > 0 ? (

@@ -84,7 +84,7 @@ En spiller som rettes her, rettes overalt: i hver konkurranse de er med i, og p�
 
 ## Å sette spillerne i rekkefølge
 
-Spillerne står i turneringens rekkefølge, som er rekkefølgen de tilbys i når de meldes på konkurranser, og rekkefølgen en utslagning trekkes i. **Opp** og **Ned**, pilene ytterst i hver rad, flytter en spiller ett sted. Den første spilleren tilbys ikke Opp, og den siste tilbys ikke Ned.
+Spillerne står i turneringens rekkefølge, som er rekkefølgen de tilbys i når de meldes på konkurranser, og rekkefølgen en utslagning trekkes i. **Opp** og **Ned**, pilene ytterst i hver rad, flytter en spiller ett sted. Den første spilleren tilbys ikke Opp, og den siste tilbys ikke Ned. For å flytte en spiller flere plasser på én gang, dra spilleren i håndtaket først i raden, ⠿, med mus eller finger, og slipp der spilleren skal stå. Slipper du der spilleren begynte, eller trykker Escape, flyttes ingen. En arkivert spiller kan ikke dras, og en spiller som slippes blant de arkiverte, havner sist av dem som er i bruk.
 
 ## Å arkivere en spiller {#archiving-a-player}
 

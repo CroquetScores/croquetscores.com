@@ -87,11 +87,15 @@ A test is the match between two teams of a team tournament. Takes `firstTeam` an
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Move it a place up or down in the tournament's list, or archive it, or restore it. They take no body and answer `204`. A test is moved, archived and restored by these too.
+
+`move` puts it in the place `place` names, a whole number from 1, counting the competitions in use in the tournament's order, the archived left out. A place that is not a whole number from 1, or has too many digits to be read, is refused with `Request.Invalid`, and a place past the last with `Tournament.NoSuchPlace`.
 
 ## A competition's players {#competition-players}
 
@@ -176,11 +180,15 @@ Adds a player to the tournament. Takes `name`, and may take `representing`, `han
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Move one of the tournament's players a place up or down, or archive or restore them. The `player` is the part of their id after `tournament-player/`. They take no body and answer `204`.
+
+`move` puts the player in the place `place` names, a whole number from 1, counting the players in use in the tournament's order, the archived left out. A place that is not a whole number from 1, or has too many digits to be read, is refused with `Request.Invalid`, and a place past the last with `Tournament.NoSuchPlace`.
 
 ## A tournament's teams {#teams}
 

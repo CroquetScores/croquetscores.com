@@ -84,7 +84,7 @@ Ein hier korrigierter Spieler ist überall korrigiert: in jedem Wettbewerb, in d
 
 ## Spieler ordnen
 
-Die Spieler sind in der Reihenfolge des Turniers aufgeführt; das ist die Reihenfolge, in der sie angeboten werden, wenn sie in Wettbewerbe aufgenommen werden, und die Reihenfolge, in der ein K.-o.-Turnier ausgelost wird. **Nach oben** und **Nach unten**, die Pfeile am Ende jeder Zeile, verschieben einen Spieler um einen Platz. Dem ersten Spieler wird Nach oben nicht angeboten und dem letzten nicht Nach unten.
+Die Spieler sind in der Reihenfolge des Turniers aufgeführt; das ist die Reihenfolge, in der sie angeboten werden, wenn sie in Wettbewerbe aufgenommen werden, und die Reihenfolge, in der ein K.-o.-Turnier ausgelost wird. **Nach oben** und **Nach unten**, die Pfeile am Ende jeder Zeile, verschieben einen Spieler um einen Platz. Dem ersten Spieler wird Nach oben nicht angeboten und dem letzten nicht Nach unten. Um einen Spieler um mehrere Plätze auf einmal zu verschieben, ziehen Sie ihn mit der Maus oder dem Finger am Griff am Anfang seiner Zeile, ⠿, und lassen Sie ihn dort los, wo er hin soll. Wer dort loslässt, wo er begonnen hat, oder Escape drückt, verschiebt niemanden. Ein archivierter Spieler kann nicht gezogen werden, und ein Spieler, der zwischen den archivierten losgelassen wird, kommt als letzter der verwendeten.
 
 ## Einen Spieler archivieren {#archiving-a-player}
 

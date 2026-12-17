@@ -11,6 +11,20 @@ use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
 
+/// The place `word` names, counted from 1 as a reader counts them. Counted here rather than with
+/// entering a player's, since not every target this is included in enters players.
+///
+/// # Panics
+///
+/// Where `word` is not first to fifth.
+fn place_counted(word: &str) -> i64 {
+    ["first", "second", "third", "fourth", "fifth"]
+        .iter()
+        .position(|each| *each == word)
+        .and_then(|index| i64::try_from(index + 1).ok())
+        .unwrap_or_else(|| panic!("no such place as {word}"))
+}
+
 impl Accounts {
     /// Asks as `account` to move the competition `name` the way `way`, and keeps what was answered
     /// or why it was refused.
@@ -22,9 +36,26 @@ impl Accounts {
     /// stood up or cannot be read, or the mediator panics on
     /// the request.
     async fn move_the_competition(&mut self, account: &str, name: &str, way: &str) {
+        self.move_the_competition_to(account, name, way, None).await;
+    }
+
+    /// Asks as `account` to move the competition `name` the way `way`, to the place `place` where
+    /// it says one, and keeps what was answered or why it was refused.
+    ///
+    /// # Panics
+    ///
+    /// As `move_the_competition` does.
+    async fn move_the_competition_to(
+        &mut self,
+        account: &str,
+        name: &str,
+        way: &str,
+        place: Option<i64>,
+    ) {
         let tournament = self.tournament_asked_about().await;
         let (competition, _, _) = self.competition_to_update(name).await;
-        let command = MoveCompetition::new(account, &tournament, &competition, way, self.moment());
+        let command = MoveCompetition::new(account, &tournament, &competition, way, self.moment())
+            .to_place(place);
         let outcome = self.mediator().send(command).await;
         self.answered_or_refused(outcome);
     }
@@ -163,4 +194,47 @@ async fn first_competition(world: &mut Accounts, name: String) {
 #[then(expr = "the tournament's second competition is {string}")]
 async fn second_competition(world: &mut Accounts, name: String) {
     assert_eq!(world.competition_in_place(2).await, name);
+}
+
+/// Moves the competition `name` to the place `place`, as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where `place` is not first to fifth, and as moving the competition up or down does.
+#[when(
+    regex = r#"^the reader signed in to the account for "([^"]*)" moves the competition "([^"]*)" to the (first|second|third|fourth|fifth) place$"#
+)]
+async fn moves_to_the_place(world: &mut Accounts, address: String, name: String, place: String) {
+    let account = world.account_id_for(&address);
+    world
+        .move_the_competition_to(account.value(), &name, "to", Some(place_counted(&place)))
+        .await;
+}
+
+/// Moves the competition `name` to a place without saying which, as the account registered at
+/// `address`.
+///
+/// # Panics
+///
+/// As moving the competition up or down does.
+#[when(
+    regex = r#"^the reader signed in to the account for "([^"]*)" moves the competition "([^"]*)" to no place$"#
+)]
+async fn moves_to_no_place(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address);
+    world
+        .move_the_competition_to(account.value(), &name, "to", None)
+        .await;
+}
+
+/// Checks the tournament's third competition.
+///
+/// # Panics
+///
+/// Where it is another competition, the tournament has fewer than three, the scenario looks at no
+/// tournament, nothing is kept of it, or the application's tournaments are not stood up or cannot
+/// be read.
+#[then(expr = "the tournament's third competition is {string}")]
+async fn third_competition(world: &mut Accounts, name: String) {
+    assert_eq!(world.competition_in_place(3).await, name);
 }

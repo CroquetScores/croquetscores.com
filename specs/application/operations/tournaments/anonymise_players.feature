@@ -24,24 +24,70 @@ Feature: Anonymising a player in every tournament they played in
   copies tournaments elsewhere copies it again
   (`tournament_fingerprints.feature`).
 
-  What people wrote, in commentaries, comments and manager notes, is not a
-  player's name kept as one, and is left as it was written: where it names the
-  player, it is edited as anything else written there is. What the import
-  keeps of the old sites, in the tables whose names begin with "import", is
-  never touched (`AI.md` §9). Nor is a copy made before: a backup, or the
-  history of the repository the tournaments are copied to.
+  What people wrote of a tournament, its commentaries' titles and comments and
+  its manager notes, has every name an anonymised player had taken out of it
+  wherever it is written out whole, as the events are rewritten
+  (`infrastructure/player_event_anonymising.feature`). The person may be named
+  in writing of a tournament they did not play in too, so the administrator
+  may also choose commentaries and notes, each named by its id, as the search
+  found them (`players_to_anonymise.feature`), with the name to take out of
+  them, which is what was searched for. Wherever a commentary chosen, its
+  title and every comment it ever had, or a note chosen, its title and what it
+  says, writes that name out whole, as the search finds it, it is written as
+  "Anonymised Player" followed by the uuid in the anonymising's own id, so
+  that everything one anonymising took the name out of names the person the
+  same way. That is done as for writing of a player's tournament: in the
+  events and in the writing as it is read, the slug made from a title
+  included, with titles and slugs kept apart from the tournament's others, and
+  what the new name makes too long cut to the longest it may be. The name
+  itself is kept nowhere: not in the events, and not in the record of the
+  anonymising, which names the commentaries and notes chosen and not what was
+  taken out of them.
+
+  What the import keeps of the old sites, in the tables whose names begin with
+  "import", is never touched (`AI.md` §9). Nor is a copy made before: a
+  backup, or the history of the repository the tournaments are copied to.
 
   Only an administrator can ask: anybody else, a manager of the tournament
   among them, is refused with `Account.NotAnAdministrator`, before any
-  tournament is looked for. A request that chooses nobody is refused with
-  `Request.Invalid` and the rule `AnonymisePlayers.NobodyChosen`. A tournament
+  tournament is looked for. A request that chooses no player, commentary or
+  note is refused with `Request.Invalid` and the rule
+  `AnonymisePlayers.NobodyChosen`. One that chooses a commentary or a note
+  with no name to take out, or a name of nothing but spaces, is refused with
+  `Request.Invalid` and the rule `AnonymisePlayers.NameMissing`. A commentary
+  there is not is refused as `AnonymisePlayers.NoSuchCommentary`, and a note
+  as `AnonymisePlayers.NoSuchNote`, and nothing is done. A tournament
   there is not is refused as `AnonymisePlayers.NoSuchTournament`, and a player,
   a team or a team's player it does not have is refused as the tournament
   refuses it. The players chosen are anonymised together, in one transaction,
   or none of them is: a request with one player that cannot be found anonymises
-  nobody, rather than leaving the administrator to work out which were done.
+  nobody, rather than leaving the administrator to work out which were done,
+  and takes the name out of no commentary or note.
   A player anonymised already is not refused, and nothing more is recorded of
   them.
+
+  A doubles pair may be chosen with one of its sides, the one that is the
+  person, so that only that side is anonymised and the partner keeps their
+  name (`domain/tournaments/tournament/anonymise_player`); chosen without one,
+  it is anonymised whole. A side of a player whose name is not a pair's is
+  refused as the tournament refuses it, with `Tournament.NotAPair`, and a side
+  of a team's player with `AnonymisePlayers.NotAPair`, since a team's players
+  are never pairs.
+
+  Each anonymising carries a comment, which is where the administrator pastes
+  the email that asked for it, so that why it was done, and who asked, is
+  kept with what was done. The comment names the person, so it is never put
+  in a tournament's events, which are copied to the public repository: an
+  anonymising is kept as a record of its own, with the comment, the players
+  chosen, the administrator and the moment
+  (`domain/anonymisings/anonymising/record`), in the same transaction as the
+  tournaments, so that it is kept if and only if they are changed. A request
+  anonymising only players anonymised already still keeps a record, since it
+  was asked for. A comment that is missing, or is nothing but spaces and line
+  breaks, is refused with `Request.Invalid` and the rule
+  `AnonymisePlayers.CommentMissing`; one longer than 20000 characters, with
+  the rule `AnonymisePlayers.CommentTooLong`, which leaves room for an email
+  and the messages before it.
 
   These scenarios run against Postgres, with the application's event store and
   read models.
@@ -49,6 +95,7 @@ Feature: Anonymising a player in every tournament they played in
   Background:
     Given the application's tournaments
     And the moment "2026-12-14T10:00:00Z"
+    And the comment given is "Please take my name off the site. Sam Someone"
     And "admin@example.com" has an account, confirmed
     And "admin@example.com" has been given the role "Administrator"
     And "organiser@example.com" has an account, confirmed
@@ -250,3 +297,257 @@ Feature: Anonymising a player in every tournament they played in
       And a player "Spring Open" does not have is chosen to be anonymised
       When the reader signed in to the account for "admin@example.com" anonymises the players chosen
       Then every event is kept exactly as it was noted
+
+  Rule: Each anonymising is kept as a record of its own, with its comment
+
+    Scenario: Anonymising keeps a record
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then 1 anonymising is recorded
+
+    Scenario: The record keeps the comment
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the last anonymising recorded has the comment "Please take my name off the site. Sam Someone"
+
+    Scenario: The record keeps the player chosen
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the last anonymising recorded chose "Sam Someone" of "Spring Open"
+
+    Scenario: The record keeps a team's player chosen
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Test Series"
+      And "organiser@example.com" has added the team "Australia"
+      And "organiser@example.com" has added the player "Sam Someone" to the team
+      And the team's player "Sam Someone" of "Australia" in "Test Series" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the last anonymising recorded chose the team's player "Sam Someone" of "Australia" in "Test Series"
+
+    Scenario: The record is caused by the administrator
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the last anonymising recorded was caused by the account for "admin@example.com"
+
+    Scenario: The record happened at the moment asked
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the last anonymising recorded happened at "2026-12-14T10:00:00Z"
+
+    Scenario: The comment is not in the tournament's events
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the reader signed in to the account for "admin@example.com" has anonymised the players chosen
+      When the reader signed in to the account for "admin@example.com" reads the events of "Spring Open"
+      Then no event answered holds "Please take my name off the site"
+
+    Scenario: Anonymising players anonymised already keeps another record
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the reader signed in to the account for "admin@example.com" has anonymised the players chosen
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then 2 anonymisings are recorded
+
+    Scenario: A missing comment is refused
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the comment given is ""
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then it is refused with "Request.Invalid"
+
+    Scenario: A missing comment breaks the rule about the comment
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the comment given is ""
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the first rule broken is "AnonymisePlayers.CommentMissing"
+
+    Scenario: A comment of nothing but spaces breaks the rule about the comment
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the comment given is "   "
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the first rule broken is "AnonymisePlayers.CommentMissing"
+
+    Scenario: A missing comment anonymises nobody
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the comment given is ""
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the player "Sam Someone" of "Spring Open" is not anonymised
+
+    Scenario: A comment of 20000 characters is kept
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the comment given is 20000 characters long
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then it is not refused
+
+    Scenario: A comment longer than 20000 characters breaks the rule about its length
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the comment given is 20001 characters long
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the first rule broken is "AnonymisePlayers.CommentTooLong"
+
+    Scenario: An anonymising refused for the comment keeps no record
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And the comment given is ""
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then no anonymising is recorded
+
+    Scenario: An anonymising refused to a manager keeps no record
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "organiser@example.com" anonymises the players chosen
+      Then no anonymising is recorded
+
+    Scenario: An anonymising with one player that cannot be found keeps no record
+      Given "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And a player "Spring Open" does not have is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then no anonymising is recorded
+
+  Rule: A pair chosen with one of its sides keeps the other's name
+
+    Background:
+      Given "organiser@example.com" has added the player "Sam Someone & Chris Partner"
+
+    Scenario: A pair chosen with its first side keeps its second
+      Given the first side of "Sam Someone & Chris Partner" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the pair that was "Sam Someone & Chris Partner" in "Spring Open" keeps the partner "Chris Partner"
+
+    Scenario: A pair chosen with its second side keeps its first
+      Given the second side of "Sam Someone & Chris Partner" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the pair that was "Sam Someone & Chris Partner" in "Spring Open" keeps the partner "Sam Someone"
+
+    Scenario: A pair chosen without a side is anonymised whole
+      Given "Sam Someone & Chris Partner" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the pair that was "Sam Someone & Chris Partner" in "Spring Open" is called by its id alone
+
+    Scenario: The tournament's events do not hold the anonymised side's name with the partner's
+      Given the first side of "Sam Someone & Chris Partner" of "Spring Open" is chosen to be anonymised
+      And the reader signed in to the account for "admin@example.com" has anonymised the players chosen
+      When the reader signed in to the account for "admin@example.com" reads the events of "Spring Open"
+      Then no event answered holds "Sam Someone & Chris Partner"
+
+    Scenario: A side of a player who is not a pair is refused
+      Given the first side of "Alex Another" of "Spring Open" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then it is refused with "Tournament.NotAPair"
+
+    Scenario: A side of a team's player is refused
+      Given the tournament is to be played as "Teams"
+      And "organiser@example.com" has created the tournament "Test Series"
+      And "organiser@example.com" has added the team "Australia"
+      And "organiser@example.com" has added the player "Sam Someone" to the team
+      And the first side of the team's player "Sam Someone" of "Australia" in "Test Series" is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then it is refused with "AnonymisePlayers.NotAPair"
+
+  Rule: The name is taken out of the commentaries and notes chosen
+
+    Background:
+      Given the name to take out is "Alan Honey"
+
+    Scenario: A comment of a commentary chosen names the anonymous name instead
+      Given "organiser@example.com" has started the commentary "Day one" on "Spring Open"
+      And "organiser@example.com" has added the comment "Alan Honey won the final" to "Day one" of "Spring Open"
+      And the commentary "Day one" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the comments of the commentary first called "Day one" of "Spring Open" say "{name} won the final", where {name} is the last anonymising's anonymous name
+
+    Scenario: The title of a commentary chosen names the anonymous name instead
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the commentary first called "Alan Honey v John Levick" of "Spring Open" is called "{name} v John Levick", where {name} is the last anonymising's anonymous name
+
+    Scenario: A commentary chosen is found at a slug without the name
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the commentary first called "Alan Honey v John Levick" of "Spring Open" is found at "{slug}-v-john-levick", where {slug} is the last anonymising's anonymous slug
+
+    Scenario: A comment deleted from a commentary chosen has the name taken out of its events
+      Given "organiser@example.com" has started the commentary "Day one" on "Spring Open"
+      And "organiser@example.com" has added the comment "Alan Honey won the final" to "Day one" of "Spring Open"
+      And "organiser@example.com" has deleted the comment "Alan Honey won the final" in "Day one" of "Spring Open"
+      And the commentary "Day one" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then no event kept holds "Alan Honey"
+
+    Scenario: The title and what a note chosen says name the anonymous name instead
+      Given the manager note is to say "Alan Honey won the final."
+      And "organiser@example.com" has added the manager note "Alan Honey" to "Spring Open"
+      And the note "Alan Honey" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the note first called "Alan Honey" of "Spring Open" is called "{name}" and says "{name} won the final.", where {name} is the last anonymising's anonymous name
+
+    Scenario: Everything one anonymising takes the name out of names the person the same way
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the manager note is to say "Alan Honey won the final."
+      And "organiser@example.com" has added the manager note "Prizes" to "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      And the note "Prizes" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the note first called "Prizes" of "Spring Open" is called "Prizes" and says "{name} won the final.", where {name} is the last anonymising's anonymous name
+      And the commentary first called "Alan Honey v John Levick" of "Spring Open" is called "{name} v John Levick", where {name} is the last anonymising's anonymous name
+
+    Scenario: A commentary not chosen keeps the name
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And "organiser@example.com" has started the commentary "Alan Honey wins" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the commentary first called "Alan Honey wins" of "Spring Open" is called "Alan Honey wins"
+
+    Scenario: A commentary chosen with no player is not refused
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then it is not refused
+
+    Scenario: The name is kept in no event
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then no event kept holds "Alan Honey"
+
+    Scenario: The record keeps the commentary chosen
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the last anonymising recorded chose the commentary first called "Alan Honey v John Levick" of "Spring Open"
+
+    Scenario: The record keeps the note chosen
+      Given the manager note is to say "Alan Honey won the final."
+      And "organiser@example.com" has added the manager note "Prizes" to "Spring Open"
+      And the note "Prizes" of "Spring Open" is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the last anonymising recorded chose the note first called "Prizes" of "Spring Open"
+
+    Scenario: A commentary chosen with no name to take out is refused
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      And the name to take out is " "
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then it is refused with "Request.Invalid"
+      And the first rule broken is "AnonymisePlayers.NameMissing"
+
+    Scenario: A commentary there is not is refused
+      Given a commentary there is not is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then it is refused with "AnonymisePlayers.NoSuchCommentary"
+
+    Scenario: A note there is not is refused
+      Given a note there is not is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then it is refused with "AnonymisePlayers.NoSuchNote"
+
+    Scenario: A request with a commentary that cannot be found takes the name out of nothing
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      And a commentary there is not is chosen to have the name taken out
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the commentary first called "Alan Honey v John Levick" of "Spring Open" is called "Alan Honey v John Levick"
+
+    Scenario: A request with a player that cannot be found takes the name out of nothing
+      Given "organiser@example.com" has started the commentary "Alan Honey v John Levick" on "Spring Open"
+      And the commentary "Alan Honey v John Levick" of "Spring Open" is chosen to have the name taken out
+      And a player "Spring Open" does not have is chosen to be anonymised
+      When the reader signed in to the account for "admin@example.com" anonymises the players chosen
+      Then the commentary first called "Alan Honey v John Levick" of "Spring Open" is called "Alan Honey v John Levick"

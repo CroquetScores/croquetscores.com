@@ -87,11 +87,15 @@ Tests ir mačs starp divām komandām komandu turnīrā. Pieņem `firstTeam` un 
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/down`
 
+`POST /api/v1/tournaments/{id}/competitions/{competition}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/competitions/{competition}/archive`
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/restore`
 
 Pārvieto tās vienu vietu uz augšu vai uz leju turnīra sarakstā vai arhivē, vai atjauno. Nepieņem pamattekstu un atbild ar `204`. Ar šiem tāpat pārvieto, arhivē un atjauno testu.
+
+`move` ieliek tās vietā, ko nosauc `place`, vesels skaitlis no 1, skaitot lietotās sacensības turnīra secībā, bez arhivētajām. Vieta, kas nav vesels skaitlis no 1 vai kurai ir pārāk daudz ciparu, lai to nolasītu, tiek noraidīta ar `Request.Invalid`, un vieta aiz pēdējās ar `Tournament.NoSuchPlace`.
 
 ## Sacensību spēlētāji {#competition-players}
 
@@ -176,11 +180,15 @@ Pievieno turnīram spēlētāju. Pieņem `name` un var pieņemt `representing`, 
 
 `POST /api/v1/tournaments/{id}/players/{player}/down`
 
+`POST /api/v1/tournaments/{id}/players/{player}/move?place=2`
+
 `POST /api/v1/tournaments/{id}/players/{player}/archive`
 
 `POST /api/v1/tournaments/{id}/players/{player}/restore`
 
 Pārvieto vienu no turnīra spēlētājiem vienu vietu uz augšu vai uz leju vai arhivē, vai atjauno viņu. `player` ir viņa id daļa aiz `tournament-player/`. Nepieņem pamattekstu un atbild ar `204`.
+
+`move` ieliek spēlētāju vietā, ko nosauc `place`, vesels skaitlis no 1, skaitot lietotos spēlētājus turnīra secībā, bez arhivētajiem. Vieta, kas nav vesels skaitlis no 1 vai kurai ir pārāk daudz ciparu, lai to nolasītu, tiek noraidīta ar `Request.Invalid`, un vieta aiz pēdējās ar `Tournament.NoSuchPlace`.
 
 ## Turnīra komandas {#teams}
 

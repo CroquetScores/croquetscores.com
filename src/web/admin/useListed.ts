@@ -10,6 +10,10 @@ import { useEffect, useState } from "react";
  * to the latest asking is busy (`answered !== asking`). An answer to an asking
  * that is no longer the current one is dropped, since a slower earlier one
  * must not replace a later.
+ *
+ * `redraw` shows another list in its place until the next answer, as a list
+ * dragged into a new order is shown in it at once rather than jumping back
+ * while it is asked for again.
  */
 export const useListed = <T>(
   at: string,
@@ -19,6 +23,7 @@ export const useListed = <T>(
   readonly asking: number;
   readonly answered: number | undefined;
   readonly askAgain: () => void;
+  readonly redraw: (shown: readonly T[]) => void;
 } => {
   const [listed, setListed] = useState<readonly T[] | undefined>();
   const [asking, setAsking] = useState(0);
@@ -47,5 +52,5 @@ export const useListed = <T>(
     setAsking((count) => count + 1);
   };
 
-  return { listed, asking, answered, askAgain };
+  return { listed, asking, answered, askAgain, redraw: setListed };
 };

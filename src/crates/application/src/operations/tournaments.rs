@@ -54,6 +54,7 @@ pub mod player_of_website;
 pub mod players_for_apps;
 pub mod players_of_team;
 pub mod players_of_tournament;
+pub mod players_to_anonymise;
 pub mod public_block_of_tournament;
 pub mod public_commentaries_of_tournament;
 pub mod public_commentary_of_tournament;
