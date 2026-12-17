@@ -5,10 +5,12 @@
 //! row they mean; these do the dragging.
 use cucumber::when;
 use playwright_rs::Locator;
+use playwright_rs::protocol::FilterOptions;
 use playwright_rs::protocol::{CDPSession, MouseOptions};
 use serde_json::{Value, json};
 
 use super::marks::is_marked;
+use super::matching::exactly;
 use super::ordinals::ordinal;
 use super::page_reads::{attached_within, nth, read};
 use super::tournament_page::{eventually, settled, tab_panel};
@@ -105,6 +107,31 @@ pub async fn mouse_let_go(world: &WebWorld) {
         .up(None)
         .await
         .unwrap_or_else(|failure| panic!("The row could not be let go: {failure}"));
+}
+
+/// The row of the tab's lists whose name is `name`, exactly: "Ann" is in "Ann Archer".
+fn row_named(world: &WebWorld, name: &str) -> Locator {
+    tab_panel(world)
+        .locator("ul[data-listed] > .listed-item")
+        .filter(
+            FilterOptions::default().has(
+                world
+                    .page()
+                    .locator(format!(".listed-name >> {}", exactly(name))),
+            ),
+        )
+}
+
+// A competition's players set apart are withdrawn and a tournament's archived; a player let go
+// among them goes last of those in use on either tab.
+#[when(regex = r#"^the player "([^"]*)" is dragged onto the (withdrawn|archived) players$"#)]
+async fn is_dragged_onto_the_players_set_apart(world: &mut WebWorld, name: String, list: String) {
+    mouse_dragged(
+        world,
+        &row_named(world, &name),
+        &rows_of(world, &list).first(),
+    )
+    .await;
 }
 
 // Whichever tab held it: a row held is let go the same way on each.

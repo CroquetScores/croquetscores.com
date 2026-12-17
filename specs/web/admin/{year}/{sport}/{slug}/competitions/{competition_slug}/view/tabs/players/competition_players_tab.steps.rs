@@ -9,8 +9,7 @@ use playwright_rs::protocol::{FilterOptions, SelectOption};
 
 use crate::support::dragging::{
     draggable, finger_dragged, handle_hidden, handle_out_of_reach, handle_tall_enough,
-    mouse_dragged, mouse_held_over, row_listed, rows_of, said_in_the_test_locale,
-    said_when_pointed_at,
+    mouse_dragged, mouse_held_over, row_listed, said_in_the_test_locale, said_when_pointed_at,
 };
 use crate::support::kept::kept_of;
 use crate::support::languages::unmarked;
@@ -605,16 +604,6 @@ async fn the_nth_player_listed_is_dragged_into_the_place_of(
     place: String,
 ) {
     mouse_dragged(world, &row_listed(world, &from), &row_listed(world, &place)).await;
-}
-
-#[when(regex = r#"^the player "([^"]*)" is dragged onto the (withdrawn|archived) players$"#)]
-async fn is_dragged_onto_the_players_set_apart(world: &mut WebWorld, name: String, list: String) {
-    mouse_dragged(
-        world,
-        &listed_item(world, &name),
-        &rows_of(world, &list).first(),
-    )
-    .await;
 }
 
 #[given(
