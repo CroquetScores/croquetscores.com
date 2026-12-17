@@ -1,6 +1,6 @@
 # Política de eliminación de datos
 
-Cómo hacer que se eliminen los datos que este sitio guarda sobre ti. Se aplica sea cual sea la forma en que inicies sesión: con Facebook, con Google o con una dirección de correo electrónico y una contraseña.
+Cómo hacer que se eliminen los datos que este sitio guarda sobre tu cuenta. Se aplica sea cual sea la forma en que inicies sesión: con Facebook, con Google o con una dirección de correo electrónico y una contraseña. Si estás en un torneo como jugador y quieres que se quite tu nombre, consulta [la declaración de privacidad](/privacy), ya que eso se pide por separado.
 
 ## Cómo hacer que se eliminen
 
@@ -14,11 +14,13 @@ Se cierra tu sesión en todos los sitios donde la tenías iniciada, y ya nunca s
 
 ## Qué se elimina
 
-Tu nombre y tu dirección de correo electrónico se sustituyen para siempre, en todos los lugares donde el sitio los guarda, por «Forgotten Account» y un número, y por una dirección de example.com que no pertenece a nadie. Nadie puede volver a leerlos, ni siquiera las personas que dirigen el sitio. Lo mismo se hace con la cuenta de Google o de Facebook vinculada a la tuya, para que nada una la cuenta contigo. Después, tu dirección de correo puede registrarse de nuevo, como una cuenta nueva.
+Tu nombre y tu dirección de correo electrónico se sustituyen para siempre, en el registro de tu cuenta, por «Forgotten Account» y un número, y por una dirección de example.com que no pertenece a nadie. Nadie puede volver a leerlos, ni siquiera las personas que dirigen el sitio. Lo mismo se hace con la cuenta de Google o de Facebook vinculada a la tuya, para que nada una la cuenta contigo. Después, tu dirección de correo puede registrarse de nuevo, como una cuenta nueva.
 
 ## Qué se conserva
 
-Se conserva el identificador de tu cuenta. Es un número aleatorio que se creó para la cuenta y no dice nada sobre quién eres. Lo que publicaste se queda con él, con el nombre «Forgotten Account» y ese número: los torneos que creaste, los resultados que introdujiste y las crónicas y los comentarios que escribiste. Es el registro de las partidas, y las personas que jugaron en ellas tienen derecho a él. Ya no dice quién eras.
+Se conserva el identificador de tu cuenta. Es un número aleatorio que se creó para la cuenta y no dice nada sobre quién eres. Los torneos que creaste y los resultados y las notas que introdujiste se quedan. Son el registro de las partidas, y las personas que jugaron en ellas tienen derecho a él. Nada en ellos dice que fuiste tú. Las crónicas que escribiste se conservan, pero ya no se muestran a nadie.
+
+Los intentos fallidos de iniciar sesión con tu dirección de correo se guardan aparte de tu cuenta, y se quedan. También se queda el registro de una cuenta traída de los sitios antiguos, si la tuya lo fue, que dice en qué cuenta se convirtió cada dirección de correo.
 
 Una copia del sitio hecha antes de que te olvidaran, como una copia de seguridad, sigue teniendo lo que tenía entonces, mientras se conserve esa copia.
 

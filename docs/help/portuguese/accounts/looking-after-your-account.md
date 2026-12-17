@@ -4,7 +4,7 @@ Escolha **Perfil** no menu **Conta**. Ele mostra o seu **Nome:** e o seu **Ender
 
 ## O seu nome
 
-**Alterar nome** pede um novo **Nome**. O seu nome é mostrado aos outros organizadores de torneios.
+**Alterar nome** pede um novo **Nome**. O seu nome é mostrado aos outros organizadores dos seus torneios, aos responsáveis pelo ranking mundial do esporte deles e aos administradores do site. Se você escreve um comentário, ele aparece no comentário, para todos.
 
 ## O seu endereço de e-mail
 

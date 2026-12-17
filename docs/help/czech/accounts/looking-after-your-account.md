@@ -4,7 +4,7 @@ Zvolte **Profil** v nabídce **Účet**. Ukáže vaše **Jméno:** a **E-mailov�
 
 ## Vaše jméno
 
-**Změnit jméno** se ptá na nové **Jméno**. Vaše jméno vidí ostatní organizátoři turnajů.
+**Změnit jméno** se ptá na nové **Jméno**. Vaše jméno vidí ostatní organizátoři vašich turnajů, správci světového žebříčku daného sportu a administrátoři webu. Pokud píšete komentář, je u něj uvedeno a vidí ho všichni.
 
 ## Vaše e-mailová adresa
 

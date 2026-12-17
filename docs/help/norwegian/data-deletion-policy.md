@@ -1,6 +1,6 @@
 # Retningslinjer for sletting av data
 
-Slik får du slettet det dette nettstedet lagrer om deg. Det gjelder uansett hvordan du logger inn: med Facebook, med Google, eller med en e-postadresse og et passord.
+Slik får du slettet det dette nettstedet lagrer om kontoen din. Det gjelder uansett hvordan du logger inn: med Facebook, med Google, eller med en e-postadresse og et passord. Hvis du står i en turnering som spiller og vil ha navnet ditt fjernet, se [personvernerklæringen](/privacy), siden det må du be om for seg.
 
 ## Slik får du det slettet
 
@@ -14,11 +14,13 @@ Du logges ut overalt der du var logget inn, og det går aldri an å logge inn p�
 
 ## Hva som slettes
 
-Navnet og e-postadressen din erstattes, for godt, overalt der nettstedet har dem, av «Forgotten Account» og et tall, og en adresse på example.com som ikke tilhører noen. Ingen kan lese dem igjen, heller ikke de som driver nettstedet. Det samme gjøres med Google- eller Facebook-kontoen som er knyttet til din, slik at ingenting knytter kontoen til deg. E-postadressen din kan da registreres på nytt, som en ny konto.
+Navnet og e-postadressen din erstattes, for godt, i opptegnelsen over kontoen din, av «Forgotten Account» og et tall, og en adresse på example.com som ikke tilhører noen. Ingen kan lese dem igjen, heller ikke de som driver nettstedet. Det samme gjøres med Google- eller Facebook-kontoen som er knyttet til din, slik at ingenting knytter kontoen til deg. E-postadressen din kan da registreres på nytt, som en ny konto.
 
 ## Hva som beholdes
 
-Kontoens identifikator beholdes. Det er et tilfeldig tall som ble laget for kontoen, og det sier ingenting om hvem du er. Det du publiserte blir stående med den, under navnet «Forgotten Account» og det tallet: turneringene du opprettet, resultatene du skrev inn, og kommentarene og innleggene du skrev. Det er opptegnelsen over partiene, og de som spilte i dem har krav på den. Den sier ikke lenger hvem du var.
+Kontoens identifikator beholdes. Det er et tilfeldig tall som ble laget for kontoen, og det sier ingenting om hvem du er. Turneringene du opprettet og resultatene og notatene du la inn, blir stående. De er opptegnelsen over partiene, og de som spilte i dem har krav på den. Ingenting i dem sier at det var deg. Kommentarene du skrev beholdes, men vises ikke lenger til noen.
+
+Mislykkede innloggingsforsøk med e-postadressen din lagres atskilt fra kontoen din, og blir stående. Det gjør også opptegnelsen over en konto som ble overført fra de gamle nettstedene, hvis din ble det, som sier hvilken konto hver e-postadresse ble til.
 
 En kopi av nettstedet laget før du ble glemt, som en sikkerhetskopi, har fortsatt det den hadde da, så lenge kopien beholdes.
 

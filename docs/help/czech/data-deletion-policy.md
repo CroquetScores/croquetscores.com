@@ -1,6 +1,6 @@
 # Zásady mazání dat
 
-Jak docílit, aby bylo smazáno, co o vás tento web uchovává. Platí bez ohledu na to, jak se přihlašujete: přes Facebook, přes Google, nebo e-mailovou adresou a heslem.
+Jak docílit, aby bylo smazáno, co tento web uchovává o vašem účtu. Platí bez ohledu na to, jak se přihlašujete: přes Facebook, přes Google, nebo e-mailovou adresou a heslem. Pokud jste v turnaji jako hráč a chcete, aby vaše jméno bylo odstraněno, podívejte se do [prohlášení o soukromí](/privacy), protože o to se žádá zvlášť.
 
 ## Jak docílit smazání
 
@@ -14,11 +14,13 @@ Budete odhlášeni všude, kde jste byli přihlášeni, a k účtu se už nikdy 
 
 ## Co se maže
 
-Vaše jméno a vaše e-mailová adresa se nadobro nahradí všude, kde je web uchovává, textem „Forgotten Account“ a číslem a adresou na example.com, která nepatří nikomu. Nikdo je už nepřečte, ani ti, kdo web provozují. Totéž se provede s účtem Google nebo Facebook, který je s vaším propojen, takže nic neváže účet na vás. Vaši e-mailovou adresu pak lze znovu zaregistrovat jako nový účet.
+Vaše jméno a vaše e-mailová adresa se v záznamu vašeho účtu nadobro nahradí textem „Forgotten Account“ a číslem a adresou na example.com, která nepatří nikomu. Nikdo je už nepřečte, ani ti, kdo web provozují. Totéž se provede s účtem Google nebo Facebook, který je s vaším propojen, takže nic neváže účet na vás. Vaši e-mailovou adresu pak lze znovu zaregistrovat jako nový účet.
 
 ## Co se uchovává
 
-Identifikátor vašeho účtu se uchovává. Je to náhodné číslo, které bylo pro účet vytvořeno, a neříká nic o tom, kdo jste. Co jste publikovali, zůstává při něm, pod jménem „Forgotten Account“ a tímto číslem: turnaje, které jste vytvořili, skóre, které jste zadali, a komentáře a příspěvky, které jste napsali. Je to záznam o hrách a ti, kdo je hráli, na něj mají nárok. Už neříká, kdo jste byli.
+Identifikátor vašeho účtu se uchovává. Je to náhodné číslo, které bylo pro účet vytvořeno, a neříká nic o tom, kdo jste. Turnaje, které jste vytvořili, a skóre a poznámky, které jste zadali, zůstávají. Jsou záznamem o hrách a ti, kdo je hráli, na něj mají nárok. Nic v nich neříká, že jste to byli vy. Komentáře, které jste napsali, se uchovávají, ale už se nikomu neukazují.
+
+Neúspěšné pokusy o přihlášení s vaší e-mailovou adresou se uchovávají odděleně od vašeho účtu a zůstávají. Zůstává i záznam o účtu převzatém ze starých webů, pokud váš účet odtud pochází, který říká, kterým účtem se která e-mailová adresa stala.
 
 Kopie webu pořízená před tím, než jste byli zapomenuti, například záloha, má stále to, co měla tehdy, dokud se kopie uchovává.
 

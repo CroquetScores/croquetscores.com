@@ -1,6 +1,6 @@
 # Datu dzēšanas politika
 
-Kā panākt, lai tiek dzēsts tas, ko šī vietne glabā par jums. Tā attiecas neatkarīgi no tā, kā pierakstāties: ar Facebook, ar Google vai ar e-pasta adresi un paroli.
+Kā panākt, lai tiek dzēsts tas, ko šī vietne glabā par jūsu kontu. Tā attiecas neatkarīgi no tā, kā pierakstāties: ar Facebook, ar Google vai ar e-pasta adresi un paroli. Ja esat turnīrā kā spēlētājs un vēlaties, lai jūsu vārds tiktu noņemts, skatiet [privātuma paziņojumu](/privacy), jo par to lūdz atsevišķi.
 
 ## Kā panākt dzēšanu
 
@@ -14,11 +14,13 @@ Jūs tiekat izrakstīts visur, kur bijāt pierakstījies, un kontā nekad vairs 
 
 ## Kas tiek dzēsts
 
-Jūsu vārds un e-pasta adrese uz visiem laikiem visur, kur vietne tos glabā, tiek aizstāti ar "Forgotten Account" un skaitli un adresi domēnā example.com, kas nepieder nevienam. Neviens tos vairs nevar izlasīt, arī tie, kas vada vietni. Tas pats tiek darīts ar jūsu kontam piesaistīto Google vai Facebook kontu, lai nekas nesaistītu kontu ar jums. Jūsu e-pasta adresi pēc tam var atkal reģistrēt kā jaunu kontu.
+Jūsu vārds un e-pasta adrese jūsu konta ierakstā uz visiem laikiem tiek aizstāti ar "Forgotten Account" un skaitli un adresi domēnā example.com, kas nepieder nevienam. Neviens tos vairs nevar izlasīt, arī tie, kas vada vietni. Tas pats tiek darīts ar jūsu kontam piesaistīto Google vai Facebook kontu, lai nekas nesaistītu kontu ar jums. Jūsu e-pasta adresi pēc tam var atkal reģistrēt kā jaunu kontu.
 
 ## Kas tiek paturēts
 
-Jūsu konta identifikators tiek paturēts. Tas ir nejaušs skaitlis, kas tika izveidots kontam, un tas neko nesaka par to, kas jūs esat. Tas, ko publicējāt, paliek ar to, zem nosaukuma "Forgotten Account" un šī skaitļa: turnīri, ko izveidojāt, rezultāti, ko ievadījāt, un reportāžas un komentāri, ko rakstījāt. Tas ir partiju ieraksts, un cilvēkiem, kas tajās spēlēja, ir tiesības uz to. Tas vairs nesaka, kas jūs bijāt.
+Jūsu konta identifikators tiek paturēts. Tas ir nejaušs skaitlis, kas tika izveidots kontam, un tas neko nesaka par to, kas jūs esat. Turnīri, ko izveidojāt, un rezultāti un piezīmes, ko ievadījāt, paliek. Tie ir partiju ieraksts, un cilvēkiem, kas tajās spēlēja, ir tiesības uz to. Nekas tajos nesaka, ka tas bijāt jūs. Reportāžas, ko rakstījāt, tiek glabātas, bet vairs netiek rādītas nevienam.
+
+Neveiksmīgi pierakstīšanās mēģinājumi ar jūsu e-pasta adresi tiek glabāti atsevišķi no jūsu konta un paliek. Paliek arī ieraksts par kontu, kas pārnests no vecajām vietnēm, ja jūsējais tāds bija; tas saka, par kuru kontu kļuva katra e-pasta adrese.
 
 Vietnes kopijai, kas izveidota, pirms jūs tikāt aizmirsts, piemēram, dublējumam, joprojām ir tas, kas tai bija toreiz, kamēr kopija tiek glabāta.
 

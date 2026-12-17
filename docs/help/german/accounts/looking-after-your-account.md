@@ -4,7 +4,7 @@ Wählen Sie **Profil** im Menü **Konto**. Es zeigt Ihnen **Name:** und **E-Mail
 
 ## Ihr Name
 
-**Namen ändern** fragt im Feld **Name** nach einem neuen Namen. Ihr Name wird den anderen Verantwortlichen gezeigt.
+**Namen ändern** fragt im Feld **Name** nach einem neuen Namen. Ihr Name wird den anderen Verantwortlichen Ihrer Turniere, den Weltranglistenbeauftragten ihrer Sportart und den Administratoren der Website gezeigt. Wenn Sie einen Kommentar schreiben, steht er darauf, für alle sichtbar.
 
 ## Ihre E-Mail-Adresse
 

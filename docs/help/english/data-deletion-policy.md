@@ -1,6 +1,6 @@
 # Data deletion policy
 
-How to have what this site keeps about you deleted. It applies however you sign in: with Facebook, with Google, or with an email address and a password.
+How to have what this site keeps about your account deleted. It applies however you sign in: with Facebook, with Google, or with an email address and a password. If you are in a tournament as a player and want your name taken off, see [the privacy statement](/privacy), since that is asked for on its own.
 
 ## How to have it deleted
 
@@ -14,11 +14,13 @@ You are signed out everywhere you were signed in, and the account can never be s
 
 ## What is deleted
 
-Your name and your email address are replaced, for good, wherever the site keeps them, by "Forgotten Account" and a number, and an address at example.com that belongs to nobody. Nobody can read them again, the people who run the site included. The same is done to the Google or Facebook account linked to yours, so that nothing ties the account to you. Your email address can then be registered again, as a new account.
+Your name and your email address are replaced, for good, in the record of your account, by "Forgotten Account" and a number, and an address at example.com that belongs to nobody. Nobody can read them again, the people who run the site included. The same is done to the Google or Facebook account linked to yours, so that nothing ties the account to you. Your email address can then be registered again, as a new account.
 
 ## What is kept
 
-Your account's identifier is kept. It is a random number that was made for the account, and it says nothing about who you are. What you published stays with it, under the name "Forgotten Account" and that number: the tournaments you created, the scores you entered, and the commentary and comments you wrote. It is the record of the games, and the people who played in them have a claim to it. It no longer says who you were.
+Your account's identifier is kept. It is a random number that was made for the account, and it says nothing about who you are. The tournaments you created and the scores and notes you entered stay. They are the record of the games, and the people who played in them have a claim to it. Nothing in them says it was you. The commentaries you wrote are kept, but are no longer shown to anybody.
+
+Failed attempts to sign in with your email address are kept apart from your account, and stay. So does the record of an account brought over from the old sites, if yours was, which says which account each email address became.
 
 A copy of the site made before you were forgotten, such as a backup, still has what it had then, for as long as the copy is kept.
 

@@ -1,6 +1,6 @@
 # Polisi dileu data
 
-Sut i gael dileu'r hyn y mae'r wefan hon yn ei gadw amdanoch chi. Mae'n berthnasol sut bynnag y byddwch yn mewngofnodi: gyda Facebook, gyda Google, neu gyda chyfeiriad e-bost a chyfrinair.
+Sut i gael dileu'r hyn y mae'r wefan hon yn ei gadw am eich cyfrif. Mae'n berthnasol sut bynnag y byddwch yn mewngofnodi: gyda Facebook, gyda Google, neu gyda chyfeiriad e-bost a chyfrinair. Os ydych mewn twrnamaint fel chwaraewr ac am gael tynnu eich enw ymaith, gweler [y datganiad preifatrwydd](/privacy), gan y gofynnir am hynny ar wahân.
 
 ## Sut i'w gael wedi'i ddileu
 
@@ -14,11 +14,13 @@ Cewch eich allgofnodi ym mhobman y buoch wedi mewngofnodi, ac ni ellir mewngofno
 
 ## Beth sy'n cael ei ddileu
 
-Caiff eich enw a'ch cyfeiriad e-bost eu disodli, am byth, ym mhob man y mae'r wefan yn eu cadw, gan "Forgotten Account" a rhif, a chyfeiriad ar example.com nad yw'n perthyn i neb. Ni all neb eu darllen eto, gan gynnwys y bobl sy'n rhedeg y wefan. Gwneir yr un peth i'r cyfrif Google neu Facebook sydd wedi'i gysylltu â'ch cyfrif chi, fel nad oes dim yn clymu'r cyfrif wrthych. Gellir cofrestru eich cyfeiriad e-bost wedyn eto, fel cyfrif newydd.
+Caiff eich enw a'ch cyfeiriad e-bost eu disodli, am byth, yng nghofnod eich cyfrif, gan "Forgotten Account" a rhif, a chyfeiriad ar example.com nad yw'n perthyn i neb. Ni all neb eu darllen eto, gan gynnwys y bobl sy'n rhedeg y wefan. Gwneir yr un peth i'r cyfrif Google neu Facebook sydd wedi'i gysylltu â'ch cyfrif chi, fel nad oes dim yn clymu'r cyfrif wrthych. Gellir cofrestru eich cyfeiriad e-bost wedyn eto, fel cyfrif newydd.
 
 ## Beth sy'n cael ei gadw
 
-Caiff dynodwr eich cyfrif ei gadw. Rhif ar hap ydyw a wnaed ar gyfer y cyfrif, ac nid yw'n dweud dim am bwy ydych. Mae'r hyn a gyhoeddwyd gennych yn aros gydag ef, o dan yr enw "Forgotten Account" a'r rhif hwnnw: y twrnameintiau a greoch, y sgorau a gofnodwyd gennych, a'r sylwebaeth a'r sylwadau a ysgrifennwyd gennych. Dyma gofnod y gemau, ac mae gan y bobl a chwaraeodd ynddynt hawl iddo. Nid yw bellach yn dweud pwy oeddech.
+Caiff dynodwr eich cyfrif ei gadw. Rhif ar hap ydyw a wnaed ar gyfer y cyfrif, ac nid yw'n dweud dim am bwy ydych. Mae'r twrnameintiau a greoch a'r sgorau a'r nodiadau a roddwyd i mewn gennych yn aros. Dyma gofnod y gemau, ac mae gan y bobl a chwaraeodd ynddynt hawl iddo. Nid oes dim ynddynt yn dweud mai chi oedd. Caiff y sylwebaethau a ysgrifennwyd gennych eu cadw, ond ni chânt eu dangos i neb mwyach.
+
+Caiff ymgeisiau aflwyddiannus i fewngofnodi gyda'ch cyfeiriad e-bost eu cadw ar wahân i'ch cyfrif, ac maent yn aros. Felly hefyd gofnod cyfrif a ddygwyd drosodd o'r hen wefannau, os oedd eich un chi felly, sy'n dweud pa gyfrif a wnaed o bob cyfeiriad e-bost.
 
 Mae copi o'r wefan a wnaed cyn i chi gael eich anghofio, megis copi wrth gefn, yn dal i gael yr hyn oedd ganddo bryd hynny, cyhyd ag y cedwir y copi.
 

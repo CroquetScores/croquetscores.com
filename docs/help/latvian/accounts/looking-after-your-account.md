@@ -4,7 +4,7 @@ Izvēlieties **Profils** izvēlnē **Konts**. Tas rāda jūsu **Vārds:** un **E
 
 ## Jūsu vārds
 
-**Mainīt vārdu** prasa jaunu **Vārds**. Jūsu vārdu redz jūsu kolēģi turnīru pārvaldnieki.
+**Mainīt vārdu** prasa jaunu **Vārds**. Jūsu vārdu redz pārējie jūsu turnīru pārvaldnieki, to sporta veida pasaules ranga atbildīgie un vietnes administratori. Ja rakstāt reportāžu, tas tajā ir redzams visiem.
 
 ## Jūsu e-pasta adrese
 

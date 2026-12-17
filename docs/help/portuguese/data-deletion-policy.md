@@ -1,6 +1,6 @@
 # Política de exclusão de dados
 
-Como fazer com que o que este site guarda sobre você seja excluído. Vale qualquer que seja a forma como você entra: com o Facebook, com o Google ou com um endereço de e-mail e uma senha.
+Como fazer com que o que este site guarda sobre a sua conta seja excluído. Vale qualquer que seja a forma como você entra: com o Facebook, com o Google ou com um endereço de e-mail e uma senha. Se você está em um torneio como jogador e quer que seu nome seja retirado, veja [a declaração de privacidade](/privacy), já que isso é pedido separadamente.
 
 ## Como excluir
 
@@ -14,11 +14,13 @@ Você é desconectado de todos os lugares em que estava conectado, e a conta nun
 
 ## O que é excluído
 
-Seu nome e seu endereço de e-mail são substituídos, para sempre, em todos os lugares em que o site os guarda, por "Forgotten Account" e um número, e por um endereço em example.com que não pertence a ninguém. Ninguém consegue lê-los de novo, nem as pessoas que administram o site. O mesmo é feito com a conta do Google ou do Facebook ligada à sua, para que nada ligue a conta a você. O seu endereço de e-mail pode depois ser registrado de novo, como uma conta nova.
+Seu nome e seu endereço de e-mail são substituídos, para sempre, no registro da sua conta, por "Forgotten Account" e um número, e por um endereço em example.com que não pertence a ninguém. Ninguém consegue lê-los de novo, nem as pessoas que administram o site. O mesmo é feito com a conta do Google ou do Facebook ligada à sua, para que nada ligue a conta a você. O seu endereço de e-mail pode depois ser registrado de novo, como uma conta nova.
 
 ## O que é guardado
 
-O identificador da sua conta é guardado. É um número aleatório criado para a conta e não diz nada sobre quem você é. O que você publicou fica com ele, com o nome "Forgotten Account" e esse número: os torneios que você criou, as pontuações que lançou e os comentários que escreveu. É o registro dos jogos, e as pessoas que jogaram neles têm direito a ele. Ele já não diz quem você foi.
+O identificador da sua conta é guardado. É um número aleatório criado para a conta e não diz nada sobre quem você é. Os torneios que você criou e as pontuações e as notas que inseriu ficam. São o registro dos jogos, e as pessoas que jogaram neles têm direito a ele. Nada neles diz que foi você. Os comentários que você escreveu são guardados, mas não são mais mostrados a ninguém.
+
+As tentativas fracassadas de entrar com seu endereço de e-mail são guardadas separadas da sua conta, e ficam. Também fica o registro de uma conta trazida dos sites antigos, se a sua foi, que diz em qual conta cada endereço de e-mail se transformou.
 
 Uma cópia do site feita antes de você ser esquecido, como um backup, ainda tem o que tinha naquele momento, enquanto a cópia for mantida.
 

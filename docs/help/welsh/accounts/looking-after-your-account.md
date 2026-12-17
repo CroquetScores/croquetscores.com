@@ -4,7 +4,7 @@ Dewiswch **Proffil** yn y ddewislen **Cyfrif**. Mae'n dangos eich **Enw:** a'ch 
 
 ## Eich enw
 
-Mae **Newid enw** yn gofyn am **Enw** newydd. Dangosir eich enw i'ch cyd-reolwyr twrnameintiau.
+Mae **Newid enw** yn gofyn am **Enw** newydd. Dangosir eich enw i reolwyr eraill eich twrnameintiau, i swyddogion detholion y byd eu camp ac i weinyddwyr y wefan. Os byddwch yn ysgrifennu sylwebaeth, dangosir ef arni, i bawb.
 
 ## Eich cyfeiriad e-bost
 

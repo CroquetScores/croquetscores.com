@@ -1,6 +1,6 @@
 # Policy för radering av data
 
-Hur du får det som den här webbplatsen sparar om dig raderat. Den gäller oavsett hur du loggar in: med Facebook, med Google eller med en e-postadress och ett lösenord.
+Hur du får det som den här webbplatsen sparar om ditt konto raderat. Den gäller oavsett hur du loggar in: med Facebook, med Google eller med en e-postadress och ett lösenord. Om du finns i en turnering som spelare och vill få ditt namn borttaget, se [integritetspolicyn](/privacy), eftersom det begärs för sig.
 
 ## Så får du det raderat
 
@@ -14,11 +14,13 @@ Du loggas ut överallt där du var inloggad, och det går aldrig mer att logga i
 
 ## Vad som raderas
 
-Ditt namn och din e-postadress ersätts för alltid, överallt där webbplatsen sparar dem, av "Forgotten Account" och ett nummer, och av en adress på example.com som inte tillhör någon. Ingen kan läsa dem igen, inte heller de som driver webbplatsen. Samma sak görs med Google- eller Facebook-kontot som är länkat till ditt, så att inget binder kontot till dig. Din e-postadress kan sedan registreras igen, som ett nytt konto.
+Ditt namn och din e-postadress ersätts för alltid, i uppgifterna om ditt konto, av "Forgotten Account" och ett nummer, och av en adress på example.com som inte tillhör någon. Ingen kan läsa dem igen, inte heller de som driver webbplatsen. Samma sak görs med Google- eller Facebook-kontot som är länkat till ditt, så att inget binder kontot till dig. Din e-postadress kan sedan registreras igen, som ett nytt konto.
 
 ## Vad som sparas
 
-Kontots identifierare sparas. Det är ett slumpmässigt nummer som skapades för kontot, och det säger ingenting om vem du är. Det du publicerade finns kvar hos det, under namnet "Forgotten Account" och det numret: turneringarna du skapade, resultaten du angav samt inläggen och kommentarerna du skrev. Det är protokollet över partierna, och de som spelade dem har anspråk på det. Det säger inte längre vem du var.
+Kontots identifierare sparas. Det är ett slumpmässigt nummer som skapades för kontot, och det säger ingenting om vem du är. Turneringarna du skapade och resultaten och anteckningarna du skrev in finns kvar. De är protokollet över partierna, och de som spelade dem har anspråk på det. Inget i dem säger att det var du. Kommentarerna du skrev sparas, men visas inte längre för någon.
+
+Misslyckade försök att logga in med din e-postadress sparas skilt från ditt konto och finns kvar. Det gör också uppgiften om ett konto som fördes över från de gamla webbplatserna, om ditt var ett sådant, som säger vilket konto varje e-postadress blev.
 
 En kopia av webbplatsen som gjordes innan du glömdes, till exempel en säkerhetskopia, har kvar det den hade då, så länge kopian sparas.
 
