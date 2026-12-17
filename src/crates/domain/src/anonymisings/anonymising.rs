@@ -136,6 +136,7 @@ pub struct AnonymisingState {
     players: Vec<AnonymisedChoice>,
     writing: AnonymisedWriting,
     recorded_at: Option<ReadOnlyDate>,
+    recorded_by: Option<AccountId>,
 }
 
 // Written out so that the comment, which names the person who asked, reaches no log.
@@ -146,6 +147,7 @@ impl fmt::Debug for AnonymisingState {
             .field("players", &self.players)
             .field("writing", &self.writing)
             .field("recorded_at", &self.recorded_at)
+            .field("recorded_by", &self.recorded_by)
             .finish_non_exhaustive()
     }
 }
@@ -210,9 +212,12 @@ impl State for AnonymisingState {
             .collect::<Result<Vec<_>, _>>()?;
         let recorded_at = ReadOnlyDate::from_str(&anonymised.occurred_at)
             .map_err(|why| unreadable("the moment", why.code()))?;
+        let recorded_by = AccountId::from_str(&anonymised.created_by)
+            .map_err(|why| unreadable("the account", why.code()))?;
         self.comment = Some(anonymised.comment.clone());
         self.players = players;
         self.recorded_at = Some(recorded_at);
+        self.recorded_by = Some(recorded_by);
         Ok(())
     }
 }
@@ -338,5 +343,15 @@ impl Anonymising {
     #[must_use]
     pub fn recorded_at(&self) -> ReadOnlyDate {
         self.state().recorded_at.expect(Self::RECORDED)
+    }
+
+    /// The account of the administrator who recorded it.
+    ///
+    /// # Panics
+    ///
+    /// Never: see `comment`.
+    #[must_use]
+    pub fn recorded_by(&self) -> &AccountId {
+        self.state().recorded_by.as_ref().expect(Self::RECORDED)
     }
 }

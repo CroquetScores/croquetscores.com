@@ -231,6 +231,23 @@ Feature: A site over a database the specs made can be controlled by a token
       When "Ann" is archived through the control
       Then the site answers that it is fine
 
+    Scenario: A player of the tournament can be anonymised by an administrator
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the role "administrator" has been given to "manager@example.com" through the control
+      And the players "Ann" and "Bea" are added through the control
+      When "Ann" is anonymised through the control
+      Then the site answers that it is fine
+
+    Scenario: A player is not anonymised as an account that is no administrator
+      Given a site given the token "open sesame"
+      And an account for "manager@example.com" made through the control
+      And "manager@example.com" is made the manager of a tournament called "Spring Open" through the control
+      And the players "Ann" and "Bea" are added through the control
+      When "Ann" is anonymised through the control
+      Then the site answers that the request was wrong
+
     Scenario: A knockout and a Swiss can be added, and a bye entered
       Given a site given the token "open sesame"
       And an account for "manager@example.com" made through the control

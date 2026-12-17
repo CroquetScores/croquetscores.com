@@ -129,6 +129,7 @@ async fn the_name_of_the_account_is_asked_for(world: &mut TestControlSite, addre
 /// # Panics
 ///
 /// Where no site was started, the site was given no token, or the control's answer is not `200 OK`.
+#[given(expr = "the role {string} has been given to {string} through the control")]
 #[when(expr = "the role {string} is given to {string} through the control")]
 async fn the_role_is_given_through_the_control(
     world: &mut TestControlSite,

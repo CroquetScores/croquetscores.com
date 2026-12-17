@@ -267,6 +267,20 @@ fn the_anonymisings_comment_is(world: &mut Anonymisings, comment: String) {
     assert_eq!(world.anonymising().comment(), written(&comment));
 }
 
+/// Checks the anonymising was recorded by the account `id`.
+///
+/// # Panics
+///
+/// Where there is no anonymising, or another account recorded it.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the anonymising was recorded by {string}")]
+fn the_anonymising_was_recorded_by(world: &mut Anonymisings, id: String) {
+    assert_eq!(world.anonymising().recorded_by().value(), id);
+}
+
 /// Checks the anonymising names a tournament's own player.
 ///
 /// # Panics

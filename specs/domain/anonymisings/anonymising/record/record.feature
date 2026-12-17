@@ -114,3 +114,8 @@ Feature: Recording an anonymising
       Given the anonymising was recorded with the comment "Please take my name off."
       When the anonymising is rebuilt from its stream
       Then the anonymising's comment is "Please take my name off."
+
+    Scenario: An anonymising rebuilt from its stream knows who recorded it
+      Given the anonymising was recorded with the comment "Please take my name off."
+      When the anonymising is rebuilt from its stream
+      Then the anonymising was recorded by "account/123e4567-e89b-42d3-a456-426614174000"

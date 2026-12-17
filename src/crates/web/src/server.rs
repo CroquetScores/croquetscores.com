@@ -222,6 +222,7 @@ use croquetscores_application::operations::tournaments::addresses_of_website::Ad
 use croquetscores_application::operations::tournaments::anonymise_players::{
     AnonymisePlayersHandler, AnonymisePlayersValidator,
 };
+use croquetscores_application::operations::tournaments::anonymisings_done::AnonymisingsDoneHandler;
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetitionHandler;
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayerHandler;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
@@ -417,6 +418,7 @@ use croquetscores_infrastructure::player_event_anonymising::{
     PlayerEventAnonymising, WritingAnonymising,
 };
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
+use croquetscores_infrastructure::postgres_anonymisings::PostgresAnonymisings;
 use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_event_store::{InTurn, PostgresEventStore};
@@ -1957,6 +1959,7 @@ pub fn give_the_admin_its_tournaments(
     application
         .validation
         .register_command(AnonymisePlayersValidator)?;
+    give_the_admin_its_anonymisings(application, &accounts)?;
     application
         .mediator
         .handle_command(RemoveNotableStatusHandler::new(
@@ -2977,6 +2980,23 @@ fn competitions_of(
                 .map_err(|failure| failure.code().into())
         },
     ))
+}
+
+// The anonymisings done before, as an administrator reads them back (`anonymisings_done.feature`):
+// read from the events kept of them, with the names of the administrators who did them.
+fn give_the_admin_its_anonymisings(
+    application: &mut Application,
+    accounts: &Arc<AggregateRepository<AccountState, Arc<ApplicationEventStore<SiteEvents>>>>,
+) -> Result<(), Refused> {
+    let unit_of_work = &application.unit_of_work;
+    application
+        .mediator
+        .handle_query(AnonymisingsDoneHandler::new(
+            Arc::clone(accounts),
+            anonymisings_of(&application.event_store),
+            Arc::new(PostgresAnonymisings::new(Arc::clone(unit_of_work))),
+            Arc::new(AccountNames::new(Arc::clone(unit_of_work))),
+        ))
 }
 
 // Each anonymising, as the event store keeps it, apart from every tournament.

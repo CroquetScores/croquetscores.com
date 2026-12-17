@@ -1,11 +1,16 @@
 //! The page where an administrator anonymises a player (`anonymise_player.feature`), in a real
 //! browser. What it lists is filled in once the API has answered, so every step waits for what it
 //! looks at. The dialog it asks in is the modal dialog's, whose steps are shared
-//! (`support/modal_dialog.rs`), and so are those of its buttons, its heading and its width.
+//! (`support/modal_dialog.rs`), and so are those of its buttons, its heading and its width. An
+//! anonymising done before is set up through the site's test control, as the administrator, at the
+//! moment of setting up, and read back from the list beneath the search.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 
-use crate::support::competitions::within;
+use serde_json::json;
+
+use crate::support::competitions::{tournament_of, within};
+use crate::support::control::{Method, call};
 use crate::support::kept::kept_of;
 use crate::support::marks::unmarked_within;
 use crate::support::modal_dialog::{dialog_of, field_of, opened};
@@ -667,4 +672,200 @@ async fn no_writing_listed(world: &mut WebWorld) {
         }
     })
     .await;
+}
+
+fn before_listed(world: &WebWorld) -> Locator {
+    world.page().locator("main .anonymised-list > li")
+}
+
+// A feature's text cannot hold a line break, so a comment of more than one line says each as `\n`.
+fn with_lines(said: &str) -> String {
+    said.replace("\\n", "\n")
+}
+
+/// The comment the next anonymising set up through the test control is sent with.
+#[derive(Debug, Default)]
+struct CommentGiven(String);
+
+/// The players the next anonymising set up through the test control chooses, each by their
+/// tournament's id and their own.
+#[derive(Debug, Default)]
+struct ChosenToAnonymise(Vec<(String, String)>);
+
+#[given(expr = "the comment given is {string}")]
+async fn the_comment_given_is(world: &mut WebWorld, comment: String) {
+    world.kept_mut::<CommentGiven>().0 = with_lines(&comment);
+}
+
+/// Chooses the tournament's player `name` of `tournament` for the next anonymising.
+///
+/// # Panics
+///
+/// Where the scenario added no such player.
+#[given(expr = "{string} of {string} is chosen to be anonymised")]
+async fn chosen_to_be_anonymised(world: &mut WebWorld, name: String, tournament: String) {
+    let player = world
+        .players
+        .get(&within(&tournament, &name))
+        .unwrap_or_else(|| panic!("No player called {name} was added to {tournament}."))
+        .clone();
+    let tournament = tournament_of(world, &tournament).id.clone();
+    world
+        .kept_mut::<ChosenToAnonymise>()
+        .0
+        .push((tournament, player));
+}
+
+/// Anonymises the players chosen, with the comment given, as the administrator at `address`,
+/// through the site's test control, before the page is opened.
+///
+/// # Panics
+///
+/// Where the site will not anonymise them.
+#[given(expr = "{string} has anonymised the players chosen")]
+async fn has_anonymised(world: &mut WebWorld, address: String) {
+    let players: Vec<_> = std::mem::take(&mut world.kept_mut::<ChosenToAnonymise>().0)
+        .into_iter()
+        .map(|(tournament, player)| json!({ "tournament": tournament, "player": player }))
+        .collect();
+    let body = json!({
+        "manager": address,
+        "players": players,
+        "comment": world.kept_mut::<CommentGiven>().0.clone(),
+    });
+    let answer = call(Method::Post, "/tournaments/players/anonymise", Some(body)).await;
+    assert_eq!(
+        answer.status, 200,
+        "The site would not anonymise the players chosen: {}",
+        answer.body
+    );
+}
+
+#[then(expr = "the page has a heading {string}")]
+async fn has_a_heading(world: &mut WebWorld, words: String) {
+    let heading = world
+        .page()
+        .locator(format!("main h2:text-is(\"{words}\")"));
+    holds(|| async { attached_within(&heading, 100.0).await }).await;
+}
+
+#[then("the page says nobody has been anonymised before")]
+async fn says_none_before(world: &mut WebWorld) {
+    let none = world.page().locator("main [data-none-before]");
+    holds(|| async { attached_within(&none, 100.0).await }).await;
+}
+
+#[then(regex = r"^(\d+) anonymisings? (?:is|are) listed as done before$")]
+async fn so_many_before(world: &mut WebWorld, count: usize) {
+    let found = before_listed(world);
+    holds(|| async {
+        let listed = read(found.count().await, "The anonymisings could not be counted")?;
+        if listed == count {
+            Ok(())
+        } else {
+            Err(format!("{listed} anonymisings are listed."))
+        }
+    })
+    .await;
+}
+
+/// Waits until the first anonymising listed has `name` on what `selector` finds, as `expected`.
+async fn first_before_marks(world: &WebWorld, selector: &str, name: &str, expected: &str) {
+    let found = before_listed(world).first().locator(selector);
+    holds(|| async {
+        attached_within(&found, 100.0).await?;
+        let shown = read(found.get_attribute(name).await, "It could not be read")?;
+        if shown.as_deref() == Some(expected) {
+            Ok(())
+        } else {
+            Err(format!("It says {shown:?}."))
+        }
+    })
+    .await;
+}
+
+// Read from the moment the page gives the time, and not from its words, which are written as the
+// reader's language and time zone write a moment.
+#[then(expr = "the first anonymising listed says it was done at {string}")]
+async fn first_before_done_at(world: &mut WebWorld, moment: String) {
+    let found = before_listed(world).first().locator("[data-done-at]");
+    holds(|| async {
+        attached_within(&found, 100.0).await?;
+        let shown = read(
+            found.get_attribute("datetime").await,
+            "It could not be read",
+        )?
+        .unwrap_or_default();
+        let (said, expected) = (
+            shown.parse::<jiff::Timestamp>(),
+            moment.parse::<jiff::Timestamp>(),
+        );
+        match (said, expected) {
+            (Ok(said), Ok(expected)) if said == expected => Ok(()),
+            _ => Err(format!("It says {shown:?}.")),
+        }
+    })
+    .await;
+}
+
+#[then(expr = "the first anonymising listed says it was done by {string}")]
+async fn first_before_done_by(world: &mut WebWorld, name: String) {
+    first_before_marks(world, "[data-done-by]", "data-done-by", &name).await;
+}
+
+#[then(regex = r"^the first anonymising listed says it anonymised (\d+) players?$")]
+async fn first_before_players(world: &mut WebWorld, count: usize) {
+    first_before_marks(world, "[data-players]", "data-players", &count.to_string()).await;
+}
+
+/// Waits until the comment of the first anonymising listed, as the page shows it, passes `check`.
+async fn first_comment(world: &WebWorld, check: impl Fn(&str) -> Result<(), String>) {
+    let found = before_listed(world).first().locator("[data-comment]");
+    holds(|| async {
+        attached_within(&found, 100.0).await?;
+        let shown = read(found.inner_text().await, "It could not be read")?;
+        check(&shown)
+    })
+    .await;
+}
+
+#[then(expr = "the first anonymising listed has the comment {string}")]
+async fn first_before_comment(world: &mut WebWorld, comment: String) {
+    let expected = with_lines(&comment);
+    first_comment(world, |shown| {
+        if shown == expected {
+            Ok(())
+        } else {
+            Err(format!("It says {shown:?}."))
+        }
+    })
+    .await;
+}
+
+// Counted from the text the browser shows, which keeps the comment's line breaks only where the
+// page lets it.
+#[then(expr = "the first anonymising listed shows its comment on {int} lines")]
+async fn first_before_lines(world: &mut WebWorld, count: usize) {
+    first_comment(world, |shown| {
+        let lines = shown.split('\n').count();
+        if lines == count {
+            Ok(())
+        } else {
+            Err(format!("It is shown on {lines} lines: {shown:?}."))
+        }
+    })
+    .await;
+}
+
+// The names, the moments and the comments listed are nobody's language. Read once an anonymising
+// is listed, so that the words of an empty list are not all that is read.
+#[then("every word in the admin's content but its names, dates and comments is in the test locale")]
+async fn every_word_but_comments(world: &mut WebWorld) {
+    let first = before_listed(world).first();
+    holds(|| async { attached_within(&first, 100.0).await }).await;
+    let stray = unmarked_within(world, "main", &["[data-done-at]", "[data-comment]"]).await;
+    assert!(
+        stray.is_empty(),
+        "Words on the page came from elsewhere: {stray:?}."
+    );
 }

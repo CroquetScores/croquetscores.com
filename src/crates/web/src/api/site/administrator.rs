@@ -3,8 +3,9 @@
 //! tournaments played in countries the world rankings' lists do not name, and whether the site may
 //! use its database; the accounts holding each role, a role given and a role taken away
 //! (accounts.feature); a tournament judged, its notable status removed or, being a test,
-//! deleted; and the players a person asked to have their name taken off found and anonymised
-//! (`administrator_actions.feature`).
+//! deleted; the players a person asked to have their name taken off found and anonymised
+//! (`administrator_actions.feature`); and the anonymisings done before read back
+//! (`anonymisings_done.feature`).
 //!
 //! Each is the administrator's alone. That is the application's to decide for what is sent to the
 //! mediator. The switch for database access is kept outside the database, so it is reached as the
@@ -32,6 +33,7 @@ use croquetscores_application::operations::logs::prune_log::PruneLog;
 use croquetscores_application::operations::tournaments::anonymise_players::{
     AnonymisePlayers, ChosenPlayer,
 };
+use croquetscores_application::operations::tournaments::anonymisings_done::AnonymisingsDone;
 use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournament;
 use croquetscores_application::operations::tournaments::players_to_anonymise::{
     PlayerToAnonymise, PlayersToAnonymise,
@@ -107,6 +109,7 @@ pub fn register_administrator(
         )
         .route("/api/site/players-to-anonymise", get(players_to_anonymise))
         .route("/api/site/players/anonymise", post(anonymise_players))
+        .route("/api/site/anonymisings", get(anonymisings_done))
         .route(
             "/api/site/database-access",
             get(move |requested_at: RequestedAt, request: Request| {
@@ -452,6 +455,38 @@ fn comes_off(player: &PlayerToAnonymise) -> Option<String> {
         PairSide::First => Some(first),
         PairSide::Second => Some(second),
     }
+}
+
+// Every anonymising done before, newest first, as an administrator reads them back
+// (`anonymisings_done.feature`). The comment names the person who asked, so, like every answer
+// here, it is answered for nobody to keep.
+async fn anonymisings_done(
+    State(mediator): State<Arc<Mediator>>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let done = mediator
+        .query(AnonymisingsDone {
+            account: reader.value().to_owned(),
+        })
+        .await?;
+    let listed: Vec<Value> = done
+        .iter()
+        .map(|anonymising| {
+            json!({
+                "id": anonymising.id,
+                "doneAt": anonymising.done_at.to_iso_string(),
+                "doneBy": anonymising.done_by,
+                "players": anonymising.players,
+                "writing": anonymising.writing,
+                "comment": anonymising.comment,
+            })
+        })
+        .collect();
+    Ok(listed_as(&json!({ "anonymisings": listed }).to_string()))
 }
 
 // The players chosen anonymised, each named as the search answered them: `players` is a list of

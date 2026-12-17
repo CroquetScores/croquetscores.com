@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Field } from "../../Field.js";
 import { ModalDialog } from "../../ModalDialog.js";
@@ -11,7 +11,9 @@ import "./anonymisePlayer.css";
 // decide who is the same person, so every tournament's player a search finds
 // is listed on its own, and the administrator ticks the ones who are them.
 // After them come the commentaries and notes that say what was searched for,
-// wherever they were written, ticked to have it taken out of them.
+// wherever they were written, ticked to have it taken out of them. Beneath
+// them all is every anonymising done before, newest first, so that the site
+// can say who asked, when, and how it was checked.
 
 interface Found {
   readonly tournamentId: string;
@@ -48,6 +50,18 @@ interface Search {
   readonly moreWriting: boolean;
 }
 
+/** An anonymising done before (anonymisings_done.feature). */
+interface Before {
+  readonly id: string;
+  readonly doneAt: string;
+  /** Nothing where the administrator's account has since been forgotten. */
+  readonly doneBy: string | null;
+  readonly players: number;
+  readonly writing: number;
+  /** A copy of the email that asked, which names the person who asked. */
+  readonly comment: string;
+}
+
 // What was anonymised and what the name was taken out of, as the page says
 // once it is done.
 interface Done {
@@ -79,6 +93,45 @@ export const AnonymisePlayer = (): React.JSX.Element => {
   // they are anonymised or the dialog is cancelled, but kept when the site
   // refuses, so that a long email is not pasted again.
   const [comment, setComment] = useState("");
+  // The anonymisings done before, or nothing until they have been read, and
+  // whatever refused reading them.
+  const [before, setBefore] = useState<readonly Before[] | undefined>();
+  const [beforeRefused, setBeforeRefused] = useState<string | undefined>();
+
+  // Which reading of the list is the latest, so that an earlier one answered
+  // late, such as the one made as the page opened answering after the one
+  // made after Yes, does not put back a list without what was just done.
+  const latestRead = useRef(0);
+
+  const readBefore = async (): Promise<void> => {
+    latestRead.current += 1;
+    const reading = latestRead.current;
+    const stillLatest = (): boolean => reading === latestRead.current;
+    try {
+      const response = await fetch("/api/site/anonymisings", {
+        headers: { accept: "application/json" },
+      });
+      if (response.ok) {
+        const read = (await response.json()) as {
+          readonly anonymisings: readonly Before[];
+        };
+        if (!stillLatest()) return;
+        setBefore(read.anonymisings);
+        setBeforeRefused(undefined);
+      } else {
+        const refusal = await refusalOf(response);
+        if (stillLatest()) setBeforeRefused(refusal);
+      }
+    } catch {
+      if (stillLatest()) setBeforeRefused("Unknown");
+    }
+  };
+
+  // Read once the page is open, before any search, since it is about what was
+  // done and not about who is found.
+  useEffect(() => {
+    void readBefore();
+  }, []);
 
   // What an earlier search listed is not what was searched for now, so a
   // search refused lists nobody, and nobody stays ticked to be anonymised.
@@ -144,8 +197,9 @@ export const AnonymisePlayer = (): React.JSX.Element => {
         setAnonymised({ players: chosen.length, writing: writing.length });
         setComment("");
         // Searched again for what was, so that those anonymised and what the
-        // name was taken out of are listed no more.
-        await search(searched);
+        // name was taken out of are listed no more, and the anonymisings read
+        // again, so that this one is listed first.
+        await Promise.all([search(searched), readBefore()]);
       } else {
         setRefused(await refusalOf(response));
       }
@@ -436,6 +490,65 @@ export const AnonymisePlayer = (): React.JSX.Element => {
           </Field>
         </ModalDialog>
       ) : null}
+      <section className="stack anonymised-before" data-before="">
+        <h2>{say("admin.anonymisePlayer.before")}</h2>
+        {beforeRefused === undefined ? null : (
+          <p className="refused" data-before-refused={beforeRefused}>
+            {say(
+              knows(beforeRefused)
+                ? beforeRefused
+                : "admin.anonymisePlayer.otherwise",
+            )}
+          </p>
+        )}
+        {before?.length === 0 ? (
+          <p data-none-before="">{say("admin.anonymisePlayer.noneBefore")}</p>
+        ) : null}
+        {before === undefined || before.length === 0 ? null : (
+          <ul className="anonymised-list">
+            {before.map((done) => (
+              <li key={done.id} data-anonymising={done.id}>
+                <p className="anonymise-about">
+                  <time data-done-at="" dateTime={done.doneAt}>
+                    {new Date(done.doneAt).toLocaleString(undefined, {
+                      dateStyle: "long",
+                      timeStyle: "short",
+                    })}
+                  </time>
+                  <span data-done-by={done.doneBy ?? ""}>
+                    {done.doneBy === null
+                      ? say("admin.anonymisePlayer.doneByForgotten")
+                      : say("admin.anonymisePlayer.doneBy", {
+                          name: done.doneBy,
+                        })}
+                  </span>
+                  <span data-players={done.players}>
+                    {say(
+                      done.players === 1
+                        ? "admin.anonymisePlayer.playersOne"
+                        : "admin.anonymisePlayer.players",
+                      { count: String(done.players) },
+                    )}
+                  </span>
+                  {done.writing === 0 ? null : (
+                    <span data-writing-count={done.writing}>
+                      {say(
+                        done.writing === 1
+                          ? "admin.anonymisePlayer.writingOne"
+                          : "admin.anonymisePlayer.writing",
+                        { count: String(done.writing) },
+                      )}
+                    </span>
+                  )}
+                </p>
+                <pre className="anonymised-comment" data-comment="">
+                  {done.comment}
+                </pre>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 };
