@@ -878,6 +878,11 @@ pub struct Tournaments {
     pub to_anonymise: Option<
         croquetscores_application::operations::tournaments::players_to_anonymise::PlayersToAnonymiseFound,
     >,
+    /// What the last reading of the anonymisings done answered, in
+    /// `support/reading_anonymisings.rs`; nothing where it was refused or not asked.
+    pub anonymisings_done: Option<
+        Vec<croquetscores_application::operations::tournaments::anonymisings_done::AnonymisingDone>,
+    >,
 }
 
 /// How the stand-in for the world rankings' site answers a sport's list.

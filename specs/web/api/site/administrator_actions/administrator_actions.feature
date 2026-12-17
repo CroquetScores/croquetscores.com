@@ -3,7 +3,8 @@ Feature: An administrator judges a tournament through the website's own interfac
 
   An administrator takes a tournament's notable status away, deletes a test
   tournament, or finds and anonymises the players a person asked to have their
-  name taken off, from the website's admin pages. The administrator is known
+  name taken off, and reads back the anonymisings done before, from the
+  website's admin pages. The administrator is known
   by the session their browser holds, and by nothing else: these two are not
   offered to apps, so a key does not stand in for the session.
 
@@ -250,3 +251,35 @@ Feature: An administrator judges a tournament through the website's own interfac
       And the comment to send is "Please take my name off the site. Alan Honey"
       When the commentaries and notes found are anonymised from the website, with no name
       Then the website refuses it with "Request.Invalid"
+
+  Rule: An administrator reads the anonymisings done before
+
+    They are asked for at /api/site/anonymisings, and answered newest first,
+    each with when it was done, who did it, how many players and how much
+    writing it chose, and its comment (`anonymisings_done.feature`). The
+    comment names the person who asked, so they are answered to an
+    administrator alone.
+
+    Scenario: An administrator reads an anonymising done
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And the caller is signed in as "admin@example.com"
+      And the players to anonymise have been searched for "someone" on the website
+      And the comment to send is "Please take my name off the site. Sam Someone"
+      And the players found are anonymised from the website
+      When the anonymisings done are read from the website
+      Then the website answers an anonymising with the comment "Please take my name off the site. Sam Someone"
+
+    Scenario: A reader who is not signed in may not read the anonymisings
+      When the anonymisings done are read from the website
+      Then the website says the reader is not signed in
+
+    Scenario: A manager who is no administrator may not read the anonymisings
+      Given the caller is signed in as "organiser@example.com"
+      When the anonymisings done are read from the website
+      Then the website refuses it with "Account.NotAnAdministrator"
+
+    Scenario: A key does not stand in for the session when reading the anonymisings
+      Given "admin@example.com" has made a key that may read and write
+      And the caller sends that key
+      When the anonymisings done are read from the website
+      Then the website says the reader is not signed in

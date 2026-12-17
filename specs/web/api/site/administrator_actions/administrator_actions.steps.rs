@@ -322,3 +322,22 @@ async fn nobody_is_anonymised(world: &mut WebWorld) {
     )
     .await;
 }
+
+#[when("the anonymisings done are read from the website")]
+async fn the_anonymisings_done_are_read(world: &mut WebWorld) {
+    told(world, Method::GET, "/api/site/anonymisings", None).await;
+}
+
+#[then(expr = "the website answers an anonymising with the comment {string}")]
+async fn the_website_answers_an_anonymising(world: &mut WebWorld, comment: String) {
+    let answer = answered(world);
+    assert_eq!(answer.status, 200, "{}", answer.body);
+    let comments: Vec<&str> = answer
+        .field("anonymisings")
+        .and_then(Value::as_array)
+        .expect("a list of anonymisings")
+        .iter()
+        .filter_map(|anonymising| anonymising.get("comment").and_then(Value::as_str))
+        .collect();
+    assert_eq!(comments, [comment.as_str()]);
+}

@@ -56,6 +56,19 @@ Feature: The page where an administrator anonymises a player
   of the ones ticked (`anonymise_players.feature`), and the page says out of
   how many it was taken.
 
+  Beneath the search, headed Anonymised Before, the page lists every
+  anonymising done before, newest first (`anonymisings_done.feature`), so that
+  an administrator can say who asked for a name to be taken off, when, and how
+  it was checked. Each says when it was done, to the minute in the reader's
+  own time, the name of the administrator who did it, how many players it
+  anonymised, how many commentaries and notes the name was taken out of where
+  there were any, and the comment, with its lines as they were written, since
+  it is a copy of an email. It is listed before any search, since it is about what was done and
+  not about who is found, and says so where nothing has been done yet. An
+  anonymising Yes has just done is listed first. The comment names the person
+  who asked, which is why the list is on an administrator's page and on no
+  other.
+
   The admin draws the page itself, so every scenario here runs scripts, and it
   is read on a phone's width, as the rest of the admin is.
 
@@ -63,7 +76,7 @@ Feature: The page where an administrator anonymises a player
     Given a viewport 375 pixels wide
     And a browser that runs scripts
     And a site served as "croquetscores.com"
-    And "admin@example.com" has an account, confirmed, with the password "another horse battery staple"
+    And "admin@example.com" has an account, confirmed, called "Ada Administrator", with the password "another horse battery staple"
     And "admin@example.com" has been given the role "Administrator"
     And the reader has signed in as "admin@example.com" with the password "another horse battery staple"
     And "organiser@example.com" has an account, confirmed
@@ -488,3 +501,75 @@ Feature: The page where an administrator anonymises a player
       And the page at "/admin/administrator/anonymise-player" is open
       When the players to anonymise are searched for "alan honey"
       Then every word in the admin's content but its names, dates and websites is in the test locale
+
+  Rule: The anonymisings done before are listed beneath the search
+
+    Scenario: The list is headed Anonymised Before
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then the page has a heading "Anonymised Before"
+
+    Scenario: The list says when nobody has been anonymised yet
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then the page says nobody has been anonymised before
+
+    Scenario: An anonymising done before is listed before any search
+      Given the comment given is "Please take my name off the site. Sam Someone"
+      And "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And "admin@example.com" has anonymised the players chosen
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then 1 anonymising is listed as done before
+
+    Scenario: An anonymising listed says when it was done
+      Given the comment given is "Please take my name off the site. Sam Someone"
+      And "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And "admin@example.com" has anonymised the players chosen
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then the first anonymising listed says it was done at "2026-10-03T10:00:00Z"
+
+    Scenario: An anonymising listed names the administrator
+      Given the comment given is "Please take my name off the site. Sam Someone"
+      And "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And "admin@example.com" has anonymised the players chosen
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then the first anonymising listed says it was done by "Ada Administrator"
+
+    Scenario: An anonymising listed says how many players it anonymised
+      Given the comment given is "Please take my name off the site. Sam Someone"
+      And "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And "admin@example.com" has anonymised the players chosen
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then the first anonymising listed says it anonymised 1 player
+
+    Scenario: An anonymising listed has its comment
+      Given the comment given is "Please take my name off the site. Sam Someone"
+      And "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And "admin@example.com" has anonymised the players chosen
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then the first anonymising listed has the comment "Please take my name off the site. Sam Someone"
+
+    Scenario: An anonymising listed keeps its comment's lines
+      Given the comment given is "From: Sam Someone\n\nPlease take my name off."
+      And "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And "admin@example.com" has anonymised the players chosen
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then the first anonymising listed shows its comment on 3 lines
+
+    Scenario: An anonymising Yes has just done is listed first
+      Given the comment given is "An earlier request"
+      And "Tom Someone" of "Spring Open" is chosen to be anonymised
+      And "admin@example.com" has anonymised the players chosen
+      And the page at "/admin/administrator/anonymise-player" is open
+      And the players to anonymise have been searched for "someone"
+      And the player listed to anonymise "Sam Someone" is ticked
+      And the page's button "Anonymise" is pressed
+      And "Please take my name off the site. Sam Someone" is written in the comment field
+      When "Yes, anonymise them" is pressed in the modal dialog
+      Then the first anonymising listed has the comment "Please take my name off the site. Sam Someone"
+
+    Scenario: The anonymisings listed are in the reader's language
+      Given a browser that asks for "en-XA"
+      And the comment given is "Please take my name off the site. Sam Someone"
+      And "Sam Someone" of "Spring Open" is chosen to be anonymised
+      And "admin@example.com" has anonymised the players chosen
+      When the page at "/admin/administrator/anonymise-player" is opened
+      Then every word in the admin's content but its names, dates and comments is in the test locale

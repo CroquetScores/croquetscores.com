@@ -1,6 +1,7 @@
 /* The page where an administrator anonymises a player (anonymise_player.feature):
    the warning, the search, and a line for each player found and each
-   commentary or note that says the name, each a tick box a thumb can press.
+   commentary or note that says the name, each a tick box a thumb can press,
+   and beneath them the anonymisings done before.
    What tells one from another wraps rather than being cut short or scrolled
    sideways on a phone. */
 
@@ -62,4 +63,30 @@
 
 .anonymise-button {
   min-height: 2.75rem;
+}
+
+.anonymised-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anonymised-list > li {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.anonymised-list .anonymise-about {
+  margin: 0;
+}
+
+/* A copy of an email, so its lines are kept as they were written, and a long
+   line wraps rather than making the page wider than a phone. */
+.anonymised-comment {
+  margin: 0;
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

@@ -882,9 +882,14 @@ async fn of_team_is_anonymised(
 
 // The record of each anonymising ------------------------------------------------------------------
 
+// A feature's text cannot hold a line break, so a comment of more than one line says each as `\n`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(expr = "the comment given is {string}")]
 fn the_comment_given_is(world: &mut Accounts, comment: String) {
-    world.tournaments.comment = comment;
+    world.tournaments.comment = comment.replace("\\n", "\n");
 }
 
 #[given(expr = "the comment given is {int} characters long")]

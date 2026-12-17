@@ -91,6 +91,9 @@ use croquetscores_application::operations::tournaments::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
 };
 use croquetscores_application::operations::tournaments::add_test::AddTest;
+use croquetscores_application::operations::tournaments::anonymise_players::{
+    AnonymisePlayers, ChosenPlayer,
+};
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetition;
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
@@ -2005,10 +2008,10 @@ async fn delete_a_comment(
 
 // What a tournament holds, made and changed by the routes beneath: archiving the tournament; its
 // players, blocks, Swisses, knockouts, tests and managers' notes, and editing and deleting a note;
-// archiving a player and changing their world ranking name, archiving and restoring a competition;
-// the players entered in a block; and its games, each sent as the account `"manager"` names, as the
-// site's own dialogs send them, and stamped at the moment `"at"` names, as a tournament is made
-// (`stamped`), since which note is the newest is read.
+// archiving a player, changing their world ranking name and anonymising them, archiving and
+// restoring a competition; the players entered in a block; and its games, each sent as the account
+// `"manager"` names, as the site's own dialogs send them, and stamped at the moment `"at"` names,
+// as a tournament is made (`stamped`), since which note is the newest is read.
 fn tournament_contents(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,
@@ -2020,7 +2023,15 @@ fn tournament_contents(
     let (archive, player, block) = (with(), with(), with());
     let (swiss, knockout, restore) = (with(), with(), with());
     let (restored, renamed, player_updated) = (with(), with(), with());
+    let anonymised = with();
     Router::new()
+        .route(
+            &format!("{PREFIX}/tournaments/players/anonymise"),
+            post(move |request: Request| {
+                let (mediator, accounts, clock) = anonymised.clone();
+                anonymise_players(mediator, accounts, clock, request)
+            }),
+        )
         .route(
             &format!("{PREFIX}/tournaments/players/update"),
             post(move |request: Request| {
@@ -2276,6 +2287,48 @@ async fn archive_a_tournament(
             .await
     };
     match archived.await {
+        Ok(()) => StatusCode::OK.into_response(),
+        Err(failure) => not_carried_out(failure),
+    }
+}
+
+// The tournaments' own players `"players"` names, each its `"tournament"` and its `"player"`,
+// anonymised together, as the account `"manager"` names, an administrator, with the comment
+// `"comment"`, at the moment `"at"` names, so that an anonymising done before is there to be listed
+// (`anonymise_player.feature`).
+async fn anonymise_players(
+    mediator: Arc<Mediator>,
+    accounts: Arc<dyn AccountsToControl>,
+    clock: Clock,
+    request: Request,
+) -> Response {
+    let said = body_of(request).await.unwrap_or(Value::Null);
+    let anonymised = async {
+        let administrator = manager_named(accounts.as_ref(), &said).await?;
+        let chosen = said
+            .get("players")
+            .and_then(Value::as_array)
+            .map_or_else(Vec::new, Clone::clone)
+            .iter()
+            .map(|player| {
+                Ok(ChosenPlayer {
+                    tournament: needed(player, "tournament", "A tournament")?.to_owned(),
+                    team: None,
+                    player: needed(player, "player", "A player")?.to_owned(),
+                    side: None,
+                })
+            })
+            .collect::<Result<Vec<_>, Failure>>()?;
+        mediator
+            .send(AnonymisePlayers::new(
+                administrator,
+                chosen,
+                needed(&said, "comment", "A comment")?,
+                stamped(&said, &clock)?,
+            ))
+            .await
+    };
+    match anonymised.await {
         Ok(()) => StatusCode::OK.into_response(),
         Err(failure) => not_carried_out(failure),
     }

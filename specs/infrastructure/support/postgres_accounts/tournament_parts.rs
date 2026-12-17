@@ -83,6 +83,7 @@ use croquetscores_application::operations::tournaments::addresses_of_website::Ad
 use croquetscores_application::operations::tournaments::anonymise_players::{
     AnonymisePlayersHandler, AnonymisePlayersValidator,
 };
+use croquetscores_application::operations::tournaments::anonymisings_done::AnonymisingsDoneHandler;
 use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetitionHandler;
 use croquetscores_application::operations::tournaments::archive_player::ArchivePlayerHandler;
 use croquetscores_application::operations::tournaments::archive_team::ArchiveTeamHandler;
@@ -211,6 +212,7 @@ use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
 use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::player_event_anonymising::WritingAnonymising;
+use croquetscores_infrastructure::postgres_anonymisings::PostgresAnonymisings;
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::tournament_pages::TournamentPages;
 use croquetscores_infrastructure::tournament_rankings::TournamentRankings;
@@ -1013,9 +1015,29 @@ pub(super) fn register_tournament_lists(mediator: &mut Mediator, parts: &Tournam
             Arc::clone(&parts.postgres.kept.search_by_website) as _,
         ))
         .expect("registered");
+    register_anonymisings_done(mediator, parts);
     mediator
         .handle_query(SearchHandler::new(
             Arc::clone(&parts.postgres.kept.search_by_website) as _,
+        ))
+        .expect("registered");
+}
+
+/// Registers, for the application's tournaments, the anonymisings done before, read back from the
+/// events kept of them, with the names of the administrators who did them.
+///
+/// # Panics
+///
+/// Where the mediator already has a handler for it.
+fn register_anonymisings_done(mediator: &mut Mediator, parts: &TournamentParts<'_>) {
+    mediator
+        .handle_query(AnonymisingsDoneHandler::new(
+            Arc::clone(&parts.with.accounts),
+            PostgresAccounts::anonymisings(parts.postgres.projecting()),
+            Arc::new(PostgresAnonymisings::new(Arc::clone(
+                &parts.postgres.kept.unit_of_work,
+            ))),
+            Arc::clone(&parts.postgres.kept.names) as _,
         ))
         .expect("registered");
 }

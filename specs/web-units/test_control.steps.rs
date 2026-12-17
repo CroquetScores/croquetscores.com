@@ -148,12 +148,13 @@ const NOTES_KEPT: &str = "/__test/tournaments/notes/kept";
 const COMPETITIONS_KEPT: &str = "/__test/competitions/kept";
 
 // The control's addresses for adding a player to a tournament, moving one, changing one, giving one
-// a world ranking name, archiving one, and pairing two.
+// a world ranking name, archiving one, anonymising one, and pairing two.
 const PLAYERS: &str = "/__test/tournaments/players";
 const PLAYERS_MOVED: &str = "/__test/tournaments/players/move";
 const PLAYERS_UPDATED: &str = "/__test/tournaments/players/update";
 const WORLD_RANKING_NAMES: &str = "/__test/tournaments/players/world-ranking-name";
 const PLAYERS_ARCHIVED: &str = "/__test/tournaments/players/archive";
+const PLAYERS_ANONYMISED: &str = "/__test/tournaments/players/anonymise";
 const PAIRS: &str = "/__test/tournaments/pairs";
 
 // The control's addresses for adding a block, a Swiss, a knockout and a losers knockout to a

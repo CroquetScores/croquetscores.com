@@ -1140,6 +1140,26 @@ Regards,
         "The name was taken out of {count} commentaries and notes.",
     ),
     ("admin.anonymisePlayer.otherwise", "Something went wrong on the site."),
+    ("admin.anonymisePlayer.before", "Anonymised Before"),
+    (
+        "admin.anonymisePlayer.noneBefore",
+        "Nobody has been anonymised yet.",
+    ),
+    ("admin.anonymisePlayer.doneBy", "by {name}"),
+    (
+        "admin.anonymisePlayer.doneByForgotten",
+        "by an account since forgotten",
+    ),
+    ("admin.anonymisePlayer.playersOne", "1 player anonymised"),
+    ("admin.anonymisePlayer.players", "{count} players anonymised"),
+    (
+        "admin.anonymisePlayer.writingOne",
+        "the name taken out of 1 commentary or note",
+    ),
+    (
+        "admin.anonymisePlayer.writing",
+        "the name taken out of {count} commentaries and notes",
+    ),
     ("admin.hover.anonymisePlayer.search", "Find the players with this name"),
     (
         "admin.hover.anonymisePlayer.anonymise",

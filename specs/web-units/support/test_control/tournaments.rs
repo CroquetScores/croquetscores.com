@@ -10,12 +10,13 @@ use crate::{
     BLOCKS, CARRIED_FORWARD, COMPETITIONS_ARCHIVED, COMPETITIONS_KEPT, COMPETITIONS_MOVED,
     COMPETITIONS_RESTORED, ENTERED, ENTERED_MOVED, GAMES, GAMES_ARCHIVED, GAMES_WITHDRAWN,
     KNOCKOUTS, LOSERS_KNOCKOUTS, MANAGER, MANAGERS, NOTES, NOTES_DELETED, NOTES_EDITED, NOTES_KEPT,
-    PAIRS, PLAYERS, PLAYERS_ARCHIVED, PLAYERS_MOVED, PLAYERS_UPDATED, Played, REMOVED, SCORERS,
-    SWISSES, TEAM_PLAYERS, TEAM_PLAYERS_ARCHIVED, TEAM_PLAYERS_MOVED, TEAM_PLAYERS_UPDATED, TEAMS,
-    TEAMS_ARCHIVED, TEAMS_MOVED, TEAMS_UPDATED, TESTS, TESTS_UPDATED, TOURNAMENTS,
-    TOURNAMENTS_KEPT, TestControlSite, WITHDRAWN, WORLD_RANKING_NAMES, a_tournament_of,
-    answered_with, asked_of_the_control, controlled, in_the_block, in_the_tournament, read_whole,
-    the_block, the_team, the_tournament, the_tournaments_page, told_id, with_the_field,
+    PAIRS, PLAYERS, PLAYERS_ANONYMISED, PLAYERS_ARCHIVED, PLAYERS_MOVED, PLAYERS_UPDATED, Played,
+    REMOVED, SCORERS, SWISSES, TEAM_PLAYERS, TEAM_PLAYERS_ARCHIVED, TEAM_PLAYERS_MOVED,
+    TEAM_PLAYERS_UPDATED, TEAMS, TEAMS_ARCHIVED, TEAMS_MOVED, TEAMS_UPDATED, TESTS, TESTS_UPDATED,
+    TOURNAMENTS, TOURNAMENTS_KEPT, TestControlSite, WITHDRAWN, WORLD_RANKING_NAMES,
+    a_tournament_of, answered_with, asked_of_the_control, controlled, in_the_block,
+    in_the_tournament, read_whole, the_block, the_team, the_tournament, the_tournaments_page,
+    told_id, with_the_field,
 };
 
 // Asserted, since what is added to the tournament after is added to this one.
@@ -717,6 +718,24 @@ async fn a_player_is_archived(world: &mut TestControlSite, name: String) {
         "player": in_the_tournament(world, &name),
     });
     controlled(world, PLAYERS_ARCHIVED, body).await;
+}
+
+/// Asks the control to anonymise the player `name`, as the manager, with a comment.
+///
+/// # Panics
+///
+/// As `controlled` does: where no site was started.
+#[when(expr = "{string} is anonymised through the control")]
+async fn a_player_is_anonymised(world: &mut TestControlSite, name: String) {
+    let body = json!({
+        "manager": MANAGER,
+        "players": [{
+            "tournament": the_tournament(world),
+            "player": in_the_tournament(world, &name),
+        }],
+        "comment": "Please take my name off the site.",
+    });
+    controlled(world, PLAYERS_ANONYMISED, body).await;
 }
 
 /// Has the control move the player `name` up in the tournament, and checks that it did.
