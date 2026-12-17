@@ -2,8 +2,9 @@
 //! (administrator.feature): every key that works, the server's log, read and pruned, the
 //! tournaments played in countries the world rankings' lists do not name, and whether the site may
 //! use its database; the accounts holding each role, a role given and a role taken away
-//! (accounts.feature); and a tournament judged, its notable status removed or, being a test,
-//! deleted (`administrator_actions.feature`).
+//! (accounts.feature); a tournament judged, its notable status removed or, being a test,
+//! deleted; and the players a person asked to have their name taken off found and anonymised
+//! (`administrator_actions.feature`).
 //!
 //! Each is the administrator's alone. That is the application's to decide for what is sent to the
 //! mediator. The switch for database access is kept outside the database, so it is reached as the
@@ -28,11 +29,19 @@ use croquetscores_application::operations::accounts::api_keys_of_every_account::
 use croquetscores_application::operations::accounts::remove_role::RemoveRole;
 use croquetscores_application::operations::logs::log_entries::LogEntries;
 use croquetscores_application::operations::logs::prune_log::PruneLog;
+use croquetscores_application::operations::tournaments::anonymise_players::{
+    AnonymisePlayers, ChosenPlayer,
+};
 use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournament;
+use croquetscores_application::operations::tournaments::players_to_anonymise::{
+    PlayerToAnonymise, PlayersToAnonymise,
+};
 use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatus;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountries;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
+use croquetscores_domain::tournaments::anonymised_player::PairSide;
+use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 use serde_json::{Value, json};
 
 use super::{asked_once, done, listed_as, not_to_keep, said_by, signed_in_or_refused};
@@ -96,6 +105,8 @@ pub fn register_administrator(
             "/api/site/tournaments/{id}/delete",
             post(delete_tournament).fallback(|| async { not_there() }),
         )
+        .route("/api/site/players-to-anonymise", get(players_to_anonymise))
+        .route("/api/site/players/anonymise", post(anonymise_players))
         .route(
             "/api/site/database-access",
             get(move |requested_at: RequestedAt, request: Request| {
@@ -363,6 +374,136 @@ async fn delete_tournament(
             said.get("archive") == Some(&Value::Bool(true)),
             requested_at.moment(),
         ))
+        .await?;
+    Ok(done())
+}
+
+// The players of every tournament the text typed as `search` finds, each with what tells them
+// apart and the ids that name them to be anonymised, and the commentaries and notes that say the
+// text written out whole, each with what tells it apart and its id (`players_to_anonymise.feature`).
+async fn players_to_anonymise(
+    State(mediator): State<Arc<Mediator>>,
+    request: Request,
+) -> Result<Response, Failed> {
+    let reader = match signed_in_or_refused(request.extensions()) {
+        Ok(reader) => reader,
+        Err(refused) => return Ok(refused),
+    };
+    let found = mediator
+        .query(PlayersToAnonymise {
+            account: reader.value().to_owned(),
+            text: asked_once(request.uri().query(), "search").unwrap_or_default(),
+        })
+        .await?;
+    let players: Vec<Value> = found
+        .players
+        .iter()
+        .map(|player| {
+            json!({
+                "tournamentId": player.tournament_id,
+                "teamId": player.team_id,
+                "playerId": player.player_id,
+                "name": player.name,
+                "worldRankingName": player.world_ranking_name,
+                "tournament": player.tournament,
+                "website": player.website,
+                "starts": player.starts,
+                "team": player.team,
+                "archived": player.archived,
+                "side": player.side.map(PairSide::as_str),
+                // What the page says comes off: the name of the side found, or, for a pair
+                // found by neither, the whole pair's, which only a pair has to say.
+                "pair": player.team_id.is_none() && pair_members(&player.name).is_some(),
+                "comesOff": comes_off(player),
+            })
+        })
+        .collect();
+    let writing: Vec<Value> = found
+        .writing
+        .iter()
+        .map(|written| {
+            json!({
+                "kind": written.kind.as_str(),
+                "id": written.id,
+                "tournamentId": written.tournament_id,
+                "title": written.title,
+                "tournament": written.tournament,
+                "website": written.website,
+                "starts": written.starts,
+            })
+        })
+        .collect();
+    Ok(listed_as(
+        &json!({
+            "players": players,
+            "more": found.more,
+            "writing": writing,
+            "moreWriting": found.more_writing,
+        })
+        .to_string(),
+    ))
+}
+
+// The name of the side of the pair `player` the search found, which is what anonymising them takes
+// off, and nothing where they are no pair or were found by neither side.
+fn comes_off(player: &PlayerToAnonymise) -> Option<String> {
+    let (first, second) = pair_members(&player.name)?;
+    match player.side? {
+        PairSide::First => Some(first),
+        PairSide::Second => Some(second),
+    }
+}
+
+// The players chosen anonymised, each named as the search answered them: `players` is a list of
+// `tournament`, `team` where they played for one, `player`, and `side` where only one side of a
+// pair is the person, and `comment` is what the
+// administrator wrote of it. `writing` is a list of the commentaries and notes chosen, each its
+// `kind`, `commentary` or `note`, and its `id`, and `name` is what is to be taken out of them.
+// Whatever is not a list chooses nobody, and a comment or a name left out is an empty one, which
+// the application refuses (`anonymise_players.feature`); a kind that is neither is no writing
+// chosen.
+async fn anonymise_players(
+    State(mediator): State<Arc<Mediator>>,
+    requested_at: RequestedAt,
+    request: Request,
+) -> Result<Response, Failed> {
+    let (said, reader) = match said_by(request).await? {
+        Ok(said) => said,
+        Err(refused) => return Ok(refused),
+    };
+    let players = said
+        .get("players")
+        .and_then(Value::as_array)
+        .map_or_else(Vec::new, |chosen| {
+            chosen
+                .iter()
+                .map(|one| ChosenPlayer {
+                    tournament: text_of(one, "tournament"),
+                    team: optional_text_of(one, "team"),
+                    player: text_of(one, "player"),
+                    side: optional_text_of(one, "side"),
+                })
+                .collect()
+        });
+    let comment = text_of(&said, "comment");
+    let writing = said.get("writing").and_then(Value::as_array);
+    let chosen_of = |kind: &str| -> Vec<String> {
+        writing.map_or_else(Vec::new, |chosen| {
+            chosen
+                .iter()
+                .filter(|one| one.get("kind").and_then(Value::as_str) == Some(kind))
+                .map(|one| text_of(one, "id"))
+                .collect()
+        })
+    };
+    mediator
+        .send(
+            AnonymisePlayers::new(reader, players, comment, requested_at.moment()).with_writing(
+                chosen_of("commentary"),
+                chosen_of("note"),
+                text_of(&said, "name"),
+            ),
+        )
         .await?;
     Ok(done())
 }

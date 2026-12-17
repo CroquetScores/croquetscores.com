@@ -108,6 +108,7 @@ async fn the_page_says_the_tournament_is_neither_national_nor_international(worl
     says_none(world).await;
 }
 
+#[given(expr = "the page says it is refused with {string}")]
 #[then(expr = "the page says it is refused with {string}")]
 async fn the_page_says_it_is_refused_with(world: &mut WebWorld, code: String) {
     let found = world.page().locator("main [data-refused]");

@@ -5,6 +5,7 @@
 
 pub mod accounts;
 pub mod aggregate_root;
+pub mod anonymisings;
 pub mod events;
 pub mod id;
 pub mod read_only_date;

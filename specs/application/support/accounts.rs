@@ -262,6 +262,14 @@ pub trait KeepsTournaments: Send + Sync {
     /// Implementations may panic where reading its events fails.
     async fn stream_events(&self, stream: &str) -> Vec<Event>;
 
+    /// The streams of every anonymising kept, in the order they were first kept.
+    ///
+    /// # Panics
+    ///
+    /// Implementations may panic where what keeps the tournaments cannot be reached or does not
+    /// take the query.
+    async fn anonymisings_kept(&self) -> Vec<String>;
+
     /// Appends `events` to `stream`, which is at `expected`, through the projecting store in a
     /// request of its own, as a command would, so that the read models are told.
     ///
@@ -852,8 +860,24 @@ pub struct Tournaments {
         String,
         croquetscores_application::operations::tournaments::anonymise_players::ChosenPlayer,
     )>,
+    /// The comment the next anonymising is sent with, in `support/anonymising_players.rs`.
+    pub comment: String,
+    /// The commentaries and notes chosen to have the name taken out of them, in
+    /// `support/anonymising_players.rs`: each as `commentary` or `note`, with the title it had and
+    /// the tournament the scenario created as a name, and its id, since once the name is taken out
+    /// it may no longer have that title.
+    pub writing_chosen: Vec<(String, String, String, String)>,
+    /// The name the next anonymising is to take out of the writing chosen.
+    pub name_to_take_out: String,
+    /// What the last search for players to anonymise was for.
+    pub searched_for: String,
     /// Every event kept of the tournaments the scenario created, as it was noted.
     pub events_noted: Vec<serde_json::Value>,
+    /// What the last search for players to anonymise answered, in
+    /// `support/anonymising_players.rs`; nothing where it was refused or not asked.
+    pub to_anonymise: Option<
+        croquetscores_application::operations::tournaments::players_to_anonymise::PlayersToAnonymiseFound,
+    >,
 }
 
 /// How the stand-in for the world rankings' site answers a sport's list.

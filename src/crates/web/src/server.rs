@@ -274,6 +274,7 @@ use croquetscores_application::operations::tournaments::player_of_website::Playe
 use croquetscores_application::operations::tournaments::players_for_apps::PlayersForAppsHandler;
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeamHandler;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournamentHandler;
+use croquetscores_application::operations::tournaments::players_to_anonymise::PlayersToAnonymiseHandler;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::PublicCommentariesOfTournamentHandler;
 use croquetscores_application::operations::tournaments::public_commentary_of_tournament::PublicCommentaryOfTournamentHandler;
@@ -367,6 +368,9 @@ use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, 
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::accounts::value_objects::role::Role;
+use croquetscores_domain::anonymisings::anonymising::{
+    Anonymising, AnonymisingId, AnonymisingState,
+};
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
@@ -409,7 +413,9 @@ use croquetscores_infrastructure::have_i_been_pwned_passwords::{
 use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
-use croquetscores_infrastructure::player_event_anonymising::PlayerEventAnonymising;
+use croquetscores_infrastructure::player_event_anonymising::{
+    PlayerEventAnonymising, WritingAnonymising,
+};
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
 use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
@@ -1945,6 +1951,8 @@ pub fn give_the_admin_its_tournaments(
         .handle_command(AnonymisePlayersHandler::new(
             Arc::clone(&tournaments),
             Arc::clone(&accounts),
+            anonymisings_of(&application.event_store),
+            Arc::new(WritingAnonymising::new(Arc::clone(unit_of_work))),
         ))?;
     application
         .validation
@@ -2078,6 +2086,14 @@ pub fn give_the_search_its_operations(application: &mut Application) -> Result<(
     application
         .mediator
         .handle_query(PlayerOfWebsiteHandler::new(Arc::clone(&searched) as _))?;
+    // Found in what the search keeps, which is every website's, as an administrator looks for
+    // whom to anonymise (`players_to_anonymise.feature`).
+    application
+        .mediator
+        .handle_query(PlayersToAnonymiseHandler::new(
+            accounts_of(&application.event_store),
+            Arc::clone(&searched) as _,
+        ))?;
     application
         .mediator
         .handle_query(RepresentingMatchingHandler::new(searched))
@@ -2959,6 +2975,18 @@ fn competitions_of(
             Competition::from_stream(id, events)
                 .map(Into::into)
                 .map_err(|failure| failure.code().into())
+        },
+    ))
+}
+
+// Each anonymising, as the event store keeps it, apart from every tournament.
+fn anonymisings_of(
+    event_store: &Arc<ApplicationEventStore<SiteEvents>>,
+) -> Arc<AggregateRepository<AnonymisingState, Arc<ApplicationEventStore<SiteEvents>>>> {
+    Arc::new(AggregateRepository::new(
+        Arc::clone(event_store),
+        |id: AnonymisingId, events: &[Event]| {
+            Anonymising::from_stream(id, events).map_err(|failure| failure.code().into())
         },
     ))
 }

@@ -316,6 +316,12 @@ async fn the_caller_is_signed_in_as(world: &mut WebWorld, address: String) {
     scene_of(world).session = Some(session);
 }
 
+// The session the browser held, given up, as signing out gives it up.
+#[given("the caller is signed out")]
+async fn the_caller_is_signed_out(world: &mut WebWorld) {
+    scene_of(world).session = None;
+}
+
 #[given("the caller sends that key")]
 async fn the_caller_sends_that_key(world: &mut WebWorld) {
     let key = key_made(world);
