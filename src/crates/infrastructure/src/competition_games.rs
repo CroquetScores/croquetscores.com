@@ -342,7 +342,7 @@ impl CompetitionGames {
                         "update competition_entries
                         set carry_match_wins = $2, carry_match_losses = $3,
                             carry_game_wins = $4, carry_game_losses = $5,
-                            carry_hoops_for = $6, carry_hoops_against = $7,
+                            carry_hoops_for = $6, carry_hoops_against = $7, carry_net_sf = $9,
                             changed_at = least(to_timestamp($8 / 1000.0), now())
                       where entry_id = $1",
                         &[
@@ -354,6 +354,7 @@ impl CompetitionGames {
                             count(changed.hoops_for.as_ref())?.into(),
                             count(changed.hoops_against.as_ref())?.into(),
                             millis_of(&changed.occurred_at)?.into(),
+                            count(changed.net_sf.as_ref())?.into(),
                         ],
                     )
                     .await?;
@@ -575,13 +576,14 @@ impl Projection<Event> for CompetitionGames {
     }
 }
 
-// An entry, then what it carries forward: match wins and losses, game wins and losses, and hoops
-// for and against, each null where it was never carried.
+// An entry, then what it carries forward: match wins and losses, game wins and losses, hoops for
+// and against, and net SF%, each null where it was never carried.
 type EntryRow = (
     String,
     String,
     i32,
     bool,
+    Option<i32>,
     Option<i32>,
     Option<i32>,
     Option<i32>,
@@ -650,6 +652,7 @@ fn entry_kept(
         game_losses,
         hoops_for,
         hoops_against,
+        net_sf,
     ): EntryRow,
 ) -> EntryKept {
     EntryKept {
@@ -664,6 +667,7 @@ fn entry_kept(
             game_losses: game_losses.map(i64::from),
             hoops_for: hoops_for.map(i64::from),
             hoops_against: hoops_against.map(i64::from),
+            net_sf: net_sf.map(i64::from),
         },
     }
 }
@@ -687,7 +691,7 @@ impl Asked for CompetitionGames {
         let entries: Vec<EntryRow> = sqlx::query_as(
             "select entry_id, tournament_player_id, position, withdrawn,
                     carry_match_wins, carry_match_losses, carry_game_wins, carry_game_losses,
-                    carry_hoops_for, carry_hoops_against
+                    carry_hoops_for, carry_hoops_against, carry_net_sf
                from competition_entries where competition_id = $1
               order by position",
         )

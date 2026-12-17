@@ -1875,6 +1875,31 @@ async fn carries_forward(
         .await;
 }
 
+/// Has the player `player` in `competition` of `tournament` carry forward `net_sf` net SF%.
+///
+/// # Panics
+///
+/// As the step that carries forward match wins does.
+#[given(expr = "the player {string} in {string} of {string} carries forward {int} net SF%")]
+async fn carries_forward_net_sf(
+    world: &mut HeldTournaments,
+    player: String,
+    competition: String,
+    tournament: String,
+    net_sf: i32,
+) {
+    let id = world.the_entry(&player, &competition, &tournament);
+    world
+        .done_to_competition(&competition, &tournament, |each, with| {
+            let counts = CarryForwardCounts {
+                net_sf: Some(f64::from(net_sf)),
+                ..CarryForwardCounts::default()
+            };
+            each.change_carry_forward(&id, counts, with.told, with.by, with.at)
+        })
+        .await;
+}
+
 /// Checks what the player `player` is kept as carrying forward in the count called `count`: the
 /// number `carried`, or nothing where it is "no".
 ///
@@ -1887,7 +1912,7 @@ async fn carries_forward(
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r#"^the player "([^"]*)" is kept carrying forward (\d+|no) (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
+    regex = r#"^the player "([^"]*)" is kept carrying forward (-?\d+|no) (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"#
 )]
 fn kept_carrying_forward(
     world: &mut HeldTournaments,
@@ -1902,7 +1927,9 @@ fn kept_carrying_forward(
         "game wins" => kept.game_wins,
         "game losses" => kept.game_losses,
         "hoops for" => kept.hoops_for,
-        _ => kept.hoops_against,
+        "hoops against" => kept.hoops_against,
+        "net SF%" => kept.net_sf,
+        other => panic!("{other} is not a count a carry forward has"),
     };
     let wanted = (carried != "no").then(|| carried.parse::<i64>().expect("a whole number"));
     assert_eq!(held, wanted);

@@ -50,13 +50,15 @@ Feature: A block of a tournament, for anybody to read
   have lost, their game wins with their games and their net games, their
   game losses against their net games, and their hoops for less their hoops
   against with their net hoops, except in a block played as Advantage, where
-  hoops carried forward count for nothing (rule below). A withdrawn player's
-  carry forward counts for
+  their net SF% is counted with their net hoops in place of the hoops, which
+  count for nothing (rule below). Net SF% carried forward counts for nothing in
+  a block not played as Advantage, whose net hoops are hoops. A withdrawn
+  player's carry forward counts for
   nothing, as the games they played do (`withdraw_player.feature`): they have
   left the block, and what they brought into it goes with them.
 
   Each player is answered with what they carry forward as well, each of the
-  six counts as it was given, since the grid shows it beside the totals
+  seven counts as it was given, since the grid shows it beside the totals
   (`block.feature`). A count never given is answered as nothing, and not as 0,
   since the grid shows the one and not the other. A withdrawn player's is
   answered as it was given too, though it counts for nothing, since the grid
@@ -723,6 +725,12 @@ Feature: A block of a tournament, for anybody to read
       When the block "block-a" of the tournament at "2026/ac/spring-open" is asked for
       Then the player of the block "Sam Someone" is answered with net hoops of -21
 
+    Scenario: Net SF% carried forward counts for nothing in a block not played as Advantage
+      Given "Sam Someone" has been given a carry forward of net SF% of 30
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
+      When the block "block-a" of the tournament at "2026/ac/spring-open" is asked for
+      Then the player of the block "Sam Someone" is answered with net hoops of 9
+
   Rule: What a withdrawn player carries forward counts for nothing
 
     Scenario: Match wins carried forward by a withdrawn player are not matches won
@@ -1033,18 +1041,22 @@ Feature: A block of a tournament, for anybody to read
       Then the first player of the block ranked is "Chris Third"
       And the second player of the block ranked is "Sam Someone"
 
-  Rule: Hoops carried forward into an Advantage block count for nothing
+  Rule: Net SF% carried forward into an Advantage block counts, and hoops carried forward count for nothing
 
-    An Advantage block's players are totalled in percentage points, and a
-    carry forward counts hoops, which cannot be added to them: how many points
-    a hoop is worth turns on a target the carry forward does not say. Adding
-    them as they are would put a player ahead by hoops in a block ranked so
-    that hoops do not decide it. So hoops carried forward are left out of a
-    player's net SF% and so out of how they are ranked, and the grid does not
-    show them (`block.feature`). What else a player carries forward counts as
-    it does in any block. The hoops are still answered as they were given, as
-    everything carried forward is, since they are kept, and the block would
-    count them again were it no longer Advantage.
+    An Advantage block's players are totalled in percentage points, so what
+    they bring into it is their net SF% (`carry_forward.feature`), which is
+    added to the net SF% of the games they play in it, and so counts in how
+    they are ranked, as hoops carried forward do in any other block.
+
+    Hoops carried forward cannot be added to percentage points: how many
+    points a hoop is worth turns on a target the carry forward does not say.
+    Adding them as they are would put a player ahead by hoops in a block
+    ranked so that hoops do not decide it. So hoops carried forward are left
+    out of a player's net SF% and so out of how they are ranked. What else a
+    player carries forward counts as it does in any block. Everything carried
+    forward is still answered as it was given, since it is kept, and the
+    block would count the hoops again, and not the net SF%, were it no longer
+    Advantage.
 
     Background:
       Given the sport "gc"
@@ -1059,6 +1071,33 @@ Feature: A block of a tournament, for anybody to read
       And "Sam Someone" is entered in the competition
       And "Alex Another" is entered in the competition
       And "Chris Third" is entered in the competition
+
+    Scenario: Net SF% carried forward adds to net SF%
+      Given "Sam Someone" has been given a carry forward of net SF% of 30
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the block "Sam Someone" is answered with net hoops of 50
+
+    Scenario: Net SF% carried forward below 0 takes away from net SF%
+      Given "Sam Someone" has been given a carry forward of net SF% of -30
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the block "Sam Someone" is answered with net hoops of -10
+
+    # Sam made 20 percentage points more than were made against them and Chris
+    # 100, but Sam brings 100 more, so Sam is ranked above.
+    Scenario: Net SF% carried forward ranks a player
+      Given "Sam Someone" has been given a carry forward of net SF% of 100
+      And "Sam Someone" has beaten "Alex Another" 5 of 6 to 5 of 8 in the competition
+      And "Chris Third" has beaten "Alex Another" 3 of 3 to 0 of 3 in the competition
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the first player of the block ranked is "Sam Someone"
+      And the second player of the block ranked is "Chris Third"
+
+    Scenario: Net SF% carried forward is answered as it was given
+      Given "Sam Someone" has been given a carry forward of net SF% of -30
+      When the block "block-g" of the tournament at "2026/gc/spring-golf" is asked for
+      Then the player of the block "Sam Someone" is answered as carrying forward -30 net SF%
 
     Scenario: Hoops for carried forward do not add to net SF%
       Given "Sam Someone" has been given a carry forward of hoops for of 40

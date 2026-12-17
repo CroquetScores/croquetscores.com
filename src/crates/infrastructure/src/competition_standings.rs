@@ -56,14 +56,15 @@ type Shape = (Option<String>, Option<i32>, Option<String>, bool);
 type ShapeRow = (String, Option<String>, Option<i32>, Option<String>, bool);
 
 // A competition's id, then an entry: its id, the tournament's player, its order, whether it has
-// withdrawn, and what it carries forward, as match wins and losses, game wins and losses, and
-// hoops for and against.
+// withdrawn, and what it carries forward, as match wins and losses, game wins and losses, hoops
+// for and against, and net SF%.
 type EntryRow = (
     String,
     String,
     String,
     i32,
     bool,
+    Option<i32>,
     Option<i32>,
     Option<i32>,
     Option<i32>,
@@ -94,7 +95,7 @@ const SHAPES: &str = "select competition_id, kind, best_of, tie_break, advantage
    from competitions where competition_id = any($1)";
 const ENTRIES: &str = "select competition_id, entry_id, tournament_player_id, position, withdrawn,
         carry_match_wins, carry_match_losses, carry_game_wins, carry_game_losses,
-        carry_hoops_for, carry_hoops_against
+        carry_hoops_for, carry_hoops_against, carry_net_sf
    from competition_entries where competition_id = any($1)
   order by competition_id, position";
 const GAMES: &str =
@@ -194,6 +195,7 @@ fn entries_of(rows: Vec<EntryRow>) -> HashMap<String, Vec<EntryKept>> {
                     game_losses,
                     hoops_for,
                     hoops_against,
+                    net_sf,
                 )| {
                     let entry = EntryKept {
                         id,
@@ -207,6 +209,7 @@ fn entries_of(rows: Vec<EntryRow>) -> HashMap<String, Vec<EntryKept>> {
                             game_losses: game_losses.map(i64::from),
                             hoops_for: hoops_for.map(i64::from),
                             hoops_against: hoops_against.map(i64::from),
+                            net_sf: net_sf.map(i64::from),
                         },
                     };
                     (competition, entry)

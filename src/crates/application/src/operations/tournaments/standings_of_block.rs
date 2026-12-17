@@ -125,8 +125,8 @@ fn decided_matches_of(games: &[&GameKept], best_of: u32) -> Vec<DecidedMatch> {
 /// added, as the best of `best_of` with `tie_break`. A game counts where it is neither archived nor
 /// withdrawn and neither of its players has withdrawn, since a player who left partway met some of
 /// the others and not the rest; and what a withdrawn player carries forward goes with them. A
-/// block played as Advantage, as `advantage` says, counts no hoops carried forward
-/// (`Carried::counted`).
+/// block played as Advantage, as `advantage` says, counts the net SF% carried forward and no hoops,
+/// and any other block the hoops and no net SF% (`Carried::counted`).
 ///
 /// # Errors
 ///
@@ -183,7 +183,7 @@ pub fn stand_block(
                 .count() as i64
                 + carried.match_losses,
             net_games: won - lost + carried.game_wins - carried.game_losses,
-            net_hoops: margins + carried.hoops_for - carried.hoops_against,
+            net_hoops: margins + carried.hoops_for - carried.hoops_against + carried.net_sf,
         });
     }
     let placed = place_players(&totals, &matches, tie_break, best_of);
