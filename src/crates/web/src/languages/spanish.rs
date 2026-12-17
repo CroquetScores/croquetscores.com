@@ -905,6 +905,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Partidas perdidas"),
     ("admin.carryForward.hoopsFor", "Aros a favor"),
     ("admin.carryForward.hoopsAgainst", "Aros en contra"),
+    ("admin.carryForward.netSf", "SF% neto"),
     ("CarryForward.MatchWinsNotWhole", "Introduce un número entero de partidos ganados."),
     ("CarryForward.MatchWinsBelowZero", "Introduce 0 o más partidos ganados."),
     ("CarryForward.MatchLossesNotWhole", "Introduce un número entero de partidos perdidos."),
@@ -917,6 +918,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Introduce 0 o más aros a favor."),
     ("CarryForward.HoopsAgainstNotWhole", "Introduce un número entero de aros en contra."),
     ("CarryForward.HoopsAgainstBelowZero", "Introduce 0 o más aros en contra."),
+    ("CarryForward.NetSfNotWhole", "Introduce un número entero para el SF% neto."),
     // A competition's Scores tab and the score dialog.
     ("admin.scores.add", "Añadir resultado"),
     ("admin.scores.none", "Ningún resultado"),

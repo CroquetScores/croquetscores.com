@@ -5,7 +5,7 @@ Feature: Changing what a competition's player carries forward
   they carry forward into it
   (`domain/tournaments/competition/change_carry_forward`), and the account
   they are signed in to is who did. The tournament, the competition and the
-  player are each named by their id. The carry forward says all six counts
+  player are each named by their id. The carry forward says all seven counts
   again, so a count left out is taken away. Each count is asked its own rules
   on the way in, and one that breaks a rule is refused with `Request.Invalid`
   and every rule broken, each about the count it is about. Giving a player
@@ -56,6 +56,12 @@ Feature: Changing what a competition's player carries forward
         | game losses   |
         | hoops for     |
         | hoops against |
+        | net SF%       |
+
+    Scenario: Net SF% below 0 is carried forward as it was given
+      Given the carry forward is to have net SF% of -30
+      When the reader signed in to the account for "organiser@example.com" changes the carry forward of the player "Sam Someone" in "Block A"
+      Then the player "Sam Someone" in "Block A" carries forward net SF% of -30
 
     Scenario: A count left out is taken away
       Given "organiser@example.com" has given the player "Sam Someone" in "Block A" a carry forward of match wins of 3
@@ -98,6 +104,7 @@ Feature: Changing what a competition's player carries forward
         | count         | number | code                              |
         | match wins    | -1     | CarryForward.MatchWinsBelowZero   |
         | hoops against | 1.5    | CarryForward.HoopsAgainstNotWhole |
+        | net SF%       | 1.5    | CarryForward.NetSfNotWhole        |
 
     Scenario: Every count that breaks a rule is told of
       Given the carry forward is to have match wins of -1

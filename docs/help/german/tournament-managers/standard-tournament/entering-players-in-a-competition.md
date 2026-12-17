@@ -50,7 +50,7 @@ Die Spieler sind in der Reihenfolge des Wettbewerbs aufgeführt; das ist die Rei
 
 ![Der Dialog Übertrag](images/carry-forward-dialog.png)
 
-Der Dialog fragt nach sechs Zahlen: gewonnene und verlorene Begegnungen, gewonnene und verlorene Spiele, erzielte und gegnerische Tore. Jede Zahl ist freiwillig. Eine leer gelassene Zahl überträgt nichts, was nicht dasselbe ist wie 0 zu übertragen, damit, wer sie später ändert, sie so sieht, wie sie gelassen wurde. Drücken Sie **Speichern**, um alle sechs zu speichern.
+Der Dialog fragt nach sechs Zahlen: gewonnene und verlorene Begegnungen, gewonnene und verlorene Spiele, erzielte und gegnerische Tore. In einem als Advantage gespielten Wettbewerb fragt er statt nach Toren nach der SF%-Differenz, da Tore in seinen Prozentpunkten nicht zählen, und die SF%-Differenz kann unter 0 liegen. Jede Zahl ist freiwillig. Eine leer gelassene Zahl überträgt nichts, was nicht dasselbe ist wie 0 zu übertragen, damit, wer sie später ändert, sie so sieht, wie sie gelassen wurde. Drücken Sie **Speichern**, um sie zu speichern.
 
 Im Raster des Blocks wird, sobald irgendjemand im Block etwas überträgt, das Übertragene jedes Spielers in einer eigenen Spaltengruppe mit der Überschrift **Übertrag** neben den Summen gezeigt, in die es eingerechnet wird, sodass sich das im Block Gespielte davon getrennt lesen lässt. Ein als 0 übertragener Wert wird als 0 gezeigt, ein leer gelassener bleibt leer. Der Übertrag eines zurückgezogenen Spielers ist durchgestrichen wie seine Spiele, da er nicht zählt.
 

@@ -905,6 +905,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Partitap"),
     ("admin.carryForward.hoopsFor", "Buer for"),
     ("admin.carryForward.hoopsAgainst", "Buer mot"),
+    ("admin.carryForward.netSf", "Netto SF%"),
     ("CarryForward.MatchWinsNotWhole", "Skriv et helt antall kampseiere."),
     ("CarryForward.MatchWinsBelowZero", "Skriv 0 eller flere kampseiere."),
     ("CarryForward.MatchLossesNotWhole", "Skriv et helt antall kamptap."),
@@ -917,6 +918,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Skriv 0 eller flere buer for."),
     ("CarryForward.HoopsAgainstNotWhole", "Skriv et helt antall buer mot."),
     ("CarryForward.HoopsAgainstBelowZero", "Skriv 0 eller flere buer mot."),
+    ("CarryForward.NetSfNotWhole", "Skriv et helt tall for netto SF%."),
     // En konkurranses Resultater-fane og resultatdialogen.
     ("admin.scores.add", "Legg til resultat"),
     ("admin.scores.none", "Ingen resultater"),

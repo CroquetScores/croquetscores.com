@@ -866,6 +866,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "ألعاب مخسورة"),
     ("admin.carryForward.hoopsFor", "أطواق له"),
     ("admin.carryForward.hoopsAgainst", "أطواق عليه"),
+    ("admin.carryForward.netSf", "صافي SF%"),
     ("CarryForward.MatchWinsNotWhole", "اكتب عدد صحيح من المباريات المكسوبة."),
     ("CarryForward.MatchWinsBelowZero", "اكتب 0 أو أكتر من المباريات المكسوبة."),
     ("CarryForward.MatchLossesNotWhole", "اكتب عدد صحيح من المباريات المخسورة."),
@@ -878,6 +879,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "اكتب 0 أو أكتر من الأطواق له."),
     ("CarryForward.HoopsAgainstNotWhole", "اكتب عدد صحيح من الأطواق عليه."),
     ("CarryForward.HoopsAgainstBelowZero", "اكتب 0 أو أكتر من الأطواق عليه."),
+    ("CarryForward.NetSfNotWhole", "اكتب عدد صحيح لصافي SF%."),
     // A competition's Scores tab and the score dialog.
     ("admin.scores.add", "ضيف نتيجة"),
     ("admin.scores.none", "مفيش نتايج"),

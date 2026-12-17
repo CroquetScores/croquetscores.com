@@ -50,7 +50,7 @@ Spillerne står i konkurransens rekkefølge, som er rekkefølgen en utslagning t
 
 ![Dialogen Før videre](images/carry-forward-dialog.png)
 
-Dialogen spør om seks tall: kamper vunnet og tapt, partier vunnet og tapt, og buer for og mot. Hvert tall er valgfritt. Et tall som står tomt, fører ingenting videre, som ikke er det samme som å føre videre 0, slik at den som endrer det senere, ser det som det ble stående. Trykk på **Lagre** for å beholde alle seks.
+Dialogen spør om seks tall: kamper vunnet og tapt, partier vunnet og tapt, og buer for og mot. I en konkurranse som spilles som Advantage, spør den om netto SF% i stedet for buer, som ikke teller i prosentpoengene, og netto SF% kan være under 0. Hvert tall er valgfritt. Et tall som står tomt, fører ingenting videre, som ikke er det samme som å føre videre 0, slik at den som endrer det senere, ser det som det ble stående. Trykk på **Lagre** for å beholde dem.
 
 I blokkens rutenett vises det hver spiller fører videre i en egen gruppe kolonner med overskriften **Overført**, ved siden av totalene det telles inn i, når noen i blokken fører noe videre, slik at det som ble spilt i blokken kan leses for seg. Et tall ført videre som 0 vises som 0, og et som er latt stå tomt, står tomt. Det en trukket spiller fører videre, er strøket over, som partiene deres, siden det ikke teller.
 

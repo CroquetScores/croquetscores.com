@@ -50,7 +50,7 @@ Los jugadores se listan en el orden de la competición, que es el orden en que s
 
 ![El diálogo Trasladar](images/carry-forward-dialog.png)
 
-El diálogo pide seis cuentas: partidos ganados y perdidos, partidas ganadas y perdidas, y aros a favor y en contra. Todas son opcionales. Una cuenta dejada vacía no traslada nada, que no es lo mismo que trasladar 0, de modo que quien la cambie después la vea tal como se dejó. Pulsa **Guardar** para guardar las seis.
+El diálogo pide seis cuentas: partidos ganados y perdidos, partidas ganadas y perdidas, y aros a favor y en contra. En una competición jugada como Advantage pide el SF% neto en lugar de los aros, que no cuentan en sus puntos porcentuales, y el SF% neto puede ser menor que 0. Todas son opcionales. Una cuenta dejada vacía no traslada nada, que no es lo mismo que trasladar 0, de modo que quien la cambie después la vea tal como se dejó. Pulsa **Guardar** para guardarlas.
 
 En la cuadrícula del grupo, siempre que alguien del grupo traslade algo, lo que traslada cada jugador se muestra en un grupo de columnas propio con el título **Trasladado**, junto a los totales en los que se cuenta, para que lo jugado en el grupo pueda leerse aparte. Un recuento trasladado como 0 se muestra como 0, y uno dejado vacío queda en blanco. Lo que traslada un jugador retirado aparece tachado, como sus partidas, ya que no cuenta.
 

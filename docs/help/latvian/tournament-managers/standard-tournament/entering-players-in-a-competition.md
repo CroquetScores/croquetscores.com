@@ -50,7 +50,7 @@ Spēlētāji tiek uzskaitīti sacensību kārtībā, kādā tiek veikta izslēg�
 
 ![Dialogs Pārnest](images/carry-forward-dialog.png)
 
-Dialogs prasa sešus skaitļus: uzvarētie un zaudētie mači, uzvarētās un zaudētās partijas, gūtie un zaudētie vārtiņi. Katrs skaitlis ir neobligāts. Atstāts tukšs skaitlis nepārnes neko, kas nav tas pats, kas pārnest 0, lai tas, kurš to vēlāk maina, to redzētu tādu, kāds tas tika atstāts. Nospiediet **Saglabāt**, lai saglabātu visus sešus.
+Dialogs prasa sešus skaitļus: uzvarētie un zaudētie mači, uzvarētās un zaudētās partijas, gūtie un zaudētie vārtiņi. Sacensībās, ko spēlē kā Advantage, tas vārtiņu vietā prasa SF% starpību, jo vārtiņi to procentpunktos neskaitās, un SF% starpība var būt zem 0. Katrs skaitlis ir neobligāts. Atstāts tukšs skaitlis nepārnes neko, kas nav tas pats, kas pārnest 0, lai tas, kurš to vēlāk maina, to redzētu tādu, kāds tas tika atstāts. Nospiediet **Saglabāt**, lai tos saglabātu.
 
 Grupas tabulā, ja kāds grupā kaut ko pārnes, tas, ko katrs spēlētājs pārnes, ir parādīts atsevišķā kolonnu grupā ar virsrakstu **Pārnests** blakus kopsummām, kurās tas ieskaitīts, lai grupā nospēlēto varētu nolasīt atsevišķi. Skaits, kas pārnests kā 0, ir parādīts kā 0, bet tukšs atstāts skaits paliek tukšs. Izstājušās spēlētāja pārnestais ir pārsvītrots tāpat kā viņa partijas, jo tas netiek skaitīts.
 

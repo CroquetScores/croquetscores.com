@@ -902,6 +902,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Zaudētās partijas"),
     ("admin.carryForward.hoopsFor", "Gūtie vārtiņi"),
     ("admin.carryForward.hoopsAgainst", "Zaudētie vārtiņi"),
+    ("admin.carryForward.netSf", "SF% starpība"),
     ("CarryForward.MatchWinsNotWhole", "Ievadiet veselu uzvarēto maču skaitu."),
     ("CarryForward.MatchWinsBelowZero", "Ievadiet 0 vai vairāk uzvarētu maču."),
     ("CarryForward.MatchLossesNotWhole", "Ievadiet veselu zaudēto maču skaitu."),
@@ -914,6 +915,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Ievadiet 0 vai vairāk gūtu vārtiņu."),
     ("CarryForward.HoopsAgainstNotWhole", "Ievadiet veselu zaudēto vārtiņu skaitu."),
     ("CarryForward.HoopsAgainstBelowZero", "Ievadiet 0 vai vairāk zaudētu vārtiņu."),
+    ("CarryForward.NetSfNotWhole", "Ievadiet veselu skaitli SF% starpībai."),
     // Sacensību cilne Rezultāti un rezultāta dialogs.
     ("admin.scores.add", "Pievienot rezultātu"),
     ("admin.scores.none", "Nav rezultātu"),

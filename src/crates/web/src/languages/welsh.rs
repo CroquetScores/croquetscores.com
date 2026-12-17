@@ -867,6 +867,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Gemau unigol a gollwyd"),
     ("admin.carryForward.hoopsFor", "Cylchau o blaid"),
     ("admin.carryForward.hoopsAgainst", "Cylchau yn erbyn"),
+    ("admin.carryForward.netSf", "SF% net"),
     ("CarryForward.MatchWinsNotWhole", "Rhowch nifer cyfan o gemau a enillwyd."),
     ("CarryForward.MatchWinsBelowZero", "Rhowch 0 neu fwy o gemau a enillwyd."),
     ("CarryForward.MatchLossesNotWhole", "Rhowch nifer cyfan o gemau a gollwyd."),
@@ -879,6 +880,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Rhowch 0 neu fwy o gylchau o blaid."),
     ("CarryForward.HoopsAgainstNotWhole", "Rhowch nifer cyfan o gylchau yn erbyn."),
     ("CarryForward.HoopsAgainstBelowZero", "Rhowch 0 neu fwy o gylchau yn erbyn."),
+    ("CarryForward.NetSfNotWhole", "Rhowch rif cyfan ar gyfer SF% net."),
     // A competition's Scores tab and the score dialog.
     ("admin.scores.add", "Ychwanegu sgôr"),
     ("admin.scores.none", "Dim sgorau"),

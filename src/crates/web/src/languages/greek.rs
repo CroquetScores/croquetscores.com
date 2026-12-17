@@ -940,6 +940,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.carryForward.gameLosses", "Ήττες παιχνιδιών"),
     ("admin.carryForward.hoopsFor", "Τόξα υπέρ"),
     ("admin.carryForward.hoopsAgainst", "Τόξα κατά"),
+    ("admin.carryForward.netSf", "Καθαρό SF%"),
     ("CarryForward.MatchWinsNotWhole", "Εισαγάγετε έναν ακέραιο αριθμό νικών αγώνων."),
     ("CarryForward.MatchWinsBelowZero", "Εισαγάγετε 0 ή περισσότερες νίκες αγώνων."),
     ("CarryForward.MatchLossesNotWhole", "Εισαγάγετε έναν ακέραιο αριθμό ηττών αγώνων."),
@@ -952,6 +953,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("CarryForward.HoopsForBelowZero", "Εισαγάγετε 0 ή περισσότερα τόξα υπέρ."),
     ("CarryForward.HoopsAgainstNotWhole", "Εισαγάγετε έναν ακέραιο αριθμό τόξων κατά."),
     ("CarryForward.HoopsAgainstBelowZero", "Εισαγάγετε 0 ή περισσότερα τόξα κατά."),
+    ("CarryForward.NetSfNotWhole", "Εισαγάγετε έναν ακέραιο αριθμό για το καθαρό SF%."),
     // Η καρτέλα Αποτελέσματα ενός αγωνίσματος και το παράθυρο του
     // αποτελέσματος.
     ("admin.scores.add", "Προσθήκη αποτελέσματος"),

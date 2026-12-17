@@ -31,6 +31,7 @@ pub(crate) fn count_called(words: &str) -> CarryForwardCount {
         "game losses" => CarryForwardCount::GameLosses,
         "hoops for" => CarryForwardCount::HoopsFor,
         "hoops against" => CarryForwardCount::HoopsAgainst,
+        "net SF%" => CarryForwardCount::NetSf,
         _ => panic!("{words} is not a count a carry forward has."),
     }
 }
@@ -107,7 +108,7 @@ impl Accounts {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(
-    regex = r"^the carry forward is to have (match wins|match losses|game wins|game losses|hoops for|hoops against) of (-?[0-9]+(?:\.[0-9]+)?)$"
+    regex = r"^the carry forward is to have (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?[0-9]+(?:\.[0-9]+)?)$"
 )]
 fn is_to_have(world: &mut Accounts, count: String, value: f64) {
     set(
@@ -239,7 +240,7 @@ async fn changes_one_written_as(
 /// Where they carry forward another value or nothing, `count` is not a count a carry forward
 /// has, or the player cannot be found, as `Accounts::competitor_as_kept` says.
 #[then(
-    regex = r#"^the player "([^"]*)" in "([^"]*)" carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against) of ([0-9]+)$"#
+    regex = r#"^the player "([^"]*)" in "([^"]*)" carries forward (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%) of (-?[0-9]+)$"#
 )]
 async fn carries_forward(
     world: &mut Accounts,
@@ -263,7 +264,7 @@ async fn carries_forward(
 /// Where they carry forward something in it, `count` is not a count a carry forward has, or the
 /// player cannot be found, as `Accounts::competitor_as_kept` says.
 #[then(
-    regex = r#"^the player "([^"]*)" in "([^"]*)" carries forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against)$"#
+    regex = r#"^the player "([^"]*)" in "([^"]*)" carries forward nothing in (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"#
 )]
 async fn carries_nothing_in(
     world: &mut Accounts,
@@ -308,7 +309,7 @@ async fn carries_nothing(world: &mut Accounts, name: String, competition: String
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(
-    regex = r"^that rule is about the carry forward's (match wins|match losses|game wins|game losses|hoops for|hoops against)$"
+    regex = r"^that rule is about the carry forward's (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"
 )]
 fn about_the_count(world: &mut Accounts, count: String) {
     about(world, count_called(&count).name());

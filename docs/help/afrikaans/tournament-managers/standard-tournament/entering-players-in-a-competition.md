@@ -50,7 +50,7 @@ Die spelers word in die kompetisie se volgorde gelys, wat die volgorde is waarin
 
 ![Die dialoog Oordrag](images/carry-forward-dialog.png)
 
-Die dialoog vra vir ses tellings: wedstryde gewen en verloor, spelle gewen en verloor, en hoepels vir en teen. Elke telling is opsioneel. 'n Telling wat leeg gelaat word, dra niks oor nie, wat nie dieselfde is as om 0 oor te dra nie, sodat wie dit ook al later verander dit sien soos dit gelaat is. Druk op **Bewaar** om al ses te hou.
+Die dialoog vra vir ses tellings: wedstryde gewen en verloor, spelle gewen en verloor, en hoepels vir en teen. In 'n kompetisie wat as Advantage gespeel word, vra dit vir netto SF% in plaas van hoepels, wat niks tel in sy persentasiepunte nie, en netto SF% kan onder 0 wees. Elke telling is opsioneel. 'n Telling wat leeg gelaat word, dra niks oor nie, wat nie dieselfde is as om 0 oor te dra nie, sodat wie dit ook al later verander dit sien soos dit gelaat is. Druk op **Bewaar** om hulle te hou.
 
 Op die blok se rooster, waar iemand in die blok iets oordra, word wat elke speler oordra in 'n eie groep met die opskrif **Oorgedra** gewys, langs die totale waarin dit getel word, sodat wat in die blok gespeel is, apart daarvan gelees kan word. 'n Telling wat as 0 oorgedra is, word as 0 gewys, en een wat leeg gelaat is, bly leeg. 'n Onttrekte speler se oordrag word deurgehaal, soos hul spelle, aangesien dit vir niks tel nie.
 
