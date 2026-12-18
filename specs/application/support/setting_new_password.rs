@@ -52,7 +52,11 @@ impl Accounts {
         {
             self.broken = broken.to_vec();
         }
-        self.signed_in(outcome.map_err(|failure: Failure| -> Failure { code_of(&failure).into() }));
+        self.signed_in(
+            outcome
+                .map(|set| set.account)
+                .map_err(|failure: Failure| -> Failure { code_of(&failure).into() }),
+        );
     }
 
     /// With a request id of its own and the password confirmed as it was typed, unless the
@@ -224,7 +228,7 @@ async fn set_twice_at_once(world: &mut Accounts, password: String) {
     world.outcomes.clear();
     for outcome in [first, second] {
         world.outcomes.push(outcome.as_ref().err().map(code_of));
-        world.signed_in(outcome);
+        world.signed_in(outcome.map(|set| set.account));
     }
 }
 

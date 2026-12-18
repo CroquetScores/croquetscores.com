@@ -159,6 +159,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Ζητήστε νέο σύνδεσμο"),
     ("setNewPassword.changed.title", "Ο κωδικός σας άλλαξε"),
     ("setNewPassword.changed.explanation", "Έχετε αποσυνδεθεί από παντού όπου ήσασταν συνδεδεμένοι. Συνδεθείτε με τον νέο κωδικό σας."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Έχετε αποσυνδεθεί από παντού όπου ήσασταν συνδεδεμένοι. Συνδεθείτε με τον νέο κωδικό σας. Τα κλειδιά API σας σταμάτησαν να λειτουργούν όταν άλλαξε ο κωδικός σας. Μόλις συνδεθείτε, δημιουργήστε νέα στη σελίδα Κλειδιά API για κάθε εφαρμογή που χρειάζεται ακόμη κάποιο."),
     ("setNewPassword.expired.title", "Αυτός ο σύνδεσμος έχει λήξει"),
     ("setNewPassword.expired.explanation", "Ένας σύνδεσμος για τον ορισμό νέου κωδικού ισχύει για μία ώρα. Ζητήστε άλλον και θα σταλεί στην ίδια διεύθυνση."),
     ("setNewPassword.noLongerWorks.title", "Αυτός ο σύνδεσμος δεν λειτουργεί πια"),
@@ -1773,6 +1774,44 @@ const WRITTEN: &[(&str, &str)] = &[
     άλλαξε και κάθε άλλος περιηγητής που ήταν συνδεδεμένος σε αυτόν
     αποσυνδέθηκε.<br />
     Αν ήσασταν εσείς, δεν χρειάζεται να κάνετε τίποτα.
+</p>
+
+<p>
+    Αν δεν ήσασταν εσείς, κάποιος άλλος έχει τον κωδικό σας. Ορίστε νέον εδώ και
+    θα αποσυνδεθεί:
+</p>
+
+<p>
+    <a href=\"{site}/account/forgot-password\" style=\"
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    \">
+        Ξέχασα τον κωδικό
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"),
+    ("Email.PasswordChangedKeysRevoked.subject", "Ο κωδικός σας στο {siteName} άλλαξε"),
+    ("Email.PasswordChangedKeysRevoked.body", "
+<p>Γεια σας,</p>
+
+<p>
+    Ο κωδικός του λογαριασμού σας στο <strong>{siteName}</strong> μόλις
+    άλλαξε και κάθε άλλος περιηγητής που ήταν συνδεδεμένος σε αυτόν
+    αποσυνδέθηκε.
+</p>
+
+<p>
+    Μαζί του ανακλήθηκαν και τα κλειδιά API σας, οπότε κάθε εφαρμογή που χρησιμοποιούσε κάποιο σταμάτησε να λειτουργεί. Αν ήσασταν εσείς, δημιουργήστε νέα κλειδιά στη σελίδα Κλειδιά API για τις εφαρμογές που τα χρειάζονται ακόμη.
 </p>
 
 <p>

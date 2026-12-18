@@ -213,6 +213,30 @@ Feature: A reader who has forgotten their password is sent a way back in
       When the reader asks for a way back in for "someone@example.com", with the host "elsewhere.example"
       Then nothing is sent to "someone@example.com" for a way back in
 
+  Rule: A reader whose API keys were revoked is told so
+
+    Setting a new password in place of one the account had revokes every key
+    it has (the domain's set_new_password.feature), and an app using one stops
+    working. The page that says the password was changed says so too, and only
+    where a key was revoked: most accounts have none, and would be puzzled.
+
+    Scenario: Setting a new password on an account with a key says its keys were revoked
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed, with the password "correct horse battery staple"
+      And "someone@example.com" has made a key labelled "Scoreboard"
+      And a link to set a new password has been sent to "someone@example.com"
+      And the link is followed
+      When the new password "a different long password" is set
+      Then the reader is told their API keys have been revoked
+
+    Scenario: Setting a new password on an account with no key says nothing of keys
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed, with the password "correct horse battery staple"
+      And a link to set a new password has been sent to "someone@example.com"
+      And the link is followed
+      When the new password "a different long password" is set
+      Then the reader is not told about API keys
+
   Rule: The link sets a new password once, and for an hour
 
     Scenario: Following the link lets a new password be set

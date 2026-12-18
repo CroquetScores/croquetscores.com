@@ -148,6 +148,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Be om en ny länk"),
     ("setNewPassword.changed.title", "Ditt lösenord har ändrats"),
     ("setNewPassword.changed.explanation", "Du har loggats ut överallt där du var inloggad. Logga in med ditt nya lösenord."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Du har loggats ut överallt där du var inloggad. Logga in med ditt nya lösenord. Dina API-nycklar slutade fungera när ditt lösenord ändrades. När du har loggat in, skapa nya på sidan API-nycklar för varje app som fortfarande behöver en."),
     ("setNewPassword.expired.title", "Den länken har gått ut"),
     ("setNewPassword.expired.explanation", "En länk för att skapa ett nytt lösenord fungerar i en timme. Be om en ny, så skickas den till samma adress."),
     ("setNewPassword.noLongerWorks.title", "Den länken fungerar inte längre"),
@@ -1720,6 +1721,43 @@ const WRITTEN: &[(&str, &str)] = &[
     Lösenordet för ditt konto hos <strong>{siteName}</strong> har just
     ändrats, och alla andra webbläsare som var inloggade på det har loggats ut.<br />
     Om det var du behöver du inte göra något.
+</p>
+
+<p>
+    Om det inte var du har någon annan ditt lösenord. Skapa ett nytt här, så
+    loggas de ut:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        Glömt lösenord
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
+    ("Email.PasswordChangedKeysRevoked.subject", "Ditt lösenord hos {siteName} har ändrats"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>Hej,</p>
+
+<p>
+    Lösenordet för ditt konto hos <strong>{siteName}</strong> har just
+    ändrats, och alla andra webbläsare som var inloggade på det har loggats ut.
+</p>
+
+<p>
+    Dina API-nycklar återkallades samtidigt, så alla appar som använde en av dem har slutat fungera. Om det var du, skapa nya nycklar på sidan API-nycklar för de appar som fortfarande behöver dem.
 </p>
 
 <p>

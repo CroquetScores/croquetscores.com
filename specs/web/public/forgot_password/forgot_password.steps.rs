@@ -316,6 +316,47 @@ async fn the_reader_is_told_their_password_has_been_changed(world: &mut WebWorld
     );
 }
 
+/// The words of the page's content, with the test locale's marks taken out.
+///
+/// # Panics
+///
+/// Where the page cannot be read.
+async fn content_of(world: &WebWorld) -> String {
+    unmarked(
+        &world
+            .page()
+            .locator("main")
+            .text_content()
+            .await
+            .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"))
+            .unwrap_or_default(),
+    )
+}
+
+#[then("the reader is told their API keys have been revoked")]
+async fn the_reader_is_told_their_api_keys_have_been_revoked(world: &mut WebWorld) {
+    let content = content_of(world).await;
+    assert!(
+        content.contains(words_for("setNewPassword.changed.explanationKeysRevoked")),
+        "The page does not say the account's API keys have been revoked."
+    );
+}
+
+// Read on the page that says the password has been changed, so that a page saying nothing at all
+// does not pass for one that says nothing of keys.
+#[then("the reader is not told about API keys")]
+async fn the_reader_is_not_told_about_api_keys(world: &mut WebWorld) {
+    let content = content_of(world).await;
+    assert!(
+        content.contains(words_for("setNewPassword.changed.explanation")),
+        "The page does not say the password has been changed."
+    );
+    assert!(
+        !content.contains(words_for("setNewPassword.changed.explanationKeysRevoked")),
+        "The page says the account's API keys have been revoked."
+    );
+}
+
 async fn queued_for(address: &str) -> Vec<QueuedEmail> {
     emails_for(address)
         .await

@@ -1147,11 +1147,16 @@ async fn the_applications_creating_of_api_keys(world: &mut Accounts) {
     let postgres = stood_up(world).await;
     let accounts = PostgresAccounts::accounts(postgres.projecting());
     let making = CreateApiKeyHandler::new(Arc::clone(&accounts), Arc::new(CryptoApiKeys));
-    let mediator = a_mediator(world, &postgres);
+    // Put in the mediator already there where something has stood one up, as registering is, so
+    // that a scenario about another part can give an account a key; the queries' transaction is
+    // added only to a mediator this stands up, since one already there has its own or asks none.
+    if world.mediator.is_none() {
+        a_mediator(world, &postgres).add_query_behaviour(ReadOnlyTransactionBehaviour::new(
+            Arc::clone(&postgres.kept.unit_of_work),
+        ));
+    }
+    let mediator = mediator(world, "making a key");
     mediator.handle_command(making).expect("registered");
-    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
-        &postgres.kept.unit_of_work,
-    )));
     mediator
         .handle_query(ApiKeysOfAccountHandler::new(accounts))
         .expect("registered");

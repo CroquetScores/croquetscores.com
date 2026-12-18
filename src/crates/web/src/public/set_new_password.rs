@@ -22,10 +22,11 @@ use axum::http::{Extensions, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::set_new_password::SetNewPassword;
+use croquetscores_application::operations::accounts::set_new_password::{
+    NewPasswordSet, SetNewPassword,
+};
 use croquetscores_application::operations::accounts::set_new_password_links::SetNewPasswordLinkWorth;
 use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
-use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 
 use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
@@ -348,8 +349,8 @@ async fn set(
     )
     .await;
     let failure = match submitted {
-        Ok(Submitted::Sent(account)) => {
-            return signed_out(pages, &asked, &speaking, &account).await;
+        Ok(Submitted::Sent(set)) => {
+            return signed_out(pages, &asked, &speaking, &set).await;
         }
         // Refused for a broken rule: the form is shown again, with each rule beneath the field it
         // is about.
@@ -381,13 +382,16 @@ async fn set(
 }
 
 // Every session the account has, on every device, including whichever this reader was in: they
-// sign in with what they have just chosen.
+// sign in with what they have just chosen. Where setting it revoked the account's keys, they are
+// told so too, since an app using one has stopped; an account that had none is told nothing of
+// keys, which most have never heard of (forgot_password.feature).
 async fn signed_out(
     pages: &PublicPages,
     asked: &Parts,
     speaking: &Speaking<'_>,
-    account: &AccountId,
+    set: &NewPasswordSet,
 ) -> Result<Response, Failed> {
+    let account = &set.account;
     let sessions = pages.signing_in.sessions.as_ref();
     pages
         .signing_in
@@ -400,7 +404,11 @@ async fn signed_out(
     let say = |key: &str| speaking.say(key, &HashMap::new());
     let said = Said {
         title: say("setNewPassword.changed.title"),
-        explanation: say("setNewPassword.changed.explanation"),
+        explanation: say(if set.keys_revoked > 0 {
+            "setNewPassword.changed.explanationKeysRevoked"
+        } else {
+            "setNewPassword.changed.explanation"
+        }),
         onwards: (SIGN_IN_PATH, say("setNewPassword.signIn")),
     };
     let mut told = telling(pages, &asked.extensions, &said, true);

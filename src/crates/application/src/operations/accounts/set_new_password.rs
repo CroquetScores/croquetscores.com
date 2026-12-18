@@ -94,8 +94,30 @@ impl SetNewPassword {
     }
 }
 
+/// What setting a new password answers with: the account it was set on, and how many of its keys
+/// setting it revoked, which a password in place of one the account had does to every key it has
+/// (the domain's `set_new_password.feature`), so that the page can tell the reader their apps
+/// have stopped. A setting answered again, as one sent twice is, revoked nothing the second time.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewPasswordSet {
+    /// The account the password was set on, whose sessions are to be ended.
+    pub account: AccountId,
+    /// How many of its keys setting the password revoked.
+    pub keys_revoked: usize,
+}
+
+impl NewPasswordSet {
+    // A setting already kept, answered as it was without saying again what it revoked.
+    fn kept(account: AccountId) -> Self {
+        Self {
+            account,
+            keys_revoked: 0,
+        }
+    }
+}
+
 impl Command for SetNewPassword {
-    type Answer = AccountId;
+    type Answer = NewPasswordSet;
 
     fn stamp(&self) -> &Stamp {
         &self.stamp
@@ -279,11 +301,11 @@ impl<E: EventStore<Event = Event>> SetNewPasswordHandler<E> {
         }
     }
 
-    async fn write(&self, command: &SetNewPassword, hash: &str) -> Result<AccountId, Failure> {
+    async fn write(&self, command: &SetNewPassword, hash: &str) -> Result<NewPasswordSet, Failure> {
         // Both asked again inside the transaction that keeps the work, because the reading before
         // the password was asked about is over by now and may have gone stale.
         if let Some(kept) = self.already_kept(command).await? {
-            return Ok(kept);
+            return Ok(NewPasswordSet::kept(kept));
         }
         // Asked once more where the link is refused: the same setting sent at once may have been
         // kept between the asking above and the judging, and then spent the link, and this one is a
@@ -294,7 +316,7 @@ impl<E: EventStore<Event = Event>> SetNewPasswordHandler<E> {
             Ok(account) => account,
             Err(refused) => {
                 return match self.already_kept(command).await? {
-                    Some(kept) => Ok(kept),
+                    Some(kept) => Ok(NewPasswordSet::kept(kept)),
                     None => Err(refused),
                 };
             }
@@ -304,7 +326,7 @@ impl<E: EventStore<Event = Event>> SetNewPasswordHandler<E> {
         // Claimed once the link is known to be good, so that a setting sent twice at once sets one
         // password: the second waits on the first's claim, and finds it made.
         if !self.handled.claim(&Self::asked(command), at).await? {
-            return Ok(account.id().clone());
+            return Ok(NewPasswordSet::kept(account.id().clone()));
         }
         // And the link itself, so that it works once: a second submission carries an id of its own
         // and would otherwise set a second password. Claimed rather than worked out from when the
@@ -316,9 +338,24 @@ impl<E: EventStore<Event = Event>> SetNewPasswordHandler<E> {
         }
 
         account.set_new_password(hash, at).map_err(as_refusal)?;
+        // Counted from what the account recorded, before saving it, which is the one place that
+        // knows: whether the account had a password to replace is the account's to decide.
+        let keys_revoked = keys_revoked_in(account.recorded());
         self.accounts.save(&mut account).await?;
-        Ok(account.id().clone())
+        Ok(NewPasswordSet {
+            account: account.id().clone(),
+            keys_revoked,
+        })
     }
+}
+
+/// How many keys `recorded` revoked, which setting a password records after the password itself.
+#[must_use]
+pub fn keys_revoked_in(recorded: &[Event]) -> usize {
+    recorded
+        .iter()
+        .filter(|event| matches!(event, Event::ApiKeyRevoked(_)))
+        .count()
 }
 
 /// Setting a new password from the link it was emailed.
@@ -347,7 +384,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for SetNewPasswordHandler<E> {
     /// Where `EventStore::append_events` or `Links::read` does, as each says an implementation may.
     /// Otherwise never in practice: only where `Account::set_new_password` does, and it says why it
     /// does not.
-    async fn handle(&self, command: &SetNewPassword) -> Result<AccountId, Failure> {
+    async fn handle(&self, command: &SetNewPassword) -> Result<NewPasswordSet, Failure> {
         let mut settled = None;
         self.transactions
             .in_read_only_transaction(Box::pin(async {
@@ -356,7 +393,7 @@ impl<E: EventStore<Event = Event>> CommandHandler for SetNewPasswordHandler<E> {
             }))
             .await?;
         if let Some(kept) = settled {
-            return Ok(kept);
+            return Ok(NewPasswordSet::kept(kept));
         }
 
         unless_breached(self.breached.as_ref(), &command.password).await?;

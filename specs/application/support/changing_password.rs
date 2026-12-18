@@ -3,6 +3,7 @@
 //! asking for a way back in is stood up in. Included by the steps of changing a password.
 use croquetscores_application::moments::shifted_by;
 use croquetscores_application::operations::accounts::change_password::ChangePassword;
+use croquetscores_application::operations::accounts::create_api_key::CreateApiKey;
 use croquetscores_application::validation_behaviour::broken_by;
 use cucumber::{given, then, when};
 
@@ -89,6 +90,25 @@ async fn changed_meanwhile(world: &mut Accounts, address: String, password: Stri
         })
         .await;
     *world.breaches.meanwhile.0.lock().expect("what is done") = Some(done);
+}
+
+/// Makes a key labelled `label` as the account at `address`, one that may read and write, as an
+/// app keeping scores would be given, so that what changing the password does to the account's
+/// keys can be seen.
+///
+/// # Panics
+///
+/// Where there is no account at `address`, making it is refused, no part of the application has
+/// been stood up, or the mediator panics on the request.
+#[given(expr = "{string} has made a key labelled {string}")]
+async fn has_made_a_key_labelled(world: &mut Accounts, address: String, label: String) {
+    let account = world.the_account_at(&address).await.id().value().to_owned();
+    let command = CreateApiKey::new(&account, &label, "read-and-write", None, world.moment());
+    world
+        .mediator()
+        .send(command)
+        .await
+        .expect("The key was not made.");
 }
 
 #[given(expr = "a minute has passed")]

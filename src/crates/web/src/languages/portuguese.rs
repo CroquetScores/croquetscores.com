@@ -151,6 +151,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Pedir um novo link"),
     ("setNewPassword.changed.title", "Sua senha foi alterada"),
     ("setNewPassword.changed.explanation", "Você foi desconectado de todos os lugares onde estava conectado. Entre com a sua nova senha."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Você foi desconectado de todos os lugares onde estava conectado. Entre com a sua nova senha. Suas chaves de API pararam de funcionar quando sua senha foi alterada. Depois de entrar, crie novas na sua página Chaves de API para cada aplicativo que ainda precisa de uma."),
     ("setNewPassword.expired.title", "Esse link expirou"),
     ("setNewPassword.expired.explanation", "Um link para definir uma nova senha vale por uma hora. Peça outro e ele será enviado ao mesmo endereço."),
     ("setNewPassword.noLongerWorks.title", "Esse link não funciona mais"),
@@ -1714,6 +1715,44 @@ const WRITTEN: &[(&str, &str)] = &[
     alterada, e todos os outros navegadores conectados a ela foram
     desconectados.<br />
     Se foi você, não precisa fazer nada.
+</p>
+
+<p>
+    Se não foi você, outra pessoa está com a sua senha. Defina uma nova aqui, e
+    essa pessoa será desconectada:
+</p>
+
+<p>
+    <a href=\"{site}/account/forgot-password\" style=\"
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    \">
+        Esqueci a senha
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"),
+    ("Email.PasswordChangedKeysRevoked.subject", "A sua senha do {siteName} foi alterada"),
+    ("Email.PasswordChangedKeysRevoked.body", "
+<p>Olá,</p>
+
+<p>
+    A senha da sua conta do <strong>{siteName}</strong> acabou de ser
+    alterada, e todos os outros navegadores conectados a ela foram
+    desconectados.
+</p>
+
+<p>
+    Suas chaves de API foram revogadas junto com ela, então qualquer aplicativo que usava uma parou de funcionar. Se foi você, crie novas chaves na sua página Chaves de API para os aplicativos que ainda precisam delas.
 </p>
 
 <p>

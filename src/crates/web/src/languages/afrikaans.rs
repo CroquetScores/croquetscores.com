@@ -152,6 +152,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Vra vir 'n nuwe skakel"),
     ("setNewPassword.changed.title", "Jou wagwoord is verander"),
     ("setNewPassword.changed.explanation", "Jy is oral afgeteken waar jy aangeteken was. Teken in met jou nuwe wagwoord."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Jy is oral afgeteken waar jy aangeteken was. Teken in met jou nuwe wagwoord. Jou API-sleutels het opgehou werk toe jou wagwoord verander is. Sodra jy aangeteken het, maak nuwes op jou API-sleutels-bladsy vir enige toep wat nog een nodig het."),
     ("setNewPassword.expired.title", "Daardie skakel het verval"),
     ("setNewPassword.expired.explanation", "'n Skakel om 'n nuwe wagwoord te stel werk vir 'n uur. Vra vir 'n ander, en dit sal na dieselfde adres gestuur word."),
     ("setNewPassword.noLongerWorks.title", "Daardie skakel werk nie meer nie"),
@@ -1712,6 +1713,43 @@ const WRITTEN: &[(&str, &str)] = &[
     Die wagwoord vir jou <strong>{siteName}</strong>-rekening is pas
     verander, en elke ander blaaier wat daarby aangeteken was, is afgeteken.<br />
     As dit jy was, hoef jy niks te doen nie.
+</p>
+
+<p>
+    As dit nie jy was nie, het iemand anders jou wagwoord. Stel hier 'n nuwe een, en
+    hulle sal afgeteken word:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        Wagwoord vergeet
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
+    ("Email.PasswordChangedKeysRevoked.subject", "Jou {siteName}-wagwoord is verander"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>Hallo,</p>
+
+<p>
+    Die wagwoord vir jou <strong>{siteName}</strong>-rekening is pas
+    verander, en elke ander blaaier wat daarby aangeteken was, is afgeteken.
+</p>
+
+<p>
+    Jou API-sleutels is saam daarmee herroep, so enige toep wat een gebruik, werk nie meer nie. As dit jy was, maak nuwe sleutels op jou API-sleutels-bladsy vir die toepe wat dit nog nodig het.
 </p>
 
 <p>

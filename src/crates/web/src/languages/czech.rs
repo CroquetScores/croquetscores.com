@@ -151,6 +151,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Požádat o nový odkaz"),
     ("setNewPassword.changed.title", "Vaše heslo bylo změněno"),
     ("setNewPassword.changed.explanation", "Byli jste odhlášeni všude, kde jste byli přihlášeni. Přihlaste se novým heslem."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Byli jste odhlášeni všude, kde jste byli přihlášeni. Přihlaste se novým heslem. Vaše klíče API přestaly fungovat, když bylo heslo změněno. Až se přihlásíte, vytvořte si na stránce Klíče API nové pro každou aplikaci, která nějaký stále potřebuje."),
     ("setNewPassword.expired.title", "Platnost odkazu vypršela"),
     ("setNewPassword.expired.explanation", "Odkaz pro nastavení nového hesla platí hodinu. Požádejte o další a bude odeslán na stejnou adresu."),
     ("setNewPassword.noLongerWorks.title", "Tento odkaz již nefunguje"),
@@ -1722,6 +1723,43 @@ const WRITTEN: &[(&str, &str)] = &[
     heslo k vašemu účtu <strong>{siteName}</strong> bylo právě
     změněno a každý další prohlížeč, který byl k němu přihlášen, byl odhlášen.<br />
     Pokud jste to byli vy, nemusíte dělat nic.
+</p>
+
+<p>
+    Pokud jste to nebyli vy, vaše heslo má někdo jiný. Nastavte si zde nové a
+    on bude odhlášen:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        Zapomenuté heslo
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
+    ("Email.PasswordChangedKeysRevoked.subject", "Vaše heslo k {siteName} bylo změněno"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>Dobrý den,</p>
+
+<p>
+    heslo k vašemu účtu <strong>{siteName}</strong> bylo právě
+    změněno a každý další prohlížeč, který byl k němu přihlášen, byl odhlášen.
+</p>
+
+<p>
+    Spolu s ním byly zrušeny vaše klíče API, takže každá aplikace, která některý používala, přestala fungovat. Pokud jste to byli vy, vytvořte si na stránce Klíče API nové klíče pro aplikace, které je stále potřebují.
 </p>
 
 <p>

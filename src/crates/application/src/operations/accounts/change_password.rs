@@ -28,6 +28,7 @@ use crate::command_validator::CommandValidator;
 use crate::email_queue::{EmailQueue, EmailToQueue};
 use crate::event_store::EventStore;
 use crate::failure::{Failure, as_refusal};
+use crate::operations::accounts::set_new_password::keys_revoked_in;
 use crate::operations::accounts::unless_breached::unless_breached;
 use crate::password_hasher::PasswordHasher;
 use crate::transactions::Transactions;
@@ -35,6 +36,11 @@ use crate::transactions::Transactions;
 // The email the account's address is sent, so that an owner who did not change the password finds
 // out.
 const PASSWORD_CHANGED: &str = "Email.PasswordChanged";
+// The same, for an account whose keys changing it revoked, which says so too: the page it was
+// changed on goes to the profile, which says nothing of it, and an app using a key has stopped.
+// A kind of its own rather than a line added in, since an email is a piece of writing, translated
+// whole (email_writer.rs).
+const PASSWORD_CHANGED_KEYS_REVOKED: &str = "Email.PasswordChangedKeysRevoked";
 
 /// Changing the password of `account`, from `current_password` to `password`. Its `Debug` leaves
 /// the passwords out, since they must not be written anywhere a request is.
@@ -242,10 +248,15 @@ impl<E: EventStore<Event = Event>> ChangePasswordHandler<E> {
         }
         let at = command.stamp().requested_at();
         account.set_new_password(hash, at).map_err(as_refusal)?;
+        let kind = if keys_revoked_in(account.recorded()) > 0 {
+            PASSWORD_CHANGED_KEYS_REVOKED
+        } else {
+            PASSWORD_CHANGED
+        };
         self.accounts.save(&mut account).await?;
         self.queue
             .queue(EmailToQueue {
-                kind: PASSWORD_CHANGED.to_owned(),
+                kind: kind.to_owned(),
                 to: account.email_address().as_str().to_owned(),
                 account: Some(id.clone()),
                 reply_to: None,
