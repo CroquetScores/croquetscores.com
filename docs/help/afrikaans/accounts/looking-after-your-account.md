@@ -4,7 +4,7 @@ Kies **Profiel** in die **Rekening**-kieslys. Dit wys jou **Naam:** en **E-posad
 
 ## Jou naam
 
-**Verander naam** vra 'n nuwe **Naam**. Jou naam word aan jou mede-toernooibestuurders gewys.
+**Verander naam** vra 'n nuwe **Naam**. Jou naam word gewys aan die ander bestuurders van jou toernooie, aan die wêreldranglysbeamptes van hulle sport en aan die administrateurs van die webwerf. As jy kommentaar skryf, word dit daarby gewys, aan almal.
 
 ## Jou e-posadres
 

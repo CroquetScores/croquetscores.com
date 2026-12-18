@@ -4,7 +4,7 @@ Choose **Profile** in the **Account** menu. It shows your **Name:** and **Email 
 
 ## Your name
 
-**Change Name** asks for a new **Name**. Your name is shown to your fellow tournament managers.
+**Change Name** asks for a new **Name**. Your name is shown to the other managers of your tournaments, to the world ranking officers of their sport and to the administrators of the site. If you write a commentary, it is shown on it, to everybody.
 
 ## Your email address
 

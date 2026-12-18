@@ -4,7 +4,7 @@ Velg **Profil** i menyen **Konto**. Den viser **Navn:** og **E-postadresse:**, o
 
 ## Navnet ditt
 
-**Endre navn** ber om et nytt **Navn**. Navnet ditt vises til de andre turneringslederne.
+**Endre navn** ber om et nytt **Navn**. Navnet ditt vises til de andre lederne av turneringene dine, til de verdensrangeringsansvarlige for idretten og til nettstedets administratorer. Hvis du skriver en kommentar, vises det på den, for alle.
 
 ## E-postadressen din
 

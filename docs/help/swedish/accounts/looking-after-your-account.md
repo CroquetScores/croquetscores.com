@@ -4,7 +4,7 @@ Välj **Profil** i menyn **Konto**. Den visar ditt **Namn:** och din **E-postadr
 
 ## Ditt namn
 
-**Byt namn** frågar efter ett nytt **Namn**. Ditt namn visas för dina medarrangörer.
+**Byt namn** frågar efter ett nytt **Namn**. Ditt namn visas för de andra arrangörerna av dina turneringar, för de rankingansvariga för deras sport och för webbplatsens administratörer. Om du skriver en kommentar visas det på den, för alla.
 
 ## Din e-postadress
 

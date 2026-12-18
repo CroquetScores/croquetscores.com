@@ -1,6 +1,6 @@
 # Databeleid oor uitvee
 
-Hoe jy kan laat uitvee wat hierdie webwerf oor jou bewaar. Dit geld ongeag hoe jy aanmeld: met Facebook, met Google, of met 'n e-posadres en 'n wagwoord.
+Hoe jy kan laat uitvee wat hierdie webwerf oor jou rekening bewaar. Dit geld ongeag hoe jy aanmeld: met Facebook, met Google, of met 'n e-posadres en 'n wagwoord. As jy as speler in 'n toernooi is en jou naam wil laat afhaal, kyk [die privaatheidsverklaring](/privacy), omdat dit op sy eie gevra word.
 
 ## Hoe om dit te laat uitvee
 
@@ -14,11 +14,13 @@ Jy word oral afgeteken waar jy aangemeld was, en daar kan nooit weer by die reke
 
 ## Wat uitgevee word
 
-Jou naam en jou e-posadres word vir altyd vervang, oral waar die webwerf hulle bewaar, deur "Forgotten Account" en 'n nommer, en 'n adres by example.com wat aan niemand behoort nie. Niemand kan hulle weer lees nie, ook nie die mense wat die webwerf bedryf nie. Dieselfde word gedoen met die Google- of Facebook-rekening wat aan joune gekoppel is, sodat niks die rekening aan jou verbind nie. Jou e-posadres kan daarna weer as 'n nuwe rekening geregistreer word.
+Jou naam en jou e-posadres word vir altyd vervang, in die rekord van jou rekening, deur "Forgotten Account" en 'n nommer, en 'n adres by example.com wat aan niemand behoort nie. Niemand kan hulle weer lees nie, ook nie die mense wat die webwerf bedryf nie. Dieselfde word gedoen met die Google- of Facebook-rekening wat aan joune gekoppel is, sodat niks die rekening aan jou verbind nie. Jou e-posadres kan daarna weer as 'n nuwe rekening geregistreer word.
 
 ## Wat bewaar word
 
-Jou rekening se identifiseerder word bewaar. Dit is 'n ewekansige nommer wat vir die rekening gemaak is, en dit sê niks oor wie jy is nie. Wat jy gepubliseer het, bly daarby, onder die naam "Forgotten Account" en daardie nommer: die toernooie wat jy geskep het, die uitslae wat jy ingevoer het, en die kommentaar en opmerkings wat jy geskryf het. Dit is die rekord van die spelle, en die mense wat daarin gespeel het, het 'n aanspraak daarop. Dit sê nie meer wie jy was nie.
+Jou rekening se identifiseerder word bewaar. Dit is 'n ewekansige nommer wat vir die rekening gemaak is, en dit sê niks oor wie jy is nie. Die toernooie wat jy geskep het en die uitslae en notas wat jy ingevoer het, bly. Hulle is die rekord van die spelle, en die mense wat daarin gespeel het, het 'n aanspraak daarop. Niks daarin sê dat dit jy was nie. Die kommentaar wat jy geskryf het, word bewaar, maar word aan niemand meer gewys nie.
+
+Mislukte pogings om met jou e-posadres aan te meld, word apart van jou rekening bewaar, en bly. So ook die rekord van 'n rekening wat van die ou webwerwe oorgebring is, as joune een was, wat sê watter rekening elke e-posadres geword het.
 
 'n Kopie van die webwerf wat gemaak is voordat jy vergeet is, soos 'n rugsteun, het nog wat dit toe gehad het, solank die kopie bewaar word.
 

@@ -4,7 +4,7 @@ Elige **Perfil** en el menú **Cuenta**. Muestra tu **Nombre:** y tu **Direcció
 
 ## Tu nombre
 
-**Cambiar nombre** pide un **Nombre** nuevo. Tu nombre lo ven los demás gestores de torneos.
+**Cambiar nombre** pide un **Nombre** nuevo. Tu nombre lo ven los demás gestores de tus torneos, los responsables del ranking mundial de su deporte y los administradores del sitio. Si escribes una crónica, aparece en ella, a la vista de todos.
 
 ## Tu dirección de correo electrónico
 
