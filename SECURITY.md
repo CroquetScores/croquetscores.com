@@ -36,7 +36,3 @@ The site is live, and holds the tournaments, scores and accounts of real people.
 - Do not try to trick the people who run it or use it into anything.
 
 A problem found within these limits, and reported as this page asks, is welcome, and will not be held against whoever found it.
-
-## What is already known
-
-Some of the work on making the site harder to attack is known and not yet done. It is listed in [issue 1611](https://github.com/CroquetScores/croquetscores.com/issues/1611), and what is listed there need not be reported again.
