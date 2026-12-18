@@ -226,6 +226,7 @@ const WRITTEN: &[(&str, &str)] = &[
         "setNewPassword.changed.explanation",
         "You have been signed out everywhere you were signed in. Sign in with your new password.",
     ),
+    ("setNewPassword.changed.explanationKeysRevoked", "You have been signed out everywhere you were signed in. Sign in with your new password. Your API keys stopped working when your password was changed. Once you have signed in, make new ones on your API keys page for any app that still needs one."),
     ("setNewPassword.expired.title", "That link has expired"),
     (
         "setNewPassword.expired.explanation",
@@ -2166,6 +2167,43 @@ Regards,
 </p>
 "#,
     ),
+    ("Email.PasswordChangedKeysRevoked.subject", "Your {siteName} password was changed"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>Hi,</p>
+
+<p>
+    The password for your <strong>{siteName}</strong> account was just
+    changed, and every other browser signed in to it was signed out.
+</p>
+
+<p>
+    Your API keys were revoked with it, so any app using one has stopped. If it was you, make new keys on your API keys page for the apps that still need them.
+</p>
+
+<p>
+    If it was not you, somebody else has your password. Set a new one here, and
+    they will be signed out:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        Forgot Password
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
 
     ("Email.SetNewPassword.subject", "Set a new password for {siteName}"),
     (

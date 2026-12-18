@@ -155,6 +155,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Pedir un enlace nuevo"),
     ("setNewPassword.changed.title", "Tu contraseña ha cambiado"),
     ("setNewPassword.changed.explanation", "Se ha cerrado tu sesión en todos los lugares donde la tenías abierta. Inicia sesión con tu contraseña nueva."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Se ha cerrado tu sesión en todos los lugares donde la tenías abierta. Inicia sesión con tu contraseña nueva. Tus claves de API dejaron de funcionar cuando se cambió tu contraseña. Cuando hayas iniciado sesión, crea otras nuevas en tu página Claves de API para cada aplicación que aún necesite una."),
     ("setNewPassword.expired.title", "Ese enlace ha caducado"),
     ("setNewPassword.expired.explanation", "Un enlace para establecer una contraseña nueva funciona durante una hora. Pide otro y se enviará a la misma dirección."),
     ("setNewPassword.noLongerWorks.title", "Ese enlace ya no funciona"),
@@ -1724,6 +1725,43 @@ const WRITTEN: &[(&str, &str)] = &[
     La contraseña de tu cuenta de <strong>{siteName}</strong> se acaba de
     cambiar, y se cerró la sesión de todos los demás navegadores donde estaba iniciada.<br />
     Si fuiste tú, no tienes que hacer nada.
+</p>
+
+<p>
+    Si no fuiste tú, otra persona tiene tu contraseña. Establece una nueva aquí y
+    se cerrará su sesión:
+</p>
+
+<p>
+    <a href=\"{site}/account/forgot-password\" style=\"
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    \">
+        Olvidé mi contraseña
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"),
+    ("Email.PasswordChangedKeysRevoked.subject", "Se ha cambiado tu contraseña de {siteName}"),
+    ("Email.PasswordChangedKeysRevoked.body", "
+<p>Hola,</p>
+
+<p>
+    La contraseña de tu cuenta de <strong>{siteName}</strong> se acaba de
+    cambiar, y se cerró la sesión de todos los demás navegadores donde estaba iniciada.
+</p>
+
+<p>
+    Tus claves de API se han revocado con ella, así que cualquier aplicación que usara una ha dejado de funcionar. Si fuiste tú, crea claves nuevas en tu página Claves de API para las aplicaciones que aún las necesiten.
 </p>
 
 <p>

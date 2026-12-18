@@ -151,6 +151,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Pieprasīt jaunu saiti"),
     ("setNewPassword.changed.title", "Jūsu parole ir nomainīta"),
     ("setNewPassword.changed.explanation", "Jūs esat izrakstīts visur, kur bijāt pierakstījies. Piesakieties ar savu jauno paroli."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Jūs esat izrakstīts visur, kur bijāt pierakstījies. Piesakieties ar savu jauno paroli. Jūsu API atslēgas pārstāja darboties, kad tika nomainīta parole. Kad būsiet pierakstījies, izveidojiet jaunas savā lapā API atslēgas katrai lietotnei, kurai tā joprojām ir vajadzīga."),
     ("setNewPassword.expired.title", "Šīs saites derīguma termiņš ir beidzies"),
     ("setNewPassword.expired.explanation", "Saite jaunas paroles iestatīšanai darbojas vienu stundu. Pieprasiet citu, un tā tiks nosūtīta uz to pašu adresi."),
     ("setNewPassword.noLongerWorks.title", "Šī saite vairs nedarbojas"),
@@ -1720,6 +1721,43 @@ const WRITTEN: &[(&str, &str)] = &[
     Jūsu <strong>{siteName}</strong> konta parole tikko tika nomainīta, un
     katrs cits pārlūks, kas tajā bija pierakstījies, tika izrakstīts.<br />
     Ja tas bijāt jūs, jums nekas nav jādara.
+</p>
+
+<p>
+    Ja tas nebijāt jūs, jūsu parole ir kādam citam. Iestatiet jaunu šeit, un
+    viņš tiks izrakstīts:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        Aizmirsu paroli
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
+    ("Email.PasswordChangedKeysRevoked.subject", "Jūsu {siteName} parole tika nomainīta"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>Sveiki,</p>
+
+<p>
+    Jūsu <strong>{siteName}</strong> konta parole tikko tika nomainīta, un
+    katrs cits pārlūks, kas tajā bija pierakstījies, tika izrakstīts.
+</p>
+
+<p>
+    Līdz ar to tika atsauktas jūsu API atslēgas, tāpēc katra lietotne, kas kādu izmantoja, ir pārstājusi darboties. Ja tas bijāt jūs, izveidojiet jaunas atslēgas savā lapā API atslēgas tām lietotnēm, kurām tās joprojām ir vajadzīgas.
 </p>
 
 <p>

@@ -148,6 +148,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Be om en ny lenke"),
     ("setNewPassword.changed.title", "Passordet ditt er endret"),
     ("setNewPassword.changed.explanation", "Du er logget ut overalt der du var logget inn. Logg inn med det nye passordet ditt."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Du er logget ut overalt der du var logget inn. Logg inn med det nye passordet ditt. API-nøklene dine sluttet å virke da passordet ble endret. Når du har logget inn, lager du nye på siden API-nøkler for hver app som fortsatt trenger en."),
     ("setNewPassword.expired.title", "Den lenken har gått ut"),
     ("setNewPassword.expired.explanation", "En lenke for å lage et nytt passord fungerer i en time. Be om en ny, så sendes den til samme adresse."),
     ("setNewPassword.noLongerWorks.title", "Den lenken fungerer ikke lenger"),
@@ -1709,6 +1710,43 @@ const WRITTEN: &[(&str, &str)] = &[
     Passordet til kontoen din hos <strong>{siteName}</strong> ble nettopp
     endret, og alle andre nettlesere som var logget inn på den ble logget ut.<br />
     Hvis det var deg, trenger du ikke gjøre noe.
+</p>
+
+<p>
+    Hvis det ikke var deg, har noen andre passordet ditt. Lag et nytt her, så
+    blir de logget ut:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        Glemt passord
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
+    ("Email.PasswordChangedKeysRevoked.subject", "Passordet ditt hos {siteName} ble endret"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>Hei,</p>
+
+<p>
+    Passordet til kontoen din hos <strong>{siteName}</strong> ble nettopp
+    endret, og alle andre nettlesere som var logget inn på den ble logget ut.
+</p>
+
+<p>
+    API-nøklene dine ble trukket tilbake samtidig, så alle apper som brukte en av dem, har sluttet å virke. Hvis det var deg, lager du nye nøkler på siden API-nøkler for appene som fortsatt trenger dem.
 </p>
 
 <p>

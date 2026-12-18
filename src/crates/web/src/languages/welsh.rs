@@ -142,6 +142,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Gofyn am ddolen newydd"),
     ("setNewPassword.changed.title", "Mae eich cyfrinair wedi'i newid"),
     ("setNewPassword.changed.explanation", "Rydych wedi'ch allgofnodi ym mhobman y buoch wedi mewngofnodi. Mewngofnodwch gyda'ch cyfrinair newydd."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Rydych wedi'ch allgofnodi ym mhobman y buoch wedi mewngofnodi. Mewngofnodwch gyda'ch cyfrinair newydd. Peidiodd eich allweddi API â gweithio pan newidiwyd eich cyfrinair. Ar ôl i chi fewngofnodi, crëwch rai newydd ar eich tudalen Allweddi API ar gyfer unrhyw ap sydd angen un o hyd."),
     ("setNewPassword.expired.title", "Mae'r ddolen honno wedi dod i ben"),
     ("setNewPassword.expired.explanation", "Mae dolen i osod cyfrinair newydd yn gweithio am awr. Gofynnwch am un arall, a chaiff ei hanfon i'r un cyfeiriad."),
     ("setNewPassword.noLongerWorks.title", "Nid yw'r ddolen honno'n gweithio mwyach"),
@@ -1670,6 +1671,43 @@ const WRITTEN: &[(&str, &str)] = &[
     Mae cyfrinair eich cyfrif <strong>{siteName}</strong> newydd gael ei
     newid, ac allgofnodwyd pob porwr arall a oedd wedi mewngofnodi iddo.<br />
     Os mai chi oedd yno, nid oes angen i chi wneud dim.
+</p>
+
+<p>
+    Os nad chi oedd yno, mae rhywun arall wedi cael gafael ar eich cyfrinair. Gosodwch un newydd yma, a
+    chaiff y person hwnnw ei allgofnodi:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        Wedi anghofio'r cyfrinair
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
+    ("Email.PasswordChangedKeysRevoked.subject", "Mae eich cyfrinair {siteName} wedi'i newid"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>Helo,</p>
+
+<p>
+    Mae cyfrinair eich cyfrif <strong>{siteName}</strong> newydd gael ei
+    newid, ac allgofnodwyd pob porwr arall a oedd wedi mewngofnodi iddo.
+</p>
+
+<p>
+    Cafodd eich allweddi API eu dirymu gydag ef, felly mae unrhyw ap a oedd yn defnyddio un wedi peidio â gweithio. Os mai chi oedd e, crëwch allweddi newydd ar eich tudalen Allweddi API ar gyfer yr apiau sydd eu hangen o hyd.
 </p>
 
 <p>

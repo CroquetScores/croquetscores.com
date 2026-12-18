@@ -153,6 +153,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "Neuen Link anfordern"),
     ("setNewPassword.changed.title", "Ihr Passwort wurde geändert"),
     ("setNewPassword.changed.explanation", "Sie wurden überall abgemeldet, wo Sie angemeldet waren. Melden Sie sich mit Ihrem neuen Passwort an."),
+    ("setNewPassword.changed.explanationKeysRevoked", "Sie wurden überall abgemeldet, wo Sie angemeldet waren. Melden Sie sich mit Ihrem neuen Passwort an. Ihre API-Schlüssel funktionieren nicht mehr, seit Ihr Passwort geändert wurde. Erstellen Sie nach dem Anmelden auf Ihrer Seite API-Schlüssel neue für jede App, die noch einen braucht."),
     ("setNewPassword.expired.title", "Dieser Link ist abgelaufen"),
     ("setNewPassword.expired.explanation", "Ein Link zum Festlegen eines neuen Passworts gilt eine Stunde lang. Fordern Sie einen neuen an, er wird an dieselbe Adresse geschickt."),
     ("setNewPassword.noLongerWorks.title", "Dieser Link funktioniert nicht mehr"),
@@ -1732,6 +1733,41 @@ const WRITTEN: &[(&str, &str)] = &[
 <p>
     Das Passwort für Ihr <strong>{siteName}</strong>-Konto wurde gerade geändert, und jeder andere Browser, der bei diesem Konto angemeldet war, wurde abgemeldet.<br />
     Wenn Sie es waren, müssen Sie nichts tun.
+</p>
+
+<p>
+    Wenn Sie es nicht waren, hat jemand anderes Ihr Passwort. Legen Sie hier ein neues fest, dann wird diese Person abgemeldet:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        Passwort vergessen
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
+    ("Email.PasswordChangedKeysRevoked.subject", "Ihr {siteName}-Passwort wurde geändert"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>Guten Tag,</p>
+
+<p>
+    Das Passwort für Ihr <strong>{siteName}</strong>-Konto wurde gerade geändert, und jeder andere Browser, der bei diesem Konto angemeldet war, wurde abgemeldet.
+</p>
+
+<p>
+    Ihre API-Schlüssel wurden dabei widerrufen, sodass jede App, die einen davon verwendet hat, nicht mehr funktioniert. Wenn Sie es waren, erstellen Sie auf Ihrer Seite API-Schlüssel neue Schlüssel für die Apps, die noch welche brauchen.
 </p>
 
 <p>

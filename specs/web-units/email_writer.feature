@@ -97,6 +97,7 @@ Feature: The site's emails are written in their reader's language
         | Email.ConfirmForgetting      |
         | Email.RegistrationsSuspended |
         | Email.PasswordChanged        |
+        | Email.PasswordChangedKeysRevoked |
         | Email.ConfirmNewEmailAddress |
         | Email.AlreadyHasAnAccount    |
         | Email.EmailAddressChanged    |

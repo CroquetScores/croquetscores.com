@@ -138,6 +138,29 @@ Feature: Changing a password with the one the account has now
       When the reader signed in to the account for "someone@example.com" changes its password
       Then the email "Email.PasswordChanged" is queued for "someone@example.com"
 
+    # Changing the password revokes every key the account has (the domain's
+    # set_new_password.feature), and an app using one stops working. The page
+    # changed on goes to the profile, which says nothing, so the email says it.
+    Scenario: An account whose keys were revoked is emailed that they were
+      Given the application's creating of API keys
+      And "someone@example.com" has an account, confirmed
+      And the password of the account for "someone@example.com" is "correct horse battery staple"
+      And "someone@example.com" has made a key labelled "Scoreboard"
+      And the password the account has now is given as "correct horse battery staple"
+      And the new password is given as "staple battery horse correct"
+      When the reader signed in to the account for "someone@example.com" changes its password
+      Then the email "Email.PasswordChangedKeysRevoked" is queued for "someone@example.com"
+
+    Scenario: An account whose keys were revoked is not emailed the one that says nothing of them
+      Given the application's creating of API keys
+      And "someone@example.com" has an account, confirmed
+      And the password of the account for "someone@example.com" is "correct horse battery staple"
+      And "someone@example.com" has made a key labelled "Scoreboard"
+      And the password the account has now is given as "correct horse battery staple"
+      And the new password is given as "staple battery horse correct"
+      When the reader signed in to the account for "someone@example.com" changes its password
+      Then the email "Email.PasswordChanged" is not queued for "someone@example.com"
+
   Rule: Changing the password spends every link to set one made before it
 
     Scenario: A link to set a password asked for before the change no longer works

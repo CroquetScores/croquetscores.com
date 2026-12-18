@@ -140,6 +140,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("setNewPassword.askAgain", "اطلب رابط جديد"),
     ("setNewPassword.changed.title", "كلمة السر اتغيّرت"),
     ("setNewPassword.changed.explanation", "اتسجّل خروجك من كل مكان كنت داخل منه. سجّل الدخول بكلمة السر الجديدة."),
+    ("setNewPassword.changed.explanationKeysRevoked", "اتسجّل خروجك من كل مكان كنت داخل منه. سجّل الدخول بكلمة السر الجديدة. مفاتيح API بتاعتك بطّلت تشتغل لما كلمة السر اتغيّرت. بعد ما تسجّل الدخول، اعمل مفاتيح جديدة من صفحة مفاتيح API لأي تطبيق لسه محتاج واحد."),
     ("setNewPassword.expired.title", "الرابط ده خلص"),
     ("setNewPassword.expired.explanation", "رابط تحديد كلمة السر الجديدة شغّال لمدة ساعة. اطلب رابط تاني وهيتبعت لنفس العنوان."),
     ("setNewPassword.noLongerWorks.title", "الرابط ده مبقاش شغّال"),
@@ -1663,6 +1664,43 @@ const WRITTEN: &[(&str, &str)] = &[
     كلمة السر لحسابك على <strong>{siteName}</strong> اتغيّرت دلوقتي،
     واتسجّل خروج كل متصفح تاني كان داخل عليه.<br />
     لو كنت انت، ماتعملش حاجة.
+</p>
+
+<p>
+    ولو ماكنتش انت، يبقى حد تاني معاه كلمة السر بتاعتك. حدّد واحدة
+    جديدة من هنا، وهيتسجّل خروجه:
+</p>
+
+<p>
+    <a href="{site}/account/forgot-password" style="
+        background-color:{buttonBackgroundColour};
+        color:{buttonTextColour};
+        font-weight:bold;
+        padding:12px 24px;
+        border-radius:4px;
+        text-decoration:none;
+        display:inline-block;
+    ">
+        نسيت كلمة السر
+    </a>
+</p>
+
+<p>
+    {emailFromName}<br />
+    {siteName}
+</p>
+"#),
+    ("Email.PasswordChangedKeysRevoked.subject", "كلمة السر بتاعتك على {siteName} اتغيّرت"),
+    ("Email.PasswordChangedKeysRevoked.body", r#"
+<p>أهلاً،</p>
+
+<p>
+    كلمة السر لحسابك على <strong>{siteName}</strong> اتغيّرت دلوقتي،
+    واتسجّل خروج كل متصفح تاني كان داخل عليه.
+</p>
+
+<p>
+    ومعاها اتلغت مفاتيح API بتاعتك، فأي تطبيق كان بيستخدم واحد منها وقف. لو كنت انت، اعمل مفاتيح جديدة من صفحة مفاتيح API للتطبيقات اللي لسه محتاجاها.
 </p>
 
 <p>

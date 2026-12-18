@@ -39,7 +39,7 @@ const BUTTON_TEXT_COLOUR: &str = "#ffffff";
 // writing rather than assembling one out of phrases. A kind is named here so that an email of a
 // kind the site does not send is refused as unknown rather than as a catalogue that has lost its
 // words.
-const KINDS: [&str; 22] = [
+const KINDS: [&str; 23] = [
     "Email.ConfirmAddress",
     "Email.ConfirmAddressAgain",
     "Email.AlreadyRegistered",
@@ -58,6 +58,7 @@ const KINDS: [&str; 22] = [
     "Email.InternationalStatusRemoved",
     "Email.TournamentDeleted",
     "Email.PasswordChanged",
+    "Email.PasswordChangedKeysRevoked",
     "Email.ConfirmNewEmailAddress",
     "Email.AlreadyHasAnAccount",
     "Email.EmailAddressChanged",

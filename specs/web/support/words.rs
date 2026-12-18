@@ -543,6 +543,10 @@ const WORDS: &[(&str, &str)] = &[
         "You have been signed out everywhere you were signed in. Sign in with your new password.",
     ),
     (
+        "setNewPassword.changed.explanationKeysRevoked",
+        "You have been signed out everywhere you were signed in. Sign in with your new password. Your API keys stopped working when your password was changed. Once you have signed in, make new ones on your API keys page for any app that still needs one.",
+    ),
+    (
         "setNewPassword.expired.explanation",
         "A link to set a new password works for an hour. Ask for another, and it will be sent to the same address.",
     ),
