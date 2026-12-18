@@ -161,6 +161,41 @@ Feature: Telling the reader's browser how to treat what it is sent
       When a reader asks for a page
       Then its policy allows requests to "https://cloudflareinsights.com"
 
+  Rule: A browser is told to give another site no more than the site's address
+
+    A link followed to another site tells it where the reader came from. The
+    whole address of a page can say more than that: the tournament, the
+    search, or a token in its query. Another site is given the site's address
+    and no more, and only over a secure connection.
+
+    Scenario: A page gives another site only the site's address
+      When a reader asks for a page
+      Then it asks that another site is told only the site's address
+
+  Rule: A browser is told the site uses no camera, microphone or location
+
+    The site asks for none of them, so nothing put in one of its pages can.
+
+    Scenario Outline: A page may not ask for the <thing>
+      When a reader asks for a page
+      Then it may not ask for the "<thing>"
+
+      Examples:
+        | thing       |
+        | camera      |
+        | microphone  |
+        | geolocation |
+
+  Rule: A browser is told to keep the site's window from other sites
+
+    A page the site opens, or one that opens it, could otherwise reach into
+    its window. The site opens no window of its own, and Google's sign-in is a
+    redirect rather than a window, so nothing it does needs that reach.
+
+    Scenario: A page keeps its window from the pages of other sites
+      When a reader asks for a page
+      Then it keeps its window from the pages of other sites
+
   Rule: Every answer says so
 
     Scenario: An answer that is an error carries them
@@ -169,6 +204,9 @@ Feature: Telling the reader's browser how to treat what it is sent
       And it asks that its kind is not guessed
       And it asks not to be framed
       And it has a policy
+      And it asks that another site is told only the site's address
+      And it may not ask for the "camera"
+      And it keeps its window from the pages of other sites
 
     Scenario: An answer that is not a page carries them
       When a reader asks for a file that is not a page
@@ -176,3 +214,6 @@ Feature: Telling the reader's browser how to treat what it is sent
       And it asks that its kind is not guessed
       And it asks not to be framed
       And it has a policy
+      And it asks that another site is told only the site's address
+      And it may not ask for the "camera"
+      And it keeps its window from the pages of other sites

@@ -20,12 +20,17 @@
 //! scenarios see. 'unsafe-inline' is named beside the hashes for the browsers that know the first
 //! version of the policy and not hashes, older tablets among them, which would otherwise run no
 //! script of the site's at all: a browser that knows hashes passes over 'unsafe-inline' where a
-//! hash is named, so for it the hashes are the whole of what runs. A hash rather than a nonce, since a nonce has to reach every page from the
-//! request, and a page is written in many places that do not have it. Inline styles are still let
-//! through: a style can do much less than a script, and the pages have many.
+//! hash is named, so for it the hashes are the whole of what runs. A hash rather than a nonce,
+//! since a nonce has to reach every page from the request, and a page is written in many places
+//! that do not have it. Inline styles are still let through: a style can do much less than a
+//! script, and the pages have many.
 //!
 //! Anything Google serves from its address as a whole still runs, since reCAPTCHA's scripts are
 //! served from it, so the policy is not to be leaned on to stop everything.
+//!
+//! Another site a link is followed to is told the site's address and not the page's, the
+//! camera, microphone and location are refused to every page, since the site uses none of them,
+//! and a window of another site's is given no reach into one of the site's.
 //!
 //! An answer that already carries one of these keeps it, so that a page that needs a stricter
 //! policy, or to be framed, can say so.
@@ -43,10 +48,11 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use axum::Router;
-use axum::http::HeaderValue;
 use axum::http::header::{
-    CONTENT_SECURITY_POLICY, STRICT_TRANSPORT_SECURITY, X_CONTENT_TYPE_OPTIONS, X_FRAME_OPTIONS,
+    CONTENT_SECURITY_POLICY, REFERRER_POLICY, STRICT_TRANSPORT_SECURITY, X_CONTENT_TYPE_OPTIONS,
+    X_FRAME_OPTIONS,
 };
+use axum::http::{HeaderName, HeaderValue};
 use axum::middleware::map_response;
 use axum::response::Response;
 use base64::Engine as _;
@@ -120,6 +126,11 @@ static POLICY: LazyLock<String> = LazyLock::new(|| {
     )
 });
 
+// Neither is among the names the http crate gives.
+const PERMISSIONS_POLICY: HeaderName = HeaderName::from_static("permissions-policy");
+const CROSS_ORIGIN_OPENER_POLICY: HeaderName =
+    HeaderName::from_static("cross-origin-opener-policy");
+
 /// The router given, with the headers sent on every answer it gives that does not already
 /// carry them. A route, a fallback or a router merged or nested after this is not covered, so
 /// it is called on the finished router.
@@ -148,5 +159,22 @@ async fn with_security_headers(mut response: Response) -> Response {
     headers
         .entry(CONTENT_SECURITY_POLICY)
         .or_insert(HeaderValue::from_static(&POLICY));
+    // The whole address of a page can name a tournament, a search or a token, so another site a
+    // link goes to is told the site's address and no more, and nothing over a connection that is
+    // not secure.
+    headers
+        .entry(REFERRER_POLICY)
+        .or_insert(HeaderValue::from_static("strict-origin-when-cross-origin"));
+    // The site asks for none of these, so a page that does is not one of the site's own.
+    headers
+        .entry(PERMISSIONS_POLICY)
+        .or_insert(HeaderValue::from_static(
+            "camera=(), microphone=(), geolocation=()",
+        ));
+    // The site opens no window of its own and Google's sign-in is a redirect, so a window from
+    // another site is given no reach into one of the site's.
+    headers
+        .entry(CROSS_ORIGIN_OPENER_POLICY)
+        .or_insert(HeaderValue::from_static("same-origin"));
     response
 }

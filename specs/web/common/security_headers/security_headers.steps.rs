@@ -301,3 +301,36 @@ async fn its_policy_allows_styles_from_nowhere_else(world: &mut WebWorld) {
 async fn its_policy_allows_frames_from_nowhere_else(world: &mut WebWorld) {
     only_these(world, "frame-src", &["'self'", "https://www.google.com"]);
 }
+
+#[then("it asks that another site is told only the site's address")]
+async fn it_asks_that_another_site_is_told_only_the_sites_address(world: &mut WebWorld) {
+    assert_eq!(
+        header(world, "referrer-policy"),
+        "strict-origin-when-cross-origin"
+    );
+}
+
+/// The features the permissions policy names, each with the places it allows it from.
+fn permitted(world: &WebWorld) -> Vec<(String, String)> {
+    header(world, "permissions-policy")
+        .split(',')
+        .filter_map(|part| part.trim().split_once('='))
+        .map(|(feature, places)| (feature.trim().to_owned(), places.trim().to_owned()))
+        .collect()
+}
+
+#[then(expr = "it may not ask for the {string}")]
+async fn it_may_not_ask_for_the(world: &mut WebWorld, thing: String) {
+    let permitted = permitted(world);
+    let places = permitted
+        .iter()
+        .find(|(feature, _)| *feature == thing)
+        .map(|(_, places)| places.as_str());
+    // An empty list is how the policy says nowhere, this site included.
+    assert_eq!(places, Some("()"), "{permitted:?}");
+}
+
+#[then("it keeps its window from the pages of other sites")]
+async fn it_keeps_its_window_from_the_pages_of_other_sites(world: &mut WebWorld) {
+    assert_eq!(header(world, "cross-origin-opener-policy"), "same-origin");
+}
