@@ -45,7 +45,7 @@ jobs:
       # builds only the workspace's own crates. Not saved here: a cache a pull request saves is
       # only for that pull request's runs, and GitHub keeps ten gigabytes of them in all, so
       # caches of pull requests would push main's out.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src -> target
           shared-key: clippy
@@ -141,7 +141,7 @@ jobs:
           key: playwright-rust-${{ hashFiles('src/Cargo.lock') }}
 
       # The dependencies as the tests built them on main, as the check job's are.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src -> target
           shared-key: test
@@ -224,7 +224,7 @@ jobs:
             ~/.cache/ms-playwright
           key: playwright-rust-${{ hashFiles('src/Cargo.lock') }}
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src -> target
           shared-key: test

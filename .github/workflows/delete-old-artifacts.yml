@@ -1,18 +1,61 @@
 name: "Delete old artifacts"
+
+# What a run uploads (the deploy's programs, a failed run's report) is kept by
+# GitHub for ninety days unless deleted, and counts against the room the
+# repository is allowed. A day is long enough to read a failed run's report.
+#
+# Asked of the API with gh, as delete-closed-pr-caches.yml is, rather than by a
+# third party's action: this runs every hour on main with write access to the
+# repository's actions, which is more than a tag that could be moved to other
+# code should be given.
 on:
   workflow_dispatch:
   schedule:
     - cron: "0 * * * *" # every hour
 
+# One at a time, so that two runs do not both set about deleting the same ones.
+concurrency:
+  group: delete-old-artifacts
+
 jobs:
   delete-artifacts:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 5
+
     # Deleting an artifact is the only thing this job does, and it takes write
     # access to actions and nothing else, so the token is given no more.
     permissions:
       actions: write
+
     steps:
-      - uses: kolpav/purge-artifacts-action@v1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          expire-in: 1day # Setting this to 0 will delete all artifacts
+      # Nothing is checked out: it is all asked of the API.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          before=$(date -u -d '1 day ago' +%Y-%m-%dT%H:%M:%SZ)
+
+          # Listed in full before any is deleted, since deleting while paging
+          # moves the later ones up past a page already read. The times are
+          # GitHub's, written the same way, so comparing them as text compares
+          # them as times.
+          artifacts=$(gh api --paginate "repos/$REPOSITORY/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.created_at < \"$before\") | .id")
+
+          failed=0
+          for id in $artifacts; do
+            # One that has gone since it was listed, to GitHub's own expiry or
+            # to somebody's hand, is what was wanted. Any other failure fails
+            # the run, once the rest have been tried.
+            if error=$(gh api --silent -X DELETE "repos/$REPOSITORY/actions/artifacts/$id" 2>&1); then
+              echo "Deleted artifact $id"
+            elif [[ $error == *"HTTP 404"* ]]; then
+              echo "Artifact $id had already gone"
+            else
+              echo "::error::Artifact $id was not deleted: $error"
+              failed=1
+            fi
+          done
+          exit "$failed"
