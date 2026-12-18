@@ -78,7 +78,7 @@ The help is in [`docs/help`](docs/help), a folder for each language the site spe
 
 ## Reporting a security problem
 
-Please do not open a public issue for something that could be used against the site or its readers. Email <croquetscores@gmail.com> and say what you found.
+Please do not open a public issue for something that could be used against the site or its readers. [`SECURITY.md`](SECURITY.md) says how to report it privately, what happens after you do, and how to look for problems without harming the live site.
 
 ## Behaving well
 
