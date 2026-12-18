@@ -296,7 +296,7 @@ sudo journalctl -u caddy -n 50
 
 Caddy asks for each name's certificate when it first needs it, so the `A` records (§4) have to be answering first. If the proxy moves to another machine, `TRUSTED_PROXY` becomes that machine's address, and the firewall opens 3000 to it alone.
 
-HTTPS headers are not sent by the site yet (https://github.com/CroquetScores/croquetscores.com/issues/286, Security headers). Caddy can add `Strict-Transport-Security` in the meantime, but that is a decision for the operator, since a mistake in it is remembered by browsers for as long as it says.
+The site sends its own security headers, `Strict-Transport-Security` among them, on every answer (`security_headers.rs`), so Caddy is not told to add any. A header added in Caddy as well would be sent twice, and the two could disagree. What is still to do about them is https://github.com/CroquetScores/croquetscores.com/issues/1611.
 
 ## 6. The site as a service
 
