@@ -167,7 +167,7 @@ pub fn account_items(menu: &AccountMenu<'_>) -> Vec<String> {
 
 // What puts the menu away when the page outside it is pressed. Written as the other scripts on
 // the page are, for the older tablets the site is still read on.
-const CLOSING_SCRIPT: &str = r#"          <script>
+pub(crate) const CLOSING_SCRIPT: &str = r#"          <script>
             (function () {
               var menu = document.currentScript.parentElement;
               // Pressing the page puts an open menu away, as it does on most

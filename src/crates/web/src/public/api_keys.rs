@@ -73,8 +73,15 @@ pub const API_KEYS_PATH: &str = "/account/api-keys";
 pub const ADD_API_KEY_PATH: &str = "/account/api-keys/new";
 /// Where a key is revoked without scripting, and where the question that revokes one posts.
 pub const REVOKE_API_KEY_PATH: &str = "/account/api-keys/revoke";
+// A macro as well as a constant, so that the scripts can be written with it (`suggesting!`).
+macro_rules! tournament_names_path {
+    () => {
+        "/account/api-keys/tournaments"
+    };
+}
+
 /// Where the script asks what tournaments the site has, as the name is typed.
-pub const TOURNAMENT_NAMES_PATH: &str = "/account/api-keys/tournaments";
+pub const TOURNAMENT_NAMES_PATH: &str = tournament_names_path!();
 
 // The trash can's path.
 const TRASH_CAN_PATH: &str =
@@ -349,16 +356,6 @@ fn revoke_dialog(speaking: &Speaking<'_>) -> String {
     )
 }
 
-// Words written into a script as a string of it, as `JSON.stringify` writes them, with `<` and the
-// like escaped too, so that nothing in them can end the script early.
-fn in_script(words: &str) -> String {
-    serde_json::to_string(words)
-        .unwrap_or_default()
-        .replace('<', "\\u003c")
-        .replace('>', "\\u003e")
-        .replace('&', "\\u0026")
-}
-
 // The name is finished from the tournaments the site has for the year and sport chosen, asked of
 // the site as the reader types and whenever either is changed, and the answer replaces the
 // browser's list. Asked for the dialog found by `inside`, which is the one over the list or the
@@ -367,138 +364,136 @@ fn in_script(words: &str) -> String {
 // not at every letter, and an answer that arrives after a later question was asked is not drawn
 // over it. Written without arrow functions, const or template strings, like the other scripts on
 // the page, for the older tablets the site is still read on.
-fn suggesting(inside: &str) -> String {
-    format!(
-        r#"
-              var asking = document.querySelector({});
-              if (asking && window.fetch) {{
+macro_rules! suggesting {
+    ($inside:literal) => {
+        concat!(
+            r#"
+              var asking = document.querySelector('"#,
+            $inside,
+            r#"');
+              if (asking && window.fetch) {
                 var yearList = asking.querySelector('select[name="year"]');
                 var sportList = asking.querySelector('select[name="sport"]');
                 var nameBox = asking.querySelector('input[name="tournamentName"]');
                 var names = asking.querySelector("datalist");
-                if (yearList && sportList && nameBox && names) {{
+                if (yearList && sportList && nameBox && names) {
                   var latest = 0;
                   var waiting;
-                  var suggest = function () {{
+                  var suggest = function () {
                     latest += 1;
                     var mine = latest;
-                    var address = "{TOURNAMENT_NAMES_PATH}?year=" + encodeURIComponent(yearList.value) +
+                    var address = ""#,
+            tournament_names_path!(),
+            r#"?year=" + encodeURIComponent(yearList.value) +
                       "&sport=" + encodeURIComponent(sportList.value) +
                       "&typed=" + encodeURIComponent(nameBox.value);
-                    fetch(address, {{ headers: {{ accept: "application/json" }}, credentials: "same-origin" }})
-                      .then(function (response) {{ return response.ok ? response.json() : {{ names: [] }}; }})
-                      .then(function (answer) {{
+                    fetch(address, { headers: { accept: "application/json" }, credentials: "same-origin" })
+                      .then(function (response) { return response.ok ? response.json() : { names: [] }; })
+                      .then(function (answer) {
                         if (mine !== latest) return;
                         names.textContent = "";
-                        for (var at = 0; at < answer.names.length; at += 1) {{
+                        for (var at = 0; at < answer.names.length; at += 1) {
                           var option = document.createElement("option");
                           option.value = answer.names[at];
                           names.appendChild(option);
-                        }}
-                      }})
-                      .catch(function () {{}});
-                  }};
-                  nameBox.addEventListener("input", function () {{
+                        }
+                      })
+                      .catch(function () {});
+                  };
+                  nameBox.addEventListener("input", function () {
                     window.clearTimeout(waiting);
                     waiting = window.setTimeout(suggest, 150);
-                  }});
+                  });
                   nameBox.addEventListener("focus", suggest);
                   yearList.addEventListener("change", suggest);
                   sportList.addEventListener("change", suggest);
                   suggest();
-                }}
-              }}"#,
-        in_script(inside)
-    )
+                }
+              }"#
+        )
+    };
 }
 
 // What scripting adds to the list. The copy button is there only where scripting is, since it does
 // nothing without; where the clipboard refuses, the key is selected so that the reader's own copy
 // finishes it. The two dialogs are laid over the list where there is a <dialog> to lay; where there
 // is not, the links they replace lead to pages that ask the same. Focus goes back to whatever
-// opened one when it closes.
-fn scripting(speaking: &Speaking<'_>, has_new_key: bool, has_limit: bool) -> String {
-    let copying = if has_new_key {
-        format!(
-            r#"
+// opened one when it closes. The same on every page, so that the policy for what a page may run
+// can name it by its hash (security_headers.rs): the words, and whether there is a key to copy and
+// names to suggest, are given beside it, on its element.
+pub(crate) const LIST_SCRIPT: &str = concat!(
+    r#"
+            (function () {
+              // What differs from page to page and reader to reader is given beside the script, on
+              // its element, so that the script is the same on every page and the policy can name it.
+              var given = document.currentScript.dataset;
+              var times = document.querySelectorAll("time[datetime]");
+              for (var each = 0; each < times.length; each += 1) {
+                var moment = new Date(times[each].getAttribute("datetime"));
+                if (!isNaN(moment.getTime())) {
+                  times[each].textContent = moment.toLocaleDateString();
+                }
+              }
+              if (given.copy !== undefined) {
               var button = document.getElementById("api-key-copy");
               var key = document.getElementById("api-key-new");
-              if (button && key) {{
+              if (button && key) {
                 button.hidden = false;
-                var said = function (words) {{
+                var said = function (words) {
                   button.textContent = words;
-                  window.setTimeout(function () {{
-                    button.textContent = {};
-                  }}, 2000);
-                }};
-                var select = function () {{
+                  window.setTimeout(function () {
+                    button.textContent = given.copy;
+                  }, 2000);
+                };
+                var select = function () {
                   var range = document.createRange();
                   range.selectNodeContents(key);
                   var selection = window.getSelection();
                   selection.removeAllRanges();
                   selection.addRange(range);
-                  said({});
-                }};
-                button.addEventListener("click", function () {{
-                  if (!navigator.clipboard || !navigator.clipboard.writeText) {{
+                  said(given.copyManually);
+                };
+                button.addEventListener("click", function () {
+                  if (!navigator.clipboard || !navigator.clipboard.writeText) {
                     select();
                     return;
-                  }}
+                  }
                   navigator.clipboard.writeText(key.textContent).then(
-                    function () {{
-                      said({});
-                    }},
+                    function () {
+                      said(given.copied);
+                    },
                     select,
                   );
-                }});
-              }}"#,
-            in_script(&said(speaking, "apiKeys.copy")),
-            in_script(&said(speaking, "apiKeys.copyManually")),
-            in_script(&said(speaking, "apiKeys.copied")),
-        )
-    } else {
-        String::new()
-    };
-    let names = if has_limit {
-        suggesting("#api-key-dialog")
-    } else {
-        String::new()
-    };
-    format!(
-        r#"
-          <script>
-            (function () {{
-              var times = document.querySelectorAll("time[datetime]");
-              for (var each = 0; each < times.length; each += 1) {{
-                var moment = new Date(times[each].getAttribute("datetime"));
-                if (!isNaN(moment.getTime())) {{
-                  times[each].textContent = moment.toLocaleDateString();
-                }}
-              }}{copying}
+                });
+              }
+              }
               var adding = document.getElementById("api-key-dialog");
               var revoking = document.getElementById("api-key-revoke-dialog");
               var opener;
-              var wire = function (dialog) {{
-                dialog.querySelector(".dialog-cancel").addEventListener("click", function () {{
+              var wire = function (dialog) {
+                dialog.querySelector(".dialog-cancel").addEventListener("click", function () {
                   dialog.close();
-                }});
-                dialog.addEventListener("close", function () {{
+                });
+                dialog.addEventListener("close", function () {
                   if (opener) opener.focus();
-                }});
-              }};
-              {names}
-              if (adding && typeof adding.showModal === "function") {{
+                });
+              };
+              if (given.suggest !== undefined) {"#,
+    suggesting!("#api-key-dialog"),
+    r#"
+              }
+              if (adding && typeof adding.showModal === "function") {
                 wire(adding);
-                document.getElementById("api-keys-add").addEventListener("click", function (event) {{
+                document.getElementById("api-keys-add").addEventListener("click", function (event) {
                   event.preventDefault();
                   opener = event.currentTarget;
                   adding.showModal();
-                }});
+                });
                 if (adding.hasAttribute("data-reopen")) adding.showModal();
-              }}
-              if (revoking && typeof revoking.showModal === "function") {{
+              }
+              if (revoking && typeof revoking.showModal === "function") {
                 wire(revoking);
-                document.addEventListener("click", function (event) {{
+                document.addEventListener("click", function (event) {
                   var trash = event.target.closest && event.target.closest(".api-key-revoke");
                   if (!trash) return;
                   event.preventDefault();
@@ -507,10 +502,32 @@ fn scripting(speaking: &Speaking<'_>, has_new_key: bool, has_limit: bool) -> Str
                   revoking.querySelector(".api-key-revoking").textContent =
                     trash.closest(".api-key").querySelector(".api-key-label").textContent;
                   revoking.showModal();
-                }});
-              }}
-            }})();
-          </script>"#
+                });
+              }
+            })();
+          "#
+);
+
+// The script of the list, with what it is to do on this page given on its element.
+fn scripting(speaking: &Speaking<'_>, has_new_key: bool, has_limit: bool) -> String {
+    let copying = if has_new_key {
+        format!(
+            r#" data-copy="{}" data-copy-manually="{}" data-copied="{}""#,
+            escape(&said(speaking, "apiKeys.copy")),
+            escape(&said(speaking, "apiKeys.copyManually")),
+            escape(&said(speaking, "apiKeys.copied")),
+        )
+    } else {
+        String::new()
+    };
+    let names = if has_limit {
+        " data-suggest".to_owned()
+    } else {
+        String::new()
+    };
+    format!(
+        r"
+          <script{copying}{names}>{LIST_SCRIPT}</script>"
     )
 }
 
@@ -757,6 +774,17 @@ async fn show_keys(
     ))
 }
 
+// What suggests the names on the page of its own. The same on every page, so that the policy for
+// what a page may run can name it by its hash (security_headers.rs).
+pub(crate) const DIALOG_SCRIPT: &str = concat!(
+    r#"
+          (function () {"#,
+    suggesting!("section.dialog"),
+    r#"
+          })();
+        "#
+);
+
 // The form to add a key on a page of its own, where there is no scripting to lay it over the list.
 fn show_dialog(
     pages: &PublicPages,
@@ -768,11 +796,7 @@ fn show_dialog(
     let names = if has_limit {
         format!(
             r"
-        <script>
-          (function () {{{}
-          }})();
-        </script>",
-            suggesting("section.dialog")
+        <script>{DIALOG_SCRIPT}</script>"
         )
     } else {
         String::new()

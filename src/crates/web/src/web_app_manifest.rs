@@ -242,7 +242,7 @@ fn home_screen_help(speaking: &Speaking<'_>) -> String {
 // puts the link back where the offer is turned down. Written without arrow functions, const or
 // template strings, like the other scripts on the page, for the older tablets the site is still
 // read on.
-const INSTALL_SCRIPT: &str = r#"          <script>
+pub(crate) const INSTALL_SCRIPT: &str = r#"          <script>
             (function () {
               var button = document.currentScript.previousElementSibling;
               var link = button.parentElement.querySelector(".home-screen-help");

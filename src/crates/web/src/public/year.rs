@@ -398,7 +398,7 @@ pub(crate) async fn month_of(
 // row beyond its link follows the name's link, as the rows of every other table do, since a script
 // put in by innerHTML is not run and so the table's own cannot do it. Word for word, comments and
 // all, as it has always been sent.
-const MONTHS_SCRIPT: &str = r#"
+pub(crate) const MONTHS_SCRIPT: &str = r#"
     <script>
       (function () {
         var root = document.currentScript.parentElement;

@@ -214,41 +214,45 @@ fn script(site_key: Option<&str>) -> String {
     let Some(site_key) = site_key else {
         return String::new();
     };
-    // Written into the script as JSON writes text.
-    let quoted = |text: &str| serde_json::Value::from(text).to_string();
     format!(
         r#"
     <script src="https://www.google.com/recaptcha/api.js?render={}"></script>
-    <script>
-      (function () {{
-        var token = document.getElementsByName({})[0];
+    <script data-token-field="{}" data-site-key="{}">{RECAPTCHA_SCRIPT}</script>"#,
+        escape(site_key),
+        escape(TOKEN_FIELD),
+        escape(site_key),
+    )
+}
+
+// What asks Google for a token as the form is sent. The same on every page, so that the policy for
+// what a page may run can name it by its hash (security_headers.rs): the field and the key are
+// given beside it, on its element.
+pub(crate) const RECAPTCHA_SCRIPT: &str = r#"
+      (function () {
+        var said = document.currentScript.dataset;
+        var token = document.getElementsByName(said.tokenField)[0];
         var form = token.form;
         var asking = false;
-        form.addEventListener("submit", function (event) {{
+        form.addEventListener("submit", function (event) {
           if (typeof grecaptcha === "undefined") return;
           event.preventDefault();
           if (asking) return;
           asking = true;
-          grecaptcha.ready(function () {{
+          grecaptcha.ready(function () {
             grecaptcha
-              .execute({}, {{ action: "register" }})
+              .execute(said.siteKey, { action: "register" })
               .then(
-                function (made) {{ token.value = made; }},
-                function () {{ token.value = ""; }},
+                function (made) { token.value = made; },
+                function () { token.value = ""; },
               )
-              .then(function () {{
+              .then(function () {
                 asking = false;
                 form.submit();
-              }});
-          }});
-        }});
-      }})();
-    </script>"#,
-        escape(site_key),
-        quoted(TOKEN_FIELD),
-        quoted(site_key),
-    )
-}
+              });
+          });
+        });
+      })();
+    "#;
 
 // The offer to register with Google carries the box as it is followed, ticked or not as it is
 // then. Without scripting it carries nothing, and the reader is brought back to tick it, which is
@@ -257,27 +261,31 @@ fn google_script(offered: bool) -> String {
     if !offered {
         return String::new();
     }
-    let quoted = |text: &str| serde_json::Value::from(text).to_string();
     format!(
         r#"
-    <script>
-      (function () {{
-        var offer = document.querySelector("a.dialog-alternative");
-        var box = document.getElementsByName({})[0];
-        if (!offer || !box) return;
-        offer.addEventListener("click", function () {{
-          var to = new URL(offer.href);
-          if (box.checked) to.searchParams.set({}, "on");
-          else to.searchParams.delete({});
-          offer.href = to.toString();
-        }});
-      }})();
-    </script>"#,
-        quoted(TERMS_OF_USE_FOR_GOOGLE_FIELD),
-        quoted(TERMS_OF_USE_FIELD),
-        quoted(TERMS_OF_USE_FIELD),
+    <script data-box="{}" data-carried-as="{}">{GOOGLE_TERMS_SCRIPT}</script>"#,
+        escape(TERMS_OF_USE_FOR_GOOGLE_FIELD),
+        escape(TERMS_OF_USE_FIELD),
     )
 }
+
+// What carries the box onto the offer to register with Google. The same on every page, so that the
+// policy for what a page may run can name it by its hash (security_headers.rs): the names are given
+// beside it, on its element.
+pub(crate) const GOOGLE_TERMS_SCRIPT: &str = r#"
+      (function () {
+        var said = document.currentScript.dataset;
+        var offer = document.querySelector("a.dialog-alternative");
+        var box = document.getElementsByName(said.box)[0];
+        if (!offer || !box) return;
+        offer.addEventListener("click", function () {
+          var to = new URL(offer.href);
+          if (box.checked) to.searchParams.set(said.carriedAs, "on");
+          else to.searchParams.delete(said.carriedAs);
+          offer.href = to.toString();
+        });
+      })();
+    "#;
 
 // The page with `dialog` on it, answered with `status`. A page holding what a reader typed, which
 // every page but the one first shown is, is kept by nothing in between.

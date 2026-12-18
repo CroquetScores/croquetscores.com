@@ -35,7 +35,7 @@ fn result_markup(answer: &HelpAnswer) -> String {
 // there is nothing to fetch, and the panel works the moment it is shown. The words it needs are on
 // the panel's own attributes, so that they are the catalogue's and not written here a second time.
 // The same, to the character.
-const SCRIPT: &str = r#"          <script>
+pub(crate) const SCRIPT: &str = r#"          <script>
             (function () {
               var panel = document.currentScript.parentElement;
               var form = panel.querySelector("form");
