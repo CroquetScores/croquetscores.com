@@ -102,6 +102,6 @@ backup-and-restore.md §7. It needs the file, the two account keys from where th
 Collected from https://github.com/CroquetScores/croquetscores.com/issues/286, so they are not forgotten when this is read as if it were finished:
 
 - An outside check on `/api/site/health` that emails the operator (§1).
-- Security headers. The proxy can send some in the meantime.
-- Rate limiting beyond sign-in, password reset and registering.
 - A measured busy tournament: how many readers one server stands, and the pool size against Postgres's connection limit.
+
+The security work still to do, now that the site sends its security headers and limits how often pages and the API are asked for, is https://github.com/CroquetScores/croquetscores.com/issues/1611.
