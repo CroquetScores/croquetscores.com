@@ -27,7 +27,7 @@ use crate::help_pages::HELP_PATH;
 use crate::help_search_configurations::help_search_rules_of;
 use crate::help_synonyms::{expand_question, help_synonyms_of};
 use crate::layout::encoded_component;
-use crate::trusted_proxy::{Believed, counted_from};
+use crate::trusted_proxy::{Believed, counted_by};
 
 /// The longest a question may be, in characters a reader sees. A question is a sentence; one
 /// longer is a page pasted in, and is one the index would be asked to look every word of up.
@@ -305,7 +305,7 @@ async fn limited(
         .iter()
         .filter_map(|written| written.to_str().ok())
         .collect();
-    let address = counted_from(connection.ip(), &forwarded, limit.believed.as_ref());
+    let address = counted_by(connection.ip(), &forwarded, limit.believed.as_ref());
     let wait = limit
         .counts
         .lock()

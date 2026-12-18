@@ -20,7 +20,7 @@
 //! by it is the one on the site's files, so it is held by `assets.feature`, and by the
 //! scenarios that ask the running site (`specs/web/common/trusted_proxy`).
 
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 
 use axum::extract::ConnectInfo;
 use axum::http::HeaderMap;
@@ -157,8 +157,9 @@ impl Range {
     }
 }
 
-/// The IP address the request `asked` is counted as coming from, by a limit a page keeps of its
-/// own: the connection's, or, behind a proxy `believed`, the one it says it forwarded for.
+/// What a limit a page keeps of its own counts the request `asked` by, as [`counted_by`] gives it:
+/// from the connection's address, or, behind a proxy `believed`, the one it says it forwarded
+/// for.
 ///
 /// # Errors
 ///
@@ -171,11 +172,37 @@ pub fn address_of(asked: &Parts, believed: Option<&Believed>) -> Result<String, 
             "A limit was asked of over a connection with no address.",
         ));
     };
-    Ok(counted_from(
+    Ok(counted_by(
         connection.ip(),
         &forwarded_for(&asked.headers),
         believed,
     ))
+}
+
+/// What a limit counts the request by, given the address its connection came in on and what it
+/// says it was forwarded for: the address [`counted_from`] gives, where it is IPv4, and the
+/// network it is in, its first 64 bits, where it is IPv6 (`assets.feature`).
+///
+/// A home or an office reached over IPv6 is given a network of addresses rather than one, and a
+/// machine there may take a new one for each request, so counted whole, one reader would be as
+/// many as it liked. What is not an address is counted as it is written, as [`counted_from`]
+/// gives it.
+#[must_use]
+pub fn counted_by(
+    connection: IpAddr,
+    forwarded_for: &[&str],
+    believed: Option<&Believed>,
+) -> String {
+    let address = counted_from(connection, forwarded_for, believed);
+    // An IPv4 address written the IPv6 way is already written as IPv4 by `counted_from`, so only
+    // an address that is IPv6 through and through is taken to its network.
+    match address.parse::<IpAddr>() {
+        Ok(IpAddr::V6(address)) => {
+            let network = Ipv6Addr::from(u128::from(address) & !(u128::MAX >> 64));
+            format!("{network}/64")
+        }
+        _ => address,
+    }
 }
 
 /// What `headers` say a request was forwarded for, each header in the order it arrived, as
@@ -189,8 +216,9 @@ pub fn forwarded_for(headers: &HeaderMap) -> Vec<&str> {
         .collect()
 }
 
-/// The IP address a request is counted as coming from, given the address its connection came in
-/// on and what it says it was forwarded for, each header in the order it arrived.
+/// The IP address a request came from, given the address its connection came in on and what it
+/// says it was forwarded for, each header in the order it arrived: the whole address, as the log
+/// says it, and what [`counted_by`] takes the limits' count from.
 ///
 /// Followed back from the connection, one forwarded address at a time, for as long as each is
 /// one of the proxies believed: the last one written is where the nearest proxy says it was

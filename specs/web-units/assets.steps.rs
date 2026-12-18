@@ -254,6 +254,31 @@ async fn another_reader_asks_for_a_file(world: &mut Scene) {
     world.ask_for_a_file(1).await;
 }
 
+/// Asks for the scenario's file `times` times from `reader`, with nothing in front of the site,
+/// before what the scenario is about.
+///
+/// # Panics
+///
+/// As `ask` does: where the scenario's files cannot be written or read, or `reader` is not an IP
+/// address.
+#[given(expr = "a reader at {string} has asked for a file {int} times")]
+async fn a_reader_at_has_asked_for_a_file_times(world: &mut Scene, reader: String, times: usize) {
+    world.reader = reader;
+    world.ask_for_a_file(times).await;
+}
+
+/// Asks for the scenario's file once from `reader`, with nothing in front of the site.
+///
+/// # Panics
+///
+/// As `ask` does: where the scenario's files cannot be written or read, or `reader` is not an IP
+/// address.
+#[when(expr = "a reader at {string} asks for a file")]
+async fn a_reader_at_asks_for_a_file(world: &mut Scene, reader: String) {
+    world.reader = reader;
+    world.ask_for_a_file(1).await;
+}
+
 /// Asks `times` times for a file the site does not have.
 ///
 /// # Panics
