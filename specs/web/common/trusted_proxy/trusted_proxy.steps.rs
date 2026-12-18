@@ -1,5 +1,7 @@
 //! The steps of `trusted_proxy.feature`: which proxies the site believes when they say whom a
 //! request was forwarded for, found by what the site counts a request as coming from.
+use std::net::{IpAddr, Ipv6Addr};
+
 use cucumber::{given, then};
 
 use crate::support::control::say_ways_back_were_asked;
@@ -41,7 +43,7 @@ async fn it_says_that_was_forwarded_on_by(world: &mut WebWorld, ip_address: Stri
 // to try again later only if the request was counted as coming from it.
 #[then(expr = "it is counted as coming from {string}")]
 async fn it_is_counted_as_coming_from(world: &mut WebWorld, ip_address: String) {
-    say_ways_back_were_asked(&ip_address, 10, 5).await;
+    say_ways_back_were_asked(&kept_as(&ip_address), 10, 5).await;
     let chain = world.kept_mut::<Chain>().0.join(", ");
     if !chain.is_empty() {
         telling(world, "x-forwarded-for", &chain).await;
@@ -73,4 +75,18 @@ async fn it_is_counted_as_coming_from(world: &mut WebWorld, ip_address: String) 
         content.contains(words_for("forgotPassword.tryAgainLater")),
         "The request was not counted as coming from {ip_address}."
     );
+}
+
+/// The address as the site keeps the askings made from it: an IPv6 address by the network it is
+/// in, its first 64 bits, and anything else as it is written (`assets.feature`). The askings are
+/// written straight into the site's store, so they have to be written as the site writes them for
+/// the limit to find them.
+fn kept_as(ip_address: &str) -> String {
+    match ip_address.parse::<IpAddr>() {
+        Ok(IpAddr::V6(address)) => {
+            let network = Ipv6Addr::from(u128::from(address) & !(u128::MAX >> 64));
+            format!("{network}/64")
+        }
+        _ => ip_address.to_owned(),
+    }
 }
