@@ -39,4 +39,4 @@ A problem found within these limits, and reported as this page asks, is welcome,
 
 ## What is already known
 
-Some of the work on making the site harder to attack is known and not yet done, and is [issue 1611](https://github.com/CroquetScores/croquetscores.com/issues/1611): the page policy still lets the pages' own inline scripts run, and two headers, `Referrer-Policy` and `Permissions-Policy`, are not sent. What is listed there need not be reported again.
+Some of the work on making the site harder to attack is known and not yet done, and is [issue 1611](https://github.com/CroquetScores/croquetscores.com/issues/1611): the page policy still lets the pages' own inline scripts run, three headers, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`, are not sent, and there is no `/.well-known/security.txt`. What is listed there need not be reported again.
