@@ -92,3 +92,36 @@ Feature: The site's own files are given as often as a page needs them, and no of
       Given the site is told its proxy is at "10.0.0.1"
       When something that is not the proxy asks for a file 4 times, naming another address each time
       Then the last answer is to wait
+
+  Rule: An IPv6 address is counted by the network it is in
+
+    A home or an office reached over IPv6 is given a whole network of
+    addresses, each beginning with the same 64 bits, and a machine there may
+    take a new one whenever it likes. Counted address by address, one reader
+    would be many. So an IPv6 address is counted by its first 64 bits, and an
+    IPv4 address whole, as it always was. An IPv4 address written the IPv6 way
+    is still an IPv4 address, and counted as one.
+
+    Every limit that counts by address counts this way, since each asks
+    `trusted_proxy.rs` what to count by. The log still says the whole address.
+
+    Scenario: A reader at another address in the same network is told to wait
+      Given a reader at "2001:db8:1:2::1" has asked for a file 3 times
+      When a reader at "2001:db8:1:2::2" asks for a file
+      Then the last answer is to wait
+
+    Scenario: A reader in another network is not held back
+      Given a reader at "2001:db8:1:2::1" has asked for a file 4 times
+      When a reader at "2001:db8:1:3::1" asks for a file
+      Then the last answer is the file
+
+    Scenario: A reader behind the proxy at another address in the same network is told to wait
+      Given the site is told its proxy is at "10.0.0.1"
+      And a reader at "2001:db8:1:2::1" has asked for a file 3 times through the proxy
+      When a reader at "2001:db8:1:2:ffff::9" asks for a file through the proxy
+      Then the last answer is to wait
+
+    Scenario: IPv4 addresses written the IPv6 way are still counted one by one
+      Given a reader at "::ffff:192.0.2.1" has asked for a file 4 times
+      When a reader at "::ffff:192.0.2.2" asks for a file
+      Then the last answer is the file
