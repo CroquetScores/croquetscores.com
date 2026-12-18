@@ -228,6 +228,48 @@ Feature: Drawing what the site's writers write in Markdown, with no markup of th
       Then it has no link
       And it says "[Press](javascript:alert(1))"
 
+  Rule: A comment's turn number is shown as written, however the numbers follow one another
+
+    A commentator numbers turns, so a line of a comment that begins with a
+    number and a full stop or a bracket begins no numbered list
+    (commentary.feature). A number may follow another on the same line, as
+    in a turn numbered within a game that is numbered too, and each is still
+    shown as it was typed.
+
+    Scenario: A number following a number is shown as written
+      Given the Markdown "1. 1. Sam roquets Alex"
+      When it is drawn as a comment
+      Then it says "1. 1. Sam roquets Alex"
+
+    Scenario: A number with a bracket following one with a full stop is shown as written
+      Given the Markdown "1. 2) Sam roquets Alex"
+      When it is drawn as a comment
+      Then it says "1. 2) Sam roquets Alex"
+
+    Scenario: Three numbers one after another are shown as written
+      Given the Markdown "1. 1. 1. Sam roquets Alex"
+      When it is drawn as a comment
+      Then it says "1. 1. 1. Sam roquets Alex"
+
+    Scenario: A number following a number after a turn on the line before is shown as written
+      Given the Markdown:
+        """
+        1. Sam roquets Alex
+        2. 1. Alex hoops
+        """
+      When it is drawn as a comment
+      Then it says "1. Sam roquets Alex 2. 1. Alex hoops"
+
+    Scenario: A number following a number in a bulleted item is shown as written
+      Given the Markdown "- 1. 1. Sam roquets Alex"
+      When it is drawn as a comment
+      Then it says "1. 1. Sam roquets Alex"
+
+    Scenario: A number following a number in a quotation is shown as written
+      Given the Markdown "> 1. 1. Sam roquets Alex"
+      When it is drawn as a comment
+      Then it says "1. 1. Sam roquets Alex"
+
   Rule: However it is written, Markdown is drawn in a moment
 
     A comment is drawn each time its commentary is read, and a manager's note
