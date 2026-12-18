@@ -349,7 +349,11 @@ fn with_turns_numbered_as_written(source: &str) -> String {
                 .windows(2)
                 .take_while(|pair| {
                     let (before, after) = (&pair[0], &pair[1]);
-                    !source[before.clone()].trim_end().contains('\n')
+                    // An item that begins inside the one before it, as the second "1." of
+                    // "1. 1. a" does, is not beside it, and there is no text between them to ask
+                    // about. Escaping the outer one is what tells how the rest of the line reads.
+                    before.end <= after.start
+                        && !source[before.clone()].trim_end().contains('\n')
                         && !source[after.clone()].trim_end().contains('\n')
                         && source[before.end..after.start].trim().is_empty()
                 })
