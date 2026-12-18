@@ -246,6 +246,8 @@ mod common_remembered_sorting_remembered_sorting;
 mod common_search_engines_search_engines;
 #[path = "common/security_headers/security_headers.steps.rs"]
 mod common_security_headers_security_headers;
+#[path = "common/security_txt/security_txt.steps.rs"]
+mod common_security_txt_security_txt;
 #[path = "common/session/session.steps.rs"]
 mod common_session_session;
 #[path = "common/site_fit_for_production/site_fit_for_production.steps.rs"]
