@@ -1,14 +1,20 @@
 //! The steps of `security_headers.feature`: what the running site answered last, asked with a
 //! plain request, since what is read is the headers the site sends and not what a browser makes
 //! of them.
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
 use cucumber::{then, when};
 use reqwest::header::HeaderMap;
+use sha2::{Digest, Sha256};
 
 use crate::support::http::client;
 use crate::support::world::WebWorld;
 
 /// The headers of what the site answered last.
 struct Headers(HeaderMap);
+
+/// What the site answered last, as text.
+struct Body(String);
 
 async fn asked(world: &mut WebWorld, url: &str) {
     let response = client()
@@ -18,9 +24,10 @@ async fn asked(world: &mut WebWorld, url: &str) {
         .await
         .unwrap_or_else(|failure| panic!("{url} was not answered: {failure}"));
     let headers = response.headers().clone();
-    // Read to the end, so the connection is left clean.
-    let _ = response.bytes().await;
+    // Read to the end, which also leaves the connection clean.
+    let body = response.text().await.unwrap_or_default();
     world.keep(Headers(headers));
+    world.keep(Body(body));
 }
 
 fn header<'a>(world: &'a WebWorld, name: &str) -> &'a str {
@@ -48,6 +55,11 @@ fn policy_for(world: &WebWorld, directive: &str) -> Vec<String> {
 #[when("a reader asks for a page")]
 async fn a_reader_asks_for_a_page(world: &mut WebWorld) {
     asked(world, "/").await;
+}
+
+#[when(expr = "a reader asks for the page at {string}")]
+async fn a_reader_asks_for_the_page_at(world: &mut WebWorld, address: String) {
+    asked(world, &address).await;
 }
 
 #[when("a reader asks for a page that is not there")]
@@ -186,6 +198,53 @@ async fn its_policy_allows_frames_from_the_site(world: &mut WebWorld) {
     );
 }
 
+/// The text of every script written into the page asked for last, as a browser runs it: a script
+/// that names a file is the file's, and a block of data is not run at all.
+fn scripts_written_into(world: &WebWorld) -> Vec<String> {
+    let Body(body) = world.kept::<Body>().expect("Nothing has been asked for.");
+    let script = regex::Regex::new(r"(?s)<script([^>]*)>(.*?)</script>").expect("the pattern");
+    let data = regex::Regex::new(r#"type="application/(ld\+)?json""#).expect("the pattern");
+    script
+        .captures_iter(body)
+        .filter(|found| !found[1].contains("src=") && !data.is_match(&found[1]))
+        .map(|found| found[2].to_owned())
+        .collect()
+}
+
+// A hash named is what makes a browser that knows hashes pass over 'unsafe-inline', which is there
+// for the ones that do not.
+#[then("its policy names the scripts written into a page by their hashes")]
+async fn its_policy_names_the_scripts_written_into_a_page_by_their_hashes(world: &mut WebWorld) {
+    let allowed = policy_for(world, "script-src");
+    assert!(
+        allowed.iter().any(|place| place.starts_with("'sha256-")),
+        "{allowed:?}"
+    );
+}
+
+#[then("it has a script written into it")]
+async fn it_has_a_script_written_into_it(world: &mut WebWorld) {
+    assert!(
+        !scripts_written_into(world).is_empty(),
+        "The page has no script written into it."
+    );
+}
+
+#[then("every script written into it is one its policy allows")]
+async fn every_script_written_into_it_is_one_its_policy_allows(world: &mut WebWorld) {
+    let allowed = policy_for(world, "script-src");
+    for script in scripts_written_into(world) {
+        let hash = format!(
+            "'sha256-{}'",
+            STANDARD.encode(Sha256::digest(script.as_bytes()))
+        );
+        assert!(
+            allowed.contains(&hash),
+            "The policy does not name {hash}, the script:\n{script}"
+        );
+    }
+}
+
 /// A directive is held to the places named for it, so that a place added to one by mistake is
 /// noticed, and not only the places the scenarios above ask for.
 fn only_these(world: &WebWorld, directive: &str, named: &[&str]) {
@@ -196,19 +255,23 @@ fn only_these(world: &WebWorld, directive: &str, named: &[&str]) {
     assert_eq!(found, named);
 }
 
+// A script of the site's own, written into a page, is named by its hash, and those are the
+// scenarios' above to hold, so here a hash stands for nowhere.
 #[then("its policy allows scripts from nowhere else")]
 async fn its_policy_allows_scripts_from_nowhere_else(world: &mut WebWorld) {
-    only_these(
-        world,
-        "script-src",
-        &[
-            "'self'",
-            "'unsafe-inline'",
-            "https://www.google.com",
-            "https://www.gstatic.com",
-            "https://static.cloudflareinsights.com",
-        ],
-    );
+    let named = [
+        "'self'",
+        "'unsafe-inline'",
+        "https://www.google.com",
+        "https://www.gstatic.com",
+        "https://static.cloudflareinsights.com",
+    ];
+    for place in policy_for(world, "script-src") {
+        assert!(
+            named.contains(&place.as_str()) || place.starts_with("'sha256-"),
+            "Scripts may be run from {place}."
+        );
+    }
 }
 
 #[then("its policy allows requests to nowhere else")]

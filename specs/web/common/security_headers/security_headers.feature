@@ -9,18 +9,20 @@ Feature: Telling the reader's browser how to treat what it is sent
   They are sent from one place, and to every answer, an error and a file as
   much as a page, so that a route added later cannot be the one that forgot.
 
-  The policy for what a page may load is as narrow as the site allows. It still
-  lets the pages' own inline scripts and styles run, since the pages are
-  written with them; moving those out so that the policy can refuse them is a
-  change of its own. What it refuses already is everything from another place
-  except the few the site uses: Google's reCAPTCHA, to tell people from
-  programs, Cloudflare's web analytics, to count the pages read, and PayPal
-  and Google's sign-in, which a form is sent on to.
+  The policy for what a page may load is as narrow as the site allows. It
+  refuses everything from another place except the few the site uses:
+  Google's reCAPTCHA, to tell people from programs, Cloudflare's web
+  analytics, to count the pages read, and PayPal and Google's sign-in, which a
+  form is sent on to. A script written into a page runs only where it is one
+  of the site's own, named in the policy by its hash, in every browser that
+  knows hashes; one too old to know them runs every script in a page, as all
+  did before. The pages' own inline styles are still let through; a style can
+  do much less than a script, and moving them out is a change of its own.
 
-  The policy is not a defence against a script slipped into a page: inline
-  scripts are allowed, and Google's address as a whole is, so it is not to be
-  leaned on for that. What it stops is a page loading from, sending a form to,
-  or being framed by places the site has not named.
+  Google's address as a whole is allowed scripts, since reCAPTCHA's are served
+  from it, so the policy is not to be leaned on to stop everything. What it
+  stops is a script slipped into a page, and a page loading from, sending a
+  form to, or being framed by places the site has not named.
 
   An answer that already carries its own policy keeps it, so that a page that
   needs a stricter one, or to be framed, can say so.
@@ -56,6 +58,34 @@ Feature: Telling the reader's browser how to treat what it is sent
     Scenario: A page asks not to be framed by current browsers
       When a reader asks for a page
       Then its policy allows no site to frame it
+
+  Rule: A page runs only the scripts the site wrote into it
+
+    The pages are written with scripts of their own, in the page, and a
+    browser cannot tell one of those from one slipped in by something a
+    reader wrote, such as a comment or a name. So the policy names each of
+    the site's own by its hash, and a browser that knows hashes runs no other.
+
+    It still lets every script in a page run for a browser too old to know
+    hashes, which would otherwise run none of the site's: the menu, the
+    search and registering all need them. A browser that knows hashes passes
+    over that where a hash is named, so it is no way in for one.
+
+    Scenario: A page names the scripts it may run by their hashes
+      When a reader asks for a page
+      Then its policy names the scripts written into a page by their hashes
+
+    Scenario Outline: Every script written into <page> is one its policy allows
+      When a reader asks for the page at "<address>"
+      Then it has a script written into it
+      And every script written into it is one its policy allows
+
+      Examples:
+        | page                      | address           |
+        | the home page             | /                 |
+        | the tournaments of a day  | /tournaments      |
+        | the page to register      | /account/register |
+        | the help                  | /help             |
 
   Rule: A browser is told what a page may load
 

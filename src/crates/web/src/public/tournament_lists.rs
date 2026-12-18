@@ -904,7 +904,7 @@ pub fn table(
 // or it would remove the tournament and open it as well. So is one anywhere in that button's cell,
 // which a long name that wraps makes taller than the button: a press that just misses the cross
 // was meant for it, and is not to open the tournament.
-const ROWS_SCRIPT: &str = r#"
+pub(crate) const ROWS_SCRIPT: &str = r#"
             <script>
               (function () {
                 var list = document.currentScript.parentElement;
@@ -1000,30 +1000,18 @@ fn day_field(name: &str, label: &str, day: Option<&str>) -> String {
     )
 }
 
-// A string written into a script. JSON leaves "</script>" and "<!--" as they are, and either would
-// end the script early, so every "<" is written as its escape, which a script reads as the same
-// character.
-fn in_script(words: &str) -> String {
-    serde_json::Value::from(words)
-        .to_string()
-        .replace('<', "\\u003c")
-}
-
-// Makes the region list follow the country as it is chosen, so that a reader is not made to send
-// the form to see the regions of the country. The form still works without it, sending the country
-// and offering the regions on the page that comes back, so this is only a shortcut and nothing
-// depends on it. The regions are fetched from the countries the public API lists, once and on the
-// first choice, rather than written into every page, since they run to hundreds. Built with the DOM
-// and never as markup, since a region is a name somebody typed.
-fn regions_follow_country(label: &str, any_region: &str) -> String {
-    format!(
-        r#"
-          <script>
-            (function () {{
+// The script of the region list following the country, the same on every page, so that the policy
+// for what a page may run can name it by its hash (security_headers.rs). The words it shows are
+// given beside it, on its element.
+pub(crate) const REGIONS_SCRIPT: &str = r#"
+            (function () {
+              // The words, in the reader's language, given beside the script rather than in it,
+              // so that the script is the same on every page and the policy can name it.
+              var said = document.currentScript.dataset;
               var country = document.getElementById("filter-country");
               if (!country || !window.fetch) return;
               var known = null;
-              var show = function (regions) {{
+              var show = function (regions) {
                 var old = document.getElementById("filter-region");
                 if (old) old.parentNode.remove();
                 if (!regions) return;
@@ -1031,25 +1019,25 @@ fn regions_follow_country(label: &str, any_region: &str) -> String {
                 span.className = "tournament-filter-field";
                 var words = document.createElement("label");
                 words.htmlFor = "filter-region";
-                words.textContent = {};
+                words.textContent = said.label;
                 var select = document.createElement("select");
                 select.id = "filter-region";
                 select.name = "region";
                 var any = document.createElement("option");
                 any.value = "";
-                any.textContent = {};
+                any.textContent = said.anyRegion;
                 select.appendChild(any);
-                regions.forEach(function (region) {{
+                regions.forEach(function (region) {
                   var option = document.createElement("option");
                   option.value = region.code;
                   option.textContent = region.name;
                   select.appendChild(option);
-                }});
+                });
                 span.appendChild(words);
                 span.appendChild(select);
                 country.parentNode.parentNode.insertBefore(span, country.parentNode.nextSibling);
-              }};
-              country.addEventListener("change", function () {{
+              };
+              country.addEventListener("change", function () {
                 var code = country.value;
                 // The old regions are the old country's, so they go at once.
                 show(null);
@@ -1060,21 +1048,32 @@ fn regions_follow_country(label: &str, any_region: &str) -> String {
                 var load = known
                   ? Promise.resolve(known)
                   : fetch("/api/v1/countries")
-                      .then(function (response) {{ return response.json(); }})
-                      .then(function (said) {{ known = said.countries; return known; }});
-                load.then(function (countries) {{
+                      .then(function (response) { return response.json(); })
+                      .then(function (said) { known = said.countries; return known; });
+                load.then(function (countries) {
                   // Another country may have been chosen while this loaded.
                   if (country.value !== code) return;
-                  var chosen = countries.filter(function (each) {{ return each.code === code; }})[0];
-                  if (chosen && (chosen.regions.length > 1 || (chosen.regions[0] && chosen.regions[0].code !== code))) {{
+                  var chosen = countries.filter(function (each) { return each.code === code; })[0];
+                  if (chosen && (chosen.regions.length > 1 || (chosen.regions[0] && chosen.regions[0].code !== code))) {
                     show(chosen.regions);
-                  }}
-                }}).catch(function () {{}});
-              }});
-            }})();
-          </script>"#,
-        in_script(label),
-        in_script(any_region)
+                  }
+                }).catch(function () {});
+              });
+            })();
+          "#;
+
+// Makes the region list follow the country as it is chosen, so that a reader is not made to send
+// the form to see the regions of the country. The form still works without it, sending the country
+// and offering the regions on the page that comes back, so this is only a shortcut and nothing
+// depends on it. The regions are fetched from the countries the public API lists, once and on the
+// first choice, rather than written into every page, since they run to hundreds. Built with the DOM
+// and never as markup, since a region is a name somebody typed.
+fn regions_follow_country(label: &str, any_region: &str) -> String {
+    format!(
+        r#"
+          <script data-label="{}" data-any-region="{}">{REGIONS_SCRIPT}</script>"#,
+        escape(label),
+        escape(any_region)
     )
 }
 
@@ -1085,7 +1084,7 @@ fn regions_follow_country(label: &str, any_region: &str) -> String {
 // as it opens: days nobody has touched are the ones the page was opened with, which were let
 // through already, and a From that an address said and that is not a day would be an earliest day
 // that is not one.
-const TO_FOLLOWS_FROM: &str = r#"
+pub(crate) const TO_FOLLOWS_FROM: &str = r#"
           <script>
             (function () {
               var from = document.getElementById("filter-from");

@@ -484,6 +484,18 @@ fn chosen_by(request: &Parts, offered: &[CompetitionView]) -> CompetitionView {
 // The printer's path.
 const PRINTER_PATH: &str = "M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3Zm-3 11H8v-5h8v5Zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM18 3H6v4h12V3Z";
 
+// What shows the printer and prints the page when it is pressed. A constant, so that the policy for
+// what a page may run can name it by its hash (security_headers.rs).
+pub(crate) const PRINT_BUTTON_SCRIPT: &str = r#"
+              (function () {
+                var button = document.currentScript.parentElement.querySelector(".print-button");
+                button.hidden = false;
+                button.addEventListener("click", function () {
+                  window.print();
+                });
+              })();
+            "#;
+
 // A printer, pressed to print the page. It is drawn hidden and shown by the script beside it, since
 // without scripting pressing it does nothing, and a button that does nothing is worse than none.
 // The script is written beside the button, as the search's is (layout.rs), so that the button is
@@ -496,15 +508,7 @@ fn print_button(speaking: &Speaking<'_>) -> String {
               <svg class="icon icon-printer" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{PRINTER_PATH}" /></svg>
               <span class="visually-hidden">{}</span>
             </button>
-            <script>
-              (function () {{
-                var button = document.currentScript.parentElement.querySelector(".print-button");
-                button.hidden = false;
-                button.addEventListener("click", function () {{
-                  window.print();
-                }});
-              }})();
-            </script>"#,
+            <script>{PRINT_BUTTON_SCRIPT}</script>"#,
         escape(&speaking.say("competition.print", &HashMap::new()))
     )
 }

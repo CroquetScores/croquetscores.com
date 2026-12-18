@@ -5,18 +5,27 @@
 //! page, so that a route added later cannot be the one that forgot. That is why this is a layer
 //! over the whole router, the fallback included, rather than something each route calls.
 //!
-//! The policy for what a page may load is as narrow as the pages allow. It keeps
-//! 'unsafe-inline' for scripts and styles because the pages are written with their own inline
-//! ones (the search box, the registration form, style attributes); refusing those means moving
-//! them out or giving each a nonce, and that is a change to every page rather than to this.
-//! What it does refuse is loading anything from anywhere but the few places the site uses:
-//! Google's reCAPTCHA, to tell people from programs, Cloudflare's web analytics, to count the
-//! pages read, and `PayPal` and Google's sign-in, which a form is sent on to. Chrome holds a
-//! redirect after a form to form-action too, which is why the sign-in is named there.
+//! The policy for what a page may load is as narrow as the pages allow. It refuses loading
+//! anything from anywhere but the few places the site uses: Google's reCAPTCHA, to tell people
+//! from programs, Cloudflare's web analytics, to count the pages read, and `PayPal` and Google's
+//! sign-in, which a form is sent on to. Chrome holds a redirect after a form to form-action too,
+//! which is why the sign-in is named there.
 //!
-//! It is therefore not a defence against a script slipped into a page, and is not to be leaned
-//! on as one: inline scripts run, and so does anything Google serves from its address as a
-//! whole.
+//! The pages are written with scripts of their own, in the page, and a script written into a page
+//! runs only where it is one of those: the policy names each by the SHA-256 of its text, rather
+//! than letting every script in a page run, so that one slipped into a page by something a reader
+//! wrote is not run. Each is a constant beside the page that writes it, the same on every page,
+//! and whatever differs from page to page is given on its element, which the hash does not cover.
+//! A script added to a page and not to [`PAGE_SCRIPTS`] is not run, which the page's own
+//! scenarios see. 'unsafe-inline' is named beside the hashes for the browsers that know the first
+//! version of the policy and not hashes, older tablets among them, which would otherwise run no
+//! script of the site's at all: a browser that knows hashes passes over 'unsafe-inline' where a
+//! hash is named, so for it the hashes are the whole of what runs. A hash rather than a nonce, since a nonce has to reach every page from the
+//! request, and a page is written in many places that do not have it. Inline styles are still let
+//! through: a style can do much less than a script, and the pages have many.
+//!
+//! Anything Google serves from its address as a whole still runs, since reCAPTCHA's scripts are
+//! served from it, so the policy is not to be leaned on to stop everything.
 //!
 //! An answer that already carries one of these keeps it, so that a page that needs a stricter
 //! policy, or to be framed, can say so.
@@ -30,6 +39,9 @@
 //! applied the same way. A layer covers only the routes and the fallback already on the router
 //! when it is laid, so this one is laid last, over the router once everything else is on it.
 
+use std::fmt::Write as _;
+use std::sync::LazyLock;
+
 use axum::Router;
 use axum::http::HeaderValue;
 use axum::http::header::{
@@ -37,19 +49,76 @@ use axum::http::header::{
 };
 use axum::middleware::map_response;
 use axum::response::Response;
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
+use sha2::{Digest, Sha256};
 
-const POLICY: &str = concat!(
-    "default-src 'self'; ",
-    "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; ",
-    "style-src 'self' 'unsafe-inline'; ",
-    "img-src 'self' data:; ",
-    "connect-src 'self' https://www.google.com https://cloudflareinsights.com; ",
-    "frame-src 'self' https://www.google.com; ",
-    "form-action 'self' https://www.paypal.com https://accounts.google.com; ",
-    "frame-ancestors 'none'; ",
-    "base-uri 'self'; ",
-    "object-src 'none'",
-);
+use crate::public::{
+    api_keys, commentary, competition_pages, help_search_panel, print_pieces, register,
+    tournament_lists, year,
+};
+use crate::{account_menu, layout, text_size_script, web_app_manifest};
+
+/// Every script the site writes into a page, as the constant it is written from. A constant that
+/// holds its element as well, opening and closing tags, is named by the text between them.
+const PAGE_SCRIPTS: [&str; 17] = [
+    account_menu::CLOSING_SCRIPT,
+    layout::MENU_SCRIPT,
+    layout::SEARCH_SCRIPT,
+    text_size_script::TEXT_SIZE_SCRIPT,
+    web_app_manifest::INSTALL_SCRIPT,
+    help_search_panel::SCRIPT,
+    print_pieces::PRINT_PIECES_SCRIPT,
+    tournament_lists::ROWS_SCRIPT,
+    tournament_lists::TO_FOLLOWS_FROM,
+    tournament_lists::REGIONS_SCRIPT,
+    competition_pages::PRINT_BUTTON_SCRIPT,
+    register::RECAPTCHA_SCRIPT,
+    register::GOOGLE_TERMS_SCRIPT,
+    year::MONTHS_SCRIPT,
+    commentary::COMMENT_SCRIPT,
+    api_keys::LIST_SCRIPT,
+    api_keys::DIALOG_SCRIPT,
+];
+
+/// What a browser runs of `script`: the text between its tags where it holds them, and all of it
+/// where it does not.
+fn text_of(script: &str) -> &str {
+    let opened = script
+        .find("<script")
+        .and_then(|at| script[at..].find('>').map(|end| at + end + 1))
+        .unwrap_or(0);
+    let closed = script.rfind("</script>").unwrap_or(script.len());
+    &script[opened..closed]
+}
+
+/// The policy, worked out once, since the scripts it names are the site's own and do not change
+/// while it runs.
+static POLICY: LazyLock<String> = LazyLock::new(|| {
+    let mut scripts = String::new();
+    for script in PAGE_SCRIPTS {
+        let _ = write!(
+            scripts,
+            " 'sha256-{}'",
+            STANDARD.encode(Sha256::digest(text_of(script).as_bytes()))
+        );
+    }
+    format!(
+        concat!(
+            "default-src 'self'; ",
+            "script-src 'self' 'unsafe-inline'{} https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; ",
+            "style-src 'self' 'unsafe-inline'; ",
+            "img-src 'self' data:; ",
+            "connect-src 'self' https://www.google.com https://cloudflareinsights.com; ",
+            "frame-src 'self' https://www.google.com; ",
+            "form-action 'self' https://www.paypal.com https://accounts.google.com; ",
+            "frame-ancestors 'none'; ",
+            "base-uri 'self'; ",
+            "object-src 'none'",
+        ),
+        scripts
+    )
+});
 
 /// The router given, with the headers sent on every answer it gives that does not already
 /// carry them. A route, a fallback or a router merged or nested after this is not covered, so
@@ -78,6 +147,6 @@ async fn with_security_headers(mut response: Response) -> Response {
         .or_insert(HeaderValue::from_static("DENY"));
     headers
         .entry(CONTENT_SECURITY_POLICY)
-        .or_insert(HeaderValue::from_static(POLICY));
+        .or_insert(HeaderValue::from_static(&POLICY));
     response
 }

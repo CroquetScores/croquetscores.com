@@ -282,7 +282,7 @@ fn account_group(menu: &AccountMenu<'_>) -> String {
 // menu shows its links in every browser, so where there is scripting it is opened. 40rem is
 // written out as the stylesheet writes it, since a media query cannot be handed a custom
 // property. It is the stylesheet's query, word for word.
-const MENU_SCRIPT: &str = r#"          <script>
+pub(crate) const MENU_SCRIPT: &str = r#"          <script>
             (function () {
               var menu = document.currentScript.parentElement;
               var wide = window.matchMedia("(min-width: 40rem) and (orientation: landscape)");
@@ -638,7 +638,7 @@ const MAGNIFYING_GLASS: &str = r#"<svg class="site-search-icon" viewBox="0 0 24 
 // does so after this has run, so the field is looked at again when the page is shown, and a field
 // holding anything is opened then. The form is found from the header's own markup and not from
 // where this script sits, so that something put between them does not break it.
-const SEARCH_SCRIPT: &str = r#"          <script>
+pub(crate) const SEARCH_SCRIPT: &str = r#"          <script>
             (function () {
               var form = document.currentScript.parentElement.querySelector(".site-search");
               var field = form.querySelector("input");

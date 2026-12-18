@@ -84,3 +84,7 @@ icu_locale = "2.4.0"
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
 regex = "1"
 scraper = "0.29"
+# A script written into a page is named in its policy by the SHA-256 of its text
+# (security_headers.feature), which a step works out from the page as a browser does. Already in
+# the workspace, by way of the web crate.
+sha2 = "0.11"
