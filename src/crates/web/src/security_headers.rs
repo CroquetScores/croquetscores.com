@@ -25,8 +25,11 @@
 //! that do not have it. Inline styles are still let through: a style can do much less than a
 //! script, and the pages have many.
 //!
-//! Anything Google serves from its address as a whole still runs, since reCAPTCHA's scripts are
-//! served from it, so the policy is not to be leaned on to stop everything.
+//! Google is named only beneath `/recaptcha/`, and not as a whole address: reCAPTCHA's script, the
+//! frame it shows and what it asks for are all found there, and a great deal else Google serves
+//! from those addresses can be made to answer with a script chosen by whoever asks, which a policy
+//! naming the whole address would run. A browser leaves a source's path out once a request has
+//! been redirected, so this narrows what a page asks for, and not every redirect Google makes.
 //!
 //! Another site a link is followed to is told the site's address and not the page's, the
 //! camera, microphone and location are refused to every page, since the site uses none of them,
@@ -112,11 +115,11 @@ static POLICY: LazyLock<String> = LazyLock::new(|| {
     format!(
         concat!(
             "default-src 'self'; ",
-            "script-src 'self' 'unsafe-inline'{} https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; ",
+            "script-src 'self' 'unsafe-inline'{} https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://static.cloudflareinsights.com; ",
             "style-src 'self' 'unsafe-inline'; ",
             "img-src 'self' data:; ",
-            "connect-src 'self' https://www.google.com https://cloudflareinsights.com; ",
-            "frame-src 'self' https://www.google.com; ",
+            "connect-src 'self' https://www.google.com/recaptcha/ https://cloudflareinsights.com; ",
+            "frame-src 'self' https://www.google.com/recaptcha/; ",
             "form-action 'self' https://www.paypal.com https://accounts.google.com; ",
             "frame-ancestors 'none'; ",
             "base-uri 'self'; ",
