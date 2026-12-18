@@ -49,6 +49,7 @@ pub mod requested_at;
 pub mod route_check;
 pub mod search_engines;
 pub mod security_headers;
+pub mod security_txt;
 pub mod server;
 pub mod session;
 pub mod site;

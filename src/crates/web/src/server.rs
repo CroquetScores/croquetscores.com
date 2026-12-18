@@ -479,6 +479,7 @@ use crate::request_log::log_requests;
 use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
 use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_headers::register_security_headers;
+use crate::security_txt::register_security_file;
 use crate::site::place_requests;
 use crate::test_control::{
     AccountAsKept, AccountsToControl, EmailAsQueued, LogEntryToAdd, RoleChange, SettableClock,
@@ -3792,9 +3793,10 @@ pub fn give_the_control_the_build(application: &mut Application, build: Arc<Admi
 pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
     // An address asked in a way nothing there answers is not there: a method an address
     // does not take says nothing to a reader that "not found" does not.
-    let routes = register_robots_file(routes, serving.search_engines_welcome)
-        .fallback(|| async { not_there() })
-        .method_not_allowed_fallback(|| async { not_there() });
+    let routes =
+        register_security_file(register_robots_file(routes, serving.search_engines_welcome))
+            .fallback(|| async { not_there() })
+            .method_not_allowed_fallback(|| async { not_there() });
     let routes = not_there_with_null_characters(routes).with_state(Arc::clone(&serving.mediator));
     let refusing = refuse_cross_site(routes, &serving.trusted_proxies);
     let limited = match serving.page_requests_a_minute {
