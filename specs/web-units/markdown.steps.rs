@@ -4,17 +4,60 @@
 #[path = "support/drawn.rs"]
 mod drawn;
 
-use croquetscores_web::markdown::markdown_without_html;
+use std::sync::mpsc::{self, RecvTimeoutError};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use croquetscores_domain::tournaments::value_objects::{comment_text, manager_note_description};
+use croquetscores_web::markdown::{comment_drawn, markdown_without_html};
 use cucumber::gherkin::Step;
 use cucumber::{World, given, then, when};
 use drawn::{selector, words_of};
 use scraper::{ElementRef, Html};
 
-/// The Markdown a scenario wrote, and what it was drawn as.
+/// The Markdown a scenario wrote, what it was drawn as, and how long drawing it took.
 #[derive(Debug, Default, World)]
 struct Drawing {
     markdown: String,
     drawn: Option<String>,
+    took: Option<Duration>,
+}
+
+/// How long a drawing is waited for: far more than any scenario allows.
+const WAITED_FOR: Duration = Duration::from_secs(60);
+
+/// Draws the Markdown with `draw`, and how long it took.
+///
+/// On a thread of its own, so that a drawing that has gone wrong fails its scenario in a minute
+/// rather than holding up every scenario after it: the thread is left to finish, and ends with
+/// the run. Until it does it takes a core, so where one drawing is given up on, those
+/// timed after it are slower than they would be, and may fail with it: the first to fail is the
+/// one to look at.
+///
+/// # Panics
+///
+/// Where drawing panics.
+fn draw(world: &mut Drawing, draw: fn(&str) -> String) {
+    let markdown = world.markdown.clone();
+    let (drawn, received) = mpsc::channel();
+    let started = Instant::now();
+    thread::spawn(move || {
+        // Nothing is waiting for it any longer where the scenario has given up.
+        drawn.send(draw(&markdown)).ok();
+    });
+    world.drawn = match received.recv_timeout(WAITED_FOR) {
+        Ok(drawn) => Some(drawn),
+        Err(RecvTimeoutError::Timeout) => None,
+        Err(RecvTimeoutError::Disconnected) => panic!("Drawing the Markdown panicked."),
+    };
+    world.took = Some(started.elapsed());
+}
+
+/// `line` written over and over, and `ending` after each, to as many characters as `most` lets
+/// it be, counted as a reader counts them, as the limit is.
+fn written_over_and_over(line: &str, ending: &str, most: usize) -> String {
+    let each = format!("{line}{ending}");
+    each.repeat(most / each.chars().count())
 }
 
 impl Drawing {
@@ -23,9 +66,13 @@ impl Drawing {
     ///
     /// # Panics
     ///
-    /// Where nothing has been drawn.
+    /// Where nothing has been drawn, or drawing it was given up on.
     fn drawn(&self) -> Html {
-        Html::parse_fragment(self.drawn.as_deref().expect("Nothing has been drawn."))
+        Html::parse_fragment(
+            self.drawn
+                .as_deref()
+                .expect("Nothing has been drawn, or drawing it was given up on."),
+        )
     }
 }
 
@@ -68,14 +115,67 @@ fn the_markdown_written_out(world: &mut Drawing, step: &Step) {
         .expect("The Markdown is written out.");
 }
 
+/// Writes `line` over and over, each on a line of its own, to the longest a comment may be, or a
+/// manager's note.
+///
+/// # Panics
+///
+/// Where it is to the longest of anything but a comment or a note.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the line {string} written over and over, to the longest a {word} may be")]
+fn the_line_written_over_and_over(world: &mut Drawing, line: String, written: String) {
+    world.markdown = written_over_and_over(&line, "\n", most_characters_of(&written));
+}
+
+/// Writes `words` over and over, one after another, to the longest a comment may be, or a
+/// manager's note.
+///
+/// # Panics
+///
+/// Where it is to the longest of anything but a comment or a note.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the words {string} written over and over, to the longest a {word} may be")]
+fn the_words_written_over_and_over(world: &mut Drawing, words: String, written: String) {
+    world.markdown = written_over_and_over(&words, "", most_characters_of(&written));
+}
+
+/// The most characters `written`, a comment or a note, may have.
+///
+/// # Panics
+///
+/// Where `written` is neither.
+fn most_characters_of(written: &str) -> usize {
+    match written {
+        "comment" => comment_text::MOST_CHARACTERS,
+        "note" => manager_note_description::MOST_CHARACTERS,
+        other => panic!("Nothing is known of how long a {other} may be."),
+    }
+}
+
 /// Draws the Markdown as the site would, with no markup of its own let through.
 ///
 /// # Panics
 ///
-/// As `markdown_without_html` does, which is never in practice.
+/// Where drawing panics, which it never does in practice.
 #[when("it is drawn")]
 fn it_is_drawn(world: &mut Drawing) {
-    world.drawn = Some(markdown_without_html(&world.markdown));
+    draw(world, markdown_without_html);
+}
+
+/// Draws the Markdown as the site draws a commentary's comment.
+///
+/// # Panics
+///
+/// Where drawing panics.
+#[when("it is drawn as a comment")]
+fn it_is_drawn_as_a_comment(world: &mut Drawing) {
+    draw(world, comment_drawn);
 }
 
 /// Checks that `words` are drawn in bold.
@@ -239,6 +339,25 @@ fn the_picture_is_described_as(world: &mut Drawing, description: String) {
 #[then("it has no script")]
 fn it_has_no_script(world: &mut Drawing) {
     assert_eq!(world.drawn().select(&selector("script")).count(), 0);
+}
+
+/// Checks that the Markdown was drawn, and within `seconds`.
+///
+/// # Panics
+///
+/// Where it took longer, or was given up on, or nothing has been drawn.
+#[then(expr = "it is drawn within {int} seconds")]
+fn it_is_drawn_within(world: &mut Drawing, seconds: u64) {
+    let took = world.took.expect("Nothing has been drawn.");
+    assert!(
+        world.drawn.is_some(),
+        "It was not drawn within {} seconds, and was given up on.",
+        WAITED_FOR.as_secs()
+    );
+    assert!(
+        took <= Duration::from_secs(seconds),
+        "It took {took:?} to draw, where {seconds} seconds were allowed."
+    );
 }
 
 fn main() {
