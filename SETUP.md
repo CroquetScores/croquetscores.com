@@ -386,17 +386,17 @@ The log is written where it always was, to standard output, and a copy of each l
 
 ## 8. Cucumber
 
-The specs are carried out by two runners. The site's features, every feature under `specs/` but the tooling's, are Cucumber for Rust's: each is a test target of its crate, a program of its own that reads the feature and calls the steps beside it, but for those of `specs/web`, which are one target (§8.3), and `npm run test:rust` (`cargo test --locked` in `src/`) runs them all, or `cargo test --locked --test <name>` one. The features of the repository's own tooling, in `specs/infrastructure/claude/` and `specs/infrastructure/scripts/`, are Cucumber.js's, run through `scripts/run-cucumber.mjs` by `npm test` and `npm run test:changed`. Which folders are the tooling's is said once, in `scripts/toolingSpecs.mjs`, for Cucumber.js's settings and both scripts.
+The specs are carried out by two runners. The site's features, every feature under `specs/` but the tooling's, are Cucumber for Rust's: each is a test target of its crate, a program of its own that reads the feature and calls the steps beside it, but for those of `specs/web`, which are one target (§8.3), and `npm run test:rust` (`cargo test --locked` in `src/`) runs them all, or `cargo test --locked --test <name>` one. The features of the repository's own tooling, in `specs/infrastructure/claude/` and `specs/infrastructure/scripts/`, are Cucumber.js's, run through `scripts/run-cucumber.mjs` by `npm run test:tooling` and `npm run test:changed`. `npm test` runs every feature of both, through `scripts/test-all.mjs`: it builds the admin and the help, which the scenarios of `specs/web` are run against (§8.3), then runs `test:tooling` and then `test:rust`, stopping at the first that fails. It needs Postgres up (`npm run db:up`) as `test:rust` does. It refuses any argument, since a run of everything has nothing to be told and an argument passed on would reach `cargo test` as a filter and quietly run less (`test-all.feature`). Which folders are the tooling's is said once, in `scripts/toolingSpecs.mjs`, for Cucumber.js's settings and both scripts.
 
 `scripts/cucumber.mjs` holds a profile for each kind of run of Cucumber.js. It is in `scripts/` and not in the root, where Cucumber looks for its configuration unless it is told otherwise, so every script that runs Cucumber says `--config scripts/cucumber.mjs`, and a person running it by hand, or an editor's Cucumber extension, has to as well. The paths and the loader in it are still read from the root, which is where it is run from. What they share is written once and spread into each; what tells them apart is which features they run and where they report:
 
-- `default`, from `npm test`: every feature of the tooling. Reports under `reports/cucumber`.
+- `default`, from `npm run test:tooling`: every feature of the tooling. Reports under `reports/cucumber`.
 - `changed`, from `npm run test:changed`, which takes the features on the command line: the features `scripts/test-changed.mjs` names. Reports under `reports/cucumber-changed`. The site's feature files are left out of it, since cargo carries them out and Cucumber.js has no steps for them. Both scripts say so, and a run that was asked for nothing else fails with that said, since a run that left out everything it was given has run nothing (`specs/infrastructure/scripts/`).
 
 - JavaScript rather than JSON, so the import list, the loader and the number of workers are said once, and the reasons can sit beside the settings as comments, which JSON has no room for.
 - Every profile writes two reports, each named after the profile, so running one script does not overwrite what another last reported: `.html`, the whole run to be read in a browser; and `-summary.txt`, the count of scenarios and steps and the time the run took as a whole.
 - Undefined and pending steps fail the run, so an unimplemented feature file cannot report green.
-- Scenarios run six at a time, each on a worker thread of its own. Six is the cores of the machine it is worked on; a runner in CI has two, and is asked for two with `npm test -- --parallel 2`, which overrides the file.
+- Scenarios run six at a time, each on a worker thread of its own. Six is the cores of the machine it is worked on; a runner in CI has two, and is asked for two with `npm run test:tooling -- --parallel 2`, which overrides the file.
 - tsx is applied twice over, once to each kind of thread. The runner starts Cucumber's bin through tsx, which is what the main thread loads the steps with. A worker thread does not inherit that, so `loader` names `scripts/cucumber-loader.mjs`, which Cucumber registers in each worker before loading anything: tsx's own hooks, handed the empty options that Cucumber does not give them and without which tsx takes itself to have been started with Node's deprecated `--loader` flag and refuses to run.
 
 The scenarios of `specs/web` are run against what was built and not against the source, so the admin and the help are built before they are run (`npm run build:admin:alongside`, `npm run build:help`), and the runner builds the site's programs itself when cargo starts it: a run against a stale build tests yesterday's site and fails, or worse passes, for reasons that are nowhere in the code. `build:admin:alongside` writes the new build of the admin beside the old one rather than emptying `dist/admin/` first, as `build:admin` does, so that a build made while a run or `npm run dev` is under way does not delete the admin its site is serving; an asset's name changes with its content, so the new build only adds files. What it costs is that old assets pile up in `dist/admin/` until the next `npm run build`, which empties it.
@@ -439,6 +439,8 @@ cargo test --locked --test web -- --input 'specs/web/common/**/*.feature' --name
 ```
 
 `-- --shard 2/16` runs a sixteenth of the features, as CI's shards each do, shared out by how long each took when last timed, which `specs/web/durations.txt` keeps, and `-- --tags @browser` the `@browser` scenarios, as `browser.yml` does. The CI workflow runs them all on every pull request, `@browser` scenarios included (§13).
+
+A run that fails ends, after its summary, by naming each scenario that failed with its feature file and line, and the command that runs it again on its own, and keeps the same names in `web-failed.txt` among the reports, written afresh by every run, so that they can still be read once a long run has scrolled out of the terminal (`web.feature`, `specs/web/support/failures.rs`).
 
 Starting a site takes longer than most scenarios do, so a run starts one site and one database, and runs its scenarios one at a time, each beginning by telling the site to forget what the last one left. The database is named `zzz_delete_me_spec_w…`, made from a template that was migrated once, and dropped with the site when the run ends (`specs/web/support/site.rs`).
 
@@ -551,7 +553,7 @@ GitHub blocks `pull_request_target` in a public repository unless an Actions pol
 `.github/workflows/ci.yml` is CI. It runs on every pull request and on nothing else, since `main` is only reached by squash-merging a pull request whose run passed on its own branch, and the file itself is where what each job does is said, with why beside it:
 
 - `check` runs `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings`.
-- `tooling` lints and typechecks the TypeScript, builds the admin, and runs the scenarios of the repository's own tooling (`npm test`).
+- `tooling` lints and typechecks the TypeScript, builds the admin, and runs the scenarios of the repository's own tooling (`npm run test:tooling`).
 - `specs` runs every feature under `specs/` but those of `specs/web`, as `npm run test:rust` does, in eight shards side by side. Each shard takes every eighth of the workspace's test targets in the order of their names, as `cargo metadata` lists them, and builds and runs only those, since building them is most of the time, and a feature added to a crate's `Cargo.toml` is taken up without the workflow being told. Each shard installs Chromium with playwright-rs's driver (§8.2) and brings up a Postgres of its own.
 - `web-build` builds, once, what the shards of `web` run: the runner of `specs/web`, the site's programs, the admin and the help, since the site serves them and does not build them. It hands them on as an artifact.
 - `web` runs the features of `specs/web` against the site, `@browser` scenarios included, in sixteen shards, each with a Postgres of its own and Chromium. The features are shared out by how long each took when last timed (`specs/web/durations.txt`), so that the shards finish together.
@@ -580,8 +582,8 @@ npm run typecheck   # clean, the specs and the admin
 npm run build       # dist/admin/, dist/help/ and, with whole history, dist/version.json
 npm run db:up
 npm run build:admin:alongside && npm run build:help
-npm run test:rust   # every feature of the site's passes
-npm test            # every feature of the tooling passes
+npm run test:rust     # every feature of the site's passes
+npm run test:tooling  # every feature of the tooling passes
 npm run test:routes # every route was asked
 npm run db:down
 ```
@@ -593,4 +595,4 @@ and, by inspection:
 - The domain's crate depends on no other crate of the workspace.
 - `server.rs` and the programs of `src/bin` are the only files of the web crate that name the infrastructure's.
 - The public side renders with JavaScript switched off, and `/admin` loads the SPA on a deep link.
-- With Rust and Node installed, a fresh clone reaches green with `npm ci`, the browser installed as §8.2 says, `npm run db:up`, `npm run build:admin`, `npm run build:help`, `npm run test:rust` and `npm test` — and nothing else, and nobody had to be asked anything.
+- With Rust and Node installed, a fresh clone reaches green with `npm ci`, the browser installed as §8.2 says, `npm run db:up` and `npm test` — and nothing else, and nobody had to be asked anything.

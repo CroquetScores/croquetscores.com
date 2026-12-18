@@ -47,7 +47,7 @@ const reports = (name) => [
   `./scripts/stallWatch.mjs:"${folder}/stall-watch.txt"`,
 ];
 
-// Every feature of the tooling, for npm test.
+// Every feature of the tooling, for npm run test:tooling.
 export default {
   ...tooling,
   paths: toolingFolders.map((folder) => `${folder}**/*.feature`),

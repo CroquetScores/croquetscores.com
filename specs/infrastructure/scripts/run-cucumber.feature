@@ -2,7 +2,7 @@ Feature: Handing the feature files named to Cucumber, all but the Rust ones
 
   `scripts/run-cucumber.mjs` runs Cucumber for JavaScript over the specs of the
   repository's own tooling, in specs/infrastructure/claude and
-  specs/infrastructure/scripts, and `npm test` and `npm run test:changed` go
+  specs/infrastructure/scripts, and `npm run test:tooling` and `npm run test:changed` go
   through it. Every other feature file under specs/ is the site's, carried
   out by cargo, and Cucumber for JavaScript has no steps
   for them, so they are left out and said so.

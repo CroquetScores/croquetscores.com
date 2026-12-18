@@ -378,8 +378,11 @@ mod public_year_months_year_months;
 mod public_year_sport_year_sport;
 #[path = "public/year/year.steps.rs"]
 mod public_year_year;
+#[path = "web.steps.rs"]
+mod web_steps;
 
 use cucumber::World as _;
+use cucumber::WriterExt as _;
 use support::world::WebWorld;
 
 #[tokio::main]
@@ -392,7 +395,13 @@ async fn main() {
     // scenario that quietly did nothing would read as one that passed. The browser and the site
     // are stopped first, whatever the run said: `main` returning with the browser open never
     // ends, and the site's database would be left behind.
+    // A failed scenario is named again at the end, and kept among the reports, since by the end of
+    // a long run what was said of it as it failed has gone from the terminal
+    // (support/failures.rs).
     let writer = WebWorld::cucumber::<&str>()
+        .with_writer(support::failures::Failures::new(
+            cucumber::writer::Basic::stdout().summarized(),
+        ))
         .with_parser(support::features::Features)
         .fail_on_skipped()
         .max_concurrent_scenarios(1)
