@@ -13,6 +13,7 @@ pub mod dialog_fields;
 pub mod dragging;
 pub mod drawn_lines;
 pub mod evaluate_with;
+pub mod failures;
 pub mod fake_world_rankings;
 pub mod features;
 pub mod google_offer;

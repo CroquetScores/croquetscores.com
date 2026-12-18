@@ -87,7 +87,7 @@ jobs:
 
       # Two workers, since the runner has two cores and workers beyond them only wait their turn
       # for one.
-      - run: npm test -- --parallel 2
+      - run: npm run test:tooling -- --parallel 2
 
   # Every feature of the site's but those of specs/web, in eight shards side by side. Each feature is a test target,
   # a program of its own linked with all it uses, and building and running them is nearly all of

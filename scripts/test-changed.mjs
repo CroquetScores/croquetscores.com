@@ -219,10 +219,10 @@ const siteCode = changedIn("src/*");
 const toolingCode = changedIn("specs/*.ts");
 const code = new Set([...siteCode, ...toolingCode]);
 
-// AI.md asks for the whole suite by hand where a change reaches further than
-// its own feature, and names a spec's support as exactly that: scripts/cucumber.mjs
-// imports every support folder on every run, so there is no one feature to
-// name. Only the TypeScript support is counted, specs/support, since only the
+// A change under a spec's support reaches further than its own feature, as
+// AI.md says: scripts/cucumber.mjs imports every support folder on every run,
+// so there is no one feature to name, and every feature of the tooling is
+// named instead. Only the TypeScript support is counted, specs/support, since only the
 // tooling's scenarios are run here, and every one of them loads it.
 const reaching = [...code].filter((file) =>
   /^specs\/(.*\/)?support\//.test(file),
@@ -244,7 +244,7 @@ if (changed.size === 0) {
     );
     listed(reaching);
     console.error(
-      "This reaches further than one feature, so run the whole suite: npm test",
+      "This reaches further than one feature, so run every feature of the tooling: npm run test:tooling",
     );
     process.exit(1);
   }
@@ -284,7 +284,7 @@ if (reaching.length > 0) {
   console.error("What changed under a spec's support is loaded by every spec:");
   listed(reaching);
   console.error(
-    "That reaches further than the features below, so run the whole suite as well: npm test",
+    "That reaches further than the features below, so run every feature of the tooling as well: npm run test:tooling",
   );
   console.error("");
 }
