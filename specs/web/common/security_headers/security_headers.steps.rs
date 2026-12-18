@@ -189,6 +189,32 @@ async fn its_policy_allows_requests_to(world: &mut WebWorld, place: String) {
     assert!(policy_for(world, "connect-src").contains(&place));
 }
 
+// The place exactly as written, so that a path beneath it, which is what is named in its stead,
+// is not taken for it.
+#[then(expr = "its policy does not allow scripts from {string}")]
+async fn its_policy_does_not_allow_scripts_from(world: &mut WebWorld, place: String) {
+    assert!(
+        !policy_for(world, "script-src").contains(&place),
+        "Scripts may be run from the whole of {place}."
+    );
+}
+
+#[then(expr = "its policy does not allow frames from {string}")]
+async fn its_policy_does_not_allow_frames_from(world: &mut WebWorld, place: String) {
+    assert!(
+        !policy_for(world, "frame-src").contains(&place),
+        "Frames may be shown from the whole of {place}."
+    );
+}
+
+#[then(expr = "its policy does not allow requests to {string}")]
+async fn its_policy_does_not_allow_requests_to(world: &mut WebWorld, place: String) {
+    assert!(
+        !policy_for(world, "connect-src").contains(&place),
+        "Requests may be sent to the whole of {place}."
+    );
+}
+
 #[then("its policy allows frames from the site")]
 async fn its_policy_allows_frames_from_the_site(world: &mut WebWorld) {
     assert!(
@@ -262,8 +288,8 @@ async fn its_policy_allows_scripts_from_nowhere_else(world: &mut WebWorld) {
     let named = [
         "'self'",
         "'unsafe-inline'",
-        "https://www.google.com",
-        "https://www.gstatic.com",
+        "https://www.google.com/recaptcha/",
+        "https://www.gstatic.com/recaptcha/",
         "https://static.cloudflareinsights.com",
     ];
     for place in policy_for(world, "script-src") {
@@ -281,7 +307,7 @@ async fn its_policy_allows_requests_to_nowhere_else(world: &mut WebWorld) {
         "connect-src",
         &[
             "'self'",
-            "https://www.google.com",
+            "https://www.google.com/recaptcha/",
             "https://cloudflareinsights.com",
         ],
     );
@@ -299,7 +325,11 @@ async fn its_policy_allows_styles_from_nowhere_else(world: &mut WebWorld) {
 
 #[then("its policy allows frames from nowhere else")]
 async fn its_policy_allows_frames_from_nowhere_else(world: &mut WebWorld) {
-    only_these(world, "frame-src", &["'self'", "https://www.google.com"]);
+    only_these(
+        world,
+        "frame-src",
+        &["'self'", "https://www.google.com/recaptcha/"],
+    );
 }
 
 #[then("it asks that another site is told only the site's address")]

@@ -19,10 +19,8 @@ Feature: Telling the reader's browser how to treat what it is sent
   did before. The pages' own inline styles are still let through; a style can
   do much less than a script, and moving them out is a change of its own.
 
-  Google's address as a whole is allowed scripts, since reCAPTCHA's are served
-  from it, so the policy is not to be leaned on to stop everything. What it
-  stops is a script slipped into a page, and a page loading from, sending a
-  form to, or being framed by places the site has not named.
+  What it stops is a script slipped into a page, and a page loading from,
+  sending a form to, or being framed by places the site has not named.
 
   An answer that already carries its own policy keeps it, so that a page that
   needs a stricter one, or to be framed, can say so.
@@ -108,8 +106,8 @@ Feature: Telling the reader's browser how to treat what it is sent
 
       Examples:
         | place                                 |
-        | https://www.google.com                |
-        | https://www.gstatic.com               |
+        | https://www.google.com/recaptcha/     |
+        | https://www.gstatic.com/recaptcha/    |
         | https://static.cloudflareinsights.com |
 
     Scenario Outline: A page may be sent to <place> by a form
@@ -147,7 +145,7 @@ Feature: Telling the reader's browser how to treat what it is sent
 
     Scenario: A page may carry the frame reCAPTCHA is shown in
       When a reader asks for a page
-      Then its policy allows frames from "https://www.google.com"
+      Then its policy allows frames from "https://www.google.com/recaptcha/"
 
     Scenario: A page may carry a frame of the site's own
       When a reader asks for a page
@@ -155,11 +153,45 @@ Feature: Telling the reader's browser how to treat what it is sent
 
     Scenario: A page may ask reCAPTCHA for its answer
       When a reader asks for a page
-      Then its policy allows requests to "https://www.google.com"
+      Then its policy allows requests to "https://www.google.com/recaptcha/"
 
     Scenario: A page may tell Cloudflare's web analytics what was read
       When a reader asks for a page
       Then its policy allows requests to "https://cloudflareinsights.com"
+
+  Rule: Google is allowed reCAPTCHA and nothing else of its own
+
+    reCAPTCHA is served from Google's own addresses, and so is a great deal
+    else, some of which can be made to answer with a script chosen by whoever
+    asks for it. A policy that named the whole of an address would run that
+    script as readily as reCAPTCHA's, which is a known way round a policy of
+    this kind. So Google is named only where reCAPTCHA is: beneath
+    "/recaptcha/", which is where its script, the frame it shows and what it
+    asks for are all found, and where Google's own guidance for a policy of
+    this kind names it.
+
+    A browser leaves a source's path out once a request has been redirected,
+    so this narrows what a page asks for, and not every redirect Google makes.
+
+    That reCAPTCHA still works under these, with Google's real script, is not
+    something these scenarios can see, since they stand in for reCAPTCHA.
+
+    Scenario Outline: A page may not run a script from the rest of <place>
+      When a reader asks for a page
+      Then its policy does not allow scripts from "<place>"
+
+      Examples:
+        | place                   |
+        | https://www.google.com  |
+        | https://www.gstatic.com |
+
+    Scenario: A page may not carry a frame from the rest of Google's address
+      When a reader asks for a page
+      Then its policy does not allow frames from "https://www.google.com"
+
+    Scenario: A page may not ask the rest of Google's address for anything
+      When a reader asks for a page
+      Then its policy does not allow requests to "https://www.google.com"
 
   Rule: A browser is told to give another site no more than the site's address
 
