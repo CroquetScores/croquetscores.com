@@ -227,3 +227,50 @@ Feature: Drawing what the site's writers write in Markdown, with no markup of th
       When it is drawn
       Then it has no link
       And it says "[Press](javascript:alert(1))"
+
+  Rule: However it is written, Markdown is drawn in a moment
+
+    A comment is drawn each time its commentary is read, and a manager's note
+    each time it is read, so how long either takes to draw is paid at every
+    read. Each kind of writing below is drawn at the longest it may be written.
+
+    Five seconds is far more than any of them takes, so that a slower machine
+    does not fail them.
+
+    Scenario: A comment whose every line begins with a tag is drawn in a moment
+      Given the line "<p>" written over and over, to the longest a comment may be
+      When it is drawn as a comment
+      Then it is drawn within 5 seconds
+
+    Scenario: A note whose every line begins with a tag is drawn in a moment
+      Given the line "<p>" written over and over, to the longest a note may be
+      When it is drawn
+      Then it is drawn within 5 seconds
+
+    Scenario: A note whose every line is a tag alone is drawn in a moment
+      Given the line "<a>" written over and over, to the longest a note may be
+      When it is drawn
+      Then it is drawn within 5 seconds
+
+    Scenario: A note of words with a tag after each is drawn in a moment
+      Given the words "Played <b> " written over and over, to the longest a note may be
+      When it is drawn
+      Then it is drawn within 5 seconds
+
+    Scenario: A note of web addresses is drawn in a moment
+      Given the words "https://example.com/rules " written over and over, to the longest a note may be
+      When it is drawn
+      Then it is drawn within 5 seconds
+
+    Scenario: A note of email addresses is drawn in a moment
+      Given the words "sam@example.com " written over and over, to the longest a note may be
+      When it is drawn
+      Then it is drawn within 5 seconds
+
+    # Past a hundred readings, every tag is shown as written at once, rather
+    # than one at a time: what is shown is still the characters written, and
+    # none of it runs.
+    Scenario: A comment with many tags still shows each as written
+      Given the line "<script>alert(1)</script>" written over and over, to the longest a comment may be
+      When it is drawn as a comment
+      Then it has no script

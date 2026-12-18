@@ -49,11 +49,17 @@ pub(crate) fn is_dangerous(address: &str) -> bool {
 /// once what came before it is words: a backtick within a tag, once the tag is words, can begin
 /// code that a later tag is then inside, and a backslash written there would be shown. Markdown
 /// with many tags is read many times over, as many as it has tags, and so is bounded: after
-/// [`READ_ONE_AT_A_TIME`] readings, every one a reading finds is escaped at once. A comment of a
-/// commentary may be 100,000 characters long and anybody signed in may write one, and read one
-/// at a time its tags would take seconds to draw at every refresh of the page. Escaped together,
-/// a tag that only the escaping of one before it would have put in code is shown with its
-/// backslash, which Markdown written to be read never asks for.
+/// [`read_one_at_a_time`] readings, every tag left is escaped at once (`with_every_tag_escaped`).
+/// A comment of a commentary may be 100,000 characters long, and a manager's note 750,000, and
+/// each is drawn at every view of its page (`markdown.feature`). Escaped together, a tag that
+/// only the escaping of one before it would have put in code is shown with its backslash, which
+/// Markdown written to be read never asks for.
+///
+/// It is every tag left that is escaped, and not every tag the reading found, because a reading
+/// can find one alone: a line that begins with a tag begins a block of markup that runs to the
+/// end, and the tag it begins with is all a reading finds in it. Escaped, the line is words, and
+/// the next begins a block of its own, so lines that each begin with a tag would otherwise each
+/// be read apart, however many readings had gone before.
 ///
 /// # Panics
 ///
@@ -61,6 +67,7 @@ pub(crate) fn is_dangerous(address: &str) -> bool {
 /// definition of a link that does not begin with its label, which it never does.
 pub(crate) fn as_markdown_it_reads(source: &str) -> String {
     let mut source = source.to_owned();
+    let one_at_a_time = read_one_at_a_time(source.len());
     for reading in 0.. {
         let mut read = Parser::new_ext(&source, OPTIONS).into_offset_iter();
         let tags: Vec<usize> = read
@@ -71,6 +78,7 @@ pub(crate) fn as_markdown_it_reads(source: &str) -> String {
                 })
             })
             .collect();
+        let tags_found = !tags.is_empty();
         let mut at = if tags.is_empty() {
             let mut refused: Vec<usize> = read
                 .reference_definitions()
@@ -91,14 +99,17 @@ pub(crate) fn as_markdown_it_reads(source: &str) -> String {
         if at.is_empty() {
             break;
         }
-        if reading < READ_ONE_AT_A_TIME {
+        if reading < one_at_a_time {
             at.truncate(1);
+        } else if tags_found {
+            // Code is kept as it is written the first time, as it is read here; any time after,
+            // what this reading takes for code cannot be trusted to stay code, and is escaped too,
+            // so that no reading after this one finds a tag.
+            source = with_every_tag_escaped(&source, reading == one_at_a_time);
+            continue;
         }
         at.dedup();
-        // From the last, so that each is still where it was found.
-        for each in at.into_iter().rev() {
-            source.insert(each, '\\');
-        }
+        source = with_backslashes_at(&source, &at);
     }
     source
 }
@@ -108,20 +119,102 @@ pub(crate) fn as_markdown_it_reads(source: &str) -> String {
 /// `with_turns_numbered_as_written`). Markdown written to be read has far fewer than this.
 const READ_ONE_AT_A_TIME: usize = 100;
 
+/// How many bytes may be read, all told, while places are escaped one at a time: bytes and not
+/// characters, since it is bytes a reading takes time over. A hundred readings of the longest
+/// comment written in English, and of every page of the help, which is far shorter; a comment
+/// in an alphabet of two bytes to a letter is read fewer times, and a manager's note, which may
+/// be seven and a half times as long as a comment, fewer again.
+const READ_AT_MOST: usize = 10_000_000;
+
+/// How many times `length` bytes are read again before every place a reading finds is escaped at
+/// once: [`READ_ONE_AT_A_TIME`], or fewer where so many readings would read more than
+/// [`READ_AT_MOST`] bytes.
+fn read_one_at_a_time(length: usize) -> usize {
+    (READ_AT_MOST / length.max(1)).min(READ_ONE_AT_A_TIME)
+}
+
+/// `source` with a backslash written before every `<` that none escapes, other than in code where
+/// `code_kept`, so that no tag is left in it (`as_markdown_it_reads`).
+///
+/// A `<` that begins no tag is escaped too, since it is the one character every tag begins with,
+/// and telling which begin one is what reading one at a time was for. Mostly that shows it as it
+/// was, but not always: an address written between angle brackets is shown with them, as words
+/// with the address a link among them, and a link whose address is written between them is
+/// shown as written and is no link. Like a backslash shown in code, that is the cost of escaping
+/// every tag at once, and Markdown written to be read never comes to it. A `<` after an even
+/// number of backslashes is one none escapes, since each pair is a backslash written as itself.
+fn with_every_tag_escaped(source: &str, code_kept: bool) -> String {
+    let code: Vec<Range<usize>> = if code_kept {
+        Parser::new_ext(source, OPTIONS)
+            .into_offset_iter()
+            .filter(|(event, _)| matches!(event, Event::Code(_) | Event::Start(Tag::CodeBlock(_))))
+            .map(|(_, range)| range)
+            .collect()
+    } else {
+        Vec::new()
+    };
+    // In the order they are written, and none within another, since code holds no code.
+    let mut code = code.iter().peekable();
+    let mut escaped = String::with_capacity(source.len() + source.len() / 8);
+    let mut backslashes = 0_usize;
+    for (at, character) in source.char_indices() {
+        while code.next_if(|range| range.end <= at).is_some() {}
+        let in_code = code.peek().is_some_and(|range| range.start <= at);
+        if character == '<' && backslashes.is_multiple_of(2) && !in_code {
+            escaped.push('\\');
+        }
+        backslashes = if character == '\\' {
+            backslashes + 1
+        } else {
+            0
+        };
+        escaped.push(character);
+    }
+    escaped
+}
+
+/// `source` with a backslash written before each of `places`, which are in order.
+///
+/// Written out once, rather than each put in where it goes: putting one in moves everything after
+/// it along, so putting in many, one after another, moves a long text many times over.
+fn with_backslashes_at(source: &str, places: &[usize]) -> String {
+    let mut written = String::with_capacity(source.len() + places.len());
+    let mut from = 0;
+    for &at in places {
+        written.push_str(&source[from..at]);
+        written.push('\\');
+        from = at;
+    }
+    written.push_str(&source[from..]);
+    written
+}
+
 /// What is written in `source`, each with where it was written, and each run of words as one,
 /// since the reader may hand a run over in pieces and what is looked for in words, a bookmark at
 /// the end of a heading or an address among them, has to be found in the whole run.
 fn written(source: &str) -> Vec<(Event<'_>, Range<usize>)> {
     let mut written: Vec<(Event<'_>, Range<usize>)> = Vec::new();
+    // Added to as it comes, rather than the run so far written out again with each piece, which
+    // for a paragraph in many pieces writes it out many times over.
+    let mut run: Option<(String, Range<usize>)> = None;
     for (event, range) in Parser::new_ext(source, OPTIONS).into_offset_iter() {
-        if let (Event::Text(words), Some((Event::Text(before), before_range))) =
-            (&event, written.last_mut())
-        {
-            *before = format!("{before}{words}").into();
-            before_range.end = range.end;
+        if let Event::Text(words) = &event {
+            match &mut run {
+                Some((joined, joined_range)) => {
+                    joined.push_str(words);
+                    joined_range.end = range.end;
+                }
+                None => run = Some((words.to_string(), range)),
+            }
             continue;
         }
+        if let Some((joined, joined_range)) = run.take() {
+            written.push((Event::Text(joined.into()), joined_range));
+        }
         written.push((event, range));
+    }
+    if let Some((joined, joined_range)) = run {
+        written.push((Event::Text(joined.into()), joined_range));
     }
     written
 }
@@ -245,12 +338,13 @@ pub fn comment_drawn(text: &str) -> String {
 /// [`as_markdown_it_reads`] is.
 fn with_turns_numbered_as_written(source: &str) -> String {
     let mut source = source.to_owned();
+    let one_at_a_time = read_one_at_a_time(source.len());
     for reading in 0.. {
         let mut items = numbered_items(&source);
         if items.is_empty() {
             break;
         }
-        if reading < READ_ONE_AT_A_TIME {
+        if reading < one_at_a_time {
             let together = items
                 .windows(2)
                 .take_while(|pair| {
@@ -269,10 +363,12 @@ fn with_turns_numbered_as_written(source: &str) -> String {
         if marks.is_empty() {
             break;
         }
-        // From the last, so that each is still where it was found.
-        for mark in marks.into_iter().rev() {
-            source.insert(mark, '\\');
-        }
+        // In order, as `with_backslashes_at` needs them, which the order the items were found in
+        // already is.
+        let mut marks = marks;
+        marks.sort_unstable();
+        marks.dedup();
+        source = with_backslashes_at(&source, &marks);
     }
     source
 }
@@ -408,10 +504,20 @@ fn with_web_addresses_kept_whole(source: &str) -> String {
                 Event::End(TagEnd::TableCell) => cell_end = None,
                 Event::Text(_) if !in_code && !open.contains(&true) => {
                     let within = &source[..cell_end.unwrap_or(source.len())];
+                    // A scheme within an address found is not looked at again: the address it
+                    // begins ends where that one does or sooner, so looking would read the same
+                    // address again for nothing. One that ended at a colon ended at its host, and
+                    // one that begins in that may run on past it.
+                    let mut reached = range.start;
                     for (start, scheme) in schemes_in(&source[range.clone()], 0) {
-                        if let Some((found, _)) =
-                            web_address_at(within, range.start + start, scheme)
-                        {
+                        let start = range.start + start;
+                        if start < reached {
+                            continue;
+                        }
+                        if let Some((found, _)) = web_address_at(within, start, scheme) {
+                            if !within[found.end..].starts_with(':') {
+                                reached = found.end;
+                            }
                             escapes.extend(unescaped_markdown(&source, found));
                         }
                     }
@@ -424,9 +530,7 @@ fn with_web_addresses_kept_whole(source: &str) -> String {
         }
         escapes.sort_unstable();
         escapes.dedup();
-        for at in escapes.into_iter().rev() {
-            source.insert(at, '\\');
-        }
+        source = with_backslashes_at(&source, &escapes);
     }
 }
 
@@ -454,12 +558,20 @@ fn unescaped_markdown(source: &str, range: Range<usize>) -> Vec<usize> {
 /// them, as it does for markdown-it, which never took them out of the words around them.
 fn in_runs<'a>(events: Vec<(Event<'a>, Range<usize>)>) -> Vec<Event<'a>> {
     let mut runs: Vec<Event<'a>> = Vec::new();
+    // Added to as it comes, as `written` does, and for the same reason.
+    let mut run: Option<String> = None;
     for (event, _) in events {
-        if let (Event::Text(words), Some(Event::Text(before))) = (&event, runs.last_mut()) {
-            *before = format!("{before}{words}").into();
+        if let Event::Text(words) = &event {
+            run.get_or_insert_with(String::new).push_str(words);
             continue;
         }
+        if let Some(joined) = run.take() {
+            runs.push(Event::Text(joined.into()));
+        }
         runs.push(event);
+    }
+    if let Some(joined) = run {
+        runs.push(Event::Text(joined.into()));
     }
     runs
 }
@@ -489,9 +601,17 @@ fn link_opening(address: &str, title: &str) -> String {
 ///
 /// Each address after the first is looked for in the whole of `words`, from where the one before
 /// it ended, so that what comes before it is judged by the character that is there.
+///
+/// The next web address and the next email address are each kept until one before it has been
+/// made a link, and looked for again only once that has run past where it begins, so that what
+/// one search has read is not read again by the next. One kept is the one a search from further
+/// on would find, since what may begin an address is judged by what is before it, and that is
+/// unchanged.
 fn with_addresses_as_links(words: &str, events: &mut Vec<Event<'_>>) {
     let mut from = 0;
-    while let Some((found, address)) = first_address(words, from) {
+    let mut web = web_address(words, from);
+    let mut written_to = email_address(words, from);
+    while let Some((found, address)) = first_of(web.as_ref(), written_to.as_ref()) {
         if found.start > from {
             events.push(Event::Text(CowStr::from(
                 words[from..found.start].to_owned(),
@@ -501,6 +621,15 @@ fn with_addresses_as_links(words: &str, events: &mut Vec<Event<'_>>) {
         events.push(Event::Text(CowStr::from(words[found.clone()].to_owned())));
         events.push(Event::InlineHtml("</a>".into()));
         from = found.end;
+        if web.as_ref().is_some_and(|(web, _)| web.start < from) {
+            web = web_address(words, from);
+        }
+        if written_to
+            .as_ref()
+            .is_some_and(|(written_to, _)| written_to.start < from)
+        {
+            written_to = email_address(words, from);
+        }
     }
     if from < words.len() {
         events.push(Event::Text(CowStr::from(words[from..].to_owned())));
@@ -549,50 +678,72 @@ fn may_begin_an_email_address(words: &str, at: usize) -> bool {
     })
 }
 
-/// Where the first address in `words` from `from` on is, and where it leads.
-fn first_address(words: &str, from: usize) -> Option<(Range<usize>, String)> {
-    let web = web_address(words, from);
-    let written_to = email_address(words, from);
+/// Which of a web address and an email address, where each is and where it leads, comes first:
+/// the web address, where both begin in the same place.
+fn first_of(
+    web: Option<&(Range<usize>, String)>,
+    written_to: Option<&(Range<usize>, String)>,
+) -> Option<(Range<usize>, String)> {
     match (web, written_to) {
-        (Some(web), Some(written_to)) if written_to.0.start < web.0.start => Some(written_to),
-        (Some(web), _) => Some(web),
-        (None, written_to) => written_to,
+        (Some(web), Some(written_to)) if written_to.0.start < web.0.start => {
+            Some(written_to.clone())
+        }
+        (Some(web), _) => Some(web.clone()),
+        (None, written_to) => written_to.cloned(),
     }
 }
 
-/// Where in `words`, from `from` on, a scheme begins that an address may begin with, and which.
+/// Where in `words`, from `from` on, a scheme begins that an address may begin with, and which,
+/// in the order they are written.
 fn schemes_in(words: &str, from: usize) -> Vec<(usize, &'static str)> {
-    // Lower case letters are the same length as upper case ones in ASCII, so a place found in
-    // one is the same place in the other.
-    let lower = words.to_ascii_lowercase();
-    SCHEMES
-        .iter()
-        .flat_map(|scheme| {
-            lower
-                .match_indices(scheme)
-                .map(|(at, _)| (at, *scheme))
-                .collect::<Vec<_>>()
-        })
-        .filter(|(at, scheme)| {
-            if *at < from {
-                false
-            } else if *scheme == NO_SCHEME {
+    let mut found = Vec::new();
+    let mut at = from;
+    while let Some((start, scheme)) = next_scheme(words, at) {
+        found.push((start, scheme));
+        at = start + 1;
+    }
+    found
+}
+
+/// Where in `words`, from `from` on, the first scheme begins that an address may begin with, and
+/// which.
+///
+/// Looked for from `from` and no further than the first, rather than every one in `words` found
+/// and those before `from` passed over, since it is looked for again after each address.
+fn next_scheme(words: &str, from: usize) -> Option<(usize, &'static str)> {
+    let bytes = words.as_bytes();
+    (from..bytes.len()).find_map(|at| {
+        SCHEMES.iter().find_map(|scheme| {
+            // A scheme is all ASCII, so a place it is found in is where a character begins, and
+            // what is before it can be read.
+            let written = bytes.get(at..at + scheme.len())?;
+            if !written.eq_ignore_ascii_case(scheme.as_bytes()) {
+                return None;
+            }
+            let begins = if *scheme == NO_SCHEME {
                 // Two slashes after a scheme, or after more slashes, are part of another
                 // address or of none.
-                may_begin_with_slashes_or_mailto(words, *at) && !words[..*at].ends_with([':', '/'])
+                may_begin_with_slashes_or_mailto(words, at) && !words[..at].ends_with([':', '/'])
             } else {
-                may_begin_a_web_address(words, *at)
-            }
+                may_begin_a_web_address(words, at)
+            };
+            begins.then_some((at, *scheme))
         })
-        .collect()
+    })
 }
 
 /// The first web address written out with its scheme in `words`, from `from` on.
+///
+/// The first scheme that begins one, since an address found begins where its scheme does.
 fn web_address(words: &str, from: usize) -> Option<(Range<usize>, String)> {
-    schemes_in(words, from)
-        .into_iter()
-        .filter_map(|(start, scheme)| web_address_at(words, start, scheme))
-        .min_by_key(|(found, _)| found.start)
+    let mut at = from;
+    while let Some((start, scheme)) = next_scheme(words, at) {
+        if let Some(found) = web_address_at(words, start, scheme) {
+            return Some(found);
+        }
+        at = start + 1;
+    }
+    None
 }
 
 /// What may be in the name of a host, and in an email address's domain.
@@ -711,13 +862,17 @@ fn in_local_part(character: char) -> bool {
 /// The first email address in `words` from `from` on, with "mailto:" before it where that was
 /// written, and where it leads.
 fn email_address(words: &str, from: usize) -> Option<(Range<usize>, String)> {
-    words.match_indices('@').find_map(|(at, _)| {
-        let start = words[from.min(at)..at]
+    // An "@" before `from` begins no address from there, so only those after it are looked at,
+    // rather than every "@" from the first again for each address.
+    let from = from.min(words.len());
+    words[from..].match_indices('@').find_map(|(at, _)| {
+        let at = from + at;
+        let start = words[from..at]
             .char_indices()
             .rev()
             .take_while(|(_, character)| in_local_part(*character))
             .last()
-            .map(|(start, _)| from.min(at) + start)?;
+            .map(|(start, _)| from + start)?;
         // An address does not begin with a full stop, and one that seems to is none.
         if words[start..at].starts_with('.') {
             return None;
