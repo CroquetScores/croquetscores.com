@@ -35,6 +35,9 @@ const A_NAME: &str = "Sam Someone";
 /// The id the one key a scenario about keys makes is given, so that steps can name it.
 const A_KEY_ID: &str = "api-key/7c9e6679-7425-40de-944b-e07fc1f90ae7";
 const A_KEY_HASH: &str = "the-hash-of-a-key";
+/// The id of a second key, for a scenario about every key an account has.
+const A_SECOND_KEY_ID: &str = "api-key/0f8b2c4d-3e6a-4b7c-9d1e-2a3b4c5d6e7f";
+const A_SECOND_KEY_HASH: &str = "the-hash-of-a-second-key";
 const AN_IMPORTED_HASH: &str = "$old-site$stand-in";
 /// Somebody other than the account, for a scenario that does not say who asked because who did is
 /// not what it is about.
@@ -603,6 +606,28 @@ fn a_key_labelled_was_made(world: &mut Accounts, label: String) {
         occurred_at: world.now().to_iso_string(),
         key_id: A_KEY_ID.to_owned(),
         key_hash: A_KEY_HASH.to_owned(),
+        label,
+        scope: "read-and-write".to_owned(),
+        tournament: None,
+        per_minute: Number::from(60),
+        per_day: Number::from(10_000),
+    });
+    world.push(event);
+}
+
+/// Keeps the account making a second key labelled `label` in the stream, beside the one `a key
+/// labelled` makes.
+///
+/// # Panics
+///
+/// Where the scenario named no account, or no moment.
+#[given(expr = "a second key labelled {string} was made")]
+fn a_second_key_labelled_was_made(world: &mut Accounts, label: String) {
+    let event = Event::ApiKeyCreated(ApiKeyCreated {
+        created_by: world.own_id(),
+        occurred_at: world.now().to_iso_string(),
+        key_id: A_SECOND_KEY_ID.to_owned(),
+        key_hash: A_SECOND_KEY_HASH.to_owned(),
         label,
         scope: "read-and-write".to_owned(),
         tournament: None,
@@ -1942,6 +1967,7 @@ fn the_account_does_not_hold_the_role(world: &mut Accounts, role: String) {
 ///
 /// Where the scenario has no account, or it holds another number.
 #[then(expr = "the account holds {int} key")]
+#[then(expr = "the account holds {int} keys")]
 fn the_account_holds_keys(world: &mut Accounts, count: usize) {
     assert_eq!(world.account().api_keys().len(), count);
 }
@@ -1969,6 +1995,32 @@ fn the_account_holds_no_keys(world: &mut Accounts) {
 #[then("the key is revoked")]
 fn the_key_is_revoked(world: &mut Accounts) {
     assert!(world.key().revoked);
+}
+
+/// Checks that the key is not revoked.
+///
+/// # Panics
+///
+/// As `key` does: where there is no account, or it holds no key made as the one the scenario makes;
+/// or where the key is revoked.
+#[then("the key is not revoked")]
+fn the_key_is_not_revoked(world: &mut Accounts) {
+    assert!(!world.key().revoked);
+}
+
+/// Checks that every key the account has is revoked, and that it has some, so that an account
+/// with none does not pass.
+///
+/// # Panics
+///
+/// Where the scenario has no account, or it holds no keys, or one of them is not revoked.
+#[then("every key the account has is revoked")]
+fn every_key_the_account_has_is_revoked(world: &mut Accounts) {
+    let keys = world.account().api_keys();
+    assert!(!keys.is_empty(), "The account holds no keys.");
+    for key in keys {
+        assert!(key.revoked, "The key {} is not revoked.", key.id);
+    }
 }
 
 /// Checks that the key is allowed `count` requests a minute.

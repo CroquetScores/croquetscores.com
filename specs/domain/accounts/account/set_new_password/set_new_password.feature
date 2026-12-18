@@ -93,3 +93,86 @@ Feature: Setting a new password on an account
       And the account is rebuilt from the stream
       When a new password is set on the account
       Then it is refused for breaking "Account.Forgotten"
+
+  Rule: A new password in place of one the account had revokes every key it has
+
+    A new password chosen in place of the one an account had is its owner
+    making sure that only the new password signs in to it, and a key made
+    before is a way in that the old password stood behind. So every key the
+    account has is revoked with it, recorded after the password, and its
+    maker makes new keys where they still want them. A key revoked already is
+    left as it is.
+
+    Scenario: Setting a new password revokes the account's key
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed as "Sam Someone"
+      And a key labelled "CroquetUniverse" was made
+      And the account is rebuilt from the stream
+      When a new password is set on the account
+      Then the key is revoked
+
+    Scenario: Setting a new password revokes every key the account has
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed as "Sam Someone"
+      And a key labelled "CroquetUniverse" was made
+      And a second key labelled "Scoreboard" was made
+      And the account is rebuilt from the stream
+      When a new password is set on the account
+      Then every key the account has is revoked
+
+    Scenario: Each key revoked is recorded with the password
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed as "Sam Someone"
+      And a key labelled "CroquetUniverse" was made
+      And a second key labelled "Scoreboard" was made
+      And the account is rebuilt from the stream
+      When a new password is set on the account
+      Then it has recorded 3 events
+
+    Scenario: The password is recorded before the keys
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed as "Sam Someone"
+      And a key labelled "CroquetUniverse" was made
+      And the account is rebuilt from the stream
+      When a new password is set on the account
+      Then the first thing it recorded is its password being set
+
+    Scenario: The keys revoked stay in the account's list
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed as "Sam Someone"
+      And a key labelled "CroquetUniverse" was made
+      And a second key labelled "Scoreboard" was made
+      And the account is rebuilt from the stream
+      When a new password is set on the account
+      Then the account holds 2 keys
+
+    Scenario: A key revoked already is not revoked again
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed as "Sam Someone"
+      And a key labelled "CroquetUniverse" was made
+      And the key was revoked
+      And the account is rebuilt from the stream
+      When a new password is set on the account
+      Then it has recorded 1 event
+
+  Rule: A first password, on an account that had none, leaves its keys as they are
+
+    An account confirmed with no password, as one confirmed by signing in with
+    Google is, replaces nothing when it is given one, and its owner has shut
+    nobody out by it.
+
+    Scenario: Setting a first password leaves the account's key unrevoked
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed with no password
+      And a key labelled "CroquetUniverse" was made
+      And the account is rebuilt from the stream
+      When a new password is set on the account
+      Then the key is not revoked
+
+    Scenario: Setting a first password records only the password
+      Given a stream where an account was registered at "someone@example.com"
+      And its email address was confirmed with no password
+      And a key labelled "CroquetUniverse" was made
+      And the account is rebuilt from the stream
+      When a new password is set on the account
+      Then it has recorded 1 event

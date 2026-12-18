@@ -701,6 +701,11 @@ impl Account {
     /// confirmed is refused: it has no password to replace, and giving it one would hand an
     /// account to somebody who never showed they read mail at its address.
     ///
+    /// A password chosen in place of one the account had revokes every key the account has, each
+    /// recorded after the password: the owner is making sure only the new password signs in, and
+    /// a key made before stood behind the old one. A first password, on an account confirmed with
+    /// none, replaces nothing and leaves the keys as they are.
+    ///
     /// # Errors
     ///
     /// `Account.Forgotten` once it is forgotten, and `Account.NotConfirmed` until it is
@@ -715,11 +720,28 @@ impl Account {
         at: ReadOnlyDate,
     ) -> Result<(), AccountError> {
         self.refuse_unless_in_use()?;
+        // Asked before the password is recorded, which gives every account one.
+        let replacing = self.password_hash().is_some();
         self.record(Event::PasswordSet(PasswordSet {
             created_by: self.own_id(),
             occurred_at: at.to_iso_string(),
             password_hash: password_hash.to_owned(),
         }));
+        if replacing {
+            let unrevoked: Vec<String> = self
+                .api_keys()
+                .iter()
+                .filter(|key| !key.revoked)
+                .map(|key| key.id.clone())
+                .collect();
+            for key_id in unrevoked {
+                self.record(Event::ApiKeyRevoked(ApiKeyRevoked {
+                    created_by: self.own_id(),
+                    occurred_at: at.to_iso_string(),
+                    key_id,
+                }));
+            }
+        }
         Ok(())
     }
 
