@@ -85,6 +85,13 @@ jobs:
 
       # What was built for the last deploy, so that a deploy of a few changes builds only those.
       # Every run builds main's own head from main, so the cache is only ever main's code's.
+      # A pull request's run saves its caches under its own ref, which a run on main cannot read,
+      # so the only runs that could save one under this key are runs on main: this workflow and
+      # cache.yml, whose actions are GitHub's own or named by a whole commit. What a run on main
+      # executes is main's reviewed code, which is what is deployed anyway, so a cache only main
+      # could have written is one the deploy can start from. Building from nothing each time would
+      # make every deploy take most of the hour; a third party's action named by a tag that could
+      # be moved, on any workflow that runs on main, would undo this.
       - uses: actions/cache/restore@v4
         id: cache
         with:

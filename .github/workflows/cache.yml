@@ -15,6 +15,11 @@ on:
 env:
   CARGO_INCREMENTAL: 0
 
+# Swatinem/rust-cache is named by a whole commit and not by its tag. A tag can be moved to other
+# code, as tj-actions/changed-files' were in 2025, and this runs on main, where what it saves is
+# what every pull request's run, and the deploy, could start from. The commit is the one v2.9.3
+# names; moving to another is a change to this file, made by reading what changed in it.
+
 # One run at a time, the last: an older one saves nothing the newer will not.
 concurrency:
   group: cache
@@ -36,7 +41,7 @@ jobs:
       - run: rustup show active-toolchain
         working-directory: src
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src -> target
           shared-key: clippy
@@ -67,7 +72,7 @@ jobs:
             ~/.cache/ms-playwright
           key: playwright-rust-${{ hashFiles('src/Cargo.lock') }}
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src -> target
           shared-key: test
