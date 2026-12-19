@@ -247,48 +247,74 @@ Feature: The shape of every page the public side serves
       When the page is drawn
       Then the navigation's first link is "Home"
 
-    Scenario: A reader not signed in is offered the players second
+    Scenario: A reader not signed in is offered this year's tournaments second
       Given a page titled "Players"
       When the page is drawn
-      Then the navigation's second link is "Players"
+      Then the navigation's second link is "Tournaments"
 
-    Scenario: A reader not signed in is offered help third
+    Scenario: A reader not signed in is offered the players third
       Given a page titled "Players"
       When the page is drawn
-      Then the navigation's third link is "Help"
+      Then the navigation's third link is "Players"
+
+    Scenario: A reader not signed in is offered help fourth
+      Given a page titled "Players"
+      When the page is drawn
+      Then the navigation's fourth link is "Help"
 
     Scenario: A reader not signed in is offered nothing else
       Given a page titled "Players"
       When the page is drawn
-      Then the navigation offers 3 links
+      Then the navigation offers 4 links
 
     # The admin shows nothing to a reader who is not signed in, so it is
     # offered only to one who is.
-    Scenario: A reader signed in is offered the admin fourth
+    Scenario: A reader signed in is offered the admin fifth
       Given a page titled "Players"
       And the reader is signed in
       When the page is drawn
-      Then the navigation's fourth link is "Admin"
+      Then the navigation's fifth link is "Admin"
 
     Scenario: A reader signed in is offered nothing else
       Given a page titled "Players"
       And the reader is signed in
       When the page is drawn
-      Then the navigation offers 4 links
+      Then the navigation offers 5 links
 
     Scenario Outline: Each link leads where it says
       Given a page titled "Players"
+      And this year is 2026
       And the reader is signed in
       When the page is drawn
       Then the navigation's link "<words>" leads to "<address>"
 
       Examples:
-        | words   | address  |
-        | Home    | /        |
-        | Players | /players |
-        | Help    | /help    |
-        | Admin   | /admin/  |
+        | words       | address  |
+        | Home        | /        |
+        | Tournaments | /2026    |
+        | Players     | /players |
+        | Help        | /help    |
+        | Admin       | /admin/  |
 
+    Scenario: This year's tournaments are the year the page is drawn in
+      Given a page titled "Players"
+      And this year is 2027
+      When the page is drawn
+      Then the navigation's link "Tournaments" leads to "/2027"
+
+    Scenario: This year's tournaments are marked on this year's page
+      Given a page titled "2026"
+      And this year is 2026
+      And the page is "/2026" in the navigation
+      When the page is drawn
+      Then the navigation marks "Tournaments" as the page being read
+
+    Scenario: This year's tournaments are not marked on another year's page
+      Given a page titled "2025"
+      And this year is 2026
+      And the page is "/2025" in the navigation
+      When the page is drawn
+      Then the navigation does not mark "Tournaments" as the page being read
     # Its word stays in the link, hidden from the eye, so that a screen reader
     # still says it.
     Scenario: The way home is drawn as a house
@@ -318,7 +344,7 @@ Feature: The shape of every page the public side serves
       Given a page titled "Spieler"
       And the page is in German
       When the page is drawn
-      Then the navigation's third link is "Hilfe"
+      Then the navigation's fourth link is "Hilfe"
 
   Rule: The header has the site's search, which holds what was searched for
 

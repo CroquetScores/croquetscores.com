@@ -6,8 +6,9 @@ Feature: Finding your way around the public site
   been given no scripting at all, which is what makes the claim a test rather
   than an intention.
 
-  The primary navigation holds the way home, the way to the players, which is
-  a search for them (`website_players.feature`), and the way to help, and for a
+  The primary navigation holds the way home, the way to this year's
+  tournaments, the way to the players, which is a search for them
+  (`website_players.feature`), and the way to help, and for a
   reader who is signed in, the way to the admin, which shows nothing to
   anybody else (`tournaments.feature`): offering it to a reader who is not
   signed in would only send them to sign in. Everything to do with an account
@@ -68,11 +69,14 @@ Feature: Finding your way around the public site
     pinned bar as well, beside the button, and stays in sight as the page
     scrolls, as the site's name does. The tournament's name is not in that bar
     but on the strip beneath it, which scrolls away (`layout.feature`), so the
-    bar is the site's name, the house and the button whatever page is open.
+    bar is the site's name, the house, this year's tournaments (below) and the
+    button whatever page is open.
 
     It is a house and not the word "Tournaments", because the house is how the
     site already draws the way home and what the help tells a reader to press,
-    and a word leading to the home page would be a second name for it. It is
+    and a word leading to the home page would be a second name for it. The word
+    "Tournaments" beside it is not that: it leads to this year's page, which is
+    somewhere else, and not home. It is
     named "Home" for a reader who cannot see it, as the house among the links
     is. It stays among the links in the menu too, so that the menu offers the
     same links at every width. Where the links are in the open the house is
@@ -99,10 +103,10 @@ Feature: Finding your way around the public site
       When the home page is opened
       Then the house in the bar is not visible
 
-    Scenario: The house in the bar is beside the menu button
+    Scenario: The house in the bar is beside this year's tournaments
       Given a viewport 375 pixels wide
       When the home page is opened
-      Then the house in the bar is just before the menu button
+      Then the house in the bar is just before the Tournaments link in the bar
 
     Scenario: The house in the bar leads home
       Given a viewport 375 pixels wide
@@ -175,6 +179,148 @@ Feature: Finding your way around the public site
       And the home page is open
       When the menu button is pressed
       Then the link "Home" is visible
+
+  Rule: Where the links are behind the button, this year's tournaments are beside the house
+
+    The house leads to the home page, which lists only what is being played
+    now or starts soon (`home.feature`). A reader on a phone after a tournament
+    further off, or one long finished, goes to its year, and the way there was
+    on the home page alone, a scroll down it. So the word "Tournaments" is in
+    the bar between the house and the button, leading to this year's page,
+    which lists the year's tournaments month by month (`year.feature`), and is
+    one press away from every page.
+
+    It is among the links too, just after the house, for every reader, so that
+    the menu offers the same links at every width, and a reader on a wide
+    screen has it in the open. In the bar it is shown only where the links are
+    behind the button, as the house is, so that a screen reader does not meet
+    it twice.
+
+    This year is the year by the server's clock in UTC, as the home page's
+    "All tournaments in" this year works it out and as a tournament's address
+    has it. On the first of January a reader east of Greenwich is sent to last
+    year's page until UTC reaches the new year, as the home page already does.
+    A year with no tournaments still has a page, which says so, so the link
+    always leads somewhere. It is marked as the page being read on this year's
+    page alone: another year's page, and a sport's page within this year, are
+    pages of their own.
+
+    Scenario: On a narrow screen the Tournaments link is in the bar
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the Tournaments link in the bar is visible
+
+    Scenario: On a tablet held upright the Tournaments link is in the bar
+      Given a viewport 768 pixels wide and 1024 pixels tall
+      When the home page is opened
+      Then the Tournaments link in the bar is visible
+
+    Scenario: On a wide screen the Tournaments link is not in the bar
+      Given a viewport 1200 pixels wide
+      When the home page is opened
+      Then the Tournaments link in the bar is not visible
+
+    Scenario: On a tablet held sideways the Tournaments link is not in the bar
+      Given a viewport 1024 pixels wide and 768 pixels tall
+      When the home page is opened
+      Then the Tournaments link in the bar is not visible
+
+    Scenario: The Tournaments link in the bar is beside the menu button
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the Tournaments link in the bar is just before the menu button
+
+    Scenario: The Tournaments link in the bar leads to this year's page
+      Given a viewport 375 pixels wide
+      And the server's clock reads "2026-10-03T10:00:00Z"
+      When the home page is opened
+      Then the Tournaments link in the bar leads to "/2026"
+
+    Scenario: This year is the year in UTC
+      Given a viewport 375 pixels wide
+      And the server's clock reads "2027-01-01T00:30:00Z"
+      When the home page is opened
+      Then the Tournaments link in the bar leads to "/2027"
+
+    Scenario: The Tournaments link in the bar is a word
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the Tournaments link in the bar says "Tournaments"
+
+    Scenario: The Tournaments link in the bar is in the reader's language
+      Given a viewport 375 pixels wide
+      And a browser that asks for "en-XA"
+      When the home page is opened
+      Then the Tournaments link in the bar is in the test locale
+
+    Scenario: The Tournaments link in the bar is tall enough to be pressed by a thumb
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the Tournaments link in the bar is at least 44 pixels tall
+
+    Scenario: The Tournaments link in the bar is wide enough to be pressed by a thumb
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the Tournaments link in the bar is at least 44 pixels wide
+
+    Scenario: The Tournaments link in the bar is marked on this year's page
+      Given a viewport 375 pixels wide
+      And the server's clock reads "2026-10-03T10:00:00Z"
+      When the page at "/2026" is opened
+      Then the Tournaments link in the bar is marked as the page being read
+
+    Scenario: The Tournaments link in the bar is not marked on the home page
+      Given a viewport 375 pixels wide
+      When the home page is opened
+      Then the Tournaments link in the bar is not marked as the page being read
+
+    Scenario: The Tournaments link in the bar is not marked on last year's page
+      Given a viewport 375 pixels wide
+      And the server's clock reads "2026-10-03T10:00:00Z"
+      When the page at "/2025" is opened
+      Then the Tournaments link in the bar is not marked as the page being read
+
+    Scenario: The Tournaments link in the bar is not marked on a sport's page in this year
+      Given a viewport 375 pixels wide
+      And the server's clock reads "2026-10-03T10:00:00Z"
+      When the page at "/2026/ac" is opened
+      Then the Tournaments link in the bar is not marked as the page being read
+
+    # Welsh's word is the longest of the site's languages.
+    Scenario: On the narrowest phone, with the longest word, the button stays in sight
+      Given a viewport 320 pixels wide
+      And a browser that asks for "cy"
+      When the home page is opened
+      Then the menu button ends within the window
+
+    Scenario: On the narrowest phone, with the longest word, the bar stays on one line
+      Given a viewport 320 pixels wide
+      And a browser that asks for "cy"
+      When the home page is opened
+      Then the Tournaments link in the bar is level with the menu button
+
+    Scenario: The Tournaments link in the bar stays in sight as the page scrolls
+      Given a viewport 390 pixels wide and 600 pixels high
+      And a site served as "croquetscores.com"
+      And the server's clock reads "2026-10-03T10:00:00Z"
+      And "organiser@example.com" has an account, confirmed
+      And "organiser@example.com" has created the tournament "Spring Open"
+      And "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the page at "/2026/ac/spring-open" is open
+      When the page is scrolled to its bottom
+      Then the Tournaments link in the bar is in sight
+
+    Scenario: On a wide screen the Tournaments link is among the links
+      Given a viewport 1200 pixels wide
+      When the home page is opened
+      Then the link "Tournaments" is visible
+
+    Scenario: The menu offers this year's tournaments too
+      Given a viewport 375 pixels wide
+      And the home page is open
+      When the menu button is pressed
+      Then the link "Tournaments" is visible
 
   Rule: A browser that hides a closed menu's contents is not left without links
 
@@ -313,23 +459,29 @@ Feature: Finding your way around the public site
       When the home page is opened
       Then the link "Home" is drawn as a picture
 
-    Scenario: A reader not signed in is offered the players second
+    Scenario: A reader not signed in is offered this year's tournaments second
       Given a viewport 1200 pixels wide
       And nobody is signed in
       When the home page is opened
-      Then the second link in the navigation is "Players"
+      Then the second link in the navigation is "Tournaments"
 
-    Scenario: A reader not signed in is offered help third
+    Scenario: A reader not signed in is offered the players third
       Given a viewport 1200 pixels wide
       And nobody is signed in
       When the home page is opened
-      Then the third link in the navigation is "Help"
+      Then the third link in the navigation is "Players"
+
+    Scenario: A reader not signed in is offered help fourth
+      Given a viewport 1200 pixels wide
+      And nobody is signed in
+      When the home page is opened
+      Then the fourth link in the navigation is "Help"
 
     Scenario: A reader not signed in is offered nothing else
       Given a viewport 1200 pixels wide
       And nobody is signed in
       When the home page is opened
-      Then the navigation holds 3 links
+      Then the navigation holds 4 links
 
     Scenario: A reader signed in is offered the way home first
       Given a viewport 1200 pixels wide
@@ -337,43 +489,50 @@ Feature: Finding your way around the public site
       When the home page is opened
       Then the first link in the navigation is "Home"
 
-    Scenario: A reader signed in is offered the players second
+    Scenario: A reader signed in is offered this year's tournaments second
       Given a viewport 1200 pixels wide
       And a reader signed in as "someone@example.com"
       When the home page is opened
-      Then the second link in the navigation is "Players"
+      Then the second link in the navigation is "Tournaments"
 
-    Scenario: A reader signed in is offered help third
+    Scenario: A reader signed in is offered the players third
       Given a viewport 1200 pixels wide
       And a reader signed in as "someone@example.com"
       When the home page is opened
-      Then the third link in the navigation is "Help"
+      Then the third link in the navigation is "Players"
 
-    Scenario: A reader signed in is offered the admin fourth
+    Scenario: A reader signed in is offered help fourth
       Given a viewport 1200 pixels wide
       And a reader signed in as "someone@example.com"
       When the home page is opened
-      Then the fourth link in the navigation is "Admin"
+      Then the fourth link in the navigation is "Help"
+
+    Scenario: A reader signed in is offered the admin fifth
+      Given a viewport 1200 pixels wide
+      And a reader signed in as "someone@example.com"
+      When the home page is opened
+      Then the fifth link in the navigation is "Admin"
 
     Scenario: A reader signed in is offered nothing else
       Given a viewport 1200 pixels wide
       And a reader signed in as "someone@example.com"
       When the home page is opened
-      Then the navigation holds 4 links
+      Then the navigation holds 5 links
 
     Scenario Outline: Each link leads where it says
       Given a viewport 1200 pixels wide
+      And the server's clock reads "2026-10-03T10:00:00Z"
       And a reader signed in as "someone@example.com"
       When the home page is opened
       Then the link "<link>" leads to "<address>"
 
       Examples:
-        | link  | address |
-        | Home    | /         |
-        | Players | /players  |
-        | Help    | /help     |
-        | Admin   | /admin/   |
-
+        | link        | address  |
+        | Home        | /        |
+        | Tournaments | /2026    |
+        | Players     | /players |
+        | Help        | /help    |
+        | Admin       | /admin/  |
     Scenario: The account menu still ends the header for a reader not signed in
       Given a viewport 1200 pixels wide
       And nobody is signed in

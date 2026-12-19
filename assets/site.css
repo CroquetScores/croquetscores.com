@@ -844,15 +844,17 @@ body > .site-footer {
 /* The way home beside the menu button, for where the links are behind it
    (layout.rs). Not shown where the links are in the open, where the house is
    first among them, so that a screen reader does not meet two ways home. */
-.site-home {
+.site-home,
+.site-tournaments {
   display: none;
 }
 
 @media not ((min-width: 40rem) and (orientation: landscape)) {
   /* Pressed with a thumb, as the button beside it is, so at least 44 pixels
      each way. The space the bar spreads is taken before the house rather than
-     before the menu, so that the house and the button stand together at the
-     end of the bar rather than the house alone in the middle of it. */
+     before the menu, so that the house, this year's tournaments and the button
+     stand together at the end of the bar rather than the house alone in the
+     middle of it. */
   .site-home {
     display: flex;
     align-items: center;
@@ -864,7 +866,24 @@ body > .site-footer {
     color: var(--accent-ink);
   }
 
-  .site-bar-inner > .site-home + .menu {
+  /* This year's tournaments, between the house and the button, as a word
+     (layout.rs). Pressed with a thumb too. Its word is never broken across
+     lines, nor squeezed: the site's name, which can wrap, gives way to it. */
+  .site-tournaments {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-1);
+    color: var(--accent-ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-bar-inner > .site-tournaments + .menu {
     margin-inline-start: 0;
   }
 
@@ -872,18 +891,27 @@ body > .site-footer {
      narrow, rather than the bar wrapping: a button wrapped onto a line of its
      own would stand at the start of it, away from the house, and open its
      panel off the left of the screen. Nothing else is in the bar here, the
-     search and the account being behind the button. */
+     search and the account being behind the button. The gap is narrower than
+     the open bar's, so that on the narrowest phone the site's name, the house,
+     the longest word for this year's tournaments (Welsh's) and the button fit
+     in its width; the house and the button are wider than what they draw, so
+     they do not crowd each other. */
   .site-bar-inner {
     flex-wrap: nowrap;
+    gap: var(--space-2);
   }
 
   .site-home:hover,
-  .site-home:focus-visible {
+  .site-home:focus-visible,
+  .site-tournaments:hover,
+  .site-tournaments:focus-visible {
     background: var(--accent-strong);
   }
 
-  /* Marked as the house among the links is, on the home page. */
-  .site-home[aria-current="page"] {
+  /* Marked as the links among the menu's are, the house on the home page and
+     the word on this year's. */
+  .site-home[aria-current="page"],
+  .site-tournaments[aria-current="page"] {
     background: var(--current);
     color: var(--current-ink);
   }

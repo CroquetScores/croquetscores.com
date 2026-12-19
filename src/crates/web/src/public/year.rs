@@ -218,7 +218,10 @@ pub(crate) async fn year_page(
     let page = Page {
         title: &title,
         description: Some(&heading),
-        current_path: None,
+        // The page's own path, which the navigation's "Tournaments" leads to only on this year's
+        // page without a sport: another year's, and a sport's within this year, are pages of
+        // their own and are not marked (navigation.feature).
+        current_path: Some(&path),
         path: address
             .path_and_query()
             .map_or(path.as_str(), |written| written.as_str()),

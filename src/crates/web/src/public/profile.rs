@@ -175,6 +175,7 @@ async fn shown(
             secondary: None,
             styles: None,
             current_path: Some(PROFILE_PATH),
+            this_year: crate::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

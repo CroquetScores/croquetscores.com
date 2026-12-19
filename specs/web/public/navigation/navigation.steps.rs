@@ -314,9 +314,9 @@ async fn offered(world: &WebWorld) -> Vec<String> {
         .unwrap_or_else(|failure| panic!("The navigation could not be read: {failure}"))
 }
 
-#[then(regex = r#"^the (first|second|third|fourth) link in the navigation is "([^"]*)"$"#)]
+#[then(regex = r#"^the (first|second|third|fourth|fifth) link in the navigation is "([^"]*)"$"#)]
 async fn the_link_in_the_navigation_is(world: &mut WebWorld, which: String, label: String) {
-    let at = ["first", "second", "third", "fourth"]
+    let at = ["first", "second", "third", "fourth", "fifth"]
         .iter()
         .position(|&each| each == which)
         .expect("a place");
@@ -476,33 +476,50 @@ async fn the_house_in_the_bar_is_not_visible(world: &mut WebWorld) {
     );
 }
 
-// On the button's line, ending where the gap between the bar's items begins, which is no more
-// than the 24 pixels allowed here: a house left in the middle of the bar, or wrapped onto a line
-// of its own, is neither.
-#[then("the house in the bar is just before the menu button")]
-async fn the_house_in_the_bar_is_just_before_the_menu_button(world: &mut WebWorld) {
-    let house = house_in_bar_measured(world).await;
-    let button = found(world, MENU_BUTTON)
+async fn measured(world: &WebWorld, selector: &str, what: &str) -> BoundingBox {
+    found(world, selector)
+        .first()
         .bounding_box()
         .await
-        .unwrap_or_else(|failure| panic!("The menu button could not be measured: {failure}"))
-        .unwrap_or_else(|| panic!("The menu button has no box to measure."));
-    let middle = house.y + house.height / 2.0;
+        .unwrap_or_else(|failure| panic!("{what} could not be measured: {failure}"))
+        .unwrap_or_else(|| panic!("{what} has no box to measure."))
+}
+
+// On the same line as `after`, and ending where the gap between the bar's items begins, which is
+// no more than the 24 pixels allowed here: an item left in the middle of the bar, or wrapped onto
+// a line of its own, is neither.
+async fn just_before(
+    world: &WebWorld,
+    (first, first_is): (&str, &str),
+    (after, after_is): (&str, &str),
+) {
+    let before = measured(world, first, first_is).await;
+    let next = measured(world, after, after_is).await;
+    let middle = before.y + before.height / 2.0;
     assert!(
-        middle >= button.y && middle <= button.y + button.height,
-        "The house's middle is {} pixels down, and the button runs from {} to {}.",
+        middle >= next.y && middle <= next.y + next.height,
+        "{first_is}'s middle is {} pixels down, and {after_is} runs from {} to {}.",
         middle.round(),
-        button.y.round(),
-        (button.y + button.height).round()
+        next.y.round(),
+        (next.y + next.height).round()
     );
-    let between = button.x - (house.x + house.width);
+    let between = next.x - (before.x + before.width);
     assert!(
         (0.0..=24.0).contains(&between),
-        "The house ends {} pixels before the button.",
+        "{first_is} ends {} pixels before {after_is}.",
         between.round()
     );
 }
 
+#[then("the house in the bar is just before the Tournaments link in the bar")]
+async fn the_house_in_the_bar_is_just_before_the_tournaments_link(world: &mut WebWorld) {
+    just_before(
+        world,
+        (HOUSE_IN_BAR, "The house in the bar"),
+        (TOURNAMENTS_IN_BAR, "the Tournaments link in the bar"),
+    )
+    .await;
+}
 #[then(expr = "the house in the bar leads to {string}")]
 async fn the_house_in_the_bar_leads_to(world: &mut WebWorld, address: String) {
     assert_eq!(
@@ -576,12 +593,12 @@ async fn the_house_in_the_bar_is_not_marked_as_the_page_being_read(world: &mut W
     );
 }
 
-// In sight is the house being what the browser finds at its middle, within the window: one that
+// In sight is the item being what the browser finds at its middle, within the window: one that
 // had scrolled away with the page would be above the window's top, and one that something else
 // was drawn over would not be the reader's to see.
-#[then("the house in the bar is in sight")]
-async fn the_house_in_the_bar_is_in_sight(world: &mut WebWorld) {
-    let in_sight: bool = found(world, HOUSE_IN_BAR)
+async fn in_sight(world: &WebWorld, selector: &str, what: &str) -> bool {
+    found(world, selector)
+        .first()
         .evaluate(
             "(element) => { const box = element.getBoundingClientRect(); \
              const x = box.left + box.width / 2; const y = box.top + box.height / 2; \
@@ -591,10 +608,172 @@ async fn the_house_in_the_bar_is_in_sight(world: &mut WebWorld) {
             None::<()>,
         )
         .await
-        .unwrap_or_else(|failure| panic!("The house in the bar could not be found: {failure}"));
-    assert!(in_sight, "The house in the bar is out of sight.");
+        .unwrap_or_else(|failure| panic!("{what} could not be found: {failure}"))
 }
 
+#[then("the house in the bar is in sight")]
+async fn the_house_in_the_bar_is_in_sight(world: &mut WebWorld) {
+    assert!(
+        in_sight(world, HOUSE_IN_BAR, "The house in the bar").await,
+        "The house in the bar is out of sight."
+    );
+}
+
+// This year's tournaments in the bar ---------------------------------------------------------
+
+// Found by the class the header gives it, as the house is, and not by its word, which the link
+// among the links has too.
+const TOURNAMENTS_IN_BAR: &str = "header .site-tournaments";
+const TOURNAMENTS_IN_BAR_IS: &str = "The Tournaments link in the bar";
+
+async fn tournaments_in_bar_says(world: &WebWorld) -> String {
+    found(world, TOURNAMENTS_IN_BAR)
+        .first()
+        .text_content()
+        .await
+        .unwrap_or_else(|failure| {
+            panic!("The Tournaments link in the bar could not be read: {failure}")
+        })
+        .unwrap_or_default()
+        .trim()
+        .to_owned()
+}
+
+#[then("the Tournaments link in the bar is visible")]
+async fn the_tournaments_link_in_the_bar_is_visible(world: &mut WebWorld) {
+    assert!(
+        is_visible(world, TOURNAMENTS_IN_BAR).await,
+        "The Tournaments link in the bar is not visible."
+    );
+}
+
+// There and hidden, as the house is asked of.
+#[then("the Tournaments link in the bar is not visible")]
+async fn the_tournaments_link_in_the_bar_is_not_visible(world: &mut WebWorld) {
+    assert_eq!(
+        count_of(
+            &found(world, TOURNAMENTS_IN_BAR),
+            "The page could not be read"
+        )
+        .await,
+        1,
+        "The header has no Tournaments link in the bar."
+    );
+    assert!(
+        !is_visible(world, TOURNAMENTS_IN_BAR).await,
+        "The Tournaments link in the bar is visible."
+    );
+}
+
+#[then("the Tournaments link in the bar is just before the menu button")]
+async fn the_tournaments_link_in_the_bar_is_just_before_the_menu_button(world: &mut WebWorld) {
+    just_before(
+        world,
+        (TOURNAMENTS_IN_BAR, TOURNAMENTS_IN_BAR_IS),
+        (MENU_BUTTON, "the menu button"),
+    )
+    .await;
+}
+
+#[then(expr = "the Tournaments link in the bar leads to {string}")]
+async fn the_tournaments_link_in_the_bar_leads_to(world: &mut WebWorld, address: String) {
+    assert_eq!(
+        attribute_of(world, TOURNAMENTS_IN_BAR, "href").await,
+        Some(address)
+    );
+}
+
+#[then(expr = "the Tournaments link in the bar says {string}")]
+async fn the_tournaments_link_in_the_bar_says(world: &mut WebWorld, words: String) {
+    assert_eq!(tournaments_in_bar_says(world).await, words);
+}
+
+#[then("the Tournaments link in the bar is in the test locale")]
+async fn the_tournaments_link_in_the_bar_is_in_the_test_locale(world: &mut WebWorld) {
+    let says = tournaments_in_bar_says(world).await;
+    assert!(
+        says.starts_with(OPENS) && says.ends_with(CLOSES),
+        "The Tournaments link in the bar says {says}."
+    );
+}
+
+#[then(expr = "the Tournaments link in the bar is at least {int} pixels tall")]
+async fn the_tournaments_link_in_the_bar_is_at_least_pixels_tall(
+    world: &mut WebWorld,
+    height: u32,
+) {
+    let size = measured(world, TOURNAMENTS_IN_BAR, TOURNAMENTS_IN_BAR_IS).await;
+    assert!(
+        size.height >= f64::from(height),
+        "The Tournaments link in the bar is {} pixels tall, and wanted {height}.",
+        size.height.round()
+    );
+}
+
+#[then(expr = "the Tournaments link in the bar is at least {int} pixels wide")]
+async fn the_tournaments_link_in_the_bar_is_at_least_pixels_wide(world: &mut WebWorld, width: u32) {
+    let size = measured(world, TOURNAMENTS_IN_BAR, TOURNAMENTS_IN_BAR_IS).await;
+    assert!(
+        size.width >= f64::from(width),
+        "The Tournaments link in the bar is {} pixels wide, and wanted {width}.",
+        size.width.round()
+    );
+}
+
+#[then("the Tournaments link in the bar is marked as the page being read")]
+async fn the_tournaments_link_in_the_bar_is_marked(world: &mut WebWorld) {
+    assert_eq!(
+        attribute_of(world, TOURNAMENTS_IN_BAR, "aria-current")
+            .await
+            .as_deref(),
+        Some("page")
+    );
+}
+
+#[then("the Tournaments link in the bar is not marked as the page being read")]
+async fn the_tournaments_link_in_the_bar_is_not_marked(world: &mut WebWorld) {
+    assert_eq!(
+        attribute_of(world, TOURNAMENTS_IN_BAR, "aria-current").await,
+        None
+    );
+}
+
+// Its middle within the button's height: a bar that had wrapped would have put it on a line above
+// or below the button's.
+#[then("the Tournaments link in the bar is level with the menu button")]
+async fn the_tournaments_link_in_the_bar_is_level_with_the_menu_button(world: &mut WebWorld) {
+    let link = measured(world, TOURNAMENTS_IN_BAR, TOURNAMENTS_IN_BAR_IS).await;
+    let button = measured(world, MENU_BUTTON, "The menu button").await;
+    let middle = link.y + link.height / 2.0;
+    assert!(
+        middle >= button.y && middle <= button.y + button.height,
+        "The Tournaments link's middle is {} pixels down, and the button runs from {} to {}.",
+        middle.round(),
+        button.y.round(),
+        (button.y + button.height).round()
+    );
+}
+
+#[then("the Tournaments link in the bar is in sight")]
+async fn the_tournaments_link_in_the_bar_is_in_sight(world: &mut WebWorld) {
+    assert!(
+        in_sight(world, TOURNAMENTS_IN_BAR, TOURNAMENTS_IN_BAR_IS).await,
+        "The Tournaments link in the bar is out of sight."
+    );
+}
+
+// Its right edge within the window's width: a bar pushed wider than the window by what is in it
+// takes the button off the side.
+#[then("the menu button ends within the window")]
+async fn the_menu_button_ends_within_the_window(world: &mut WebWorld) {
+    let button = measured(world, MENU_BUTTON, "The menu button").await;
+    let width: f64 = evaluated(world, "document.documentElement.clientWidth").await;
+    assert!(
+        button.x + button.width <= width,
+        "The menu button ends at {} pixels, and the window is {width} wide.",
+        (button.x + button.width).round()
+    );
+}
 // The account, behind the button -------------------------------------------------------------
 
 // The group is found by its own class and not by "nav" or "ul", which the navigation beside it is

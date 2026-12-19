@@ -28,6 +28,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("navigation.menu", "Dewislen"),
     ("navigation.label", "Prif"),
     ("navigation.home", "Hafan"),
+    ("navigation.tournaments", "Twrnameintiau"),
     ("navigation.help", "Cymorth"),
     ("navigation.admin", "Gweinyddu"),
     ("sections.label", "Adrannau"),
