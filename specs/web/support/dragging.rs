@@ -51,9 +51,12 @@ async fn middle_of(found: &Locator, what: &str) -> (f64, f64) {
 /// Where a drag of `row` onto `onto` begins and ends: on the row's handle, and as far down or up
 /// as the middle of `onto` is from the middle of the row, so that the row's middle comes to rest
 /// on the other's, which is letting it go there. The page is scrolled first so that the way the
-/// pointer goes is in the middle of the window, since a pointer is only ever in the window, and
-/// one held near its edge scrolls the page: two rows can be further apart than the window is
-/// tall, as on a narrow screen, where the pointer's way is not.
+/// pointer goes is in the middle of the window below the pinned bar, since a pointer is only ever
+/// in the window, and one held near its edge scrolls the page: two rows can be further apart than
+/// the window is tall, as on a narrow screen, where the pointer's way is not. Below the bar,
+/// because a handle under it is pressed on the bar and not on the row: where the site's name
+/// wraps, the bar is a line taller, and the middle of the whole window left the first row's handle
+/// under it.
 pub async fn drag_path(world: &WebWorld, row: &Locator, onto: &Locator) -> ((f64, f64), f64) {
     settled(world).await;
     let (_, pressed) = middle_of(&handle_in(row), "The handle").await;
@@ -63,7 +66,7 @@ pub async fn drag_path(world: &WebWorld, row: &Locator, onto: &Locator) -> ((f64
     world
         .page()
         .evaluate_expression(&format!(
-            "window.scrollBy(0, {middle} - window.innerHeight / 2)"
+            "window.scrollBy(0, {middle} - (document.querySelector('header.site-bar').getBoundingClientRect().bottom + window.innerHeight) / 2)"
         ))
         .await
         .unwrap_or_else(|failure| panic!("The page could not be scrolled: {failure}"));

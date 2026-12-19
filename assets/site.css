@@ -901,6 +901,18 @@ body > .site-footer {
     gap: var(--space-2);
   }
 
+  /* The site's name gives way to the rest of the bar, inside a word where its
+     words alone do not, since everything else in the bar is a target that a
+     thumb needs whole. Without this a flex item is no narrower than its longest
+     word, and whether the bar then fit depended on the font: Inter left a pixel
+     to spare on the narrowest phone in Welsh, and DejaVu Sans, on a machine
+     without Inter, ran the bar 15 pixels past the window, and past it again
+     wherever the reader had made the text larger. */
+  .site-bar-inner > .site-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .site-home:hover,
   .site-home:focus-visible,
   .site-tournaments:hover,
