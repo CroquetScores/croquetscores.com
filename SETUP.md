@@ -491,7 +491,7 @@ The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-ch
 - `test` and `test:changed`: the scenarios of the tooling (§8). `test:rust`: every feature of the site's. `test:routes`: the check that every route was asked (§8.3).
 - `typecheck`, `lint` and `format`: §9.
 
-On the server there is no Rust, and the programs a deploy brought are run by their own names from `src/target/release` (`docs/website/deploying.md` §1).
+On the server there is no Rust, so there the script builds nothing and runs the program a deploy brought into `src/target/release` instead. It knows them by the file `commit` beside them, which only a deploy brings, so that a developer's own `cargo build --release` is never run in place of a build of the code in front of them, and it refuses programs of another commit than the one checked out. Where there is neither cargo nor a deploy's programs, it says so, and gives the program's own name to run instead (`specs/infrastructure/scripts/rust-program.feature`, `docs/website/deploying.md` §1).
 
 ---
 
