@@ -565,6 +565,8 @@ A shard that fails does not stop the others, so that a run names every scenario 
 
 `.github/workflows/browser.yml` runs every `@browser` scenario of `specs/web` on request, in one job, and `.github/workflows/deploy.yml` builds the programs the server runs and deploys them (`docs/website/deploying.md` §8). Both are started by hand.
 
+`.github/workflows/audit.yml` runs `cargo audit` over `src/Cargo.lock` on every pull request, every day on `main`, and on request. It fails on any advisory of a vulnerability that RustSec has published about a dependency, whatever its severity, since many carry none; a crate that is only unmaintained, unsound or yanked is reported without failing it. An advisory that does not reach the site is ignored in `src/.cargo/audit.toml`, with the reason beside it. cargo-audit is installed at a fixed version, as the third-party actions are named by a whole commit, since it runs on `main`. Dependabot (`.github/dependabot.yml`) is what moves the dependencies on; this is what says when one has to be.
+
 `.github/workflows/delete-closed-pr-caches.yml` runs when a pull request is closed, merged or not, and on request. It deletes the caches of every closed pull request, which no other run can read.
 
 Nothing is kept of a run but what GitHub shows of it: a failing scenario is read off the log of the shard it failed in, and run again locally.
