@@ -274,6 +274,30 @@ fn is_answered_as_withdrawable(world: &mut Accounts, winner: String, loser: Stri
     assert_eq!(game.withdrawable, can == "can");
 }
 
+/// Checks the game of `winner` beating `loser` is answered as one whose players can be changed, or
+/// not, as `can` says.
+///
+/// # Panics
+///
+/// Where nothing has been listed yet, listing was refused, no game of `winner` beating `loser` was
+/// answered, or it is answered the other way.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(
+    regex = r#"^the game of "([^"]*)" beating "([^"]*)" is answered as one whose players (can|cannot) be changed$"#
+)]
+fn is_answered_as_players_changeable(
+    world: &mut Accounts,
+    winner: String,
+    loser: String,
+    can: String,
+) {
+    let game = world.game_answered(&winner, &loser);
+    assert_eq!(game.players_changeable, can == "can");
+}
+
 /// Checks the game of `winner` beating `loser` is answered with the player on `side` playing for
 /// the team `team`.
 ///

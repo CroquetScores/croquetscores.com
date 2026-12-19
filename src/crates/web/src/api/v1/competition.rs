@@ -7,14 +7,17 @@
 //! are answered at `.../games`, `.../players` and `.../standings` by the same steps
 //! ([`answering`]). Entering a player at `.../players` is `competition_players.rs`.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Extension;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
-use axum::http::StatusCode;
+use axum::http::header::VARY;
+use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::operations::competitions::games_of_competition::GamesOfCompetition as GamesAsListed;
 use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::{
     CompetitionOfTournamentForApps, CompetitionToTell,
 };
@@ -36,11 +39,15 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::api::v1::api_key::refuse_key;
-use crate::api::v1::conditional::{marked, object, or_null, send_conditionally_by_date, text};
+use crate::api::v1::conditional::{
+    marked, object, or_null, send_conditionally, send_conditionally_by_date, text,
+};
 use crate::api::v1::hrefs::{competition_href, games_href, players_href, standings_href, uri_of};
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted};
+use crate::api::v1::writer::writer_of;
 use crate::api::v1::{admitted, refusal, with_headers};
 use crate::errors::Failed;
+use crate::reader::reader_of;
 use crate::site::website_of;
 
 /// The tournament and the competition an address names, each by the part of its id after its kind.
@@ -123,6 +130,46 @@ pub async fn answering<Q: Query>(
     asked: impl FnOnce(Asking) -> Q,
     said: impl FnOnce(&Q::Answer, &Named) -> (String, ReadOnlyDate),
 ) -> Response {
+    answering_as(
+        mediator,
+        allowances,
+        ids,
+        request,
+        operation,
+        asked,
+        false,
+        async |read: Q::Answer, named: Named, _| Ok(said(&read, &named)),
+    )
+    .await
+}
+
+/// A read of a competition as [`answering`] makes it, but with what was read said by `said` once
+/// it has asked something more of the application, and given the account the caller could change
+/// the tournament as, where there is one, as a change would find it (`writer_of`). What `said`
+/// answers in place of the read, where it fails, is answered as it is.
+///
+/// Where `by_caller` says what is said may depend on who asks, the answer says it differs by the
+/// key and the session, and a caller who sent either is answered not modified by its mark alone:
+/// the date says only when the competition changed, and a key made, or a scorer named, since an
+/// app's copy was made would otherwise be answered not modified with that copy.
+///
+/// # Panics
+///
+/// As [`answering`] does.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each is a thing the read is told, as `answering` takes them"
+)]
+pub async fn answering_as<Q: Query>(
+    mediator: &Mediator,
+    allowances: &Allowances,
+    ids: Result<Path<(String, String)>, PathRejection>,
+    request: Request,
+    operation: &str,
+    asked: impl FnOnce(Asking) -> Q,
+    by_caller: bool,
+    said: impl AsyncFnOnce(Q::Answer, Named, Option<String>) -> Result<(String, ReadOnlyDate), Response>,
+) -> Response {
     let (mut parts, _) = request.into_parts();
     let Counted { caller, headers } =
         match admitted(mediator, allowances, &mut parts, Asks::Read).await {
@@ -159,6 +206,10 @@ pub async fn answering<Q: Query>(
             &headers,
         );
     }
+    // A read is answered to whoever asks, so a caller who could not change the tournament is not
+    // refused here but only told less.
+    let writer = writer_of(&caller, &parts.extensions, Some(&tournament)).ok();
+    let known = caller.key.is_some() || reader_of(&parts.extensions).is_some();
     let read = mediator
         .query(asked(Asking {
             website: website_of(&parts.extensions).host().to_owned(),
@@ -167,10 +218,23 @@ pub async fn answering<Q: Query>(
         }))
         .await;
     let answer = match read {
-        Ok(read) => {
-            let (written, changed_at) = said(&read, &named);
-            send_conditionally_by_date(&parts.headers, written, changed_at)
-        }
+        Ok(read) => match said(read, named, writer).await {
+            Ok((written, changed_at)) if by_caller => {
+                let mut answered = if known {
+                    send_conditionally(&parts.headers, written, Some(changed_at))
+                } else {
+                    send_conditionally_by_date(&parts.headers, written, changed_at)
+                };
+                answered
+                    .headers_mut()
+                    .insert(VARY, HeaderValue::from_static("Authorization, Cookie"));
+                answered
+            }
+            Ok((written, changed_at)) => {
+                send_conditionally_by_date(&parts.headers, written, changed_at)
+            }
+            Err(answer) => answer,
+        },
         Err(failure) => {
             let refused = failure
                 .downcast_ref::<Refused>()
@@ -250,7 +314,7 @@ pub async fn games(
     ids: Result<Path<(String, String)>, PathRejection>,
     request: Request,
 ) -> Response {
-    answering(
+    answering_as(
         &mediator,
         &allowances,
         ids,
@@ -261,21 +325,58 @@ pub async fn games(
             tournament: asking.tournament,
             competition: asking.competition,
         },
-        games_said,
+        true,
+        async |read: GamesToTell, named: Named, writer: Option<String>| {
+            let changeable = players_changeable(&mediator, writer, &named).await?;
+            Ok(games_said(&read, &named, changeable.as_ref()))
+        },
     )
     .await
 }
 
+// Whether each game's players can be changed, by the game's id, as the competition says to the
+// tournament's managers and scorers when they list its games. Nothing for a caller who could not
+// correct a game: one who could change nothing, and one the listing refuses because they neither
+// manage nor score the tournament. Any other failure is the read's, and answered as one.
+async fn players_changeable(
+    mediator: &Mediator,
+    writer: Option<String>,
+    named: &Named,
+) -> Result<Option<HashMap<String, bool>>, Response> {
+    let Some(account) = writer else {
+        return Ok(None);
+    };
+    let listed = mediator
+        .query(GamesAsListed {
+            account,
+            tournament: format!("tournament/{}", named.tournament),
+            competition: format!("competition/{}", named.competition),
+        })
+        .await;
+    match listed {
+        Ok(games) => Ok(Some(
+            games
+                .into_iter()
+                .map(|game| (game.id, game.players_changeable))
+                .collect(),
+        )),
+        Err(failure) if failure.downcast_ref::<Refused>().is_some() => Ok(None),
+        Err(failure) => Err(Failed(failure).into_response()),
+    }
+}
+
 // The games as the API says them: the competition first, then its games, or a test's matches, each
-// with a mark of itself.
-fn games_said(read: &GamesToTell, named: &Named) -> (String, ReadOnlyDate) {
+// with a mark of itself, and with whether its players can be changed where `changeable` says.
+fn games_said(
+    read: &GamesToTell,
+    named: &Named,
+    changeable: Option<&HashMap<String, bool>>,
+) -> (String, ReadOnlyDate) {
     let competition = object(&head_of(&read.competition, named));
+    let game = |each: &GameForApps| game_of(each, changeable);
     let fields = match &read.games {
         GamesOfCompetition::Games(games) => {
-            vec![
-                ("competition", competition),
-                ("games", list(games, game_of)),
-            ]
+            vec![("competition", competition), ("games", list(games, game))]
         }
         GamesOfCompetition::Matches(matches) => vec![
             ("competition", competition),
@@ -284,7 +385,7 @@ fn games_said(read: &GamesToTell, named: &Named) -> (String, ReadOnlyDate) {
                 list(matches, |each| {
                     marked(&[
                         ("players", list(&each.players, player_of)),
-                        ("games", list(&each.games, game_of)),
+                        ("games", list(&each.games, game)),
                     ])
                 }),
             ),
@@ -299,9 +400,11 @@ fn list<T>(items: &[T], each: impl Fn(&T) -> String) -> String {
     format!("[{}]", written.join(","))
 }
 
-// A game, in a fixed order, with a mark of itself.
-fn game_of(game: &GameForApps) -> String {
-    marked(&[
+// A game, in a fixed order, with a mark of itself. Whether its players can be changed comes last,
+// and only where `changeable` says it, so that a caller told nothing of it is answered as before.
+// A game the listing did not name, read between the two, is told nothing of it either.
+fn game_of(game: &GameForApps, changeable: Option<&HashMap<String, bool>>) -> String {
+    let mut fields = vec![
         ("id", text(&game.id)),
         ("winner", side_of(&game.winner)),
         ("loser", side_of(&game.loser)),
@@ -309,7 +412,11 @@ fn game_of(game: &GameForApps) -> String {
         ("withdrawn", game.withdrawn.to_string()),
         ("round", or_null(game.round.map(|round| round.to_string()))),
         ("changedAt", text(&game.changed_at.to_iso_string())),
-    ])
+    ];
+    if let Some(can) = changeable.and_then(|changeable| changeable.get(&game.id)) {
+        fields.push(("playersChangeable", can.to_string()));
+    }
+    marked(&fields)
 }
 
 // One side of a game: the player, and their score as it was typed.
