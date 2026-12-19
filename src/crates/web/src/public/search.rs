@@ -319,7 +319,7 @@ async fn search_page(
             sections: None,
             current_section: None,
             secondary: None,
-            styles: None,
+            stylesheet: None,
             current_path: None,
             theme: theme_of(extensions),
             page_name: Some(PageName {

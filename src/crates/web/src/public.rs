@@ -82,6 +82,7 @@ pub mod welcome;
 pub mod whats_new;
 pub mod year;
 pub mod year_sport;
+pub mod years_fitted;
 
 /// What a page of the public site is drawn with besides the request: what every page in the shell
 /// is drawn with.
@@ -134,6 +135,7 @@ pub fn register_public_pages(
     let router = home::register_home_page(router, Arc::clone(pages));
     let router = year::register_year_page(router, pages);
     let router = year_sport::register_year_sport_page(router, pages);
+    let router = years_fitted::register_years_fitted(router);
     let router = tournaments_in_days::register_tournaments_in_days_page(router, Arc::clone(pages));
     let router = search::register_search_page(router, Arc::clone(pages));
     let router = website_players::register_website_players_page(router, Arc::clone(pages));
@@ -203,7 +205,7 @@ fn words_in_the_shell(
             sections: None,
             current_section: None,
             secondary: None,
-            styles: None,
+            stylesheet: None,
             current_path: None,
             theme: theme_of(extensions),
             page_name: None,

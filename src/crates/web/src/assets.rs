@@ -288,12 +288,12 @@ fn code_of(path: &Path) -> io::Result<String> {
 
 /// What a file asked for by its current name is served with: it cannot come to mean a different
 /// file, so it may be kept for as long as anyone likes, which is a year, in seconds.
-const KEPT_FOR_A_YEAR: &str = "public, max-age=31536000, immutable";
+pub(crate) const KEPT_FOR_A_YEAR: &str = "public, max-age=31536000, immutable";
 
 /// What a file asked for by any other name is served with. An old code from a deploy ago, or
 /// none at all, still serves the file, so that a page held in a browser's cache is not left
 /// unstyled, but it is not promised to stay put.
-const KEPT_FOR_A_MINUTE: &str = "public, max-age=60";
+pub(crate) const KEPT_FOR_A_MINUTE: &str = "public, max-age=60";
 
 /// How many files one address may ask for in a minute. A cold page is drawn with a dozen at
 /// most, and a browser keeps them for a year, so this is several hundred pages' worth: a club's

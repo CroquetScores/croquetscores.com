@@ -107,19 +107,32 @@ Feature: The shape of every page the public side serves
       When the page is drawn
       Then the page is drawn with the site's stylesheet
 
-    # Set after the site's stylesheet, so that each of the page's own rules
-    # wins over the site's for the same thing.
-    Scenario: A page's own rules come after the site's stylesheet
+    # A stylesheet the site serves, and not rules written into the page, which
+    # the page's policy refuses (security_headers.feature). Linked after the
+    # site's stylesheet, so that each of the page's own rules wins over the
+    # site's for the same thing.
+    Scenario: A page's own stylesheet is linked
       Given a page titled "Players"
-      And the page has rules of its own ".players { columns: 3; }"
+      And the page has a stylesheet of its own at "/years-fitted/3.1a2b3c4d.css"
       When the page is drawn
-      Then the page's own rules are ".players { columns: 3; }"
-      And the page's own rules come after the site's stylesheet
+      Then the page links the stylesheet "/years-fitted/3.1a2b3c4d.css"
 
-    Scenario: A page with no rules of its own has none
+    Scenario: A page's own stylesheet comes after the site's
+      Given a page titled "Players"
+      And the page has a stylesheet of its own at "/years-fitted/3.1a2b3c4d.css"
+      When the page is drawn
+      Then the page's own stylesheet comes after the site's stylesheet
+
+    Scenario: A page's own stylesheet is not written into it
+      Given a page titled "Players"
+      And the page has a stylesheet of its own at "/years-fitted/3.1a2b3c4d.css"
+      When the page is drawn
+      Then the page has no rules written into it
+
+    Scenario: A page with no stylesheet of its own links only the site's
       Given a page titled "Players"
       When the page is drawn
-      Then the page has no rules of its own
+      Then the page links no stylesheet of its own
 
     # In the head, so that a page is never shown at one size and then moved to
     # the size the reader kept.

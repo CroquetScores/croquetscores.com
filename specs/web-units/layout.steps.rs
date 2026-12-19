@@ -90,7 +90,7 @@ struct Page {
     sections: Option<Vec<Section>>,
     current_section: Option<String>,
     secondary: Option<String>,
-    styles: Option<String>,
+    stylesheet: Option<String>,
     current_path: Option<String>,
     theme: Theme,
     named: Option<(String, String)>,
@@ -122,7 +122,7 @@ impl Default for Page {
             sections: None,
             current_section: None,
             secondary: None,
-            styles: None,
+            stylesheet: None,
             current_path: None,
             theme: Theme::System,
             named: None,
@@ -340,9 +340,9 @@ fn the_reader_has_chosen_the_theme(page: &mut Page, theme: String) {
     };
 }
 
-#[given(expr = "the page has rules of its own {string}")]
-fn the_page_has_rules_of_its_own(page: &mut Page, rules: String) {
-    page.styles = Some(rules);
+#[given(expr = "the page has a stylesheet of its own at {string}")]
+fn the_page_has_a_stylesheet_of_its_own_at(page: &mut Page, address: String) {
+    page.stylesheet = Some(address);
 }
 
 #[given(expr = "the page sends a reader without scripting to {string}")]
@@ -505,7 +505,7 @@ fn the_page_is_drawn(page: &mut Page) {
         sections: page.sections.as_deref(),
         current_section: page.current_section.as_deref(),
         secondary: page.secondary.as_deref(),
-        styles: page.styles.as_deref(),
+        stylesheet: page.stylesheet.as_deref(),
         current_path: page.current_path.as_deref(),
         theme: page.theme,
         page_name: page
@@ -701,45 +701,75 @@ fn the_page_is_drawn_with_the_sites_stylesheet(page: &mut Page) {
     );
 }
 
-/// Checks that the rules the page sets out in its head are `rules`.
+/// The stylesheets the page links in its head other than the site's, in the order it links them.
+fn own_stylesheets(drawn: &Html) -> Vec<ElementRef<'_>> {
+    let sites = ASSETS.url("site.css");
+    every(drawn, r#"head link[rel="stylesheet"]"#)
+        .into_iter()
+        .filter(|link| attribute(*link, "href") != Some(sites.as_str()))
+        .collect()
+}
+
+/// Checks that the page links the stylesheet at `address`, besides the site's.
 ///
 /// # Panics
 ///
-/// Where nothing has been drawn, or the page has not exactly one set of rules in its head, or they
-/// are not `rules`.
+/// Where nothing has been drawn, or the page links no stylesheet of its own but the one at
+/// `address`.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the page's own rules are {string}")]
-fn the_pages_own_rules_are(page: &mut Page, rules: String) {
+#[then(expr = "the page links the stylesheet {string}")]
+fn the_page_links_the_stylesheet(page: &mut Page, address: String) {
     let drawn = page.drawn();
-    assert_eq!(
-        the(&drawn, "head style").text().collect::<String>().trim(),
-        rules
-    );
+    let linked: Vec<_> = own_stylesheets(&drawn)
+        .into_iter()
+        .filter_map(|link| attribute(link, "href"))
+        .collect();
+    assert_eq!(linked, [address.as_str()]);
 }
 
-/// Checks that the page's own rules come after the site's stylesheet, so that they win over it.
+/// Checks that the page's own stylesheet comes after the site's, so that its rules win.
 ///
 /// # Panics
 ///
-/// Where nothing has been drawn, or the page has not exactly one set of rules and one stylesheet in
-/// its head, or its rules come first.
-#[then("the page's own rules come after the site's stylesheet")]
-fn the_pages_own_rules_come_after_the_sites_stylesheet(page: &mut Page) {
+/// Where nothing has been drawn, or the page has not one stylesheet of its own besides the site's,
+/// or its own comes first.
+#[then("the page's own stylesheet comes after the site's stylesheet")]
+fn the_pages_own_stylesheet_comes_after_the_sites_stylesheet(page: &mut Page) {
     let drawn = page.drawn();
-    assert!(place(&drawn, "head style") > place(&drawn, r#"head link[rel="stylesheet"]"#));
+    let links = every(&drawn, r#"head link[rel="stylesheet"]"#);
+    let own = own_stylesheets(&drawn);
+    assert_eq!(own.len(), 1, "The page has not one stylesheet of its own.");
+    let sites = ASSETS.url("site.css");
+    let at = |wanted: Option<&str>| {
+        links
+            .iter()
+            .position(|link| attribute(*link, "href") == wanted)
+            .expect("The stylesheet is linked.")
+    };
+    assert!(at(attribute(own[0], "href")) > at(Some(sites.as_str())));
 }
 
-/// Checks that the page sets out no rules of its own.
+/// Checks that the page has no rules written into it, which its policy would refuse.
 ///
 /// # Panics
 ///
-/// Where nothing has been drawn, or the page has rules of its own.
-#[then("the page has no rules of its own")]
-fn the_page_has_no_rules_of_its_own(page: &mut Page) {
+/// Where nothing has been drawn, or the page has a style element.
+#[then("the page has no rules written into it")]
+fn the_page_has_no_rules_written_into_it(page: &mut Page) {
     none(&page.drawn(), "style");
+}
+
+/// Checks that the page links no stylesheet but the site's.
+///
+/// # Panics
+///
+/// Where nothing has been drawn, or the page links another stylesheet.
+#[then("the page links no stylesheet of its own")]
+fn the_page_links_no_stylesheet_of_its_own(page: &mut Page) {
+    assert_eq!(own_stylesheets(&page.drawn()).len(), 0);
 }
 
 /// Checks that the page's head has the script that sizes the text to the reader's choice.

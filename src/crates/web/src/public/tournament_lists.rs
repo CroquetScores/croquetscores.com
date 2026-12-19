@@ -39,6 +39,7 @@ use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, render};
 use crate::public::PublicPages;
+use crate::public::years_fitted::years_fitted_address;
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::remembered_filter::{
     FILTER_LIST, Filter, asks_to_remember_filter, region_of, remember_filter, remembered_filter_of,
@@ -1218,57 +1219,11 @@ pub fn filter(website: Website, asked: &Asked, speaking: &Speaking<'_>, shown: u
 
 // The years -----------------------------------------------------------------------------------
 
-// What the years are fitted to the window by, with no scripting to measure anything: every tab is
-// as wide as every other, since every year is four digits, and so is the drop-down list, so how
-// many fit beside it is known from the width of the bar alone. The site's stylesheet shows the
-// newest alone, and these rules show each further one once the bar is wide enough for it and the
-// drop-down list, and all of them once it is wide enough for them without. Written here rather than
-// in the stylesheet because the last rule depends on how many years there are. In rem, as the
-// stylesheet sizes each tab, and with a tenth of one spare, since the bar's own inset is a pixel
-// more than a whole number of them. In hundredths of a rem, so that they add up exactly.
-const TAB: u32 = 475;
-const GAP: u32 = 50;
-const EARLIER: u32 = 1200;
-const INSETS: u32 = 2 * 150 + 10;
-
-// `hundredths` of a rem, written with no trailing noughts.
-fn rem(hundredths: u32) -> String {
-    let (whole, part) = (hundredths / 100, hundredths % 100);
-    match part {
-        0 => format!("{whole}rem"),
-        part if part % 10 == 0 => format!("{whole}.{}rem", part / 10),
-        part => format!("{whole}.{part:02}rem"),
-    }
-}
-
-// The rules that fit `count` years to the window, for the page's styles.
-fn years_fitted(count: u32) -> String {
-    let mut rules: Vec<String> = (2..count)
-        .map(|at| {
-            format!(
-                r"      @container years (min-width: {}) {{
-        .years-fitted .year-tab:nth-child({at}) {{ display: flex; }}
-        .years-fitted .years-earlier-list li:nth-child({at}) {{ display: none; }}
-      }}",
-                rem(at * (TAB + GAP) + EARLIER + INSETS)
-            )
-        })
-        .collect();
-    rules.push(format!(
-        r"      @container years (min-width: {}) {{
-        .years-fitted .year-tab {{ display: flex; }}
-        .years-fitted .years-earlier {{ display: none; }}
-      }}",
-        rem(count * TAB + count.saturating_sub(1) * GAP + INSETS)
-    ));
-    rules.join("\n")
-}
-
 // The years as the secondary navigation, the newest first, with `chosen` marked where it is among
 // them, each leading where `leads_to` says. Every year is a tab, and in the drop-down list as well,
-// and the page's rules show each in one or the other, so the year chosen is marked in both. With no
-// scripting the drop-down list is a disclosure of links rather than a list to choose from, which
-// needs a script to go anywhere.
+// and the rules the page links show each in one or the other, so the year chosen is marked in
+// both. With no scripting the drop-down list is a disclosure of links rather than a list to choose
+// from, which needs a script to go anywhere.
 fn years_bar(
     years: &[i32],
     speaking: &Speaking<'_>,
@@ -1324,9 +1279,9 @@ fn years_bar(
     )
 }
 
-/// The years as the page's shell carries them, its secondary navigation and the rules that fit
-/// it, or nothing where there are none, with `chosen` marked where it is among them. Each year
-/// leads where `leads_to` says.
+/// The years as the page's shell carries them, its secondary navigation and the address of the
+/// rules that fit it, or nothing where there are none, with `chosen` marked where it is among
+/// them. Each year leads where `leads_to` says.
 ///
 /// # Panics
 ///
@@ -1345,7 +1300,7 @@ pub fn years_of(
     let count = u32::try_from(years.len()).unwrap_or(u32::MAX);
     Some((
         years_bar(years, speaking, chosen, leads_to),
-        years_fitted(count),
+        years_fitted_address(count),
     ))
 }
 
@@ -1387,7 +1342,7 @@ pub struct Page<'a> {
     pub current_path: Option<&'a str>,
     /// The page's address, as it was asked for.
     pub path: &'a str,
-    /// The years, and the rules that fit them, where there are any.
+    /// The years, and the address of the rules that fit them, where there are any.
     pub years: Option<&'a (String, String)>,
 }
 
@@ -1412,7 +1367,7 @@ pub fn drawn(pages: &PublicPages, extensions: &Extensions, page: &Page<'_>, body
             sections: None,
             current_section: None,
             secondary: page.years.map(|(bar, _)| bar.as_str()),
-            styles: page.years.map(|(_, rules)| rules.as_str()),
+            stylesheet: page.years.map(|(_, address)| address.as_str()),
             current_path: page.current_path,
             theme: theme_of(extensions),
             page_name: None,

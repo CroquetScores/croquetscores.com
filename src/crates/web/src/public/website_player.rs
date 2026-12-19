@@ -388,7 +388,7 @@ async fn website_player_page(
             sections: None,
             current_section: None,
             secondary: None,
-            styles: None,
+            stylesheet: None,
             // Of the players, as the page of them is, so that the navigation says where a reader
             // is.
             current_path: Some(PLAYERS_PATH),

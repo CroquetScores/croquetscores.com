@@ -134,7 +134,7 @@ async fn website_players_page(
             sections: None,
             current_section: None,
             secondary: None,
-            styles: None,
+            stylesheet: None,
             current_path: Some(PLAYERS_PATH),
             theme: theme_of(extensions),
             page_name: Some(PageName {
