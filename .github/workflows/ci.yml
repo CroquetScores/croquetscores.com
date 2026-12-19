@@ -190,7 +190,7 @@ jobs:
       # Postgres, from the same compose.yaml a developer uses.
       - run: npm run db:up
 
-      # As npm run test:rust runs them, but only the shard's.
+      # As npm run test:without-web runs them, but only the shard's.
       - run: |
           mapfile -t tests < shard-tests.txt
           cargo test --locked "${tests[@]/#/--test=}"

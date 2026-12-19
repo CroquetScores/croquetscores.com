@@ -108,8 +108,8 @@ elif [ "$status" -ne 0 ]; then
   exit 1
 fi
 
-# The Rust programs built for this commit, which the workflow sends on the
-# standard input (deploy.yml), since the server builds no Rust. Read and
+# The site's programs built for this commit, which the workflow sends on the
+# standard input (deploy.yml), since the server builds nothing. Read and
 # checked before anything is changed: a deploy without them, or with programs
 # built from another commit, would put up a checkout whose programs do not
 # match it. Unpacked beside the site, and moved into it with the checkout.
@@ -273,7 +273,7 @@ if ! cmp -s /usr/local/bin/croquetscores-deploy scripts/deploy.sh; then
 fi
 
 # Where the programs are run from, and where they were built (deploy.yml): a
-# Rust program finds the repository's files from where it was built. What was
+# program of the site's finds the repository's files from where it was built. What was
 # there before goes with site.previous.
 rm -rf src/target/release
 mkdir -p src/target

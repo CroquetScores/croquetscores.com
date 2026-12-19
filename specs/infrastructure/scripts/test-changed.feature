@@ -9,37 +9,37 @@ Feature: Running the scenarios of the feature files a branch has changed
   steps for. This is what is done about them. Where there are feature files
   for Cucumber to run it is started, which is not specified here.
 
-  Rule: A Rust feature is left to cargo, and said so
+  Rule: A feature of the site's is left to cargo, and said so
 
-    Scenario: A branch that changed only a Rust feature runs nothing and fails
+    Scenario: A branch that changed only a feature of the site's runs nothing and fails
       Given a repository with a main branch
       And the branch has a feature file "specs/domain/events.feature"
       When the changed scenarios are asked for
       Then test:changed fails
-      And test:changed says "Every feature file that changed is a Rust one, so nothing was run here."
+      And test:changed says "Every feature file that changed is one of the site's, so nothing was run here."
       And test:changed says "specs/domain/events.feature"
       And test:changed says "cargo test --locked --test"
       And test:changed does not say "Running"
 
-    Scenario: A Rust feature named with a leading dot is left to cargo as well
+    Scenario: A feature of the site's named with a leading dot is left to cargo as well
       Given a repository with a main branch
       And the branch has a feature file "specs/domain/events.feature"
       When the changed scenarios are asked for by naming "./specs/domain/events.feature"
       Then test:changed fails
-      And test:changed says "Every feature file that changed is a Rust one, so nothing was run here."
+      And test:changed says "Every feature file that changed is one of the site's, so nothing was run here."
       And test:changed does not say "Running"
 
-    Scenario: A Rust feature beside the tooling's is left to cargo as well
+    Scenario: A feature of the site's beside the tooling's is left to cargo as well
       Given a repository with a main branch
       And the branch has a feature file "specs/infrastructure/migrate.feature"
       When the changed scenarios are asked for
       Then test:changed fails
-      And test:changed says "Every feature file that changed is a Rust one, so nothing was run here."
+      And test:changed says "Every feature file that changed is one of the site's, so nothing was run here."
       And test:changed does not say "Running"
 
-  Rule: What is said of a branch with nothing to run does not deny a Rust feature changed
+  Rule: What is said of a branch with nothing to run does not deny a feature of the site's changed
 
-    Scenario: A Rust feature and a source file changed
+    Scenario: A feature of the site's and a source file changed
       Given a repository with a main branch
       And the branch has a feature file "specs/domain/events.feature"
       And the branch has a source file "src/thing.ts"

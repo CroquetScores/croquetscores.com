@@ -9,7 +9,7 @@ import type { SpecWorld } from "../../support/world.js";
 
 // The real script, run from the root of the repository as npm runs it. Mostly
 // what ends before Cucumber is started is asked of it here, so nothing is run
-// that a Rust feature could reach, and a feature it is to refuse need not exist.
+// that a feature of the site's could reach, and a feature it is to refuse need not exist.
 // Where Cucumber is started it is given --dry-run, which loads the steps and
 // matches every line to one without carrying any out, so no site or database is
 // started and a scenario here does not run another's. It is one process rather

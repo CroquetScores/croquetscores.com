@@ -1,13 +1,13 @@
 // npm run dev: the site on a development computer. It migrates the database
 // and then serves the site, with the settings in .env.
 //
-// The Rust programs read their settings from the environment alone, and not
+// The site's programs read their settings from the environment alone, and not
 // from a .env beside them (src/crates/web/src/bin/site.rs), so node is
 // started with --env-file=.env, and whatever it starts is given what that put
 // in its environment.
 //
 // Run through cargo rather than from src/target/debug, so that a change to
-// the Rust code is built before it is served, and so that the program is found
+// the code is built before it is served, and so that the program is found
 // by its name on Windows, where it ends in .exe, as well as everywhere else.
 // cargo is run in src/, since rustup chooses the toolchain by the folder it is
 // run in and finds src/rust-toolchain.toml only there.

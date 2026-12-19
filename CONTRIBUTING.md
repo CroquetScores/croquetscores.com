@@ -57,7 +57,7 @@ npx prettier --check .
 npm run test:changed
 ```
 
-and, for a change under `src/crates/`, `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `src/`, and the features under `specs/` it touches, with `npm run test:rust` or `cargo test --locked --test <name>` there.
+and, for a change under `src/crates/`, `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `src/`, and the features under `specs/` it touches, with `cargo test --locked --test <name>` there.
 
 `npm run test:changed` runs the scenarios in the features your branch has touched. Where you changed something under `src/crates/` with no feature changed beside it, name the feature to run, as `AI.md` section 6 shows. Where a change reaches further, as anything under a spec's `support` does, say so, and CI runs the rest.
 

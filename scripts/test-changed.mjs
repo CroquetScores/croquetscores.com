@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { howToRunRustFeatures, isToolingFeature } from "./toolingSpecs.mjs";
+import { howToRunSiteFeatures, isToolingFeature } from "./toolingSpecs.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -173,27 +173,27 @@ const changed = new Set([
   ...named,
 ]);
 
-// Rust features are carried out by cargo and not by Cucumber for JavaScript,
+// The site's features are carried out by cargo and not by Cucumber for JavaScript,
 // which has no steps for them and would fail on every scenario. They are left
 // out of what is sent on, and said so, with the one command that does run them:
 // this script does not start cargo, so each kind of run stays one tool's. Every
-// feature is Rust's but the tooling's (scripts/toolingSpecs.mjs).
-const isRust = (feature) => !isToolingFeature(fromRoot(feature));
-const rustFeatures = [...changed].filter(isRust);
-for (const feature of rustFeatures) changed.delete(feature);
-if (rustFeatures.length > 0) {
+// feature is the site's but the tooling's (scripts/toolingSpecs.mjs).
+const isSites = (feature) => !isToolingFeature(fromRoot(feature));
+const siteFeatures = [...changed].filter(isSites);
+for (const feature of siteFeatures) changed.delete(feature);
+if (siteFeatures.length > 0) {
   console.log(
-    `Skipped ${rustFeatures.length} Rust feature file${rustFeatures.length === 1 ? "" : "s"}, which Cucumber for JavaScript does not run:`,
+    `Skipped ${siteFeatures.length} feature file${siteFeatures.length === 1 ? "" : "s"} of the site's, which Cucumber for JavaScript does not run:`,
   );
-  for (const feature of rustFeatures.sort()) console.log(`  ${feature}`);
-  console.log(howToRunRustFeatures);
+  for (const feature of siteFeatures.sort()) console.log(`  ${feature}`);
+  console.log(howToRunSiteFeatures);
   console.log("");
 }
 
 // What is said where no feature is left to run, which is not that none changed
-// when a Rust one did and was left out above.
+// when one of the site's did and was left out above.
 const noFeatureChanged =
-  rustFeatures.length > 0
+  siteFeatures.length > 0
     ? "No feature file that Cucumber for JavaScript runs has changed"
     : "No feature file has changed";
 
@@ -211,8 +211,8 @@ const listed = (files) => {
 // nothing run to show for it. A branch that touched none of them, such as one
 // that only changed documents or settings, has genuinely nothing to run.
 //
-// What is under src/ is the site's and the admin's, which only Rust features
-// cover, so no feature named here can cover it: what is said of it points to
+// What is under src/ is the site's and the admin's, which only the site's
+// features cover, so no feature named here can cover it: what is said of it points to
 // cargo instead. A steps file in TypeScript is the tooling's, which one named
 // here can.
 const siteCode = changedIn("src/*");
@@ -229,11 +229,11 @@ const reaching = [...code].filter((file) =>
 );
 
 if (changed.size === 0) {
-  // Only Rust features changed, and all of them were skipped above. Nothing was
+  // Only the site's features changed, and all of them were skipped above. Nothing was
   // run, and a run of nothing must not read as passing, so it is not a pass.
-  if (rustFeatures.length > 0 && reaching.length === 0 && code.size === 0) {
+  if (siteFeatures.length > 0 && reaching.length === 0 && code.size === 0) {
     console.error(
-      "Every feature file that changed is a Rust one, so nothing was run here.",
+      "Every feature file that changed is one of the site's, so nothing was run here.",
     );
     process.exit(1);
   }
@@ -261,7 +261,7 @@ if (changed.size === 0) {
     }
     if (siteCode.size > 0) {
       console.error(
-        `What is under src/ is covered by the site's features, which cargo carries out and not this. ${howToRunRustFeatures}`,
+        `What is under src/ is covered by the site's features, which cargo carries out and not this. ${howToRunSiteFeatures}`,
       );
     }
     process.exit(1);

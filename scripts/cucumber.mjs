@@ -10,7 +10,7 @@
 //
 // The specs Cucumber for JavaScript carries out are those of the repository's
 // own tooling (scripts/toolingSpecs.mjs says where). Every other feature under
-// specs/ is Rust's, and cargo carries it out.
+// specs/ is the site's, and cargo carries it out.
 import { toolingFolders } from "./toolingSpecs.mjs";
 
 const tooling = {

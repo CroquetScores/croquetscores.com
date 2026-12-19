@@ -3,9 +3,6 @@ reports/
 node_modules/
 package-lock.json
 
-# What cargo builds is not ours. The Rust itself is formatted by rustfmt, and
+# What cargo builds is not ours. The workspace's code is formatted by rustfmt, and
 # prettier has no parser for it, so src/crates needs no line here.
 /src/target/
-# What cargo built when the workspace was rust/, which a checkout from before
-# the move still has (.gitignore says more).
-/rust/

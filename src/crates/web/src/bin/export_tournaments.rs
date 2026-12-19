@@ -3,7 +3,7 @@
 //! commits and pushes what it changed, then emails `ADMINISTRATOR_EMAIL_ADDRESS` if anything failed
 //! (`export_tournaments_cli.feature`). Run from cron on the server every hour.
 //!
-//! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
+//! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.
 
 use std::io::Write;

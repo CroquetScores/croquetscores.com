@@ -6,7 +6,7 @@ Feature: A script deploys from the administrator's own computer
       npm run deploy
 
   The script no longer signs in to the server. It starts the Deploy workflow
-  in GitHub, because only that workflow builds the Rust programs for a
+  in GitHub, because only that workflow builds the site's programs for a
   commit and sends them to the server (`deploying.md` sections 8 and 9), and
   the server refuses a deploy that brings none. The workflow is started from
   main, whose copy of the workflow is the one allowed the server's key.
