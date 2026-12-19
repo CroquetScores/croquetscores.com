@@ -33,6 +33,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("navigation.menu", "Izvēlne"),
     ("navigation.label", "Galvenā izvēlne"),
     ("navigation.home", "Sākums"),
+    ("navigation.tournaments", "Turnīri"),
     ("navigation.help", "Palīdzība"),
     ("navigation.admin", "Administrēšana"),
     ("sections.label", "Sadaļas"),

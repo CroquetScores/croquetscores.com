@@ -364,6 +364,7 @@ fn page_of(assets: &Assets, parts: &Parts, shown: &Dialog) -> String {
             secondary: None,
             stylesheet: None,
             current_path: Some(EXAMPLE_FORM_PATH),
+            this_year: croquetscores_web::requested_at::this_year_of(&parts.extensions),
             theme: theme_of(&parts.extensions),
             page_name: None,
             search_text: None,

@@ -262,6 +262,7 @@ pub fn tournament_page_drawn_at(
             secondary: None,
             stylesheet: None,
             current_path: None,
+            this_year: crate::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

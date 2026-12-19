@@ -35,6 +35,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("navigation.menu", "Μενού"),
     ("navigation.label", "Κύριο μενού"),
     ("navigation.home", "Αρχική"),
+    ("navigation.tournaments", "Τουρνουά"),
     ("navigation.help", "Βοήθεια"),
     ("navigation.admin", "Διαχείριση"),
     ("sections.label", "Ενότητες"),

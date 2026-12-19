@@ -1369,6 +1369,7 @@ pub fn drawn(pages: &PublicPages, extensions: &Extensions, page: &Page<'_>, body
             secondary: page.years.map(|(bar, _)| bar.as_str()),
             stylesheet: page.years.map(|(_, address)| address.as_str()),
             current_path: page.current_path,
+            this_year: crate::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

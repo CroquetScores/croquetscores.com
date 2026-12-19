@@ -107,6 +107,7 @@ struct Page {
     without_scripting: Option<String>,
     administrator_email_address: String,
     version: Option<u64>,
+    this_year: i64,
     drawn: Option<String>,
 }
 
@@ -140,6 +141,9 @@ impl Default for Page {
             without_scripting: None,
             administrator_email_address: "admin@example.com".to_owned(),
             version: None,
+            // A year of the scenarios' own rather than the machine's, so that what a link leads
+            // to does not move with the calendar.
+            this_year: 2026,
             drawn: None,
         }
     }
@@ -400,6 +404,11 @@ fn the_page_is_in_the_navigation(page: &mut Page, path: String) {
     page.current_path = Some(path);
 }
 
+#[given(expr = "this year is {int}")]
+fn this_year_is(page: &mut Page, year: i64) {
+    page.this_year = year;
+}
+
 #[given(expr = "the page answers a search for {string}")]
 fn the_page_answers_a_search_for(page: &mut Page, searched: String) {
     page.search_text = Some(searched);
@@ -507,6 +516,7 @@ fn the_page_is_drawn(page: &mut Page) {
         secondary: page.secondary.as_deref(),
         stylesheet: page.stylesheet.as_deref(),
         current_path: page.current_path.as_deref(),
+        this_year: page.this_year,
         theme: page.theme,
         page_name: page
             .named
@@ -553,6 +563,7 @@ fn the_header_is_drawn_alone_without_the_search(page: &mut Page) {
         site_name: &page.site_name,
         search_text: None,
         with_search: false,
+        this_year: page.this_year,
     };
     page.drawn = Some(site_bar(&bar));
 }
@@ -1183,9 +1194,9 @@ const NAVIGATION_LINKS: &str = "nav.menu-links a";
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(regex = r#"^the navigation's (first|second|third|fourth) link is "([^"]*)"$"#)]
+#[then(regex = r#"^the navigation's (first|second|third|fourth|fifth) link is "([^"]*)"$"#)]
 fn the_navigations_link_is(page: &mut Page, place: String, words: String) {
-    let at = ["first", "second", "third", "fourth"]
+    let at = ["first", "second", "third", "fourth", "fifth"]
         .iter()
         .position(|each| *each == place)
         .expect("A place the expression allows.");

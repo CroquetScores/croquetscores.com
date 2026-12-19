@@ -671,6 +671,7 @@ pub fn admin_page(
         site_name,
         search_text: None,
         with_search: false,
+        this_year: crate::requested_at::this_year_of(extensions),
     });
     let body = format!(
         "{}{banner}{bar}{}{}{}",

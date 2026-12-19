@@ -92,6 +92,7 @@ fn page_of(pages: &PublicPages, extensions: &Extensions, body: &str, frame: Fram
             secondary: None,
             stylesheet: None,
             current_path: Some(FORGOT_PASSWORD_PATH),
+            this_year: crate::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

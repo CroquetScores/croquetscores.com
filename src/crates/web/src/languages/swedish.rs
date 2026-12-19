@@ -29,6 +29,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("navigation.menu", "Meny"),
     ("navigation.label", "Huvudmeny"),
     ("navigation.home", "Hem"),
+    ("navigation.tournaments", "Turneringar"),
     ("navigation.help", "Hjälp"),
     ("navigation.admin", "Admin"),
     ("sections.label", "Avsnitt"),

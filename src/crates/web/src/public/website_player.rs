@@ -392,6 +392,7 @@ async fn website_player_page(
             // Of the players, as the page of them is, so that the navigation says where a reader
             // is.
             current_path: Some(PLAYERS_PATH),
+            this_year: crate::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

@@ -25,6 +25,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{FromRequestParts, Request};
+use axum::http::Extensions;
 use axum::http::request::Parts;
 use axum::middleware::map_request;
 use axum::response::{IntoResponse, Response};
@@ -89,6 +90,23 @@ pub(crate) fn moment_of(reading: &ZonedDateTime) -> ReadOnlyDate {
     // a moment of the site's may be some 270,000 years either side of 1970.
     ReadOnlyDate::from_millis(reading.timestamp().as_millisecond())
         .expect("Every moment a clock can read is one the site can hold.")
+}
+
+/// The year a request was made in, by the server's clock in UTC, whose tournaments every page's
+/// navigation leads to: the year the home page's "All tournaments in" takes, and a tournament's
+/// address has.
+///
+/// A request the layer never stamped is given the machine's year instead, rather than refused as
+/// a route is below. This is no command, only where a link leads, and the page it is on, which
+/// may be the one saying that something has gone wrong, is still owed its navigation. Only a
+/// page drawn where the site was put together without the stamping is: every page the site
+/// serves is stamped.
+#[must_use]
+pub fn this_year_of(extensions: &Extensions) -> i64 {
+    extensions.get::<RequestedAt>().map_or_else(
+        || moment_of(&ZonedDateTime::now()).utc_year(),
+        |requested_at| requested_at.moment().utc_year(),
+    )
 }
 
 /// A route given a request the layer never stamped is a mistake in how the site was put together,

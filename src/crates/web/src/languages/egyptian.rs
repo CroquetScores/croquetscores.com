@@ -28,6 +28,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("navigation.menu", "القايمة"),
     ("navigation.label", "الرئيسية"),
     ("navigation.home", "الصفحة الرئيسية"),
+    ("navigation.tournaments", "البطولات"),
     ("navigation.help", "المساعدة"),
     ("navigation.admin", "الإدارة"),
     ("sections.label", "الأقسام"),

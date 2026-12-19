@@ -7,6 +7,7 @@
 //! decides it once, for the page, and the shell cannot be asked to draw a page it was not told
 //! enough about.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
@@ -22,10 +23,11 @@ use crate::web_app_manifest::install_offer;
 /// A link in the primary navigation: where it goes, and the name the catalogue keeps its words
 /// under. `words` rather than `label`, which a section uses for the words themselves, because
 /// the site writes these and a page writes those.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NavigationLink {
-    /// Where it goes.
-    pub href: &'static str,
+    /// Where it goes: written into the site for most, and made for the request for this year's
+    /// tournaments, whose year is the request's.
+    pub href: Cow<'static, str>,
     /// The name the catalogue keeps its words under.
     pub words: &'static str,
     /// Drawn in place of the words, which stay in the link hidden from the eye so that a screen
@@ -147,6 +149,9 @@ pub struct Shell<'a> {
     pub stylesheet: Option<&'a str>,
     /// Where in the primary navigation, or in the account menu, the reader is, if anywhere.
     pub current_path: Option<&'a str>,
+    /// The year the request was made in, whose tournaments the navigation leads to
+    /// (`this_year_of`).
+    pub this_year: i64,
     /// Which theme the reader has asked for.
     pub theme: Theme,
     /// The name of a page that is of no one tournament, where it has one.
@@ -208,41 +213,54 @@ fn send_away_without_scripting(path: Option<&str>) -> String {
 const HOUSE: &str = r#"<svg class="menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5V20h4.5v-5.5h3V20H18v-9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
 
 const HOME: NavigationLink = NavigationLink {
-    href: "/",
+    href: Cow::Borrowed("/"),
     words: "navigation.home",
     icon: Some(HOUSE),
 };
 
-// The way home and the way to help, for every reader, and the way to the admin for a reader who
-// is signed in: the admin shows nothing to anybody else, so offering it to them would only send
-// them to sign in. Everything to do with an account is in the account menu beside them rather
-// than here, so that the bar carries one item for an account however many pages an account has.
-const EVERYONE: [NavigationLink; 3] = [
-    HOME,
+// This year's page, which lists the year's tournaments month by month (year.feature): the home
+// page lists only what is being played now or starts soon, and a tournament further off or long
+// finished is found on its year's. A word and not a picture, since nothing on the site draws a
+// year.
+fn this_years_tournaments(this_year: i64) -> NavigationLink {
     NavigationLink {
-        href: "/players",
+        href: Cow::Owned(format!("/{this_year}")),
+        words: "navigation.tournaments",
+        icon: None,
+    }
+}
+
+// After the way home and this year's tournaments, the players and help, for every reader, and the
+// way to the admin for a reader who is signed in: the admin shows nothing to anybody else, so
+// offering it to them would only send them to sign in. Everything to do with an account is in the
+// account menu beside them rather than here, so that the bar carries one item for an account
+// however many pages an account has.
+const AFTER_THIS_YEAR: [NavigationLink; 2] = [
+    NavigationLink {
+        href: Cow::Borrowed("/players"),
         words: "tournament.players",
         icon: None,
     },
     NavigationLink {
-        href: "/help",
+        href: Cow::Borrowed("/help"),
         words: "navigation.help",
         icon: None,
     },
 ];
 
-const SIGNED_IN_TOO: [NavigationLink; 1] = [NavigationLink {
-    href: "/admin/",
+const SIGNED_IN_TOO: NavigationLink = NavigationLink {
+    href: Cow::Borrowed("/admin/"),
     words: "navigation.admin",
     icon: None,
-}];
+};
 
-/// The primary navigation, for a reader signed in or not.
+/// The primary navigation, for a reader signed in or not, with `this_year`'s tournaments.
 #[must_use]
-pub fn navigation(signed_in: bool) -> Vec<NavigationLink> {
-    let mut links = EVERYONE.to_vec();
+pub fn navigation(signed_in: bool, this_year: i64) -> Vec<NavigationLink> {
+    let mut links = vec![HOME, this_years_tournaments(this_year)];
+    links.extend(AFTER_THIS_YEAR);
     if signed_in {
-        links.extend(SIGNED_IN_TOO);
+        links.push(SIGNED_IN_TOO);
     }
     links
 }
@@ -313,7 +331,7 @@ fn drawn_link(
     current_path: Option<&str>,
     class: &str,
 ) -> String {
-    let here = if current_path == Some(link.href) {
+    let here = if current_path == Some(link.href.as_ref()) {
         r#" aria-current="page""#
     } else {
         ""
@@ -348,6 +366,22 @@ fn house_in_bar(bar: &SiteBar<'_>) -> String {
     )
 }
 
+// This year's tournaments again, in the bar between the house and the menu button, shown and
+// hidden as the house is and for its reasons: on a phone the year's tournaments were a scroll
+// down the home page away, and further from every other page. Drawn by `drawn_link`, so that it
+// and the one among the links cannot come to differ.
+fn tournaments_in_bar(bar: &SiteBar<'_>) -> String {
+    format!(
+        "          {}",
+        drawn_link(
+            &this_years_tournaments(bar.this_year),
+            &bar.account.speaking,
+            bar.account.current_path,
+            "site-tournaments"
+        )
+    )
+}
+
 fn menu(bar: &SiteBar<'_>, search: &str) -> String {
     let AccountMenu {
         speaking,
@@ -355,7 +389,7 @@ fn menu(bar: &SiteBar<'_>, search: &str) -> String {
         signed_in,
         ..
     } = bar.account;
-    let items = navigation(signed_in)
+    let items = navigation(signed_in, bar.this_year)
         .iter()
         .map(|link| {
             format!(
@@ -623,6 +657,9 @@ pub struct SiteBar<'a> {
     /// Whether the header has the site's search box, which every public page has and the admin,
     /// a page of its own kind, does not.
     pub with_search: bool,
+    /// The year the request was made in, whose tournaments the navigation leads to
+    /// (`this_year_of`).
+    pub this_year: i64,
 }
 
 // A magnifying glass, drawn inline: it is small, it costs no request, and it takes the ink of
@@ -711,12 +748,14 @@ pub fn site_bar(bar: &SiteBar<'_>) -> String {
 {}
 {}
 {}
+{}
         </div>
       </div>
     </header>"##,
         said(&bar.account.speaking, "site.skipToContent"),
         escape(bar.site_name),
         house_in_bar(bar),
+        tournaments_in_bar(bar),
         menu(bar, &search_box(bar)),
         account_menu(&bar.account),
     )
@@ -944,6 +983,7 @@ pub fn render(assets: &Assets, shell: &Shell<'_>) -> String {
         site_name: shell.site_name,
         search_text: shell.search_text,
         with_search: true,
+        this_year: shell.this_year,
     });
     let beneath = shell.secondary.map_or_else(
         || section_bar(speaking, shell.sections, shell.current_section),
