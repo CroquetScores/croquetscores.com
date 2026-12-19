@@ -350,7 +350,9 @@ use croquetscores_application::operations::tournaments::update_test::{
 use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
-use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
+use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::{
+    WhatAKeyMayDoInTournamentHandler, WhatAReaderMayDoInTournamentHandler,
+};
 use croquetscores_application::operations::world_rankings::following_renames::FollowingRenames;
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
@@ -2418,7 +2420,12 @@ fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> 
             Arc::new(TournamentsByAccount::new(Arc::clone(
                 &application.unit_of_work,
             ))),
-        ))
+        ))?;
+    application
+        .mediator
+        .handle_query(WhatAReaderMayDoInTournamentHandler::new(Arc::new(
+            TournamentsByAccount::new(Arc::clone(&application.unit_of_work)),
+        )))
 }
 
 /// Makes the help searchable from the pages of the languages `tags` that the build wrote under

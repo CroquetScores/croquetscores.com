@@ -89,7 +89,7 @@ Tests, divu komandu mačs, saka `matches`, nevis `games`: katrs mačs ar diviem 
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Prasa atslēgu un saka, ko šī atslēga drīkst turnīrā: `part`, kas ir tās konta loma (`manager`, `scorer` vai `neither`), `mayRead` un `mayWrite`. Lietotne tā var pateikt, kāpēc rakstīšana tiktu noraidīta, pirms tā to nosūta. Atbilde ir domāta atslēgai, kas jautāja, tāpēc to nekad neglabā (`Cache-Control: no-store`).
+Prasa atslēgu un saka, ko šī atslēga drīkst turnīrā: `part`, kas ir tās konta loma (`manager`, `scorer` vai `neither`), `mayRead` un `mayWrite`. Lietotne tā var pateikt, kāpēc rakstīšana tiktu noraidīta, pirms tā to nosūta. Atbilde ir domāta atslēgai, kas jautāja, tāpēc to nekad neglabā (`Cache-Control: no-store`). Ja bez atslēgas jautā vietnē pieteikusies lietotne, tā saka to pašu par pieteikušos kontu; ja tiek sūtīta arī atslēga, atbilde ir par atslēgu.
 
 ## Turnīri, kas mainījuši gadu {#changed-year}
 

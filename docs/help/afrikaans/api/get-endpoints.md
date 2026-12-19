@@ -89,7 +89,7 @@ Sê die kompetisie en sy spelle. Elke spel het 'n `id`, 'n `winner` en 'n `loser
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Het 'n sleutel nodig en sê wat daardie sleutel in die toernooi mag doen: `part`, wat die rol is wat sy rekening het (`manager`, `scorer` of `neither`), `mayRead` en `mayWrite`. 'n Toepassing kan sê hoekom 'n skryfaksie geweier sou word voordat dit een stuur. Die antwoord is vir die sleutel wat gevra het, so dit word nooit bewaar nie (`Cache-Control: no-store`).
+Het 'n sleutel nodig en sê wat daardie sleutel in die toernooi mag doen: `part`, wat die rol is wat sy rekening het (`manager`, `scorer` of `neither`), `mayRead` en `mayWrite`. 'n Toepassing kan sê hoekom 'n skryfaksie geweier sou word voordat dit een stuur. Die antwoord is vir die sleutel wat gevra het, so dit word nooit bewaar nie (`Cache-Control: no-store`). Gevra sonder 'n sleutel deur 'n toepassing wat by die webwerf aangemeld is, sê dit dieselfde van die rekening wat aangemeld is; waar 'n sleutel ook gestuur word, is die antwoord vir die sleutel.
 
 ## Toernooie wat van jaar verander het {#changed-year}
 

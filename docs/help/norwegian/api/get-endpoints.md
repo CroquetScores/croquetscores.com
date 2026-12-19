@@ -89,7 +89,7 @@ En test, kampen mellom to lag, sier `matches` og ikke `games`: hver kamp med de 
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Trenger en nøkkel og sier hva den nøkkelen får gjøre i turneringen: `part`, som er rollen kontoen dens har (`manager`, `scorer` eller `neither`), `mayRead` og `mayWrite`. En app kan si hvorfor en skriving ville bli avvist, før den sender en. Svaret er for nøkkelen som spurte, så det tas aldri vare på (`Cache-Control: no-store`).
+Trenger en nøkkel og sier hva den nøkkelen får gjøre i turneringen: `part`, som er rollen kontoen dens har (`manager`, `scorer` eller `neither`), `mayRead` og `mayWrite`. En app kan si hvorfor en skriving ville bli avvist, før den sender en. Svaret er for nøkkelen som spurte, så det tas aldri vare på (`Cache-Control: no-store`). Spør en app som er logget inn på nettstedet uten nøkkel, sier den det samme om kontoen som er logget inn; sendes det også en nøkkel, er svaret for nøkkelen.
 
 ## Turneringer som har byttet år {#changed-year}
 

@@ -89,7 +89,7 @@ Um teste, a partida entre duas equipes, diz `matches` e não `games`: cada parti
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Precisa de uma chave e diz o que essa chave pode fazer no torneio: `part`, que é o papel da conta dela (`manager`, `scorer` ou `neither`), `mayRead` e `mayWrite`. Um aplicativo pode dizer por que uma escrita seria recusada antes de enviar uma. A resposta é para a chave que perguntou, então nunca é guardada (`Cache-Control: no-store`).
+Precisa de uma chave e diz o que essa chave pode fazer no torneio: `part`, que é o papel da conta dela (`manager`, `scorer` ou `neither`), `mayRead` e `mayWrite`. Um aplicativo pode dizer por que uma escrita seria recusada antes de enviar uma. A resposta é para a chave que perguntou, então nunca é guardada (`Cache-Control: no-store`). Perguntada sem chave por um aplicativo com sessão iniciada no site, diz o mesmo da conta com sessão iniciada; quando também se envia uma chave, a resposta é para a chave.
 
 ## Torneios que mudaram de ano {#changed-year}
 

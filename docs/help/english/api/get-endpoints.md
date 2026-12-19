@@ -89,7 +89,7 @@ A test, the match between two teams, says `matches` and not `games`: each match 
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Needs a key, and says what that key may do in the tournament: `part`, which is the part its account has (`manager`, `scorer` or `neither`), `mayRead` and `mayWrite`. An app can say why a write would be refused before it sends one. The answer is for the key that asked, so it is never kept (`Cache-Control: no-store`).
+Needs a key, and says what that key may do in the tournament: `part`, which is the part its account has (`manager`, `scorer` or `neither`), `mayRead` and `mayWrite`. An app can say why a write would be refused before it sends one. The answer is for the key that asked, so it is never kept (`Cache-Control: no-store`). Asked with no key by an app that is signed in to the website, it says the same of the account signed in; where a key is sent as well, the answer is for the key.
 
 ## Tournaments that changed year {#changed-year}
 
