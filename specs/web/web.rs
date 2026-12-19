@@ -216,6 +216,8 @@ mod auth_google_google;
 mod auth_signing_in_with_google_signing_in_with_google;
 #[path = "common/account_menu/account_menu.steps.rs"]
 mod common_account_menu_account_menu;
+#[path = "common/anonymous_limit/anonymous_limit.steps.rs"]
+mod common_anonymous_limit_anonymous_limit;
 #[path = "common/canonical_link/canonical_link.steps.rs"]
 mod common_canonical_link_canonical_link;
 #[path = "common/cross_site/cross_site.steps.rs"]

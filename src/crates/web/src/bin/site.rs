@@ -41,6 +41,7 @@ use croquetscores_web::admin_page::{
     AdminBuild, AdminPage, name_the_build, read_admin, register_admin,
 };
 use croquetscores_web::advantage_golf_croquet::AdvantageOffered;
+use croquetscores_web::anonymous_limit::limit_anonymous_requests;
 use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
@@ -51,7 +52,6 @@ use croquetscores_web::email_queue_sending::{QueueToSend, start_sending};
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
 use croquetscores_web::help_library::HelpLibrary;
-use croquetscores_web::help_search::{QUESTIONS_A_MINUTE, limit_questions};
 use croquetscores_web::language::Language;
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
 use croquetscores_web::languages::czech::CZECH;
@@ -215,8 +215,8 @@ fn site_routes(
     // Whether a competition may be made Advantage, which both APIs are asked.
     let advantage = AdvantageOffered::new(config.advantage_golf_croquet);
     // The site's files are routes like any other, so that the layers the composition root lays
-    // over the routes, the security headers among them, are laid over the files too. The questions
-    // to the help are counted over the help and the API, which are where they are asked.
+    // over the routes, the security headers among them, are laid over the files too. What is asked
+    // with no session is counted over the help and the API, which are where it is asked.
     let pages = register_public_pages(
         register_api_site(
             register_api_v1(register_moved_from_v0(Router::new()), allowances, advantage),
@@ -232,10 +232,9 @@ fn site_routes(
     };
     let pages = register_admin(pages, admin);
     register_assets(
-        limit_questions(
+        limit_anonymous_requests(
             register_sitemap(pages, config.search_engines_welcome),
             &config.trusted_proxies,
-            QUESTIONS_A_MINUTE,
         ),
         assets,
         &config.trusted_proxies,
