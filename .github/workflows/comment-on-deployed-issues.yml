@@ -1,0 +1,132 @@
+name: Comment on deployed issues
+
+# The second half of comment-on-closed-issues.yml. That one tells an issue, as
+# the pull request that closes it is merged, that it is waiting on a deploy;
+# this one tells it, once a deploy has put it up, which version did and when,
+# as the footer of the site shows the version (deploying.md §2).
+#
+# A workflow of its own and not a job of deploy.yml, so that a comment that
+# could not be made does not turn a deploy that went well red, which
+# `npm run deploy` would then report as failed.
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+
+# One at a time, in the order the deploys finished, as they ran.
+concurrency:
+  group: comment-on-deployed-issues
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    # A deploy that failed put nothing up. Its issues are taken by the next one
+    # that succeeds, since that counts from the last deploy that succeeded.
+    if: github.event.workflow_run.conclusion == 'success'
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 10
+
+    # Reading the history and the Deploy runs, asking which issues each pull
+    # request closed, and commenting on them.
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: write
+
+    steps:
+      # The whole history, for the version, which is counted from it as
+      # croquetscores-build-version counts it, and for the commits that are
+      # new. Only read by git: nothing of it is run.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name }}
+          REPOSITORY: ${{ github.repository }}
+          DEPLOYED: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_STARTED: ${{ github.event.workflow_run.run_started_at }}
+          FINISHED: ${{ github.event.workflow_run.updated_at }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # The commit the deploy before this one put up: the last run of
+          # Deploy on main that succeeded and was started before this one.
+          # Deploy runs one at a time, so none started later has finished.
+          previous=$(gh api "repos/$REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=100" \
+            --jq "[.workflow_runs[] | select(.id != $RUN_ID and .run_started_at < \"$RUN_STARTED\")][0].head_sha // empty")
+
+          # Counting from nothing would tell every issue ever closed.
+          if [[ -z $previous ]]; then
+            echo "::notice::No earlier deploy that succeeded was found, so no issue is told."
+            exit 0
+          fi
+          # Put up by hand from a branch, or a run of an older commit started
+          # again: what lies between cannot be said, so nothing is.
+          if ! git merge-base --is-ancestor "$previous" "$DEPLOYED"; then
+            echo "::warning::$previous, put up by the deploy before, is not behind $DEPLOYED, so no issue is told."
+            exit 0
+          fi
+
+          # As the site's footer shows it: the number of times main has moved.
+          version=$(git rev-list --count --first-parent "$DEPLOYED")
+          when=$(LC_ALL=C TZ=UTC date -d "$FINISHED" +'%d %B %Y %H:%M:%S')
+          body="Deployed v$version at $when GMT"
+
+          # Each commit main moved by is a squash merge of a pull request, so
+          # the issues are those each one's pull request closed. One that has
+          # been opened again since is not told it was deployed.
+          issues=$(
+            for commit in $(git rev-list --first-parent "$previous..$DEPLOYED"); do
+              gh api graphql -F owner="$OWNER" -F name="$NAME" -F oid="$commit" \
+                -f query='
+                  query($owner: String!, $name: String!, $oid: GitObjectID!) {
+                    repository(owner: $owner, name: $name) {
+                      object(oid: $oid) {
+                        ... on Commit {
+                          associatedPullRequests(first: 5) {
+                            nodes {
+                              merged
+                              closingIssuesReferences(first: 50) {
+                                nodes { number state repository { nameWithOwner } }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }' \
+                --jq '.data.repository.object.associatedPullRequests.nodes[]
+                      | select(.merged)
+                      | .closingIssuesReferences.nodes[]
+                      | select(.state == "CLOSED" and .repository.nameWithOwner == "'"$REPOSITORY"'")
+                      | .number'
+            done | sort -nu
+          )
+
+          if [[ -z $issues ]]; then
+            echo "Nothing deployed from $previous to $DEPLOYED closed an issue."
+            exit 0
+          fi
+
+          # One that cannot be commented on does not keep the rest from being
+          # told; it fails the run once they have.
+          failed=0
+          for issue in $issues; do
+            if gh api --silent "repos/$REPOSITORY/issues/$issue/comments" -f body="$body"; then
+              echo "Commented on #$issue: $body"
+            else
+              echo "::error::#$issue was not commented on"
+              failed=1
+            fi
+          done
+          exit "$failed"
