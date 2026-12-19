@@ -1,0 +1,65 @@
+name: Audit
+
+# The Rust workspace's dependencies, as src/Cargo.lock names them, against the RustSec advisory
+# database. Dependabot moves them to newer versions and GitHub's alerts say when one has an
+# advisory, but neither fails anything, so a dependency with a published problem was only seen
+# by whoever read the alert.
+#
+# On every pull request, so that one which adds or moves a dependency onto a known problem says
+# so before it is merged. And every day on main, since an advisory can be published about a
+# dependency nobody has changed, and nothing would run to see it until the next pull request.
+# On request too, from the Actions page.
+on:
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+# Once, for the cache's key and the install both, so that moving it on cannot leave the cache
+# handing back the old program.
+env:
+  CARGO_AUDIT_VERSION: 0.23.0
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+
+    # Installing cargo-audit from nothing is most of it.
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: rustup show active-toolchain
+        working-directory: src
+
+      # The program, kept between runs: building it is minutes, and auditing is seconds. Keyed on
+      # its version, so that a change to the version above builds the new one. A pull request's
+      # run reads what main's scheduled run saved.
+      - id: cargo-audit
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: cargo-audit-${{ env.CARGO_AUDIT_VERSION }}
+
+      # A fixed version, built from the versions of its own dependencies that it was published
+      # with (--locked), rather than whatever is newest: this runs on main, as the third-party
+      # actions named by a whole commit do (cache.yml), and a version on crates.io cannot be
+      # changed once published. Moving to another is a change to this file, made by reading what
+      # changed in it.
+      - if: steps.cargo-audit.outputs.cache-hit != 'true'
+        run: cargo install cargo-audit --version "$CARGO_AUDIT_VERSION" --locked
+
+      # Fails on any advisory of a vulnerability, whatever its severity: many of RustSec's carry
+      # no severity at all, so a threshold would let those through without a word. A crate that
+      # is unmaintained, unsound or yanked is reported and does not fail the run, since there is
+      # often nothing to move to, and a run that always fails is one nobody reads.
+      #
+      # An advisory that does not reach this site is ignored in src/.cargo/audit.toml, which
+      # cargo-audit reads from the directory it runs in, with the reason beside it, so that an
+      # ignored one is a decision someone wrote down and can be read back.
+      - run: cargo audit
+        working-directory: src
