@@ -1,0 +1,69 @@
+name: Comment on closed issues
+
+# An issue a pull request closes is closed the moment the pull request is
+# merged, but what it asked for reaches the site only when deploy.yml is next
+# run by hand. Whoever raised it sees it closed and goes to look, and it is not
+# there yet. So each issue the merged pull request closes is told so.
+on:
+  # Not pull_request_target: it is blocked here unless an Actions policy allows
+  # it (SETUP.md §13), and allowing it for this is more than this needs. A pull
+  # request from a fork is given a token that cannot comment, so its merge is
+  # passed over, and its issues are not told.
+  pull_request:
+    types: [closed]
+
+jobs:
+  comment:
+    # Closed without being merged closes no issue.
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 5
+
+    # Asking which issues the pull request closes, and commenting on them.
+    permissions:
+      issues: write
+      pull-requests: read
+
+    steps:
+      # Nothing is checked out: it is all asked of the API.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          # The issues GitHub itself will close, from "Closes #12" and its
+          # like in the description or a commit, or linked by hand on the pull
+          # request's page. Only GraphQL says which those are.
+          issues=$(gh api graphql \
+            -F owner="$OWNER" -F name="$NAME" -F number="$NUMBER" \
+            -f query='
+              query($owner: String!, $name: String!, $number: Int!) {
+                repository(owner: $owner, name: $name) {
+                  pullRequest(number: $number) {
+                    closingIssuesReferences(first: 50) {
+                      nodes { number repository { nameWithOwner } }
+                    }
+                  }
+                }
+              }' \
+            --jq '.data.repository.pullRequest.closingIssuesReferences.nodes[]
+                  | select(.repository.nameWithOwner == "'"$OWNER/$NAME"'")
+                  | .number')
+
+          # One that cannot be commented on, such as one since locked, does
+          # not keep the rest from being told; it fails the run once they have.
+          failed=0
+          for issue in $issues; do
+            if gh api --silent "repos/$OWNER/$NAME/issues/$issue/comments" \
+                -f body='Implemented, deployment pending'; then
+              echo "Commented on #$issue"
+            else
+              echo "::error::#$issue was not commented on"
+              failed=1
+            fi
+          done
+          exit "$failed"
