@@ -79,8 +79,12 @@ jobs:
 
           # As the site's footer shows it: the number of times main has moved.
           version=$(git rev-list --count --first-parent "$DEPLOYED")
-          when=$(LC_ALL=C TZ=UTC date -d "$FINISHED" +'%d %B %Y %H:%M:%S')
-          body="Deployed v$version at $when UTC"
+          utc=$(LC_ALL=C TZ=UTC date -d "$FINISHED" +'%d %B %Y %H:%M:%S UTC')
+          # And as it was in eastern Australia, where the site is run from. Its
+          # zone is named by date, AEDT in summer and AEST in winter, since a
+          # time labelled AEDT in July would be an hour out.
+          eastern=$(LC_ALL=C TZ=Australia/Sydney date -d "$FINISHED" +'%d %B %Y %H:%M:%S %Z')
+          body="Deployed v$version at $utc, $eastern"
 
           # Each commit main moved by is a squash merge of a pull request, so
           # the issues are those each one's pull request closed. One that has
