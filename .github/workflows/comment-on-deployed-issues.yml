@@ -80,7 +80,7 @@ jobs:
           # As the site's footer shows it: the number of times main has moved.
           version=$(git rev-list --count --first-parent "$DEPLOYED")
           when=$(LC_ALL=C TZ=UTC date -d "$FINISHED" +'%d %B %Y %H:%M:%S')
-          body="Deployed v$version at $when GMT"
+          body="Deployed v$version at $when UTC"
 
           # Each commit main moved by is a squash merge of a pull request, so
           # the issues are those each one's pull request closed. One that has
