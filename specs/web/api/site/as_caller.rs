@@ -1,6 +1,6 @@
 //! What the features of the website's own interface share in asking it: a plain request as the
 //! caller makes it, with the session they hold and the key they chose to send, either, both or
-//! neither, from the website the specs serve, and what they share in reading the lists it answers
+//! neither, from the website the scenario serves, and what they share in reading the lists it answers
 //! with. The readers of names are kept here once, for every steps file that uses them.
 use serde_json::Value;
 
@@ -13,12 +13,16 @@ use crate::support::world::WebWorld;
 ///
 /// Where the site does not answer, or answers something that is not JSON.
 pub async fn asked_as_caller(world: &mut WebWorld, path: &str) {
+    // The website the scenario said the site is served as, so that one can ask the same address of
+    // two websites; croquetscores.com where it said none.
+    let host = world
+        .extra_headers
+        .get("x-forwarded-host")
+        .cloned()
+        .unwrap_or_else(|| "croquetscores.com".to_owned());
     let scene = scene_of(world);
     let (session, sends) = (scene.session.clone(), scene.sends.clone());
-    let mut headers = vec![(
-        "x-forwarded-host".to_owned(),
-        "croquetscores.com".to_owned(),
-    )];
+    let mut headers = vec![("x-forwarded-host".to_owned(), host)];
     if let Some(session) = session {
         headers.push(("cookie".to_owned(), format!("session={session}")));
     }

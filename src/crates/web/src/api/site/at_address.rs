@@ -33,6 +33,7 @@ use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
 use crate::request_body::{said_in, tournament_from};
 use crate::requested_at::RequestedAt;
+use crate::site::website_of;
 
 const AT: &str = "/api/site/tournaments/at/{year}/{sport}/{slug}";
 
@@ -134,6 +135,7 @@ async fn tournament_to_change(
         .query(TournamentToChange {
             account: reader.value().to_owned(),
             address: written(&year, &sport, &slug),
+            website: website_of(request.extensions()).host().to_owned(),
         })
         .await?;
     Ok(not_to_keep(StatusCode::OK, &changing(&tournament)))
@@ -155,9 +157,11 @@ async fn change_tournament(
         Ok(reader) => reader,
         Err(refused) => return Ok(refused),
     };
+    let website = website_of(&parts.extensions).host();
     let asked = || TournamentToChange {
         account: reader.value().to_owned(),
         address: written(&year, &sport, &slug),
+        website: website.to_owned(),
     };
     let before = mediator.query(asked()).await?;
     mediator
@@ -191,6 +195,7 @@ async fn tournament_page(
         .query(TournamentPage {
             account: reader.value().to_owned(),
             address: written(&year, &sport, &slug),
+            website: website_of(request.extensions()).host().to_owned(),
         })
         .await?;
     let part = match paged.part {
@@ -269,6 +274,7 @@ async fn events_of_tournament(
         .query(EventsOfTournament {
             account: reader.value().to_owned(),
             address: written(&year, &sport, &slug),
+            website: website_of(request.extensions()).host().to_owned(),
         })
         .await?;
     let events: Vec<Value> = answered
@@ -304,6 +310,7 @@ async fn competition_page(
         .query(CompetitionPage {
             account: reader.value().to_owned(),
             address: written(&year, &sport, &slug),
+            website: website_of(request.extensions()).host().to_owned(),
             slug: competition,
         })
         .await?;
@@ -346,6 +353,7 @@ async fn team_page(
         .query(TeamPage {
             account: reader.value().to_owned(),
             address: written(&year, &sport, &slug),
+            website: website_of(request.extensions()).host().to_owned(),
             slug: team,
         })
         .await?;

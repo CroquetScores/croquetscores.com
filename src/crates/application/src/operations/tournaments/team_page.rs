@@ -27,6 +27,9 @@ pub struct TeamPage {
     pub account: String,
     /// Where the tournament is found, now or before: `2026/ac/spring-tests`.
     pub address: String,
+    /// The website the request came to, as its host is written: a tournament is found on the
+    /// website it was made on alone.
+    pub website: String,
     /// The team's slug, after the tournament's address in the browser.
     pub slug: String,
 }
@@ -110,9 +113,13 @@ impl<E: EventStore<Event = Event>> QueryHandler for TeamPageHandler<E> {
     /// Never in practice: only where `Tournament::address`, `Tournament::sport` or
     /// `Tournament::may_change_world_ranking_names` does, and each says why it does not.
     async fn handle(&self, query: &TeamPage) -> Result<TeamAsPaged, Failure> {
-        let tournament =
-            tournament_at_address(&self.tournaments, self.addresses.as_ref(), &query.address)
-                .await?;
+        let tournament = tournament_at_address(
+            &self.tournaments,
+            self.addresses.as_ref(),
+            &query.website,
+            &query.address,
+        )
+        .await?;
         let reader = reader_as(&self.accounts, &query.account).await?;
         if !tournament.may_change_world_ranking_names(&reader) {
             return Err(Box::new(Refused::new(

@@ -551,3 +551,99 @@ Feature: A tournament found by its address, through the website's own interface
       And the caller sends that key
       When the page of the team "aus" of the tournament at "2026/ac/spring-tests" is asked for
       Then the website says the reader is not signed in
+
+  Rule: A tournament made on another website is not found at its address
+
+    A tournament belongs to the website it was made on, and its public pages
+    and the interface for apps are found there alone. The admin's are the same:
+    asked for on any other website, a tournament is refused as an address with
+    no tournament is, to its own managers and to an administrator as to anybody,
+    so that whoever asks croquetscores.com whether a tournament is there is not
+    told of one on try.croquetscores.com, and then set to change that one
+    believing it is the real one.
+
+    Background:
+      Given "organiser@example.com" has created the tournament "Practice Open" on the website "try.croquetscores.com"
+
+    Scenario: Its form is refused on another website
+      Given the caller is signed in as "organiser@example.com"
+      When the form to change the tournament at "2026/ac/practice-open" is asked for
+      Then the website refuses it with "UpdateTournament.NoSuchTournament"
+
+    Scenario: A change to it is refused on another website
+      Given the caller is signed in as "organiser@example.com"
+      And the change is to the name "Practice Masters"
+      When the tournament at "2026/ac/practice-open" is changed
+      Then the website refuses it with "UpdateTournament.NoSuchTournament"
+
+    Scenario: A change refused on another website changes nothing
+      Given the caller is signed in as "organiser@example.com"
+      And the change is to the name "Practice Masters"
+      And the tournament at "2026/ac/practice-open" is changed
+      And a site served as "try.croquetscores.com"
+      When the form to change the tournament at "2026/ac/practice-open" is asked for
+      Then the website says the name is "Practice Open"
+
+    Scenario: Its page is refused on another website
+      Given the caller is signed in as "organiser@example.com"
+      When the page of the tournament at "2026/ac/practice-open" is asked for
+      Then the website refuses it with "UpdateTournament.NoSuchTournament"
+
+    Scenario: Its page is refused on another website to an administrator
+      Given the caller is signed in as "admin@example.com"
+      When the page of the tournament at "2026/ac/practice-open" is asked for
+      Then the website refuses it with "UpdateTournament.NoSuchTournament"
+
+    Scenario: Its page is refused on another website to a reader with no part in it as any address with no tournament is
+      Given the caller is signed in as "reader@example.com"
+      When the page of the tournament at "2026/ac/practice-open" is asked for
+      Then the website refuses it with "UpdateTournament.NoSuchTournament"
+
+    Scenario: Its page is found on its own website
+      Given a site served as "try.croquetscores.com"
+      And the caller is signed in as "organiser@example.com"
+      When the page of the tournament at "2026/ac/practice-open" is asked for
+      Then the website says the name is "Practice Open"
+
+    Scenario: Its events are refused on another website
+      Given the caller is signed in as "admin@example.com"
+      When the events of the tournament at "2026/ac/practice-open" are asked for
+      Then the website refuses it with "EventsOfTournament.NoSuchTournament"
+
+    Scenario: Its events are found on its own website
+      Given a site served as "try.croquetscores.com"
+      And the caller is signed in as "admin@example.com"
+      When the events of the tournament at "2026/ac/practice-open" are asked for
+      Then the website says the name is "Practice Open"
+
+    Scenario: A competition of it is refused on another website
+      Given "organiser@example.com" has added the block "Practice Stage" to "Practice Open"
+      And the caller is signed in as "organiser@example.com"
+      When the page of the competition "practice-stage" of the tournament at "2026/ac/practice-open" is asked for
+      Then the website refuses it with "UpdateTournament.NoSuchTournament"
+
+    Scenario: A competition of it is found on its own website
+      Given "organiser@example.com" has added the block "Practice Stage" to "Practice Open"
+      And a site served as "try.croquetscores.com"
+      And the caller is signed in as "organiser@example.com"
+      When the page of the competition "practice-stage" of the tournament at "2026/ac/practice-open" is asked for
+      Then the website says the name is "Practice Stage"
+
+    Scenario: A team of it is refused on another website
+      Given the tournament is to be played in the format "Interstate Shield"
+      And "organiser@example.com" has created the tournament "Practice Tests" on the website "try.croquetscores.com"
+      And the team is to be known for short as "AUS"
+      And "organiser@example.com" has added the team "Australia" to "Practice Tests"
+      And the caller is signed in as "organiser@example.com"
+      When the page of the team "aus" of the tournament at "2026/ac/practice-tests" is asked for
+      Then the website refuses it with "UpdateTournament.NoSuchTournament"
+
+    Scenario: A team of it is found on its own website
+      Given the tournament is to be played in the format "Interstate Shield"
+      And "organiser@example.com" has created the tournament "Practice Tests" on the website "try.croquetscores.com"
+      And the team is to be known for short as "AUS"
+      And "organiser@example.com" has added the team "Australia" to "Practice Tests"
+      And a site served as "try.croquetscores.com"
+      And the caller is signed in as "organiser@example.com"
+      When the page of the team "aus" of the tournament at "2026/ac/practice-tests" is asked for
+      Then the website says the name is "Australia"

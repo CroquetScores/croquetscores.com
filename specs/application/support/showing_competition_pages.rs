@@ -23,6 +23,7 @@ impl Accounts {
             .query(CompetitionPage {
                 account,
                 address,
+                website: self.website_asked_from(),
                 slug,
             })
             .await;

@@ -24,6 +24,7 @@ use croquetscores_domain::tournaments::value_objects::tournament_address::Tourna
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
 use croquetscores_domain::tournaments::value_objects::tournament_name::TournamentName;
 use croquetscores_domain::tournaments::value_objects::tournament_subtitle::TournamentSubtitle;
+use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
@@ -243,29 +244,67 @@ pub async fn reader_as<E: EventStore<Event = Event>>(
         .map_or(Asker::Account(id), |account| account.asker()))
 }
 
-/// The tournament found at `address`, written as "2026/ac/spring-open", now or before. The pages a
-/// manager or a scorer reads are asked for by the address they are read at, and one that has moved
-/// on still leads to its tournament.
+/// The tournament of `website` found at `address`, written as "2026/ac/spring-open", now or before.
+/// The pages a manager or a scorer reads are asked for by the address they are read at, and one
+/// that has moved on still leads to its tournament.
 ///
 /// # Errors
 ///
-/// `UpdateTournament.NoSuchTournament` where no tournament has been found there, as changing one
-/// that is not there is refused.
+/// `UpdateTournament.NoSuchTournament` where no tournament of `website` has been found there, as
+/// changing one that is not there is refused: see `tournament_of_website_at`.
 pub async fn tournament_at_address<E: EventStore<Event = Event>>(
     tournaments: &AggregateRepository<TournamentState, E>,
     addresses: &dyn TournamentAddresses,
+    website: &str,
     address: &str,
 ) -> Result<Tournament, Failure> {
+    tournament_of_website_at(
+        tournaments,
+        addresses,
+        website,
+        address,
+        "UpdateTournament.NoSuchTournament",
+    )
+    .await
+}
+
+/// The tournament of `website` found at `address`, written as "2026/ac/spring-open", now or before.
+///
+/// A tournament belongs to the website it was made on, and is found on that website alone, as its
+/// public pages are (`tournament_of_page`): one of another website is refused as an address with
+/// no tournament is, whoever asks, so that nothing is told of it and nothing asked on one website
+/// goes on to change the other's.
+///
+/// # Errors
+///
+/// `no_such_tournament` where no tournament has been found at the address, or the one found is
+/// another website's; the website's own code where `website` is no website's; and the read model's
+/// and the store's own failure.
+pub async fn tournament_of_website_at<E: EventStore<Event = Event>>(
+    tournaments: &AggregateRepository<TournamentState, E>,
+    addresses: &dyn TournamentAddresses,
+    website: &str,
+    address: &str,
+    no_such_tournament: &'static str,
+) -> Result<Tournament, Failure> {
+    let refused = || -> Failure {
+        Box::new(Refused::new(
+            no_such_tournament,
+            "No tournament has been found at that address.",
+        ))
+    };
     let found = match addresses.tournament_at(address).await? {
         Some(id) => tournaments.load(&id).await?,
         None => None,
     };
-    found.ok_or_else(|| {
-        Box::new(Refused::new(
-            "UpdateTournament.NoSuchTournament",
-            "No tournament has been found at that address.",
-        )) as Failure
-    })
+    let tournament = found.ok_or_else(refused)?;
+    // Read only once a tournament is found, as the public pages read it, so that an address no
+    // tournament has is refused as that whatever website asked.
+    let asked = Website::from_str(website).map_err(as_refusal)?;
+    if tournament.website() != asked {
+        return Err(refused());
+    }
+    Ok(tournament)
 }
 
 /// Refuses `tournament` where it is archived, since the only thing to be done to one is to restore

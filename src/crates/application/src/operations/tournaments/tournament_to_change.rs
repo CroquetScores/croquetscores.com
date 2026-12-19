@@ -16,7 +16,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::operations::tournaments::tournament_operations::{
-    TournamentAddresses, refuse_unless_it_may_be_changed,
+    TournamentAddresses, refuse_unless_it_may_be_changed, tournament_of_website_at,
 };
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
@@ -29,6 +29,9 @@ pub struct TournamentToChange {
     pub account: String,
     /// Where the tournament is found, now or before: `2026/ac/spring-open`.
     pub address: String,
+    /// The website the request came to, as its host is written: a tournament is found on the
+    /// website it was made on alone.
+    pub website: String,
 }
 
 /// A tournament as a form to change it begins: everything it is, written as a form writes it, and
@@ -115,8 +118,8 @@ fn day_of(moment: ReadOnlyDate) -> String {
 /// administrator, can change it, so anybody else is refused with `Tournament.NotAManager` rather
 /// than shown a form they cannot use; an archived tournament can only be restored, and is refused
 /// with `Tournament.Archived`, asked second so that somebody with no part in a tournament is not
-/// told whether it is archived; and an address no tournament has been found at is refused as
-/// updating one there is not is, with `UpdateTournament.NoSuchTournament`.
+/// told whether it is archived; and an address no tournament of the website asked has been found at
+/// is refused as updating one there is not is, with `UpdateTournament.NoSuchTournament`.
 ///
 /// The reader's account is read only to know how it asks: a forgotten account is not refused, as
 /// `asked_by` would refuse it, and asks by its id, so one that managed the tournament is answered.
@@ -136,16 +139,14 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentToChangeHandler<E>
     /// `Tournament::region`, `Tournament::sport`, `Tournament::starts` or `Tournament::subtitle`
     /// does, and each says why it does not.
     async fn handle(&self, query: &TournamentToChange) -> Result<ChangingTournament, Failure> {
-        let tournament = match self.addresses.tournament_at(&query.address).await? {
-            Some(id) => self.tournaments.load(&id).await?,
-            None => None,
-        }
-        .ok_or_else(|| -> Failure {
-            Box::new(Refused::new(
-                "UpdateTournament.NoSuchTournament",
-                "No tournament has been found at that address.",
-            ))
-        })?;
+        let tournament = tournament_of_website_at(
+            &self.tournaments,
+            &*self.addresses,
+            &query.website,
+            &query.address,
+            "UpdateTournament.NoSuchTournament",
+        )
+        .await?;
         let id = AccountId::from_str(&query.account).map_err(|failure| {
             Refused::new(failure.code(), "The account asking is not an account's id.")
         })?;
