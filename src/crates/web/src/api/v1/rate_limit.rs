@@ -9,11 +9,11 @@
 //! refuses is not counted against the day, which a caller that keeps trying while it waits would
 //! otherwise use up.
 //!
-//! Counted by the key where the request carries one that works, and by the address otherwise, with
-//! a smaller allowance: a key that does not work is counted by address as well, since making keys
-//! up must not be a way to an allowance. Counts are kept in this process by the machine's clock. A
-//! second process would count for itself, which the issue that decided this (#684) accepts while
-//! there is one.
+//! Counted by the key where the request carries one that works, by the account of a reader signed
+//! in where it carries none, and by the address otherwise, the last two with a smaller allowance: a
+//! key that does not work is counted by address as well, since making keys up must not be a way to
+//! an allowance. Counts are kept in this process by the machine's clock. A second process would
+//! count for itself, which the issue that decided this (#684) accepts while there is one.
 //!
 //! Past 100,000 callers counted at once, the one whose count began first is forgotten and begins
 //! again, as each of the site's other limits forgets one (assets.rs). Either way a caller pushed
@@ -26,6 +26,15 @@
 //! The lists a form of the website chooses from are let through the same way ([`Asks::Choices`]),
 //! since a form asks for them each time it is opened, as it asked `/api/site` before; no other read
 //! is.
+//!
+//! What such a reader reads is counted by their account rather than by address, with the allowance
+//! of a caller with no key (#1647). An app that works with each manager's own sign-in and has no
+//! key of its own may run as a Worker on Cloudflare, whose address other Workers may share: counted
+//! by address, every manager would share one allowance with each other and with programs that are
+//! nothing to do with them. Letting the reads through uncounted, as the changes
+//! are, was the other way it could have gone; it was not taken because a read is what a program
+//! scanning the site does, and an account anybody can make would then be a way to read without
+//! limit.
 
 use std::fmt;
 use std::sync::{Mutex, PoisonError};
@@ -136,7 +145,8 @@ impl Allowances {
 /// The request with `parts` counted against the allowances of whoever sent it, found first, so that
 /// the counts and the route agree about who it is and the key is looked up once. One that
 /// [`Asks::Change`] or [`Asks::Choices`], from a reader signed in who sends no key, is let through
-/// uncounted, with no headers to say an allowance.
+/// uncounted, with no headers to say an allowance; anything else from such a reader is counted
+/// against their account, with the allowance of a caller with no key.
 ///
 /// # Errors
 ///
@@ -170,9 +180,18 @@ pub async fn counted(
             .await
             .map_err(|failure| Failed(failure).into_response())?,
     };
-    // Two callers count apart, so a key and an address that look alike do not.
+    // Only where no key was sent: one that does not work is counted by the address, whoever is
+    // signed in, so that sending a made-up key is no way round the address's allowance either.
+    let reader = if carried_key {
+        None
+    } else {
+        reader_of(&parts.extensions)
+    };
+    // Each kind of caller counts apart, so a key, an account and an address that look alike do not.
     let counted_as = if let Some(key) = &key {
         format!("key:{}", key.key_id)
+    } else if let Some(account) = reader {
+        format!("account:{account}")
     } else {
         let address = address_of(parts, allowances.believed.as_ref())
             .map_err(|failure| Failed(failure).into_response())?;

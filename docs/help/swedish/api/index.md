@@ -40,7 +40,7 @@ Lägg aldrig en nyckel i en adress, som webbläsare, mellanhänder och loggar al
 
 ## Kvoter {#allowances}
 
-Varje förfrågan räknas mot en kvot, en per minut och en per dag, vad den än frågar efter. En nyckel börjar med 60 i minuten och 10 000 om dagen, vilket en administratör kan höja för en enskild partner. En förfrågan utan nyckel, eller med en nyckel som inte fungerar, räknas mot sin adress, med 10 i minuten och 500 om dagen.
+Varje förfrågan räknas mot en kvot, en per minut och en per dag, vad den än frågar efter. En nyckel börjar med 60 i minuten och 10 000 om dagen, vilket en administratör kan höja för en enskild partner. En förfrågan utan nyckel, eller med en nyckel som inte fungerar, räknas mot sin adress, med 10 i minuten och 500 om dagen. En förfrågan utan nyckel från någon som är inloggad på Croquet Scores räknas i stället mot deras konto, med samma kvot, så att personer som är inloggade i samma app från samma adress har var sin.
 
 En app som har använt upp sin kvot får svaret `429`, med hur länge den ska vänta. En förfrågan som besvaras med `304` räknas som vilken annan som helst.
 

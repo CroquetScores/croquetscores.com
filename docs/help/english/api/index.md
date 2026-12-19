@@ -40,7 +40,7 @@ Never put a key in an address, which browsers, proxies and logs all keep. Keep a
 
 ## Allowances {#allowances}
 
-Every request counts against an allowance, a minute's and a day's, whatever it asks for. A key starts with 60 a minute and 10,000 a day, which an administrator can raise for one partner. A request with no key, or with a key that does not work, counts against its address, with 10 a minute and 500 a day.
+Every request counts against an allowance, a minute's and a day's, whatever it asks for. A key starts with 60 a minute and 10,000 a day, which an administrator can raise for one partner. A request with no key, or with a key that does not work, counts against its address, with 10 a minute and 500 a day. A request with no key from somebody signed in to Croquet Scores counts against their account instead, with the same allowance, so that people signed in to one app from one address each have their own.
 
 An app that has used its allowance is answered `429`, with how long to wait. A request answered `304` counts like any other.
 
