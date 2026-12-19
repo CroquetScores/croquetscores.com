@@ -52,7 +52,7 @@
     "node": ">=22.13.0"
   },
   "dependencies": {
-    "markdown-it": "^15.0.3"
+    "markdown-it": "^15.1.0"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.2.1",
