@@ -1,9 +1,10 @@
 name: Audit
 
-# The Rust workspace's dependencies, as src/Cargo.lock names them, against the RustSec advisory
-# database. Dependabot moves them to newer versions and GitHub's alerts say when one has an
-# advisory, but neither fails anything, so a dependency with a published problem was only seen
-# by whoever read the alert.
+# The dependencies, as src/Cargo.lock and package-lock.json name them, against the advisories
+# published about them: the Rust workspace's against RustSec's database, and the npm ones against
+# GitHub's, which npm audit asks. Dependabot moves them to newer versions and GitHub's alerts say
+# when one has an advisory, but neither fails anything, so a dependency with a published problem
+# was only seen by whoever read the alert.
 #
 # On every pull request, so that one which adds or moves a dependency onto a known problem says
 # so before it is merged. And every day on main, since an advisory can be published about a
@@ -21,7 +22,7 @@ env:
   CARGO_AUDIT_VERSION: 0.23.0
 
 jobs:
-  audit:
+  cargo:
     runs-on: ubuntu-24.04
 
     # Installing cargo-audit from nothing is most of it.
@@ -63,3 +64,23 @@ jobs:
       # ignored one is a decision someone wrote down and can be read back.
       - run: cargo audit
         working-directory: src
+
+  # The admin's build, the help's and the tooling's. package-lock.json is all npm audit reads, so
+  # nothing is installed. scripts/npm-audit.mjs, and its feature in specs/infrastructure/scripts,
+  # say what fails the run and how an advisory is ignored.
+  npm:
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.13.0
+
+      - run: node scripts/npm-audit.mjs
