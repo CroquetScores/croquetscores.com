@@ -6,34 +6,24 @@
 
 use std::fmt;
 use std::future::Future;
-use std::net::SocketAddr;
-use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
 
-use axum::Router;
-use axum::extract::{ConnectInfo, Request, State};
-use axum::http::header::{CACHE_CONTROL, RETRY_AFTER};
-use axum::http::{HeaderValue, Method, StatusCode};
-use axum::middleware::{Next, from_fn_with_state};
-use axum::response::{IntoResponse, Response};
+use axum::http::Method;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::help_search_index::{HelpSearchResult, SNIPPET_END, SNIPPET_START};
 use url::form_urlencoded;
 
-use crate::assets::Counts;
-use crate::errors::{Failed, WithStatus};
 use crate::escape::escape;
 use crate::help_pages::HELP_PATH;
 use crate::help_search_configurations::help_search_rules_of;
 use crate::help_synonyms::{expand_question, help_synonyms_of};
 use crate::layout::encoded_component;
-use crate::trusted_proxy::{Believed, counted_by};
 
 /// The longest a question may be, in characters a reader sees. A question is a sentence; one
 /// longer is a page pasted in, and is one the index would be asked to look every word of up.
 pub const LONGEST_QUESTION: usize = 200;
 
-/// How many questions one address may ask in a minute, by the API or by the form. Sixty is a
+/// How many questions one address may ask in a minute, by the API or by the form, counted with
+/// the site's other limits on what is asked with no session (`anonymous_limit.rs`). Sixty is a
 /// question a second, far past anything typed; a page showing results as they are typed asks once
 /// the typing pauses, not at each key.
 pub const QUESTIONS_A_MINUTE: u32 = 60;
@@ -188,38 +178,6 @@ pub fn help_address(name: &str) -> String {
     format!("{HELP_PATH}/{}", steps.join("/"))
 }
 
-/// The router given, with the questions an address asks counted, by the API and by the form
-/// together, in one count, since two counts would allow twice what is meant; and one past
-/// `questions_a_minute` in the minute since its first refused with 429 and how long to wait.
-///
-/// Only a request that asks something is counted: opening the help is not asking it, and a reader
-/// is never turned away from the help for reading it. The address is the one `trusted_proxies` say
-/// a request is to be read as coming from (`trusted_proxy.rs`), and the count is kept in this
-/// process by the machine's clock, as the site's files are counted (assets.rs) and.
-///
-/// A layer, and so it covers only the routes already on the router: laid once the help and the
-/// API are on it.
-///
-/// # Panics
-///
-/// Where one of `trusted_proxies` is neither an address nor a range, which the loader of the
-/// site's settings refuses before anything is built.
-pub fn limit_questions<S>(
-    router: Router<S>,
-    trusted_proxies: &[String],
-    questions_a_minute: u32,
-) -> Router<S>
-where
-    S: Clone + Send + Sync + 'static,
-{
-    let limit = Arc::new(QuestionLimit {
-        believed: Believed::of(trusted_proxies),
-        most: questions_a_minute,
-        counts: Mutex::new(Counts::default()),
-    });
-    router.layer(from_fn_with_state(limit, limited))
-}
-
 /// The question a request to the first page of the help asks by its form, from the query of its
 /// address: nothing where nothing was typed, or where the field was sent more than once. Read
 /// here once, for the page that searches and for the limit that counts the searches, so that
@@ -269,70 +227,4 @@ fn is_the_first_page(path: &str) -> bool {
             return after.is_empty();
         }
     }
-}
-
-struct QuestionLimit {
-    believed: Option<Believed>,
-    most: u32,
-    counts: Mutex<Counts>,
-}
-
-async fn limited(
-    State(limit): State<Arc<QuestionLimit>>,
-    request: Request,
-    next: Next,
-) -> Response {
-    if !asks_a_question(
-        request.method(),
-        request.uri().path(),
-        request.uri().query(),
-    ) {
-        return next.run(request).await;
-    }
-    // As for the site's files: a request with no address of its connection is a server put
-    // together wrongly, and is refused so that it is noticed, since counted as though from one
-    // address every reader would share one reader's allowance.
-    let Some(ConnectInfo(connection)) = request.extensions().get::<ConnectInfo<SocketAddr>>()
-    else {
-        return Failed(Failure::from(
-            "The help was asked a question over a connection with no address.",
-        ))
-        .into_response();
-    };
-    let forwarded: Vec<&str> = request
-        .headers()
-        .get_all("x-forwarded-for")
-        .iter()
-        .filter_map(|written| written.to_str().ok())
-        .collect();
-    let address = counted_by(connection.ip(), &forwarded, limit.believed.as_ref());
-    let wait = limit
-        .counts
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .ask(address, Instant::now(), limit.most);
-    match wait {
-        None => next.run(request).await,
-        Some(wait) => told_to_wait(wait),
-    }
-}
-
-// Refused as a failure whose status it chose, so that it is answered as errors.rs answers any
-// other, a page with the site's shell or the API's shape; with no code; and logged as
-// information, since an address that has used its allowance is nothing to look at. The answer
-// that says to wait is for the one who asked, now, and is kept by nothing.
-fn told_to_wait(wait: Duration) -> Response {
-    // In whole seconds, rounded up, so that a reader who waits as long as they are told is let
-    // through.
-    let seconds = wait.as_secs() + u64::from(wait.subsec_nanos() > 0);
-    let refusal = WithStatus::new(
-        StatusCode::TOO_MANY_REQUESTS,
-        format!("Rate limit exceeded, retry in {seconds} seconds"),
-    )
-    .logged_as_information();
-    let mut response = Failed(Box::new(refusal)).into_response();
-    let headers = response.headers_mut();
-    headers.insert(RETRY_AFTER, HeaderValue::from(seconds));
-    headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
-    response
 }

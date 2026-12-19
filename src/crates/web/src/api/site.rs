@@ -80,7 +80,7 @@ use croquetscores_domain::tournaments::value_objects::flags::Flags;
 use serde_json::{Map, Value, json};
 use url::form_urlencoded;
 
-use crate::advantage_golf_croquet::AdvantageOffered;
+use crate::advantage_golf_croquet::{ADVANTAGE_OFFERED_API_PATH, AdvantageOffered};
 use crate::api::v1::conditional::{object, text};
 use crate::api::v1::tournaments::asked_in;
 use crate::assets::Assets;
@@ -126,7 +126,7 @@ pub fn register_api_site(
     register_at_address(router, Arc::clone(&assets))
         .route("/api/site/health", get(health))
         .route(
-            "/api/site/advantage-golf-croquet",
+            ADVANTAGE_OFFERED_API_PATH,
             get(move |request: Request| async move { advantage_offered(advantage, &request) })
                 .fallback(|| async { not_there() }),
         )
