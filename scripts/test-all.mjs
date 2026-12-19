@@ -28,12 +28,15 @@ if (given.length > 0) {
 // against what was built (SETUP.md §8.3). The admin is built alongside the
 // last build so that a site already running keeps the admin it serves. The
 // tooling's features come before the site's because they take seconds and the
-// site's take many minutes, so a failure among them is said soonest.
+// site's take many minutes, so a failure among them is said soonest. The
+// features of specs/web are run apart from the rest of the site's, in shards
+// side by side (test-web.feature), since one runner runs them one at a time.
 const steps = [
   "build:admin:alongside",
   "build:help",
   "test:tooling",
-  "test:rust",
+  "test:rust:without-web",
+  "test:web",
 ];
 // npm says where its own CLI is when it runs a script, and that is run with
 // this Node, since npm on Windows is npm.cmd, which is not found without a
