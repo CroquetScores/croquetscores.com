@@ -82,6 +82,8 @@ pub struct ListedGame {
     pub withdrawn: bool,
     /// Whether it could be withdrawn now, as the competition would say.
     pub withdrawable: bool,
+    /// Whether it could be corrected to other players now, as the competition would say.
+    pub players_changeable: bool,
     /// In a test, the team the winner plays for, by its id, so that a list can set each team's
     /// players on its side whoever won; nothing elsewhere.
     pub winner_team: Option<String>,
@@ -133,9 +135,9 @@ struct Person {
 }
 
 /// Every game the competition has, in the order it was added. Who played it is the tournament's to
-/// say, so that a name corrected there is corrected in every game; whether it could be archived or
-/// withdrawn is the competition's. An archived tournament, and an archived competition, are
-/// answered as they were, since reading is not changing.
+/// say, so that a name corrected there is corrected in every game; whether it could be archived,
+/// withdrawn or given other players is the competition's. An archived tournament, and an archived
+/// competition, are answered as they were, since reading is not changing.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for GamesOfCompetitionHandler<E> {
     type Query = GamesOfCompetition;
@@ -144,8 +146,9 @@ impl<E: EventStore<Event = Event>> QueryHandler for GamesOfCompetitionHandler<E>
     ///
     /// # Panics
     ///
-    /// Never in practice: only where `Competition::all_players`, `Competition::can_be_archived` or
-    /// `competition_of` does, and each says why it does not.
+    /// Never in practice: only where `Competition::all_players`, `Competition::can_be_archived`,
+    /// `Competition::players_can_be_changed` or `competition_of` does, and each says why it does
+    /// not.
     async fn handle(&self, query: &GamesOfCompetition) -> Result<Vec<ListedGame>, Failure> {
         let by = asked_by(&self.accounts, &query.account).await?;
         let tournament = tournament_for(
@@ -234,6 +237,7 @@ impl<E: EventStore<Event = Event>> QueryHandler for GamesOfCompetitionHandler<E>
                     archivable: competition.can_be_archived(game.id(), &told),
                     withdrawn: game.withdrawn(),
                     withdrawable: competition.can_be_withdrawn(game.id(), &told),
+                    players_changeable: competition.players_can_be_changed(game.id(), &told),
                     winner_team: winner.and_then(|one| one.team.clone()),
                     loser_team: loser.and_then(|one| one.team.clone()),
                 }

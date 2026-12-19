@@ -2002,6 +2002,26 @@ impl Competition {
         })
     }
 
+    /// Whether the game `id` could be corrected to other players now: not archived, and not held by
+    /// the play after it in a knockout, as correcting it would say. Whether the two named could
+    /// take its place is for the correction to say once they are named. Not so of a game the
+    /// competition does not have.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as `can_be_archived` says.
+    #[must_use]
+    pub fn players_can_be_changed(&self, id: &GameId, told: &CompetitionType) -> bool {
+        // The same two refusals as archiving's, asked here in their own name so that one can
+        // change without the other being taken with it.
+        self.game_found(id).is_ok_and(|game| {
+            !game.archived()
+                && !told
+                    .draw()
+                    .is_some_and(|draw| self.held_by_playing_on(id, draw, told.is_losers()))
+        })
+    }
+
     // Whether the game `id` is held by the play after it: its match's winner has played on in a later
     // round, or setting it aside would leave another game counted by nobody.
     fn held_by_playing_on(&self, id: &GameId, draw: &KnockoutDraw, losers: bool) -> bool {

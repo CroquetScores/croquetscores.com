@@ -22,6 +22,19 @@ Feature: An app reads the games of a competition
   each, and says its games under the match they are in, since that is where
   they are read.
 
+  Whoever may correct a game is told too whether its players can be changed,
+  so that an app correcting a result with a different winner knows before it
+  sends the correction whether the game will take other players at all,
+  rather than learning it from the refusal. That is a manager or a scorer of
+  the tournament, calling with a key that may write or signed in to the
+  website, as a correction is made. Anybody else is told nothing of it, since
+  they could not correct the game whatever it said. Since the answer then
+  depends on who asks and not only on the competition, a caller who sends a
+  key or is signed in is answered not modified by the mark of what they were
+  told alone, and never by the date it changed: a key made later, or a scorer
+  named since, would otherwise be answered not modified with a copy made for
+  somebody else.
+
   The conventions are those of the other reads (`standings.feature`).
 
   No browser is needed: these scenarios send plain requests.
@@ -217,6 +230,68 @@ Feature: An app reads the games of a competition
     Scenario: A test begins with the competition
       When the games of "AUS v ENG" in "Spring Tests" are read with that key
       Then the games are of the competition "AUS v ENG", a test
+
+  Rule: Whoever may correct a game is told whether its players can be changed
+
+    Background:
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block A" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Block A" of "Spring Open"
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block A" of "Spring Open"
+
+    Scenario: A manager's key is told a game's players can be changed
+      Given "organiser@example.com" has made a key that may read and write
+      When the games of "Block A" in "Spring Open" are read with that key
+      Then the game of "Sam Someone" beating "Alex Another" says its players can be changed
+
+    Scenario: A scorer's key is told a game's players can be changed
+      Given "scorer@example.com" has an account, confirmed, called "Sue Scorer"
+      And "organiser@example.com" has made "scorer@example.com" a scorer of "Spring Open"
+      And "scorer@example.com" has made a key that may read and write
+      When the games of "Block A" in "Spring Open" are read with that key
+      Then the game of "Sam Someone" beating "Alex Another" says its players can be changed
+
+    Scenario: A manager's key is told a knockout's game whose winner has played on cannot have its players changed
+      Given "organiser@example.com" has added the player "Chris Third" to "Spring Open"
+      And "organiser@example.com" has added the player "Pat Fourth" to "Spring Open"
+      And "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Chris Third" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Pat Fourth" in "Final Stage" of "Spring Open"
+      And "Sam Someone" has beaten "Alex Another" 26 to 17 in "Final Stage" of "Spring Open"
+      And "Chris Third" has beaten "Pat Fourth" 26 to 20 in "Final Stage" of "Spring Open"
+      And "Sam Someone" has beaten "Chris Third" 26 to 3 in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has made a key that may read and write
+      When the games of "Final Stage" in "Spring Open" are read with that key
+      Then the game of "Sam Someone" beating "Alex Another" says its players cannot be changed
+
+    Scenario: A manager's key that may only read is told nothing of it
+      Given "organiser@example.com" has made a key that may only read
+      When the games of "Block A" in "Spring Open" are read with that key
+      Then the game of "Sam Someone" beating "Alex Another" says nothing of whether its players can be changed
+
+    Scenario: The key of somebody neither a manager nor a scorer is told nothing of it
+      Given "reader@example.com" has made a key that may read and write
+      When the games of "Block A" in "Spring Open" are read with that key
+      Then the game of "Sam Someone" beating "Alex Another" says nothing of whether its players can be changed
+
+    Scenario: A caller with no key is told nothing of it
+      When the games of "Block A" in "Spring Open" are read with no key
+      Then the game of "Sam Someone" beating "Alex Another" says nothing of whether its players can be changed
+
+    Scenario: A key sending the date of what was read with no key is answered in full
+      Given the games of "Block A" in "Spring Open" are read with no key
+      And "organiser@example.com" has made a key that may read and write
+      When the games of "Block A" in "Spring Open" are read again with that key and the date it gave
+      Then the API answers 200
+      And the game of "Sam Someone" beating "Alex Another" says its players can be changed
+
+    Scenario: The answer says it differs by the key and the session it is asked with
+      Given "organiser@example.com" has made a key that may read and write
+      When the games of "Block A" in "Spring Open" are read with that key
+      Then the API says the answer differs by the key it is asked with
+      And the API says the answer differs by the session it is asked with
 
   Rule: A tournament or a competition there is not is answered not found
 
