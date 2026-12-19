@@ -23,10 +23,10 @@ Behaviour is specified in Gherkin under `/specs`, and those specifications are
 the tests. A feature and its step definitions share a folder.
 
 ```bash
-npm test              # all of them: builds the admin and the help, then runs them all
-npm run test:rust     # the site's features, which cargo carries out, one scenario at a time
-npm run test:web      # the features of specs/web alone, in shards side by side
-npm run test:tooling  # the tooling's
+npm test                  # all of them: builds the admin and the help, then runs them all
+npm run test:web          # the features of specs/web alone, in shards side by side
+npm run test:without-web  # the site's other features, in shards side by side
+npm run test:tooling      # the tooling's
 ```
 
 The `@browser` scenarios drive a Chromium that is installed once, by hand, as

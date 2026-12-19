@@ -3,7 +3,7 @@
 //! `ADMINISTRATOR_EMAIL_ADDRESS` (`tournaments_added_cli.feature`). Cron runs it each Australian
 //! morning, beside the summary of the log.
 //!
-//! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
+//! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.
 
 use std::process::ExitCode;

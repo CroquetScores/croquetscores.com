@@ -1,4 +1,4 @@
-Feature: Handing the feature files named to Cucumber, all but the Rust ones
+Feature: Handing the feature files named to Cucumber, all but the site's
 
   `scripts/run-cucumber.mjs` runs Cucumber for JavaScript over the specs of the
   repository's own tooling, in specs/infrastructure/claude and
@@ -9,7 +9,7 @@ Feature: Handing the feature files named to Cucumber, all but the Rust ones
 
   A run that has left out everything it was asked to run has run nothing, and a
   run of nothing must not read as passing. That is refused where nothing else
-  was named: a Rust feature named beside others is left out and the others are
+  was named: a feature of the site's named beside others is left out and the others are
   run, which is not specified here since it starts Cucumber.
 
   A feature file may be named with the line of one of its scenarios, to run that
@@ -18,12 +18,12 @@ Feature: Handing the feature files named to Cucumber, all but the Rust ones
   it without carrying any of them out, so a feature handed to Cucumber without
   the steps it is written in is undefined and fails.
 
-  Rule: A run asked for nothing but Rust features fails
+  Rule: A run asked for nothing but the site's features fails
 
-    Scenario Outline: Only a Rust feature was named
+    Scenario Outline: Only a feature of the site's was named
       When the runner is asked for "<kind>" and "<named>"
       Then the runner fails
-      And the runner says "Every feature file given is a Rust one, so nothing was run here."
+      And the runner says "Every feature file given is one of the site's, so nothing was run here."
       And the runner says "cargo test --locked --test"
       And the runner does not say "Total"
 

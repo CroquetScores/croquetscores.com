@@ -2,7 +2,7 @@
 //! dist/help (`help_build.feature`). Says what is wrong with the help, every problem a line, and
 //! ends in failure where anything is.
 //!
-//! The npm script runs this through cargo (`scripts/rust-program.mjs`), and on the server it is run
+//! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.
 
 use std::process::ExitCode;

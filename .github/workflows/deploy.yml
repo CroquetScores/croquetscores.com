@@ -32,12 +32,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The Rust programs the server runs, built here and sent with the commit rather than built on the
-  # server, which has neither Rust nor the memory a release build wants. Ubuntu 24.04, as the server
+  # The site's programs the server runs, built here and sent with the commit rather than built on the
+  # server, which has neither cargo nor the memory a release build wants. Ubuntu 24.04, as the server
   # is (server-setup.md), so that what is built here runs there.
   #
   # Built in /srv/croquetscores/site, where the server keeps its checkout, and not in the
-  # workspace: a Rust program finds the repository's files (the migrations, the site's files, what
+  # workspace: a program of the site's finds the repository's files (the migrations, the site's files, what
   # the builds of the admin and the help write) from where it was built, which has to be where it
   # runs.
   build:

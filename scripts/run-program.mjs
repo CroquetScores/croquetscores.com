@@ -1,5 +1,5 @@
-// Runs one of the Rust programs for an npm script, as
-// `node --env-file-if-exists=.env scripts/rust-program.mjs croquetscores-backup [...]`,
+// Runs one of the site's programs for an npm script, as
+// `node --env-file-if-exists=.env scripts/run-program.mjs croquetscores-backup [...]`,
 // handing it whatever follows its name.
 //
 // The programs read their settings from the environment alone, and not from a
@@ -11,7 +11,7 @@
 // `withsettings npm run db:access -- on` (docs/website/deploying.md §1).
 //
 // On a developer's computer it is built by cargo first, so that a change to the
-// Rust code is built before it is run, and then run itself. cargo is run in
+// code is built before it is run, and then run itself. cargo is run in
 // src/, since rustup chooses the toolchain by the folder it is run in, and only
 // there does it find src/rust-toolchain.toml: run from the root with
 // --manifest-path, it builds with whatever toolchain the computer has by
@@ -19,7 +19,7 @@
 // there too, where a file named from the root, as
 // `npm run db:restore -- copy.dump` names one, is not found.
 //
-// The server has no Rust, on purpose, and runs the programs a deploy brought
+// The server has no cargo, on purpose, and runs the programs a deploy brought
 // into src/target/release, built by GitHub for the commit. Where they are
 // there, the one asked for is run and nothing is built. They are known by the
 // file commit beside them, which only a deploy brings, and not by the folder,
@@ -27,7 +27,7 @@
 // theirs would otherwise be run in place of a build of the code in front of
 // them. Programs of another commit than the checkout's are refused, as the
 // deploy refuses them, since a program of another commit may not know the
-// database the checkout's migrations made (rust-program.feature).
+// database the checkout's migrations made (run-program.feature).
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { constants } from "node:os";
@@ -98,7 +98,7 @@ export const runProgram = ({ root, program, given, env, spawn, say }) => {
   if (built.error !== undefined) {
     say(
       built.error.code === "ENOENT"
-        ? `This computer has no Rust to build ${program} with, and no deploy has brought it. On the server, run it by its own name:\n  withsettings ${["src/target/release/" + program, ...given].map(typed).join(" ")}`
+        ? `This computer has no cargo to build ${program} with, and no deploy has brought it. On the server, run it by its own name:\n  withsettings ${["src/target/release/" + program, ...given].map(typed).join(" ")}`
         : `cargo could not be started: ${built.error.message}`,
     );
     return 1;

@@ -2,7 +2,7 @@
 // the admin's filter and the form that makes a tournament, so that the three
 // agree. Most tournaments are played in a few countries, and a list that began
 // at Afghanistan made nearly every reader scroll past a hundred to find theirs.
-// The site's own pages read the Rust copy, src/crates/web/src/country_order.rs,
+// The site's own pages read their own copy, src/crates/web/src/country_order.rs,
 // and the two are kept the same by hand.
 
 // In this order and not alphabetically, as the countries were asked for.

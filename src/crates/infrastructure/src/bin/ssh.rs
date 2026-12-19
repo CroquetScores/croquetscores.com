@@ -2,7 +2,7 @@
 //! `DEPLOY_SSH_HOST` sets (`ssh_cli.feature`).
 //!
 //! Run on the administrator's own computer, by the npm script, through cargo
-//! (`scripts/rust-program.mjs`).
+//! (`scripts/run-program.mjs`).
 
 use std::process::ExitCode;
 

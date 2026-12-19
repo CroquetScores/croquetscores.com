@@ -2,10 +2,11 @@ Feature: Running every feature, and refusing to run part of them
 
   `npm test` runs `scripts/test-all.mjs`, which builds the admin and the help,
   which the scenarios of specs/web are run against, and then runs every feature
-  of the tooling, every feature of the site's but those of specs/web, and
-  those of specs/web in shards side by side (test-web.feature), stopping at
-  the first of them that fails. That run is not specified here, since a scenario that
-  started it would run every other scenario, this one's own included.
+  of the tooling, every feature of the site's but those of specs/web in shards
+  side by side (test-without-web.feature), and those of specs/web in shards
+  side by side (test-web.feature), stopping at the first of them that fails.
+  That run is not specified here, since a scenario that started it would run
+  every other scenario, this one's own included.
 
   npm adds whatever follows `npm test` to the end of the script it runs. Where
   the script ended in `cargo test`, that reached cargo as a filter on the
@@ -21,7 +22,8 @@ Feature: Running every feature, and refusing to run part of them
       Then test-all fails
       And test-all says "npm test takes no arguments, and was given: <given>"
       And test-all says "npm run test:tooling"
-      And test-all says "npm run test:rust"
+      And test-all says "npm run test:without-web"
+      And test-all says "npm run test:web"
       And test-all ran nothing
 
       Examples:

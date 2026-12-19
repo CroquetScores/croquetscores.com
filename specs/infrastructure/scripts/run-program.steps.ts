@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { runProgram, type Spawned } from "../../../scripts/rust-program.mjs";
+import { runProgram, type Spawned } from "../../../scripts/run-program.mjs";
 import type { SpecWorld } from "../../support/world.js";
 
 // What the scenario says the computer is like, and what the script did on it.
@@ -92,7 +92,7 @@ When(
   "the npm script runs {string} with {string}",
   function (this: SpecWorld, program: string, given: string) {
     const state = run(this);
-    const root = mkdtempSync(join(tmpdir(), "rust-program-"));
+    const root = mkdtempSync(join(tmpdir(), "run-program-"));
     state.root = root;
     try {
       const release = join(root, "src", "target", "release");

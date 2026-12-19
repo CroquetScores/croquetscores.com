@@ -72,7 +72,7 @@ One trait is implemented by `web` instead: writing an email's words. The email q
     /web-specs             the runner of specs/web, and the help's
                            screenshots, taken of the site
   /target                  what cargo builds, not kept
-  and what the site reads that is not Rust:
+  and what the site reads that is not code:
   /infrastructure/database/migrations
                            numbered SQL files, applied in order
   /infrastructure/world-rankings/events
@@ -90,12 +90,12 @@ One trait is implemented by `web` instead: writing an email's words. The email q
   /web                     the website by its address alone: black-box specs
   /support                 the World the tooling's specs share
 /scripts                   the repository's own tooling: running the scenarios
-                           and the Rust programs, and deploying
+                           and the site's programs, and deploying
 /assets                    css and images served as static files
 /docs/help                 the help, in Markdown, one folder for each language
 ```
 
-The Rust code finds the migrations and the lists in `src/` (`migrate.rs`, `server.rs`), and the admin is built from there by `vite.config.ts`. A crate finds the root of the repository three folders above its own (`src/crates/<crate>`).
+The site's code finds the migrations and the lists in `src/` (`migrate.rs`, `server.rs`), and the admin is built from there by `vite.config.ts`. A crate finds the root of the repository three folders above its own (`src/crates/<crate>`).
 
 Rules across the tree:
 
@@ -109,7 +109,7 @@ Rules across the tree:
 
 ## 4. Package and dependencies
 
-The Rust dependencies are in the crates' `Cargo.toml`, each with why it was chosen beside it, and locked in `src/Cargo.lock`. Every cargo command is run with `--locked`, so that a build is of what the lockfile says.
+The workspace's dependencies are in the crates' `Cargo.toml`, each with why it was chosen beside it, and locked in `src/Cargo.lock`. Every cargo command is run with `--locked`, so that a build is of what the lockfile says.
 
 The npm packages are those the TypeScript needs:
 
@@ -386,7 +386,7 @@ The log is written where it always was, to standard output, and a copy of each l
 
 ## 8. Cucumber
 
-The specs are carried out by two runners. The site's features, every feature under `specs/` but the tooling's, are Cucumber for Rust's: each is a test target of its crate, a program of its own that reads the feature and calls the steps beside it, but for those of `specs/web`, which are one target (§8.3), and `npm run test:rust` (`cargo test --locked` in `src/`) runs them all, or `cargo test --locked --test <name>` one. The features of the repository's own tooling, in `specs/infrastructure/claude/` and `specs/infrastructure/scripts/`, are Cucumber.js's, run through `scripts/run-cucumber.mjs` by `npm run test:tooling` and `npm run test:changed`. `npm test` runs every feature of both, through `scripts/test-all.mjs`: it builds the admin and the help, which the scenarios of `specs/web` are run against (§8.3), then runs `test:tooling`, then `test:rust:without-web`, every feature of the site's but those of `specs/web`, and then `test:web`, stopping at the first that fails. It needs Postgres up (`npm run db:up`) as `test:rust` does. `npm run test:web` (`scripts/test-web.mjs`) runs the features of `specs/web` in shards side by side, half as many as the computer has cores and no more than four, since each shard's sites hold a dozen or more connections to Postgres, which takes a hundred by default, unless told `--shards`, each a runner told its share with `--shard` (§8.3) and with a site, a database and a browser of its own, since one runner runs its scenarios one at a time. Each shard writes what it says and its reports to `reports/web-shards/<shard>/`, and once all have finished the scenarios that failed in any are named together and kept in `reports/web-failed.txt`, and what their sites were asked is gathered into `reports/route-hits`, where `npm run test:routes` reads it (`test-web.feature`). It refuses any argument, since a run of everything has nothing to be told and an argument passed on would reach `cargo test` as a filter and quietly run less (`test-all.feature`). Which folders are the tooling's is said once, in `scripts/toolingSpecs.mjs`, for Cucumber.js's settings and both scripts.
+The specs are carried out by two runners. The site's features, every feature under `specs/` but the tooling's, are Cucumber for Rust's: each is a test target of its crate, a program of its own that reads the feature and calls the steps beside it, but for those of `specs/web`, which are one target (§8.3), and `cargo test --locked --test <name>` in `src/` runs one. The features of the repository's own tooling, in `specs/infrastructure/claude/` and `specs/infrastructure/scripts/`, are Cucumber.js's, run through `scripts/run-cucumber.mjs` by `npm run test:tooling` and `npm run test:changed`. `npm test` runs every feature of both, through `scripts/test-all.mjs`: it builds the admin and the help, which the scenarios of `specs/web` are run against (§8.3), then runs `test:tooling`, then `test:without-web`, every feature of the site's but those of `specs/web`, and then `test:web`, stopping at the first that fails. `npm run test:without-web` (`scripts/test-without-web.mjs`) builds those features' test targets once with cargo and runs their programs in shards side by side, as many as `test:web` has, the targets in the order of their names to each shard in turn, as CI's are, each in its crate's folder as cargo would run it. Each shard writes what its targets say to `reports/without-web-shards/<shard>/output.txt`, and once all have finished the targets that failed in any are named together, each as the command that runs it again on its own, and kept in `reports/without-web-failed.txt` (`test-without-web.feature`). What the two share is in `scripts/shards.mjs`. It needs Postgres up (`npm run db:up`). `npm run test:web` (`scripts/test-web.mjs`) runs the features of `specs/web` in shards side by side, half as many as the computer has cores and no more than four, since each shard's sites hold a dozen or more connections to Postgres, which takes a hundred by default, unless told `--shards`, each a runner told its share with `--shard` (§8.3) and with a site, a database and a browser of its own, since one runner runs its scenarios one at a time. Each shard writes what it says and its reports to `reports/web-shards/<shard>/`, and once all have finished the scenarios that failed in any are named together and kept in `reports/web-failed.txt`, and what their sites were asked is gathered into `reports/route-hits`, where `npm run test:routes` reads it (`test-web.feature`). It refuses any argument, since a run of everything has nothing to be told and an argument passed on would reach `cargo test` as a filter and quietly run less (`test-all.feature`). Which folders are the tooling's is said once, in `scripts/toolingSpecs.mjs`, for Cucumber.js's settings and both scripts.
 
 `scripts/cucumber.mjs` holds a profile for each kind of run of Cucumber.js. It is in `scripts/` and not in the root, where Cucumber looks for its configuration unless it is told otherwise, so every script that runs Cucumber says `--config scripts/cucumber.mjs`, and a person running it by hand, or an editor's Cucumber extension, has to as well. The paths and the loader in it are still read from the root, which is where it is run from. What they share is written once and spread into each; what tells them apart is which features they run and where they report:
 
@@ -485,13 +485,13 @@ The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-ch
 `package.json` is where the scripts are; what each family of them does:
 
 - `build:admin`, `build:admin:alongside` and `dev:admin`: Vite, for the admin.
-- `build:help`, `build:version`, `db:*` (but `db:up` and `db:down`, which are Docker's), `export:tournaments`, `summarise:log`, `email:tournaments-added`, `help:screenshots`, `deploy` and `ssh`: a Rust program each, run by `scripts/rust-program.mjs`, which reads `.env` for it where there is one, builds it with cargo in `src/`, where rustup finds the toolchain `rust-toolchain.toml` names, and runs it from where it was asked, so that a file named on the command line is found. Run from the root with `--manifest-path`, cargo would build with whatever toolchain the computer has by default. What follows `--` is the program's: `npm run db:access -- on`.
+- `build:help`, `build:version`, `db:*` (but `db:up` and `db:down`, which are Docker's), `export:tournaments`, `summarise:log`, `email:tournaments-added`, `help:screenshots`, `deploy` and `ssh`: a program of the site's each, run by `scripts/run-program.mjs`, which reads `.env` for it where there is one, builds it with cargo in `src/`, where rustup finds the toolchain `rust-toolchain.toml` names, and runs it from where it was asked, so that a file named on the command line is found. Run from the root with `--manifest-path`, cargo would build with whatever toolchain the computer has by default. What follows `--` is the program's: `npm run db:access -- on`.
 - `build:site`: the site and its migrations as programs, for `test:routes` and `help:screenshots`. `build`: the admin, the help and the version.
 - `dev`: migrates the development database and serves the site, with `.env` (`scripts/dev.mjs`). It does not watch for changes: stop it and run it again, which builds only what changed.
-- `test` and `test:changed`: the scenarios of the tooling (§8). `test:rust`: every feature of the site's. `test:routes`: the check that every route was asked (§8.3).
+- `test`: every feature, the tooling's and the site's (§8). `test:tooling` and `test:changed`: the scenarios of the tooling. `test:without-web` and `test:web`: the site's features, but for and of `specs/web`, in shards side by side. `test:routes`: the check that every route was asked (§8.3).
 - `typecheck`, `lint` and `format`: §9.
 
-On the server there is no Rust, so there the script builds nothing and runs the program a deploy brought into `src/target/release` instead. It knows them by the file `commit` beside them, which only a deploy brings, so that a developer's own `cargo build --release` is never run in place of a build of the code in front of them, and it refuses programs of another commit than the one checked out. Where there is neither cargo nor a deploy's programs, it says so, and gives the program's own name to run instead (`specs/infrastructure/scripts/rust-program.feature`, `docs/website/deploying.md` §1).
+On the server there is no cargo, so there the script builds nothing and runs the program a deploy brought into `src/target/release` instead. It knows them by the file `commit` beside them, which only a deploy brings, so that a developer's own `cargo build --release` is never run in place of a build of the code in front of them, and it refuses programs of another commit than the one checked out. Where there is neither cargo nor a deploy's programs, it says so, and gives the program's own name to run instead (`specs/infrastructure/scripts/run-program.feature`, `docs/website/deploying.md` §1).
 
 ---
 
@@ -554,7 +554,7 @@ GitHub blocks `pull_request_target` in a public repository unless an Actions pol
 
 - `check` runs `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings`.
 - `tooling` lints and typechecks the TypeScript, builds the admin, and runs the scenarios of the repository's own tooling (`npm run test:tooling`).
-- `specs` runs every feature under `specs/` but those of `specs/web`, as `npm run test:rust` does, in eight shards side by side. Each shard takes every eighth of the workspace's test targets in the order of their names, as `cargo metadata` lists them, and builds and runs only those, since building them is most of the time, and a feature added to a crate's `Cargo.toml` is taken up without the workflow being told. Each shard installs Chromium with playwright-rs's driver (§8.2) and brings up a Postgres of its own.
+- `specs` runs every feature under `specs/` but those of `specs/web`, as `npm run test:without-web` does, in eight shards side by side. Each shard takes every eighth of the workspace's test targets in the order of their names, as `cargo metadata` lists them, and builds and runs only those, since building them is most of the time, and a feature added to a crate's `Cargo.toml` is taken up without the workflow being told. Each shard installs Chromium with playwright-rs's driver (§8.2) and brings up a Postgres of its own.
 - `web-build` builds, once, what the shards of `web` run: the runner of `specs/web`, the site's programs, the admin and the help, since the site serves them and does not build them. It hands them on as an artifact.
 - `web` runs the features of `specs/web` against the site, `@browser` scenarios included, in sixteen shards, each with a Postgres of its own and Chromium. The features are shared out by how long each took when last timed (`specs/web/durations.txt`), so that the shards finish together.
 - `routes` waits on `web`, and names any route that no scenario of any shard of `web` asked (§8.3).
@@ -587,9 +587,7 @@ npm run lint        # clean
 npm run typecheck   # clean, the specs and the admin
 npm run build       # dist/admin/, dist/help/ and, with whole history, dist/version.json
 npm run db:up
-npm run build:admin:alongside && npm run build:help
-npm run test:rust     # every feature of the site's passes
-npm run test:tooling  # every feature of the tooling passes
+npm test            # every feature passes, the tooling's and the site's
 npm run test:routes # every route was asked
 npm run db:down
 ```
