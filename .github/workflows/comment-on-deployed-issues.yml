@@ -22,7 +22,10 @@ jobs:
   comment:
     # A deploy that failed put nothing up. Its issues are taken by the next one
     # that succeeds, since that counts from the last deploy that succeeded.
-    if: github.event.workflow_run.conclusion == 'success'
+    #
+    # Deploy only ever runs from main (deploy.yml), and this asks it be so, as
+    # the commit it names is looked for on main's line below.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
 
     runs-on: ubuntu-24.04
 
@@ -37,15 +40,10 @@ jobs:
       issues: write
 
     steps:
-      # The whole history, for the version, which is counted from it as
-      # croquetscores-build-version counts it, and for the commits that are
-      # new. Only read by git: nothing of it is run.
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
+      # Nothing is checked out. A workflow_run is given a token that can
+      # write, and code checked out under it is one mistake from being run
+      # with that token, which CodeQL refuses. The history is cloned below
+      # with no files at all.
       - env:
           GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
@@ -58,6 +56,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
+          # main's history and nothing else: its commits, without the trees and
+          # files they name, and no working copy. Enough for the version, which
+          # is counted from it as croquetscores-build-version counts it, and for
+          # the commits that are new.
+          gh repo clone "$REPOSITORY" "$RUNNER_TEMP/history" -- \
+            --bare --filter=tree:0 --single-branch --branch main --quiet
+          export GIT_DIR=$RUNNER_TEMP/history
+
+          if ! git merge-base --is-ancestor "$DEPLOYED" main; then
+            echo "::warning::$DEPLOYED, which was deployed, is not on main's line, so no issue is told."
+            exit 0
+          fi
 
           # The commit the deploy before this one put up: the last run of
           # Deploy on main that succeeded and was started before this one.
