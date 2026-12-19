@@ -569,6 +569,8 @@ A shard that fails does not stop the others, so that a run names every scenario 
 
 `.github/workflows/delete-closed-pr-caches.yml` runs when a pull request is closed, merged or not, and on request. It deletes the caches of every closed pull request, which no other run can read.
 
+`.github/workflows/comment-on-closed-issues.yml` runs when a pull request is merged, and comments `Implemented, deployment pending` on each issue of this repository that it closes, since the issue is closed at the merge and what it asked for reaches the site only at the next deploy. A pull request from a fork is passed over, since its run's token cannot comment and `pull_request_target` is not allowed here for anything but the CLA check.
+
 Nothing is kept of a run but what GitHub shows of it: a failing scenario is read off the log of the shard it failed in, and run again locally.
 
 CI brings up the same `compose.yaml` a developer does, rather than declaring a `services:` block. A second description of the database is a second thing to keep in step.
