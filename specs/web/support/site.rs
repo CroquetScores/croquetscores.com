@@ -300,6 +300,23 @@ pub async fn site_with_no_test_control() -> String {
     end_another_site().await;
     let mut environment = started.environment.clone();
     environment.remove("TEST_CONTROL_TOKEN");
+    // The run's environment is the developer's `.env` beneath what the run was started with, which
+    // may hold real reCAPTCHA keys and a real mail server. A site with the control is told what
+    // reCAPTCHA says and where to write its email by the control; this one has nothing to tell
+    // it, so it is given neither: with no reCAPTCHA keys it takes every reader for a person, and
+    // with no mail server it writes what it sends to its own folder, which is what its scenarios
+    // read. With them it asked Google about a token nobody filled in and was refused, and would
+    // have sent its email for real.
+    for name in [
+        "RECAPTCHA_SITE_KEY",
+        "RECAPTCHA_SECRET_KEY",
+        "SMTP_HOST",
+        "SMTP_PORT",
+        "SMTP_USER_NAME",
+        "SMTP_PASSWORD",
+    ] {
+        environment.remove(name);
+    }
     // Said again here, though every site of the run is told it, because the harness knows this
     // site for its own by the line it logs at information for its health check.
     environment.insert("LOG_LEVEL".to_owned(), "info".to_owned());
