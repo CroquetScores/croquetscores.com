@@ -25,6 +25,15 @@ Feature: What a key may do in a tournament
   known, so that presenting a key that does not work tells nobody which
   tournaments there are.
 
+  A reader signed in to the website, whose app sends no key and is known by
+  the session it holds, asks the same and is answered the same way (#1643):
+  the part their account has, and whether they may read and may write. Their
+  account may write where it is a manager or a scorer of the tournament and
+  the tournament is not archived, as a key that was made able to write and is
+  limited to no other tournament may, and reads as anybody may. An
+  administrator with no part in it is neither, as their key is. A tournament
+  there is not is refused as `WhatAReaderMayDoInTournament.NoSuchTournament`.
+
   These scenarios run against Postgres, with the application's event store and
   read models.
 
@@ -198,3 +207,49 @@ Feature: What a key may do in a tournament
     Scenario: A key nobody made is not told whether the tournament is there
       When the key "cs_notakey" is asked what it may do in a tournament there is not
       Then nothing is answered
+
+  Rule: A reader signed in may do what their account may
+
+    Scenario: A manager signed in is a manager
+      When the reader signed in to the account for "organiser@example.com" asks what they may do in "Spring Open"
+      Then the part of the reader's account is "manager"
+
+    Scenario: A scorer signed in is a scorer
+      Given "someone@example.com" has been made a scorer of the tournament
+      When the reader signed in to the account for "someone@example.com" asks what they may do in "Spring Open"
+      Then the part of the reader's account is "scorer"
+
+    Scenario: A reader signed in who is neither says neither
+      When the reader signed in to the account for "someone@example.com" asks what they may do in "Spring Open"
+      Then the part of the reader's account is "neither"
+
+    Scenario: An administrator signed in with no part in it says neither
+      Given "someone@example.com" has been given the role "Administrator"
+      When the reader signed in to the account for "someone@example.com" asks what they may do in "Spring Open"
+      Then the part of the reader's account is "neither"
+
+    Scenario: A manager signed in may write
+      When the reader signed in to the account for "organiser@example.com" asks what they may do in "Spring Open"
+      Then the reader may write to the tournament
+
+    Scenario: A scorer signed in may write
+      Given "someone@example.com" has been made a scorer of the tournament
+      When the reader signed in to the account for "someone@example.com" asks what they may do in "Spring Open"
+      Then the reader may write to the tournament
+
+    Scenario: A reader signed in who is neither may not write
+      When the reader signed in to the account for "someone@example.com" asks what they may do in "Spring Open"
+      Then the reader may not write to the tournament
+
+    Scenario: A manager signed in may not write to an archived tournament
+      Given the tournament has been archived
+      When the reader signed in to the account for "organiser@example.com" asks what they may do in "Spring Open"
+      Then the reader may not write to the tournament
+
+    Scenario: A reader signed in who is neither may read
+      When the reader signed in to the account for "someone@example.com" asks what they may do in "Spring Open"
+      Then the reader may read the tournament
+
+    Scenario: A reader signed in is refused a tournament there is not
+      When the reader signed in to the account for "organiser@example.com" asks what they may do in a tournament there is not
+      Then it is refused with "WhatAReaderMayDoInTournament.NoSuchTournament"

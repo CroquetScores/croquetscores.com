@@ -89,7 +89,7 @@ Mae prawf, y gêm rhwng dau dîm, yn dweud `matches` ac nid `games`: pob gêm gy
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Mae angen allwedd, ac mae'n dweud beth y caiff yr allwedd honno ei wneud yn y twrnamaint: `part`, sef rôl ei chyfrif (`manager`, `scorer` neu `neither`), `mayRead` a `mayWrite`. Gall ap ddweud pam y byddai ysgrifennu'n cael ei wrthod cyn anfon un. Mae'r ateb ar gyfer yr allwedd a ofynnodd, felly ni chaiff byth ei gadw (`Cache-Control: no-store`).
+Mae angen allwedd, ac mae'n dweud beth y caiff yr allwedd honno ei wneud yn y twrnamaint: `part`, sef rôl ei chyfrif (`manager`, `scorer` neu `neither`), `mayRead` a `mayWrite`. Gall ap ddweud pam y byddai ysgrifennu'n cael ei wrthod cyn anfon un. Mae'r ateb ar gyfer yr allwedd a ofynnodd, felly ni chaiff byth ei gadw (`Cache-Control: no-store`). O'i holi heb allwedd gan ap sydd wedi mewngofnodi i'r wefan, mae'n dweud yr un peth am y cyfrif sydd wedi mewngofnodi; lle anfonir allwedd hefyd, mae'r ateb ar gyfer yr allwedd.
 
 ## Twrnameintiau a newidiodd flwyddyn {#changed-year}
 

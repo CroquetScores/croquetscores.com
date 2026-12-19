@@ -89,7 +89,7 @@ Ein Test, das Match zwischen zwei Mannschaften, sagt `matches` und nicht `games`
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Braucht einen Schlüssel und sagt, was dieser Schlüssel im Turnier darf: `part`, die Rolle seines Kontos (`manager`, `scorer` oder `neither`), `mayRead` und `mayWrite`. Eine App kann so sagen, warum ein Schreibzugriff abgewiesen würde, bevor sie einen sendet. Die Antwort gilt für den Schlüssel, der gefragt hat, und wird deshalb nie aufbewahrt (`Cache-Control: no-store`).
+Braucht einen Schlüssel und sagt, was dieser Schlüssel im Turnier darf: `part`, die Rolle seines Kontos (`manager`, `scorer` oder `neither`), `mayRead` und `mayWrite`. Eine App kann so sagen, warum ein Schreibzugriff abgewiesen würde, bevor sie einen sendet. Die Antwort gilt für den Schlüssel, der gefragt hat, und wird deshalb nie aufbewahrt (`Cache-Control: no-store`). Fragt eine auf der Website angemeldete App ohne Schlüssel, sagt sie dasselbe über das angemeldete Konto; wird zusätzlich ein Schlüssel gesendet, gilt die Antwort dem Schlüssel.
 
 ## Turniere, die das Jahr gewechselt haben {#changed-year}
 

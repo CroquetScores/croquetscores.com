@@ -1,12 +1,15 @@
 //! The public API's answer to what a key may do in a tournament (`permissions.feature`), asked as
 //! an app asks: plain requests, with the key as a bearer token. A key is made as its owner makes
-//! one, by the page that makes them, so that nothing of the site's code is named here.
+//! one, by the page that makes them, so that nothing of the site's code is named here. Asked with
+//! whatever the caller holds, it goes with the session of the reader signed in, and the key the
+//! caller sends, as the routes that change something are asked (`writer.feature`).
 use cucumber::{then, when};
+use reqwest::Method;
 use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::tournament_id_of;
 use crate::api_v1_api_of_apps::{
-    Answer, answered, asked, bearer, key_made, scene_of, with_that_key,
+    Answer, answered, asked, bearer, key_made, scene_of, told, with_that_key,
 };
 use crate::support::http::client;
 use crate::support::world::WebWorld;
@@ -94,6 +97,23 @@ async fn asked_of_no_tournament_with_that_key(world: &mut WebWorld) {
 #[when(expr = "the permissions in a tournament there is not are asked with the key {string}")]
 async fn asked_of_no_tournament_with_the_key(world: &mut WebWorld, key: String) {
     asked(world, &permissions_of("not-a-tournament"), &bearer(&key)).await;
+}
+
+#[when(expr = "the permissions in {string} are asked")]
+async fn asked_by_the_caller(world: &mut WebWorld, tournament: String) {
+    let path = permissions_of(&bare(world, &tournament));
+    told(world, Method::GET, &path, None).await;
+}
+
+#[when("the permissions in a tournament there is not are asked")]
+async fn asked_of_no_tournament_by_the_caller(world: &mut WebWorld) {
+    told(
+        world,
+        Method::GET,
+        &permissions_of("not-a-tournament"),
+        None,
+    )
+    .await;
 }
 
 #[then(expr = "the API says the part is {string}")]
