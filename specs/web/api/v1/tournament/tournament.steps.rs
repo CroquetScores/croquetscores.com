@@ -1,5 +1,5 @@
-//! The public API's answer for one tournament (`tournament.feature`), asked as an app asks: plain
-//! requests, with the key as a bearer token when it has one.
+//! The public API's answer for one tournament (`tournament.feature`), asked as an app asks, by its
+//! id or by where its page is: plain requests, with the key as a bearer token when it has one.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
@@ -85,6 +85,37 @@ async fn read_again_with_the_date(world: &mut WebWorld, name: String) {
     let mut headers = with_that_key(world);
     headers.push(("if-modified-since".to_owned(), date));
     read(world, &path, &headers).await;
+}
+
+// Where the API finds the tournament whose page is at `address`, written as "2026/ac/spring-open".
+fn at_address(address: &str) -> String {
+    format!("/api/v1/tournaments/at/{address}")
+}
+
+#[given(expr = "the tournament at {string} is read with that key")]
+#[when(expr = "the tournament at {string} is read with that key")]
+async fn read_at_with_that_key(world: &mut WebWorld, address: String) {
+    scene_of(world).earlier = None;
+    let headers = with_that_key(world);
+    read(world, &at_address(&address), &headers).await;
+}
+
+#[when(expr = "the tournament at {string} is read with no key")]
+async fn read_at_with_no_key(world: &mut WebWorld, address: String) {
+    read(world, &at_address(&address), &[]).await;
+}
+
+#[when(expr = "the tournament at {string} is read with the key {string}")]
+async fn read_at_with_the_key(world: &mut WebWorld, address: String, key: String) {
+    read(world, &at_address(&address), &bearer(&key)).await;
+}
+
+#[when(expr = "the tournament at {string} is read again with that key and the mark it gave")]
+async fn read_at_again_with_the_mark(world: &mut WebWorld, address: String) {
+    let mark = the_mark_it_gave(world);
+    let mut headers = with_that_key(world);
+    headers.push(("if-none-match".to_owned(), mark));
+    read(world, &at_address(&address), &headers).await;
 }
 
 /// Makes a key for the tournament the scenario calls `name` alone, as `address` makes one on the
@@ -181,6 +212,32 @@ async fn the_tournament_read_says_of_itself(world: &mut WebWorld, said: String, 
         other => panic!("{other} is not something the tournament read says."),
     };
     assert_eq!(tournament_read(world).get(field), Some(&json!(value)));
+}
+
+#[then(expr = "the tournament read says its games are usually played to {int} hoops")]
+async fn the_tournament_read_says_its_usual_maximum_hoops(world: &mut WebWorld, hoops: u32) {
+    // A number, and not the number written as text.
+    assert_eq!(
+        tournament_read(world).get("usualMaximumHoops"),
+        Some(&json!(hoops))
+    );
+}
+
+#[then("the tournament read says it counts towards the world rankings")]
+async fn the_tournament_read_says_it_counts(world: &mut WebWorld) {
+    assert_eq!(
+        tournament_read(world).get("countsTowardsWorldRankings"),
+        Some(&json!(true))
+    );
+}
+
+#[then("the tournament read says it does not count towards the world rankings")]
+async fn the_tournament_read_says_it_does_not_count(world: &mut WebWorld) {
+    // Said as false, and not left out.
+    assert_eq!(
+        tournament_read(world).get("countsTowardsWorldRankings"),
+        Some(&json!(false))
+    );
 }
 
 #[then("the tournament read says where it is found")]

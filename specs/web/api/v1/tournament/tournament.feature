@@ -3,7 +3,8 @@ Feature: An app reads a tournament, its competitions and its players
 
   An app that follows a tournament asks the API for it, at
   `/api/v1/tournaments/{id}`, with the tournament named by the part of its id
-  after "tournament/", as the permissions are (`permissions.feature`). It is
+  after "tournament/", as the permissions are (`permissions.feature`). Or it
+  asks for it by where its page is on the site, as the last rule says. It is
   told what the tournament is, which competitions it has and which players
   are entered in it, so that an app can list a tournament and the people in it
   before a game has been played, and tell the people it follows when one of
@@ -21,6 +22,16 @@ Feature: An app reads a tournament, its competitions and its players
 
   Each competition, each player and each team carries an `etag` of its own,
   made of what it says (`tournaments.feature`).
+
+  A tournament also says the most hoops its games are played to unless a
+  competition says otherwise, and whether it counts towards the world
+  rankings. Both are its sport's, and they are what the site's own form starts
+  a new competition from, so an app adding a competition can start from the
+  same.
+  An app that kept a tournament by the date it was given, and sends no mark, is
+  told it has not changed until it next does, and so sees these two only then;
+  an app that sends the mark it was given sees them at once, since the mark is
+  of what is said.
 
   The site keeps no venue for a tournament, so none is said.
 
@@ -90,6 +101,34 @@ Feature: An app reads a tournament, its competitions and its players
     Scenario: A tournament is read with no key
       When the tournament "Spring Open" is read with no key
       Then the API answers 200
+
+    Scenario Outline: A tournament says the most hoops its games are usually played to
+      Given the tournament "Spring Open" is for the sport "<sport>"
+      When the tournament "Spring Open" is read with that key
+      Then the tournament read says its games are usually played to <hoops> hoops
+
+      Examples:
+        | sport | hoops |
+        | ac    | 26    |
+        | gc    | 13    |
+        | a6w   | 26    |
+        | rc    | 26    |
+
+    Scenario Outline: A tournament of a ranked sport says it counts towards the world rankings
+      Given the tournament "Spring Open" is for the sport "<sport>"
+      When the tournament "Spring Open" is read with that key
+      Then the tournament read says it counts towards the world rankings
+
+      Examples:
+        | sport |
+        | ac    |
+        | gc    |
+        | a6w   |
+
+    Scenario: A tournament of ricochet says it does not count towards the world rankings
+      Given the tournament "Spring Open" is for the sport "rc"
+      When the tournament "Spring Open" is read with that key
+      Then the tournament read says it does not count towards the world rankings
 
   Rule: The tournament lists its competitions
 
@@ -312,6 +351,74 @@ Feature: An app reads a tournament, its competitions and its players
       When the tournament "Spring Open" is read with the key "cs_notakey"
       Then the API answers 401
       And the API's code is "ApiKey.Invalid"
+
+  Rule: A tournament is found by where it is on the site
+
+    An app is often given a tournament's page rather than its id, as when a
+    captain gives it the page of a division. So a tournament can be asked for
+    by the year, the sport and the name its page's address is made of, at
+    `/api/v1/tournaments/at/{year}/{sport}/{slug}`, and is answered as it is by
+    its id, in one request rather than by paging through the year's list.
+    Each of its competitions says where its page is, so the competition a page
+    is of is found in the same answer.
+
+    Only the address a tournament has now finds it: an app that was given an
+    address the tournament has moved on from is told there is nothing there,
+    rather than given a tournament whose address is not the one it asked for.
+
+    Scenario: A tournament is found at its address
+      When the tournament at "2026/ac/spring-open" is read with that key
+      Then the API answers 200
+      And the tournament read says its id
+
+    Scenario: A tournament found at its address lists its competitions
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      When the tournament at "2026/ac/spring-open" is read with that key
+      Then the tournament read lists the competition "Block A" with its id
+
+    Scenario: A tournament is found at its address with no key
+      When the tournament at "2026/ac/spring-open" is read with no key
+      Then the API answers 200
+
+    Scenario: An address no tournament is at is answered not found
+      When the tournament at "2026/ac/autumn-open" is read with that key
+      Then the API answers 404
+      And the API's code is "Tournament.NotFound"
+
+    Scenario: A tournament archived is not found at its address
+      Given "organiser@example.com" has archived the tournament "Spring Open"
+      When the tournament at "2026/ac/spring-open" is read with that key
+      Then the API answers 404
+      And the API's code is "Tournament.NotFound"
+
+    Scenario: A tournament moved to another sport is not found at the address it had
+      Given the tournament "Spring Open" is for the sport "gc"
+      When the tournament at "2026/ac/spring-open" is read with that key
+      Then the API answers 404
+      And the API's code is "Tournament.NotFound"
+
+    Scenario: A key that does not work is refused at an address
+      When the tournament at "2026/ac/spring-open" is read with the key "cs_notakey"
+      Then the API answers 401
+      And the API's code is "ApiKey.Invalid"
+
+    Scenario: A key made for another tournament is refused at an address
+      Given "organiser@example.com" has created the tournament "Autumn Open"
+      And "reader@example.com" has made a key limited to the tournament "Autumn Open"
+      When the tournament at "2026/ac/spring-open" is read with that key
+      Then the API answers 403
+      And the API's code is "ApiKey.LimitedToAnotherTournament"
+
+    Scenario: A key made for a tournament is refused at an address no tournament is at
+      Given "reader@example.com" has made a key limited to the tournament "Spring Open"
+      When the tournament at "2026/ac/autumn-open" is read with that key
+      Then the API answers 403
+      And the API's code is "ApiKey.LimitedToAnotherTournament"
+
+    Scenario: A tournament found at its address is answered not modified once its mark is sent
+      Given the tournament at "2026/ac/spring-open" is read with that key
+      When the tournament at "2026/ac/spring-open" is read again with that key and the mark it gave
+      Then the API answers 304
 
   Rule: A key made for one tournament reads that one and no other
 
