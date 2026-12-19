@@ -2,8 +2,9 @@ Feature: Running every feature, and refusing to run part of them
 
   `npm test` runs `scripts/test-all.mjs`, which builds the admin and the help,
   which the scenarios of specs/web are run against, and then runs every feature
-  of the tooling and every feature of the site's, stopping at the first of
-  them that fails. That run is not specified here, since a scenario that
+  of the tooling, every feature of the site's but those of specs/web, and
+  those of specs/web in shards side by side (test-web.feature), stopping at
+  the first of them that fails. That run is not specified here, since a scenario that
   started it would run every other scenario, this one's own included.
 
   npm adds whatever follows `npm test` to the end of the script it runs. Where

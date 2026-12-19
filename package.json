@@ -33,7 +33,9 @@
     "test:changed": "node scripts/test-changed.mjs",
     "test:routes": "npm run build:site && node --env-file-if-exists=.env scripts/rust-program.mjs croquetscores-check-routes",
     "test:rust": "cd src && cargo test --locked",
+    "test:rust:without-web": "cd src && cargo test --locked --workspace --exclude croquetscores-web-specs",
     "test:tooling": "node scripts/run-cucumber.mjs default",
+    "test:web": "node scripts/test-web.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/web/admin"
   },
   "repository": {
