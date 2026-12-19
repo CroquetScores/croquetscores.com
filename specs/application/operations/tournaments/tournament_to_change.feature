@@ -143,6 +143,62 @@ Feature: A tournament, as a manager changes it
       When the reader signed in to the account for "organiser@example.com" asks to change the tournament at "2026/ac/autumn-open"
       Then it is refused with "UpdateTournament.NoSuchTournament"
 
+  Rule: The tournament may be named by its id instead
+
+    An app names a tournament by its id rather than by an address, and
+    changes only what it sends, so it asks for the tournament as it is now
+    by that id, and what it leaves out is filled in from the answer. The
+    form writes only the day a tournament starts and finishes, so the moments
+    themselves are answered as well, as they are kept, for a change that does
+    not say when it starts to keep them whole. Asked
+    that way, it is answered as asking by its address answers it, and
+    refused for the same reasons, with the same codes. An id no tournament
+    has is refused as updating a tournament there is not is, and what is no
+    tournament's id at all with `Id.Malformed`.
+
+    Scenario: A tournament asked by its id is answered
+      When the reader signed in to the account for "organiser@example.com" asks to change the tournament "Spring Open" by its id
+      Then the tournament to change is "Spring Open"
+
+    Scenario: A tournament asked by its id is answered with the address it is found at
+      When the reader signed in to the account for "organiser@example.com" asks to change the tournament "Spring Open" by its id
+      Then the tournament to change is found at "2026/ac/spring-open"
+
+    Scenario: A tournament asked by its id is answered as it is now
+      Given the tournament has been given the subtitle "At the **Kew** club"
+      When the reader signed in to the account for "organiser@example.com" asks to change the tournament "Spring Open" by its id
+      Then the tournament to change has the subtitle "At the **Kew** club"
+
+    Scenario: A tournament asked by its id is answered with the moment it starts as it is kept
+      Given the tournament is to start at "2026-10-02T23:00:00Z"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      When the reader signed in to the account for "organiser@example.com" asks to change the tournament "Autumn Open" by its id
+      Then the tournament to change is kept as starting at "2026-10-02T23:00:00.000Z"
+
+    Scenario: A tournament asked by its id is answered with the moment it finishes as it is kept
+      Given the tournament is to finish at "2026-10-05T17:30:00Z"
+      And "organiser@example.com" has created the tournament "Autumn Open"
+      When the reader signed in to the account for "organiser@example.com" asks to change the tournament "Autumn Open" by its id
+      Then the tournament to change is kept as finishing at "2026-10-05T17:30:00.000Z"
+
+    Scenario: A tournament asked by its id is refused to a reader who does not manage it
+      Given "someone@example.com" has an account, confirmed
+      When the reader signed in to the account for "someone@example.com" asks to change the tournament "Spring Open" by its id
+      Then it is refused with "Tournament.NotAManager"
+
+    Scenario: An archived tournament asked by its id is refused
+      Given "organiser@example.com" has archived the tournament "Spring Open"
+      When the reader signed in to the account for "organiser@example.com" asks to change the tournament "Spring Open" by its id
+      Then it is refused with "Tournament.Archived"
+
+    Scenario: An id no tournament has is refused
+      When the reader signed in to the account for "organiser@example.com" asks to change a tournament there is not by its id
+      Then it is refused with "UpdateTournament.NoSuchTournament"
+
+    Scenario: What is no tournament's id is refused
+      When the reader signed in to the account for "organiser@example.com" asks to change the tournament with the id "tournament/not-an-id"
+      Then it is refused with "Id.Malformed"
+
   Rule: Only those who can change the tournament are answered
 
     Scenario: Another manager of the tournament is answered

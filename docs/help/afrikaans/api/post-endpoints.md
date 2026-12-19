@@ -32,6 +32,14 @@ Om 'n versoek twee keer te stuur, is nie dieselfde as een keer nie: 'n spel wat 
 
 Neem `name`, `starts` en `finishes` (geskryf as `2026-10-03T00:00:00Z`), `format` ('n kode, kyk [die formate](get-endpoints.md#formats)), `sport` ('n kode, kyk [die sportsoorte](get-endpoints.md#sports)), `country` ('n kode soos `au`, kyk [die lande](get-endpoints.md#countries)), en, as dit verlang word, `region` ('n kode van die land, uit dieselfde lys), `subtitle`, `levelTestsDrawn`, `national` en `international`, waar elk van die laaste drie `true` of `false` is. Antwoord met `201` met `id` en `address`, wat is waar die webwerf dit wys.
 
+### Verander 'n toernooi {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Neem die velde wat die maak van 'n toernooi neem, en slegs dié wat moet verander: anders as die ander versoeke op hierdie bladsy bly 'n veld wat uitgelaat is soos dit was, sodat 'n toepassing nie alles van 'n toernooi hoef te weet om dit te hernoem nie. 'n Toernooi behou sy adres wanneer dit hernoem word, so een kan gemaak word onder 'n naam wat die verlangde adres gee en dan hernoem word; 'n verandering van die jaar waarin dit begin of van sy sport skuif dit. Antwoord met `200` met `id` en `address`, wat is waar die webwerf dit nou wys.
+
+'n `country` wat sonder 'n `region` gestuur word, plaas die toernooi in geen van daardie land se streke nie. 'n Verandering wat geen van hierdie velde stuur nie, word geweier met `UpdateTournament.NothingSent`, sodat een waarvan elke veld verkeerd gespel is, nie beantwoord word asof dit gemaak is nie.
+
 ### Argiveer of herstel 'n toernooi {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

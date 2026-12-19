@@ -1,5 +1,6 @@
 //! A tournament as a form to change it begins (`tournament_to_change.feature`): everything it is,
-//! written as the form writes it, and where it is found now.
+//! written as the form writes it, and where it is found now. The website's Edit page names it by an
+//! address; an app names it by its id, and fills in what it leaves out of a change from the answer.
 
 use std::str::FromStr;
 use std::sync::Arc;
@@ -10,13 +11,13 @@ use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_domain::tournaments::tournament::TournamentState;
+use croquetscores_domain::tournaments::tournament::{Tournament, TournamentState};
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::operations::tournaments::tournament_operations::{
-    TournamentAddresses, refuse_unless_it_may_be_changed,
+    TournamentAddresses, refuse_unless_it_may_be_changed, tournament_for,
 };
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
@@ -49,6 +50,12 @@ pub struct ChangingTournament {
     pub starts: String,
     /// The day it finishes, written as `starts` is.
     pub finishes: String,
+    /// The moment it starts, as it is kept: `2026-10-02T23:00:00.000Z`. The form shows only the
+    /// day, and sends back midnight of it; a change that does not say when the tournament starts
+    /// sends this, so that the time of day is kept too.
+    pub starts_at: String,
+    /// The moment it finishes, as it is kept, written as `starts_at` is.
+    pub finishes_at: String,
     /// The format, by its name.
     pub format: String,
     /// Whether a test in its format may be put in a group.
@@ -146,31 +153,110 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentToChangeHandler<E>
                 "No tournament has been found at that address.",
             ))
         })?;
-        let id = AccountId::from_str(&query.account).map_err(|failure| {
-            Refused::new(failure.code(), "The account asking is not an account's id.")
-        })?;
-        let reader = match self.accounts.load(&id).await? {
-            Some(account) => account.asker(),
-            None => Asker::Account(id),
-        };
-        refuse_unless_it_may_be_changed(&tournament, &reader)?;
-        Ok(ChangingTournament {
-            id: tournament.id().value().to_owned(),
-            address: tournament.address().to_string(),
-            name: tournament.name().to_string(),
-            starts: day_of(tournament.starts()),
-            finishes: day_of(tournament.finishes()),
-            format: tournament.format().name().to_owned(),
-            has_groups: tournament.format().has_groups(),
-            sport: tournament.sport().code().to_owned(),
-            country: tournament.country().code().to_owned(),
-            region: tournament.region().map(|region| region.code().to_owned()),
-            subtitle: tournament
-                .subtitle()
-                .map(|subtitle| subtitle.markdown().to_owned()),
-            level_tests_drawn: tournament.level_tests_drawn(),
-            national: tournament.national(),
-            international: tournament.international(),
-        })
+        as_changed_by(&self.accounts, &query.account, &tournament).await
     }
+}
+
+/// The tournament with the id `tournament`, as the account the reader is signed in to would change
+/// it: what an app asks, since it names a tournament by its id rather than by an address. It names
+/// that account and never one the reader chose.
+#[derive(Debug)]
+pub struct TournamentToChangeById {
+    /// The account the reader is signed in to, from the session or a key, as its id is written.
+    pub account: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+}
+
+impl Query for TournamentToChangeById {
+    type Answer = ChangingTournament;
+}
+
+/// What asking for a tournament to change by its id is done by.
+pub struct TournamentToChangeByIdHandler<E: EventStore<Event = Event>> {
+    tournaments: Arc<AggregateRepository<TournamentState, E>>,
+    accounts: Arc<AggregateRepository<AccountState, E>>,
+}
+
+impl<E: EventStore<Event = Event>> std::fmt::Debug for TournamentToChangeByIdHandler<E> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TournamentToChangeByIdHandler")
+            .finish_non_exhaustive()
+    }
+}
+
+impl<E: EventStore<Event = Event>> TournamentToChangeByIdHandler<E> {
+    /// Answering with the tournaments kept in `tournaments`, to the accounts kept in `accounts`.
+    #[must_use]
+    pub fn new(
+        tournaments: Arc<AggregateRepository<TournamentState, E>>,
+        accounts: Arc<AggregateRepository<AccountState, E>>,
+    ) -> Self {
+        Self {
+            tournaments,
+            accounts,
+        }
+    }
+}
+
+/// The tournament as it is now, to whoever may change it, refused as asking for it by its address
+/// refuses it: an id no tournament has with `UpdateTournament.NoSuchTournament`, as updating it
+/// would be, and what is no tournament's id with the code reading it gave.
+#[async_trait]
+impl<E: EventStore<Event = Event>> QueryHandler for TournamentToChangeByIdHandler<E> {
+    type Query = TournamentToChangeById;
+
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice, as asking for it by its address says.
+    async fn handle(&self, query: &TournamentToChangeById) -> Result<ChangingTournament, Failure> {
+        let tournament = tournament_for(
+            &self.tournaments,
+            &query.tournament,
+            "UpdateTournament.NoSuchTournament",
+        )
+        .await?;
+        as_changed_by(&self.accounts, &query.account, &tournament).await
+    }
+}
+
+// The tournament as a form to change it begins, to the account written as `account`, which is
+// refused unless it may change it. The account is read only to know how it asks, as the handlers
+// say.
+async fn as_changed_by<E: EventStore<Event = Event>>(
+    accounts: &AggregateRepository<AccountState, E>,
+    account: &str,
+    tournament: &Tournament,
+) -> Result<ChangingTournament, Failure> {
+    let id = AccountId::from_str(account).map_err(|failure| {
+        Refused::new(failure.code(), "The account asking is not an account's id.")
+    })?;
+    let reader = match accounts.load(&id).await? {
+        Some(account) => account.asker(),
+        None => Asker::Account(id),
+    };
+    refuse_unless_it_may_be_changed(tournament, &reader)?;
+    Ok(ChangingTournament {
+        id: tournament.id().value().to_owned(),
+        address: tournament.address().to_string(),
+        name: tournament.name().to_string(),
+        starts: day_of(tournament.starts()),
+        finishes: day_of(tournament.finishes()),
+        starts_at: tournament.starts().to_iso_string(),
+        finishes_at: tournament.finishes().to_iso_string(),
+        format: tournament.format().name().to_owned(),
+        has_groups: tournament.format().has_groups(),
+        sport: tournament.sport().code().to_owned(),
+        country: tournament.country().code().to_owned(),
+        region: tournament.region().map(|region| region.code().to_owned()),
+        subtitle: tournament
+            .subtitle()
+            .map(|subtitle| subtitle.markdown().to_owned()),
+        level_tests_drawn: tournament.level_tests_drawn(),
+        national: tournament.national(),
+        international: tournament.international(),
+    })
 }

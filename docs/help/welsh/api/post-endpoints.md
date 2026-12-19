@@ -32,6 +32,14 @@ Nid yw anfon cais ddwywaith yr un fath ag anfon un waith: mae gêm a ychwanegir 
 
 Mae'n cymryd `name`, `starts` a `finishes` (wedi'u hysgrifennu fel `2026-10-03T00:00:00Z`), `format` (cod, gweler [y fformatau](get-endpoints.md#formats)), `sport` (cod, gweler [y campau](get-endpoints.md#sports)), `country` (cod fel `au`, gweler [y gwledydd](get-endpoints.md#countries)) ac, os dymunir, `region` (cod o'r wlad, o'r un rhestr), `subtitle`, `levelTestsDrawn`, `national` a `international`, pob un o'r tri olaf yn `true` neu `false`. Mae'n ateb `201` gydag `id` ac `address`, sef lle mae'r wefan yn ei ddangos.
 
+### Newid twrnamaint {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Mae'n cymryd y meysydd y mae gwneud twrnamaint yn eu cymryd, a dim ond y rhai sydd i newid: yn wahanol i'r ceisiadau eraill ar y dudalen hon, mae maes a hepgorwyd yn aros fel yr oedd, fel nad oes angen i ap wybod popeth am dwrnamaint i'w ailenwi. Mae twrnamaint yn cadw ei gyfeiriad pan gaiff ei ailenwi, felly gellir ei wneud dan enw sy'n rhoi'r cyfeiriad a ddymunir ac yna ei ailenwi; mae newid y flwyddyn y mae'n dechrau neu ei gamp yn ei symud. Mae'n ateb `200` gydag `id` ac `address`, sef lle mae'r wefan yn ei ddangos nawr.
+
+Mae `country` a anfonir heb `region` yn rhoi'r twrnamaint yn yr un o ranbarthau'r wlad honno. Gwrthodir newid nad yw'n anfon yr un o'r meysydd hyn gyda `UpdateTournament.NothingSent`, fel nad yw un y camsillafwyd pob maes ynddo yn cael ei ateb fel pe bai wedi'i wneud.
+
 ### Archifo neu adfer twrnamaint {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

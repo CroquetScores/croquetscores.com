@@ -32,6 +32,14 @@ Poslat požadavek dvakrát není totéž jako jednou: hra přidaná dvakrát jso
 
 Přijímá `name`, `starts` a `finishes` (zapsané jako `2026-10-03T00:00:00Z`), `format` (kód, viz [formáty](get-endpoints.md#formats)), `sport` (kód, viz [sporty](get-endpoints.md#sports)), `country` (kód, například `au`, viz [země](get-endpoints.md#countries)) a podle potřeby `region` (kód regionu dané země ze stejného seznamu), `subtitle`, `levelTestsDrawn`, `national` a `international`, z nichž každé z posledních tří je `true` nebo `false`. Odpovídá `201` s `id` a `address`, což je místo, kde ho web ukazuje.
 
+### Změna turnaje {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Přijímá pole, která přijímá vytvoření turnaje, a jen ta, která se mají změnit: na rozdíl od ostatních požadavků na této stránce pole, které chybí, zůstává, jak bylo, takže aplikace nemusí znát vše o turnaji, aby ho přejmenovala. Turnaj si při přejmenování ponechává svou adresu, takže ho lze vytvořit pod názvem, který dá požadovanou adresu, a pak přejmenovat; změna roku, kdy začíná, nebo jeho sportu ho přesune. Odpovídá `200` s `id` a `address`, což je místo, kde ho web nyní ukazuje.
+
+Pole `country` poslané bez `region` umístí turnaj do žádného z regionů dané země. Změna, která nepošle žádné z těchto polí, je odmítnuta s `UpdateTournament.NothingSent`, aby změna, jejíž každé pole bylo napsáno špatně, nebyla zodpovězena, jako by byla provedena.
+
 ### Archivace nebo obnovení turnaje {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

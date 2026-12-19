@@ -32,6 +32,14 @@ Sending a request twice is not the same as sending it once: a game added twice i
 
 Takes `name`, `starts` and `finishes` (written as `2026-10-03T00:00:00Z`), `format` (a code, see [the formats](get-endpoints.md#formats)), `sport` (a code, see [the sports](get-endpoints.md#sports)), `country` (a code such as `au`, see [the countries](get-endpoints.md#countries)), and, if wanted, `region` (a code of the country's, from the same list), `subtitle`, `levelTestsDrawn`, `national` and `international`, each of the last three `true` or `false`. Answers `201` with `id` and `address`, which is where the site shows it.
 
+### Change a tournament {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Takes the fields making a tournament takes, and only those that are to change: unlike the other requests on this page, a field left out stays as it was, so an app need not know everything a tournament is to rename it. A tournament keeps its address when it is renamed, so one can be made under a name that gives the address wanted and then renamed; a change of the year it starts or of its sport moves it. Answers `200` with `id` and `address`, which is where the site shows it now.
+
+A `country` sent without a `region` puts the tournament in none of that country's regions. A change that sends none of these fields is refused with `UpdateTournament.NothingSent`, so that one whose every field was misspelt is not answered as if it were made.
+
 ### Archive or restore a tournament {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

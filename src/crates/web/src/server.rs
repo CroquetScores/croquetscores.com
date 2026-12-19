@@ -314,7 +314,9 @@ use croquetscores_application::operations::tournaments::tournament_for_apps::Tou
 use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_page::TournamentPageHandler;
-use croquetscores_application::operations::tournaments::tournament_to_change::TournamentToChangeHandler;
+use croquetscores_application::operations::tournaments::tournament_to_change::{
+    TournamentToChangeByIdHandler, TournamentToChangeHandler,
+};
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_archived::TournamentsArchivedHandler;
@@ -2646,13 +2648,21 @@ fn give_the_api_its_games(application: &mut Application) -> Result<(), Refused> 
         ))
 }
 
-// A tournament archived and restored through `/api/v1`, over the tournaments and the accounts of
+// A tournament archived and restored through `/api/v1`, and asked for as it is now by its id, so
+// that a change sent there fills in what it leaves out, over the tournaments and the accounts of
 // the event store. Here and not with the control, which archives and restores one through them,
-// since every site answers the routes that send them. Neither has a validator, since what each
-// carries is read where it is handled.
+// since every site answers the routes that send them. Neither command has a validator, since what
+// each carries is read where it is handled; the change itself is the Edit page's, registered with
+// the admin's tournaments.
 fn give_the_api_its_tournaments(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
+    application
+        .mediator
+        .handle_query(TournamentToChangeByIdHandler::new(
+            Arc::clone(&tournaments),
+            Arc::clone(&accounts),
+        ))?;
     application
         .mediator
         .handle_command(ArchiveTournamentHandler::new(

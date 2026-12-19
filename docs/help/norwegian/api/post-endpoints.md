@@ -32,6 +32,14 @@ En forespørsel som oppretter noe, besvares med `201` og den nye tingens `id`, s
 
 Tar `name`, `starts` og `finishes` (skrevet som `2026-10-03T00:00:00Z`), `format` (en kode, se [formatene](get-endpoints.md#formats)), `sport` (en kode, se [idrettene](get-endpoints.md#sports)), `country` (en kode som `au`, se [landene](get-endpoints.md#countries)) og om ønsket `region` (en kode for landet, fra samme liste), `subtitle`, `levelTestsDrawn`, `national` og `international`, der hver av de tre siste er `true` eller `false`. Svarer `201` med `id` og `address`, som er der nettstedet viser den.
 
+### Endre en turnering {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Tar feltene som å opprette en turnering tar, og bare dem som skal endres: i motsetning til de andre forespørslene på denne siden blir et felt som er utelatt, som det var, slik at en app ikke trenger å vite alt om en turnering for å gi den nytt navn. En turnering beholder adressen sin når den får nytt navn, så den kan opprettes under et navn som gir ønsket adresse og så få nytt navn; en endring av året den starter eller av idretten flytter den. Svarer `200` med `id` og `address`, som er der nettstedet viser den nå.
+
+En `country` som sendes uten `region`, plasserer turneringen i ingen av landets regioner. En endring som ikke sender noen av disse feltene, avvises med `UpdateTournament.NothingSent`, slik at en der hvert felt er feilstavet, ikke besvares som om den var gjort.
+
 ### Arkiver eller gjenopprett en turnering {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

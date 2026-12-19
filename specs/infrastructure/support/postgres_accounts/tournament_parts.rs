@@ -173,7 +173,9 @@ use croquetscores_application::operations::tournaments::tournament_for_apps::Tou
 use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::tournament_page::TournamentPageHandler;
-use croquetscores_application::operations::tournaments::tournament_to_change::TournamentToChangeHandler;
+use croquetscores_application::operations::tournaments::tournament_to_change::{
+    TournamentToChangeByIdHandler, TournamentToChangeHandler,
+};
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
 use croquetscores_application::operations::tournaments::tournaments_archived::TournamentsArchivedHandler;
@@ -1154,6 +1156,12 @@ pub(super) fn register_notes_and_commentaries(
         .handle_query(TournamentToChangeHandler::new(
             Arc::clone(&parts.with.tournaments),
             Arc::clone(&parts.with.addresses),
+            Arc::clone(&parts.with.accounts),
+        ))
+        .expect("registered");
+    mediator
+        .handle_query(TournamentToChangeByIdHandler::new(
+            Arc::clone(&parts.with.tournaments),
             Arc::clone(&parts.with.accounts),
         ))
         .expect("registered");

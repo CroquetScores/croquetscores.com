@@ -194,6 +194,8 @@ mod api_v1_team_actions_team_actions;
 mod api_v1_team_player_actions_team_player_actions;
 #[path = "api/v1/tournament_actions/tournament_actions.steps.rs"]
 mod api_v1_tournament_actions_tournament_actions;
+#[path = "api/v1/tournament_details/tournament_details.steps.rs"]
+mod api_v1_tournament_details_tournament_details;
 #[path = "api/v1/tournament_people/tournament_people.steps.rs"]
 mod api_v1_tournament_people_tournament_people;
 #[path = "api/v1/tournament_player_actions/tournament_player_actions.steps.rs"]
