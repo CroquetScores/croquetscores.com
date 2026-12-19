@@ -362,7 +362,7 @@ fn page_of(assets: &Assets, parts: &Parts, shown: &Dialog) -> String {
             sections: None,
             current_section: None,
             secondary: None,
-            styles: None,
+            stylesheet: None,
             current_path: Some(EXAMPLE_FORM_PATH),
             theme: theme_of(&parts.extensions),
             page_name: None,

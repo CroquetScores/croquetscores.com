@@ -82,7 +82,7 @@ fn sent(pages: &PublicPages, extensions: &Extensions, body: &str, frame: Frame) 
             sections: None,
             current_section: None,
             secondary: None,
-            styles: None,
+            stylesheet: None,
             current_path: Some(SET_PASSWORD_PATH),
             theme: theme_of(extensions),
             page_name: None,

@@ -170,7 +170,7 @@ fn page(
             sections: None,
             current_section: None,
             secondary: None,
-            styles: None,
+            stylesheet: None,
             current_path: Some(CHANGE_EMAIL_ADDRESS_PATH),
             theme: theme_of(extensions),
             page_name: None,

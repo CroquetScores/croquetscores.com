@@ -8,6 +8,7 @@ use reqwest::header::HeaderMap;
 use sha2::{Digest, Sha256};
 
 use crate::support::http::client;
+use crate::support::plain_requests::{Answered, keep_answer};
 use crate::support::world::WebWorld;
 
 /// The headers of what the site answered last.
@@ -23,9 +24,20 @@ async fn asked(world: &mut WebWorld, url: &str) {
         .send()
         .await
         .unwrap_or_else(|failure| panic!("{url} was not answered: {failure}"));
+    let status = response.status().as_u16();
     let headers = response.headers().clone();
     // Read to the end, which also leaves the connection clean.
     let body = response.text().await.unwrap_or_default();
+    // Kept as the answer of a plain request as well, so that a feature that reads a page by what
+    // it links (years_fitted.feature) can ask for it in the same words as this one.
+    keep_answer(
+        world,
+        Answered {
+            status,
+            headers: headers.clone(),
+            body: body.clone(),
+        },
+    );
     world.keep(Headers(headers));
     world.keep(Body(body));
 }
@@ -248,6 +260,21 @@ async fn its_policy_names_the_scripts_written_into_a_page_by_their_hashes(world:
     );
 }
 
+#[then("it has no style written into it")]
+async fn it_has_no_style_written_into_it(world: &mut WebWorld) {
+    let Body(body) = world.kept::<Body>().expect("Nothing has been asked for.");
+    // A style element, or a style attribute on any element, which is all the policy refuses: a
+    // style set by a script through the element's style property is not written into the page.
+    let written = regex::Regex::new(r"(?i)<style[\s>]|\sstyle\s*=").expect("the pattern");
+    assert!(
+        !written.is_match(body),
+        "The page has a style written into it: {:?}",
+        written
+            .find(body)
+            .map(|found| body[found.start()..].chars().take(80).collect::<String>())
+    );
+}
+
 #[then("it has a script written into it")]
 async fn it_has_a_script_written_into_it(world: &mut WebWorld) {
     assert!(
@@ -320,7 +347,7 @@ async fn its_policy_allows_images_from_nowhere_else(world: &mut WebWorld) {
 
 #[then("its policy allows styles from nowhere else")]
 async fn its_policy_allows_styles_from_nowhere_else(world: &mut WebWorld) {
-    only_these(world, "style-src", &["'self'", "'unsafe-inline'"]);
+    only_these(world, "style-src", &["'self'"]);
 }
 
 #[then("its policy allows frames from nowhere else")]

@@ -16,8 +16,8 @@ Feature: Telling the reader's browser how to treat what it is sent
   form is sent on to. A script written into a page runs only where it is one
   of the site's own, named in the policy by its hash, in every browser that
   knows hashes; one too old to know them runs every script in a page, as all
-  did before. The pages' own inline styles are still let through; a style can
-  do much less than a script, and moving them out is a change of its own.
+  did before. A page carries no styles written into it, only stylesheets the
+  site serves, so styles are allowed from the site and from nowhere else.
 
   What it stops is a script slipped into a page, and a page loading from,
   sending a form to, or being framed by places the site has not named.
@@ -82,6 +82,28 @@ Feature: Telling the reader's browser how to treat what it is sent
         | page                      | address           |
         | the home page             | /                 |
         | the tournaments of a day  | /tournaments      |
+        | the page to register      | /account/register |
+        | the help                  | /help             |
+
+  Rule: A page is styled only by the stylesheets the site serves
+
+    A style slipped into a page, by something a reader wrote, runs no code,
+    but it can hide a warning or draw something over a button, and a rule
+    that loads a picture by a selector can read parts of a page. So no style
+    is written into a page: where a page has rules of its own, such as those
+    that fit the years to the window, the site serves them as a stylesheet
+    the page links (`years_fitted.feature`), and the policy allows styles from
+    the site alone. Styles a script sets on an element are not covered by the
+    policy, and the site's scripts and the admin's set them that way.
+
+    Scenario Outline: <page> has no style written into it
+      When a reader asks for the page at "<address>"
+      Then it has no style written into it
+
+      Examples:
+        | page                      | address           |
+        | the home page             | /                 |
+        | a year's page             | /2026             |
         | the page to register      | /account/register |
         | the help                  | /help             |
 

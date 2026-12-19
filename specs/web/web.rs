@@ -378,6 +378,8 @@ mod public_year_months_year_months;
 mod public_year_sport_year_sport;
 #[path = "public/year/year.steps.rs"]
 mod public_year_year;
+#[path = "public/years_fitted/years_fitted.steps.rs"]
+mod public_years_fitted_years_fitted;
 #[path = "web.steps.rs"]
 mod web_steps;
 

@@ -16,8 +16,8 @@ Feature: Telling the reader's browser how to treat what it is sent
   form is sent on to. A script written into a page runs only where it is one
   of the site's own, named in the policy by its hash, in every browser that
   knows hashes; one too old to know them runs every script in a page, as all
-  did before. The pages' own inline styles are still let through; a style can
-  do much less than a script, and moving them out is a change of its own.
+  did before. A page carries no styles written into it, only stylesheets the
+  site serves, so styles are allowed from the site and from nowhere else.
 
   Google's address as a whole is allowed scripts, since reCAPTCHA's are served
   from it, so the policy is not to be leaned on to stop everything. What it

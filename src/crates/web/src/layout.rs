@@ -140,10 +140,11 @@ pub struct Shell<'a> {
     /// A secondary navigation of the page's own making, already escaped, drawn where the section
     /// bar is, for a page whose bar is more than a row of sections to move between.
     pub secondary: Option<&'a str>,
-    /// Rules of the page's own, for what depends on what only the page knows, such as how many
-    /// of something it has. Set after the site's stylesheet, so that each wins over the site's
-    /// rule for the same thing.
-    pub styles: Option<&'a str>,
+    /// The address of a stylesheet of the page's own, for what depends on what only the page
+    /// knows, such as how many of something it has. A stylesheet the site serves, since the
+    /// page's policy refuses rules written into it, and linked after the site's stylesheet, so
+    /// that each of its rules wins over the site's rule for the same thing.
+    pub stylesheet: Option<&'a str>,
     /// Where in the primary navigation, or in the account menu, the reader is, if anywhere.
     pub current_path: Option<&'a str>,
     /// Which theme the reader has asked for.
@@ -920,12 +921,11 @@ pub fn render(assets: &Assets, shell: &Shell<'_>) -> String {
             escape(description)
         )
     });
-    let styles = shell.styles.map_or_else(String::new, |styles| {
+    let own_stylesheet = shell.stylesheet.map_or_else(String::new, |address| {
         format!(
-            r"
-    <style>
-{styles}
-    </style>"
+            r#"
+    <link rel="stylesheet" href="{}" />"#,
+            escape(address)
         )
     });
     let banner = if shell.try_website {
@@ -975,7 +975,7 @@ pub fn render(assets: &Assets, shell: &Shell<'_>) -> String {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 {TEXT_SIZE_SCRIPT}    <title>{}</title>{description}{}
-    <link rel="stylesheet" href="{}" />{styles}{WEB_ANALYTICS}
+    <link rel="stylesheet" href="{}" />{own_stylesheet}{WEB_ANALYTICS}
   </head>
   <body>{banner}{bar}{}{}{beneath}
     <main id="content">

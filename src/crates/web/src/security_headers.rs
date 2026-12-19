@@ -22,8 +22,9 @@
 //! script of the site's at all: a browser that knows hashes passes over 'unsafe-inline' where a
 //! hash is named, so for it the hashes are the whole of what runs. A hash rather than a nonce,
 //! since a nonce has to reach every page from the request, and a page is written in many places
-//! that do not have it. Inline styles are still let through: a style can do much less than a
-//! script, and the pages have many.
+//! that do not have it. Styles come only from the site's own stylesheets: a page has no style
+//! written into it, so a style slipped into one, which can lay a false form over the page or read
+//! what a field holds by the addresses it asks for, is refused.
 //!
 //! Google is named only beneath `/recaptcha/`, and not as a whole address: reCAPTCHA's script, the
 //! frame it shows and what it asks for are all found there, and a great deal else Google serves
@@ -116,7 +117,7 @@ static POLICY: LazyLock<String> = LazyLock::new(|| {
         concat!(
             "default-src 'self'; ",
             "script-src 'self' 'unsafe-inline'{} https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://static.cloudflareinsights.com; ",
-            "style-src 'self' 'unsafe-inline'; ",
+            "style-src 'self'; ",
             "img-src 'self' data:; ",
             "connect-src 'self' https://www.google.com/recaptcha/ https://cloudflareinsights.com; ",
             "frame-src 'self' https://www.google.com/recaptcha/; ",

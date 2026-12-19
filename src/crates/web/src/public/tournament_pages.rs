@@ -260,7 +260,7 @@ pub fn tournament_page_drawn_at(
             sections: Some(&sections),
             current_section: Some(page.current_section),
             secondary: None,
-            styles: None,
+            stylesheet: None,
             current_path: None,
             theme: theme_of(extensions),
             page_name: None,
