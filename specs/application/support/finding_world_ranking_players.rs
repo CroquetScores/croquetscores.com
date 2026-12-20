@@ -245,7 +245,7 @@ fn nobody_is_found(world: &mut Accounts) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the first found is {string}")]
+#[then(expr = "the first player found is {string}")]
 fn the_first_found_is(world: &mut Accounts, name: String) {
     assert_eq!(world.names_found().first(), Some(&name.as_str()));
 }
@@ -272,7 +272,7 @@ fn the_first_found_is_from(world: &mut Accounts, name: String, country: String) 
 /// # Panics
 ///
 /// Where another number were, finding them was refused, or nothing has been found yet.
-#[then(expr = "{int} are found")]
+#[then(expr = "{int} players are found")]
 fn so_many_are_found(world: &mut Accounts, count: usize) {
     assert_eq!(world.found().players.len(), count);
 }

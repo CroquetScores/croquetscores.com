@@ -5,8 +5,9 @@
 //! to each was most of what a build of them did.
 //!
 //! The folder's other features are carried out against Postgres, which only the infrastructure may
-//! name, so each is still a test target of the infrastructure's crate. The runner reads which they
-//! are from that crate's manifest and leaves them to it.
+//! name, so they are carried out by a runner of the infrastructure's crate, `over_postgres.rs`.
+//! Each runner reads which steps files the other carries out from its modules, and leaves them to
+//! it.
 //!
 //! Run with `cargo test --locked --test application` in `src/`. A feature, or several, is named by
 //! a glob from the root of the repository, as `-- --input specs/application/mediator.feature`, and
@@ -79,11 +80,11 @@ every! {
     "validation_behaviour.steps.rs" => validation_behaviour,
 }
 
-/// The steps files of specs/application that the infrastructure's crate carries out as its test
-/// targets, from specs/application.
+/// The steps files of specs/application that the runner of its features over Postgres carries out,
+/// from specs/application.
 fn elsewhere() -> Vec<String> {
-    runner::test_targets_in(
-        &runner::root().join("src/crates/infrastructure/Cargo.toml"),
+    runner::steps_of(
+        &runner::root().join("specs/application/over_postgres.rs"),
         &runner::root().join("specs/application"),
     )
 }

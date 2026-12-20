@@ -196,7 +196,7 @@ async fn asks_in_a_tournament_there_is_not(world: &mut Accounts, address: String
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the manager note answered is called {string}")]
+#[then(expr = "the manager note to edit is called {string}")]
 fn answered_is_called(world: &mut Accounts, title: String) {
     assert_eq!(world.the_manager_note_answered().title, title);
 }
@@ -211,7 +211,7 @@ fn answered_is_called(world: &mut Accounts, title: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the manager note answered says {string}")]
+#[then(expr = "the manager note to edit says {string}")]
 fn answered_says(world: &mut Accounts, said: String) {
     assert_eq!(
         world.the_manager_note_answered().description.as_deref(),
@@ -225,7 +225,7 @@ fn answered_says(world: &mut Accounts, said: String) {
 ///
 /// Where it says something, or where nothing was answered, the note not having been asked for or
 /// the asking having been refused.
-#[then(expr = "the manager note answered says nothing more")]
+#[then(expr = "the manager note to edit says nothing more")]
 fn answered_says_nothing_more(world: &mut Accounts) {
     assert_eq!(world.the_manager_note_answered().description, None);
 }

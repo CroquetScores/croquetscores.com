@@ -93,7 +93,7 @@ Feature: A test of a tournament played by teams, for anybody to read
 
     Scenario: The first team is answered by its short name
       When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
-      Then the first team of the test answered is "AUS"
+      Then the first team of the public test answered is "AUS"
 
     Scenario: The first team is answered by its name
       When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
@@ -101,7 +101,7 @@ Feature: A test of a tournament played by teams, for anybody to read
 
     Scenario: The second team is answered by its short name
       When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
-      Then the second team of the test answered is "ENG"
+      Then the second team of the public test answered is "ENG"
 
     Scenario: The second team is answered by its name
       When the test "aus-v-eng" of the tournament at "2026/ac/spring-tests" is asked for
@@ -213,7 +213,7 @@ Feature: A test of a tournament played by teams, for anybody to read
 
     Scenario: The test's first team is answered first
       When the test "eng-v-aus" of the tournament at "2026/ac/spring-tests" is asked for
-      Then the first team of the test answered is "ENG"
+      Then the first team of the public test answered is "ENG"
 
     Scenario: The test's first team's player is the first side
       Given "Pat Player" has beaten "Kim Keeper" 26 to 17 in the competition

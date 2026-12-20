@@ -116,6 +116,7 @@ Where something changed under `src/crates/` with no feature file changed beside 
 ```bash
 cargo test --locked --test web -- --input specs/web/common/language/language.feature    # in src/
 cargo test --locked --test application -- --input specs/application/mediator.feature    # in src/
+cargo test --locked --test application_over_postgres -- --input specs/application/sessions.feature    # in src/
 ```
 
 Where a database is not available, say which scenarios were not run rather than leaving it to be assumed. Say too when only the changed features were run, because "tests pass" means something narrower than it used to.

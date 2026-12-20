@@ -4,7 +4,6 @@
 //! gives, in `support/changing_password.rs`, and the link is read out of the email the queue holds,
 //! as confirming reads one. Included by the steps of moving an account.
 use croquetscores_application::links::LinkPurpose;
-use croquetscores_application::moments::{AN_HOUR, shifted_by};
 use croquetscores_application::operations::accounts::ask_to_change_email_address::AskToChangeEmailAddress;
 use croquetscores_application::operations::accounts::change_email_address::ChangeEmailAddress;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::{
@@ -127,17 +126,6 @@ async fn a_forgetting_link_like(world: &mut Accounts, address: String) {
     world.confirmations.link_in_hand = Some(link);
 }
 
-/// Moves the scenario's moment on by `hours`.
-///
-/// # Panics
-///
-/// Where so many hours pass that the moment moved to is further from the start of 1970 than a
-/// moment can be.
-#[given(expr = "{int} hours have passed")]
-fn hours_have_passed(world: &mut Accounts, hours: i64) {
-    world.now = Some(shifted_by(world.moment(), hours * AN_HOUR));
-}
-
 // Asking -------------------------------------------------------------------------------------------
 
 /// Asks to move the account at `address`, as the reader signed in to it.
@@ -228,7 +216,9 @@ async fn written_as_asks(world: &mut Accounts, account: String) {
 ///
 /// Where the scenario has hold of no link, there is no account at `address`, no part of the
 /// application has been stood up, or asking fails or panics, as `Mediator::query` says.
-#[when(expr = "the reader signed in to the account for {string} asks what that link is worth")]
+#[when(
+    expr = "the reader signed in to the account for {string} asks what that moving link is worth"
+)]
 async fn asks_what_it_is_worth(world: &mut Accounts, address: String) {
     let query = WhatAMovingLinkIsWorth {
         link: world
@@ -250,7 +240,7 @@ async fn asks_what_it_is_worth(world: &mut Accounts, address: String) {
 /// Where the scenario has hold of no link, no part of the application has been stood up, or
 /// asking panics, as `Mediator::query` says.
 #[when(
-    expr = "the reader signed in to the account written as {string} asks what that link is worth"
+    expr = "the reader signed in to the account written as {string} asks what that moving link is worth"
 )]
 async fn written_as_asks_what_it_is_worth(world: &mut Accounts, reader: String) {
     let query = WhatAMovingLinkIsWorth {

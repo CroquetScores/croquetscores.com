@@ -91,7 +91,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where `name` is not answered, or nothing was answered.
-    fn the_tournament_for_apps(&self, name: &str) -> &TournamentChanged {
+    fn the_listed_tournament_for_apps(&self, name: &str) -> &TournamentChanged {
         let page = self.the_year_for_apps();
         page.tournaments
             .iter()
@@ -172,7 +172,7 @@ async fn page_asked_for(world: &mut Accounts, page: f64, year: f64) {
 #[then(expr = "{string} is answered as last changed at {string}")]
 fn last_changed_at(world: &mut Accounts, name: String, written: String) {
     assert_eq!(
-        world.the_tournament_for_apps(&name).changed_at,
+        world.the_listed_tournament_for_apps(&name).changed_at,
         moment(&written)
     );
 }

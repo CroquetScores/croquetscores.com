@@ -114,7 +114,7 @@ async fn lists(world: &mut Accounts, address: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "{string} is answered")]
+#[then(expr = "{string} is listed")]
 fn is_answered(world: &mut Accounts, name: String) {
     assert_eq!(world.unlisted_called(&name).len(), 1);
 }
@@ -128,7 +128,7 @@ fn is_answered(world: &mut Accounts, name: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "{string} is not answered")]
+#[then(expr = "{string} is not listed")]
 fn is_not_answered(world: &mut Accounts, name: String) {
     assert_eq!(world.unlisted_called(&name).len(), 0);
 }
@@ -138,7 +138,7 @@ fn is_not_answered(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where another number are answered, nothing has been listed yet, or the last listing was refused.
-#[then(expr = "{int} tournament(s) is/are answered")]
+#[then(expr = "{int} tournament(s) is/are listed")]
 fn so_many_answered(world: &mut Accounts, count: usize) {
     assert_eq!(world.the_unlisted().len(), count);
 }
@@ -153,7 +153,7 @@ fn so_many_answered(world: &mut Accounts, count: usize) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "{string} is answered as played in the country {string}")]
+#[then(expr = "{string} is listed as played in the country {string}")]
 fn answered_as_in_the_country(world: &mut Accounts, name: String, country: String) {
     assert_eq!(world.the_one_unlisted_called(&name).country, country);
 }
@@ -200,7 +200,7 @@ const PLACES: [&str; 3] = ["first", "second", "third"];
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} tournament answered is {string}")]
+#[then(expr = "the {word} tournament listed is {string}")]
 fn the_place_answered_is(world: &mut Accounts, place: String, name: String) {
     let at = PLACES
         .iter()

@@ -184,19 +184,19 @@ Feature: A player of a tournament, for anybody to read
     Scenario: A game the player did not play is not answered
       Given "Alex Another" has beaten "Chris Third" 26 to 17 in the competition
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then 0 games are answered
+      Then 0 games of the player are answered
 
     Scenario: An archived game is not answered
       Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       And the last game is archived
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then 0 games are answered
+      Then 0 games of the player are answered
 
     Scenario: The games of an archived competition are not answered
       Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       And the competition is archived
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then 0 games are answered
+      Then 0 games of the player are answered
 
   Rule: Each game is answered with the player's score first
 
@@ -231,7 +231,7 @@ Feature: A player of a tournament, for anybody to read
     Scenario: The competition a game was played in is answered
       Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then the first game answered was played in "Block A"
+      Then the first game of the player answered was played in "Block A"
 
   Rule: A game that counts for nothing is answered as withdrawn
 
@@ -239,24 +239,24 @@ Feature: A player of a tournament, for anybody to read
       Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       And the score of "Sam Someone" beating "Alex Another" has been withdrawn
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then the first game answered was withdrawn
+      Then the first game of the player answered was withdrawn
 
     Scenario: A game of the player's own after they withdrew is answered as withdrawn
       Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       And "Sam Someone" has withdrawn from the competition
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then the first game answered was withdrawn
+      Then the first game of the player answered was withdrawn
 
     Scenario: A game against a withdrawn opponent is answered as withdrawn
       Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       And "Alex Another" has withdrawn from the competition
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then the first game answered was withdrawn
+      Then the first game of the player answered was withdrawn
 
     Scenario: A game that counts is not answered as withdrawn
       Given "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then the first game answered was not withdrawn
+      Then the first game of the player answered was not withdrawn
 
     Scenario: A game in a knockout is not answered as withdrawn when its loser withdraws
       Given the knockout is to have a draw of 2 places
@@ -267,7 +267,7 @@ Feature: A player of a tournament, for anybody to read
       And "Sam Someone" has beaten "Alex Another" 26 to 17 in the competition
       And "Alex Another" has withdrawn from the competition
       When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
-      Then the first game answered was not withdrawn
+      Then the first game of the player answered was not withdrawn
 
   Rule: Every competition the player is entered in that is in use is answered, the last of the tournament's first
 
@@ -356,7 +356,7 @@ Feature: A player of a tournament, for anybody to read
     Scenario: The test a team's player's game was played in is answered
       Given "Pat Player" has beaten "Kim Keeper" 26 to 17 in the competition
       When the player "pat-player" of the tournament at "2026/ac/spring-tests" is asked for
-      Then the first game answered was played in "AUS v ENG"
+      Then the first game of the player answered was played in "AUS v ENG"
 
     Scenario: A test the team plays in is answered as the player's competition
       When the player "pat-player" of the tournament at "2026/ac/spring-tests" is asked for

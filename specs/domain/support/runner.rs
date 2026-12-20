@@ -56,13 +56,15 @@ pub struct Chosen {
     input: Option<GlobMatcher>,
     /// `--name`: what a scenario's name is to match.
     name: Option<Regex>,
+    /// `--shard`: which share of the steps files, counted from 1, and how many shares there are.
+    shard: Option<(usize, usize)>,
     /// What it was told, as it is said back where it matched nothing.
     told: Vec<String>,
 }
 
 impl Chosen {
-    /// What the run was told, as `--input` and `--name`, each followed by its value or joined to
-    /// it by `=`.
+    /// What the run was told, as `--input`, `--name` and `--shard`, each followed by its value or
+    /// joined to it by `=`.
     ///
     /// # Errors
     ///
@@ -76,25 +78,35 @@ impl Chosen {
                 Some((option, value)) => (option.to_owned(), Some(value.to_owned())),
                 None => (word, None),
             };
-            if option != "--input" && option != "--name" {
+            if option != "--input" && option != "--name" && option != "--shard" {
                 return Err(format!(
-                    "The runner takes --input and --name, and not: {option}"
+                    "The runner takes --input, --name and --shard, and not: {option}"
                 ));
             }
             let Some(value) = value.or_else(|| told.next()) else {
                 return Err(format!("{option} is followed by what it chooses."));
             };
-            chosen.told.push(format!("{option} {}", quoted(&value)));
-            let again = if option == "--input" {
-                chosen.input.is_some()
-            } else {
-                chosen.name.is_some()
+            let again = match option.as_str() {
+                "--input" => chosen.input.is_some(),
+                "--name" => chosen.name.is_some(),
+                _ => chosen.shard.is_some(),
             };
             if again {
                 // A second would otherwise take the place of the first, and the run would quietly
                 // carry out something other than it was asked.
                 return Err(format!("The runner is told {option} once."));
             }
+            if option == "--shard" {
+                chosen.shard = Some(share(&value).ok_or_else(|| {
+                    format!(
+                        "--shard {value} is not a share: it is written as the share and how many \
+                         there are, as 2/8."
+                    )
+                })?);
+                continue;
+            }
+            // Only what chooses features and scenarios, as it is said back where it chose none.
+            chosen.told.push(format!("{option} {}", quoted(&value)));
             if option == "--input" {
                 // As a glob of feature files is read elsewhere: `*` does not reach into a folder
                 // within, and `**` does.
@@ -111,6 +123,13 @@ impl Chosen {
             }
         }
         Ok(chosen)
+    }
+
+    /// Whether the steps file at `place` in the runner's list, counted from 0, is in the run's
+    /// share: every one, where it was told none.
+    fn in_share(&self, place: usize) -> bool {
+        self.shard
+            .is_none_or(|(share, shares)| place % shares == share - 1)
     }
 
     /// Whether the feature file at `path` was chosen.
@@ -147,6 +166,14 @@ impl Chosen {
             .flat_map(carried_out_as)
             .any(|name| self.scenario(&name))
     }
+}
+
+/// The share `written` says, as `2/8`: which, counted from 1, and how many there are. None where it
+/// says no such share.
+fn share(written: &str) -> Option<(usize, usize)> {
+    let (share, shares) = written.split_once('/')?;
+    let (share, shares) = (share.parse().ok()?, shares.parse().ok()?);
+    (1..=shares).contains(&share).then_some((share, shares))
 }
 
 /// The names `scenario` is carried out by: its own, or for an outline the name of each example,
@@ -375,8 +402,8 @@ fn steps_files(folder: &Path, path: &Path, found: &mut Vec<String>) {
 
 /// The feature files in `folder` and beneath it, from `folder` with forward slashes, that none of
 /// `every` carries out, in the order of their names. A feature beside one of `elsewhere`, steps
-/// files from `folder` that another crate carries out as test targets, is carried out by it, as
-/// each of those carries out the feature beside it named as it is.
+/// files from `folder` that another runner carries out, is carried out by it, as each of those
+/// carries out the feature beside it named as it is.
 pub fn features_not_carried_out(
     folder: &Path,
     every: &[(&str, Carried)],
@@ -408,23 +435,22 @@ pub fn features_not_carried_out(
     named
 }
 
-/// The steps files in `folder`, from it with forward slashes, that the crate whose manifest is
-/// `manifest` carries out as test targets, as the `path` of each of its targets names them,
-/// whether or not they are there.
+/// The steps files in `folder`, from it with forward slashes, that the runner `runner` carries
+/// out, as the `#[path]` of each of its modules names them, whether or not they are there.
 ///
 /// # Panics
 ///
-/// Where the manifest cannot be read.
-pub fn test_targets_in(manifest: &Path, folder: &Path) -> Vec<String> {
-    let written = std::fs::read_to_string(manifest).expect("the crate's manifest");
-    let crate_folder = manifest.parent().expect("the crate's folder");
+/// Where the runner cannot be read.
+pub fn steps_of(runner: &Path, folder: &Path) -> Vec<String> {
+    let written = std::fs::read_to_string(runner).expect("the runner");
+    let beside = runner.parent().expect("the runner's folder");
     let folder = lexically(folder);
     written
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("path = \"")?.strip_suffix('"'))
+        .filter_map(|line| line.trim().strip_prefix("#[path = \"")?.strip_suffix("\"]"))
         .filter(|path| path.ends_with(".steps.rs"))
         .filter_map(|path| {
-            lexically(&crate_folder.join(path))
+            lexically(&beside.join(path))
                 .strip_prefix(&folder)
                 .ok()
                 .map(|within| within.to_string_lossy().replace('\\', "/"))
@@ -524,8 +550,8 @@ impl Ran {
 /// feature says nothing of the others.
 pub fn carry_out(target: &str, every: &[(&str, Carried)], chosen: &Chosen) -> Ran {
     let mut ran = Ran::default();
-    for (steps, carried) in every {
-        if carried.chosen(chosen).is_empty() {
+    for (place, (steps, carried)) in every.iter().enumerate() {
+        if !chosen.in_share(place) || carried.chosen(chosen).is_empty() {
             continue;
         }
         ran.carried += 1;
@@ -537,8 +563,16 @@ pub fn carry_out(target: &str, every: &[(&str, Carried)], chosen: &Chosen) -> Ra
         }
     }
     // A run told features or scenarios that chose none fails, since a path or a name mistyped
-    // would otherwise carry out nothing and read as passing.
-    if ran.carried == 0 && !chosen.told.is_empty() {
+    // would otherwise carry out nothing and read as passing. A share is asked whether any share
+    // would have chosen some, since what it was told may be another's.
+    let chose_some = if chosen.shard.is_some() {
+        every
+            .iter()
+            .any(|(_, carried)| !carried.chosen(chosen).is_empty())
+    } else {
+        ran.carried > 0
+    };
+    if !chose_some && !chosen.told.is_empty() {
         ran.matched_nothing = Some(chosen.told.join(" "));
     }
     ran
@@ -546,7 +580,7 @@ pub fn carry_out(target: &str, every: &[(&str, Carried)], chosen: &Chosen) -> Ra
 
 /// Runs a runner: reads what it was told from the command line, checks before anything is run
 /// that every steps file in `folder`, from the root of the repository, is among `every` or
-/// `elsewhere`, the steps files there that another crate carries out as test targets, that every
+/// `elsewhere`, the steps files there that another runner carries out, that every
 /// feature there is carried out by one of them and that each of `every` has features of its own,
 /// and then carries out the chosen features of each of `every`, as the test target `target`. Says
 /// what it found and did, and whether the run passed.

@@ -91,12 +91,15 @@ jobs:
 
   # Every feature of the site's but those of specs/web, in eight shards side by side. Each feature is a test target,
   # a program of its own linked with all it uses, but for those of specs/domain, which are one target, domain, and
-  # those of specs/application carried out against nothing but the application, which are one, application
+  # those of specs/application, which are two, application and application_over_postgres
   # (SETUP.md §8), and building and running them is nearly all of
   # the time it takes, so each shard builds only its own and runs them: every eighth target in
   # the order of their names, which interleaves the crates, so that each shard has a share of the
-  # infrastructure's features over Postgres and of the web's in a browser. A shard that fails
-  # does not stop the others, so that a run names every feature that failed.
+  # infrastructure's features over Postgres and of the web's in a browser. But for
+  # application_over_postgres, the runner of the application's features over Postgres, a quarter
+  # of an hour of them, which every shard runs, told its share with --shard (application.feature),
+  # as npm run test:without-web does. A shard that fails does not stop the others, so that a run
+  # names every feature that failed.
   specs:
     runs-on: ubuntu-24.04
 
@@ -120,12 +123,13 @@ jobs:
       # The shard's targets, from what cargo says the workspace has, so that a feature added to a
       # crate's Cargo.toml is run without this being told of it. One to a line, for the steps
       # below to read. Not web, the runner of specs/web, which is one target for all of its
-      # features and is sharded by them in the web job below.
+      # features and is sharded by them in the web job below, and not application_over_postgres,
+      # which every shard runs a share of.
       - env:
           SHARD: ${{ matrix.shard }}
         run: |
           cargo metadata --no-deps --format-version 1 --locked \
-            | jq -r '.packages[].targets[] | select(.kind == ["test"] and .name != "web") | .name' \
+            | jq -r '.packages[].targets[] | select(.kind == ["test"] and .name != "web" and .name != "application_over_postgres") | .name' \
             | LC_ALL=C sort \
             | awk -v shard="$SHARD" '(NR - 1) % 8 == shard - 1' > shard-tests.txt
           wc -l < shard-tests.txt
@@ -159,7 +163,7 @@ jobs:
       # the driver that installs it.
       - run: |
           mapfile -t tests < shard-tests.txt
-          cargo test --locked --no-run "${tests[@]/#/--test=}"
+          cargo test --locked --no-run --test=application_over_postgres "${tests[@]/#/--test=}"
         working-directory: src
 
       # Chromium with the driver's own command, and the libraries it wants from the system, as
@@ -192,8 +196,16 @@ jobs:
       # Postgres, from the same compose.yaml a developer uses.
       - run: npm run db:up
 
-      # As npm run test:without-web runs them, but only the shard's.
-      - run: |
+      # As npm run test:without-web runs them, but only the shard's: its share of the runner over
+      # Postgres, and then its own targets. The second runs whether or not the first passed, so
+      # that a run names every feature that failed.
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: cargo test --locked --test application_over_postgres -- --shard "$SHARD/8"
+        working-directory: src
+
+      - if: ${{ !cancelled() }}
+        run: |
           mapfile -t tests < shard-tests.txt
           cargo test --locked "${tests[@]/#/--test=}"
         working-directory: src

@@ -64,15 +64,15 @@ Feature: The manager's notes of a tournament, for anybody to read
     Scenario: A note is answered
       Given "organiser@example.com" has added the manager note "Lunch is at noon" to "Spring Open"
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then the first manager note answered is "Lunch is at noon"
+      Then the first public manager note answered is "Lunch is at noon"
 
     Scenario: The notes are answered the most recently written first
       Given "organiser@example.com" has added the manager note "Lunch is at noon" to "Spring Open"
       And the moment "2026-09-26T11:00:00Z"
       And "organiser@example.com" has added the manager note "Play starts at 9:30" to "Spring Open"
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then the first manager note answered is "Play starts at 9:30"
-      And the second manager note answered is "Lunch is at noon"
+      Then the first public manager note answered is "Play starts at 9:30"
+      And the second public manager note answered is "Lunch is at noon"
 
     Scenario: An edited note keeps its place
       Given "organiser@example.com" has added the manager note "Lunch is at noon" to "Spring Open"
@@ -81,17 +81,17 @@ Feature: The manager's notes of a tournament, for anybody to read
       And the moment "2026-09-26T12:00:00Z"
       And "organiser@example.com" has edited the manager note "Lunch is at noon" of "Spring Open" to "Lunch is at one"
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then the first manager note answered is "Play starts at 9:30"
+      Then the first public manager note answered is "Play starts at 9:30"
 
     Scenario: A deleted note is not answered
       Given "organiser@example.com" has added the manager note "Lunch is at noon" to "Spring Open"
       And "organiser@example.com" has deleted the manager note "Lunch is at noon" of "Spring Open"
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then no manager notes are answered
+      Then no public manager notes are answered
 
     Scenario: A tournament with no notes answers none
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then no manager notes are answered
+      Then no public manager notes are answered
 
   Rule: Each note is answered with its id, where its page is found, and when it was written and last changed
 
@@ -118,23 +118,23 @@ Feature: The manager's notes of a tournament, for anybody to read
 
     Scenario: A note is answered with when it was written
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then the first manager note answered was written at "2026-09-26T10:00:00Z"
+      Then the first public manager note answered was written at "2026-09-26T10:00:00Z"
 
     Scenario: An edited note is answered with when it was written
       Given the moment "2026-09-26T11:00:00Z"
       And "organiser@example.com" has edited the manager note "Lunch is at noon" of "Spring Open" to "Lunch is at one"
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then the first manager note answered was written at "2026-09-26T10:00:00Z"
+      Then the first public manager note answered was written at "2026-09-26T10:00:00Z"
 
     Scenario: A note never edited last changed when it was written
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then the first manager note answered last changed at "2026-09-26T10:00:00Z"
+      Then the first public manager note answered last changed at "2026-09-26T10:00:00Z"
 
     Scenario: An edited note last changed when it was last edited
       Given the moment "2026-09-26T11:00:00Z"
       And "organiser@example.com" has edited the manager note "Lunch is at noon" of "Spring Open" to "Lunch is at one"
       When the public manager notes of the tournament at "2026/ac/spring-open" are asked for
-      Then the first manager note answered last changed at "2026-09-26T11:00:00Z"
+      Then the first public manager note answered last changed at "2026-09-26T11:00:00Z"
 
   Rule: The tournament is answered as its page's section bar shows it
 

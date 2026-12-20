@@ -120,12 +120,12 @@ Feature: Finding the world ranking players a name typed may be
     Scenario: The players found are in alphabetical order
       Given the association croquet players include "Bianca Zane"
       When the association croquet players matching "bi" are found
-      Then the first found is "Bianca Zane"
+      Then the first player found is "Bianca Zane"
 
     Scenario: No more than ten are found
       Given the association croquet players include 12 players with the surname "Smith"
       When the association croquet players matching "smith" are found
-      Then 10 are found
+      Then 10 players are found
 
   Rule: A name the world rankings have exactly is known
 
@@ -171,7 +171,7 @@ Feature: Finding the world ranking players a name typed may be
       Given the golf croquet players include "Richard Brand" from "england"
       And the golf croquet players include "Richard Brand" from "wales"
       When the golf croquet players matching "ric" are found
-      Then 2 are found
+      Then 2 players are found
 
     Scenario: The second of two golf croquet players of one name is found with their own country
       Given the golf croquet players include "Richard Brand" from "england"

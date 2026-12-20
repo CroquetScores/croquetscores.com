@@ -91,17 +91,17 @@ impl Accounts {
 
 // What the next update is to change --------------------------------------------------------------
 
-#[given(expr = "the update calls the player {string}")]
+#[given(expr = "the update calls the team player {string}")]
 fn update_calls(world: &mut Accounts, name: String) {
     world.tournaments.team_player_update.name = Some(name);
 }
 
-#[given(expr = "the update gives the player the world ranking name {string}")]
+#[given(expr = "the update gives the team player the world ranking name {string}")]
 fn update_gives_world_ranking_name(world: &mut Accounts, name: String) {
     world.tournaments.team_player_update.world_ranking_name = Said::Value(name);
 }
 
-#[given(expr = "the update gives the player no world ranking name")]
+#[given(expr = "the update gives the team player no world ranking name")]
 fn update_gives_no_world_ranking_name(world: &mut Accounts) {
     world.tournaments.team_player_update.world_ranking_name = Said::Nothing;
 }

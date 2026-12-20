@@ -429,7 +429,7 @@ fn answered_not_archived(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where it says another, nothing has been asked yet, or the last asking was refused.
-#[then(expr = "the total answered is {int}")]
+#[then(expr = "the total of players answered is {int}")]
 fn the_total(world: &mut Accounts, total: usize) {
     assert_eq!(world.the_players_page().total, total);
 }
@@ -439,7 +439,7 @@ fn the_total(world: &mut Accounts, total: usize) {
 /// # Panics
 ///
 /// Where it says another, nothing has been asked yet, or the last asking was refused.
-#[then(expr = "the page answered is {int}")]
+#[then(expr = "the page of players answered is {int}")]
 fn the_page(world: &mut Accounts, page: usize) {
     assert_eq!(world.the_players_page().page, page);
 }
@@ -449,7 +449,7 @@ fn the_page(world: &mut Accounts, page: usize) {
 /// # Panics
 ///
 /// Where it says another, nothing has been asked yet, or the last asking was refused.
-#[then(expr = "the page size answered is {int}")]
+#[then(expr = "the page size of the players answered is {int}")]
 fn the_page_size(world: &mut Accounts, size: usize) {
     assert_eq!(world.the_players_page().page_size, size);
 }
@@ -459,7 +459,7 @@ fn the_page_size(world: &mut Accounts, size: usize) {
 /// # Panics
 ///
 /// Where it says another or none, nothing has been asked yet, or the last asking was refused.
-#[then(expr = "the next page answered is {int}")]
+#[then(expr = "the next page of players answered is {int}")]
 fn the_next_page(world: &mut Accounts, page: usize) {
     assert_eq!(world.the_players_page().next, Some(page));
 }
@@ -469,7 +469,7 @@ fn the_next_page(world: &mut Accounts, page: usize) {
 /// # Panics
 ///
 /// Where it says one is, nothing has been asked yet, or the last asking was refused.
-#[then(expr = "no next page is answered")]
+#[then(expr = "no next page of players is answered")]
 fn no_next_page(world: &mut Accounts) {
     assert_eq!(world.the_players_page().next, None);
 }
@@ -484,7 +484,7 @@ fn no_next_page(world: &mut Accounts) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the list is answered as last changed at {string}")]
+#[then(expr = "the players are answered as last changed at {string}")]
 fn the_list_last_changed_at(world: &mut Accounts, written: String) {
     assert_eq!(
         world.the_players_page().changed_at,
@@ -498,7 +498,7 @@ fn the_list_last_changed_at(world: &mut Accounts, written: String) {
 ///
 /// Where it says a moment the list last changed at, nothing has been asked yet, or the last asking
 /// was refused.
-#[then(expr = "the list is answered as never changed")]
+#[then(expr = "the players are answered as never changed")]
 fn the_list_never_changed(world: &mut Accounts) {
     assert_eq!(world.the_players_page().changed_at, None);
 }

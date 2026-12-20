@@ -152,7 +152,7 @@ fn is_to_start(world: &mut Accounts, address: String, title: String, name: Strin
 /// Where other than two requests are waiting, or the lock on the holding is poisoned; or where no
 /// part of the application has been stood up, or a behaviour or the handler panics on a request,
 /// as `Mediator::send` says.
-#[when(expr = "both are asked for at once")]
+#[when(expr = "both commentaries are asked for at once")]
 async fn both_at_once(world: &mut Accounts) {
     let starting = std::mem::take(&mut world.commentaries.starting);
     let changing = std::mem::take(&mut world.commentaries.changing);

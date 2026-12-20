@@ -47,7 +47,7 @@ impl Accounts {
     ///
     /// Where no game is answered at the place `ordinal`, `ordinal` is no place from first to fifth,
     /// or no player's page was answered.
-    fn game_answered(&self, ordinal: &str) -> &GameOfPlayer {
+    fn game_at_place_answered(&self, ordinal: &str) -> &GameOfPlayer {
         self.player_page()
             .games
             .get(place(ordinal))
@@ -125,7 +125,7 @@ fn not_played_by_teams(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where another number are, or no player's page was answered.
-#[then(expr = "{int} games are answered")]
+#[then(expr = "{int} games of the player are answered")]
 fn so_many_games(world: &mut Accounts, count: usize) {
     assert_eq!(world.player_page().games.len(), count);
 }
@@ -142,7 +142,10 @@ fn so_many_games(world: &mut Accounts, count: usize) {
 )]
 #[then(expr = "the {word} game answered was won")]
 fn won(world: &mut Accounts, ordinal: String) {
-    assert_eq!(world.game_answered(&ordinal).result, GameResult::Won);
+    assert_eq!(
+        world.game_at_place_answered(&ordinal).result,
+        GameResult::Won
+    );
 }
 
 /// Checks the game answered at the place `ordinal` was lost.
@@ -157,7 +160,10 @@ fn won(world: &mut Accounts, ordinal: String) {
 )]
 #[then(expr = "the {word} game answered was lost")]
 fn lost(world: &mut Accounts, ordinal: String) {
-    assert_eq!(world.game_answered(&ordinal).result, GameResult::Lost);
+    assert_eq!(
+        world.game_at_place_answered(&ordinal).result,
+        GameResult::Lost
+    );
 }
 
 /// Checks the game answered at the place `ordinal` was drawn.
@@ -172,7 +178,10 @@ fn lost(world: &mut Accounts, ordinal: String) {
 )]
 #[then(expr = "the {word} game answered was drawn")]
 fn drawn(world: &mut Accounts, ordinal: String) {
-    assert_eq!(world.game_answered(&ordinal).result, GameResult::Drawn);
+    assert_eq!(
+        world.game_at_place_answered(&ordinal).result,
+        GameResult::Drawn
+    );
 }
 
 /// Checks who the game answered at the place `ordinal` was against.
@@ -187,7 +196,10 @@ fn drawn(world: &mut Accounts, ordinal: String) {
 )]
 #[then(expr = "the {word} game answered was against {string}")]
 fn against(world: &mut Accounts, ordinal: String, opponent: String) {
-    assert_eq!(world.game_answered(&ordinal).opponent.name, opponent);
+    assert_eq!(
+        world.game_at_place_answered(&ordinal).opponent.name,
+        opponent
+    );
 }
 
 /// Checks the player's score in the game answered at the place `ordinal`.
@@ -202,7 +214,7 @@ fn against(world: &mut Accounts, ordinal: String, opponent: String) {
 )]
 #[then(expr = "the {word} game answered has the player's score {string}")]
 fn the_players_score(world: &mut Accounts, ordinal: String, score: String) {
-    assert_eq!(world.game_answered(&ordinal).score, score);
+    assert_eq!(world.game_at_place_answered(&ordinal).score, score);
 }
 
 /// Checks the opponent's score in the game answered at the place `ordinal`.
@@ -217,7 +229,7 @@ fn the_players_score(world: &mut Accounts, ordinal: String, score: String) {
 )]
 #[then(expr = "the {word} game answered has the opponent's score {string}")]
 fn the_opponents_score(world: &mut Accounts, ordinal: String, score: String) {
-    assert_eq!(world.game_answered(&ordinal).opponent_score, score);
+    assert_eq!(world.game_at_place_answered(&ordinal).opponent_score, score);
 }
 
 /// Checks where the opponent in the game answered at the place `ordinal` is found.
@@ -232,7 +244,10 @@ fn the_opponents_score(world: &mut Accounts, ordinal: String, score: String) {
 )]
 #[then(expr = "the {word} game answered was against a player found at {string}")]
 fn against_one_found_at(world: &mut Accounts, ordinal: String, address: String) {
-    assert_eq!(world.game_answered(&ordinal).opponent.address, address);
+    assert_eq!(
+        world.game_at_place_answered(&ordinal).opponent.address,
+        address
+    );
 }
 
 /// Checks the opponent in the game answered at the place `ordinal` is of no team.
@@ -247,7 +262,7 @@ fn against_one_found_at(world: &mut Accounts, ordinal: String, address: String) 
 )]
 #[then(expr = "the {word} game answered was against a player of no team")]
 fn against_one_of_no_team(world: &mut Accounts, ordinal: String) {
-    assert_eq!(world.game_answered(&ordinal).opponent.team, None);
+    assert_eq!(world.game_at_place_answered(&ordinal).opponent.team, None);
 }
 
 /// Checks the team of the opponent in the game answered at the place `ordinal`.
@@ -263,7 +278,11 @@ fn against_one_of_no_team(world: &mut Accounts, ordinal: String) {
 #[then(expr = "the {word} game answered was against a player of the team {string}")]
 fn against_one_of_the_team(world: &mut Accounts, ordinal: String, team: String) {
     assert_eq!(
-        world.game_answered(&ordinal).opponent.team.as_deref(),
+        world
+            .game_at_place_answered(&ordinal)
+            .opponent
+            .team
+            .as_deref(),
         Some(team.as_str())
     );
 }
@@ -278,9 +297,12 @@ fn against_one_of_the_team(world: &mut Accounts, ordinal: String, team: String) 
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} game answered was played in {string}")]
+#[then(expr = "the {word} game of the player answered was played in {string}")]
 fn played_in(world: &mut Accounts, ordinal: String, competition: String) {
-    assert_eq!(world.game_answered(&ordinal).competition.name, competition);
+    assert_eq!(
+        world.game_at_place_answered(&ordinal).competition.name,
+        competition
+    );
 }
 
 /// Checks the game answered at the place `ordinal` was withdrawn.
@@ -293,9 +315,9 @@ fn played_in(world: &mut Accounts, ordinal: String, competition: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} game answered was withdrawn")]
+#[then(expr = "the {word} game of the player answered was withdrawn")]
 fn withdrawn(world: &mut Accounts, ordinal: String) {
-    assert!(world.game_answered(&ordinal).withdrawn);
+    assert!(world.game_at_place_answered(&ordinal).withdrawn);
 }
 
 /// Checks the game answered at the place `ordinal` was not withdrawn.
@@ -308,9 +330,9 @@ fn withdrawn(world: &mut Accounts, ordinal: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} game answered was not withdrawn")]
+#[then(expr = "the {word} game of the player answered was not withdrawn")]
 fn not_withdrawn(world: &mut Accounts, ordinal: String) {
-    assert!(!world.game_answered(&ordinal).withdrawn);
+    assert!(!world.game_at_place_answered(&ordinal).withdrawn);
 }
 
 // The competitions they play in -------------------------------------------------------------------

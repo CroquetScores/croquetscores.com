@@ -272,18 +272,6 @@ async fn nobody_asks(world: &mut Accounts) {
     world.ask_for_emergency_access(None).await;
 }
 
-/// Moves the scenario's moment on by `hours` hours.
-///
-/// # Panics
-///
-/// Where the time moved by is more milliseconds than an `i64` holds, or the moment moved to is
-/// further from the start of 1970 than a moment can be, as `shifted_by` says: no number a feature
-/// gives comes near either.
-#[given(expr = "{int} hours have passed")]
-fn hours_have_passed(world: &mut Accounts, hours: i64) {
-    world.now = Some(shifted_by(world.moment(), hours * AN_HOUR));
-}
-
 /// Moves the scenario's moment on by `hours` hours and a minute.
 ///
 /// # Panics
@@ -382,7 +370,7 @@ async fn emails_are_queued(world: &mut Accounts, count: usize) {
 ///
 /// Where it is filled with something else or with no message, not exactly one email is queued for
 /// `address`, no part of the application keeps accounts, or reading the queue fails.
-#[then(expr = "the email queued for {string} is filled with the message {string}")]
+#[then(expr = "the email queued for {string} gives the message {string}")]
 async fn filled_with_the_message(world: &mut Accounts, address: String, message: String) {
     assert_eq!(
         world

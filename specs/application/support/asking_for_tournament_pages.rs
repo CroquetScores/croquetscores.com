@@ -106,7 +106,7 @@ fn the_tournament_answered_is(world: &mut Accounts, name: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the tournament answered is found at {string}")]
+#[then(expr = "the tournament page answered is found at {string}")]
 fn found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_page_answered().address, address);
 }
@@ -121,7 +121,7 @@ fn found_at(world: &mut Accounts, address: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the tournament answered is called {string}")]
+#[then(expr = "the tournament page answered is called {string}")]
 fn called(world: &mut Accounts, name: String) {
     assert_eq!(world.the_page_answered().name, name);
 }

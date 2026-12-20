@@ -55,33 +55,33 @@ Feature: The players of a tournament, for anybody to read
     Scenario: A player is answered
       Given "organiser@example.com" has added the player "Sam Someone"
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the first player answered is "Sam Someone"
+      Then the first public player answered is "Sam Someone"
 
     Scenario: The players are answered in alphabetical order of their names
       Given "organiser@example.com" has added the player "Sam Someone"
       And "organiser@example.com" has added the player "Alex Another"
       And "organiser@example.com" has added the player "chris Third"
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the first player answered is "Alex Another"
-      And the second player answered is "chris Third"
-      And the third player answered is "Sam Someone"
+      Then the first public player answered is "Alex Another"
+      And the second public player answered is "chris Third"
+      And the third public player answered is "Sam Someone"
 
     Scenario: An archived player is not answered
       Given "organiser@example.com" has added the player "Sam Someone"
       And the tournament's player "Sam Someone" has been archived
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then 0 players are answered
+      Then 0 public players are answered
 
     Scenario: A player restored is answered
       Given "organiser@example.com" has added the player "Sam Someone"
       And the tournament's player "Sam Someone" has been archived
       And the tournament's player "Sam Someone" has been restored
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the first player answered is "Sam Someone"
+      Then the first public player answered is "Sam Someone"
 
     Scenario: A tournament with no players answers none
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then 0 players are answered
+      Then 0 public players are answered
 
   Rule: Each player is answered with what a reader is shown of them
 
@@ -89,13 +89,13 @@ Feature: The players of a tournament, for anybody to read
       Given "organiser@example.com" has added the player "Sam Someone"
       And the tournament's player "Sam Someone" has been renamed "Samantha Someone"
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the first player answered is "Samantha Someone"
+      Then the first public player answered is "Samantha Someone"
 
     Scenario: A player is answered with what they represent
       Given the player is to represent "Canterbury Croquet Club"
       And "organiser@example.com" has added the player "Sam Someone"
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the player "Sam Someone" is answered representing "Canterbury Croquet Club"
+      Then the public player "Sam Someone" is answered representing "Canterbury Croquet Club"
 
     Scenario: A player is answered with what the world rankings know them by
       Given the player is to have the world ranking name "Samuel Someone"
@@ -107,13 +107,13 @@ Feature: The players of a tournament, for anybody to read
       Given the player is to have the handicap "1.5"
       And "organiser@example.com" has added the player "Sam Someone"
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the player "Sam Someone" is answered with the handicap "1.5"
+      Then the public player "Sam Someone" is answered with the handicap "1.5"
 
     Scenario: A player is answered with the flag they fly
       Given the player is to fly the flag "nz"
       And "organiser@example.com" has added the player "Sam Someone"
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the player "Sam Someone" is answered flying the flag "nz"
+      Then the public player "Sam Someone" is answered flying the flag "nz"
 
     Scenario: A player is answered with where their page is found
       Given "organiser@example.com" has added the player "Sam Someone"
@@ -181,7 +181,7 @@ Feature: The players of a tournament, for anybody to read
     Scenario: A Standard tournament is answered as not played by teams
       Given "organiser@example.com" has added the player "Sam Someone"
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the tournament answered is not played by teams
+      Then the tournament of the players answered is not played by teams
 
   Rule: A tournament played by teams is answered team by team
 
@@ -198,11 +198,11 @@ Feature: The players of a tournament, for anybody to read
 
     Scenario: A tournament played by teams is answered as one
       When the public players of the tournament at "2026/ac/spring-tests" are asked for
-      Then the tournament answered is played by teams
+      Then the tournament of the players answered is played by teams
 
     Scenario: A tournament played by teams is answered with no players of its own
       When the public players of the tournament at "2026/ac/spring-tests" are asked for
-      Then 0 players are answered
+      Then 0 public players are answered
 
     Scenario: The teams are answered in the tournament's order, by their names
       When the public players of the tournament at "2026/ac/spring-tests" are asked for
@@ -252,7 +252,7 @@ Feature: The players of a tournament, for anybody to read
       Given "organiser@example.com" has added the player "Sam Someone"
       And the kept events are gone
       When the public players of the tournament at "2026/ac/spring-open" are asked for
-      Then the first player answered is "Sam Someone"
+      Then the first public player answered is "Sam Someone"
 
   Rule: An address with no tournament a reader is sent to is refused
 

@@ -45,7 +45,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where no player called `name` is answered, or no players' page was answered.
-    fn player_answered(&self, name: &str) -> &PlayerOfPlayers {
+    fn own_player_answered(&self, name: &str) -> &PlayerOfPlayers {
         self.players_page()
             .players
             .iter()
@@ -72,7 +72,7 @@ impl Accounts {
     ///
     /// Where no player called `name` of the team `team` is answered, no team called `team` is, or
     /// no players' page was answered.
-    fn team_player_answered(&self, name: &str, team: &str) -> &TeamPlayerOfPlayers {
+    fn player_of_team_answered(&self, name: &str, team: &str) -> &TeamPlayerOfPlayers {
         self.team_of_players(team)
             .players
             .iter()
@@ -112,7 +112,7 @@ async fn asked_for_on(world: &mut Accounts, website: String, address: String) {
 /// # Panics
 ///
 /// Where another number are, or no players' page was answered.
-#[then(expr = "{int} players are answered")]
+#[then(expr = "{int} public players are answered")]
 fn so_many_players(world: &mut Accounts, count: usize) {
     assert_eq!(world.players_page().players.len(), count);
 }
@@ -127,7 +127,7 @@ fn so_many_players(world: &mut Accounts, count: usize) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} player answered is {string}")]
+#[then(expr = "the {word} public player answered is {string}")]
 fn player_in_place(world: &mut Accounts, ordinal: String, name: String) {
     assert_eq!(
         world
@@ -149,10 +149,10 @@ fn player_in_place(world: &mut Accounts, ordinal: String, name: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the player {string} is answered representing {string}")]
+#[then(expr = "the public player {string} is answered representing {string}")]
 fn answered_representing(world: &mut Accounts, name: String, representing: String) {
     assert_eq!(
-        world.player_answered(&name).representing.as_deref(),
+        world.own_player_answered(&name).representing.as_deref(),
         Some(representing.as_str())
     );
 }
@@ -170,7 +170,7 @@ fn answered_representing(world: &mut Accounts, name: String, representing: Strin
 #[then(expr = "the player {string} is answered known by the world rankings as {string}")]
 fn known_by_the_rankings(world: &mut Accounts, name: String, world_ranking_name: String) {
     assert_eq!(
-        world.player_answered(&name).world_ranking_name,
+        world.own_player_answered(&name).world_ranking_name,
         world_ranking_name
     );
 }
@@ -185,10 +185,10 @@ fn known_by_the_rankings(world: &mut Accounts, name: String, world_ranking_name:
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the player {string} is answered with the handicap {string}")]
+#[then(expr = "the public player {string} is answered with the handicap {string}")]
 fn with_the_handicap(world: &mut Accounts, name: String, handicap: String) {
     assert_eq!(
-        world.player_answered(&name).handicap.as_deref(),
+        world.own_player_answered(&name).handicap.as_deref(),
         Some(handicap.as_str())
     );
 }
@@ -203,10 +203,10 @@ fn with_the_handicap(world: &mut Accounts, name: String, handicap: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the player {string} is answered flying the flag {string}")]
+#[then(expr = "the public player {string} is answered flying the flag {string}")]
 fn flying(world: &mut Accounts, name: String, flag: String) {
     assert_eq!(
-        world.player_answered(&name).flag.as_deref(),
+        world.own_player_answered(&name).flag.as_deref(),
         Some(flag.as_str())
     );
 }
@@ -223,7 +223,7 @@ fn flying(world: &mut Accounts, name: String, flag: String) {
 )]
 #[then(expr = "the player {string} is answered as found at {string}")]
 fn player_found_at(world: &mut Accounts, name: String, address: String) {
-    assert_eq!(world.player_answered(&name).address, address);
+    assert_eq!(world.own_player_answered(&name).address, address);
 }
 
 // A tournament played by teams, team by team ------------------------------------------------------
@@ -233,7 +233,7 @@ fn player_found_at(world: &mut Accounts, name: String, address: String) {
 /// # Panics
 ///
 /// Where it is not, or no players' page was answered.
-#[then(expr = "the tournament answered is played by teams")]
+#[then(expr = "the tournament of the players answered is played by teams")]
 fn played_by_teams(world: &mut Accounts) {
     assert!(world.players_page().played_by_teams);
 }
@@ -243,7 +243,7 @@ fn played_by_teams(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is, or no players' page was answered.
-#[then(expr = "the tournament answered is not played by teams")]
+#[then(expr = "the tournament of the players answered is not played by teams")]
 fn not_played_by_teams(world: &mut Accounts) {
     assert!(!world.players_page().played_by_teams);
 }
@@ -336,7 +336,9 @@ fn team_player_known_by_the_rankings(
     world_ranking_name: String,
 ) {
     assert_eq!(
-        world.team_player_answered(&name, &team).world_ranking_name,
+        world
+            .player_of_team_answered(&name, &team)
+            .world_ranking_name,
         world_ranking_name
     );
 }
@@ -353,5 +355,5 @@ fn team_player_known_by_the_rankings(
 )]
 #[then(expr = "the player {string} of the team {string} is answered as found at {string}")]
 fn team_player_found_at(world: &mut Accounts, name: String, team: String, address: String) {
-    assert_eq!(world.team_player_answered(&name, &team).address, address);
+    assert_eq!(world.player_of_team_answered(&name, &team).address, address);
 }

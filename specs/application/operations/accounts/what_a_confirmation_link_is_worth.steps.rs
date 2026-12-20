@@ -1,68 +1,16 @@
 //! The steps of `what_a_confirmation_link_is_worth.feature`, carried out against the application's
-//! registering and confirming over Postgres. They are in the infrastructure crate's targets because
+//! registering and confirming over Postgres. They are in the infrastructure crate's runner because
 //! they put the application's steps, in `application/support/`, in front of what the infrastructure
 //! stands up behind them, in `infrastructure/support/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Asking's
 //! own steps are among confirming's, in `application/support/confirming.rs`. Not a harness of
 //! cargo's: cucumber reads the feature and calls them, and there are no tests besides (`AI.md`
 //! section 1).
-#[path = "../../support/accounts.rs"]
-#[allow(dead_code)]
-mod accounts;
-#[path = "../../support/confirming.rs"]
-mod confirming;
-#[path = "../../../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod database;
-#[path = "../../../infrastructure/support/imported_passwords.rs"]
-#[allow(dead_code)]
-mod imported_passwords;
-#[path = "../../../infrastructure/support/kept_accounts.rs"]
-#[allow(dead_code)]
-mod kept_accounts;
-#[path = "../../support/opaque.rs"]
-#[allow(dead_code)]
-mod opaque;
-#[path = "../../../infrastructure/support/postgres_accounts.rs"]
-#[allow(dead_code)]
-mod postgres_accounts;
-#[path = "../../support/registering.rs"]
-#[allow(dead_code)]
-mod registering;
 
-use accounts::Accounts;
-use cucumber::World;
-
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, as making and dropping them is mostly waiting on the disk. A database is
-    // dropped once its scenario is over, whether it passed or not.
-    let writer = Accounts::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) = world.and_then(|world| {
-                    world
-                        .behind
-                        .0
-                        .as_ref()?
-                        .downcast_ref::<std::sync::Arc<postgres_accounts::PostgresAccounts>>()
-                        .map(|postgres| postgres.database())
-                }) {
-                    database.discard().await;
-                }
-            })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/application/operations/accounts/what_a_confirmation_link_is_worth.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+/// What the runner carries out of these steps: `what_a_confirmation_link_is_worth.feature`, over Postgres, as every steps file of the
+/// accounts' world's is (`over_postgres.rs`).
+pub fn carried_out() -> crate::runner::Carried {
+    crate::over_postgres::accounts(
+        "specs/application/operations/accounts/what_a_confirmation_link_is_worth.feature",
+    )
 }

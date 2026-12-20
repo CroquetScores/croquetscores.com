@@ -116,7 +116,7 @@ async fn asked_for(world: &mut Accounts, slug: String, address: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} team of the test answered is {string}")]
+#[then(expr = "the {word} team of the public test answered is {string}")]
 fn team_is(world: &mut Accounts, which: String, short_name: String) {
     assert_eq!(world.team_of_the_test(&which).short_name, short_name);
 }

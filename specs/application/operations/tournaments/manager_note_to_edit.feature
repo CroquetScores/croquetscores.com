@@ -33,23 +33,23 @@ Feature: One of a tournament's notes, as a manager edits it
 
     Scenario: The note's title is answered
       When the reader signed in to the account for "organiser@example.com" asks for the manager note "Lunch" of "Spring Open" to edit
-      Then the manager note answered is called "Lunch"
+      Then the manager note to edit is called "Lunch"
 
     Scenario: The note's description is answered
       When the reader signed in to the account for "organiser@example.com" asks for the manager note "Lunch" of "Spring Open" to edit
-      Then the manager note answered says "In the **clubhouse**"
+      Then the manager note to edit says "In the **clubhouse**"
 
     Scenario: A note with no description is answered saying nothing more
       Given the manager note is to say ""
       And "organiser@example.com" has added the manager note "Play starts at 9:30" to "Spring Open"
       When the reader signed in to the account for "organiser@example.com" asks for the manager note "Play starts at 9:30" of "Spring Open" to edit
-      Then the manager note answered says nothing more
+      Then the manager note to edit says nothing more
 
     Scenario: An edited note is answered as it was edited
       Given the manager note is to say "At one"
       And "organiser@example.com" has edited the manager note "Lunch" of "Spring Open" to "Lunch moved"
       When the reader signed in to the account for "organiser@example.com" asks for the manager note "Lunch moved" of "Spring Open" to edit
-      Then the manager note answered says "At one"
+      Then the manager note to edit says "At one"
 
   Rule: Only a note of the tournament, not deleted, is answered
 
@@ -64,7 +64,7 @@ Feature: One of a tournament's notes, as a manager edits it
     Scenario: A note of an archived tournament is answered all the same
       Given "organiser@example.com" has archived the tournament "Spring Open"
       When the reader signed in to the account for "organiser@example.com" asks for the manager note "Lunch" of "Spring Open" to edit
-      Then the manager note answered is called "Lunch"
+      Then the manager note to edit is called "Lunch"
 
     Scenario: A deleted note is refused
       Given "organiser@example.com" has deleted the manager note "Lunch" of "Spring Open"

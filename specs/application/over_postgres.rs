@@ -1,0 +1,1094 @@
+//! The runner of the application's specs carried out against Postgres: every feature under
+//! `specs/application` but those of the application's own runner (`application.rs`), each carried
+//! out by the world of the steps file beside it, one steps file after another
+//! (`application.feature`). One program for them all and not one to each steps file, as the
+//! domain's are (`domain.rs`): each of those was linked with all it stood on, and each made a
+//! template database of its own and dropped it again.
+//!
+//! A test target of the infrastructure's crate, since only the infrastructure may name Postgres.
+//! The runner only puts the application's steps and the infrastructure's together, as every steps
+//! file here did before, and defines no steps of its own (`layers.feature`).
+//!
+//! Run with `cargo test --locked --test application_over_postgres` in `src/`. A feature, or
+//! several, is named by a glob from the root of the repository, as
+//! `-- --input specs/application/sessions.feature`, and a scenario by its name, as
+//! `-- --name 'its name'`; told neither, every feature is carried out.
+
+#![expect(
+    clippy::duplicate_mod,
+    reason = "a few small files, lookup.rs, written_moments.rs and imported_passwords.rs, are \
+              included by the support files that use them, which the infrastructure's own runners \
+              include too, so they are loaded again within those files as well as here"
+)]
+
+#[path = "../domain/support/runner.rs"]
+#[allow(
+    dead_code,
+    reason = "shared by the runners of the domain and the application, each of which uses only part"
+)]
+mod runner;
+
+// What the steps files share, the application's steps and what the infrastructure stands behind
+// them, loaded once for them all, under the names the steps files gave them when each included its
+// own: a file loaded as a module by each steps file that uses it would be built once for each.
+
+#[path = "support/accounts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod accounts;
+#[path = "support/adding_blocks.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_blocks;
+#[path = "support/adding_comments.rs"]
+mod adding_comments;
+#[path = "support/adding_competitions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_competitions;
+#[path = "support/adding_games.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_games;
+#[path = "support/adding_knockouts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_knockouts;
+#[path = "support/adding_lists_of_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_lists_of_players;
+#[path = "support/adding_losers_knockouts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_losers_knockouts;
+#[path = "support/adding_manager_notes.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_manager_notes;
+#[path = "support/adding_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_players;
+#[path = "support/adding_swisses.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_swisses;
+#[path = "support/adding_team_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_team_players;
+#[path = "support/adding_teams.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_teams;
+#[path = "support/adding_tests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_tests;
+#[path = "support/anonymising_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod anonymising_players;
+#[path = "support/archiving_competitions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_competitions;
+#[path = "support/archiving_games.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_games;
+#[path = "support/archiving_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_players;
+#[path = "support/archiving_team_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_team_players;
+#[path = "support/archiving_teams.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_teams;
+#[path = "support/archiving_tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_tournaments;
+#[path = "support/asking_for_archived_tournaments.rs"]
+mod asking_for_archived_tournaments;
+#[path = "support/asking_for_competitions_for_apps.rs"]
+mod asking_for_competitions_for_apps;
+#[path = "support/asking_for_emergency_access.rs"]
+mod asking_for_emergency_access;
+#[path = "support/asking_for_games_for_apps.rs"]
+mod asking_for_games_for_apps;
+#[path = "support/asking_for_manager_notes_to_edit.rs"]
+mod asking_for_manager_notes_to_edit;
+#[path = "support/asking_for_players_for_apps.rs"]
+mod asking_for_players_for_apps;
+#[path = "support/asking_for_players_of_websites.rs"]
+mod asking_for_players_of_websites;
+#[path = "support/asking_for_team_pages.rs"]
+mod asking_for_team_pages;
+#[path = "support/asking_for_tournament_fingerprints.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod asking_for_tournament_fingerprints;
+#[path = "support/asking_for_tournament_pages.rs"]
+mod asking_for_tournament_pages;
+#[path = "support/asking_for_tournaments_for_apps.rs"]
+mod asking_for_tournaments_for_apps;
+#[path = "support/asking_for_tournaments_to_change.rs"]
+mod asking_for_tournaments_to_change;
+#[path = "support/asking_games.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod asking_games;
+#[path = "support/asking_to_set_password.rs"]
+mod asking_to_set_password;
+#[path = "support/asking_what_a_key_may_do.rs"]
+mod asking_what_a_key_may_do;
+#[path = "support/breach_checking.rs"]
+mod breach_checking;
+#[path = "support/changing_carry_forwards.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod changing_carry_forwards;
+#[path = "support/changing_commentary_titles.rs"]
+mod changing_commentary_titles;
+#[path = "support/changing_competition_kinds.rs"]
+mod changing_competition_kinds;
+#[path = "support/changing_email_address.rs"]
+mod changing_email_address;
+#[path = "support/changing_name.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod changing_name;
+#[path = "support/changing_password.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod changing_password;
+#[path = "support/changing_team_player_world_ranking_names.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod changing_team_player_world_ranking_names;
+#[path = "support/changing_world_ranking_names.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod changing_world_ranking_names;
+#[path = "support/claiming.rs"]
+mod claiming;
+#[path = "support/commentaries.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod commentaries;
+#[path = "support/competition_requests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod competition_requests;
+#[path = "support/confirming.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod confirming;
+#[path = "support/correcting_games.rs"]
+mod correcting_games;
+#[path = "support/counting_askings.rs"]
+mod counting_askings;
+#[path = "support/counting_sign_ins.rs"]
+mod counting_sign_ins;
+#[path = "support/creating_tournaments.rs"]
+mod creating_tournaments;
+#[path = "../infrastructure/support/database.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod database;
+#[path = "support/deleting_comments.rs"]
+mod deleting_comments;
+#[path = "support/deleting_manager_notes.rs"]
+mod deleting_manager_notes;
+#[path = "support/deleting_tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod deleting_tournaments;
+#[path = "support/editing_comments.rs"]
+mod editing_comments;
+#[path = "support/editing_manager_notes.rs"]
+mod editing_manager_notes;
+#[path = "support/entering_lists_of_players.rs"]
+mod entering_lists_of_players;
+#[path = "support/entering_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod entering_players;
+#[path = "support/event_stores.rs"]
+mod event_stores;
+#[path = "../infrastructure/support/fake_have_i_been_pwned.rs"]
+mod fake_have_i_been_pwned;
+#[path = "../infrastructure/support/fake_world_rankings.rs"]
+mod fake_world_rankings;
+#[path = "support/finding_profiles.rs"]
+mod finding_profiles;
+#[path = "support/finding_what_players_represent.rs"]
+mod finding_what_players_represent;
+#[path = "support/finding_world_ranking_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod finding_world_ranking_players;
+#[path = "support/forgetting.rs"]
+mod forgetting;
+#[path = "support/game_requests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod game_requests;
+#[path = "support/giving_roles.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod giving_roles;
+#[path = "../infrastructure/support/hashers.rs"]
+mod hashers;
+#[path = "support/hashing.rs"]
+mod hashing;
+#[path = "../infrastructure/support/have_i_been_pwned.rs"]
+mod have_i_been_pwned;
+#[path = "support/identifying_api_keys.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod identifying_api_keys;
+#[path = "../infrastructure/support/imported_passwords.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod imported_passwords;
+#[path = "support/importing_world_ranking_players.rs"]
+mod importing_world_ranking_players;
+#[path = "support/keeping_sessions.rs"]
+mod keeping_sessions;
+#[path = "../infrastructure/support/kept_accounts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod kept_accounts;
+#[path = "support/kept_log.rs"]
+mod kept_log;
+#[path = "support/listing_addresses_of_website.rs"]
+mod listing_addresses_of_website;
+#[path = "support/listing_competition_names_of_website.rs"]
+mod listing_competition_names_of_website;
+#[path = "support/listing_competition_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_competition_players;
+#[path = "support/listing_competitions.rs"]
+mod listing_competitions;
+#[path = "support/listing_games.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_games;
+#[path = "support/listing_manager_notes.rs"]
+mod listing_manager_notes;
+#[path = "support/listing_managers.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_managers;
+#[path = "support/listing_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_players;
+#[path = "support/listing_recent_results.rs"]
+mod listing_recent_results;
+#[path = "support/listing_scorers.rs"]
+mod listing_scorers;
+#[path = "support/listing_team_players.rs"]
+mod listing_team_players;
+#[path = "support/listing_teams.rs"]
+mod listing_teams;
+#[path = "support/listing_test_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_test_players;
+#[path = "support/listing_tournament_names_of_website.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_tournament_names_of_website;
+#[path = "support/listing_tournament_years.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_tournament_years;
+#[path = "support/listing_tournament_years_of_account.rs"]
+mod listing_tournament_years_of_account;
+#[path = "support/listing_tournaments_at_addresses.rs"]
+mod listing_tournaments_at_addresses;
+#[path = "support/listing_tournaments_changed_year.rs"]
+mod listing_tournaments_changed_year;
+#[path = "support/listing_tournaments_for_apps.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_tournaments_for_apps;
+#[path = "support/listing_tournaments_in_days.rs"]
+mod listing_tournaments_in_days;
+#[path = "support/listing_tournaments_in_unlisted_countries.rs"]
+mod listing_tournaments_in_unlisted_countries;
+#[path = "support/listing_tournaments_in_year.rs"]
+mod listing_tournaments_in_year;
+#[path = "support/listing_tournaments_of_account.rs"]
+mod listing_tournaments_of_account;
+#[path = "support/listing_tournaments_of_website.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod listing_tournaments_of_website;
+#[path = "support/listing_upcoming_tournaments.rs"]
+mod listing_upcoming_tournaments;
+#[path = "support/listing_world_ranking_players_for_apps.rs"]
+mod listing_world_ranking_players_for_apps;
+#[path = "support/making_api_keys.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod making_api_keys;
+#[path = "support/making_managers.rs"]
+mod making_managers;
+#[path = "support/making_scorers.rs"]
+mod making_scorers;
+#[path = "support/manager_notes.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod manager_notes;
+#[path = "support/moving_competition_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod moving_competition_players;
+#[path = "support/moving_competitions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod moving_competitions;
+#[path = "support/moving_games.rs"]
+mod moving_games;
+#[path = "support/moving_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod moving_players;
+#[path = "support/moving_team_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod moving_team_players;
+#[path = "support/moving_teams.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod moving_teams;
+#[path = "support/naming_tournaments.rs"]
+mod naming_tournaments;
+#[path = "support/opaque.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod opaque;
+#[path = "support/pairing_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod pairing_players;
+#[path = "../infrastructure/support/postgres_accounts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod postgres_accounts;
+#[path = "../infrastructure/support/postgres_askings.rs"]
+mod postgres_askings;
+#[path = "../infrastructure/support/postgres_claiming.rs"]
+mod postgres_claiming;
+#[path = "../infrastructure/support/postgres_event_stores.rs"]
+mod postgres_event_stores;
+#[path = "../infrastructure/support/postgres_failed_sign_ins.rs"]
+mod postgres_failed_sign_ins;
+#[path = "../infrastructure/support/postgres_projecting.rs"]
+mod postgres_projecting;
+#[path = "../infrastructure/support/postgres_sessions.rs"]
+mod postgres_sessions;
+#[path = "../infrastructure/support/postgres_things.rs"]
+mod postgres_things;
+#[path = "support/projecting.rs"]
+mod projecting;
+#[path = "support/pruning_the_log.rs"]
+mod pruning_the_log;
+#[path = "support/reading_anonymisings.rs"]
+mod reading_anonymisings;
+#[path = "support/reading_public_block.rs"]
+mod reading_public_block;
+#[path = "support/reading_public_commentaries.rs"]
+mod reading_public_commentaries;
+#[path = "support/reading_public_commentary.rs"]
+mod reading_public_commentary;
+#[path = "support/reading_public_games.rs"]
+mod reading_public_games;
+#[path = "support/reading_public_group.rs"]
+mod reading_public_group;
+#[path = "support/reading_public_knockout.rs"]
+mod reading_public_knockout;
+#[path = "support/reading_public_manager_note.rs"]
+mod reading_public_manager_note;
+#[path = "support/reading_public_manager_notes.rs"]
+mod reading_public_manager_notes;
+#[path = "support/reading_public_player.rs"]
+mod reading_public_player;
+#[path = "support/reading_public_players.rs"]
+mod reading_public_players;
+#[path = "support/reading_public_rankings.rs"]
+mod reading_public_rankings;
+#[path = "support/reading_public_swiss.rs"]
+mod reading_public_swiss;
+#[path = "support/reading_public_team_summary.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod reading_public_team_summary;
+#[path = "support/reading_public_test.rs"]
+mod reading_public_test;
+#[path = "support/reading_standings_for_apps.rs"]
+mod reading_standings_for_apps;
+#[path = "support/reading_the_log.rs"]
+mod reading_the_log;
+#[path = "support/reading_tournament_events.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod reading_tournament_events;
+#[path = "support/reading_tournament_pages.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod reading_tournament_pages;
+#[path = "support/refreshing_world_ranking_player_names.rs"]
+mod refreshing_world_ranking_player_names;
+#[path = "support/registering.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod registering;
+#[path = "support/removing_competition_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod removing_competition_players;
+#[path = "support/removing_notable_status.rs"]
+mod removing_notable_status;
+#[path = "support/reporting.rs"]
+mod reporting;
+#[path = "support/resetting.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod resetting;
+#[path = "support/restoring_competitions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod restoring_competitions;
+#[path = "support/restoring_games.rs"]
+mod restoring_games;
+#[path = "support/restoring_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod restoring_players;
+#[path = "support/restoring_team_players.rs"]
+mod restoring_team_players;
+#[path = "support/restoring_teams.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod restoring_teams;
+#[path = "support/restoring_tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod restoring_tournaments;
+#[path = "support/reversing_game_withdrawals.rs"]
+mod reversing_game_withdrawals;
+#[path = "support/searching.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod searching;
+#[path = "support/searching_players_of_websites.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod searching_players_of_websites;
+#[path = "support/sending_again.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod sending_again;
+#[path = "support/setting_new_password.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod setting_new_password;
+#[path = "support/showing_competition_pages.rs"]
+mod showing_competition_pages;
+#[path = "support/signing_in.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod signing_in;
+#[path = "support/signing_in_with_google.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod signing_in_with_google;
+#[path = "support/starting_commentaries.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod starting_commentaries;
+#[path = "support/taking_managers_off.rs"]
+mod taking_managers_off;
+#[path = "support/taking_scorers_off.rs"]
+mod taking_scorers_off;
+#[path = "support/team_player_requests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod team_player_requests;
+#[path = "support/team_requests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod team_requests;
+#[path = "support/things.rs"]
+mod things;
+#[path = "support/tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod tournaments;
+#[path = "support/updating_blocks.rs"]
+mod updating_blocks;
+#[path = "support/updating_competitions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_competitions;
+#[path = "support/updating_knockouts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_knockouts;
+#[path = "support/updating_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_players;
+#[path = "support/updating_swisses.rs"]
+mod updating_swisses;
+#[path = "support/updating_team_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_team_players;
+#[path = "support/updating_teams.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_teams;
+#[path = "support/updating_tests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_tests;
+#[path = "support/updating_tournaments.rs"]
+mod updating_tournaments;
+#[path = "support/withdrawing_competition_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod withdrawing_competition_players;
+#[path = "support/withdrawing_games.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod withdrawing_games;
+#[path = "../infrastructure/support/world_ranking_site.rs"]
+mod world_ranking_site;
+#[path = "support/world_rankings.rs"]
+mod world_rankings;
+
+// Every steps file the runner carries out, as a module of its own.
+#[path = "operations/accounts/account_profile.steps.rs"]
+mod account_profile;
+#[path = "operations/accounts/accounts_with_role.steps.rs"]
+mod accounts_with_role;
+#[path = "operations/tournaments/add_block.steps.rs"]
+mod add_block;
+#[path = "operations/commentaries/add_comment.steps.rs"]
+mod add_comment;
+#[path = "operations/competitions/add_game.steps.rs"]
+mod add_game;
+#[path = "operations/tournaments/add_knockout.steps.rs"]
+mod add_knockout;
+#[path = "operations/tournaments/add_losers_knockout.steps.rs"]
+mod add_losers_knockout;
+#[path = "operations/tournaments/add_manager.steps.rs"]
+mod add_manager;
+#[path = "operations/tournaments/add_manager_note.steps.rs"]
+mod add_manager_note;
+#[path = "operations/tournaments/add_pair.steps.rs"]
+mod add_pair;
+#[path = "operations/tournaments/add_player.steps.rs"]
+mod add_player;
+#[path = "operations/tournaments/add_players.steps.rs"]
+mod add_players;
+#[path = "operations/accounts/add_role.steps.rs"]
+mod add_role;
+#[path = "operations/tournaments/add_scorer.steps.rs"]
+mod add_scorer;
+#[path = "operations/tournaments/add_swiss.steps.rs"]
+mod add_swiss;
+#[path = "operations/tournaments/add_team.steps.rs"]
+mod add_team;
+#[path = "operations/tournaments/add_team_player.steps.rs"]
+mod add_team_player;
+#[path = "operations/tournaments/add_test.steps.rs"]
+mod add_test;
+#[path = "operations/tournaments/addresses_of_website.steps.rs"]
+mod addresses_of_website;
+#[path = "operations/tournaments/administrators.steps.rs"]
+mod administrators;
+#[path = "aggregate_repository.steps.rs"]
+mod aggregate_repository;
+#[path = "operations/tournaments/anonymise_players.steps.rs"]
+mod anonymise_players;
+#[path = "operations/tournaments/anonymisings_done.steps.rs"]
+mod anonymisings_done;
+#[path = "operations/accounts/api_keys_of_every_account.steps.rs"]
+mod api_keys_of_every_account;
+#[path = "operations/tournaments/archive_competition.steps.rs"]
+mod archive_competition;
+#[path = "operations/competitions/archive_game.steps.rs"]
+mod archive_game;
+#[path = "operations/tournaments/archive_player.steps.rs"]
+mod archive_player;
+#[path = "operations/tournaments/archive_team.steps.rs"]
+mod archive_team;
+#[path = "operations/tournaments/archive_team_player.steps.rs"]
+mod archive_team_player;
+#[path = "operations/tournaments/archive_tournament.steps.rs"]
+mod archive_tournament;
+#[path = "operations/emergency/ask_for_emergency_access.steps.rs"]
+mod ask_for_emergency_access;
+#[path = "operations/accounts/ask_to_set_password.steps.rs"]
+mod ask_to_set_password;
+#[path = "breached_passwords.steps.rs"]
+mod breached_passwords;
+#[path = "operations/accounts/change_api_key_limits.steps.rs"]
+mod change_api_key_limits;
+#[path = "operations/competitions/change_carry_forward.steps.rs"]
+mod change_carry_forward;
+#[path = "operations/tournaments/change_commentary_title.steps.rs"]
+mod change_commentary_title;
+#[path = "operations/tournaments/change_competition_kind.steps.rs"]
+mod change_competition_kind;
+#[path = "operations/accounts/change_email_address.steps.rs"]
+mod change_email_address;
+#[path = "operations/accounts/change_name.steps.rs"]
+mod change_name;
+#[path = "operations/accounts/change_password.steps.rs"]
+mod change_password;
+#[path = "operations/tournaments/change_player_world_ranking_name.steps.rs"]
+mod change_player_world_ranking_name;
+#[path = "operations/tournaments/change_team_player_world_ranking_name.steps.rs"]
+mod change_team_player_world_ranking_name;
+#[path = "operations/tournaments/competition_names_of_website.steps.rs"]
+mod competition_names_of_website;
+#[path = "operations/tournaments/competition_of_tournament_for_apps.steps.rs"]
+mod competition_of_tournament_for_apps;
+#[path = "operations/tournaments/competition_page.steps.rs"]
+mod competition_page;
+#[path = "operations/tournaments/competitions_of_tournament.steps.rs"]
+mod competitions_of_tournament;
+#[path = "operations/accounts/confirm_email_address.steps.rs"]
+mod confirm_email_address;
+#[path = "operations/competitions/correct_game.steps.rs"]
+mod correct_game;
+#[path = "operations/accounts/create_api_key.steps.rs"]
+mod create_api_key;
+#[path = "operations/tournaments/create_tournament.steps.rs"]
+mod create_tournament;
+#[path = "operations/commentaries/delete_comment.steps.rs"]
+mod delete_comment;
+#[path = "operations/tournaments/delete_manager_note.steps.rs"]
+mod delete_manager_note;
+#[path = "operations/tournaments/delete_tournament.steps.rs"]
+mod delete_tournament;
+#[path = "operations/commentaries/edit_comment.steps.rs"]
+mod edit_comment;
+#[path = "operations/tournaments/edit_manager_note.steps.rs"]
+mod edit_manager_note;
+#[path = "operations/competitions/enter_player.steps.rs"]
+mod enter_player;
+#[path = "operations/competitions/enter_players.steps.rs"]
+mod enter_players;
+#[path = "event_store.steps.rs"]
+mod event_store;
+#[path = "operations/tournaments/events_of_tournament.steps.rs"]
+mod events_of_tournament;
+#[path = "failed_sign_ins.steps.rs"]
+mod failed_sign_ins;
+#[path = "operations/accounts/forget_account.steps.rs"]
+mod forget_account;
+#[path = "games.steps.rs"]
+mod games;
+#[path = "operations/tournaments/games_for_apps.steps.rs"]
+mod games_for_apps;
+#[path = "operations/competitions/games_of_competition.steps.rs"]
+mod games_of_competition;
+#[path = "operations/tournaments/games_of_tournament.steps.rs"]
+mod games_of_tournament;
+#[path = "handled_requests.steps.rs"]
+mod handled_requests;
+#[path = "operations/accounts/identify_api_key.steps.rs"]
+mod identify_api_key;
+#[path = "operations/world_rankings/import_world_ranking_players.steps.rs"]
+mod import_world_ranking_players;
+#[path = "operations/logs/log_entries.steps.rs"]
+mod log_entries;
+#[path = "operations/tournaments/manager_note_to_edit.steps.rs"]
+mod manager_note_to_edit;
+#[path = "operations/tournaments/manager_notes_of_tournament.steps.rs"]
+mod manager_notes_of_tournament;
+#[path = "operations/tournaments/managers_of_tournament.steps.rs"]
+mod managers_of_tournament;
+#[path = "operations/tournaments/move_competition.steps.rs"]
+mod move_competition;
+#[path = "operations/competitions/move_competition_player.steps.rs"]
+mod move_competition_player;
+#[path = "operations/competitions/move_game.steps.rs"]
+mod move_game;
+#[path = "operations/tournaments/move_player.steps.rs"]
+mod move_player;
+#[path = "operations/tournaments/move_team.steps.rs"]
+mod move_team;
+#[path = "operations/tournaments/move_team_player.steps.rs"]
+mod move_team_player;
+#[path = "password_hasher.steps.rs"]
+mod password_hasher;
+#[path = "password_reset_askings.steps.rs"]
+mod password_reset_askings;
+#[path = "operations/tournaments/player_of_website.steps.rs"]
+mod player_of_website;
+#[path = "operations/tournaments/players_for_apps.steps.rs"]
+mod players_for_apps;
+#[path = "operations/competitions/players_of_competition.steps.rs"]
+mod players_of_competition;
+#[path = "operations/tournaments/players_of_team.steps.rs"]
+mod players_of_team;
+#[path = "operations/competitions/players_of_test.steps.rs"]
+mod players_of_test;
+#[path = "operations/tournaments/players_of_tournament.steps.rs"]
+mod players_of_tournament;
+#[path = "operations/tournaments/players_to_anonymise.steps.rs"]
+mod players_to_anonymise;
+#[path = "projecting_event_store.steps.rs"]
+mod projecting_event_store;
+#[path = "operations/logs/prune_log.steps.rs"]
+mod prune_log;
+#[path = "operations/tournaments/public_block_of_tournament.steps.rs"]
+mod public_block_of_tournament;
+#[path = "operations/tournaments/public_commentaries_of_tournament.steps.rs"]
+mod public_commentaries_of_tournament;
+#[path = "operations/tournaments/public_commentary_of_tournament.steps.rs"]
+mod public_commentary_of_tournament;
+#[path = "operations/tournaments/public_group_of_tournament.steps.rs"]
+mod public_group_of_tournament;
+#[path = "operations/tournaments/public_knockout_of_tournament.steps.rs"]
+mod public_knockout_of_tournament;
+#[path = "operations/tournaments/public_manager_note_of_tournament.steps.rs"]
+mod public_manager_note_of_tournament;
+#[path = "operations/tournaments/public_manager_notes_of_tournament.steps.rs"]
+mod public_manager_notes_of_tournament;
+#[path = "operations/tournaments/public_player_of_tournament.steps.rs"]
+mod public_player_of_tournament;
+#[path = "operations/tournaments/public_players_of_tournament.steps.rs"]
+mod public_players_of_tournament;
+#[path = "operations/tournaments/public_rankings_of_tournament.steps.rs"]
+mod public_rankings_of_tournament;
+#[path = "operations/tournaments/public_swiss_of_tournament.steps.rs"]
+mod public_swiss_of_tournament;
+#[path = "operations/tournaments/public_team_summary_of_tournament.steps.rs"]
+mod public_team_summary_of_tournament;
+#[path = "operations/tournaments/public_test_of_tournament.steps.rs"]
+mod public_test_of_tournament;
+#[path = "operations/tournaments/recent_results.steps.rs"]
+mod recent_results;
+#[path = "operations/world_rankings/refresh_world_ranking_player_names.steps.rs"]
+mod refresh_world_ranking_player_names;
+#[path = "operations/accounts/register_account.steps.rs"]
+mod register_account;
+#[path = "operations/tournaments/remove_manager.steps.rs"]
+mod remove_manager;
+#[path = "operations/tournaments/remove_notable_status.steps.rs"]
+mod remove_notable_status;
+#[path = "operations/competitions/remove_player.steps.rs"]
+mod remove_player;
+#[path = "operations/accounts/remove_role.steps.rs"]
+mod remove_role;
+#[path = "operations/tournaments/remove_scorer.steps.rs"]
+mod remove_scorer;
+#[path = "operations/accounts/report_unreachable_service.steps.rs"]
+mod report_unreachable_service;
+#[path = "operations/tournaments/representing_matching.steps.rs"]
+mod representing_matching;
+#[path = "operations/accounts/reset_password.steps.rs"]
+mod reset_password;
+#[path = "operations/tournaments/restore_competition.steps.rs"]
+mod restore_competition;
+#[path = "operations/competitions/restore_game.steps.rs"]
+mod restore_game;
+#[path = "operations/tournaments/restore_player.steps.rs"]
+mod restore_player;
+#[path = "operations/tournaments/restore_team.steps.rs"]
+mod restore_team;
+#[path = "operations/tournaments/restore_team_player.steps.rs"]
+mod restore_team_player;
+#[path = "operations/tournaments/restore_tournament.steps.rs"]
+mod restore_tournament;
+#[path = "operations/competitions/reverse_game_withdrawal.steps.rs"]
+mod reverse_game_withdrawal;
+#[path = "operations/accounts/revoke_api_key.steps.rs"]
+mod revoke_api_key;
+#[path = "operations/tournaments/scorers_of_tournament.steps.rs"]
+mod scorers_of_tournament;
+#[path = "operations/tournaments/search.steps.rs"]
+mod search;
+#[path = "operations/tournaments/search_players_of_website.steps.rs"]
+mod search_players_of_website;
+#[path = "operations/accounts/send_confirmation_link_again.steps.rs"]
+mod send_confirmation_link_again;
+#[path = "sessions.steps.rs"]
+mod sessions;
+#[path = "operations/accounts/set_new_password.steps.rs"]
+mod set_new_password;
+#[path = "operations/accounts/sign_in.steps.rs"]
+mod sign_in;
+#[path = "operations/accounts/sign_in_with_google.steps.rs"]
+mod sign_in_with_google;
+#[path = "operations/tournaments/standings_for_apps.steps.rs"]
+mod standings_for_apps;
+#[path = "operations/tournaments/start_commentary.steps.rs"]
+mod start_commentary;
+#[path = "operations/tournaments/team_page.steps.rs"]
+mod team_page;
+#[path = "operations/tournaments/teams_of_tournament.steps.rs"]
+mod teams_of_tournament;
+#[path = "operations/tournaments/tournament_fingerprints.steps.rs"]
+mod tournament_fingerprints;
+#[path = "operations/tournaments/tournament_for_apps.steps.rs"]
+mod tournament_for_apps;
+#[path = "operations/tournaments/tournament_names_of_website.steps.rs"]
+mod tournament_names_of_website;
+#[path = "operations/tournaments/tournament_page.steps.rs"]
+mod tournament_page;
+#[path = "operations/tournaments/tournament_to_change.steps.rs"]
+mod tournament_to_change;
+#[path = "operations/tournaments/tournament_years.steps.rs"]
+mod tournament_years;
+#[path = "operations/tournaments/tournament_years_of_account.steps.rs"]
+mod tournament_years_of_account;
+#[path = "operations/tournaments/tournaments_archived.steps.rs"]
+mod tournaments_archived;
+#[path = "operations/tournaments/tournaments_at_addresses.steps.rs"]
+mod tournaments_at_addresses;
+#[path = "operations/tournaments/tournaments_changed_year.steps.rs"]
+mod tournaments_changed_year;
+#[path = "operations/tournaments/tournaments_for_apps.steps.rs"]
+mod tournaments_for_apps;
+#[path = "operations/tournaments/tournaments_in_days.steps.rs"]
+mod tournaments_in_days;
+#[path = "operations/world_rankings/tournaments_in_unlisted_countries.steps.rs"]
+mod tournaments_in_unlisted_countries;
+#[path = "operations/tournaments/tournaments_in_year.steps.rs"]
+mod tournaments_in_year;
+#[path = "operations/tournaments/tournaments_named.steps.rs"]
+mod tournaments_named;
+#[path = "operations/tournaments/tournaments_of_account.steps.rs"]
+mod tournaments_of_account;
+#[path = "operations/tournaments/upcoming_tournaments.steps.rs"]
+mod upcoming_tournaments;
+#[path = "operations/tournaments/update_block.steps.rs"]
+mod update_block;
+#[path = "operations/tournaments/update_knockout.steps.rs"]
+mod update_knockout;
+#[path = "operations/tournaments/update_player.steps.rs"]
+mod update_player;
+#[path = "operations/tournaments/update_swiss.steps.rs"]
+mod update_swiss;
+#[path = "operations/tournaments/update_team.steps.rs"]
+mod update_team;
+#[path = "operations/tournaments/update_team_player.steps.rs"]
+mod update_team_player;
+#[path = "operations/tournaments/update_test.steps.rs"]
+mod update_test;
+#[path = "operations/tournaments/update_tournament.steps.rs"]
+mod update_tournament;
+#[path = "operations/accounts/what_a_confirmation_link_is_worth.steps.rs"]
+mod what_a_confirmation_link_is_worth;
+#[path = "operations/accounts/what_a_forgetting_link_is_worth.steps.rs"]
+mod what_a_forgetting_link_is_worth;
+#[path = "operations/tournaments/what_a_key_may_do_in_tournament.steps.rs"]
+mod what_a_key_may_do_in_tournament;
+#[path = "operations/accounts/what_a_set_new_password_link_is_worth.steps.rs"]
+mod what_a_set_new_password_link_is_worth;
+#[path = "operations/emergency/when_emergency_access_may_be_asked_again.steps.rs"]
+mod when_emergency_access_may_be_asked_again;
+#[path = "operations/competitions/withdraw_game.steps.rs"]
+mod withdraw_game;
+#[path = "operations/competitions/withdraw_player.steps.rs"]
+mod withdraw_player;
+#[path = "operations/world_rankings/world_ranking_players_for_apps.steps.rs"]
+mod world_ranking_players_for_apps;
+#[path = "operations/world_rankings/world_ranking_players_matching.steps.rs"]
+mod world_ranking_players_matching;
+
+/// The runtime the features carried out against Postgres are run on, one for the whole run, so
+/// that what is made once for a run, the template the scenarios' databases are made from, is made
+/// once and not once for each steps file.
+static RUNTIME: std::sync::LazyLock<tokio::runtime::Runtime> = std::sync::LazyLock::new(|| {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("the runtime")
+});
+
+/// Runs `run` on the run's runtime, and says whether its features passed.
+fn on_tokio(run: impl Future<Output = bool>) -> bool {
+    RUNTIME.block_on(run)
+}
+
+/// How the features of the accounts' world are carried out, which is how most steps files here
+/// carry out theirs.
+mod over_postgres {
+    use cucumber::World as _;
+
+    use crate::runner::Carried;
+
+    /// The feature file `features`, from the root of the repository, carried out by the accounts'
+    /// world over Postgres. Four scenarios at a time, each in its own database, as making and
+    /// dropping them is mostly waiting on the disk. A database is dropped once its scenario is
+    /// over, whether it passed or not.
+    pub fn accounts(features: &str) -> Carried {
+        Carried::with(features, |features, filter| {
+            crate::on_tokio(async move {
+                let writer = crate::accounts::Accounts::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world.and_then(|world| {
+                                world
+                                    .behind
+                                    .0
+                                    .as_ref()?
+                                    .downcast_ref::<std::sync::Arc<
+                                        crate::postgres_accounts::PostgresAccounts,
+                                    >>()
+                                    .map(|postgres| postgres.database())
+                            }) {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        })
+    }
+}
+
+/// Lists every steps file, by its path from specs/application, with what it carries out. The
+/// modules are declared above as plain items and not by this, since rustfmt does not format a
+/// module a macro declares. A steps file declared and not listed, or listed by a path that is not
+/// its own, is one the runner does not carry out, which fails the run before anything is run.
+macro_rules! every {
+    ($($steps:literal => $module:ident,)*) => {
+        /// Every steps file, from specs/application, with what it carries out.
+        fn every() -> Vec<(&'static str, runner::Carried)> {
+            vec![$(($steps, $module::carried_out()),)*]
+        }
+    };
+}
+
+every! {
+    "aggregate_repository.steps.rs" => aggregate_repository,
+    "breached_passwords.steps.rs" => breached_passwords,
+    "event_store.steps.rs" => event_store,
+    "failed_sign_ins.steps.rs" => failed_sign_ins,
+    "games.steps.rs" => games,
+    "handled_requests.steps.rs" => handled_requests,
+    "operations/accounts/account_profile.steps.rs" => account_profile,
+    "operations/accounts/accounts_with_role.steps.rs" => accounts_with_role,
+    "operations/accounts/add_role.steps.rs" => add_role,
+    "operations/accounts/api_keys_of_every_account.steps.rs" => api_keys_of_every_account,
+    "operations/accounts/ask_to_set_password.steps.rs" => ask_to_set_password,
+    "operations/accounts/change_api_key_limits.steps.rs" => change_api_key_limits,
+    "operations/accounts/change_email_address.steps.rs" => change_email_address,
+    "operations/accounts/change_name.steps.rs" => change_name,
+    "operations/accounts/change_password.steps.rs" => change_password,
+    "operations/accounts/confirm_email_address.steps.rs" => confirm_email_address,
+    "operations/accounts/create_api_key.steps.rs" => create_api_key,
+    "operations/accounts/forget_account.steps.rs" => forget_account,
+    "operations/accounts/identify_api_key.steps.rs" => identify_api_key,
+    "operations/accounts/register_account.steps.rs" => register_account,
+    "operations/accounts/remove_role.steps.rs" => remove_role,
+    "operations/accounts/report_unreachable_service.steps.rs" => report_unreachable_service,
+    "operations/accounts/reset_password.steps.rs" => reset_password,
+    "operations/accounts/revoke_api_key.steps.rs" => revoke_api_key,
+    "operations/accounts/send_confirmation_link_again.steps.rs" => send_confirmation_link_again,
+    "operations/accounts/set_new_password.steps.rs" => set_new_password,
+    "operations/accounts/sign_in.steps.rs" => sign_in,
+    "operations/accounts/sign_in_with_google.steps.rs" => sign_in_with_google,
+    "operations/accounts/what_a_confirmation_link_is_worth.steps.rs" => what_a_confirmation_link_is_worth,
+    "operations/accounts/what_a_forgetting_link_is_worth.steps.rs" => what_a_forgetting_link_is_worth,
+    "operations/accounts/what_a_set_new_password_link_is_worth.steps.rs" => what_a_set_new_password_link_is_worth,
+    "operations/commentaries/add_comment.steps.rs" => add_comment,
+    "operations/commentaries/delete_comment.steps.rs" => delete_comment,
+    "operations/commentaries/edit_comment.steps.rs" => edit_comment,
+    "operations/competitions/add_game.steps.rs" => add_game,
+    "operations/competitions/archive_game.steps.rs" => archive_game,
+    "operations/competitions/change_carry_forward.steps.rs" => change_carry_forward,
+    "operations/competitions/correct_game.steps.rs" => correct_game,
+    "operations/competitions/enter_player.steps.rs" => enter_player,
+    "operations/competitions/enter_players.steps.rs" => enter_players,
+    "operations/competitions/games_of_competition.steps.rs" => games_of_competition,
+    "operations/competitions/move_competition_player.steps.rs" => move_competition_player,
+    "operations/competitions/move_game.steps.rs" => move_game,
+    "operations/competitions/players_of_competition.steps.rs" => players_of_competition,
+    "operations/competitions/players_of_test.steps.rs" => players_of_test,
+    "operations/competitions/remove_player.steps.rs" => remove_player,
+    "operations/competitions/restore_game.steps.rs" => restore_game,
+    "operations/competitions/reverse_game_withdrawal.steps.rs" => reverse_game_withdrawal,
+    "operations/competitions/withdraw_game.steps.rs" => withdraw_game,
+    "operations/competitions/withdraw_player.steps.rs" => withdraw_player,
+    "operations/emergency/ask_for_emergency_access.steps.rs" => ask_for_emergency_access,
+    "operations/emergency/when_emergency_access_may_be_asked_again.steps.rs" => when_emergency_access_may_be_asked_again,
+    "operations/logs/log_entries.steps.rs" => log_entries,
+    "operations/logs/prune_log.steps.rs" => prune_log,
+    "operations/tournaments/add_block.steps.rs" => add_block,
+    "operations/tournaments/add_knockout.steps.rs" => add_knockout,
+    "operations/tournaments/add_losers_knockout.steps.rs" => add_losers_knockout,
+    "operations/tournaments/add_manager.steps.rs" => add_manager,
+    "operations/tournaments/add_manager_note.steps.rs" => add_manager_note,
+    "operations/tournaments/add_pair.steps.rs" => add_pair,
+    "operations/tournaments/add_player.steps.rs" => add_player,
+    "operations/tournaments/add_players.steps.rs" => add_players,
+    "operations/tournaments/add_scorer.steps.rs" => add_scorer,
+    "operations/tournaments/add_swiss.steps.rs" => add_swiss,
+    "operations/tournaments/add_team.steps.rs" => add_team,
+    "operations/tournaments/add_team_player.steps.rs" => add_team_player,
+    "operations/tournaments/add_test.steps.rs" => add_test,
+    "operations/tournaments/addresses_of_website.steps.rs" => addresses_of_website,
+    "operations/tournaments/administrators.steps.rs" => administrators,
+    "operations/tournaments/anonymise_players.steps.rs" => anonymise_players,
+    "operations/tournaments/anonymisings_done.steps.rs" => anonymisings_done,
+    "operations/tournaments/archive_competition.steps.rs" => archive_competition,
+    "operations/tournaments/archive_player.steps.rs" => archive_player,
+    "operations/tournaments/archive_team.steps.rs" => archive_team,
+    "operations/tournaments/archive_team_player.steps.rs" => archive_team_player,
+    "operations/tournaments/archive_tournament.steps.rs" => archive_tournament,
+    "operations/tournaments/change_commentary_title.steps.rs" => change_commentary_title,
+    "operations/tournaments/change_competition_kind.steps.rs" => change_competition_kind,
+    "operations/tournaments/change_player_world_ranking_name.steps.rs" => change_player_world_ranking_name,
+    "operations/tournaments/change_team_player_world_ranking_name.steps.rs" => change_team_player_world_ranking_name,
+    "operations/tournaments/competition_names_of_website.steps.rs" => competition_names_of_website,
+    "operations/tournaments/competition_of_tournament_for_apps.steps.rs" => competition_of_tournament_for_apps,
+    "operations/tournaments/competition_page.steps.rs" => competition_page,
+    "operations/tournaments/competitions_of_tournament.steps.rs" => competitions_of_tournament,
+    "operations/tournaments/create_tournament.steps.rs" => create_tournament,
+    "operations/tournaments/delete_manager_note.steps.rs" => delete_manager_note,
+    "operations/tournaments/delete_tournament.steps.rs" => delete_tournament,
+    "operations/tournaments/edit_manager_note.steps.rs" => edit_manager_note,
+    "operations/tournaments/events_of_tournament.steps.rs" => events_of_tournament,
+    "operations/tournaments/games_for_apps.steps.rs" => games_for_apps,
+    "operations/tournaments/games_of_tournament.steps.rs" => games_of_tournament,
+    "operations/tournaments/manager_note_to_edit.steps.rs" => manager_note_to_edit,
+    "operations/tournaments/manager_notes_of_tournament.steps.rs" => manager_notes_of_tournament,
+    "operations/tournaments/managers_of_tournament.steps.rs" => managers_of_tournament,
+    "operations/tournaments/move_competition.steps.rs" => move_competition,
+    "operations/tournaments/move_player.steps.rs" => move_player,
+    "operations/tournaments/move_team.steps.rs" => move_team,
+    "operations/tournaments/move_team_player.steps.rs" => move_team_player,
+    "operations/tournaments/player_of_website.steps.rs" => player_of_website,
+    "operations/tournaments/players_for_apps.steps.rs" => players_for_apps,
+    "operations/tournaments/players_of_team.steps.rs" => players_of_team,
+    "operations/tournaments/players_of_tournament.steps.rs" => players_of_tournament,
+    "operations/tournaments/players_to_anonymise.steps.rs" => players_to_anonymise,
+    "operations/tournaments/public_block_of_tournament.steps.rs" => public_block_of_tournament,
+    "operations/tournaments/public_commentaries_of_tournament.steps.rs" => public_commentaries_of_tournament,
+    "operations/tournaments/public_commentary_of_tournament.steps.rs" => public_commentary_of_tournament,
+    "operations/tournaments/public_group_of_tournament.steps.rs" => public_group_of_tournament,
+    "operations/tournaments/public_knockout_of_tournament.steps.rs" => public_knockout_of_tournament,
+    "operations/tournaments/public_manager_note_of_tournament.steps.rs" => public_manager_note_of_tournament,
+    "operations/tournaments/public_manager_notes_of_tournament.steps.rs" => public_manager_notes_of_tournament,
+    "operations/tournaments/public_player_of_tournament.steps.rs" => public_player_of_tournament,
+    "operations/tournaments/public_players_of_tournament.steps.rs" => public_players_of_tournament,
+    "operations/tournaments/public_rankings_of_tournament.steps.rs" => public_rankings_of_tournament,
+    "operations/tournaments/public_swiss_of_tournament.steps.rs" => public_swiss_of_tournament,
+    "operations/tournaments/public_team_summary_of_tournament.steps.rs" => public_team_summary_of_tournament,
+    "operations/tournaments/public_test_of_tournament.steps.rs" => public_test_of_tournament,
+    "operations/tournaments/recent_results.steps.rs" => recent_results,
+    "operations/tournaments/remove_manager.steps.rs" => remove_manager,
+    "operations/tournaments/remove_notable_status.steps.rs" => remove_notable_status,
+    "operations/tournaments/remove_scorer.steps.rs" => remove_scorer,
+    "operations/tournaments/representing_matching.steps.rs" => representing_matching,
+    "operations/tournaments/restore_competition.steps.rs" => restore_competition,
+    "operations/tournaments/restore_player.steps.rs" => restore_player,
+    "operations/tournaments/restore_team.steps.rs" => restore_team,
+    "operations/tournaments/restore_team_player.steps.rs" => restore_team_player,
+    "operations/tournaments/restore_tournament.steps.rs" => restore_tournament,
+    "operations/tournaments/scorers_of_tournament.steps.rs" => scorers_of_tournament,
+    "operations/tournaments/search.steps.rs" => search,
+    "operations/tournaments/search_players_of_website.steps.rs" => search_players_of_website,
+    "operations/tournaments/standings_for_apps.steps.rs" => standings_for_apps,
+    "operations/tournaments/start_commentary.steps.rs" => start_commentary,
+    "operations/tournaments/team_page.steps.rs" => team_page,
+    "operations/tournaments/teams_of_tournament.steps.rs" => teams_of_tournament,
+    "operations/tournaments/tournament_fingerprints.steps.rs" => tournament_fingerprints,
+    "operations/tournaments/tournament_for_apps.steps.rs" => tournament_for_apps,
+    "operations/tournaments/tournament_names_of_website.steps.rs" => tournament_names_of_website,
+    "operations/tournaments/tournament_page.steps.rs" => tournament_page,
+    "operations/tournaments/tournament_to_change.steps.rs" => tournament_to_change,
+    "operations/tournaments/tournament_years.steps.rs" => tournament_years,
+    "operations/tournaments/tournament_years_of_account.steps.rs" => tournament_years_of_account,
+    "operations/tournaments/tournaments_archived.steps.rs" => tournaments_archived,
+    "operations/tournaments/tournaments_at_addresses.steps.rs" => tournaments_at_addresses,
+    "operations/tournaments/tournaments_changed_year.steps.rs" => tournaments_changed_year,
+    "operations/tournaments/tournaments_for_apps.steps.rs" => tournaments_for_apps,
+    "operations/tournaments/tournaments_in_days.steps.rs" => tournaments_in_days,
+    "operations/tournaments/tournaments_in_year.steps.rs" => tournaments_in_year,
+    "operations/tournaments/tournaments_named.steps.rs" => tournaments_named,
+    "operations/tournaments/tournaments_of_account.steps.rs" => tournaments_of_account,
+    "operations/tournaments/upcoming_tournaments.steps.rs" => upcoming_tournaments,
+    "operations/tournaments/update_block.steps.rs" => update_block,
+    "operations/tournaments/update_knockout.steps.rs" => update_knockout,
+    "operations/tournaments/update_player.steps.rs" => update_player,
+    "operations/tournaments/update_swiss.steps.rs" => update_swiss,
+    "operations/tournaments/update_team.steps.rs" => update_team,
+    "operations/tournaments/update_team_player.steps.rs" => update_team_player,
+    "operations/tournaments/update_test.steps.rs" => update_test,
+    "operations/tournaments/update_tournament.steps.rs" => update_tournament,
+    "operations/tournaments/what_a_key_may_do_in_tournament.steps.rs" => what_a_key_may_do_in_tournament,
+    "operations/world_rankings/import_world_ranking_players.steps.rs" => import_world_ranking_players,
+    "operations/world_rankings/refresh_world_ranking_player_names.steps.rs" => refresh_world_ranking_player_names,
+    "operations/world_rankings/tournaments_in_unlisted_countries.steps.rs" => tournaments_in_unlisted_countries,
+    "operations/world_rankings/world_ranking_players_for_apps.steps.rs" => world_ranking_players_for_apps,
+    "operations/world_rankings/world_ranking_players_matching.steps.rs" => world_ranking_players_matching,
+    "password_hasher.steps.rs" => password_hasher,
+    "password_reset_askings.steps.rs" => password_reset_askings,
+    "projecting_event_store.steps.rs" => projecting_event_store,
+    "sessions.steps.rs" => sessions,
+}
+
+/// The steps files of specs/application that the application's own runner carries out, from
+/// specs/application.
+fn elsewhere() -> Vec<String> {
+    runner::steps_of(
+        &runner::root().join("specs/application/application.rs"),
+        &runner::root().join("specs/application"),
+    )
+}
+
+fn main() {
+    let passed = runner::run(
+        "application_over_postgres",
+        "specs/application",
+        &every(),
+        &elsewhere(),
+    );
+    // Once every steps file's features are over, and not after each, since they all make their
+    // scenarios' databases from the one template.
+    RUNTIME.block_on(database::finish());
+    if !passed {
+        std::process::exit(1);
+    }
+}

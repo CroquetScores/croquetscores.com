@@ -92,7 +92,7 @@ async fn asked_for_on(world: &mut Accounts, website: String, address: String) {
     clippy::assert_is_empty,
     reason = "assert_eq! would print another message when the step fails, which is behaviour"
 )]
-#[then(expr = "no manager notes are answered")]
+#[then(expr = "no public manager notes are answered")]
 fn none_answered(world: &mut Accounts) {
     assert!(world.manager_notes_page().manager_notes.is_empty());
 }
@@ -107,7 +107,7 @@ fn none_answered(world: &mut Accounts) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} manager note answered is {string}")]
+#[then(expr = "the {word} public manager note answered is {string}")]
 fn in_place(world: &mut Accounts, which: String, title: String) {
     assert_eq!(world.public_manager_note_answered(&which).title, title);
 }
@@ -165,7 +165,7 @@ fn found_at(world: &mut Accounts, which: String, address: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} manager note answered was written at {string}")]
+#[then(expr = "the {word} public manager note answered was written at {string}")]
 fn written_at(world: &mut Accounts, which: String, at: String) {
     assert_eq!(
         world.public_manager_note_answered(&which).written_at,
@@ -184,7 +184,7 @@ fn written_at(world: &mut Accounts, which: String, at: String) {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the {word} manager note answered last changed at {string}")]
+#[then(expr = "the {word} public manager note answered last changed at {string}")]
 fn changed_at(world: &mut Accounts, which: String, at: String) {
     assert_eq!(
         world.public_manager_note_answered(&which).changed_at,

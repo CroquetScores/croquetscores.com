@@ -68,7 +68,9 @@ Feature: Carrying out the domain's features in one program
 
     As the runner of specs/web is told them: `--input` is a glob of feature
     files from the root of the repository, and `--name` a regular expression
-    that a scenario's name is matched against. Anything else is refused,
+    that a scenario's name is matched against. `--shard` is a share of the
+    steps files, for a run split among shards side by side
+    (application.feature). Anything else is refused,
     since a word the runner did not take would otherwise be dropped, and the
     run would quietly carry out more than was asked. A run told features or
     scenarios that match none fails, since a mistyped path or name would

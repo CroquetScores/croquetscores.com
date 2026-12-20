@@ -94,19 +94,19 @@ Feature: Adding a manager's note to a tournament
     Scenario: Two notes added at once whose titles make one slug are both added
       Given the reader signed in to the account for "organiser@example.com" is to add the manager note "Lunch" to "Spring Open"
       And the reader signed in to the account for "organiser@example.com" is to add the manager note "Lunch!" to "Spring Open"
-      When both are asked for at once
+      When both notes are asked for at once
       Then neither is refused
 
     Scenario: Of two notes added at once whose titles make one slug, one is found at it
       Given the reader signed in to the account for "organiser@example.com" is to add the manager note "Lunch" to "Spring Open"
       And the reader signed in to the account for "organiser@example.com" is to add the manager note "Lunch!" to "Spring Open"
-      When both are asked for at once
+      When both notes are asked for at once
       Then a manager note of "Spring Open" is found at "lunch"
 
     Scenario: Of two notes added at once whose titles make one slug, the other is found after it
       Given the reader signed in to the account for "organiser@example.com" is to add the manager note "Lunch" to "Spring Open"
       And the reader signed in to the account for "organiser@example.com" is to add the manager note "Lunch!" to "Spring Open"
-      When both are asked for at once
+      When both notes are asked for at once
       Then a manager note of "Spring Open" is found at "lunch-01"
 
   Rule: Each value must break none of its own rules

@@ -25,6 +25,8 @@ import type { SpecWorld } from "../../support/world.js";
 // a path the feature says is under "reports" is under that folder.
 interface Ran {
   readonly name: string;
+  // What it was told after the stand-in's own words, as one line.
+  readonly told: string;
   readonly folder: string;
   readonly started: number;
   readonly finished: number;
@@ -41,7 +43,7 @@ const runs = new WeakMap<SpecWorld, Run>();
 
 const STAND_IN = `
 import { appendFileSync, readFileSync } from "node:fs";
-const [name, failing, shards] = process.argv.slice(2);
+const [name, failing, shards, ...told] = process.argv.slice(2);
 const started = Date.now();
 appendFileSync(process.env.TEST_WITHOUT_WEB_STARTS, name + "\\n");
 const startedSoFar = () => readFileSync(process.env.TEST_WITHOUT_WEB_STARTS, "utf8").split("\\n").filter(Boolean).length;
@@ -51,7 +53,7 @@ while (startedSoFar() < Number(shards) && Date.now() - started < 10000) {
   await new Promise((done) => setTimeout(done, 20));
 }
 console.log("the stand-in for " + name + " said this");
-appendFileSync(process.env.TEST_WITHOUT_WEB_RECORD, JSON.stringify({ name, folder: process.cwd(), started, finished: Date.now() }) + "\\n");
+appendFileSync(process.env.TEST_WITHOUT_WEB_RECORD, JSON.stringify({ name, told: told.join(" "), folder: process.cwd(), started, finished: Date.now() }) + "\\n");
 process.exit(failing === "fails" ? 1 : 0);
 `;
 
@@ -94,6 +96,15 @@ Given(
     for (const name of [first, second, third, fourth]) {
       made.targets.push({ name, crate });
     }
+  },
+);
+
+Given(
+  "the target {string} of the crate {string}",
+  function (this: SpecWorld, name: string, crate: string) {
+    const made = run(this);
+    mkdirSync(crateFolder(made, crate), { recursive: true });
+    made.targets.push({ name, crate });
   },
 );
 
@@ -198,6 +209,16 @@ Then(
 Then("{string} was run once", function (this: SpecWorld, name: string) {
   ranOnce(this, name);
 });
+
+Then(
+  "{string} was run told {string}",
+  function (this: SpecWorld, name: string, told: string) {
+    assert.ok(
+      ranTargets(this).some((ran) => ran.name === name && ran.told === told),
+      JSON.stringify(ranTargets(this)),
+    );
+  },
+);
 
 Then("no target was run", function (this: SpecWorld) {
   assert.deepEqual(ranTargets(this), []);

@@ -166,7 +166,7 @@ Feature: A sport's world ranking players, for an app
     Scenario: Those not changed since are not counted
       Given only the world ranking players changed since "2026-10-05T00:00:00Z" are to be asked for
       When the association croquet players for apps are asked for
-      Then the total answered is 1
+      Then the total of players answered is 1
 
   Rule: The players are answered a page at a time
 
@@ -192,28 +192,28 @@ Feature: A sport's world ranking players, for an app
 
     Scenario: How many there are in all is answered on every page
       When page 2 of the association croquet players for apps is asked for
-      Then the total answered is 3
+      Then the total of players answered is 3
 
     Scenario: The page asked for is answered
       When page 2 of the association croquet players for apps is asked for
-      Then the page answered is 2
+      Then the page of players answered is 2
 
     Scenario: How many a page holds is answered
       When the association croquet players for apps are asked for
-      Then the page size answered is 2
+      Then the page size of the players answered is 2
 
     Scenario: The page after one that is not the last is answered
       When the association croquet players for apps are asked for
-      Then the next page answered is 2
+      Then the next page of players answered is 2
 
     Scenario: No page is answered after the last
       When page 2 of the association croquet players for apps is asked for
-      Then no next page is answered
+      Then no next page of players is answered
 
     Scenario: No page is answered after a last page that is full
       Given pages of 3 world ranking players are to be asked for
       When the association croquet players for apps are asked for
-      Then no next page is answered
+      Then no next page of players is answered
 
   Rule: A page holds no more than 100
 
@@ -226,7 +226,7 @@ Feature: A sport's world ranking players, for an app
     Scenario: A page asked for of more than 100 is answered as a page of 100
       Given pages of 500 world ranking players are to be asked for
       When the association croquet players for apps are asked for
-      Then the page size answered is 100
+      Then the page size of the players answered is 100
 
   Rule: When the list last changed is the latest of all of them, on every page
 
@@ -238,11 +238,11 @@ Feature: A sport's world ranking players, for an app
       And pages of 1 world ranking player are to be asked for
       When the association croquet players for apps are asked for
       Then the first world ranking player answered is "Bill Aldridge"
-      And the list is answered as last changed at "2026-10-08T10:00:00Z"
+      And the players are answered as last changed at "2026-10-08T10:00:00Z"
 
     Scenario: Nothing is said of when a list of none last changed
       When the association croquet players for apps are asked for
-      Then the list is answered as never changed
+      Then the players are answered as never changed
 
   Rule: What cannot be asked is refused
 
