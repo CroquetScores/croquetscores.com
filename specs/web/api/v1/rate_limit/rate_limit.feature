@@ -23,7 +23,10 @@ Feature: The API holds each caller to an allowance
   this process, so a second one would give a caller an allowance in each.
 
   The website's own pages and `/api/site` are outside the limit. Nothing here
-  is for them.
+  is for them. What the website's own pages ask of the API with a reader's
+  sign-in and no key is let through uncounted where it changes something, or
+  where it is a list a form chooses from, or what only a tournament's managers
+  read; anything else they read is counted against the reader's account.
 
   No browser is needed: these scenarios send plain requests, each from an
   address of its own, which the site is told of as something in front of it
@@ -172,6 +175,42 @@ Feature: The API holds each caller to an allowance
       Given the caller is signed in as "organiser@example.com"
       And the tournaments have been asked 10 times by the caller
       When the tournaments are asked by the caller
+      Then the API answers 429
+
+  Rule: What only a tournament's managers read is not counted for a reader signed in
+
+    The website's admin asks for a tournament's notes, one of its notes and its
+    scorers each time a tab or a note is opened, and again after each change,
+    as it asked `/api/site` for them before, which was never counted. A reader
+    signed in, with no key, is not held to an allowance for these, since a
+    manager at work would otherwise use up a minute's allowance in a few
+    clicks. Only the tournament's managers are answered them, so nobody else
+    is let through by this. A key sent with the session is counted against the
+    key, as it is for a change.
+
+    Scenario Outline: A signed-in reader's asking for what a manager reads is not held to an allowance
+      Given the caller is signed in as "organiser@example.com"
+      And the <list> of "Spring Open" have been asked 11 times by the caller
+      When the <list> of "Spring Open" are asked by the caller
+      Then the API answers 200
+
+      Examples:
+        | list    |
+        | notes   |
+        | scorers |
+
+    Scenario: A caller that is not signed in is held to an allowance for them
+      Given the notes of "Spring Open" have been asked 10 times by the caller
+      When the notes of "Spring Open" are asked by the caller
+      Then the API answers 429
+
+    Scenario: A key's reads of them are counted against the key, whoever is signed in
+      Given "organiser@example.com" has made a key that may read and write
+      And the key of "Ollie Organiser" is limited to 3 a minute
+      And the caller is signed in as "organiser@example.com"
+      And the caller sends that key
+      And the notes of "Spring Open" have been asked 3 times by the caller
+      When the notes of "Spring Open" are asked by the caller
       Then the API answers 429
 
   Rule: What a reader signed in to the website reads is counted against their account

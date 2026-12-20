@@ -91,6 +91,28 @@ Mae prawf, y gêm rhwng dau dîm, yn dweud `matches` ac nid `games`: pob gêm gy
 
 Mae angen allwedd, ac mae'n dweud beth y caiff yr allwedd honno ei wneud yn y twrnamaint: `part`, sef rôl ei chyfrif (`manager`, `scorer` neu `neither`), `mayRead` a `mayWrite`. Gall ap ddweud pam y byddai ysgrifennu'n cael ei wrthod cyn anfon un. Mae'r ateb ar gyfer yr allwedd a ofynnodd, felly ni chaiff byth ei gadw (`Cache-Control: no-store`). O'i holi heb allwedd gan ap sydd wedi mewngofnodi i'r wefan, mae'n dweud yr un peth am y cyfrif sydd wedi mewngofnodi; lle anfonir allwedd hefyd, mae'r ateb ar gyfer yr allwedd.
 
+## Yr hyn y mae rheolwyr twrnamaint yn unig yn ei ddarllen {#managers-only}
+
+Yn wahanol i weddill y dudalen hon, atebir y rhain i reolwyr y twrnamaint yn unig: i allwedd y mae ei chyfrif yn ei reoli, hyd yn oed un a wnaed i ddarllen yn unig, neu, heb allwedd, i reolwr sydd wedi mewngofnodi i'r wefan. Gwrthodir unrhyw un arall, gan gynnwys ei sgorwyr, gyda `Tournament.NotAManager`, cais heb allwedd gan neb sydd wedi mewngofnodi gyda `ApiKey.Missing`, ac allwedd a wnaed ar gyfer twrnamaint arall gyda `ApiKey.LimitedToAnotherTournament`. Mae ateb ar gyfer pwy bynnag a ofynnodd, felly ni chaiff byth ei gadw (`Cache-Control: no-store`).
+
+### Nodiadau rheolwr twrnamaint {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Mae'n rhestru'r nodiadau, yr un a ysgrifennwyd ddiwethaf yn gyntaf, pob un gydag `id`, `title`, `slug`, `writtenAt` a `changedAt`, a heb yr hyn y mae'n ei ddweud. Gwrthodir twrnamaint nad yw yno gyda `ManagerNotesOfTournament.NoSuchTournament`.
+
+### Un nodyn rheolwr {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Mae'n dweud `title` y nodyn a'i `description`, a adewir allan lle nad yw'r nodyn yn dweud dim. Y `note` yw'r rhan o id y nodyn ar ôl `manager-note/`. Gwrthodir nodyn nad yw gan y twrnamaint, neu un a ddilëwyd, gyda `ManagerNoteToEdit.NoSuchManagerNote`.
+
+### Sgorwyr twrnamaint {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Mae'n rhestru'r sgorwyr yn y drefn y cawsant eu gwneud, pob un gydag `id` a `name`. Nid yw'r rheolwyr yn eu plith. Gwrthodir twrnamaint nad yw yno gyda `ScorersOfTournament.NoSuchTournament`.
+
 ## Twrnameintiau a newidiodd flwyddyn {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

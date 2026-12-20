@@ -54,6 +54,18 @@ Take no body, and answer `204`.
 
 Takes `title` and `description`. Answers `201` with the note's `id`. A description may be up to 750,000 characters, and the request is allowed to be as large as that takes.
 
+### Edit or delete a manager note {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Takes `title` and `description`, as adding a note does, and puts them in place of what the note had. Answers `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Takes no body, and answers `204`.
+
+The `note` is the part of the note's id after `manager-note/`, as [the notes listed](get-endpoints.md#notes) give it. A note the tournament has not got is refused with `EditManagerNote.NoSuchManagerNote` or `DeleteManagerNote.NoSuchManagerNote`, and one that was deleted already with `ManagerNote.Deleted`.
+
 ## The people who have a part in a tournament {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

@@ -3,6 +3,10 @@
 //! the removal of one at `.../{account}/remove`, with the tournament and the account each named
 //! by the part of its id after its kind, so that each is one segment of the address. Each was
 //! at `/api/site/tournaments/{id}`, and is only here now.
+//!
+//! The scorers are listed here too, with `GET .../scorers`, to a manager or an app with their key.
+//! The managers are listed at `/api/site` alone, since an administrator and a world ranking officer
+//! are told their email addresses there, which a key would carry out of the site.
 
 use std::sync::Arc;
 
@@ -15,11 +19,44 @@ use croquetscores_application::operations::tournaments::add_manager::AddManager;
 use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
 use croquetscores_application::operations::tournaments::remove_manager::RemoveManager;
 use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorer;
+use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournament;
 
+use crate::api::v1::conditional::{object, text};
 use crate::api::v1::rate_limit::Allowances;
-use crate::api::v1::writer::{asked_to_change, changed};
+use crate::api::v1::writer::{asked_to_change, asked_to_read, changed, read_for};
 use crate::request_body::text_of;
 use crate::requested_at::RequestedAt;
+
+/// The tournament's scorers, in the order they were made, each by their name.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
+pub async fn scorers(
+    State(mediator): State<Arc<Mediator>>,
+    Extension(allowances): Extension<Arc<Allowances>>,
+    id: Result<Path<String>, PathRejection>,
+    request: Request,
+) -> Response {
+    let asked = match asked_to_read(&mediator, &allowances, id, request).await {
+        Ok(asked) => asked,
+        Err(answer) => return answer,
+    };
+    let listed = mediator
+        .query(ScorersOfTournament {
+            account: asked.reader,
+            tournament: asked.tournament,
+        })
+        .await
+        .map(|scorers| {
+            let listed: Vec<String> = scorers
+                .iter()
+                .map(|scorer| object(&[("id", text(&scorer.id)), ("name", text(&scorer.name))]))
+                .collect();
+            object(&[("scorers", format!("[{}]", listed.join(",")))])
+        });
+    read_for(listed, &asked.headers)
+}
 
 /// Somebody made a scorer, by their email address.
 ///

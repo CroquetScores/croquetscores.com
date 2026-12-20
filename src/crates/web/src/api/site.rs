@@ -9,10 +9,12 @@
 //! website's. The third is the question put to the help, which the panel at the top of the help
 //! asks as it is typed (`help_search.feature`).
 //!
-//! A tournament's scorers and its managers are listed to its managers here, as the website's page
-//! that manages them lists them; `tournament_people.feature` reads them so to see a change made
-//! through `/api/v1`. Only the lists are here: making and taking one off is at `/api/v1` alone, and
-//! asking anything else of these addresses is answered as an address nothing is at.
+//! A tournament's managers are listed to its managers here, as the website's page that manages
+//! them lists them; `tournament_people.feature` reads them so to see a change made through
+//! `/api/v1`. Only the list is here: making and taking one off is at `/api/v1` alone, and asking
+//! anything else of this address is answered as an address nothing is at. They stay here, and are
+//! not listed through `/api/v1` as the scorers are, since an administrator and a world ranking
+//! officer are told the managers' email addresses, which a key would carry out of the site.
 //!
 //! What the admin's first page asks follows: the tournaments the reader looks after in a year, the
 //! years they have any in, and the names of the website's tournaments for the form that creates
@@ -20,8 +22,8 @@
 //! the tournament's address are in `at_address`; a tournament's players, as its manager adds,
 //! pairs and corrects them, in `players`; its teams, their players and its tests, as its manager
 //! corrects them, in `teams`; and its competitions, their players and their games, as its managers
-//! list and change them, in `competitions`; and its notes, as its manager lists, opens, edits and
-//! deletes them, in `notes`. What an administrator reads and sets, the keys, the log, the
+//! list and change them, in `competitions`. Its notes are kept through `/api/v1` alone
+//! (`manager_notes.rs`). What an administrator reads and sets, the keys, the log, the
 //! tournaments in unlisted countries, the roles and database access, is in `administrator`, and
 //! the import of the world rankings' players, which is answered as it goes, in
 //! `world_ranking_import`. Asking for emergency access, which any reader signed in may, is in
@@ -44,7 +46,6 @@ mod administrator;
 mod at_address;
 mod competitions;
 mod emergency_access;
-mod notes;
 mod offered;
 mod players;
 mod teams;
@@ -68,7 +69,6 @@ use croquetscores_application::operations::tournaments::managers_of_tournament::
 };
 use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeam;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournament;
-use croquetscores_application::operations::tournaments::scorers_of_tournament::ScorersOfTournament;
 use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournament;
 use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsite;
 use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccount;
@@ -96,7 +96,6 @@ use administrator::register_administrator;
 use at_address::register_at_address;
 use competitions::register_competitions;
 use emergency_access::register_emergency_access;
-use notes::register_notes;
 use offered::register_offered;
 use players::register_players;
 use teams::register_teams;
@@ -117,7 +116,7 @@ pub fn register_api_site(
     access: &Arc<dyn DatabaseAccess>,
     advantage: AdvantageOffered,
 ) -> Router<Arc<Mediator>> {
-    let router = register_notes(register_players(register_teams(router, advantage)));
+    let router = register_players(register_teams(router, advantage));
     let router = register_administrator(router, access);
     let router = register_emergency_access(register_world_ranking_import(router));
     let router = register_competitions(router, Arc::clone(&assets), advantage);
@@ -132,10 +131,6 @@ pub fn register_api_site(
         )
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
         .route(HELP_SEARCH_API_PATH, post(search_help))
-        .route(
-            "/api/site/tournaments/{id}/scorers",
-            get(scorers).fallback(|| async { not_there() }),
-        )
         .route(
             "/api/site/tournaments/{id}/managers",
             get(managers).fallback(|| async { not_there() }),
@@ -174,32 +169,6 @@ pub fn register_api_site(
             "/api/site/tournaments/{id}/teams/{team}/players",
             get(players_of_team).fallback(|| async { not_there() }),
         )
-}
-
-// A tournament's scorers, as its manager lists them, in the order the admin reads them.
-async fn scorers(
-    State(mediator): State<Arc<Mediator>>,
-    Path(id): Path<String>,
-    request: Request,
-) -> Result<Response, Failed> {
-    let reader = match signed_in_or_refused(request.extensions()) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    let scorers = mediator
-        .query(ScorersOfTournament {
-            account: reader.value().to_owned(),
-            tournament: format!("tournament/{id}"),
-        })
-        .await?;
-    let listed: Vec<String> = scorers
-        .iter()
-        .map(|scorer| object(&[("id", text(&scorer.id)), ("name", text(&scorer.name))]))
-        .collect();
-    Ok(listed_as(&object(&[(
-        "scorers",
-        format!("[{}]", listed.join(",")),
-    )])))
 }
 
 // A tournament's managers, as its manager lists them, and whether the reader may change them,

@@ -54,6 +54,18 @@ No reciben cuerpo y responden `204`.
 
 Recibe `title` y `description`. Responde `201` con el `id` de la nota. Una descripción puede tener hasta 750 000 caracteres, y la petición puede ser tan grande como eso requiera.
 
+### Editar o borrar una nota de gestor {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Recibe `title` y `description`, como añadir una nota, y los pone en lugar de lo que tenía la nota. Responde `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+No recibe cuerpo y responde `204`.
+
+El `note` es la parte del id de la nota después de `manager-note/`, como lo dan [las notas listadas](get-endpoints.md#notes). Una nota que el torneo no tiene se rechaza con `EditManagerNote.NoSuchManagerNote` o `DeleteManagerNote.NoSuchManagerNote`, y una ya borrada con `ManagerNote.Deleted`.
+
 ## Las personas que tienen un papel en un torneo {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

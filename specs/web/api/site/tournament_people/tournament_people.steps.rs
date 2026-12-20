@@ -1,5 +1,5 @@
-//! What a manager asks of the website's own interface for who scores and who manages a
-//! tournament (`tournament_people.feature`).
+//! What a manager asks of the website's own interface for who manages a tournament
+//! (`tournament_people.feature`). Who scores it is asked of the API (`api/v1/tournament_people`).
 use cucumber::{then, when};
 use serde_json::Value;
 
@@ -9,48 +9,6 @@ use crate::support::world::WebWorld;
 
 // An id of the right kind that nothing was ever made with.
 const NOBODY: &str = "00000000-0000-4000-8000-000000000001";
-
-// ---- The scorers
-
-fn scorers_of(world: &WebWorld) -> Vec<Value> {
-    list_of(world, "scorers")
-}
-
-#[when(expr = "the scorers of {string} are asked for")]
-async fn the_scorers_of_are_asked_for(world: &mut WebWorld, tournament: String) {
-    let path = format!("/api/site/tournaments/{}/scorers", bare(world, &tournament));
-    asked_as_caller(world, &path).await;
-}
-
-#[when("the scorers of a tournament that is not there are asked for")]
-async fn the_scorers_of_a_tournament_that_is_not_there(world: &mut WebWorld) {
-    asked_as_caller(world, &format!("/api/site/tournaments/{NOBODY}/scorers")).await;
-}
-
-#[then(expr = "the scorers listed hold {string}")]
-async fn the_scorers_listed_hold(world: &mut WebWorld, name: String) {
-    assert!(
-        scorers_of(world)
-            .iter()
-            .any(|each| each["name"] == name.as_str()),
-        "\"{name}\" is not listed."
-    );
-}
-
-#[then(expr = "the scorers listed do not hold {string}")]
-async fn the_scorers_listed_do_not_hold(world: &mut WebWorld, name: String) {
-    assert!(
-        !scorers_of(world)
-            .iter()
-            .any(|each| each["name"] == name.as_str()),
-        "\"{name}\" is listed."
-    );
-}
-
-#[then(expr = "the scorers listed hold {string} before {string}")]
-async fn the_scorers_listed_hold_before(world: &mut WebWorld, first: String, second: String) {
-    listed_before(&names_in(&scorers_of(world)), &first, &second);
-}
 
 // ---- The managers
 

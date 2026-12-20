@@ -126,8 +126,6 @@ mod api_site_competition_players_competition_players;
 mod api_site_competitions_competitions;
 #[path = "api/site/help_search.steps.rs"]
 mod api_site_help_search;
-#[path = "api/site/manager_notes/manager_notes.steps.rs"]
-mod api_site_manager_notes_manager_notes;
 #[path = "api/site/my_tournaments/my_tournaments.steps.rs"]
 mod api_site_my_tournaments_my_tournaments;
 #[path = "api/site/tournament_at_address/tournament_at_address.steps.rs"]

@@ -91,6 +91,28 @@ Ett test, matchen mellan två lag, säger `matches` och inte `games`: varje matc
 
 Kräver en nyckel och säger vad nyckeln får göra i turneringen: `part`, som är den roll dess konto har (`manager`, `scorer` eller `neither`), `mayRead` och `mayWrite`. En app kan säga varför en skrivning skulle avvisas innan den skickar en. Svaret är till för den nyckel som frågade, så det sparas aldrig (`Cache-Control: no-store`). Frågar en app som är inloggad på webbplatsen utan nyckel säger den detsamma om det inloggade kontot; skickas också en nyckel gäller svaret nyckeln.
 
+## Det bara en turnerings arrangörer läser {#managers-only}
+
+Till skillnad från resten av den här sidan besvaras de här bara till turneringens arrangörer: till en nyckel vars konto arrangerar den, även en som bara skapats för att läsa, eller, utan nyckel, till en arrangör som är inloggad på webbplatsen. Alla andra, även dess resultatförare, avvisas med `Tournament.NotAManager`, en förfrågan utan nyckel från ingen inloggad med `ApiKey.Missing`, och en nyckel skapad för en annan turnering med `ApiKey.LimitedToAnotherTournament`. Ett svar är till för den som frågade, så det sparas aldrig (`Cache-Control: no-store`).
+
+### En turnerings arrangörsanteckningar {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Listar anteckningarna, den senast skrivna först, var och en med `id`, `title`, `slug`, `writtenAt` och `changedAt`, och utan det den säger. En turnering som inte finns avvisas med `ManagerNotesOfTournament.NoSuchTournament`.
+
+### En arrangörsanteckning {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Säger anteckningens `title` och dess `description`, som utelämnas där anteckningen inte säger något. `note` är den del av anteckningens id som står efter `manager-note/`. En anteckning som turneringen inte har, eller en som tagits bort, avvisas med `ManagerNoteToEdit.NoSuchManagerNote`.
+
+### En turnerings resultatförare {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Listar resultatförarna i den ordning de lades till, var och en med `id` och `name`. Arrangörerna är inte bland dem. En turnering som inte finns avvisas med `ScorersOfTournament.NoSuchTournament`.
+
 ## Turneringar som bytt år {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

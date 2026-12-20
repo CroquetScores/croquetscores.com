@@ -91,6 +91,28 @@ Tests, divu komandu mačs, saka `matches`, nevis `games`: katrs mačs ar diviem 
 
 Prasa atslēgu un saka, ko šī atslēga drīkst turnīrā: `part`, kas ir tās konta loma (`manager`, `scorer` vai `neither`), `mayRead` un `mayWrite`. Lietotne tā var pateikt, kāpēc rakstīšana tiktu noraidīta, pirms tā to nosūta. Atbilde ir domāta atslēgai, kas jautāja, tāpēc to nekad neglabā (`Cache-Control: no-store`). Ja bez atslēgas jautā vietnē pieteikusies lietotne, tā saka to pašu par pieteikušos kontu; ja tiek sūtīta arī atslēga, atbilde ir par atslēgu.
 
+## Ko lasa tikai turnīra pārvaldnieki {#managers-only}
+
+Atšķirībā no pārējās lapas uz šiem atbild tikai turnīra pārvaldniekiem: atslēgai, kuras konts to pārvalda, arī tādai, kas izveidota tikai lasīšanai, vai bez atslēgas vietnē pieteikušamies pārvaldniekam. Jebkuru citu, arī tā rezultātu ievadītājus, noraida ar `Tournament.NotAManager`, pieprasījumu bez atslēgas, kad neviens nav pieteicies, ar `ApiKey.Missing`, un atslēgu, kas izveidota citam turnīram, ar `ApiKey.LimitedToAnotherTournament`. Atbilde ir domāta tam, kas jautāja, tāpēc to nekad neglabā (`Cache-Control: no-store`).
+
+### Turnīra pārvaldnieka piezīmes {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Uzskaita piezīmes, pēdējo uzrakstīto pirmo, katru ar `id`, `title`, `slug`, `writtenAt` un `changedAt`, bet bez tās teksta. Turnīru, kura nav, noraida ar `ManagerNotesOfTournament.NoSuchTournament`.
+
+### Viena pārvaldnieka piezīme {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Pasaka piezīmes `title` un tās `description`, ko izlaiž, ja piezīme neko nesaka. `note` ir piezīmes id daļa aiz `manager-note/`. Piezīmi, kuras turnīram nav, vai izdzēstu piezīmi noraida ar `ManagerNoteToEdit.NoSuchManagerNote`.
+
+### Turnīra rezultātu ievadītāji {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Uzskaita rezultātu ievadītājus tādā secībā, kādā tie pievienoti, katru ar `id` un `name`. Pārvaldnieki nav viņu vidū. Turnīru, kura nav, noraida ar `ScorersOfTournament.NoSuchTournament`.
+
 ## Turnīri, kas mainījuši gadu {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

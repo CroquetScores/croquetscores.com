@@ -91,6 +91,28 @@ A test, the match between two teams, says `matches` and not `games`: each match 
 
 Needs a key, and says what that key may do in the tournament: `part`, which is the part its account has (`manager`, `scorer` or `neither`), `mayRead` and `mayWrite`. An app can say why a write would be refused before it sends one. The answer is for the key that asked, so it is never kept (`Cache-Control: no-store`). Asked with no key by an app that is signed in to the website, it says the same of the account signed in; where a key is sent as well, the answer is for the key.
 
+## What only a tournament's managers read {#managers-only}
+
+Unlike the rest of this page, these are answered only to the tournament's managers: to a key whose account manages it, a key made only to read included, or, with no key, to a manager signed in to the website. Anybody else, its scorers too, is refused with `Tournament.NotAManager`, a request with no key from nobody signed in with `ApiKey.Missing`, and a key made for another tournament with `ApiKey.LimitedToAnotherTournament`. An answer is for whoever asked, so it is never kept (`Cache-Control: no-store`).
+
+### A tournament's manager notes {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Lists the notes, the most recently written first, each with `id`, `title`, `slug`, `writtenAt` and `changedAt`, and not what it says. A tournament that is not there is refused with `ManagerNotesOfTournament.NoSuchTournament`.
+
+### One manager note {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Says the note's `title` and its `description`, which is left out where the note says nothing. The `note` is the part of the note's id after `manager-note/`. A note the tournament has not got, or one that was deleted, is refused with `ManagerNoteToEdit.NoSuchManagerNote`.
+
+### A tournament's scorers {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Lists the scorers in the order they were made, each with `id` and `name`. The managers are not among them. A tournament that is not there is refused with `ScorersOfTournament.NoSuchTournament`.
+
 ## Tournaments that changed year {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

@@ -98,7 +98,7 @@ export const NotePanel = ({
   const selection = useRef<{ start: number; end: number } | undefined>(
     undefined,
   );
-  const at = `/api/site/tournaments/${idInAddress(tournament)}/notes`;
+  const at = `/api/v1/tournaments/${idInAddress(tournament)}/notes`;
 
   useEffect(() => {
     if (note === undefined) return;
@@ -110,7 +110,7 @@ export const NotePanel = ({
         const answer = (await response.json()) as {
           title?: string;
           description?: string;
-          error?: string;
+          code?: string;
         };
         if (!current) return;
         if (response.ok) {
@@ -118,7 +118,7 @@ export const NotePanel = ({
           setDescription(answer.description ?? "");
           setReady(true);
         } else {
-          setRefused([refusal(answer.error ?? "Unknown")]);
+          setRefused([refusal(answer.code ?? "Unknown")]);
         }
       })
       .catch(() => {
@@ -175,11 +175,9 @@ export const NotePanel = ({
     setSending(true);
     try {
       const response = await fetch(
-        note === undefined
-          ? at.replace("/api/site/", "/api/v1/")
-          : `${at}/${idInAddress(note.id)}`,
+        note === undefined ? at : `${at}/${idInAddress(note.id)}/edit`,
         {
-          method: note === undefined ? "POST" : "PUT",
+          method: "POST",
           headers: {
             accept: "application/json",
             "content-type": "application/json",

@@ -91,6 +91,28 @@ Test, zápas dvou družstev, říká `matches` a ne `games`: každý zápas s dv
 
 Vyžaduje klíč a říká, co tento klíč smí v turnaji: `part`, což je role jeho účtu (`manager`, `scorer` nebo `neither`), `mayRead` a `mayWrite`. Aplikace tak může říct, proč by byl zápis odmítnut, dříve než nějaký pošle. Odpověď je určena klíči, který se ptal, a proto se nikdy neukládá (`Cache-Control: no-store`). Když se bez klíče ptá aplikace přihlášená na webu, říká totéž o přihlášeném účtu; pokud je poslán i klíč, odpověď platí pro klíč.
 
+## Co čtou jen organizátoři turnaje {#managers-only}
+
+Na rozdíl od zbytku této stránky se tyto odpovídají jen organizátorům turnaje: klíči, jehož účet turnaj řídí, i takovému, který byl vytvořen jen ke čtení, nebo bez klíče organizátorovi přihlášenému na webu. Kdokoli jiný, i zapisovatelé turnaje, je odmítnut s `Tournament.NotAManager`, požadavek bez klíče, u kterého nikdo není přihlášen, s `ApiKey.Missing` a klíč vytvořený pro jiný turnaj s `ApiKey.LimitedToAnotherTournament`. Odpověď je určena tomu, kdo se ptal, a proto se nikdy neukládá (`Cache-Control: no-store`).
+
+### Poznámky organizátora k turnaji {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Vypíše poznámky, naposledy napsanou jako první, každou s `id`, `title`, `slug`, `writtenAt` a `changedAt`, ale bez jejího textu. Turnaj, který neexistuje, je odmítnut s `ManagerNotesOfTournament.NoSuchTournament`.
+
+### Jedna poznámka organizátora {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Uvádí `title` poznámky a její `description`, který chybí, pokud poznámka nic neříká. `note` je část id poznámky za `manager-note/`. Poznámka, kterou turnaj nemá, nebo smazaná poznámka je odmítnuta s `ManagerNoteToEdit.NoSuchManagerNote`.
+
+### Zapisovatelé turnaje {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Vypíše zapisovatele v pořadí, v jakém byli přidáni, každého s `id` a `name`. Organizátoři mezi nimi nejsou. Turnaj, který neexistuje, je odmítnut s `ScorersOfTournament.NoSuchTournament`.
+
 ## Turnaje, které změnily rok {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

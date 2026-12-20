@@ -54,6 +54,18 @@ Nepieņem pamattekstu un atbild ar `204`.
 
 Pieņem `title` un `description`. Atbild ar `201` ar piezīmes `id`. Apraksts drīkst būt līdz 750 000 rakstzīmju, un pieprasījums drīkst būt tik liels, cik tam vajag.
 
+### Labot vai dzēst pārvaldnieka piezīmi {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Pieņem `title` un `description` tāpat kā piezīmes pievienošana un liek tos tā vietā, kas piezīmē bija. Atbild ar `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Nepieņem pamattekstu un atbild ar `204`.
+
+`note` ir piezīmes id daļa aiz `manager-note/`, kā to dod [uzskaitītās piezīmes](get-endpoints.md#notes). Piezīmi, kuras turnīram nav, noraida ar `EditManagerNote.NoSuchManagerNote` vai `DeleteManagerNote.NoSuchManagerNote`, un jau izdzēstu ar `ManagerNote.Deleted`.
+
 ## Cilvēki, kuriem ir loma turnīrā {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

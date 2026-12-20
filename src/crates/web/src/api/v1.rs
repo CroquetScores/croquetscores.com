@@ -9,10 +9,11 @@
 //! tournament is created at the same address (`create_tournament.rs`), changed at its own
 //! (`tournament_details.rs`), archived and restored (`tournament_actions.rs`), and its competitions added (`add_competition.rs`), and moved,
 //! archived and restored (`competition_actions.rs`), its scorers and managers made and taken off
-//! here too (`tournament_people.rs`), its players, its teams and their players added
+//! here too, and its scorers listed (`tournament_people.rs`), its players, its teams and their players added
 //! (`tournament_players.rs`, `tournament_teams.rs`), and moved, archived and restored
 //! (`tournament_player_actions.rs`, `team_actions.rs`, `team_player_actions.rs`), its tests added
-//! (`tournament_tests.rs`), its managers' notes added (`manager_notes.rs`), its competitions'
+//! (`tournament_tests.rs`), its managers' notes added, listed, opened, edited and deleted
+//! (`manager_notes.rs`), its competitions'
 //! players entered (`competition_players.rs`), and moved, withdrawn, taken back and removed
 //! (`competition_player_actions.rs`), and their games added and corrected (`competition_games.rs`),
 //! and moved, archived, restored, withdrawn and taken back (`competition_game_actions.rs`), by
@@ -191,12 +192,13 @@ fn read_routes() -> Router<Arc<Mediator>> {
 }
 
 // The routes that change a tournament, its people, its players, its notes, its tests and its
-// teams.
+// teams, and the reads of its scorers and its notes, which are at the addresses that change them
+// and are answered to its managers alone, as `writer.rs` judges a change.
 fn tournament_change_routes() -> Router<Arc<Mediator>> {
     Router::new()
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/scorers"),
-            counted_only_by(post(tournament_people::scorer_made)),
+            counted_only_by(get(tournament_people::scorers).post(tournament_people::scorer_made)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/scorers/{{account}}/remove"),
@@ -228,7 +230,19 @@ fn tournament_change_routes() -> Router<Arc<Mediator>> {
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/notes"),
-            counted_only_by(post(manager_notes::add_note)),
+            counted_only_by(get(manager_notes::notes).post(manager_notes::add_note)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/notes/{{note}}"),
+            counted_only_by(get(manager_notes::note)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/notes/{{note}}/edit"),
+            counted_only_by(post(manager_notes::edit_note)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/notes/{{note}}/delete"),
+            counted_only_by(post(manager_notes::delete_note)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/tests"),

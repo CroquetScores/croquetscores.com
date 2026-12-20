@@ -1605,8 +1605,8 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
         .handle_query(PlayersOfTestHandler::new(tournaments, accounts))
 }
 
-/// Gives the admin what it asks and changes of a tournament's notes (api/site/notes.rs), and the
-/// API what it adds (`api/v1/manager_notes.rs`): the notes listed, over the read model of each
+/// Gives the API what it asks and changes of a tournament's notes (`api/v1/manager_notes.rs`),
+/// which the admin asks and changes them through too: the notes listed, over the read model of each
 /// tournament's notes; one added, with its validator, over the notes of the event store and that
 /// read model, which says the titles taken; and one opened to edit it, edited, with its validator,
 /// and deleted, over the notes of the event store (`manager_notes.feature`). On every site, since

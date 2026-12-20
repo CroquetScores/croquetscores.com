@@ -54,6 +54,18 @@ Tar inget innehåll och svarar `204`.
 
 Tar `title` och `description`. Svarar `201` med anteckningens `id`. En beskrivning får vara upp till 750 000 tecken, och förfrågan får vara så stor som det kräver.
 
+### Redigera eller ta bort en arrangörsanteckning {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Tar `title` och `description`, som att lägga till en anteckning gör, och sätter dem i stället för det anteckningen hade. Svarar `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Tar inget innehåll och svarar `204`.
+
+`note` är den del av anteckningens id som står efter `manager-note/`, som [de listade anteckningarna](get-endpoints.md#notes) ger den. En anteckning som turneringen inte har avvisas med `EditManagerNote.NoSuchManagerNote` eller `DeleteManagerNote.NoSuchManagerNote`, och en som redan tagits bort med `ManagerNote.Deleted`.
+
 ## De som har en roll i en turnering {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

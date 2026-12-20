@@ -91,6 +91,28 @@ Un test, el partido entre dos equipos, dice `matches` y no `games`: cada partido
 
 Necesita una clave y dice qué puede hacer esa clave en el torneo: `part`, que es el papel de su cuenta (`manager`, `scorer` o `neither`), `mayRead` y `mayWrite`. Una aplicación puede decir por qué se rechazaría una escritura antes de enviar una. La respuesta es para la clave que preguntó, así que nunca se guarda (`Cache-Control: no-store`). Si la pregunta sin clave una aplicación con la sesión iniciada en el sitio, dice lo mismo de la cuenta con la sesión iniciada; si además se envía una clave, la respuesta es para la clave.
 
+## Lo que solo leen los gestores de un torneo {#managers-only}
+
+A diferencia del resto de esta página, estos se responden solo a los gestores del torneo: a una clave cuya cuenta lo gestiona, incluida una hecha solo para leer, o, sin clave, a un gestor con la sesión iniciada en el sitio web. Cualquier otra persona, incluidos sus anotadores, se rechaza con `Tournament.NotAManager`, una petición sin clave de nadie con la sesión iniciada con `ApiKey.Missing`, y una clave hecha para otro torneo con `ApiKey.LimitedToAnotherTournament`. Una respuesta es para quien preguntó, así que nunca se guarda (`Cache-Control: no-store`).
+
+### Las notas de gestor de un torneo {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Lista las notas, la escrita más recientemente primero, cada una con `id`, `title`, `slug`, `writtenAt` y `changedAt`, y sin lo que dice. Un torneo que no existe se rechaza con `ManagerNotesOfTournament.NoSuchTournament`.
+
+### Una nota de gestor {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Dice el `title` de la nota y su `description`, que se omite cuando la nota no dice nada. El `note` es la parte del id de la nota después de `manager-note/`. Una nota que el torneo no tiene, o una que se borró, se rechaza con `ManagerNoteToEdit.NoSuchManagerNote`.
+
+### Los anotadores de un torneo {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Lista los anotadores en el orden en que se añadieron, cada uno con `id` y `name`. Los gestores no están entre ellos. Un torneo que no existe se rechaza con `ScorersOfTournament.NoSuchTournament`.
+
 ## Torneos que han cambiado de año {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

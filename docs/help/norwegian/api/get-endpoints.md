@@ -91,6 +91,28 @@ En test, kampen mellom to lag, sier `matches` og ikke `games`: hver kamp med de 
 
 Trenger en nøkkel og sier hva den nøkkelen får gjøre i turneringen: `part`, som er rollen kontoen dens har (`manager`, `scorer` eller `neither`), `mayRead` og `mayWrite`. En app kan si hvorfor en skriving ville bli avvist, før den sender en. Svaret er for nøkkelen som spurte, så det tas aldri vare på (`Cache-Control: no-store`). Spør en app som er logget inn på nettstedet uten nøkkel, sier den det samme om kontoen som er logget inn; sendes det også en nøkkel, er svaret for nøkkelen.
 
+## Det bare en turnerings ledere leser {#managers-only}
+
+I motsetning til resten av denne siden besvares disse bare til turneringens ledere: til en nøkkel hvis konto leder den, også en som bare er laget for å lese, eller, uten nøkkel, til en leder som er logget inn på nettstedet. Alle andre, også poengførerne dens, avvises med `Tournament.NotAManager`, en forespørsel uten nøkkel fra ingen som er logget inn med `ApiKey.Missing`, og en nøkkel laget for en annen turnering med `ApiKey.LimitedToAnotherTournament`. Et svar er for den som spurte, så det tas aldri vare på (`Cache-Control: no-store`).
+
+### En turnerings notater fra ledere {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Lister notatene, det sist skrevne først, hvert med `id`, `title`, `slug`, `writtenAt` og `changedAt`, og uten det det sier. En turnering som ikke finnes, avvises med `ManagerNotesOfTournament.NoSuchTournament`.
+
+### Ett notat fra en leder {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Sier notatets `title` og dets `description`, som utelates der notatet ikke sier noe. `note` er delen av notatets id etter `manager-note/`. Et notat turneringen ikke har, eller et som er slettet, avvises med `ManagerNoteToEdit.NoSuchManagerNote`.
+
+### En turnerings poengførere {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Lister poengførerne i den rekkefølgen de ble lagt til, hver med `id` og `name`. Lederne er ikke blant dem. En turnering som ikke finnes, avvises med `ScorersOfTournament.NoSuchTournament`.
+
 ## Turneringer som har byttet år {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

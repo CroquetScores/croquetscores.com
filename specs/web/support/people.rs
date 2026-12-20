@@ -370,7 +370,14 @@ async fn the_people_of_are_answered_with_a_server_error(
     let after_slash = tournament
         .find('/')
         .map_or(tournament.as_str(), |at| &tournament[at + 1..]);
-    let at = format!("/api/site/tournaments/{after_slash}/{part}");
+    // The scorers are read from the API, and the managers from the website's own interface,
+    // which alone lists them.
+    let api = if part == "scorers" {
+        "/api/v1"
+    } else {
+        "/api/site"
+    };
+    let at = format!("{api}/tournaments/{after_slash}/{part}");
     // Every request is looked at and only the list's answered, by the path alone;
     // playwright-rs matches only by a pattern, and has no number of times, so the once is
     // counted here.

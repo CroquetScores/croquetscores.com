@@ -91,6 +91,28 @@ Sê die kompetisie en sy spelle. Elke spel het 'n `id`, 'n `winner` en 'n `loser
 
 Het 'n sleutel nodig en sê wat daardie sleutel in die toernooi mag doen: `part`, wat die rol is wat sy rekening het (`manager`, `scorer` of `neither`), `mayRead` en `mayWrite`. 'n Toepassing kan sê hoekom 'n skryfaksie geweier sou word voordat dit een stuur. Die antwoord is vir die sleutel wat gevra het, so dit word nooit bewaar nie (`Cache-Control: no-store`). Gevra sonder 'n sleutel deur 'n toepassing wat by die webwerf aangemeld is, sê dit dieselfde van die rekening wat aangemeld is; waar 'n sleutel ook gestuur word, is die antwoord vir die sleutel.
 
+## Wat net 'n toernooi se bestuurders lees {#managers-only}
+
+Anders as die res van hierdie bladsy word dié net aan die toernooi se bestuurders beantwoord: aan 'n sleutel waarvan die rekening dit bestuur, ook een wat net gemaak is om te lees, of, sonder 'n sleutel, aan 'n bestuurder wat by die webwerf aangemeld is. Enigiemand anders, ook sy telers, word met `Tournament.NotAManager` geweier, 'n versoek sonder 'n sleutel van niemand wat aangemeld is nie met `ApiKey.Missing`, en 'n sleutel wat vir 'n ander toernooi gemaak is met `ApiKey.LimitedToAnotherTournament`. 'n Antwoord is vir wie ook al gevra het, so dit word nooit bewaar nie (`Cache-Control: no-store`).
+
+### 'n Toernooi se bestuurdernotas {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Lys die notas, die mees onlangs geskrewe eerste, elk met `id`, `title`, `slug`, `writtenAt` en `changedAt`, en nie wat dit sê nie. 'n Toernooi wat nie daar is nie word met `ManagerNotesOfTournament.NoSuchTournament` geweier.
+
+### Een bestuurdernota {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Sê die nota se `title` en sy `description`, wat weggelaat word waar die nota niks sê nie. Die `note` is die deel van die nota se id ná `manager-note/`. 'n Nota wat die toernooi nie het nie, of een wat geskrap is, word met `ManagerNoteToEdit.NoSuchManagerNote` geweier.
+
+### 'n Toernooi se telers {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Lys die telers in die volgorde waarin hulle gemaak is, elk met `id` en `name`. Die bestuurders is nie onder hulle nie. 'n Toernooi wat nie daar is nie word met `ScorersOfTournament.NoSuchTournament` geweier.
+
 ## Toernooie wat van jaar verander het {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

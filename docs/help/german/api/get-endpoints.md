@@ -91,6 +91,28 @@ Ein Test, das Match zwischen zwei Mannschaften, sagt `matches` und nicht `games`
 
 Braucht einen Schlüssel und sagt, was dieser Schlüssel im Turnier darf: `part`, die Rolle seines Kontos (`manager`, `scorer` oder `neither`), `mayRead` und `mayWrite`. Eine App kann so sagen, warum ein Schreibzugriff abgewiesen würde, bevor sie einen sendet. Die Antwort gilt für den Schlüssel, der gefragt hat, und wird deshalb nie aufbewahrt (`Cache-Control: no-store`). Fragt eine auf der Website angemeldete App ohne Schlüssel, sagt sie dasselbe über das angemeldete Konto; wird zusätzlich ein Schlüssel gesendet, gilt die Antwort dem Schlüssel.
 
+## Was nur die Verantwortlichen eines Turniers lesen {#managers-only}
+
+Anders als der Rest dieser Seite werden diese nur den Verantwortlichen des Turniers beantwortet: einem Schlüssel, dessen Konto das Turnier leitet, auch einem, der nur zum Lesen angelegt wurde, oder, ohne Schlüssel, einem auf der Website angemeldeten Verantwortlichen. Alle anderen, auch seine Ergebniserfasser, werden mit `Tournament.NotAManager` abgelehnt, eine Anfrage ohne Schlüssel, bei der niemand angemeldet ist, mit `ApiKey.Missing`, und ein Schlüssel für ein anderes Turnier mit `ApiKey.LimitedToAnotherTournament`. Eine Antwort gilt dem, der gefragt hat, und wird deshalb nie aufbewahrt (`Cache-Control: no-store`).
+
+### Die Notizen für Verantwortliche eines Turniers {#notes}
+
+`GET /api/v1/tournaments/{id}/notes`
+
+Listet die Notizen, die zuletzt geschriebene zuerst, jede mit `id`, `title`, `slug`, `writtenAt` und `changedAt`, aber ohne ihren Text. Ein Turnier, das es nicht gibt, wird mit `ManagerNotesOfTournament.NoSuchTournament` abgelehnt.
+
+### Eine Notiz für Verantwortliche {#note}
+
+`GET /api/v1/tournaments/{id}/notes/{note}`
+
+Nennt den `title` der Notiz und ihre `description`, die wegfällt, wo die Notiz nichts sagt. `note` ist der Teil der Id der Notiz nach `manager-note/`. Eine Notiz, die das Turnier nicht hat, oder eine gelöschte wird mit `ManagerNoteToEdit.NoSuchManagerNote` abgelehnt.
+
+### Die Ergebniserfasser eines Turniers {#scorers}
+
+`GET /api/v1/tournaments/{id}/scorers`
+
+Listet die Ergebniserfasser in der Reihenfolge, in der sie eingetragen wurden, jeden mit `id` und `name`. Die Verantwortlichen sind nicht darunter. Ein Turnier, das es nicht gibt, wird mit `ScorersOfTournament.NoSuchTournament` abgelehnt.
+
 ## Turniere, die das Jahr gewechselt haben {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`
