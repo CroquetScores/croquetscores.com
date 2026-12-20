@@ -54,6 +54,18 @@
 
 Δέχεται `title` και `description`. Απαντά `201` με το `id` της σημείωσης. Μια περιγραφή μπορεί να έχει έως 750.000 χαρακτήρες, και το αίτημα μπορεί να είναι όσο μεγάλο χρειάζεται γι' αυτό.
 
+### Επεξεργασία ή διαγραφή σημείωσης υπευθύνου {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Δέχεται `title` και `description`, όπως η προσθήκη σημείωσης, και τα βάζει στη θέση όσων είχε η σημείωση. Απαντά `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Δεν δέχεται σώμα και απαντά `204`.
+
+Το `note` είναι το μέρος του id της σημείωσης μετά το `manager-note/`, όπως το δίνουν [οι σημειώσεις στη λίστα](get-endpoints.md#notes). Μια σημείωση που το τουρνουά δεν έχει απορρίπτεται με `EditManagerNote.NoSuchManagerNote` ή `DeleteManagerNote.NoSuchManagerNote`, και μία που διαγράφηκε ήδη με `ManagerNote.Deleted`.
+
 ## Τα άτομα που έχουν ρόλο σε ένα τουρνουά {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

@@ -54,6 +54,18 @@ Nid ydynt yn cymryd corff ac maent yn ateb `204`.
 
 Mae'n cymryd `title` a `description`. Mae'n ateb `201` gydag `id` y nodyn. Caiff disgrifiad fod hyd at 750,000 o nodau, a chaiff y cais fod mor fawr ag y mae hynny'n ei ofyn.
 
+### Golygu neu ddileu nodyn rheolwr {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Mae'n cymryd `title` a `description`, fel y mae ychwanegu nodyn yn ei wneud, ac yn eu rhoi yn lle'r hyn oedd gan y nodyn. Mae'n ateb `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Nid yw'n cymryd corff ac mae'n ateb `204`.
+
+Y `note` yw'r rhan o id y nodyn ar ôl `manager-note/`, fel y mae [y nodiadau a restrir](get-endpoints.md#notes) yn ei roi. Gwrthodir nodyn nad yw gan y twrnamaint gyda `EditManagerNote.NoSuchManagerNote` neu `DeleteManagerNote.NoSuchManagerNote`, ac un a ddilëwyd eisoes gyda `ManagerNote.Deleted`.
+
 ## Y bobl sydd â rhan mewn twrnamaint {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

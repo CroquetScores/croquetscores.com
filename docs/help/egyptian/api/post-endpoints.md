@@ -54,6 +54,18 @@
 
 بياخد `title` و`description`. بيرد بـ `201` ومعاه `id` الملحوظة. الوصف ممكن يوصل لـ 750,000 حرف، والطلب ممكن يبقى كبير زي ما ده محتاج.
 
+### تعديل أو مسح ملحوظة مدير {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+بياخد `title` و`description`، زي إضافة ملحوظة، وبيحطهم مكان اللي كان في الملحوظة. بيرد بـ `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+مابياخدش محتوى وبيرد بـ `204`.
+
+الـ `note` هو الجزء من الـ id بتاع الملحوظة اللي بعد `manager-note/`، زي ما [الملحوظات المعروضة](get-endpoints.md#notes) بتديه. الملحوظة اللي مش في البطولة بتتترفض بـ `EditManagerNote.NoSuchManagerNote` أو `DeleteManagerNote.NoSuchManagerNote`، واللي اتمسحت قبل كده بـ `ManagerNote.Deleted`.
+
 ## الناس اللي ليهم دور في بطولة {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

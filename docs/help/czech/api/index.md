@@ -26,7 +26,7 @@ Co která adresa odpovídá, je v [koncových bodech pro GET](get-endpoints.md),
 
 ## Klíče {#keys}
 
-Číst smí kdokoli: požadavek bez klíče se vyřizuje stejně jako požadavek s klíčem. Klíč říká, na čí limit se požadavek počítá a co smí volající kromě čtení.
+Číst smí kdokoli: požadavek bez klíče se vyřizuje stejně jako požadavek s klíčem, kromě poznámek a zapisovatelů turnaje, které smějí číst jen jeho organizátoři (viz [co čtou jen organizátoři](get-endpoints.md#managers-only)). Klíč říká, na čí limit se požadavek počítá a co smí volající kromě čtení.
 
 Klíč se vytváří ke čtení, nebo ke čtení a zápisu. Klíč, který zapisuje, smí v turnaji to, co smí účet, pro který vznikl, což je pro organizátora víc než pro zapisovatele (viz [kdo smí zapisovat](post-endpoints.md#who-may-write)), a klíč lze omezit na jeden turnaj.
 

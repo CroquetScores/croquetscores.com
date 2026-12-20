@@ -54,6 +54,18 @@ Nehmen keinen Body und antworten mit `204`.
 
 Nimmt `title` und `description`. Antwortet mit `201` mit der `id` der Notiz. Eine Beschreibung darf bis zu 750.000 Zeichen lang sein, und die Anfrage darf so groß sein, wie das erfordert.
 
+### Eine Notiz für Verantwortliche bearbeiten oder löschen {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Nimmt `title` und `description`, wie das Hinzufügen einer Notiz, und setzt sie an die Stelle dessen, was die Notiz hatte. Antwortet mit `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Nimmt keinen Body und antwortet mit `204`.
+
+`note` ist der Teil der Id der Notiz nach `manager-note/`, wie ihn [die aufgelisteten Notizen](get-endpoints.md#notes) nennen. Eine Notiz, die das Turnier nicht hat, wird mit `EditManagerNote.NoSuchManagerNote` oder `DeleteManagerNote.NoSuchManagerNote` abgelehnt, eine bereits gelöschte mit `ManagerNote.Deleted`.
+
 ## Die Personen mit einer Rolle in einem Turnier {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

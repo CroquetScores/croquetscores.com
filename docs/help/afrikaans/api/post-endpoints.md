@@ -54,6 +54,18 @@ Neem geen liggaam nie, en antwoord met `204`.
 
 Neem `title` en `description`. Antwoord met `201` met die nota se `id`. 'n Beskrywing mag tot 750 000 karakters wees, en die versoek mag so groot wees as wat dit neem.
 
+### Wysig of skrap 'n bestuurdernota {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Neem `title` en `description`, soos om 'n nota by te voeg, en sit dit in die plek van wat die nota gehad het. Antwoord met `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Neem geen liggaam nie, en antwoord met `204`.
+
+Die `note` is die deel van die nota se id ná `manager-note/`, soos [die gelyste notas](get-endpoints.md#notes) dit gee. 'n Nota wat die toernooi nie het nie word met `EditManagerNote.NoSuchManagerNote` of `DeleteManagerNote.NoSuchManagerNote` geweier, en een wat reeds geskrap is met `ManagerNote.Deleted`.
+
 ## Die mense wat 'n rol in 'n toernooi het {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

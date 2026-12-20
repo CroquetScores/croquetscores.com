@@ -54,6 +54,18 @@ Tar ingen kropp og svarer `204`.
 
 Tar `title` og `description`. Svarer `201` med notatets `id`. En beskrivelse kan være på opptil 750 000 tegn, og forespørselen kan være så stor som det krever.
 
+### Rediger eller slett et notat fra en leder {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Tar `title` og `description`, slik det å legge til et notat gjør, og setter dem i stedet for det notatet hadde. Svarer `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Tar ingen kropp og svarer `204`.
+
+`note` er delen av notatets id etter `manager-note/`, slik [notatene som listes](get-endpoints.md#notes) gir den. Et notat turneringen ikke har, avvises med `EditManagerNote.NoSuchManagerNote` eller `DeleteManagerNote.NoSuchManagerNote`, og et som allerede er slettet med `ManagerNote.Deleted`.
+
 ## Menneskene som har en rolle i en turnering {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

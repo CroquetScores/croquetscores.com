@@ -54,6 +54,18 @@ Nepřijímají tělo a odpovídají `204`.
 
 Přijímá `title` a `description`. Odpovídá `201` s `id` poznámky. Popis smí mít až 750 000 znaků a požadavek smí být tak velký, jak je k tomu třeba.
 
+### Úprava nebo smazání poznámky organizátora {#edit-note}
+
+`POST /api/v1/tournaments/{id}/notes/{note}/edit`
+
+Přijímá `title` a `description` jako přidání poznámky a nahradí jimi to, co poznámka měla. Odpovídá `204`.
+
+`POST /api/v1/tournaments/{id}/notes/{note}/delete`
+
+Nepřijímá tělo a odpovídá `204`.
+
+`note` je část id poznámky za `manager-note/`, jak ji uvádějí [vypsané poznámky](get-endpoints.md#notes). Poznámka, kterou turnaj nemá, je odmítnuta s `EditManagerNote.NoSuchManagerNote` nebo `DeleteManagerNote.NoSuchManagerNote` a už smazaná s `ManagerNote.Deleted`.
+
 ## Lidé, kteří mají v turnaji roli {#people}
 
 `POST /api/v1/tournaments/{id}/scorers`

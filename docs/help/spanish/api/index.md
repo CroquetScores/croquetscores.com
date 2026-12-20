@@ -26,7 +26,7 @@ Lo que responde cada dirección está en [los puntos finales GET](get-endpoints.
 
 ## Claves {#keys}
 
-Leer es para cualquiera: una petición sin clave se responde como una con clave. Una clave dice contra el límite de quién se cuenta una petición y qué puede hacer quien llama, además de leer.
+Leer es para cualquiera: una petición sin clave se responde como una con clave, salvo las notas y los anotadores de un torneo, que solo sus gestores pueden leer (véase [lo que solo leen los gestores](get-endpoints.md#managers-only)). Una clave dice contra el límite de quién se cuenta una petición y qué puede hacer quien llama, además de leer.
 
 Una clave se crea para leer, o para leer y escribir. Una clave que escribe puede hacer en un torneo lo que puede hacer la cuenta para la que se creó, que es más para un gestor que para un anotador (consulta [quién puede escribir](post-endpoints.md#who-may-write)); y una clave se puede limitar a un torneo.
 
