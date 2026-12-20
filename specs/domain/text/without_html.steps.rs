@@ -5,12 +5,10 @@ use croquetscores_domain::text::without_html_or_scripts;
 use cucumber::gherkin::Step;
 use cucumber::{World, then, when};
 
-#[path = "../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
-#[path = "../support/doc_string_as_written.rs"]
-mod doc_string_as_written;
+use crate::support::doc_string_as_written;
 use doc_string_as_written::as_written;
 
 /// The text the scenario had its HTML taken out of, as it was left.
@@ -82,12 +80,7 @@ fn the_text_reads(world: &mut Texts, step: &Step) {
     assert_eq!(world.cleaned(), as_written(step));
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Texts::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/text/without_html.feature"
-    )));
+/// What the runner carries out of these steps: `without_html.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Texts>("specs/domain/text/without_html.feature")
 }

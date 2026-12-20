@@ -139,16 +139,9 @@ fn it_is_refused_for_breaking(world: &mut KnockoutDraws, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        KnockoutDraws::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/value_objects/knockout_draw.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `knockout_draw.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<KnockoutDraws>(
+        "specs/domain/tournaments/value_objects/knockout_draw.feature",
+    )
 }

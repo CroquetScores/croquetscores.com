@@ -4,7 +4,8 @@
 //   npm run test:without-web
 //   npm run test:without-web -- --shards 3
 //
-// Each feature is a test target of its crate, a program of its own, and cargo
+// Each feature is a test target of its crate, a program of its own, but for
+// those of specs/domain, which are one, domain (SETUP.md §8), and cargo
 // runs them one after another. They are built once by cargo and then shared out
 // among shards as CI's are, every one of them in the order of their names to
 // each shard in turn, and each shard runs its targets' programs itself, in

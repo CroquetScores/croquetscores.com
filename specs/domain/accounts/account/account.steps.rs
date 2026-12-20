@@ -4,8 +4,7 @@
 //! what it is, is said in more than one of them, and a step is defined once. Not a harness of
 //! cargo's: cucumber reads the features and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#[path = "../../support/aggregate_features.rs"]
-mod aggregate_features;
+use crate::support::aggregate_features;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::str::FromStr;
@@ -2156,21 +2155,10 @@ fn it_is_refused_for_breaking(world: &mut Accounts, code: String) {
     assert_eq!(world.refusal.as_deref(), Some(code.as_str()));
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. The features run are the
-    // aggregate's, as `aggregate_features` chooses them.
-    let features = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/accounts/account"
-    );
-    futures::executor::block_on(Accounts::cucumber().fail_on_skipped().filter_run_and_exit(
-        features,
-        |feature, _, _| {
-            feature
-                .path
-                .as_deref()
-                .is_some_and(|path| aggregate_features::is_the_aggregates(path, file!()))
-        },
-    ));
+/// What the runner carries out of these steps: the aggregate's features, as
+/// `aggregate_features` chooses them among those of its folder.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::aggregate::<Accounts>("specs/domain/accounts/account", |path| {
+        aggregate_features::is_the_aggregates(path, file!())
+    })
 }

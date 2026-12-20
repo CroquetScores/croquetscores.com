@@ -4,8 +4,7 @@
 use croquetscores_domain::text::trim;
 use cucumber::{World, then, when};
 
-#[path = "../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
 /// The 25 characters taken off an end: what ECMAScript calls white space and what it calls a line
@@ -76,12 +75,7 @@ fn of_every_character_exactly_the_25_are_taken_off(_world: &mut Trimming) {
     );
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Trimming::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/text/trim.feature"
-    )));
+/// What the runner carries out of these steps: `trim.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Trimming>("specs/domain/text/trim.feature")
 }

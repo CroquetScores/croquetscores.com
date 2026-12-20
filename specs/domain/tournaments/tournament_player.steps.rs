@@ -11,10 +11,8 @@ use croquetscores_domain::tournaments::value_objects::flag::Flag;
 use croquetscores_domain::tournaments::value_objects::world_ranking_name::WorldRankingName;
 use cucumber::{World, given, then, when};
 
-#[path = "../support/made_or_refused.rs"]
-mod made_or_refused;
-#[path = "../support/unescape.rs"]
-mod unescape;
+use crate::support::made_or_refused;
+use crate::support::unescape;
 use made_or_refused::{Called, MadeOrRefused};
 use unescape::unescape;
 
@@ -827,12 +825,7 @@ fn it_is_refused_for_breaking(world: &mut Players, code: String) {
     assert_eq!(refusal.code(), code);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Players::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/tournament_player.feature"
-    )));
+/// What the runner carries out of these steps: `tournament_player.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Players>("specs/domain/tournaments/tournament_player.feature")
 }

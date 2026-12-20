@@ -10,8 +10,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use unicode_normalization::UnicodeNormalization;
 
-#[path = "../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
 type Made = Result<EmailAddress, ValidationError<EmailAddressCode>>;
@@ -240,16 +239,9 @@ fn it_is_refused_for_breaking(world: &mut Addresses, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        Addresses::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/accounts/value_objects/email_address.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `email_address.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Addresses>(
+        "specs/domain/accounts/value_objects/email_address.feature",
+    )
 }

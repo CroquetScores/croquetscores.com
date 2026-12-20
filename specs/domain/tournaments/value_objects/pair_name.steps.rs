@@ -4,16 +4,10 @@
 use croquetscores_domain::tournaments::value_objects::pair_name::{pair_members, pair_name};
 use cucumber::{World, given, then, when};
 
-#[path = "../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
-#[path = "../../support/lookup.rs"]
-#[allow(
-    dead_code,
-    reason = "the players read back are checked with `expect_found` and `expect_looked_for` alone"
-)]
-mod lookup;
+use crate::support::lookup;
 use lookup::Lookup;
 
 /// The names the scenario gave a pair, the name made of them, and the players read back from it.
@@ -166,16 +160,9 @@ fn the_name_is_not_a_pairs(world: &mut PairNames) {
     );
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        PairNames::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/value_objects/pair_name.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `pair_name.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<PairNames>(
+        "specs/domain/tournaments/value_objects/pair_name.feature",
+    )
 }

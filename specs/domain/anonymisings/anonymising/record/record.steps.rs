@@ -1,12 +1,7 @@
 //! The steps of recording an anonymising, carried out against
 //! `src/crates/domain/src/anonymisings/anonymising.rs`. Not a harness of cargo's: cucumber reads
 //! the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#[path = "../../../support/aggregate_steps.rs"]
-#[expect(
-    dead_code,
-    reason = "nothing is asked of an anonymising once it is recorded, so what asks goes unused"
-)]
-mod aggregate_steps;
+use crate::support::aggregate_steps;
 use std::str::FromStr;
 
 use croquetscores_domain::anonymisings::anonymising::{
@@ -351,18 +346,9 @@ fn the_anonymisings_second_player_is(world: &mut Anonymisings, player: String) {
     );
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    let features = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/anonymisings/anonymising/record"
-    );
-    futures::executor::block_on(
-        Anonymisings::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(features),
-    );
+/// What the runner carries out of these steps: every feature in its folder.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Anonymisings>("specs/domain/anonymisings/anonymising/record")
 }
 
 /// Chooses the commentary `id` to have the name taken out of it.

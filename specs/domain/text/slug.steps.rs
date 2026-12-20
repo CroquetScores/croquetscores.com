@@ -89,12 +89,7 @@ fn a_slug_is_made_with_the_character_between_two_letters(world: &mut Slugs, code
     world.made = Some(Slug::from_name(&format!("a{character}b")));
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Slugs::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/text/slug.feature"
-    )));
+/// What the runner carries out of these steps: `slug.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Slugs>("specs/domain/text/slug.feature")
 }

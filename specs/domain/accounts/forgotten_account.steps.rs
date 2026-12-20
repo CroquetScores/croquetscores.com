@@ -130,12 +130,7 @@ fn the_label_is_a_label(world: &mut Accounts) {
     assert!(ApiKeyLabel::new(&forgotten_api_key_label_of(world.account())).is_ok());
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Accounts::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/accounts/forgotten_account.feature"
-    )));
+/// What the runner carries out of these steps: `forgotten_account.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Accounts>("specs/domain/accounts/forgotten_account.feature")
 }

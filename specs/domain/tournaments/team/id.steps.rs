@@ -1,11 +1,10 @@
 //! The steps of `team/id.feature`, carried out against
 //! `src/crates/domain/src/tournaments/team/id.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#[path = "../../support/id_steps.rs"]
-mod id_steps;
+use crate::support::id_steps;
 
 use croquetscores_domain::tournaments::team::TeamId;
-use cucumber::{World, given};
+use cucumber::given;
 
 id_steps::id_steps!(TeamId);
 
@@ -15,12 +14,7 @@ id_steps::id_steps!(TeamId);
 #[given("the team kind of id")]
 fn the_kind_of_id(_world: &mut Ids) {}
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Ids::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/team/id.feature"
-    )));
+/// What the runner carries out of these steps: `id.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Ids>("specs/domain/tournaments/team/id.feature")
 }

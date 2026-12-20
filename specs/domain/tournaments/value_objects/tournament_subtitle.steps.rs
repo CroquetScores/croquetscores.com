@@ -10,20 +10,13 @@ use cucumber::gherkin::Step;
 use cucumber::{World, given, then, when};
 use unicode_normalization::UnicodeNormalization;
 
-#[path = "../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
-#[path = "../../support/doc_string_as_written.rs"]
-mod doc_string_as_written;
+use crate::support::doc_string_as_written;
 use doc_string_as_written::as_written;
 
-#[path = "../../support/value_objects_made.rs"]
-#[allow(
-    dead_code,
-    reason = "each value object's steps use only the checks its feature asks for"
-)]
-mod value_objects_made;
+use crate::support::value_objects_made;
 use value_objects_made::{assert_refused_for_unshown, expect_made};
 
 type Made = Result<Option<TournamentSubtitle>, ValidationError<TournamentSubtitleCode>>;
@@ -195,16 +188,9 @@ fn it_is_refused_for_breaking(world: &mut Subtitles, code: String) {
     assert_refused_for_unshown(world.made(), &code);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        Subtitles::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/value_objects/tournament_subtitle.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `tournament_subtitle.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Subtitles>(
+        "specs/domain/tournaments/value_objects/tournament_subtitle.feature",
+    )
 }

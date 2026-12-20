@@ -10,12 +10,7 @@ use croquetscores_domain::tournaments::competition::value_objects::scoring_fract
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
 
-#[path = "../../../support/lookup.rs"]
-#[allow(
-    dead_code,
-    reason = "each world that includes it uses only some of its methods"
-)]
-mod lookup;
+use crate::support::lookup;
 use lookup::Lookup;
 
 type Made = Result<ScoringFraction, ValidationError<ScoringFractionCode>>;
@@ -182,12 +177,9 @@ fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Worlds::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/competition/value_objects/scoring_fraction.feature"
-    )));
+/// What the runner carries out of these steps: `scoring_fraction.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Worlds>(
+        "specs/domain/tournaments/competition/value_objects/scoring_fraction.feature",
+    )
 }

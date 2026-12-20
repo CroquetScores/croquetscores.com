@@ -224,12 +224,7 @@ fn the_first_read_only_date_is_before_the_other(world: &mut Moments) {
     assert!(world.date() < world.another_date());
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Moments::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/read_only_date.feature"
-    )));
+/// What the runner carries out of these steps: `read_only_date.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Moments>("specs/domain/read_only_date.feature")
 }

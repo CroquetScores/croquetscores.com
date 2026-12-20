@@ -5,8 +5,7 @@ use croquetscores_domain::accounts::value_objects::password::{Password, Password
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 
-#[path = "../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
 type Made = Result<Password, ValidationError<PasswordCode>>;
@@ -153,16 +152,7 @@ fn it_is_refused_for_breaking(world: &mut Passwords, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        Passwords::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/accounts/value_objects/password.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `password.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Passwords>("specs/domain/accounts/value_objects/password.feature")
 }
