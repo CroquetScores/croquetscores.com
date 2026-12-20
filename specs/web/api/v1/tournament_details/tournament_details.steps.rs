@@ -5,6 +5,7 @@ use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Value, json};
 
+use crate::api_site_tournament_at_address_tournament_at_address::Changes;
 use crate::api_v1_api_of_apps::{answered, told};
 use crate::api_v1_permissions_permissions::bare;
 use crate::support::world::WebWorld;
@@ -43,6 +44,16 @@ async fn the_tournament_is_moved_to_the_region(
 ) {
     let path = address_of(world, &name);
     let change = json!({ "country": country, "region": region });
+    told(world, Method::PATCH, &path, Some(change)).await;
+}
+
+// What the scenario said is to change, and nothing more, as an app sends it. The steps that say it
+// are the website's own interface's (`tournament_at_address.steps.rs`), which say a change the same
+// way.
+#[when(expr = "the change is sent to the tournament {string}")]
+async fn the_change_is_sent_to_the_tournament(world: &mut WebWorld, name: String) {
+    let path = address_of(world, &name);
+    let change = Value::Object(world.kept_mut::<Changes>().0.clone());
     told(world, Method::PATCH, &path, Some(change)).await;
 }
 

@@ -3,9 +3,11 @@ Feature: A tournament found by its address, through the website's own interface
 
   The admin finds a tournament, its competitions and its teams by the address
   they are at, as "2026/ac/spring-open", and asks for each as the page that
-  shows it, or as the form that changes it. A tournament that has moved, as
-  one does when its year or its sport is changed, is still found at the address
-  it had, and says where it is now.
+  shows it, or as the form that changes it begins. It does not change one
+  here: the form is sent to the interface for apps, which finds a tournament
+  by its id. A tournament that has moved, as one does when its year or its
+  sport is changed, is still found at the address it had, and says where it
+  is now.
 
   Each is asked of the website's own interface, which knows the reader by the
   session their browser holds and by nothing else: a key does not stand in for
@@ -97,107 +99,32 @@ Feature: A tournament found by its address, through the website's own interface
       When the form to change the tournament at "2026/ac/spring-open" is asked for
       Then the website says the reader is not signed in
 
-  Rule: A manager changes a tournament
+  Rule: A tournament is not changed here
 
-    Everything it is is said again, so the form sends it whole; what the
-    answer says is where it is found afterwards. A change that alters nothing
-    is accepted and recorded as nothing.
+    A tournament is changed through the interface for apps, named by its id
+    (`tournament_details.feature`), and the admin's Edit page sends its form
+    there. A second way to make the same change would be a second thing to
+    hold to the same rules, so the form's address only says what the form
+    begins as.
 
-    Scenario: A tournament's name is changed
+    Scenario: A change sent to a tournament's address is answered as an address nothing is at
       Given the caller is signed in as "organiser@example.com"
       And the change is to the name "Spring Masters"
       When the tournament at "2026/ac/spring-open" is changed
-      And the form to change the tournament at "2026/ac/spring-open" is asked for
-      Then the website says the name is "Spring Masters"
+      Then the website says nothing is at that address
 
-    Scenario: A tournament that is changed is answered with where it is found
+    Scenario: A change sent to a tournament's address changes nothing
       Given the caller is signed in as "organiser@example.com"
       And the change is to the name "Spring Masters"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website says the address is "2026/ac/spring-open"
-
-    Scenario: A tournament moved to another sport is found at its new address
-      Given the caller is signed in as "organiser@example.com"
-      And the change is to the sport "gc"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website says the address is "2026/gc/spring-open"
+      And the tournament at "2026/ac/spring-open" is changed
+      When the form to change the tournament at "2026/ac/spring-open" is asked for
+      Then the website says the name is "Spring Open"
 
     Scenario: A tournament that has moved is still found at the address it had
       Given the caller is signed in as "organiser@example.com"
-      And the change is to the sport "gc"
-      And the tournament at "2026/ac/spring-open" is changed
+      And the tournament "Spring Open" is moved to the sport "gc"
       When the form to change the tournament at "2026/ac/spring-open" is asked for
       Then the website says the address is "2026/gc/spring-open"
-
-    Scenario: A tournament moved to another year is found at its new address
-      Given the caller is signed in as "organiser@example.com"
-      And the change is to the starting day "2027-03-01"
-      And the change is to the finishing day "2027-03-02"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website says the address is "2027/ac/spring-open"
-
-    Scenario: A change that alters nothing is accepted
-      Given the caller is signed in as "organiser@example.com"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website says the address is "2026/ac/spring-open"
-
-    Scenario: A tournament with no name is refused
-      Given the caller is signed in as "organiser@example.com"
-      And the change is to the name ""
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website names the broken rule "TournamentName.Missing"
-
-    Scenario: A refused change leaves the tournament as it was
-      Given the caller is signed in as "organiser@example.com"
-      And the change is to the name ""
-      And the tournament at "2026/ac/spring-open" is changed
-      When the form to change the tournament at "2026/ac/spring-open" is asked for
-      Then the website says the name is "Spring Open"
-
-    Scenario: A scorer may not change it
-      Given the caller is signed in as "scorer@example.com"
-      And the change is to the name "Spring Masters"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website refuses it with "Tournament.NotAManager"
-
-    Scenario: A reader with no part in it may not change it
-      Given the caller is signed in as "reader@example.com"
-      And the change is to the name "Spring Masters"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website refuses it with "Tournament.NotAManager"
-
-    Scenario: A refusal for want of being a manager changes nothing
-      Given the caller is signed in as "reader@example.com"
-      And the change is to the name "Spring Masters"
-      And the tournament at "2026/ac/spring-open" is changed
-      And the caller is signed in as "organiser@example.com"
-      When the form to change the tournament at "2026/ac/spring-open" is asked for
-      Then the website says the name is "Spring Open"
-
-    Scenario: An archived tournament may not be changed
-      Given "organiser@example.com" has archived the tournament "Spring Open"
-      And the caller is signed in as "organiser@example.com"
-      And the change is to the name "Spring Masters"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website refuses it with "Tournament.Archived"
-
-    Scenario: An address with no tournament is refused
-      Given the caller is signed in as "organiser@example.com"
-      And the change is to the name "Spring Masters"
-      When the tournament at "2026/ac/nothing-here" is changed
-      Then the website refuses it with "UpdateTournament.NoSuchTournament"
-
-    Scenario: A reader who is not signed in is told so
-      Given the change is to the name "Spring Masters"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website says the reader is not signed in
-
-    Scenario: A key does not stand in for the session
-      Given "organiser@example.com" has made a key that may read and write
-      And the caller sends that key
-      And the change is to the name "Spring Masters"
-      When the tournament at "2026/ac/spring-open" is changed
-      Then the website says the reader is not signed in
 
   Rule: A manager or a scorer asks for a tournament as its page shows it
 
@@ -246,8 +173,7 @@ Feature: A tournament found by its address, through the website's own interface
 
     Scenario: A tournament that has moved is still found at the address it had
       Given the caller is signed in as "organiser@example.com"
-      And the change is to the sport "gc"
-      And the tournament at "2026/ac/spring-open" is changed
+      And the tournament "Spring Open" is moved to the sport "gc"
       When the page of the tournament at "2026/ac/spring-open" is asked for
       Then the website says the address is "2026/gc/spring-open"
 
@@ -324,8 +250,7 @@ Feature: A tournament found by its address, through the website's own interface
 
     Scenario: A tournament that has moved is found at the address it had
       Given the caller is signed in as "organiser@example.com"
-      And the change is to the sport "gc"
-      And the tournament at "2026/ac/spring-open" is changed
+      And the tournament "Spring Open" is moved to the sport "gc"
       And the caller is signed in as "admin@example.com"
       When the events of the tournament at "2026/ac/spring-open" are asked for
       Then the website says the name is "Spring Open"
@@ -560,7 +485,8 @@ Feature: A tournament found by its address, through the website's own interface
     no tournament is, to its own managers and to an administrator as to anybody,
     so that whoever asks croquetscores.com whether a tournament is there is not
     told of one on try.croquetscores.com, and then set to change that one
-    believing it is the real one.
+    believing it is the real one. A change names a tournament by its id, which
+    no tournament of another website has, so it cannot be mistaken in this way.
 
     Background:
       Given "organiser@example.com" has created the tournament "Practice Open" on the website "try.croquetscores.com"
@@ -569,20 +495,6 @@ Feature: A tournament found by its address, through the website's own interface
       Given the caller is signed in as "organiser@example.com"
       When the form to change the tournament at "2026/ac/practice-open" is asked for
       Then the website refuses it with "UpdateTournament.NoSuchTournament"
-
-    Scenario: A change to it is refused on another website
-      Given the caller is signed in as "organiser@example.com"
-      And the change is to the name "Practice Masters"
-      When the tournament at "2026/ac/practice-open" is changed
-      Then the website refuses it with "UpdateTournament.NoSuchTournament"
-
-    Scenario: A change refused on another website changes nothing
-      Given the caller is signed in as "organiser@example.com"
-      And the change is to the name "Practice Masters"
-      And the tournament at "2026/ac/practice-open" is changed
-      And a site served as "try.croquetscores.com"
-      When the form to change the tournament at "2026/ac/practice-open" is asked for
-      Then the website says the name is "Practice Open"
 
     Scenario: Its page is refused on another website
       Given the caller is signed in as "organiser@example.com"

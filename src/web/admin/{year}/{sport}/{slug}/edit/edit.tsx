@@ -6,11 +6,14 @@ import {
   TournamentForm,
 } from "../../../../tournaments/TournamentForm.js";
 import { say } from "../../../../words.js";
-import { refusalOf } from "../../../../api.js";
+import { idInAddress, refusalOf } from "../../../../api.js";
 import { RefusedPage } from "../RefusedPage.js";
 
 // Where a manager changes a tournament (edit.feature): the form every
-// tournament is created and changed with, beginning as the tournament is.
+// tournament is created and changed with, beginning as the tournament is. It
+// begins from the website's own interface, which says everything the form
+// asks, and is sent to the interface for apps, which changes a tournament for
+// whoever is signed in as it does for a key (tournament_details.feature).
 
 interface Props {
   /** Where the tournament was asked for, as "2026/ac/spring-open". */
@@ -20,7 +23,7 @@ interface Props {
 type Asked =
   | { readonly is: "asking" }
   | { readonly is: "refused"; readonly code: string }
-  | { readonly is: "found"; readonly tournament: Begins };
+  | { readonly is: "found"; readonly id: string; readonly tournament: Begins };
 
 export const EditTournament = ({ address }: Props): React.JSX.Element => {
   const [asked, setAsked] = useState<Asked>({ is: "asking" });
@@ -34,6 +37,7 @@ export const EditTournament = ({ address }: Props): React.JSX.Element => {
           return;
         }
         const answer = (await response.json()) as Begins & {
+          id: string;
           address?: string;
         };
         // An address the tournament has moved on from sends the reader to
@@ -42,7 +46,7 @@ export const EditTournament = ({ address }: Props): React.JSX.Element => {
           go(`/admin/${answer.address}/edit`, "replace");
           return;
         }
-        setAsked({ is: "found", tournament: answer });
+        setAsked({ is: "found", id: answer.id, tournament: answer });
       })
       .catch(() => {
         setAsked({ is: "refused", code: "Unknown" });
@@ -69,13 +73,17 @@ export const EditTournament = ({ address }: Props): React.JSX.Element => {
       hover={say("admin.hover.dialog.tournament.edit")}
       begins={asked.tournament}
       send={(said) =>
-        fetch(at, {
-          method: "PUT",
+        fetch(`/api/v1/tournaments/${idInAddress(asked.id)}`, {
+          method: "PATCH",
           headers: {
             accept: "application/json",
             "content-type": "application/json",
           },
-          body: JSON.stringify(said),
+          // The interface for apps keeps what a change leaves out, and the
+          // form leaves out level tests where the format draws none. Said as
+          // nothing, so that a tournament moved to such a format draws none,
+          // rather than keeping what it drew before.
+          body: JSON.stringify({ levelTestsDrawn: null, ...said }),
         })
       }
     />
