@@ -2,10 +2,8 @@
 //! comment, carried out against `src/crates/domain/src/tournaments/commentary.rs`. Not a harness
 //! of cargo's: cucumber reads the features and calls these, and there are no tests besides (`AI.md`
 //! section 1).
-#[path = "../../support/aggregate_features.rs"]
-mod aggregate_features;
-#[path = "../../support/aggregate_steps.rs"]
-mod aggregate_steps;
+use crate::support::aggregate_features;
+use crate::support::aggregate_steps;
 use std::str::FromStr;
 
 use croquetscores_domain::accounts::account::AccountId;
@@ -1054,22 +1052,11 @@ fn it_is_not_refused(world: &mut Commentaries) {
     assert_eq!(world.scenario.refusal, None);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. The features run are the
-    // aggregate's, as `aggregate_features` chooses them.
-    let features = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/commentary"
-    );
-    futures::executor::block_on(
-        Commentaries::cucumber()
-            .fail_on_skipped()
-            .filter_run_and_exit(features, |feature, _, _| {
-                feature
-                    .path
-                    .as_deref()
-                    .is_some_and(|path| aggregate_features::is_the_aggregates(path, file!()))
-            }),
-    );
+/// What the runner carries out of these steps: the aggregate's features, as
+/// `aggregate_features` chooses them among those of its folder.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::aggregate::<Commentaries>(
+        "specs/domain/tournaments/commentary",
+        |path| aggregate_features::is_the_aggregates(path, file!()),
+    )
 }

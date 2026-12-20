@@ -7,8 +7,7 @@
 //! the scenario as a whole. Each family of steps is a module under `support/`, as the competition
 //! is told what it is, its players, byes, knockouts and games, the players made on their own, and
 //! what it recorded.
-#[path = "../../support/aggregate_features.rs"]
-mod aggregate_features;
+use crate::support::aggregate_features;
 #[path = "support/byes.rs"]
 mod byes;
 #[path = "support/competition_types.rs"]
@@ -507,22 +506,11 @@ fn it_is_not_refused(world: &mut Competitions) {
     assert_eq!(world.refusal, None);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. The features run are the
-    // aggregate's, as `aggregate_features` chooses them.
-    let features = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/competition"
-    );
-    futures::executor::block_on(
-        Competitions::cucumber()
-            .fail_on_skipped()
-            .filter_run_and_exit(features, |feature, _, _| {
-                feature
-                    .path
-                    .as_deref()
-                    .is_some_and(|path| aggregate_features::is_the_aggregates(path, file!()))
-            }),
-    );
+/// What the runner carries out of these steps: the aggregate's features, as
+/// `aggregate_features` chooses them among those of its folder.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::aggregate::<Competitions>(
+        "specs/domain/tournaments/competition",
+        |path| aggregate_features::is_the_aggregates(path, file!()),
+    )
 }

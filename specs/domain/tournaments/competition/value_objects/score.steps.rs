@@ -9,8 +9,7 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 
-#[path = "../../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
 type Made = Result<Score, ValidationError<ScoreCode>>;
@@ -191,12 +190,9 @@ fn it_is_refused_for_breaking(world: &mut Worlds, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Worlds::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/competition/value_objects/score.feature"
-    )));
+/// What the runner carries out of these steps: `score.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Worlds>(
+        "specs/domain/tournaments/competition/value_objects/score.feature",
+    )
 }

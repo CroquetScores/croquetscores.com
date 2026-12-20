@@ -6,8 +6,7 @@ use croquetscores_domain::tournaments::value_objects::flag::Flag;
 use croquetscores_domain::tournaments::value_objects::region::Region;
 use cucumber::{World, given, then, when};
 
-#[path = "../../support/in_order.rs"]
-mod in_order;
+use crate::support::in_order;
 use in_order::at;
 
 /// The flags and regions the scenario gave, the countries made of them, and what it found and
@@ -355,16 +354,9 @@ fn it_is_refused_for_breaking(world: &mut CountriesMade, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        CountriesMade::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/value_objects/country.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `country.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<CountriesMade>(
+        "specs/domain/tournaments/value_objects/country.feature",
+    )
 }

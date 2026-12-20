@@ -6,12 +6,7 @@ use std::str::FromStr;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use cucumber::{World, then, when};
 
-#[path = "../../support/lookup.rs"]
-#[allow(
-    dead_code,
-    reason = "each world that includes it uses only some of its methods"
-)]
-mod lookup;
+use crate::support::lookup;
 use lookup::Lookup;
 
 /// The roles the scenario listed, and what it read back as a role: nothing read yet, nothing that
@@ -84,12 +79,7 @@ fn it_is_not_a_role(world: &mut Roles) {
     assert!(world.read.expect_looked_for("nothing was read").is_none());
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Roles::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/accounts/value_objects/role.feature"
-    )));
+/// What the runner carries out of these steps: `role.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Roles>("specs/domain/accounts/value_objects/role.feature")
 }

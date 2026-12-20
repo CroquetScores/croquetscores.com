@@ -6,8 +6,7 @@ use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
 use croquetscores_domain::tournaments::value_objects::website::Site;
 use cucumber::{World, given, then, when};
 
-#[path = "../../support/offered_on_sites.rs"]
-mod offered_on_sites;
+use crate::support::offered_on_sites;
 use offered_on_sites::{assert_offered_at, site_called};
 
 /// The site the scenario named, and the sports found to be offered on it.
@@ -153,16 +152,9 @@ fn there_are_no_more_sports(world: &mut SportsOffered) {
     assert_eq!(world.offered.len(), world.named);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        SportsOffered::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/value_objects/sports.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `sports.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<SportsOffered>(
+        "specs/domain/tournaments/value_objects/sports.feature",
+    )
 }

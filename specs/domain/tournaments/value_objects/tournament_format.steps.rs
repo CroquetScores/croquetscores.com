@@ -10,12 +10,7 @@ use croquetscores_domain::tournaments::value_objects::tournament_format::{
 use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, given, then, when};
 
-#[path = "../../support/value_objects_made.rs"]
-#[allow(
-    dead_code,
-    reason = "each value object's steps use only the checks its feature asks for"
-)]
-mod value_objects_made;
+use crate::support::value_objects_made;
 use value_objects_made::{assert_refused_for_unshown, expect_made};
 
 type Made = Result<TournamentFormat, ValidationError<TournamentFormatCode>>;
@@ -207,16 +202,9 @@ fn it_is_refused_for_breaking(world: &mut TournamentFormats, code: String) {
     assert_refused_for_unshown(world.made.as_ref().expect("nothing was made"), &code);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        TournamentFormats::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/value_objects/tournament_format.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `tournament_format.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<TournamentFormats>(
+        "specs/domain/tournaments/value_objects/tournament_format.feature",
+    )
 }

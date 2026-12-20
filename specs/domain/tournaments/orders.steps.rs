@@ -6,12 +6,7 @@ use croquetscores_domain::tournaments::orders::{
 };
 use cucumber::{World, given, then, when};
 
-#[path = "../support/lookup.rs"]
-#[allow(
-    dead_code,
-    reason = "each world that includes it uses only some of its methods"
-)]
-mod lookup;
+use crate::support::lookup;
 use lookup::Lookup;
 
 /// The orders of what is listed, and the order checked or given.
@@ -160,16 +155,7 @@ fn there_is_no_room_for_it(world: &mut Orderings) {
     );
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        Orderings::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/orders.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `orders.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Orderings>("specs/domain/tournaments/orders.feature")
 }

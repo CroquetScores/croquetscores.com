@@ -6,8 +6,7 @@ use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, given, then, when};
 use unicode_normalization::UnicodeNormalization;
 
-#[path = "../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
 type Made = Result<PersonName, ValidationError<PersonNameCode>>;
@@ -131,12 +130,7 @@ fn it_is_refused_for_breaking(world: &mut Names, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Names::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/accounts/value_objects/person_name.feature"
-    )));
+/// What the runner carries out of these steps: `person_name.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Names>("specs/domain/accounts/value_objects/person_name.feature")
 }

@@ -517,12 +517,7 @@ fn there_is_no_example_for_any_name_that_is_not_a_kind(world: &mut Events) {
     );
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Events::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/events"
-    )));
+/// What the runner carries out of these steps: every feature in its folder.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Events>("specs/domain/events")
 }

@@ -65,12 +65,7 @@ fn the_version_of_unicode_it_counts_by_is(_world: &mut Counting, version: String
     assert_eq!(format!("{major}.{minor}.{update}"), version);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Counting::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/text/characters_in.feature"
-    )));
+/// What the runner carries out of these steps: `characters_in.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Counting>("specs/domain/text/characters_in.feature")
 }

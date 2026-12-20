@@ -7,8 +7,7 @@ use croquetscores_domain::accounts::value_objects::api_key_scope::{ApiKeyScope, 
 use croquetscores_domain::validation::{Code, ValidationError};
 use cucumber::{World, then, when};
 
-#[path = "../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
 type Made = Result<ApiKeyScope, ValidationError<ApiKeyScopeCode>>;
@@ -127,12 +126,9 @@ fn it_is_refused_for_breaking(world: &mut Scopes, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Scopes::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/accounts/value_objects/api_key_scope.feature"
-    )));
+/// What the runner carries out of these steps: `api_key_scope.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Scopes>(
+        "specs/domain/accounts/value_objects/api_key_scope.feature",
+    )
 }

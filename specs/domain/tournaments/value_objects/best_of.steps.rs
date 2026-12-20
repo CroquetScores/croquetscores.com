@@ -5,12 +5,7 @@ use croquetscores_domain::tournaments::value_objects::best_of::{BestOf, BestOfCo
 use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, given, then, when};
 
-#[path = "../../support/value_objects_made.rs"]
-#[allow(
-    dead_code,
-    reason = "each value object's steps use only the checks its feature asks for"
-)]
-mod value_objects_made;
+use crate::support::value_objects_made;
 use value_objects_made::{assert_refused_for_debug, expect_made};
 
 type Made = Result<BestOf, ValidationError<BestOfCode>>;
@@ -87,12 +82,7 @@ fn it_is_refused_for_breaking(world: &mut BestOfs, code: String) {
     assert_refused_for_debug(world.made.as_ref().expect("no best-of was made"), &code);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(BestOfs::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/value_objects/best_of.feature"
-    )));
+/// What the runner carries out of these steps: `best_of.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<BestOfs>("specs/domain/tournaments/value_objects/best_of.feature")
 }

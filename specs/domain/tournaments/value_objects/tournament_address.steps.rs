@@ -256,16 +256,9 @@ fn it_is_refused_for_breaking(world: &mut TournamentAddresses, code: String) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        TournamentAddresses::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/value_objects/tournament_address.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `tournament_address.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<TournamentAddresses>(
+        "specs/domain/tournaments/value_objects/tournament_address.feature",
+    )
 }

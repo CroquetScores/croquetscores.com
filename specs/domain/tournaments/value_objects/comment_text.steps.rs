@@ -7,16 +7,10 @@ use croquetscores_domain::tournaments::value_objects::comment_text::{
 use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, then, when};
 
-#[path = "../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
-#[path = "../../support/value_objects_made.rs"]
-#[allow(
-    dead_code,
-    reason = "each value object's steps use only the checks its feature asks for"
-)]
-mod value_objects_made;
+use crate::support::value_objects_made;
 use value_objects_made::{assert_refused_for, expect_made};
 
 type Made = Result<CommentText, ValidationError<CommentTextCode>>;
@@ -105,12 +99,9 @@ fn it_is_refused_for_breaking(world: &mut Texts, code: String) {
     assert_refused_for(world.made(), &code);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Texts::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/value_objects/comment_text.feature"
-    )));
+/// What the runner carries out of these steps: `comment_text.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Texts>(
+        "specs/domain/tournaments/value_objects/comment_text.feature",
+    )
 }

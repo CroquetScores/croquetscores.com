@@ -201,16 +201,7 @@ fn the_last_is(world: &mut Searching, slug: String) {
     assert_eq!(listed_at(world, world.listed.len() - 1), slug);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(
-        Searching::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/domain/tournaments/free_slugs.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `free_slugs.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Searching>("specs/domain/tournaments/free_slugs.feature")
 }

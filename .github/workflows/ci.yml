@@ -90,7 +90,8 @@ jobs:
       - run: npm run test:tooling -- --parallel 2
 
   # Every feature of the site's but those of specs/web, in eight shards side by side. Each feature is a test target,
-  # a program of its own linked with all it uses, and building and running them is nearly all of
+  # a program of its own linked with all it uses, but for those of specs/domain, which are one target, domain
+  # (SETUP.md §8), and building and running them is nearly all of
   # the time it takes, so each shard builds only its own and runs them: every eighth target in
   # the order of their names, which interleaves the crates, so that each shard has a share of the
   # infrastructure's features over Postgres and of the web's in a browser. A shard that fails

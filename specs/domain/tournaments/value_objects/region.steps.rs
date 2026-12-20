@@ -6,16 +6,10 @@ use croquetscores_domain::validation::ValidationError;
 use cucumber::{World, then, when};
 use unicode_normalization::UnicodeNormalization;
 
-#[path = "../../support/unescape.rs"]
-mod unescape;
+use crate::support::unescape;
 use unescape::unescape;
 
-#[path = "../../support/value_objects_made.rs"]
-#[allow(
-    dead_code,
-    reason = "each value object's steps use only the checks its feature asks for"
-)]
-mod value_objects_made;
+use crate::support::value_objects_made;
 use value_objects_made::{assert_refused_for, expect_made};
 
 type Made = Result<Region, ValidationError<RegionCode>>;
@@ -139,12 +133,7 @@ fn it_is_refused_for_breaking(world: &mut Regions, code: String) {
     assert_refused_for(world.made.as_ref().expect("no region was made"), &code);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no
-    // definition, since a scenario that quietly did nothing would read as one
-    // that passed.
-    futures::executor::block_on(Regions::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/domain/tournaments/value_objects/region.feature"
-    )));
+/// What the runner carries out of these steps: `region.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Regions>("specs/domain/tournaments/value_objects/region.feature")
 }
