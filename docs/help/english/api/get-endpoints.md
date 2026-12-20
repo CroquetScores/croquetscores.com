@@ -113,6 +113,46 @@ Says the note's `title` and its `description`, which is left out where the note 
 
 Lists the scorers in the order they were made, each with `id` and `name`. The managers are not among them. A tournament that is not there is refused with `ScorersOfTournament.NoSuchTournament`.
 
+### A tournament's teams {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Lists a team tournament's teams in the tournament's order, the archived among them, each with `id`, `name`, `shortName`, `slug`, which is where its page is under the tournament's, `archived`, `inATest`, whether it plays in a test, since one that does cannot be archived, and `flag`, where the flag it flies is, left out where it flies none. A tournament that is not there is refused with `TeamsOfTournament.NoSuchTournament`.
+
+### A team's players {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Lists a team's players in the team's order, the archived among them, each with `id`, `name`, `archived`, `hasPlayed`, whether they have played a game, and `worldRankingName` and `worldRankingPlayerId` where they have them. The `team` is the part of the team's id after `team/`. A tournament that is not there is refused with `PlayersOfTeam.NoSuchTournament`.
+
+## What is the caller's own {#callers-own}
+
+These are answered for the key sent, a key made only to read included, or, with no key, for the person signed in to the website, and to nobody else: a request with neither is refused with `ApiKey.Missing`. An answer is for whoever asked, so it is never kept (`Cache-Control: no-store`).
+
+### The tournaments a caller looks after {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Lists the tournaments of the year asked for that the caller manages or scores, the latest to start first, those starting on the same day by name, and the archived after the rest. Each has `id`, `name`, `starts`, `finishes`, `address`, which is where the site shows it, `archived`, `country`, `region`, left out where it has none, `worldRankings`, `national`, `international` and `part`, which is `manager`, `scorer` or `rankingOfficer`. Beside them, `administrator` says whether the caller is an administrator. An administrator is told of every tournament of the website, and a world ranking officer of every tournament of the sport they look after. A key is told what its account would be, and a key made for one tournament of that one alone. A year that is not four figures, or is not sent, is refused with `400` and `MyTournaments.YearUnreadable`.
+
+`GET /api/v1/my/tournament-years`
+
+Lists, as `years`, the years the caller has a tournament in, the latest first, each once.
+
+### The names a form suggests {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+List, as `names`, the names of the website's tournaments, and of its competitions, so that a form can suggest one as a name is typed. Every name is answered, whoever looks after what has it: matching them to what is typed is the app's. A key made for one tournament is refused for another's competition names with `ApiKey.LimitedToAnotherTournament`.
+
+## Whether Advantage Golf Croquet is offered {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Answers `offered`, `true` or `false`: whether the site asked takes a competition played as Advantage Golf Croquet. A competition that says it is Advantage is refused with `Advantage.NotOffered` where it is not. It needs no key, and is never kept, since the answer can change.
+
 ## Tournaments that changed year {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

@@ -26,7 +26,7 @@ Was jede Adresse antwortet, steht in den [GET-Endpunkten](get-endpoints.md), und
 
 ## Schlüssel {#keys}
 
-Lesen ist für alle da: Eine Anfrage ohne Schlüssel wird beantwortet wie eine mit Schlüssel, außer bei den Notizen und Ergebniserfassern eines Turniers, die nur seine Verantwortlichen lesen dürfen (siehe [was nur Verantwortliche lesen](get-endpoints.md#managers-only)). Ein Schlüssel sagt, auf wessen Kontingent eine Anfrage angerechnet wird und was der Aufrufer über das Lesen hinaus darf.
+Lesen darf jeder: Eine Anfrage ohne Schlüssel wird beantwortet wie eine mit Schlüssel, außer bei dem, was nur die Verantwortlichen eines Turniers lesen dürfen, seinen Notizen, Ergebniserfassern und Teams (siehe [was nur Verantwortliche lesen](get-endpoints.md#managers-only)), und bei dem, was dem Aufrufer selbst gehört, etwa den Turnieren, die er betreut, wofür ein Schlüssel oder eine Anmeldung nötig ist (siehe [was dem Aufrufer gehört](get-endpoints.md#callers-own)). Ein Schlüssel sagt, auf wessen Kontingent eine Anfrage angerechnet wird und was der Aufrufer über das Lesen hinaus darf.
 
 Ein Schlüssel wird zum Lesen oder zum Lesen und Schreiben erstellt. Ein Schlüssel, der schreibt, darf in einem Turnier, was das Konto darf, für das er erstellt wurde, und das ist für einen Verantwortlichen mehr als für einen Ergebniserfasser (siehe [wer schreiben darf](post-endpoints.md#who-may-write)); außerdem kann ein Schlüssel auf ein Turnier beschränkt werden.
 

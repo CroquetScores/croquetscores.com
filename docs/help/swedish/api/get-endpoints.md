@@ -113,6 +113,46 @@ Säger anteckningens `title` och dess `description`, som utelämnas där anteckn
 
 Listar resultatförarna i den ordning de lades till, var och en med `id` och `name`. Arrangörerna är inte bland dem. En turnering som inte finns avvisas med `ScorersOfTournament.NoSuchTournament`.
 
+### En turnerings lag {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Listar en lagturnerings lag i turneringens ordning, de arkiverade medräknade, vart och ett med `id`, `name`, `shortName`, `slug`, som är var dess sida ligger under turneringens, `archived`, `inATest`, om det spelar i en landskamp, eftersom ett lag som gör det inte kan arkiveras, och `flag`, var flaggan det för finns, utelämnad där det inte för någon. En turnering som inte finns avvisas med `TeamsOfTournament.NoSuchTournament`.
+
+### Ett lags spelare {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Listar ett lags spelare i lagets ordning, de arkiverade medräknade, var och en med `id`, `name`, `archived`, `hasPlayed`, om spelaren har spelat något parti, och `worldRankingName` och `worldRankingPlayerId` där spelaren har dem. `team` är den del av lagets id som står efter `team/`. En turnering som inte finns avvisas med `PlayersOfTeam.NoSuchTournament`.
+
+## Det som är den frågandes eget {#callers-own}
+
+De här besvaras för den nyckel som skickas, även en som bara skapats för att läsa, eller, utan nyckel, för den som är inloggad på webbplatsen, och för ingen annan: en förfrågan med ingetdera avvisas med `ApiKey.Missing`. Ett svar gäller den som frågade och sparas därför aldrig (`Cache-Control: no-store`).
+
+### De turneringar den som frågar sköter {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Listar de turneringar under det efterfrågade året som den som frågar arrangerar eller för resultat i, den som börjar senast först, de som börjar samma dag efter namn och de arkiverade efter resten. Var och en har `id`, `name`, `starts`, `finishes`, `address`, som är där webbplatsen visar den, `archived`, `country`, `region`, utelämnad där den saknar en, `worldRankings`, `national`, `international` och `part`, som är `manager`, `scorer` eller `rankingOfficer`. Bredvid dem säger `administrator` om den som frågar är administratör. En administratör får veta varje turnering på webbplatsen, och en världsrankingansvarig varje turnering i den sport den sköter. En nyckel får veta det dess konto skulle få veta, och en nyckel för en turnering bara den. Ett år som inte är fyra siffror, eller som inte skickas, avvisas med `400` och `MyTournaments.YearUnreadable`.
+
+`GET /api/v1/my/tournament-years`
+
+Listar, som `years`, de år den som frågar har någon turnering i, det senaste först, vart och ett en gång.
+
+### De namn ett formulär föreslår {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+Listar, som `names`, namnen på webbplatsens turneringar och på dess tävlingar, så att ett formulär kan föreslå ett medan man skriver. Varje namn besvaras, vem som än sköter det som bär det: att matcha dem mot det som skrivs är appens sak. En nyckel för en turnering avvisas för en annans tävlingsnamn med `ApiKey.LimitedToAnotherTournament`.
+
+## Om Advantage Golf Croquet erbjuds {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Svarar `offered`, `true` eller `false`: om den tillfrågade webbplatsen tar emot en tävling som spelas som Advantage Golf Croquet. En tävling som säger att den är Advantage avvisas med `Advantage.NotOffered` där det inte erbjuds. Ingen nyckel behövs, och svaret sparas aldrig, eftersom det kan ändras.
+
 ## Turneringar som bytt år {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

@@ -101,6 +101,24 @@ Ein Block, ein Schweizer System und ein K.-o.-System können auch nehmen, wie si
 
 Ein Test ist das Match zwischen zwei Teams eines Teamturniers. Nimmt `firstTeam` und `secondTeam`, jeweils die ID eines Teams nach `team/`, `starts` und `finishes`, `expectedMatches`, `bestOf`, `group` und dieselben Regeln, die ein Wettbewerb nehmen kann. Antwortet mit `201` mit seiner `id`, die die eines Wettbewerbs ist.
 
+### Einen Test korrigieren {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Nimmt alles, was das Hinzufügen eines Tests nimmt, erneut gesagt, anstelle dessen, was der Test hatte. `test` ist der Teil seiner ID nach `competition/`. Die Teams eines Tests werden nicht mehr geändert, sobald er Spiele hat. Antwortet `204`.
+
+### Einen Wettbewerb ändern {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Nimmt, was das Hinzufügen eines Wettbewerbs seiner Art nimmt, `kind` eingeschlossen, erneut gesagt, anstelle dessen, was er hatte. Eine andere Art bekommt ein Wettbewerb dadurch nicht. Antwortet `204`.
+
+### Einen Wettbewerb zu einer anderen Art machen {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Nimmt, was das Hinzufügen eines Wettbewerbs der neuen Art nimmt, und macht ihn zu dieser Art, was nur bei einem Wettbewerb ohne Spiele geht. Ein Wettbewerb, der mit seiner eigenen Art gesendet wird, wird mit `Tournament.CompetitionAlreadyThatKind` abgelehnt, einer mit Spielen mit `Tournament.CompetitionHasGames`. Antwortet `204`.
+
 ### Einen Wettbewerb verschieben, archivieren oder wiederherstellen {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@ Verschieben einen Spieler einen Platz nach oben oder unten, setzen ihn an einen 
 
 Jedes Freilos („Bye“) in einem Wettbewerb hat dieselbe ID, daher wird ein Freilos durch `order` unterschieden, eine ganze Zahl, die der Adresse als `?order=2` angehängt wird. Alles andere wird mit `Request.Invalid` abgelehnt.
 
+### Festlegen, was ein Spieler übernimmt {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Nimmt die sieben Werte, die ein Spieler in den Wettbewerb übernehmen kann: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` und `netSf`, jeden so, wie er getippt wurde, als Text. Alle sieben werden jedes Mal gesagt, und ein leer gelassener Wert übernimmt nichts. Jeder ist eine ganze Zahl ab 0, außer `netSf`, der unter 0 liegen darf. Ein Wert, der eine Regel verletzt, wird mit einem `code` abgelehnt, der mit `CarryForward.` beginnt, etwa `CarryForward.MatchWinsBelowZero` oder `CarryForward.GameWinsNotWhole`. Antwortet `204`.
+
 ## Die Spiele eines Wettbewerbs {#games}
 
 ### Ein Spiel hinzufügen {#add-game}
@@ -194,6 +218,12 @@ Verschieben das Ergebnis eines Tests einen Platz nach oben oder unten, archivier
 
 Fügt dem Turnier einen Spieler hinzu. Nimmt `name` und kann `representing`, `handicap`, `flag` und `worldRankingName` nehmen; was fehlt oder leer ist, bleibt ungesagt. Antwortet mit `201` mit der `id` des Spielers, die seine ganze ID ist, wie die GET-Endpunkte sie nennen. Ein Spieler ohne Namen oder mit dem Namen eines Spielers, der schon da ist, wird abgewiesen. Ein Spieler wird in einem Wettbewerb [angemeldet](#enter-player) mit dem Teil dieser `id` nach `tournament-player/`.
 
+### Einen Spieler korrigieren {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Nimmt, was das Hinzufügen eines Spielers nimmt, erneut gesagt, anstelle dessen, was der Spieler hatte, und kann `worldRankingPlayerId` nehmen, die ID des Weltranglistenspielers, der er ist. `player` ist der Teil seiner ID nach `tournament-player/`. Antwortet `204`.
+
 ### Einen Spieler verschieben, archivieren oder wiederherstellen {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@ Nimmt `name` und `shortName` und kann `flag` nehmen. Antwortet mit `201` mit der
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Nimmt `name` und kann `worldRankingName` nehmen. Antwortet mit `201` mit der `id` des Spielers.
+
+### Ein Team korrigieren {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Nimmt `name` und `shortName` und kann `flag` nehmen, anstelle dessen, was das Team hatte. `team` ist der Teil seiner ID nach `team/`. Antwortet `204`.
+
+### Den Spieler eines Teams korrigieren {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Nimmt `name` und kann `worldRankingName` und `worldRankingPlayerId` nehmen, anstelle dessen, was der Spieler hatte. `player` ist der Teil seiner ID nach `team-player/`. Antwortet `204`.
 
 ### Ein Team verschieben, archivieren oder wiederherstellen {#team-actions}
 

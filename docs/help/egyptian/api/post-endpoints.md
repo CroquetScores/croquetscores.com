@@ -101,6 +101,24 @@
 
 اللقاء هو المباراة بين فريقين في بطولة فرق. بياخد `firstTeam` و`secondTeam`، كل واحد id فريق بعد `team/`، و`starts` و`finishes` و`expectedMatches` و`bestOf` و`group` ونفس القواعد اللي المسابقة ممكن تاخدها. بيرد بـ `201` ومعاه `id` بتاعه، وهو id مسابقة.
 
+### تصحيح لقاء {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+بياخد كل اللي إضافة اللقاء بتاخده، متقال تاني، مكان اللي كان في اللقاء. الـ `test` هو الجزء من id بتاعه اللي بعد `competition/`. فرق اللقاء ماتتغيّرش أول ما يبقى فيه ألعاب. بيرد بـ `204`.
+
+### تغيير مسابقة {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+بياخد اللي إضافة مسابقة من نوعها بتاخده، ومعاه `kind` بتاعها، متقال تاني، مكان اللي كان فيها. ده مابيحوّلش المسابقة لنوع تاني. بيرد بـ `204`.
+
+### تحويل مسابقة لنوع تاني {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+بياخد اللي إضافة مسابقة من النوع الجديد بتاخده، ويحوّلها للنوع ده، وده مايحصلش غير لمسابقة مفيهاش ألعاب. المسابقة اللي بتتبعت بنوعها هي بتترفض بـ `Tournament.CompetitionAlreadyThatKind`، واللي فيها ألعاب بـ `Tournament.CompetitionHasGames`. بيرد بـ `204`.
+
 ### نقل مسابقة أو أرشفتها أو استرجاعها {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@
 
 كل bye في مسابقة له نفس الـ id، فالـ bye بيتميّز بـ `order`، رقم صحيح بيتضاف للعنوان زي `?order=2`. أي حاجة تانية بتتترفض بـ `Request.Invalid`.
 
+### اللي اللاعب بيرحّله {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+بياخد السبع أرقام اللي اللاعب ممكن يرحّلها للمسابقة: `matchWins` و`matchLosses` و`gameWins` و`gameLosses` و`hoopsFor` و`hoopsAgainst` و`netSf`، كل واحد زي ما اتكتب، كنص. السبعة بيتقالوا كل مرة، والرقم اللي بيتساب فاضي مابيرحّلش حاجة. كل واحد رقم صحيح من 0، إلا `netSf`، اللي ممكن يبقى تحت 0. الرقم اللي بيكسر قاعدة بيترفض بـ `code` بيبدأ بـ `CarryForward.`، زي `CarryForward.MatchWinsBelowZero` أو `CarryForward.GameWinsNotWhole`. بيرد بـ `204`.
+
 ## ألعاب المسابقة {#games}
 
 ### إضافة لعبة {#add-game}
@@ -194,6 +218,12 @@
 
 بيضيف لاعب للبطولة. بياخد `name`، وممكن ياخد `representing` و`handicap` و`flag` و`worldRankingName`؛ واللي ما اتبعتش أو فاضي بيفضل من غير ما يتقال. بيرد بـ `201` ومعاه `id` اللاعب، وهو الـ id بتاعه كله زي ما نقاط وصول GET بتقوله. اللاعب من غير اسم، أو باسم لاعب موجود أصلاً، بيترفض. اللاعب بيتسجّل في مسابقة [بالتسجيل](#enter-player) بالجزء من الـ `id` ده اللي بعد `tournament-player/`.
 
+### تصحيح لاعب {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+بياخد اللي إضافة اللاعب بتاخده، متقال تاني، مكان اللي كان عند اللاعب، وممكن ياخد `worldRankingPlayerId`، id لاعب التصنيف العالمي اللي هو هو. الـ `player` هو الجزء من id بتاعه اللي بعد `tournament-player/`. بيرد بـ `204`.
+
 ### نقل لاعب أو أرشفته أو استرجاعه {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 بياخد `name`، وممكن ياخد `worldRankingName`. بيرد بـ `201` ومعاه `id` اللاعب.
+
+### تصحيح فريق {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+بياخد `name` و`shortName`، وممكن ياخد `flag`، مكان اللي كان عند الفريق. الـ `team` هو الجزء من id بتاعه اللي بعد `team/`. بيرد بـ `204`.
+
+### تصحيح لاعب فريق {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+بياخد `name`، وممكن ياخد `worldRankingName` و`worldRankingPlayerId`، مكان اللي كان عند اللاعب. الـ `player` هو الجزء من id بتاعه اللي بعد `team-player/`. بيرد بـ `204`.
 
 ### نقل فريق أو أرشفته أو استرجاعه {#team-actions}
 

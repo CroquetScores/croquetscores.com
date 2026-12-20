@@ -26,7 +26,7 @@ Hva hver adresse svarer, står i [GET-endepunktene](get-endpoints.md), og hva hv
 
 ## Nøkler {#keys}
 
-Å lese er for alle: en forespørsel uten nøkkel besvares som en med nøkkel, unntatt en turnerings notater og poengførere, som bare lederne får lese (se [det bare ledere leser](get-endpoints.md#managers-only)). En nøkkel sier hvem sin kvote en forespørsel telles mot, og hva den som spør får gjøre utover å lese.
+Å lese er for alle: en forespørsel uten nøkkel besvares som en med nøkkel, unntatt det bare en turnerings ledere får lese, notatene, poengførerne og lagene dens (se [det bare ledere leser](get-endpoints.md#managers-only)), og det som er den som spør sitt eget, som turneringene den har ansvar for, som krever en nøkkel eller noen som er logget inn (se [det som er den som spør sitt eget](get-endpoints.md#callers-own)). En nøkkel sier hvem sin kvote en forespørsel telles mot, og hva den som spør får gjøre utover å lese.
 
 En nøkkel lages for å lese, eller for å lese og skrive. En nøkkel som skriver, kan i en turnering gjøre det kontoen den ble laget for kan gjøre, og det er mer for en leder enn for en poengfører (se [hvem som kan skrive](post-endpoints.md#who-may-write)); en nøkkel kan også begrenses til én turnering.
 

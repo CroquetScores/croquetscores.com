@@ -101,6 +101,24 @@ A block, a Swiss and a knockout may also take how they are played and counted: `
 
 A test is the match between two teams of a team tournament. Takes `firstTeam` and `secondTeam`, each a team's id after `team/`, `starts` and `finishes`, `expectedMatches`, `bestOf`, `group`, and the same rules as a competition may take. Answers `201` with its `id`, which is a competition's.
 
+### Correct a test {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Takes everything adding a test takes, said again, in place of what the test had. The `test` is the part of its id after `competition/`. A test's teams are not changed once it has games. Answers `204`.
+
+### Change a competition {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Takes what adding a competition of its kind takes, its `kind` among it, said again, in place of what it had. A competition is not made another kind by this. Answers `204`.
+
+### Make a competition another kind {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Takes what adding a competition of the new kind takes, and makes it that kind, which only a competition with no games can be made. A competition sent with its own kind is refused with `Tournament.CompetitionAlreadyThatKind`, and one with games with `Tournament.CompetitionHasGames`. Answers `204`.
+
 ### Move, archive or restore a competition {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@ Move a player a place up or down, put them in another place, withdraw them, reve
 
 Every bye in a competition has the same id, so a bye is told apart by `order`, a whole number added to the address as `?order=2`. Anything else is refused with `Request.Invalid`.
 
+### Say what a player carries forward {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Takes the seven counts a player may carry into the competition: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` and `netSf`, each as it was typed, as text. All seven are said each time, and a count left empty carries nothing. Each is a whole number from 0, but for `netSf`, which may be below 0. A count that breaks a rule is refused with a `code` beginning `CarryForward.`, such as `CarryForward.MatchWinsBelowZero` or `CarryForward.GameWinsNotWhole`. Answers `204`.
+
 ## A competition's games {#games}
 
 ### Add a game {#add-game}
@@ -194,6 +218,12 @@ Move a test's score a place up or down, archive a game or restore it, withdraw i
 
 Adds a player to the tournament. Takes `name`, and may take `representing`, `handicap`, `flag` and `worldRankingName`; one left out or empty is left unsaid. Answers `201` with the player's `id`, which is the whole of their id as the GET endpoints say it. A player with no name, or with the name of one already there, is refused. A player is entered in a competition by [entering them](#enter-player), by the part of this `id` after `tournament-player/`.
 
+### Correct a player {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Takes what adding a player takes, said again, in place of what the player had, and may take `worldRankingPlayerId`, the id of the world ranking player they are. The `player` is the part of their id after `tournament-player/`. Answers `204`.
+
 ### Move, archive or restore a player {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@ Takes `name` and `shortName`, and may take `flag`. Answers `201` with the team's
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Takes `name`, and may take `worldRankingName`. Answers `201` with the player's `id`.
+
+### Correct a team {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Takes `name` and `shortName`, and may take `flag`, in place of what the team had. The `team` is the part of its id after `team/`. Answers `204`.
+
+### Correct a team's player {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Takes `name`, and may take `worldRankingName` and `worldRankingPlayerId`, in place of what the player had. The `player` is the part of their id after `team-player/`. Answers `204`.
 
 ### Move, archive or restore a team {#team-actions}
 

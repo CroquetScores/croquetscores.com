@@ -113,6 +113,46 @@ Pasaka piezīmes `title` un tās `description`, ko izlaiž, ja piezīme neko nes
 
 Uzskaita rezultātu ievadītājus tādā secībā, kādā tie pievienoti, katru ar `id` un `name`. Pārvaldnieki nav viņu vidū. Turnīru, kura nav, noraida ar `ScorersOfTournament.NoSuchTournament`.
 
+### Turnīra komandas {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Uzskaita komandu turnīra komandas turnīra secībā, arī arhivētās, katru ar `id`, `name`, `shortName`, `slug`, kas ir vieta, kur tās lapa atrodas zem turnīra lapas, `archived`, `inATest`, vai tā spēlē testā, jo tādu nevar arhivēt, un `flag`, kur atrodas karogs, ar ko tā spēlē, ko izlaiž, ja tai tāda nav. Turnīru, kura nav, noraida ar `TeamsOfTournament.NoSuchTournament`.
+
+### Komandas spēlētāji {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Uzskaita komandas spēlētājus komandas secībā, arī arhivētos, katru ar `id`, `name`, `archived`, `hasPlayed`, vai spēlētājs ir spēlējis kādu partiju, un `worldRankingName` un `worldRankingPlayerId`, ja tādi ir. `team` ir komandas id daļa aiz `team/`. Turnīru, kura nav, noraida ar `PlayersOfTeam.NoSuchTournament`.
+
+## Kas pieder pašam izsaucējam {#callers-own}
+
+Uz šiem atbild nosūtītajai atslēgai, arī tādai, kas izveidota tikai lasīšanai, vai bez atslēgas tam, kas vietnē ir pieteicies, un nevienam citam: pieprasījumu bez abiem noraida ar `ApiKey.Missing`. Atbilde ir tam, kas jautāja, tāpēc to nekad neglabā (`Cache-Control: no-store`).
+
+### Turnīri, par kuriem rūpējas izsaucējs {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Uzskaita prasītā gada turnīrus, kurus izsaucējs pārvalda vai kuros ievada rezultātus, vispirms to, kas sākas vēlāk, tos, kas sākas tajā pašā dienā, pēc nosaukuma, un arhivētos pēc pārējiem. Katram ir `id`, `name`, `starts`, `finishes`, `address`, kas ir vieta, kur vietne to rāda, `archived`, `country`, `region`, ko izlaiž, ja tā nav, `worldRankings`, `national`, `international` un `part`, kas ir `manager`, `scorer` vai `rankingOfficer`. Blakus tiem `administrator` saka, vai izsaucējs ir administrators. Administratoram nosauc katru vietnes turnīru, un pasaules ranga atbildīgajam katru turnīru tajā sporta veidā, par kuru tas rūpējas. Atslēgai nosauc to, ko nosauktu tās kontam, un atslēgai, kas izveidota vienam turnīram, tikai to. Gadu, kas nav četri cipari vai netiek nosūtīts, noraida ar `400` un `MyTournaments.YearUnreadable`.
+
+`GET /api/v1/my/tournament-years`
+
+Uzskaita kā `years` gadus, kuros izsaucējam ir kāds turnīrs, jaunāko vispirms, katru vienreiz.
+
+### Nosaukumi, ko iesaka veidlapa {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+Uzskaita kā `names` vietnes turnīru un to sacensību nosaukumus, lai veidlapa varētu kādu ieteikt, kamēr tiek rakstīts. Atbild ar katru nosaukumu, lai kas arī rūpētos par to, kam tas ir: salīdzināt tos ar ierakstīto ir lietotnes darbs. Atslēgu, kas izveidota vienam turnīram, noraida cita turnīra sacensību nosaukumiem ar `ApiKey.LimitedToAnotherTournament`.
+
+## Vai tiek piedāvāts Advantage Golf Croquet {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Atbild ar `offered`, `true` vai `false`: vai jautātā vietne pieņem sacensības, ko spēlē kā Advantage Golf Croquet. Sacensības, kas saka, ka ir Advantage, noraida ar `Advantage.NotOffered`, kur tas netiek piedāvāts. Atslēga nav vajadzīga, un atbildi nekad neglabā, jo tā var mainīties.
+
 ## Turnīri, kas mainījuši gadu {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

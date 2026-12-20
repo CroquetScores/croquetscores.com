@@ -26,7 +26,7 @@ What each address answers is in [the GET endpoints](get-endpoints.md), and what 
 
 ## Keys {#keys}
 
-Reading is for anybody: a request with no key is answered as one with a key is, but for a tournament's notes and scorers, which only its managers may read (see [what only managers read](get-endpoints.md#managers-only)). A key says whose allowance a request is counted against, and what the caller may do beyond reading.
+Reading is for anybody: a request with no key is answered as one with a key is, but for what only a tournament's managers may read, its notes, scorers and teams (see [what only managers read](get-endpoints.md#managers-only)), and what is the caller's own, such as the tournaments they look after, which needs a key or somebody signed in (see [what is the caller's own](get-endpoints.md#callers-own)). A key says whose allowance a request is counted against, and what the caller may do beyond reading.
 
 A key is made to read, or to read and write. A key that writes may do what the account it was made for may do in a tournament, which is more for a manager than for a scorer (see [who may write](post-endpoints.md#who-may-write)), and a key may be limited to one tournament.
 

@@ -26,7 +26,7 @@ O que cada endereço responde está nos [endpoints GET](get-endpoints.md), e o q
 
 ## Chaves {#keys}
 
-Ler é para qualquer pessoa: uma requisição sem chave é respondida como uma com chave, exceto as notas e os anotadores de um torneio, que só os seus organizadores podem ler (veja [o que só os organizadores leem](get-endpoints.md#managers-only)). Uma chave diz contra a cota de quem a requisição é contada e o que quem chama pode fazer além de ler.
+Ler é para qualquer pessoa: uma requisição sem chave é respondida como uma com chave, exceto o que só os organizadores de um torneio podem ler, as suas notas, anotadores e equipes (veja [o que só os organizadores leem](get-endpoints.md#managers-only)), e o que é de quem chama, como os torneios de que cuida, que precisa de uma chave ou de alguém com sessão iniciada (veja [o que é de quem chama](get-endpoints.md#callers-own)). Uma chave diz contra a cota de quem a requisição é contada e o que quem chama pode fazer além de ler.
 
 Uma chave é criada para ler, ou para ler e escrever. Uma chave que escreve pode, em um torneio, fazer o que a conta para a qual foi criada pode fazer, o que é mais para um organizador do que para um anotador (veja [quem pode escrever](post-endpoints.md#who-may-write)); e uma chave pode ser limitada a um torneio.
 

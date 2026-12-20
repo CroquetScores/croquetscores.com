@@ -113,6 +113,46 @@ Dice el `title` de la nota y su `description`, que se omite cuando la nota no di
 
 Lista los anotadores en el orden en que se añadieron, cada uno con `id` y `name`. Los gestores no están entre ellos. Un torneo que no existe se rechaza con `ScorersOfTournament.NoSuchTournament`.
 
+### Los equipos de un torneo {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Lista los equipos de un torneo por equipos en el orden del torneo, incluidos los archivados, cada uno con `id`, `name`, `shortName`, `slug`, que es dónde está su página bajo la del torneo, `archived`, `inATest`, si juega en un test, ya que uno que juega no se puede archivar, y `flag`, dónde está la bandera que lleva, que se omite si no lleva ninguna. Un torneo que no existe se rechaza con `TeamsOfTournament.NoSuchTournament`.
+
+### Los jugadores de un equipo {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Lista los jugadores de un equipo en el orden del equipo, incluidos los archivados, cada uno con `id`, `name`, `archived`, `hasPlayed`, si ha jugado alguna partida, y `worldRankingName` y `worldRankingPlayerId` si los tiene. `team` es la parte del id del equipo después de `team/`. Un torneo que no existe se rechaza con `PlayersOfTeam.NoSuchTournament`.
+
+## Lo que es del propio solicitante {#callers-own}
+
+Estos se responden para la clave enviada, incluida una hecha solo para leer, o, sin clave, para la persona con la sesión iniciada en el sitio web, y para nadie más: una petición sin ninguna de las dos se rechaza con `ApiKey.Missing`. Una respuesta es para quien preguntó, así que nunca se guarda (`Cache-Control: no-store`).
+
+### Los torneos de los que se ocupa un solicitante {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Lista los torneos del año pedido que el solicitante gestiona o en los que anota, primero el que empieza más tarde, los que empiezan el mismo día por nombre y los archivados después del resto. Cada uno tiene `id`, `name`, `starts`, `finishes`, `address`, que es dónde lo muestra el sitio, `archived`, `country`, `region`, que se omite si no tiene, `worldRankings`, `national`, `international` y `part`, que es `manager`, `scorer` o `rankingOfficer`. Junto a ellos, `administrator` dice si el solicitante es administrador. A un administrador se le dice cada torneo del sitio web, y a un responsable del ranking mundial cada torneo del deporte del que se ocupa. A una clave se le dice lo que se le diría a su cuenta, y a una clave hecha para un torneo, solo ese. Un año que no son cuatro cifras, o que no se envía, se rechaza con `400` y `MyTournaments.YearUnreadable`.
+
+`GET /api/v1/my/tournament-years`
+
+Lista, como `years`, los años en que el solicitante tiene algún torneo, el más reciente primero, cada uno una vez.
+
+### Los nombres que sugiere un formulario {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+Listan, como `names`, los nombres de los torneos del sitio web y de sus competiciones, para que un formulario pueda sugerir uno mientras se escribe. Se responde cada nombre, sea quien sea quien se ocupa de lo que lo lleva: compararlos con lo escrito le toca a la aplicación. Una clave hecha para un torneo se rechaza para los nombres de competiciones de otro con `ApiKey.LimitedToAnotherTournament`.
+
+## Si se ofrece Advantage Golf Croquet {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Responde `offered`, `true` o `false`: si el sitio preguntado acepta una competición jugada como Advantage Golf Croquet. Una competición que dice ser Advantage se rechaza con `Advantage.NotOffered` donde no se ofrece. No necesita clave y nunca se guarda, porque la respuesta puede cambiar.
+
 ## Torneos que han cambiado de año {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`
