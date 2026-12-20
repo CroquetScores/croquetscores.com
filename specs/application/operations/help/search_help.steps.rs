@@ -435,15 +435,9 @@ fn failed_as_the_index_did(world: &mut SearchingHelp) {
     }
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(
-        SearchingHelp::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/application/operations/help/search_help.feature"
-            )),
-    );
+/// What the runner carries out of these steps: `search_help.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<SearchingHelp>(
+        "specs/application/operations/help/search_help.feature",
+    )
 }

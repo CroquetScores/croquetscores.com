@@ -21,6 +21,11 @@ Feature: The specs of a layer name nothing of the layers outside it
   gives each file of the infrastructure's a name of its own, so that a name the
   application's steps use always means one of theirs.
 
+  The rest of the application's features are carried out by the runner of the
+  application's own crate, specs/application/application.rs
+  (application.feature). It puts nothing behind them, so it is held as a file
+  of the application's steps is: it names nothing of the infrastructure.
+
   The infrastructure is its own crate, its steps, and the crates it keeps
   things, reaches other services and keeps secrets with: sqlx, reqwest, argon2,
   aes_gcm, hmac, sha1 and sha2. Naming is saying one of those in code. A file
@@ -187,6 +192,10 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: No file of the application's steps names the infrastructure
       When every file of the application's steps is checked
       Then none of them is named
+
+    Scenario: The runner of the application's own features names nothing of the infrastructure
+      When the runner of the application's own features is checked
+      Then it is not named
 
   Rule: A runner that puts the infrastructure behind an application feature only puts it there
 
