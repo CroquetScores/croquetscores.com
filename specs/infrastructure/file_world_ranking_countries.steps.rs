@@ -142,15 +142,22 @@ fn reading_is_refused(world: &mut Lists, code: String) {
     assert_eq!(refusal.code(), code);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    Lists::cucumber()
-        .fail_on_skipped()
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/file_world_ranking_countries.feature"
-        ))
-        .await;
+/// What the runner carries out of these steps: `file_world_ranking_countries.feature`, on the
+/// runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/file_world_ranking_countries.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed.
+                let writer = Lists::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        },
+    )
 }

@@ -3,10 +3,7 @@
 //! pointed at in Google's place. What that fake shares with the other fakes of outside services is
 //! in `infrastructure/support/fake_service.rs`. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/fake_recaptcha.rs"]
-mod fake_recaptcha;
-#[path = "support/fake_service.rs"]
-mod fake_service;
+use crate::fake_recaptcha;
 
 use std::time::Duration;
 
@@ -285,15 +282,22 @@ fn was_sent_the_token(world: &mut Judging, token: String) {
     assert_eq!(world.the_one_asked().token, token);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    Judging::cucumber()
-        .fail_on_skipped()
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/recaptcha_reader_check.feature"
-        ))
-        .await;
+/// What the runner carries out of these steps: `recaptcha_reader_check.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/recaptcha_reader_check.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed.
+                let writer = Judging::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        },
+    )
 }

@@ -308,7 +308,7 @@ async fn read_data<S: AsyncRead + Unpin>(lines: &mut BufReader<S>) -> Option<Vec
 }
 
 #[derive(Debug, Default, World)]
-struct Sending {
+struct SmtpSending {
     server: Option<MailServer>,
     sender: Option<SmtpEmailSender>,
     password: Option<String>,
@@ -318,7 +318,7 @@ struct Sending {
     held_port: Option<tokio::net::TcpSocket>,
 }
 
-impl Sending {
+impl SmtpSending {
     /// The scenario's mail server.
     ///
     /// # Panics
@@ -389,7 +389,7 @@ impl Sending {
     ///
     /// Where it did not.
     fn failure(&self) -> &str {
-        self.failure.as_deref().expect("Sending did not fail.")
+        self.failure.as_deref().expect("SmtpSending did not fail.")
     }
 }
 
@@ -398,17 +398,17 @@ const SUBJECT: &str = "A subject";
 const BODY: &str = "<p>A body</p>";
 
 #[given("a mail server that encrypts its connections")]
-async fn a_server_that_encrypts(sending: &mut Sending) {
+async fn a_server_that_encrypts(sending: &mut SmtpSending) {
     sending.server = Some(MailServer::start(true).await);
 }
 
 #[given("a mail server that does not encrypt its connections")]
-async fn a_server_that_does_not_encrypt(sending: &mut Sending) {
+async fn a_server_that_does_not_encrypt(sending: &mut SmtpSending) {
     sending.server = Some(MailServer::start(false).await);
 }
 
 #[given(expr = "a mail server that refuses the address {string}")]
-fn a_server_that_refuses(sending: &mut Sending, address: String) {
+fn a_server_that_refuses(sending: &mut SmtpSending, address: String) {
     sending
         .server()
         .refused
@@ -422,7 +422,7 @@ fn a_server_that_refuses(sending: &mut Sending, address: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the moment {string}")]
-fn the_moment(sending: &mut Sending, moment: String) {
+fn the_moment(sending: &mut SmtpSending, moment: String) {
     // The feature writes a moment without the milliseconds.
     sending.moment = Some(
         ReadOnlyDate::from_str(&moment.replace('Z', ".000Z"))
@@ -431,19 +431,19 @@ fn the_moment(sending: &mut Sending, moment: String) {
 }
 
 #[given("an SMTP email sender signing in with the right user name and password")]
-fn a_sender_with_the_right_password(sending: &mut Sending) {
+fn a_sender_with_the_right_password(sending: &mut SmtpSending) {
     let port = sending.server().port;
     sending.sender_for(port, PASSWORD);
 }
 
 #[given("an SMTP email sender signing in with the wrong password")]
-fn a_sender_with_the_wrong_password(sending: &mut Sending) {
+fn a_sender_with_the_wrong_password(sending: &mut SmtpSending) {
     let port = sending.server().port;
     sending.sender_for(port, WRONG_PASSWORD);
 }
 
 #[given("an SMTP email sender whose server cannot be reached")]
-fn a_sender_whose_server_cannot_be_reached(sending: &mut Sending) {
+fn a_sender_whose_server_cannot_be_reached(sending: &mut SmtpSending) {
     // A port the scenario holds without listening on it, for as long as the scenario lasts, so that
     // a connection to it is refused and nothing else can take the port in the meantime.
     let socket = tokio::net::TcpSocket::new_v4().expect("The machine makes a socket.");
@@ -459,27 +459,27 @@ fn a_sender_whose_server_cannot_be_reached(sending: &mut Sending) {
 }
 
 #[when(expr = "an email to {string} is sent through the server")]
-async fn an_email_is_sent(sending: &mut Sending, to: String) {
+async fn an_email_is_sent(sending: &mut SmtpSending, to: String) {
     sending.send(&to, FROM, SUBJECT, BODY).await;
 }
 
 #[when(expr = "an email to {string} is sent from {string} through the server")]
-async fn an_email_is_sent_from(sending: &mut Sending, to: String, from: String) {
+async fn an_email_is_sent_from(sending: &mut SmtpSending, to: String, from: String) {
     sending.send(&to, &from, SUBJECT, BODY).await;
 }
 
 #[when(expr = "an email to {string} is sent with the subject {string} through the server")]
-async fn an_email_is_sent_with_the_subject(sending: &mut Sending, to: String, subject: String) {
+async fn an_email_is_sent_with_the_subject(sending: &mut SmtpSending, to: String, subject: String) {
     sending.send(&to, FROM, &subject, BODY).await;
 }
 
 #[when(expr = "an email to {string} is sent with the body {string} through the server")]
-async fn an_email_is_sent_with_the_body(sending: &mut Sending, to: String, body: String) {
+async fn an_email_is_sent_with_the_body(sending: &mut SmtpSending, to: String, body: String) {
     sending.send(&to, FROM, SUBJECT, &body).await;
 }
 
 #[then(expr = "the server has received {int} email(s)")]
-fn the_server_has_received(sending: &mut Sending, count: usize) {
+fn the_server_has_received(sending: &mut SmtpSending, count: usize) {
     assert_eq!(sending.server().received().emails.len(), count);
 }
 
@@ -488,7 +488,7 @@ fn the_server_has_received(sending: &mut Sending, count: usize) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the email is to {string}")]
-fn the_email_is_to(sending: &mut Sending, to: String) {
+fn the_email_is_to(sending: &mut SmtpSending, to: String) {
     let email = sending.the_email();
     let addresses: Vec<&str> = email
         .to()
@@ -504,7 +504,7 @@ fn the_email_is_to(sending: &mut Sending, to: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the email is from {string}")]
-fn the_email_is_from(sending: &mut Sending, from: String) {
+fn the_email_is_from(sending: &mut SmtpSending, from: String) {
     let email = sending.the_email();
     let addresses: Vec<&str> = email
         .from()
@@ -520,7 +520,7 @@ fn the_email_is_from(sending: &mut Sending, from: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the email's subject is {string}")]
-fn the_subject_is(sending: &mut Sending, subject: String) {
+fn the_subject_is(sending: &mut SmtpSending, subject: String) {
     assert_eq!(sending.the_email().subject(), Some(subject.as_str()));
 }
 
@@ -529,25 +529,25 @@ fn the_subject_is(sending: &mut Sending, subject: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the email's HTML is {string}")]
-fn the_html_is(sending: &mut Sending, html: String) {
+fn the_html_is(sending: &mut SmtpSending, html: String) {
     let email = sending.the_email();
     let body = email.body_html(0).expect("The email has an HTML body.");
     assert_eq!(body.trim_end(), html);
 }
 
 #[then("the server was signed in to as the user name")]
-fn signed_in_as_the_user_name(sending: &mut Sending) {
+fn signed_in_as_the_user_name(sending: &mut SmtpSending) {
     assert_eq!(sending.server().received().signed_in_as, [USER_NAME]);
 }
 
 #[then("sending fails")]
-fn sending_fails(sending: &mut Sending) {
+fn sending_fails(sending: &mut SmtpSending) {
     assert!(sending.sent, "Nothing was sent.");
     sending.failure();
 }
 
 #[then("the failure's message does not hold the password")]
-fn the_failure_does_not_hold_the_password(sending: &mut Sending) {
+fn the_failure_does_not_hold_the_password(sending: &mut SmtpSending) {
     let password = sending.password.as_deref().expect("There is no sender.");
     let failure = sending.failure();
     assert!(
@@ -557,7 +557,7 @@ fn the_failure_does_not_hold_the_password(sending: &mut Sending) {
 }
 
 #[then("the failure's message holds what the server said")]
-fn the_failure_holds_what_the_server_said(sending: &mut Sending) {
+fn the_failure_holds_what_the_server_said(sending: &mut SmtpSending) {
     let failure = sending.failure();
     let said = REFUSAL.trim_start_matches(|character: char| character.is_ascii_digit());
     assert!(
@@ -566,15 +566,22 @@ fn the_failure_holds_what_the_server_said(sending: &mut Sending) {
     );
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    Sending::cucumber()
-        .fail_on_skipped()
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/smtp_email_sender.feature"
-        ))
-        .await;
+/// What the runner carries out of these steps: `smtp_email_sender.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/smtp_email_sender.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed.
+                let writer = SmtpSending::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        },
+    )
 }

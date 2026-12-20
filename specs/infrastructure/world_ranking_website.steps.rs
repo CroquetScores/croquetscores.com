@@ -5,33 +5,27 @@
 //! (`application/support/reading_world_ranking_lists.rs` and
 //! `application/support/world_rankings.rs`). Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (AI.md section 1).
-#[path = "../application/support/accounts.rs"]
-#[allow(dead_code)]
-mod accounts;
-#[path = "support/fake_world_rankings.rs"]
-mod fake_world_rankings;
-#[path = "../application/support/opaque.rs"]
-#[allow(dead_code)]
-mod opaque;
-#[path = "../application/support/reading_world_ranking_lists.rs"]
-mod reading_world_ranking_lists;
-#[path = "support/world_ranking_site.rs"]
-mod world_ranking_site;
-#[path = "../application/support/world_rankings.rs"]
-mod world_rankings;
+use crate::accounts;
 
 use accounts::Accounts;
 use cucumber::World;
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    Accounts::cucumber()
-        .fail_on_skipped()
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/world_ranking_website.feature"
-        ))
-        .await;
+/// What the runner carries out of these steps: `world_ranking_website.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/world_ranking_website.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed.
+                let writer = Accounts::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        },
+    )
 }

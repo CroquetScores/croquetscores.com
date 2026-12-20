@@ -11,7 +11,7 @@ use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]
-struct Sending {
+struct FileSending {
     folder: Option<PathBuf>,
     sender: Option<FileEmailSender>,
     moment: Option<ReadOnlyDate>,
@@ -46,7 +46,7 @@ fn unescape(text: &str) -> String {
         .replace("&amp;", "&")
 }
 
-impl Sending {
+impl FileSending {
     /// The folder the sender writes to.
     ///
     /// # Panics
@@ -107,7 +107,7 @@ impl Sending {
     ///
     /// # Panics
     ///
-    /// Where the folder does not hold exactly one file, or as `Sending::files` does.
+    /// Where the folder does not hold exactly one file, or as `FileSending::files` does.
     fn the_file(&self) -> String {
         let mut files = self.files();
         assert_eq!(files.len(), 1, "The folder holds {} files.", files.len());
@@ -118,7 +118,7 @@ impl Sending {
     ///
     /// # Panics
     ///
-    /// Where the file cannot be read, or as `Sending::the_file` does.
+    /// Where the file cannot be read, or as `FileSending::the_file` does.
     fn content(&self) -> String {
         std::fs::read_to_string(self.folder().join(self.the_file())).expect("what the file holds")
     }
@@ -129,7 +129,7 @@ impl Sending {
     /// # Panics
     ///
     /// Where the file does not say the heading `id`, or says it with markup inside it, or as
-    /// `Sending::content` does.
+    /// `FileSending::content` does.
     fn heading(&self, id: &str) -> String {
         let content = self.content();
         let said = content
@@ -145,7 +145,7 @@ impl Sending {
 // The sender ---------------------------------------------------------------
 
 #[given(expr = "a file email sender writing to a folder of the scenario's own")]
-fn a_file_email_sender(world: &mut Sending) {
+fn a_file_email_sender(world: &mut FileSending) {
     // Not made here: the sender makes the folder it is told to write to.
     let folder = std::env::temp_dir().join(format!("file-email-sender-{}", uuid::Uuid::new_v4()));
     world.sender = Some(FileEmailSender::new(&folder));
@@ -162,7 +162,7 @@ fn a_file_email_sender(world: &mut Sending) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the moment {string}")]
-fn the_moment(world: &mut Sending, written: String) {
+fn the_moment(world: &mut FileSending, written: String) {
     // The feature writes a moment without the milliseconds.
     world.moment = Some(ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment"));
 }
@@ -173,11 +173,11 @@ fn the_moment(world: &mut Sending, written: String) {
 ///
 /// # Panics
 ///
-/// As `Sending::send` does: where no file email sender has been made, no moment has been named,
+/// As `FileSending::send` does: where no file email sender has been made, no moment has been named,
 /// or the sender does not send the email.
 #[when(expr = "an email to {string} is sent")]
 #[when(expr = "another email to {string} is sent")]
-async fn an_email_is_sent(world: &mut Sending, to: String) {
+async fn an_email_is_sent(world: &mut FileSending, to: String) {
     world.send(to, Saying::default()).await;
 }
 
@@ -185,9 +185,9 @@ async fn an_email_is_sent(world: &mut Sending, to: String) {
 ///
 /// # Panics
 ///
-/// Where `bytes` is shorter than the domain, as `address_of` says, or as `Sending::send` does.
+/// Where `bytes` is shorter than the domain, as `address_of` says, or as `FileSending::send` does.
 #[when(expr = "an email to an address of {int} bytes is sent")]
-async fn an_email_to_a_long_address_is_sent(world: &mut Sending, bytes: usize) {
+async fn an_email_to_a_long_address_is_sent(world: &mut FileSending, bytes: usize) {
     world.send(address_of(bytes), Saying::default()).await;
 }
 
@@ -195,10 +195,10 @@ async fn an_email_to_a_long_address_is_sent(world: &mut Sending, bytes: usize) {
 ///
 /// # Panics
 ///
-/// As `Sending::send` does: where no file email sender has been made, no moment has been named,
+/// As `FileSending::send` does: where no file email sender has been made, no moment has been named,
 /// or the sender does not send the email.
 #[when(expr = "an email to {string} with the subject {string} is sent")]
-async fn an_email_with_the_subject_is_sent(world: &mut Sending, to: String, subject: String) {
+async fn an_email_with_the_subject_is_sent(world: &mut FileSending, to: String, subject: String) {
     let saying = Saying {
         subject: Some(subject),
         ..Saying::default()
@@ -210,10 +210,10 @@ async fn an_email_with_the_subject_is_sent(world: &mut Sending, to: String, subj
 ///
 /// # Panics
 ///
-/// As `Sending::send` does: where no file email sender has been made, no moment has been named,
+/// As `FileSending::send` does: where no file email sender has been made, no moment has been named,
 /// or the sender does not send the email.
 #[when(expr = "an email to {string} with replies to {string} is sent")]
-async fn an_email_with_replies_is_sent(world: &mut Sending, to: String, reply_to: String) {
+async fn an_email_with_replies_is_sent(world: &mut FileSending, to: String, reply_to: String) {
     let saying = Saying {
         reply_to: Some(reply_to),
         ..Saying::default()
@@ -225,10 +225,10 @@ async fn an_email_with_replies_is_sent(world: &mut Sending, to: String, reply_to
 ///
 /// # Panics
 ///
-/// As `Sending::send` does: where no file email sender has been made, no moment has been named,
+/// As `FileSending::send` does: where no file email sender has been made, no moment has been named,
 /// or the sender does not send the email.
 #[when(expr = "an email to {string} with the body {string} is sent")]
-async fn an_email_with_the_body_is_sent(world: &mut Sending, to: String, body: String) {
+async fn an_email_with_the_body_is_sent(world: &mut FileSending, to: String, body: String) {
     let saying = Saying {
         body: Some(body),
         ..Saying::default()
@@ -242,9 +242,9 @@ async fn an_email_with_the_body_is_sent(world: &mut Sending, to: String, body: S
 ///
 /// # Panics
 ///
-/// Where the folder holds another number of files, or as `Sending::files` does.
+/// Where the folder holds another number of files, or as `FileSending::files` does.
 #[then(expr = "the folder holds {int} file(s)")]
-fn the_folder_holds(world: &mut Sending, count: usize) {
+fn the_folder_holds(world: &mut FileSending, count: usize) {
     assert_eq!(world.files().len(), count);
 }
 
@@ -252,13 +252,13 @@ fn the_folder_holds(world: &mut Sending, count: usize) {
 ///
 /// # Panics
 ///
-/// Where the name begins otherwise, or as `Sending::the_file` does.
+/// Where the name begins otherwise, or as `FileSending::the_file` does.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the file's name begins {string}")]
-fn the_name_begins(world: &mut Sending, start: String) {
+fn the_name_begins(world: &mut FileSending, start: String) {
     let name = world.the_file();
     assert!(name.starts_with(&start), "The file is named {name}.");
 }
@@ -267,13 +267,13 @@ fn the_name_begins(world: &mut Sending, start: String) {
 ///
 /// # Panics
 ///
-/// Where the name ends otherwise, or as `Sending::the_file` does.
+/// Where the name ends otherwise, or as `FileSending::the_file` does.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the file's name ends {string}")]
-fn the_name_ends(world: &mut Sending, end: String) {
+fn the_name_ends(world: &mut FileSending, end: String) {
     let name = world.the_file();
     assert!(name.ends_with(&end), "The file is named {name}.");
 }
@@ -282,9 +282,9 @@ fn the_name_ends(world: &mut Sending, end: String) {
 ///
 /// # Panics
 ///
-/// Where the name is longer, or as `Sending::the_file` does.
+/// Where the name is longer, or as `FileSending::the_file` does.
 #[then(expr = "the file's name is no longer than {int} bytes")]
-fn the_name_is_no_longer_than(world: &mut Sending, bytes: usize) {
+fn the_name_is_no_longer_than(world: &mut FileSending, bytes: usize) {
     let name = world.the_file();
     assert!(
         name.len() <= bytes,
@@ -297,13 +297,13 @@ fn the_name_is_no_longer_than(world: &mut Sending, bytes: usize) {
 ///
 /// # Panics
 ///
-/// Where the file says it is to someone else, or as `Sending::heading` does.
+/// Where the file says it is to someone else, or as `FileSending::heading` does.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the file says it is to {string}")]
-fn the_file_says_it_is_to(world: &mut Sending, to: String) {
+fn the_file_says_it_is_to(world: &mut FileSending, to: String) {
     assert_eq!(world.heading("to"), to);
 }
 
@@ -312,9 +312,9 @@ fn the_file_says_it_is_to(world: &mut Sending, to: String) {
 /// # Panics
 ///
 /// Where nothing has been sent, the file says it is to another address, or as
-/// `Sending::heading` does.
+/// `FileSending::heading` does.
 #[then(expr = "the file says it is to the whole address")]
-fn the_file_says_the_whole_address(world: &mut Sending) {
+fn the_file_says_the_whole_address(world: &mut FileSending) {
     let to = world.last_to.clone().expect("Nothing has been sent.");
     assert_eq!(world.heading("to"), to);
 }
@@ -323,13 +323,13 @@ fn the_file_says_the_whole_address(world: &mut Sending) {
 ///
 /// # Panics
 ///
-/// Where the file says a reply goes elsewhere, or as `Sending::heading` does.
+/// Where the file says a reply goes elsewhere, or as `FileSending::heading` does.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the file says a reply goes to {string}")]
-fn a_reply_goes_to(world: &mut Sending, reply_to: String) {
+fn a_reply_goes_to(world: &mut FileSending, reply_to: String) {
     assert_eq!(world.heading("reply-to"), reply_to);
 }
 
@@ -337,9 +337,9 @@ fn a_reply_goes_to(world: &mut Sending, reply_to: String) {
 ///
 /// # Panics
 ///
-/// Where the file says where a reply goes, or as `Sending::content` does.
+/// Where the file says where a reply goes, or as `FileSending::content` does.
 #[then(expr = "the file does not say where a reply goes")]
-fn does_not_say_where_a_reply_goes(world: &mut Sending) {
+fn does_not_say_where_a_reply_goes(world: &mut FileSending) {
     assert!(
         !world.content().contains("id=\"reply-to\""),
         "The file says where a reply goes."
@@ -350,13 +350,13 @@ fn does_not_say_where_a_reply_goes(world: &mut Sending) {
 ///
 /// # Panics
 ///
-/// Where the file says another subject, or as `Sending::heading` does.
+/// Where the file says another subject, or as `FileSending::heading` does.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the file says its subject is {string}")]
-fn the_subject_is(world: &mut Sending, subject: String) {
+fn the_subject_is(world: &mut FileSending, subject: String) {
     assert_eq!(world.heading("subject"), subject);
 }
 
@@ -364,13 +364,13 @@ fn the_subject_is(world: &mut Sending, subject: String) {
 ///
 /// # Panics
 ///
-/// Where the file does not hold `words`, or as `Sending::content` does.
+/// Where the file does not hold `words`, or as `FileSending::content` does.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the file holds {string}")]
-fn the_file_holds(world: &mut Sending, words: String) {
+fn the_file_holds(world: &mut FileSending, words: String) {
     let content = world.content();
     assert!(content.contains(&words), "The file holds {content}.");
 }
@@ -381,13 +381,13 @@ fn the_file_holds(world: &mut Sending, words: String) {
 ///
 /// # Panics
 ///
-/// Where the file opens an element named `name`, or as `Sending::content` does.
+/// Where the file opens an element named `name`, or as `FileSending::content` does.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the file contains no element named {string}")]
-fn contains_no_element_named(world: &mut Sending, name: String) {
+fn contains_no_element_named(world: &mut FileSending, name: String) {
     let content = world.content();
     let lowered = content.to_lowercase();
     let opens_one = lowered.split('<').skip(1).any(|after| {
@@ -401,23 +401,30 @@ fn contains_no_element_named(world: &mut Sending, name: String) {
     assert!(!opens_one, "The file has a {name} element: {content}");
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A scenario's folder is
-    // taken away once it is over, whether it passed or not.
-    Sending::cucumber()
-        .fail_on_skipped()
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(folder) = world.and_then(|world| world.folder.take()) {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
+/// What the runner carries out of these steps: `file_email_sender.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/file_email_sender.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. A
+                // scenario's folder is taken away once it is over, whether it passed or not.
+                let writer = FileSending::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/file_email_sender.feature"
-        ))
-        .await;
+        },
+    )
 }

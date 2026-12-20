@@ -165,15 +165,10 @@ fn it_is_refused_with(world: &mut Sha1Hashing, code: String) {
     assert_eq!(refusal.code(), code);
 }
 
-fn main() {
+/// What the runner carries out of these steps: `sha1_password_hasher.feature`, by a world that
+/// needs no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(
-        Sha1Hashing::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/infrastructure/sha1_password_hasher.feature"
-            )),
-    );
+    crate::runner::Carried::of::<Sha1Hashing>("specs/infrastructure/sha1_password_hasher.feature")
 }

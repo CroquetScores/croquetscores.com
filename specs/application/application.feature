@@ -34,7 +34,9 @@ Feature: Carrying out the application's features in two programs
   optional text and alternatives. Words two regular expressions both match
   are not looked for. A step is defined by cucumber's attribute, by its short
   name or its whole one. What the runner loads is what it
-  declares, and what each of those declares in turn.
+  declares, and what each of those declares in turn, steps files included,
+  though only the support among it is looked at: each steps file here defines
+  its steps in support files of its own.
 
   Rule: A steps file is a runner's unless the other runner carries it out
 

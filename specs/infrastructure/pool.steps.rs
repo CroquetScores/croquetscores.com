@@ -267,15 +267,18 @@ fn the_driver_refuses(world: &mut Pools) {
 
 // On tokio, since a pool is made inside the runtime that will run its connections, though none is
 // opened here.
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    Pools::cucumber()
-        .fail_on_skipped()
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/pool.feature"
-        ))
-        .await;
+/// What the runner carries out of these steps: `pool.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/infrastructure/pool.feature", |features, filter| {
+        crate::on_tokio(async move {
+            // Run to the end and say what happened, and fail when a step has no definition, since a
+            // scenario that quietly did nothing would read as one that passed.
+            let writer = Pools::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .filter_run(features, filter)
+                .await;
+            !cucumber::writer::Stats::execution_has_failed(&writer)
+        })
+    })
 }

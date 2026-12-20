@@ -4,11 +4,7 @@
 //! can read and take down. What the email lists is read from the email itself, a line to each
 //! tournament under the heading of its website's section. Not a harness of cargo's: cucumber reads
 //! the feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
-#[path = "support/held_tournaments.rs"]
-mod held_tournaments;
+use crate::held_tournaments;
 
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
@@ -219,7 +215,7 @@ fn exit(world: &HeldTournaments) -> Exit {
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[given(expr = "the moment {string}")]
+#[given(expr = "the script runs at the moment {string}")]
 fn the_moment(world: &mut HeldTournaments, written: String) {
     world.added.now =
         Some(ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment"));
@@ -343,8 +339,8 @@ fn lists_as(world: &mut HeldTournaments, said: String, name: String, what: Strin
     assert_eq!(parts.contains(&what), said == "lists", "{parts:?}");
 }
 
-/// Checks the last email's line of the tournament `name` says the sport whose code is `code`, by its
-/// name.
+/// Checks the last email's line of the tournament `name` says the sport whose code is `code`, by
+/// its name.
 ///
 /// # Panics
 ///
@@ -419,8 +415,8 @@ fn lists_as_finishing_on(world: &mut HeldTournaments, name: String, day: String)
 ///
 /// # Panics
 ///
-/// Where nothing says what `name` was to be, no email was sent, it does not list `name`, or it links
-/// elsewhere.
+/// Where nothing says what `name` was to be, no email was sent, it does not list `name`, or it
+/// links elsewhere.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -592,31 +588,35 @@ fn says_the_administrator_could_not_be_told(world: &mut HeldTournaments) {
     );
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database. A database is dropped once its scenario is over, whether it passed or not.
-    let writer = HeldTournaments::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) = world
-                    .and_then(|world| world.standing.take())
-                    .map(|standing| standing.database)
-                {
-                    database.discard().await;
-                }
+/// What the runner carries out of these steps: `tournaments_added_cli.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/tournaments_added_cli.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database. A database is dropped once its scenario is
+                // over, whether it passed or not.
+                let writer = HeldTournaments::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world
+                                .and_then(|world| world.standing.take())
+                                .map(|standing| standing.database)
+                            {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/tournaments_added_cli.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

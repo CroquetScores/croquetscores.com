@@ -13,7 +13,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, code_of};
+use crate::keeping_accounts::{KeepingAccounts, code_of};
 
 /// The role called `name`, as a feature writes it.
 ///
@@ -25,12 +25,12 @@ fn role_called(name: &str) -> Role {
         .unwrap_or_else(|_| panic!("There is no role called {name}."))
 }
 
-impl Accounts {
+impl KeepingAccounts {
     /// The read model of the accounts by the roles they hold.
     ///
     /// # Panics
     ///
-    /// As `Accounts::postgres` does: where nothing keeps accounts yet.
+    /// As `KeepingAccounts::postgres` does: where nothing keeps accounts yet.
     fn by_role(&self) -> Arc<AccountsByRole> {
         Arc::clone(&self.postgres().by_role)
     }
@@ -56,7 +56,7 @@ impl Accounts {
 /// accounts yet, or where the account cannot be read back, or where the account refuses the role.
 /// Otherwise never in practice: only where `Account::add_role` does, and it says why it does not.
 #[given(expr = "the account is given the role {string}")]
-async fn given_the_role(world: &mut Accounts, role: String) {
+async fn given_the_role(world: &mut KeepingAccounts, role: String) {
     let role = role_called(&role);
     world
         .change(|account, at| {
@@ -75,7 +75,7 @@ async fn given_the_role(world: &mut Accounts, role: String) {
 /// role up. Otherwise never in practice: only where `Account::remove_role` does, and it says why it
 /// does not.
 #[given(expr = "the role {string} is taken from the account")]
-async fn taken_from_the_account(world: &mut Accounts, role: String) {
+async fn taken_from_the_account(world: &mut KeepingAccounts, role: String) {
     let role = role_called(&role);
     world
         .change(|account, at| {
@@ -92,7 +92,7 @@ async fn taken_from_the_account(world: &mut Accounts, role: String) {
 /// Where there is no role called `role`, where nothing keeps accounts yet, or where the read model
 /// cannot be read.
 #[when(expr = "the accounts holding the role {string} are looked for")]
-async fn looked_for(world: &mut Accounts, role: String) {
+async fn looked_for(world: &mut KeepingAccounts, role: String) {
     let role = role_called(&role);
     let by_role = world.by_role();
     world.held_by_role = Some(
@@ -110,7 +110,7 @@ async fn looked_for(world: &mut Accounts, role: String) {
 /// Where there is no role called `role`, where nothing keeps accounts yet, or where the read model
 /// cannot be read.
 #[when(expr = "the accounts holding the role {string} are held")]
-async fn held(world: &mut Accounts, role: String) {
+async fn held(world: &mut KeepingAccounts, role: String) {
     let role = role_called(&role);
     let by_role = world.by_role();
     world.held_by_role = Some(
@@ -129,7 +129,7 @@ async fn held(world: &mut Accounts, role: String) {
 /// Where no account was kept, where nothing keeps accounts yet, or where its events cannot be read
 /// or projected.
 #[when(expr = "its roles are projected again")]
-async fn projected_again(world: &mut Accounts) {
+async fn projected_again(world: &mut KeepingAccounts) {
     let first = world.kept_at(1);
     let store = Arc::clone(&world.keeping().store);
     let by_role = world.by_role();
@@ -153,7 +153,7 @@ async fn projected_again(world: &mut Accounts) {
 ///
 /// As `rebuild` does: where nothing keeps accounts yet, or where the rebuild fails.
 #[when(expr = "the role read model is rebuilt from the events")]
-async fn rebuilt(world: &mut Accounts) {
+async fn rebuilt(world: &mut KeepingAccounts) {
     let streams = world.kept.clone();
     rebuild(world, streams).await;
 }
@@ -164,7 +164,7 @@ async fn rebuilt(world: &mut Accounts) {
 ///
 /// As `rebuild` does: where nothing keeps accounts yet, or where the rebuild fails.
 #[when(expr = "the role read model is rebuilt from no events")]
-async fn rebuilt_from_none(world: &mut Accounts) {
+async fn rebuilt_from_none(world: &mut KeepingAccounts) {
     rebuild(world, Vec::new()).await;
 }
 
@@ -173,7 +173,7 @@ async fn rebuilt_from_none(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing keeps accounts yet, or the rebuild fails.
-async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
+async fn rebuild(world: &mut KeepingAccounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let by_role = world.by_role();
     let outcome = world
@@ -202,7 +202,7 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
 /// Where no account was kept, where nothing has been looked for yet, or where the account is not
 /// among those found.
 #[then(expr = "the account is among them")]
-fn among_them(world: &mut Accounts) {
+fn among_them(world: &mut KeepingAccounts) {
     let id = world.kept_at(1);
     assert!(world.the_held().contains(&id), "It is not among them.");
 }
@@ -214,7 +214,7 @@ fn among_them(world: &mut Accounts) {
 /// Where no account was kept, where nothing has been looked for yet, or where the account is not
 /// found exactly once.
 #[then(expr = "the account is among them, once")]
-fn among_them_once(world: &mut Accounts) {
+fn among_them_once(world: &mut KeepingAccounts) {
     let id = world.kept_at(1);
     assert_eq!(
         world.the_held().iter().filter(|held| **held == id).count(),
@@ -228,7 +228,7 @@ fn among_them_once(world: &mut Accounts) {
 ///
 /// Where nothing has been looked for yet, or where an account was found.
 #[then(expr = "none is found")]
-fn none_is_found(world: &mut Accounts) {
+fn none_is_found(world: &mut KeepingAccounts) {
     assert!(
         world.the_held().is_empty(),
         "{:?} were found.",

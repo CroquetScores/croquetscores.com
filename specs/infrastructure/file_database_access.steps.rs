@@ -3,13 +3,13 @@
 //! switches, so that what the reader has remembered is not cleared by the writer writing, as the
 //! site's is not by a script in another process. Not a harness of cargo's: cucumber reads the
 //! feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/scenario_clock.rs"]
-mod scenario_clock;
+use crate::access_clock;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use access_clock::{moment, now_of};
 use croquetscores_application::database_access::{
     DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,
 };
@@ -19,7 +19,6 @@ use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
 use cucumber::{World, given, then, when};
-use scenario_clock::{moment, now_of};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 
@@ -631,23 +630,30 @@ fn the_file_was_read_once(world: &mut Access) {
     assert_eq!(world.reads.load(Ordering::SeqCst), 1);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A scenario's folder is
-    // taken away once it is over, whether it passed or not.
-    Access::cucumber()
-        .fail_on_skipped()
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(folder) = world.and_then(|world| world.folder.take()) {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
+/// What the runner carries out of these steps: `file_database_access.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/file_database_access.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. A
+                // scenario's folder is taken away once it is over, whether it passed or not.
+                let writer = Access::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/file_database_access.feature"
-        ))
-        .await;
+        },
+    )
 }

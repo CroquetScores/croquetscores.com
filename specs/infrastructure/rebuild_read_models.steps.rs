@@ -5,9 +5,7 @@
 //! is projected, so that what a read model holds afterwards is what the rebuild made of them. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (AI.md section 1).
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
+use crate::database;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -279,8 +277,9 @@ impl Rebuild {
 /// What the rebuild is told, kept; and, asked on the rebuild's own connection, since its
 /// transaction is the one that would have emptied the table, whether the tournament no event says
 /// there is was still there when it was told how many streams there are, and how many tournaments
-/// Postgres had been told of each time it said what was done. That is asked whatever the scenario says of
-/// how often Postgres is told, so that how often it is told when nothing is said can be seen.
+/// Postgres had been told of each time it said what was done. That is asked whatever the scenario
+/// says of how often Postgres is told, so that how often it is told when nothing is said can be
+/// seen.
 struct Telling {
     unit_of_work: Arc<UnitOfWork>,
     stray: Option<String>,
@@ -310,8 +309,9 @@ impl RebuildProgress for Telling {
     }
 
     /// Told, as each hundred streams has been handed to every read model, how many streams and
-    /// events are done. Asked once what the rebuild has kept back is sent, since the rebuild batches
-    /// its writes and this is asked in every scenario, not only those that watch the analysis.
+    /// events are done. Asked once what the rebuild has kept back is sent, since the rebuild
+    /// batches its writes and this is asked in every scenario, not only those that watch the
+    /// analysis.
     ///
     /// # Panics
     ///
@@ -1389,8 +1389,8 @@ async fn written_to_in_each(world: &mut Rebuild, table: &str) -> Vec<i64> {
     .expect("counted")
 }
 
-/// Checks the block's games were written `count` times, all told, where the scenario made every read
-/// model again once.
+/// Checks the block's games were written `count` times, all told, where the scenario made every
+/// read model again once.
 ///
 /// # Panics
 ///
@@ -1410,8 +1410,8 @@ async fn games_written_to(world: &mut Rebuild, count: i64) {
 ///
 /// # Panics
 ///
-/// Where nothing was made again yet, or the rebuild failed; where what was written was not noted, or
-/// was not made again twice; or where the two wrote it different numbers of times.
+/// Where nothing was made again yet, or the rebuild failed; where what was written was not noted,
+/// or was not made again twice; or where the two wrote it different numbers of times.
 #[then(expr = "the block was written to as often as when it was made before")]
 async fn block_written_to_as_often(world: &mut Rebuild) {
     read(world);
@@ -1464,29 +1464,33 @@ fn fails(world: &mut Rebuild) {
     );
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, as making and dropping them is mostly waiting on the disk. A database is
-    // dropped once its scenario is over, whether it passed or not.
-    let writer = Rebuild::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
-                    database.discard().await;
-                }
+/// What the runner carries out of these steps: `rebuild_read_models.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/rebuild_read_models.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, as making and dropping them is mostly waiting
+                // on the disk. A database is dropped once its scenario is over, whether it passed
+                // or not.
+                let writer = Rebuild::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world.and_then(|world| world.database.take()) {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/rebuild_read_models.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

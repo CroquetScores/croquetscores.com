@@ -20,6 +20,13 @@
 )]
 mod runner;
 
+#[path = "../domain/support/defined_twice.rs"]
+#[allow(
+    dead_code,
+    reason = "shared with the infrastructure's runner, which alone looks for worlds named twice"
+)]
+mod defined_twice;
+
 /// What steps files share, loaded once for them all: a file loaded as a module by each steps file
 /// that uses it would be built once for each.
 #[path = "support/examples.rs"]
