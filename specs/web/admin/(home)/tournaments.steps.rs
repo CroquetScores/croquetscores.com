@@ -1294,7 +1294,7 @@ async fn is_pressed(world: &mut WebWorld, option: String) {
     } else if from.ends_with("/edit") {
         Some(
             answer_to(page, |to, method| {
-                to.starts_with("/api/site/tournaments/at/") && method == "PUT"
+                to.starts_with("/api/v1/tournaments/") && method == "PATCH"
             })
             .await,
         )

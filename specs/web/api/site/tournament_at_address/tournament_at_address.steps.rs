@@ -1,5 +1,7 @@
 //! What a reader asks of the website's own interface for a tournament, a competition or a team
-//! found by an address, and for changing a tournament (`tournament_at_address.feature`).
+//! found by an address, and a change sent to that address, which is not taken there
+//! (`tournament_at_address.feature`). The change a scenario builds is sent to the interface for apps
+//! as well (`tournament_details.steps.rs`), so it is kept where both can read it.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Map, Value, json};
@@ -160,7 +162,7 @@ async fn the_event_of_the_kind_comes_after(world: &mut WebWorld, later: String, 
 /// What the manager says is different, kept beside the world rather than on it, which every
 /// scenario in `specs/web` shares.
 #[derive(Debug, Default)]
-struct Changes(Map<String, Value>);
+pub struct Changes(pub Map<String, Value>);
 
 const AS_CHANGED: [(&str, &str); 5] = [
     ("name", "name"),
@@ -206,4 +208,12 @@ async fn the_tournament_at_is_changed(world: &mut WebWorld, address: String) {
     let mut body = as_made();
     body.extend(world.kept_mut::<Changes>().0.clone());
     told(world, Method::PUT, &at(&address), Some(Value::Object(body))).await;
+}
+
+// A route that takes only some methods answers the rest as it answers an address with nothing at
+// it, and says nothing more.
+#[then("the website says nothing is at that address")]
+async fn the_website_says_nothing_is_at_that_address(world: &mut WebWorld) {
+    let answer = answered(world);
+    assert_eq!(answer.status, 404, "{}", answer.body);
 }

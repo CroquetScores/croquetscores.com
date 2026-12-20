@@ -2,12 +2,12 @@
 //! with the tournament named by the part of its id after `tournament/`. It takes the fields
 //! creating a tournament takes, and only those that are to change.
 //!
-//! The website's Edit page sends everything the tournament is, said again, since its form began as
-//! the tournament was. An app reads less of a tournament than that form shows (tournament.rs leaves
-//! out its format and its subtitle, among others), so a change that had to say everything would
-//! have an app send what it never read, and blank whatever it did not know of. What is left out is
-//! filled in here from the tournament as it is now, and the change sent is then the same as the
-//! Edit page's, held to the same rules.
+//! The website's Edit page sends its form here too, everything the tournament is said again, since
+//! the form began as the tournament was; the website's own interface does not change a tournament,
+//! so the two are held to the same rules by being one. An app reads less of a tournament than that
+//! form shows (tournament.rs leaves out its format and its subtitle, among others), so a change that
+//! had to say everything would have an app send what it never read, and blank whatever it did not
+//! know of. What is left out is filled in here from the tournament as it is now.
 
 use std::sync::Arc;
 

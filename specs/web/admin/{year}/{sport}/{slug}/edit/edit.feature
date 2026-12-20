@@ -13,7 +13,13 @@ Feature: A tournament is changed in the admin
 
   It begins as the tournament is, rather than empty, since a change is made
   to what is there. Updating says everything again (`update.feature`), so
-  what the reader leaves alone is said again as it was, and is kept.
+  what the reader leaves alone is said again as it was, and is kept. It is
+  sent to the interface for apps, which changes a tournament for whoever is
+  signed in as it does for a key (`tournament_details.feature`), so that the
+  website and apps change one in the same way. What the form does not ask,
+  it says is nothing, as it did when it sent the change to the website's own
+  interface: level tests are asked about only where the format draws them,
+  and a tournament moved to a format that does not draws none.
 
   Only a manager can change a tournament, and a scorer or anybody else is
   told they cannot rather than shown a form they could not use. An archived
@@ -207,6 +213,14 @@ Feature: A tournament is changed in the admin
       And "Spring Open Test" is typed as the "Name"
       When "Update Tournament" is pressed
       Then the address is "/admin/2026/ac/spring-open"
+
+    Scenario: A tournament moved out of a format that draws level tests draws none
+      Given the tournament "Spring Open" is played in the format "Teams"
+      And the tournament "Spring Open" draws a level test
+      And the page to edit "Spring Open" is open
+      And the format "Standard" is chosen
+      When "Update Tournament" is pressed
+      Then the tournament "Spring Open" is kept drawing no level tests
 
     Scenario: What is left alone is kept as it was
       Given the tournament "Spring Open" has the subtitle "Lawns open at nine."

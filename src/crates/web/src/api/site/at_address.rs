@@ -1,10 +1,16 @@
 //! A tournament, a competition of it and a team of it, found by the address the tournament is at,
 //! as `2026/ac/spring-open`, as the admin asks for them (`tournament_at_address.feature`): the
-//! tournament as the form that changes it begins, and changed; as its page shows it; and every
-//! event kept of it, for an administrator; and a competition and a team as their pages show them.
+//! tournament as the form that changes it begins; as its page shows it; and every event kept of it,
+//! for an administrator; and a competition and a team as their pages show them.
+//!
+//! The tournament is not changed here. The Edit page sends its form to `/api/v1`, which changes a
+//! tournament named by its id (`tournament_details.rs`), so that the website and apps change one in
+//! the same way, held to the same rules, and a change sent here is answered as an address with
+//! nothing at it.
 //!
 //! An address the tournament had is as good as the one it has now, since the application finds a
-//! tournament at either: the admin keeps the address it was opened at while a change moves it.
+//! tournament at either, and the answer says where it is now, so the Edit page opened at an old one
+//! goes on to the new.
 
 use std::sync::Arc;
 
@@ -25,14 +31,11 @@ use croquetscores_application::operations::tournaments::tournament_page::{
 use croquetscores_application::operations::tournaments::tournament_to_change::{
     ChangingTournament, TournamentToChange,
 };
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use serde_json::{Map, Value, json};
 
 use super::{flag_as_seen, not_to_keep, signed_in_or_refused};
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
-use crate::request_body::{said_in, tournament_from};
-use crate::requested_at::RequestedAt;
 use crate::site::website_of;
 
 const AT: &str = "/api/site/tournaments/at/{year}/{sport}/{slug}";
@@ -51,9 +54,7 @@ pub fn register_at_address(
     router
         .route(
             AT,
-            get(tournament_to_change)
-                .put(change_tournament)
-                .fallback(|| async { not_there() }),
+            get(tournament_to_change).fallback(|| async { not_there() }),
         )
         .route(
             &format!("{AT}/page"),
@@ -139,44 +140,6 @@ async fn tournament_to_change(
         })
         .await?;
     Ok(not_to_keep(StatusCode::OK, &changing(&tournament)))
-}
-
-// The tournament found at an address changed, and answered with where it is found afterwards,
-// which is somewhere else when its year or its sport changed. Found at the address it was asked at
-// both times, which still leads to it after it has moved. The body is read before the reader is
-// asked.
-async fn change_tournament(
-    State(mediator): State<Arc<Mediator>>,
-    Path((year, sport, slug)): Path<AtAddress>,
-    requested_at: RequestedAt,
-    request: Request,
-) -> Result<Response, Failed> {
-    let (parts, body) = request.into_parts();
-    let said = said_in(&parts.headers, body).await?;
-    let reader = match signed_in_or_refused(&parts.extensions) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    let website = website_of(&parts.extensions).host();
-    let asked = || TournamentToChange {
-        account: reader.value().to_owned(),
-        address: written(&year, &sport, &slug),
-        website: website.to_owned(),
-    };
-    let before = mediator.query(asked()).await?;
-    mediator
-        .send(UpdateTournament::new(
-            reader.value(),
-            before.id,
-            tournament_from(&said),
-            requested_at.moment(),
-        ))
-        .await?;
-    let after = mediator.query(asked()).await?;
-    Ok(not_to_keep(
-        StatusCode::OK,
-        &json!({ "address": after.address }),
-    ))
 }
 
 // The tournament found at an address as its page shows it to the reader, with their part in it.

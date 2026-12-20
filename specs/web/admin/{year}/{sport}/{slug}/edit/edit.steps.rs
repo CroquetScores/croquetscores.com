@@ -77,6 +77,11 @@ async fn the_tournament_is_kept_with_the_subtitle(
     );
 }
 
+#[then(expr = "the tournament {string} is kept drawing no level tests")]
+async fn the_tournament_is_kept_drawing_no_level_tests(world: &mut WebWorld, name: String) {
+    assert!(!kept_called(world, &name).await.level_tests_drawn);
+}
+
 // The subtitle is the manager's words, in a box of their own, and the regions are left as they
 // were recorded (new.feature), so neither is read for marks. Once the form is drawn and its lists
 // filled, which is once the country the tournament is in is chosen in its list.
