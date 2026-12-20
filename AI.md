@@ -152,6 +152,8 @@ Do what was asked. Where something else is wrong, say so and leave it: a change 
 
 Git is nobody's but the author's. Nothing is staged, committed, pushed, force-pushed, or opened as a pull request without being asked for in those words, each time: being asked to commit is not being asked to push, and being asked once is not being asked again. Being asked for a pull request is the exception in one direction: a pull request needs its work committed and its branch pushed, so asking for one is asking for both, with no more asking, and the same is true of a branch made for it. It is not asking for a force-push, which a rebase makes necessary and which is asked for as such. Work is done, checked, and left in the working tree, with what is there said plainly. When asked to commit what is staged, commit what is staged: exactly that, with nothing added to the index first, and unstaged work left alone. Where a review or a fix changes files, say which, and leave the staging to whoever asked.
 
+An issue is closed by the merge of the pull request that says it fixes it, and never by hand, even where all its work is merged under other numbers. Where an issue is left open that should not be, say so, and leave the closing to a person.
+
 ---
 
 ## 9. The site is in production
