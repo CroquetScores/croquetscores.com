@@ -1,5 +1,29 @@
 # What's new for Tournament Managers
 
+## Released 2026-12-20
+
+### Your account
+
+- **A new password stops your API keys working.** Setting one from the link a forgotten password sends, or changing it on your profile, revokes every API key your account has, so an app you gave a key to must be given a new one. The page or the email that follows says so, and the keys stay in your list, marked revoked.
+
+- **The [privacy statement](../privacy.md) says who sees your name:** the other managers of your tournaments, the world ranking officers of their sport and the site's administrators, and everybody, on a commentary you write.
+
+### What the public sees
+
+- **This year's tournaments are one press from every page,** by **Tournaments** among the links, and on a phone in the pinned bar beside the house.
+
+- **A note or commentary whose line begins with two turn numbers is shown.** A line such as "1. 1. Sam roquets Alex" stopped the whole note being drawn. It is now shown as written.
+
+- **The [privacy statement](../privacy.md) speaks to players as well,** saying what is kept of them and who sees it, and how a player can ask for their name to be taken off.
+
+### Apps
+
+- **An app can find a tournament by its address and change its details.** `GET .../tournaments/at/{year}/{sport}/{slug}` answers with the tournament at that address, and [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) changes only the fields sent, so a tournament made under one name can be renamed and keep its address.
+
+- **An app that works with your own sign-in can ask what you may do** in a tournament, and its reads are counted against your account rather than shared with everybody at its address.
+
+- **A competition's games tell a manager or scorer whether their players can be changed,** as `playersChangeable`, so an app knows before it sends a correction whether it will be refused.
+
 ## Released 2026-12-18
 
 ### The tournament

@@ -1,5 +1,29 @@
 # Novedades para los gestores de torneo
 
+## Publicado el 2026-12-20
+
+### Tu cuenta
+
+- **Una contraseña nueva hace que tus claves de API dejen de funcionar.** Si fijas una desde el enlace que envía una contraseña olvidada, o la cambias en tu perfil, se revocan todas las claves de API de tu cuenta, así que una aplicación a la que diste una clave necesita una nueva. La página o el correo que sigue lo dice, y las claves siguen en tu lista, marcadas como revocadas.
+
+- **La [declaración de privacidad](../privacy.md) dice quién ve tu nombre:** los demás gestores de tus torneos, los responsables del ranking mundial de su deporte y los administradores del sitio, y todos, en una crónica que escribas.
+
+### Lo que ve el público
+
+- **Los torneos de este año están a un toque de cualquier página,** con **Torneos** entre los enlaces, y en un teléfono en la barra fijada junto al icono de casa.
+
+- **Una nota o una crónica con una línea que empieza con dos números de turno se muestra.** Una línea como "1. 1. Sam roquets Alex" impedía que se mostrara la nota entera. Ahora se muestra tal como se escribió.
+
+- **La [declaración de privacidad](../privacy.md) se dirige también a los jugadores,** y dice qué se guarda de ellos y quién lo ve, y cómo un jugador puede pedir que se quite su nombre.
+
+### Aplicaciones
+
+- **Una aplicación puede encontrar un torneo por su dirección y cambiar sus datos.** `GET .../tournaments/at/{year}/{sport}/{slug}` responde con el torneo de esa dirección, y [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) cambia solo los campos enviados, así que un torneo creado con un nombre puede cambiar de nombre y conservar su dirección.
+
+- **Una aplicación que trabaja con tu propia sesión puede preguntar qué puedes hacer** en un torneo, y sus lecturas cuentan en tu cuenta en lugar de repartirse con todos los de su dirección.
+
+- **Las partidas de una competición dicen a un gestor o anotador si sus jugadores pueden cambiarse,** como `playersChangeable`, para que una aplicación sepa de antemano si se rechazará una corrección.
+
 ## Publicado el 2026-12-18
 
 ### El torneo

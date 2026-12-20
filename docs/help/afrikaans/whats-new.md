@@ -1,5 +1,31 @@
 # Wat is nuut
 
+## Vrygestel 2026-12-20
+
+- **Hierdie jaar se toernooie is een druk van elke bladsy af.** **Toernooie**, tussen die skakels ná **Tuis**, lei na hierdie jaar se toernooie. Op 'n foon is dit ook in die vasgepende balk, tussen die huisie en die kieslysknoppie, sodat 'n toernooi wat nog ver vorentoe is of lank verby is, nie meer 'n hele ent ondertoe op die tuisblad lê nie.
+
+- **'n Nota of kommentaar waarvan 'n reël met twee beurtnommers begin, word gewys.** 'n Reël soos "1. 1. Sam roquets Alex" het gekeer dat die hele nota gewys word. Dit word nou gewys soos dit geskryf is.
+
+- **Die [privaatheidsverklaring](privacy.md) praat met spelers sowel as met rekeninghouers.** Dit is in drie dele: vir rekeninghouers, vir enigiemand wat in 'n toernooi gespeel het, en vir elke leser. Elke deel sê wat gehou word, wie dit kan sien, en hoe om dit reg te laat stel of te laat verwyder. 'n Speler kan nou vra dat hul naam afgehaal word.
+
+- **'n Sekuriteitsprobleem met die webwerf kan privaat aangemeld word.** Die webwerf se sekuriteitslêer, by `/.well-known/security.txt`, sê hoe, soos dié wat sulke probleme vind, dit verwag.
+
+### Vir toepassingontwikkelaars
+
+- **'n Toernooi kan by sy adres gevind word,** by `/api/v1/tournaments/at/{year}/{sport}/{slug}`, in een versoek, eerder as deur deur sy jaar te blaai. Wanneer 'n toernooi gelees word, sê dit ook `usualMaximumHoops` en `countsTowardsWorldRankings`, dié van sy sport, waarmee die webwerf se eie vorm 'n nuwe kompetisie begin.
+
+- **'n Toernooi kan verander word,** met [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Dit neem die velde wat die skep van 'n toernooi neem, en net dié wat moet verander. 'n Hernoemde toernooi behou sy adres.
+
+- **'n Kompetisie se spelle sê of hul spelers verander kan word,** as `playersChangeable`, aan 'n bestuurder of teler wat hulle mag regstel, sodat 'n toepassing vooraf weet of 'n regstelling wat ander spelers noem, geweier sal word.
+
+- **[Wat 'n sleutel mag doen](api/get-endpoints.md#permissions) word beantwoord vir iemand wat aangemeld is,** waar geen sleutel gestuur word nie, sodat 'n toepassing wat met 'n leser se eie aanmelding werk, kan vra of hulle uitslae mag invoer.
+
+- **Iemand wat aangemeld is en geen sleutel stuur nie, word volgens hul rekening getel,** met die toelae van 'n versoek sonder 'n sleutel, en nie volgens hul adres nie, sodat mense wat van een adres af by een toepassing aangemeld is, elkeen hul eie toelae het.
+
+- **'n IPv6-adres word volgens sy netwerk getel,** sy eerste 64 bisse, vir die toelae van 'n versoek sonder 'n sleutel. 'n IPv4-adres word soos voorheen in sy geheel getel.
+
+- **'n Nuwe wagwoord laat 'n rekening se API-sleutels ophou werk.** As een gestel word met die skakel wat 'n vergete wagwoord stuur, of verander word terwyl jy aangemeld is, word elke sleutel van die rekening herroep. Die bladsy of die e-pos wat volg, sê so, en die sleutels bly in die rekening se lys, gemerk as herroep.
+
 ## Vrygestel 2026-12-18
 
 - **'n Toernooi se naam rol weg met die bladsy.** Dit staan op 'n strook onder die groen balk wat bo-aan die venster vasgepen is, saam met die toernooi se onderskrif, eerder as in die balk, sodat 'n lang naam nie meer twee of drie reëls van elke skerm neem nie. Die balk hou die webwerf se naam, die soektog, die kieslys en jou rekening, en is een ry op elke bladsy. Die soek- en spelersbladsye het hul name ook op die strook.

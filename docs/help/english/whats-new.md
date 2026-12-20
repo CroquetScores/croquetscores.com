@@ -1,5 +1,31 @@
 # What's new
 
+## Released 2026-12-20
+
+- **This year's tournaments are one press from every page.** **Tournaments**, among the links after **Home**, leads to this year's tournaments. On a phone it is also in the pinned bar, between the house and the menu button, so a tournament further off or long finished is no longer a scroll down the home page away.
+
+- **A note or commentary whose line begins with two turn numbers is shown.** A line such as "1. 1. Sam roquets Alex" stopped the whole note being drawn. It is now shown as written.
+
+- **The [privacy statement](privacy.md) speaks to players as well as to account holders.** It is in three parts: for account holders, for anybody who has played in a tournament, and for every reader. Each says what is kept, who can see it, and how to have it corrected or taken away. A player can now ask for their name to be taken off.
+
+- **A security problem with the site can be reported privately.** The site's security file, at `/.well-known/security.txt`, says how, as finders of such problems expect.
+
+### For app developers
+
+- **A tournament can be found by its address,** at `/api/v1/tournaments/at/{year}/{sport}/{slug}`, in one request, rather than by paging through its year. A tournament's read also says `usualMaximumHoops` and `countsTowardsWorldRankings`, its sport's, which the site's own form starts a new competition from.
+
+- **A tournament can be changed,** with [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). It takes the fields making a tournament takes, and only those that are to change. A renamed tournament keeps its address.
+
+- **A competition's games say whether their players can be changed,** as `playersChangeable`, to a manager or scorer who may correct them, so an app knows before it sends a correction naming other players whether it will be refused.
+
+- **[What a key may do](api/get-endpoints.md#permissions) is answered for somebody signed in,** where no key is sent, so an app that works with a reader's own sign-in can ask whether they may enter results.
+
+- **Somebody signed in who sends no key is counted by their account,** with the allowance of a request with no key, and not by their address, so people signed in to one app from one address each have their own allowance.
+
+- **An IPv6 address is counted by its network,** its first 64 bits, for the allowance of a request with no key. An IPv4 address is counted whole, as before.
+
+- **A new password stops an account's API keys working.** Setting one from the link a forgotten password sends, or changing it while signed in, revokes every key the account has. The page or the email that follows says so, and the keys stay in the account's list, marked revoked.
+
 ## Released 2026-12-18
 
 - **A tournament's name scrolls away with the page.** It is on a strip beneath the green bar pinned to the top of the window, with the tournament's subtitle, rather than in the bar, so a long name no longer takes two or three lines of every screen. The bar holds the site's name, the search, the menu and your account, and is one row on every page. The search's and the players' pages have their names on the strip too.

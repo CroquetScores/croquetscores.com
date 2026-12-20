@@ -1,5 +1,31 @@
 # Novedades
 
+## Publicado el 2026-12-20
+
+- **Los torneos de este año están a un toque de cualquier página.** **Torneos**, entre los enlaces después de **Inicio**, lleva a los torneos de este año. En un teléfono también está en la barra fijada, entre el icono de casa y el botón del menú, así que un torneo que aún queda lejos o que terminó hace tiempo ya no está muy abajo en la página de inicio.
+
+- **Una nota o una crónica con una línea que empieza con dos números de turno se muestra.** Una línea como "1. 1. Sam roquets Alex" impedía que se mostrara la nota entera. Ahora se muestra tal como se escribió.
+
+- **La [declaración de privacidad](privacy.md) se dirige a los jugadores tanto como a los titulares de cuentas.** Tiene tres partes: para los titulares de cuentas, para quien haya jugado en un torneo y para todo lector. Cada una dice qué se guarda, quién puede verlo y cómo hacer que se corrija o se quite. Un jugador puede pedir ahora que se quite su nombre.
+
+- **Un problema de seguridad del sitio puede comunicarse en privado.** El archivo de seguridad del sitio, en `/.well-known/security.txt`, dice cómo, como esperan quienes encuentran estos problemas.
+
+### Para desarrolladores de aplicaciones
+
+- **Un torneo puede encontrarse por su dirección,** en `/api/v1/tournaments/at/{year}/{sport}/{slug}`, con una sola petición, en lugar de recorrer su año. La lectura de un torneo también dice `usualMaximumHoops` y `countsTowardsWorldRankings` de su deporte, con los que el propio formulario del sitio empieza una competición nueva.
+
+- **Un torneo puede cambiarse,** con [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Acepta los campos que acepta crear un torneo, y solo los que van a cambiar. Un torneo al que se le cambia el nombre conserva su dirección.
+
+- **Las partidas de una competición dicen si sus jugadores pueden cambiarse,** como `playersChangeable`, a un gestor o anotador que puede corregirlas, para que una aplicación sepa de antemano si se rechazará una corrección que nombre a otros jugadores.
+
+- **[Qué puede hacer una clave](api/get-endpoints.md#permissions) se responde también para quien ha iniciado sesión,** cuando no se envía clave, para que una aplicación que trabaja con la sesión del propio lector pueda preguntar si puede introducir resultados.
+
+- **Quien ha iniciado sesión y no envía clave se cuenta por su cuenta,** con el límite de una petición sin clave, y no por su dirección, para que las personas que han iniciado sesión en una aplicación desde una misma dirección tengan cada una su propio límite.
+
+- **Una dirección IPv6 se cuenta por su red,** sus primeros 64 bits, para el límite de una petición sin clave. Una dirección IPv4 se cuenta entera, como antes.
+
+- **Una contraseña nueva hace que las claves de API de una cuenta dejen de funcionar.** Fijarla desde el enlace que envía una contraseña olvidada, o cambiarla con la sesión iniciada, revoca todas las claves de la cuenta. La página o el correo que sigue lo dice, y las claves siguen en la lista de la cuenta, marcadas como revocadas.
+
 ## Publicado el 2026-12-18
 
 - **El nombre de un torneo se desplaza con la página.** Está en una franja bajo la barra verde fijada en la parte superior de la ventana, con el subtítulo del torneo, en lugar de en la barra, así que un nombre largo ya no ocupa dos o tres líneas de cada pantalla. La barra tiene el nombre del sitio, la búsqueda, el menú y tu cuenta, y ocupa una sola fila en todas las páginas. Las páginas de búsqueda y de jugadores también tienen su nombre en la franja.

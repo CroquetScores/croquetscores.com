@@ -1,5 +1,29 @@
 # Hva er nytt for turneringsarrangører
 
+## Utgitt 2026-12-20
+
+### Kontoen din
+
+- **Et nytt passord stopper API-nøklene dine.** Setter du et passord fra lenken et glemt passord sender, eller endrer det på profilen din, trekkes alle API-nøklene på kontoen din tilbake, så en app du har gitt en nøkkel, må få en ny. Siden eller e-posten som følger, sier det, og nøklene blir stående i listen din, merket som tilbakekalt.
+
+- **[Personvernerklæringen](../privacy.md) sier hvem som ser navnet ditt:** de andre lederne av turneringene dine, de verdensrangeringsansvarlige for idretten deres og nettstedets administratorer, og alle, på en kommentar du skriver.
+
+### Hva publikum ser
+
+- **Årets turneringer er ett trykk unna fra hver side,** med **Turneringer** blant lenkene, og på en telefon i den festede linjen ved siden av hjem-symbolet.
+
+- **Et notat eller en kommentar der en linje begynner med to turnummer, vises.** En linje som "1. 1. Sam roquets Alex" hindret hele notatet i å vises. Nå vises den slik den ble skrevet.
+
+- **[Personvernerklæringen](../privacy.md) snakker også til spillere,** og sier hva som lagres om dem og hvem som ser det, og hvordan en spiller kan be om å få navnet sitt fjernet.
+
+### Apper
+
+- **En app kan finne en turnering ut fra adressen og endre detaljene.** `GET .../tournaments/at/{year}/{sport}/{slug}` svarer med turneringen på den adressen, og [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) endrer bare feltene som sendes, slik at en turnering som er opprettet under ett navn, kan få nytt navn og beholde adressen.
+
+- **En app som bruker din egen innlogging, kan spørre hva du får gjøre** i en turnering, og det den leser, telles mot kontoen din i stedet for å deles med alle på samme adresse.
+
+- **En konkurranses partier sier til en leder eller poengfører om spillerne kan endres,** som `playersChangeable`, slik at en app vet på forhånd om en retting blir avvist.
+
 ## Lansert 2026-12-18
 
 ### Turneringen

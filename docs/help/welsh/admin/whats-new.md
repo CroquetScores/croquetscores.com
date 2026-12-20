@@ -1,5 +1,29 @@
 # Beth sy'n newydd i Reolwyr Twrnameintiau
 
+## Rhyddhawyd 2026-12-20
+
+### Eich cyfrif
+
+- **Mae cyfrinair newydd yn atal eich allweddi API rhag gweithio.** Os byddwch yn gosod un o'r ddolen y mae cyfrinair anghofiedig yn ei hanfon, neu'n ei newid ar eich proffil, caiff pob allwedd API sydd gan eich cyfrif ei dirymu, felly mae angen un newydd ar ap y rhoesoch allwedd iddo. Mae'r dudalen neu'r e-bost sy'n dilyn yn dweud hynny, ac mae'r allweddi'n aros yn eich rhestr, wedi'u marcio'n ddirymedig.
+
+- **Mae'r [datganiad preifatrwydd](../privacy.md) yn dweud pwy sy'n gweld eich enw:** rheolwyr eraill eich twrnameintiau, swyddogion detholion y byd eu camp a gweinyddwyr y wefan, a phawb, ar sylwebaeth a ysgrifennwch.
+
+### Beth mae'r cyhoedd yn ei weld
+
+- **Mae twrnameintiau eleni un pwys i ffwrdd o bob tudalen,** drwy **Twrnameintiau** ymysg y dolenni, ac ar ffôn yn y bar sydd wedi'i binio wrth ymyl yr eicon hafan.
+
+- **Dangosir nodyn neu sylwebaeth sydd â llinell yn dechrau gyda dau rif tro.** Roedd llinell fel "1. 1. Sam roquets Alex" yn atal y nodyn cyfan rhag cael ei ddangos. Fe'i dangosir bellach fel y'i hysgrifennwyd.
+
+- **Mae'r [datganiad preifatrwydd](../privacy.md) yn siarad â chwaraewyr hefyd,** gan ddweud beth a gedwir amdanynt a phwy sy'n ei weld, a sut y gall chwaraewr ofyn i'w enw gael ei dynnu ymaith.
+
+### Apiau
+
+- **Gall ap ddod o hyd i dwrnamaint yn ôl ei gyfeiriad a newid ei fanylion.** Mae `GET .../tournaments/at/{year}/{sport}/{slug}` yn ateb gyda'r twrnamaint yn y cyfeiriad hwnnw, ac mae [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) yn newid dim ond y meysydd a anfonir, fel y gellir ailenwi twrnamaint a grëwyd dan un enw a'i fod yn cadw ei gyfeiriad.
+
+- **Gall ap sy'n gweithio gyda'ch mewngofnodi chi eich hun ofyn beth gewch chi ei wneud** mewn twrnamaint, a chyfrifir yr hyn y mae'n ei ddarllen yn erbyn eich cyfrif yn hytrach na'i rannu â phawb yn ei gyfeiriad.
+
+- **Mae gemau unigol cystadleuaeth yn dweud wrth reolwr neu sgoriwr a ellir newid eu chwaraewyr,** fel `playersChangeable`, fel bod ap yn gwybod ymlaen llaw a wrthodir cywiriad.
+
 ## Rhyddhawyd 2026-12-18
 
 ### Y twrnamaint

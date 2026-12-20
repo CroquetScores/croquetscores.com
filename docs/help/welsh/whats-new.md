@@ -1,5 +1,31 @@
 # Beth sy'n newydd
 
+## Rhyddhawyd 2026-12-20
+
+- **Mae twrnameintiau eleni un pwys i ffwrdd o bob tudalen.** Mae **Twrnameintiau**, ymysg y dolenni ar ôl **Hafan**, yn arwain at dwrnameintiau eleni. Ar ffôn mae hefyd yn y bar sydd wedi'i binio, rhwng yr eicon hafan a'r botwm dewislen, felly nid yw twrnamaint sydd ymhell i ffwrdd neu a ddaeth i ben ers tro bellach ymhell i lawr yr hafan.
+
+- **Dangosir nodyn neu sylwebaeth sydd â llinell yn dechrau gyda dau rif tro.** Roedd llinell fel "1. 1. Sam roquets Alex" yn atal y nodyn cyfan rhag cael ei ddangos. Fe'i dangosir bellach fel y'i hysgrifennwyd.
+
+- **Mae'r [datganiad preifatrwydd](privacy.md) yn siarad â chwaraewyr yn ogystal ag â deiliaid cyfrifon.** Mae mewn tair rhan: i ddeiliaid cyfrifon, i unrhyw un sydd wedi chwarae mewn twrnamaint, ac i bob darllenydd. Mae pob rhan yn dweud beth a gedwir, pwy all ei weld, a sut i'w gael wedi'i gywiro neu ei dynnu ymaith. Gall chwaraewr bellach ofyn i'w enw gael ei dynnu ymaith.
+
+- **Gellir rhoi gwybod yn breifat am broblem diogelwch gyda'r wefan.** Mae ffeil ddiogelwch y wefan, yn `/.well-known/security.txt`, yn dweud sut, fel y mae'r rhai sy'n dod o hyd i broblemau o'r fath yn ei ddisgwyl.
+
+### I ddatblygwyr apiau
+
+- **Gellir dod o hyd i dwrnamaint yn ôl ei gyfeiriad,** yn `/api/v1/tournaments/at/{year}/{sport}/{slug}`, mewn un cais, yn hytrach na thrwy fynd drwy ei flwyddyn. Mae darllen twrnamaint hefyd yn dweud `usualMaximumHoops` a `countsTowardsWorldRankings` ei gamp, y mae ffurflen y wefan ei hun yn dechrau cystadleuaeth newydd ohonynt.
+
+- **Gellir newid twrnamaint,** gyda [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Mae'n cymryd y meysydd y mae creu twrnamaint yn eu cymryd, a dim ond y rhai sydd i newid. Mae twrnamaint a ailenwir yn cadw ei gyfeiriad.
+
+- **Mae gemau unigol cystadleuaeth yn dweud a ellir newid eu chwaraewyr,** fel `playersChangeable`, wrth reolwr neu sgoriwr a gaiff eu cywiro, fel bod ap yn gwybod ymlaen llaw a wrthodir cywiriad sy'n enwi chwaraewyr eraill.
+
+- **Atebir [Beth y caiff allwedd ei wneud](api/get-endpoints.md#permissions) ar gyfer rhywun sydd wedi mewngofnodi,** pan nad anfonir allwedd, fel y gall ap sy'n gweithio gyda mewngofnodi'r darllenydd ei hun ofyn a gânt roi canlyniadau i mewn.
+
+- **Cyfrifir rhywun sydd wedi mewngofnodi ac sy'n anfon dim allwedd yn ôl ei gyfrif,** gyda lwfans cais heb allwedd, ac nid yn ôl ei gyfeiriad, fel bod gan bobl sydd wedi mewngofnodi i un ap o un cyfeiriad eu lwfans eu hunain bob un.
+
+- **Cyfrifir cyfeiriad IPv6 yn ôl ei rwydwaith,** ei 64 did cyntaf, ar gyfer lwfans cais heb allwedd. Cyfrifir cyfeiriad IPv4 yn gyfan, fel o'r blaen.
+
+- **Mae cyfrinair newydd yn atal allweddi API cyfrif rhag gweithio.** Mae gosod un o'r ddolen y mae cyfrinair anghofiedig yn ei hanfon, neu ei newid wrth fewngofnodi, yn dirymu pob allwedd sydd gan y cyfrif. Mae'r dudalen neu'r e-bost sy'n dilyn yn dweud hynny, ac mae'r allweddi'n aros yn rhestr y cyfrif, wedi'u marcio'n ddirymedig.
+
 ## Rhyddhawyd 2026-12-18
 
 - **Mae enw twrnamaint yn sgrolio i ffwrdd gyda'r dudalen.** Mae ar stribed o dan y bar gwyrdd sydd wedi'i binio ar frig y ffenestr, gyda is-deitl y twrnamaint, yn hytrach nag yn y bar, fel nad yw enw hir bellach yn cymryd dwy neu dair llinell ar bob sgrin. Mae'r bar yn dal enw'r wefan, y chwilio, y ddewislen a'ch cyfrif, ac mae'n un rhes ar bob tudalen. Mae gan dudalennau'r chwilio a'r chwaraewyr eu henwau ar y stribed hefyd.

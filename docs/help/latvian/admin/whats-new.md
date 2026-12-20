@@ -1,5 +1,29 @@
 # Kas jauns turnīru pārvaldniekiem
 
+## Izlaists 2026-12-20
+
+### Jūsu konts
+
+- **Jauna parole aptur jūsu API atslēgas.** Ja iestatāt paroli ar saiti, ko sūta aizmirstas paroles gadījumā, vai maināt to savā profilā, katra jūsu konta API atslēga tiek atsaukta, tāpēc lietotnei, kurai iedevāt atslēgu, jāiedod jauna. Lapa vai e-pasts pēc tam to pasaka, un atslēgas paliek jūsu sarakstā, atzīmētas kā atsauktas.
+
+- **[Privātuma paziņojums](../privacy.md) saka, kas redz jūsu vārdu:** pārējie jūsu turnīru pārvaldnieki, to sporta veida pasaules ranga atbildīgie un vietnes administratori, un reportāžā, ko rakstāt, visi.
+
+### Ko redz sabiedrība
+
+- **Šī gada turnīri ir viena pieskāriena attālumā no jebkuras lapas,** ar **Turnīri** starp saitēm, un mobilajā ierīcē piespraustajā joslā blakus mājiņai.
+
+- **Piezīme vai reportāža, kuras rinda sākas ar diviem gājienu numuriem, tiek parādīta.** Rinda kā "1. 1. Sam roquets Alex" neļāva parādīt visu piezīmi. Tagad tā tiek parādīta tāda, kāda uzrakstīta.
+
+- **[Privātuma paziņojums](../privacy.md) runā arī ar spēlētājiem,** sakot, kas par viņiem tiek glabāts un kas to redz, un kā spēlētājs var lūgt, lai viņa vārdu noņem.
+
+### Lietotnes
+
+- **Lietotne var atrast turnīru pēc tā adreses un mainīt tā datus.** `GET .../tournaments/at/{year}/{sport}/{slug}` atbild ar turnīru šajā adresē, un [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) maina tikai nosūtītos laukus, tāpēc ar vienu nosaukumu izveidotu turnīru var pārdēvēt, un tas saglabā savu adresi.
+
+- **Lietotne, kas strādā ar jūsu pašu pieteikšanos, var pajautāt, ko jūs drīkstat darīt** turnīrā, un tās lasījumi tiek skaitīti jūsu kontam, nevis dalīti ar visiem tās adresē.
+
+- **Sacensību partijas saka pārvaldniekam vai rezultātu ievadītājam, vai to spēlētājus var mainīt,** kā `playersChangeable`, lai lietotne iepriekš zinātu, vai labojums tiks noraidīts.
+
 ## Izdots 2026-12-18
 
 ### Turnīrs

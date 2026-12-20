@@ -1,5 +1,31 @@
 # Kas jauns
 
+## Izlaists 2026-12-20
+
+- **Šī gada turnīri ir viena pieskāriena attālumā no jebkuras lapas.** **Turnīri**, starp saitēm aiz **Sākums**, ved uz šī gada turnīriem. Mobilajā ierīcē tā ir arī piespraustajā joslā, starp mājiņu un izvēlnes pogu, tāpēc turnīrs, kas vēl tālu priekšā vai sen beidzies, vairs nav tālu lejā sākumlapā.
+
+- **Piezīme vai reportāža, kuras rinda sākas ar diviem gājienu numuriem, tiek parādīta.** Rinda kā "1. 1. Sam roquets Alex" neļāva parādīt visu piezīmi. Tagad tā tiek parādīta tāda, kāda uzrakstīta.
+
+- **[Privātuma paziņojums](privacy.md) runā gan ar spēlētājiem, gan ar kontu īpašniekiem.** Tam ir trīs daļas: kontu īpašniekiem, ikvienam, kas spēlējis turnīrā, un ikvienam lasītājam. Katra saka, kas tiek glabāts, kas to var redzēt un kā to var labot vai noņemt. Spēlētājs tagad var lūgt, lai viņa vārdu noņem.
+
+- **Par vietnes drošības problēmu var ziņot privāti.** Vietnes drošības fails `/.well-known/security.txt` saka, kā to darīt, kā to sagaida tie, kas šādas problēmas atrod.
+
+### Lietotņu izstrādātājiem
+
+- **Turnīru var atrast pēc tā adreses,** `/api/v1/tournaments/at/{year}/{sport}/{slug}`, ar vienu pieprasījumu, nevis pārlapojot visu tā gadu. Turnīra lasījums arī norāda tā sporta veida `usualMaximumHoops` un `countsTowardsWorldRankings`, no kuriem vietnes forma sāk jaunas sacensības.
+
+- **Turnīru var mainīt** ar [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Tas pieņem laukus, ko pieņem turnīra izveide, un tikai tos, kuri jāmaina. Pārdēvēts turnīrs saglabā savu adresi.
+
+- **Sacensību partijas saka, vai to spēlētājus var mainīt,** kā `playersChangeable`, pārvaldniekam vai rezultātu ievadītājam, kas tās drīkst labot, lai lietotne iepriekš zinātu, vai labojums, kas nosauc citus spēlētājus, tiks noraidīts.
+
+- **Uz [Ko atslēga drīkst darīt](api/get-endpoints.md#permissions) atbild arī pieteiktam lietotājam,** ja atslēga netiek sūtīta, lai lietotne, kas strādā ar lasītāja paša pieteikšanos, varētu pajautāt, vai viņš drīkst ievadīt rezultātus.
+
+- **Pieteikts lietotājs, kas nesūta atslēgu, tiek skaitīts pēc sava konta,** ar pieprasījuma bez atslēgas limitu, nevis pēc savas adreses, lai cilvēkiem, kas pieteikušies vienā lietotnē no vienas adreses, katram būtu savs limits.
+
+- **IPv6 adrese tiek skaitīta pēc tās tīkla,** tās pirmajiem 64 bitiem, pieprasījuma bez atslēgas limitam. IPv4 adrese tiek skaitīta visa, kā līdz šim.
+
+- **Jauna parole aptur konta API atslēgas.** Ja to iestata ar saiti, ko sūta aizmirstas paroles gadījumā, vai maina pieteiktā stāvoklī, katra konta atslēga tiek atsaukta. Lapa vai e-pasts pēc tam to pasaka, un atslēgas paliek konta sarakstā, atzīmētas kā atsauktas.
+
 ## Izlaists 2026-12-18
 
 - **Turnīra nosaukums aizritas kopā ar lapu.** Tas atrodas joslā zem piespraustās zaļās joslas, kopā ar turnīra apakšvirsrakstu, nevis pašā joslā, tāpēc garš nosaukums vairs neaizņem divas vai trīs rindas katrā ekrānā. Joslā ir vietnes nosaukums, meklēšana, izvēlne un jūsu konts, un tā ir viena rinda katrā lapā. Meklēšanas un spēlētāju lapām nosaukums arī ir šajā joslā.

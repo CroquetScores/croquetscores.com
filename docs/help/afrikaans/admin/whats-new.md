@@ -1,5 +1,29 @@
 # Wat is nuut vir toernooibestuurders
 
+## Vrygestel 2026-12-20
+
+### Jou rekening
+
+- **'n Nuwe wagwoord laat jou API-sleutels ophou werk.** As jy een stel met die skakel wat 'n vergete wagwoord stuur, of dit op jou profiel verander, word elke API-sleutel van jou rekening herroep, sodat 'n toepassing waaraan jy 'n sleutel gegee het, 'n nuwe een moet kry. Die bladsy of die e-pos wat volg, sê so, en die sleutels bly in jou lys, gemerk as herroep.
+
+- **Die [privaatheidsverklaring](../privacy.md) sê wie jou naam sien:** die ander bestuurders van jou toernooie, die wêreldranglysbeamptes van hul sport en die webwerf se administrateurs, en almal, op kommentaar wat jy skryf.
+
+### Wat die publiek sien
+
+- **Hierdie jaar se toernooie is een druk van elke bladsy af,** met **Toernooie** tussen die skakels, en op 'n foon in die vasgepende balk langs die huisie.
+
+- **'n Nota of kommentaar waarvan 'n reël met twee beurtnommers begin, word gewys.** 'n Reël soos "1. 1. Sam roquets Alex" het gekeer dat die hele nota gewys word. Dit word nou gewys soos dit geskryf is.
+
+- **Die [privaatheidsverklaring](../privacy.md) praat ook met spelers,** en sê wat van hulle gehou word en wie dit sien, en hoe 'n speler kan vra dat hul naam afgehaal word.
+
+### Toepassings
+
+- **'n Toepassing kan 'n toernooi by sy adres vind en sy besonderhede verander.** `GET .../tournaments/at/{year}/{sport}/{slug}` antwoord met die toernooi by daardie adres, en [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) verander net die velde wat gestuur word, sodat 'n toernooi wat onder een naam geskep is, hernoem kan word en sy adres behou.
+
+- **'n Toepassing wat met jou eie aanmelding werk, kan vra wat jy mag doen** in 'n toernooi, en wat dit lees, word teen jou rekening getel eerder as om gedeel te word met almal by sy adres.
+
+- **'n Kompetisie se spelle sê vir 'n bestuurder of teler of hul spelers verander kan word,** as `playersChangeable`, sodat 'n toepassing vooraf weet of 'n regstelling geweier sal word.
+
 ## Vrygestel 2026-12-18
 
 ### Die toernooi

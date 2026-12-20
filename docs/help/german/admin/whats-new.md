@@ -1,5 +1,29 @@
 # Was ist neu für Verantwortliche
 
+## Veröffentlicht am 20.12.2026
+
+### Ihr Konto
+
+- **Ein neues Passwort setzt Ihre API-Schlüssel außer Kraft.** Wenn Sie eines über den Link setzen, den ein vergessenes Passwort schickt, oder es in Ihrem Profil ändern, wird jeder API-Schlüssel Ihres Kontos widerrufen, sodass eine App, der Sie einen Schlüssel gegeben haben, einen neuen braucht. Die Seite oder die E-Mail danach sagt es, und die Schlüssel bleiben in Ihrer Liste, als widerrufen markiert.
+
+- **Die [Datenschutzerklärung](../privacy.md) sagt, wer Ihren Namen sieht:** die anderen Verantwortlichen Ihrer Turniere, die Weltranglistenbeauftragten ihrer Sportart und die Administratoren der Website, und bei einem Kommentar, den Sie schreiben, alle.
+
+### Was die Öffentlichkeit sieht
+
+- **Die Turniere dieses Jahres sind von jeder Seite aus einen Klick entfernt,** über **Turniere** unter den Links und auf dem Handy in der festgepinnten Leiste neben dem Haus.
+
+- **Eine Notiz oder ein Kommentar, deren Zeile mit zwei Zugnummern beginnt, wird angezeigt.** Eine Zeile wie „1. 1. Sam roquets Alex“ verhinderte, dass die ganze Notiz angezeigt wurde. Sie wird jetzt so angezeigt, wie sie geschrieben wurde.
+
+- **Die [Datenschutzerklärung](../privacy.md) richtet sich auch an Spieler:** Sie sagt, was über sie gespeichert wird und wer es sieht, und wie ein Spieler verlangen kann, dass sein Name entfernt wird.
+
+### Apps
+
+- **Eine App kann ein Turnier über seine Adresse finden und seine Angaben ändern.** `GET .../tournaments/at/{year}/{sport}/{slug}` antwortet mit dem Turnier unter dieser Adresse, und [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) ändert nur die gesendeten Felder, sodass ein unter einem Namen angelegtes Turnier umbenannt werden kann und seine Adresse behält.
+
+- **Eine App, die mit Ihrer eigenen Anmeldung arbeitet, kann fragen, was Sie** in einem Turnier tun dürfen, und ihr Lesen wird Ihrem Konto angerechnet, statt mit allen unter ihrer Adresse geteilt zu werden.
+
+- **Die Spiele eines Wettbewerbs sagen einem Verantwortlichen oder Ergebniserfasser, ob ihre Spieler geändert werden können,** als `playersChangeable`, sodass eine App vorher weiß, ob eine Berichtigung abgelehnt wird.
+
 ## Veröffentlicht am 2026-12-18
 
 ### Das Turnier
