@@ -1,10 +1,11 @@
-//! A tournament's scorers and managers made and taken off through the API
+//! A tournament's scorers and managers made and taken off, and its scorers listed, through the API
 //! (`tournament_people.feature`), asked as the website's page or an app asks: a plain request,
 //! signed in by a session, a key or neither, as the scenario chose.
 use cucumber::{given, then, when};
 use reqwest::Method;
 use serde_json::{Value, json};
 
+use crate::api_site_as_caller::{list_of, listed_before, names_in};
 use crate::api_v1_api_of_apps::{answered, told};
 use crate::api_v1_permissions_permissions::{bare, listed_to_the_caller};
 use crate::support::control::session_for;
@@ -41,11 +42,69 @@ async fn is_made_a_part_of_at_the_old_address(
     told(world, Method::POST, &path, Some(body)).await;
 }
 
-// What the website's own page lists, which is how a manager sees them.
+// What the website's own page lists, which is how a manager sees them: the scorers through the API,
+// and the managers through the website's own interface, which alone lists them.
 #[when(regex = r#"^the (scorer|manager)s of "([^"]*)" are listed to the caller$"#)]
 async fn the_people_are_listed(world: &mut WebWorld, part: String, tournament: String) {
-    let path = people_at(world, &tournament, &part, "/api/site");
+    let api = if part == "scorer" {
+        "/api/v1"
+    } else {
+        "/api/site"
+    };
+    let path = people_at(world, &tournament, &part, api);
     listed_to_the_caller(world, &path, "The site would not list them.").await;
+}
+
+// ---- The scorers listed
+
+// An id of the right kind that nothing was ever made with.
+const NOBODY: &str = "00000000-0000-4000-8000-000000000001";
+
+fn scorers_of(world: &WebWorld) -> Vec<Value> {
+    list_of(world, "scorers")
+}
+
+#[when(expr = "the scorers of {string} are asked for")]
+async fn the_scorers_of_are_asked_for(world: &mut WebWorld, tournament: String) {
+    let path = people_at(world, &tournament, "scorer", "/api/v1");
+    told(world, Method::GET, &path, None).await;
+}
+
+#[when(expr = "the scorers of {string} are asked for at the address they were at")]
+async fn the_scorers_of_are_asked_for_at_the_old_address(world: &mut WebWorld, tournament: String) {
+    let path = people_at(world, &tournament, "scorer", "/api/site");
+    told(world, Method::GET, &path, None).await;
+}
+
+#[when("the scorers of a tournament that is not there are asked for")]
+async fn the_scorers_of_a_tournament_that_is_not_there(world: &mut WebWorld) {
+    let path = format!("/api/v1/tournaments/{NOBODY}/scorers");
+    told(world, Method::GET, &path, None).await;
+}
+
+#[then(expr = "the scorers listed hold {string}")]
+async fn the_scorers_listed_hold(world: &mut WebWorld, name: String) {
+    assert!(
+        scorers_of(world)
+            .iter()
+            .any(|each| each["name"] == name.as_str()),
+        "\"{name}\" is not listed."
+    );
+}
+
+#[then(expr = "the scorers listed do not hold {string}")]
+async fn the_scorers_listed_do_not_hold(world: &mut WebWorld, name: String) {
+    assert!(
+        !scorers_of(world)
+            .iter()
+            .any(|each| each["name"] == name.as_str()),
+        "\"{name}\" is listed."
+    );
+}
+
+#[then(expr = "the scorers listed hold {string} before {string}")]
+async fn the_scorers_listed_hold_before(world: &mut WebWorld, first: String, second: String) {
+    listed_before(&names_in(&scorers_of(world)), &first, &second);
 }
 
 fn listed(world: &WebWorld) -> &Vec<Value> {
@@ -78,9 +137,15 @@ async fn the_site_does_not_list_the_person(world: &mut WebWorld, name: String) {
 }
 
 // Who is on the tournament is read as the website's own page reads it, which is where a scenario
-// finds the account to take off, since an account's id is not something a scenario knows.
+// finds the account to take off, since an account's id is not something a scenario knows: the
+// scorers from the API, and the managers from the website's own interface, which alone lists them.
 async fn account_of(world: &WebWorld, part: &str, name: &str, tournament: &str) -> String {
-    let path = people_at(world, tournament, part, "/api/site");
+    let api = if part == "scorer" {
+        "/api/v1"
+    } else {
+        "/api/site"
+    };
+    let path = people_at(world, tournament, part, api);
     let answer = client()
         .get(format!("{}{path}", world.base_url))
         .header(

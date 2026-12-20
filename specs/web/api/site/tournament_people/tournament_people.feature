@@ -1,9 +1,12 @@
 @postgres
-Feature: Who manages and who scores a tournament, through the website's own interface
+Feature: Who manages a tournament, through the website's own interface
 
-  A manager lists a tournament's scorers and its managers. A tournament is
-  named in the address by the part of its id after the slash, and a person by
-  the part of their account's id.
+  A manager lists a tournament's managers. A tournament is named in the
+  address by the part of its id after the slash, and a person by the part of
+  their account's id. Its scorers are listed through the API
+  (`api/v1/tournament_people.feature`); the managers are listed here alone,
+  since an administrator and a world ranking officer are told their email
+  addresses, which a key would carry out of the site.
 
   Each is asked of the website's own interface, which knows the reader by the
   session their browser holds and by nothing else: a key does not stand in for
@@ -23,61 +26,6 @@ Feature: Who manages and who scores a tournament, through the website's own inte
     And "organiser@example.com" has created the tournament "Spring Open"
     And "organiser@example.com" has made "scorer@example.com" a scorer of "Spring Open"
     And "organiser@example.com" has made "second@example.com" a manager of "Spring Open"
-
-  Rule: A manager lists a tournament's scorers
-
-    In the order they were made, each by their name.
-
-    Scenario: A scorer is listed by their name
-      Given the caller is signed in as "organiser@example.com"
-      When the scorers of "Spring Open" are asked for
-      Then the scorers listed hold "Sue Scorer"
-
-    Scenario: A manager is not listed as a scorer
-      Given the caller is signed in as "organiser@example.com"
-      When the scorers of "Spring Open" are asked for
-      Then the scorers listed do not hold "Ollie Organiser"
-
-    Scenario: The scorers are in the order they were made
-      Given "organiser@example.com" has made "reader@example.com" a scorer of "Spring Open"
-      And the caller is signed in as "organiser@example.com"
-      When the scorers of "Spring Open" are asked for
-      Then the scorers listed hold "Sue Scorer" before "Rae Reader"
-
-    Scenario: A co-manager lists them
-      Given the caller is signed in as "second@example.com"
-      When the scorers of "Spring Open" are asked for
-      Then the scorers listed hold "Sue Scorer"
-
-    Scenario: A scorer is refused
-      Given the caller is signed in as "scorer@example.com"
-      When the scorers of "Spring Open" are asked for
-      Then the website refuses it with "Tournament.NotAManager"
-
-    Scenario: A reader with no part in the tournament is refused
-      Given the caller is signed in as "reader@example.com"
-      When the scorers of "Spring Open" are asked for
-      Then the website refuses it with "Tournament.NotAManager"
-
-    Scenario: A tournament that is not there is refused
-      Given the caller is signed in as "organiser@example.com"
-      When the scorers of a tournament that is not there are asked for
-      Then the website refuses it with "ScorersOfTournament.NoSuchTournament"
-
-    Scenario: The answer is not to be kept
-      Given the caller is signed in as "organiser@example.com"
-      When the scorers of "Spring Open" are asked for
-      Then the API says the answer is not to be kept
-
-    Scenario: A reader who is not signed in is told so
-      When the scorers of "Spring Open" are asked for
-      Then the website says the reader is not signed in
-
-    Scenario: A key does not stand in for the session
-      Given "organiser@example.com" has made a key that may read and write
-      And the caller sends that key
-      When the scorers of "Spring Open" are asked for
-      Then the website says the reader is not signed in
 
   Rule: A manager, an administrator or a world ranking officer lists a tournament's managers
 

@@ -276,3 +276,31 @@ async fn the_lists_have_been_asked_by_the_caller(world: &mut WebWorld, list: Str
 async fn the_lists_are_asked_by_the_caller(world: &mut WebWorld, list: String) {
     asked_by_the_caller(world, &list).await;
 }
+
+// What the website's admin asks for a tournament it manages, as a list is asked above.
+fn managed_address(world: &WebWorld, list: &str, tournament: &str) -> String {
+    format!("/api/v1/tournaments/{}/{list}", bare(world, tournament))
+}
+
+#[given(regex = r#"^the (notes|scorers) of "([^"]*)" have been asked (\d+) times by the caller$"#)]
+async fn the_managed_have_been_asked_by_the_caller(
+    world: &mut WebWorld,
+    list: String,
+    tournament: String,
+    times: u32,
+) {
+    let address = managed_address(world, &list, &tournament);
+    for _ in 0..times {
+        asked_by_the_caller(world, &address).await;
+    }
+}
+
+#[when(regex = r#"^the (notes|scorers) of "([^"]*)" are asked by the caller$"#)]
+async fn the_managed_are_asked_by_the_caller(
+    world: &mut WebWorld,
+    list: String,
+    tournament: String,
+) {
+    let address = managed_address(world, &list, &tournament);
+    asked_by_the_caller(world, &address).await;
+}

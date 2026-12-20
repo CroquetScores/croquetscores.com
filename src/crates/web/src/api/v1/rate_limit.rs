@@ -24,8 +24,9 @@
 //! something: the website's own pages at work, which `/api/site` was never counted for, so a route
 //! moved here does not start being counted. An address there is nothing at is counted whoever asks.
 //! The lists a form of the website chooses from are let through the same way ([`Asks::Choices`]),
-//! since a form asks for them each time it is opened, as it asked `/api/site` before; no other read
-//! is.
+//! since a form asks for them each time it is opened, as it asked `/api/site` before. So is what
+//! only a tournament's managers read ([`Asks::Managed`]), which the admin asks for each time a tab
+//! or a note is opened, and which nobody else is answered; no other read is.
 //!
 //! What such a reader reads is counted by their account rather than by address, with the allowance
 //! of a caller with no key (#1647). An app that works with each manager's own sign-in and has no
@@ -100,6 +101,9 @@ pub enum Asks {
     /// To read one of the lists a form of the website chooses from: the sports, the formats or the
     /// countries.
     Choices,
+    /// To read what only a tournament's managers are answered: its notes, one of them, or its
+    /// scorers.
+    Managed,
 }
 
 /// The counts of every caller, and what one with no key is allowed.
@@ -144,7 +148,8 @@ impl Allowances {
 
 /// The request with `parts` counted against the allowances of whoever sent it, found first, so that
 /// the counts and the route agree about who it is and the key is looked up once. One that
-/// [`Asks::Change`] or [`Asks::Choices`], from a reader signed in who sends no key, is let through
+/// [`Asks::Change`], [`Asks::Choices`] or [`Asks::Managed`], from a reader signed in who sends no
+/// key, is let through
 /// uncounted, with no headers to say an allowance; anything else from such a reader is counted
 /// against their account, with the allowance of a caller with no key.
 ///

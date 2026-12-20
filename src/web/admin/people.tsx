@@ -43,8 +43,10 @@ interface Props {
   readonly at: string;
   /**
    * Where what the tab changes is asked, where it is not where the list is
-   * read. A tournament's scorers and managers are changed at /api/v1 and read
-   * at /api/site; the accounts that hold a role are both at /api/site.
+   * read. A tournament's managers are changed at /api/v1 and read at
+   * /api/site, which alone tells an administrator their email addresses; its
+   * scorers are both at /api/v1, and the accounts that hold a role are both
+   * at /api/site.
    */
   readonly changesAt?: string;
   /** What the API lists them under. */

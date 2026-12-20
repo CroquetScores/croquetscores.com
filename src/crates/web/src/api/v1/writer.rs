@@ -15,10 +15,15 @@
 //! here too ([`asked_to_change`], [`changed`], [`made`]), so that the routes that change a
 //! tournament's people, its players, its teams and their players, and its competitions' players all
 //! go through the same steps in the same order.
+//!
+//! A read whose answer is for whoever asks, as a tournament's notes and its scorers are listed to
+//! its managers alone, is judged by the same rules but for writing ([`asked_to_read`],
+//! [`read_for`]): any key that works may read, one made only to read among them, and a key made for
+//! one tournament may read that one alone.
 
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request};
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{Extensions, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::failure::Failure;
@@ -47,11 +52,22 @@ pub fn writer_of(
     extensions: &Extensions,
     tournament: Option<&str>,
 ) -> Result<String, Response> {
+    account_of(caller, extensions, tournament, true)
+}
+
+// The account a request from `caller` is for, as `writer_of` says, where `writes` says whether it
+// changes something, which a key made only to read may not.
+fn account_of(
+    caller: &Caller,
+    extensions: &Extensions,
+    tournament: Option<&str>,
+    writes: bool,
+) -> Result<String, Response> {
     if caller.carried_key {
         let Some(key) = &caller.key else {
             return Err(refuse_key(true));
         };
-        if !key.may_write {
+        if writes && !key.may_write {
             return Err(refusal(
                 StatusCode::FORBIDDEN,
                 "ApiKey.ReadOnly",
@@ -246,6 +262,79 @@ pub async fn asked_to_create(
         said,
         headers,
     })
+}
+
+/// What a route that reads something of a tournament for whoever asks has found before it asks the
+/// application.
+#[derive(Debug)]
+pub struct AskedToRead<T> {
+    /// Who is reading, as the account's id is written.
+    pub reader: String,
+    /// The tournament, as its id is written.
+    pub tournament: String,
+    /// The segments of the address, as they were read.
+    pub segments: T,
+    /// What the count says of the allowance, which every answer carries.
+    pub headers: HeaderMap,
+}
+
+/// A request to read what the tournament its address names tells only whoever asks, made ready to
+/// be asked, as [`asked_to_change`] makes a change ready: counted as what only managers read, which
+/// a reader signed in with no key is not counted for, as the admin asked `/api/site` for it uncounted
+/// before; its ids each found one segment; then whose it is, by the key sent alone where one is, or
+/// else the reader signed in.
+///
+/// # Errors
+///
+/// The answer to give in place of the route's, as [`asked_to_change`] gives one, but that a key
+/// made only to read is let through.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
+pub async fn asked_to_read<T: AboutATournament>(
+    mediator: &Mediator,
+    allowances: &Allowances,
+    segments: Result<Path<T>, PathRejection>,
+    request: Request,
+) -> Result<AskedToRead<T>, Response> {
+    let (mut parts, _) = request.into_parts();
+    let Counted { caller, headers } =
+        admitted(mediator, allowances, &mut parts, Asks::Managed).await?;
+    let segments = match segments {
+        Ok(Path(segments)) => segments,
+        Err(rejection) => return Err(with_headers(rejection.into_response(), &headers)),
+    };
+    let tournament = format!("tournament/{}", segments.tournament());
+    let reader = account_of(&caller, &parts.extensions, Some(&tournament), false)
+        .map_err(|refused| with_headers(refused, &headers))?;
+    Ok(AskedToRead {
+        reader,
+        tournament,
+        segments,
+        headers,
+    })
+}
+
+/// The answer to a read for whoever asked: what it says, written as JSON, to them and to nobody
+/// else, so it is neither kept nor shared, and a cache in between is told the answer differs with
+/// the key and the session; what the tournament refused is answered as the API answers any
+/// refusal.
+#[must_use]
+pub fn read_for(read: Result<String, Failure>, headers: &HeaderMap) -> Response {
+    let answer = match read {
+        Ok(said) => (
+            [
+                (CACHE_CONTROL, "no-store"),
+                (VARY, "Authorization, Cookie"),
+                (CONTENT_TYPE, "application/json; charset=utf-8"),
+            ],
+            said,
+        )
+            .into_response(),
+        Err(failure) => Failed(failure).into_response(),
+    };
+    with_headers(answer, headers)
 }
 
 /// The answer to a change: nothing to say where it was made, and kept by nobody; what the

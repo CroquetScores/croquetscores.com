@@ -36,7 +36,7 @@ export const NotesTab = ({
   const [deleting, setDeleting] = useState<NoteListed | undefined>();
   // What the tournament refused of the last delete, by its code.
   const [refused, setRefused] = useState<string | undefined>();
-  const at = `/api/site/tournaments/${idInAddress(tournament)}/notes`;
+  const at = `/api/v1/tournaments/${idInAddress(tournament)}/notes`;
 
   const { listed, asking, answered, askAgain } = useListed<NoteListed>(
     at,
@@ -56,8 +56,8 @@ export const NotesTab = ({
     setActing(true);
     setRefused(undefined);
     try {
-      const response = await fetch(`${at}/${idInAddress(note.id)}`, {
-        method: "DELETE",
+      const response = await fetch(`${at}/${idInAddress(note.id)}/delete`, {
+        method: "POST",
       });
       if (!response.ok) {
         setRefused(await refusalOf(response));
