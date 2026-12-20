@@ -40,7 +40,7 @@ Nunca coloque uma chave num endereço, que navegadores, proxies e logs guardam. 
 
 ## Cotas {#allowances}
 
-Cada requisição conta contra uma cota, uma por minuto e uma por dia, seja o que for que ela peça. Uma chave começa com 60 por minuto e 10.000 por dia, o que um administrador pode aumentar para um parceiro. Uma requisição sem chave, ou com uma chave que não funciona, conta contra o seu endereço, com 10 por minuto e 500 por dia.
+Cada requisição conta contra uma cota, uma por minuto e uma por dia, seja o que for que ela peça. Uma chave começa com 60 por minuto e 10.000 por dia, o que um administrador pode aumentar para um parceiro. Uma requisição sem chave, ou com uma chave que não funciona, conta contra o seu endereço, com 10 por minuto e 500 por dia. Uma requisição sem chave de alguém que entrou no Croquet Scores conta em vez disso contra a sua conta, com a mesma cota, para que quem usa um mesmo app a partir de um mesmo endereço tenha cada um a sua.
 
 Um aplicativo que usou toda a sua cota recebe a resposta `429`, com quanto tempo deve esperar. Uma requisição respondida com `304` conta como qualquer outra.
 

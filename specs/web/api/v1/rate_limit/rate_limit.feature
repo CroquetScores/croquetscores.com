@@ -6,7 +6,8 @@ Feature: The API holds each caller to an allowance
   against the key's own allowance, a minute's and a day's, which an
   administrator can raise for one partner (`api_keys.feature`): a key starts
   with 60 a minute and 10,000 a day. A caller with no key counts against its
-  address, with a smaller allowance of 10 a minute and 500 a day. A key that
+  address, with a smaller allowance of 10 a minute and 500 a day, or against
+  its account where it is signed in to the website. A key that
   does not work, or a request for one that none was sent with, counts against
   the address too, so that making keys up is no way to have an allowance.
 
@@ -171,6 +172,59 @@ Feature: The API holds each caller to an allowance
       Given the caller is signed in as "organiser@example.com"
       And the tournaments have been asked 10 times by the caller
       When the tournaments are asked by the caller
+      Then the API answers 429
+
+  Rule: What a reader signed in to the website reads is counted against their account
+
+    An app that works with each person's own sign-in, and has no key of its
+    own, may run where many other programs share its address, as a Worker on
+    Cloudflare does. Counted by address, its readers would share that address's
+    allowance with each other and with everything else there. So a reader
+    signed in who sends no key is counted by their account, with the allowance
+    of a caller with no key, wherever they ask from. A key sent with the
+    session is still counted against the key, as the rule above says, and one
+    that does not work against the address, so that a made-up key is no way
+    round either.
+
+    Scenario: A signed-in reader's reads are not counted against the address
+      Given the tournaments of 2026 have been asked 10 times by the caller
+      And the caller is signed in as "organiser@example.com"
+      When the tournaments of 2026 are asked by the caller
+      Then the API answers 200
+
+    Scenario: A signed-in reader's reads leave the address's allowance alone
+      Given the caller is at the address "203.0.113.3"
+      And the caller is signed in as "organiser@example.com"
+      And the tournaments of 2026 have been asked 10 times by the caller
+      And the caller is signed out
+      When the tournaments of 2026 are asked by the caller
+      Then the API answers 200
+
+    Scenario: Another reader signed in at the same address has an allowance of their own
+      Given the caller is signed in as "organiser@example.com"
+      And the tournaments of 2026 have been asked 10 times by the caller
+      And the caller is signed in as "reader@example.com"
+      When the tournaments of 2026 are asked by the caller
+      Then the API answers 200
+
+    Scenario: A signed-in reader's allowance goes with them to another address
+      Given the caller is signed in as "organiser@example.com"
+      And the tournaments of 2026 have been asked 10 times by the caller
+      And the caller is at the address "203.0.113.2"
+      When the tournaments of 2026 are asked by the caller
+      Then the API answers 429
+
+    Scenario: A signed-in reader's answer says the allowance was 10
+      Given the caller is signed in as "organiser@example.com"
+      When the tournaments of 2026 are asked by the caller
+      Then the API says the allowance was 10
+
+    Scenario: A signed-in reader who sends a key that does not work is counted against the address
+      Given the caller is at the address "203.0.113.4"
+      And the tournaments of 2026 have been asked 10 times by the caller
+      And the caller is signed in as "organiser@example.com"
+      And the caller sends the key "cs_notakey"
+      When the tournaments of 2026 are asked by the caller
       Then the API answers 429
 
   Rule: A list counts like any other request

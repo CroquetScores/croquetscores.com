@@ -233,30 +233,36 @@ async fn none_of_the_answers_was_429(world: &mut WebWorld) {
 
 // What the website's own forms ask of the API as a reader signed in, which is the session and no
 // key: the way the browser sends it. Each scenario's reader is the one it signed in, and asked as
-// nobody where none was.
+// nobody where none was. An app signed in as a reader sends the key the scenario chose with it,
+// where it chose one.
 fn list_address(list: &str) -> &str {
     match list {
         "sports" => "/api/v1/tournaments/sports",
         "formats" => "/api/v1/tournaments/formats",
         "countries" => "/api/v1/countries",
         "tournaments" => "/api/v1/tournaments",
+        "tournaments of 2026" => "/api/v1/tournaments?year=2026",
         other => other,
     }
 }
 
 async fn asked_by_the_caller(world: &mut WebWorld, list: &str) {
-    let headers: Headers = match scene_of(world).session.clone() {
+    let scene = scene_of(world);
+    let mut headers: Headers = match scene.session.clone() {
         None => Vec::new(),
         Some(session) => vec![
             ("cookie".to_owned(), format!("session={session}")),
             ("sec-fetch-site".to_owned(), "same-origin".to_owned()),
         ],
     };
+    if let Some(key) = scene.sends.clone() {
+        headers.extend(bearer(&key));
+    }
     asked(world, list_address(list), &headers).await;
 }
 
 #[given(
-    regex = r"^the (sports|formats|countries|tournaments) have been asked (\d+) times by the caller$"
+    regex = r"^the (sports|formats|countries|tournaments|tournaments of 2026) have been asked (\d+) times by the caller$"
 )]
 async fn the_lists_have_been_asked_by_the_caller(world: &mut WebWorld, list: String, times: u32) {
     for _ in 0..times {
@@ -264,7 +270,9 @@ async fn the_lists_have_been_asked_by_the_caller(world: &mut WebWorld, list: Str
     }
 }
 
-#[when(regex = r"^the (sports|formats|countries|tournaments) are asked by the caller$")]
+#[when(
+    regex = r"^the (sports|formats|countries|tournaments|tournaments of 2026) are asked by the caller$"
+)]
 async fn the_lists_are_asked_by_the_caller(world: &mut WebWorld, list: String) {
     asked_by_the_caller(world, &list).await;
 }
