@@ -68,14 +68,14 @@ Feature: The games of a competition, as its tournament's managers and scorers li
       Given "organiser@example.com" has added the game of "Chris Third" beating "Sam Someone" 26 to 3 in "Block A"
       And "organiser@example.com" has added the game of "Sam Someone" beating "Alex Another" 26 to 17 in "Block A"
       When the reader signed in to the account for "organiser@example.com" lists the games of "Block A"
-      Then the first game answered is of "Chris Third" beating "Sam Someone"
+      Then the first game of the competition answered is of "Chris Third" beating "Sam Someone"
 
     Scenario: An archived game is answered in the place it was added in
       Given "organiser@example.com" has added the game of "Sam Someone" beating "Alex Another" 26 to 17 in "Block A"
       And "organiser@example.com" has added the game of "Chris Third" beating "Sam Someone" 26 to 3 in "Block A"
       And "organiser@example.com" has archived the game of "Sam Someone" beating "Alex Another" in "Block A"
       When the reader signed in to the account for "organiser@example.com" lists the games of "Block A"
-      Then the first game answered is of "Sam Someone" beating "Alex Another"
+      Then the first game of the competition answered is of "Sam Someone" beating "Alex Another"
 
     Scenario: A game of another competition is not answered
       Given "organiser@example.com" has added the block "Block B"
@@ -326,7 +326,7 @@ Feature: The games of a competition, as its tournament's managers and scorers li
     Scenario: A game's player in a test is answered by what their team calls them now
       Given "organiser@example.com" has added the game of "Pat Player" beating "Kim Keeper" 26 to 17 in "AUS v ENG"
       And the team looked at is "Australia"
-      And the update calls the player "Patricia Player"
+      And the update calls the team player "Patricia Player"
       And "organiser@example.com" has updated the team's player "Pat Player"
       When the reader signed in to the account for "organiser@example.com" lists the games of "AUS v ENG"
       Then the game of "Patricia Player" beating "Kim Keeper" 26 to 17 is answered

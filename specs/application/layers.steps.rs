@@ -442,10 +442,23 @@ fn every_file(folder: &Path, ending: &str) -> Vec<PathBuf> {
 ///
 /// Where the application's specs, a folder in them, or a runner cannot be read.
 fn the_applications_runners() -> Vec<String> {
-    every_file(&specs().join("application"), ".steps.rs")
+    the_applications_runner_files()
         .iter()
         .map(|path| fs::read_to_string(path).expect("a runner"))
         .collect()
+}
+
+/// Every file that runs the application's steps: the runner over Postgres, which puts the
+/// infrastructure behind them, and every steps file, each of which once did that for its own
+/// feature.
+///
+/// # Panics
+///
+/// Where the application's specs, or a folder in them, cannot be read.
+fn the_applications_runner_files() -> Vec<PathBuf> {
+    let mut files = every_file(&specs().join("application"), ".steps.rs");
+    files.push(specs().join("application/over_postgres.rs"));
+    files
 }
 
 /// Everything a file of the application's steps could know the infrastructure by: its crates; the
@@ -843,7 +856,7 @@ fn the_applications_runner_is_checked(world: &mut Layers) {
 #[when(expr = "every runner of the application's is checked")]
 fn every_runner_is_checked(world: &mut Layers) {
     let names = the_infrastructures_names(&the_applications_runners());
-    let runners = every_file(&specs().join("application"), ".steps.rs");
+    let runners = the_applications_runner_files();
     assert!(!runners.is_empty(), "There was nothing to check.");
     world.every_named = Some(
         runners

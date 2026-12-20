@@ -94,7 +94,7 @@ impl Accounts {
     ///
     /// Where no page with the heading of the tournament's pages was answered, as `heading_answered`
     /// says, or no competition called `name` is answered in it.
-    fn competition_answered(&self, name: &str) -> &CompetitionOfTournament {
+    fn competition_in_use_answered(&self, name: &str) -> &CompetitionOfTournament {
         self.heading_answered()
             .competitions
             .iter()
@@ -241,7 +241,7 @@ fn commentary_changed_at(world: &mut Accounts, ordinal: String, at: String) {
 )]
 #[then(expr = "the competition {string} is answered as found at {string}")]
 fn competition_found_at(world: &mut Accounts, name: String, address: String) {
-    assert_eq!(world.competition_answered(&name).address, address);
+    assert_eq!(world.competition_in_use_answered(&name).address, address);
 }
 
 /// Checks the group a competition of the tournament answered is in.
@@ -256,7 +256,7 @@ fn competition_found_at(world: &mut Accounts, name: String, address: String) {
 )]
 #[then(expr = "the competition {string} is answered in the group {string}")]
 fn competition_in_group(world: &mut Accounts, name: String, group: String) {
-    let answered = world.competition_answered(&name).group.as_ref();
+    let answered = world.competition_in_use_answered(&name).group.as_ref();
     assert_eq!(
         answered.map(|group| group.name.as_str()),
         Some(group.as_str())
@@ -276,7 +276,7 @@ fn competition_in_group(world: &mut Accounts, name: String, group: String) {
 )]
 #[then(expr = "the competition {string} is answered in the group found at {string}")]
 fn competition_in_group_at(world: &mut Accounts, name: String, slug: String) {
-    let answered = world.competition_answered(&name).group.as_ref();
+    let answered = world.competition_in_use_answered(&name).group.as_ref();
     assert_eq!(
         answered.map(|group| group.slug.as_str()),
         Some(slug.as_str())
@@ -295,7 +295,7 @@ fn competition_in_group_at(world: &mut Accounts, name: String, slug: String) {
 )]
 #[then(expr = "the competition {string} is answered in no group")]
 fn competition_in_no_group(world: &mut Accounts, name: String) {
-    assert_eq!(world.competition_answered(&name).group, None);
+    assert_eq!(world.competition_in_use_answered(&name).group, None);
 }
 
 /// Checks how many competitions of the tournament are answered.

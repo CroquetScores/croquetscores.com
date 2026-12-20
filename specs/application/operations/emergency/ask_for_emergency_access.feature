@@ -44,13 +44,13 @@ Feature: Asking the people who hold the site's passwords to hand them over
       Given the emergency contacts are at "first@example.com" and "second@example.com"
       And the message "I run a croquet club and Tim asked me to look after the site"
       When "Sam Jones" asks for emergency access
-      Then the email queued for "first@example.com" is filled with the message "I run a croquet club and Tim asked me to look after the site"
+      Then the email queued for "first@example.com" gives the message "I run a croquet club and Tim asked me to look after the site"
 
     Scenario: The message is sent without the space round it
       Given the emergency contacts are at "first@example.com" and "second@example.com"
       And the message "  I run a croquet club and Tim asked me to look after the site  "
       When "Sam Jones" asks for emergency access
-      Then the email queued for "first@example.com" is filled with the message "I run a croquet club and Tim asked me to look after the site"
+      Then the email queued for "first@example.com" gives the message "I run a croquet club and Tim asked me to look after the site"
 
     Scenario: The email names who asked
       Given the emergency contacts are at "first@example.com" and "second@example.com"

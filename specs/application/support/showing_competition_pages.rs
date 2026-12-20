@@ -17,7 +17,12 @@ impl Accounts {
     ///
     /// Where no part of the application has been stood up, or a behaviour or the handler panics on
     /// the query, as `Mediator::query` says.
-    async fn ask_for_the_page(&mut self, account: String, address: String, slug: String) {
+    async fn ask_for_the_competition_page(
+        &mut self,
+        account: String,
+        address: String,
+        slug: String,
+    ) {
         let outcome = self
             .mediator()
             .query(CompetitionPage {
@@ -47,7 +52,7 @@ impl Accounts {
     ///
     /// Where the tournament has no competition called `name`; or where the scenario looks at no
     /// tournament, nothing keeps tournaments, or nothing is kept of the tournament.
-    async fn slug_of(&self, name: &str) -> String {
+    async fn competition_slug_of(&self, name: &str) -> String {
         self.the_tournament()
             .await
             .competitions()
@@ -78,14 +83,16 @@ impl Accounts {
 /// # Panics
 ///
 /// Where `address` is not an email address or no account was registered at it, or the tournament
-/// looked at has no competition called `name` or cannot be read back, as `slug_of` says; or where
-/// the page cannot be asked for, as `ask_for_the_page` says. Where `address_now` does, as it says.
-#[when(expr = "the reader signed in to the account for {string} asks for the page of {string}")]
+/// looked at has no competition called `name` or cannot be read back, as `competition_slug_of` says; or where
+/// the page cannot be asked for, as `ask_for_the_competition_page` says. Where `address_now` does, as it says.
+#[when(
+    expr = "the reader signed in to the account for {string} asks for the page of the competition {string}"
+)]
 async fn asks(world: &mut Accounts, address: String, name: String) {
     let account = world.account_id_for(&address).value().to_owned();
     let at = world.address_now().await;
-    let slug = world.slug_of(&name).await;
-    world.ask_for_the_page(account, at, slug).await;
+    let slug = world.competition_slug_of(&name).await;
+    world.ask_for_the_competition_page(account, at, slug).await;
 }
 
 /// Asks for the page of the competition `name`, as the account the scenario took hold of.
@@ -93,14 +100,14 @@ async fn asks(world: &mut Accounts, address: String, name: String) {
 /// # Panics
 ///
 /// Where no account has been taken hold of, or the tournament looked at has no competition called
-/// `name` or cannot be read back, as `slug_of` says; or where the page cannot be asked for, as
-/// `ask_for_the_page` says. Where `address_now` does, as it says.
+/// `name` or cannot be read back, as `competition_slug_of` says; or where the page cannot be asked for, as
+/// `ask_for_the_competition_page` says. Where `address_now` does, as it says.
 #[when(expr = "the reader signed in to that account asks for the page of {string}")]
 async fn asks_held(world: &mut Accounts, name: String) {
     let account = world.account_held();
     let at = world.address_now().await;
-    let slug = world.slug_of(&name).await;
-    world.ask_for_the_page(account, at, slug).await;
+    let slug = world.competition_slug_of(&name).await;
+    world.ask_for_the_competition_page(account, at, slug).await;
 }
 
 // The tournament by an address the scenario says, which it may have been found at before, or
@@ -111,15 +118,15 @@ async fn asks_held(world: &mut Accounts, name: String) {
 /// # Panics
 ///
 /// Where `address` is not an email address or no account was registered at it, or the tournament
-/// looked at has no competition called `name` or cannot be read back, as `slug_of` says; or where
-/// the page cannot be asked for, as `ask_for_the_page` says.
+/// looked at has no competition called `name` or cannot be read back, as `competition_slug_of` says; or where
+/// the page cannot be asked for, as `ask_for_the_competition_page` says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the page of {string} at {string}"
 )]
 async fn asks_at(world: &mut Accounts, address: String, name: String, at: String) {
     let account = world.account_id_for(&address).value().to_owned();
-    let slug = world.slug_of(&name).await;
-    world.ask_for_the_page(account, at, slug).await;
+    let slug = world.competition_slug_of(&name).await;
+    world.ask_for_the_competition_page(account, at, slug).await;
 }
 
 /// Asks for the page at `slug` of the tournament looked at, as the account registered at `address`.
@@ -128,7 +135,7 @@ async fn asks_at(world: &mut Accounts, address: String, name: String, at: String
 ///
 /// Where `address` is not an email address or no account was registered at it, or the scenario
 /// looks at no tournament, nothing keeps tournaments, or nothing is kept of the tournament; or
-/// where the page cannot be asked for, as `ask_for_the_page` says. Where `address_now` does, as it
+/// where the page cannot be asked for, as `ask_for_the_competition_page` says. Where `address_now` does, as it
 /// says.
 #[when(
     expr = "the reader signed in to the account for {string} asks for the page at the slug {string}"
@@ -136,7 +143,7 @@ async fn asks_at(world: &mut Accounts, address: String, name: String, at: String
 async fn asks_at_slug(world: &mut Accounts, address: String, slug: String) {
     let account = world.account_id_for(&address).value().to_owned();
     let at = world.address_now().await;
-    world.ask_for_the_page(account, at, slug).await;
+    world.ask_for_the_competition_page(account, at, slug).await;
 }
 
 /// Checks the page answered is of the competition `name` of the tournament looked at.

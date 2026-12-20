@@ -46,12 +46,12 @@ Feature: Changing what a player in a tournament's team is
   Rule: A sound change is kept
 
     Scenario: The player has their new name
-      Given the update calls the player "Samantha Someone"
+      Given the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then the team player updated is called "Samantha Someone"
 
     Scenario: The player has their new world ranking name
-      Given the update gives the player the world ranking name "Samuel Someone"
+      Given the update gives the team player the world ranking name "Samuel Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then the team player updated has the world ranking name "Samuel Someone"
 
@@ -61,23 +61,23 @@ Feature: Changing what a player in a tournament's team is
       Then the team player updated is tied to the world ranking player whose id is "ac-world-ranking-id/0b7c2d4e-8f1a-4c3b-9e5d-6a7f8b9c0d1e"
 
     Scenario: What the update does not change is kept
-      Given the update gives the player the world ranking name "Samuel Someone"
+      Given the update gives the team player the world ranking name "Samuel Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then the team player updated is called "Sam Someone"
 
     Scenario: A player given no world ranking name is known in the rankings by their name
-      Given the update calls the player "Samantha Someone"
-      And the update gives the player no world ranking name
+      Given the update calls the team player "Samantha Someone"
+      And the update gives the team player no world ranking name
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then the team player updated has the world ranking name "Samantha Someone"
 
     Scenario: The player keeps their slug
-      Given the update calls the player "Samantha Someone"
+      Given the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then the team player updated has the slug "sam-someone"
 
     Scenario: Changing the player is recorded as done by whoever asked
-      Given the update calls the player "Samantha Someone"
+      Given the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then the last thing the tournament recorded was caused by the account for "organiser@example.com"
 
@@ -92,7 +92,7 @@ Feature: Changing what a player in a tournament's team is
   Rule: The name and the world ranking name must break none of their own rules
 
     Scenario Outline: A name that breaks a rule is refused for it
-      Given the update calls the player "<name>"
+      Given the update calls the team player "<name>"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Request.Invalid"
       And the first rule broken is "<code>"
@@ -105,14 +105,14 @@ Feature: Changing what a player in a tournament's team is
         | Bye  | TeamPlayer.NamedBye |
 
     Scenario: A world ranking name that breaks a rule is refused for it
-      Given the update gives the player the world ranking name "Sa"
+      Given the update gives the team player the world ranking name "Sa"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Request.Invalid"
       And the first rule broken is "WorldRankingName.TooShort"
       And that rule is about the player's details
 
     Scenario: A player whose update breaks a rule is not changed
-      Given the update calls the player "Sa"
+      Given the update calls the team player "Sa"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then "Sam Someone" is one of the team's players
 
@@ -120,7 +120,7 @@ Feature: Changing what a player in a tournament's team is
 
     Scenario: A name another player in the team has is refused as the team refuses it
       Given "organiser@example.com" has added the player "Alex Another" to the team
-      And the update calls the player "ALEX ANOTHER"
+      And the update calls the team player "ALEX ANOTHER"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Team.PlayerNameTaken"
 
@@ -128,43 +128,43 @@ Feature: Changing what a player in a tournament's team is
       Given "organiser@example.com" has added the team "England"
       And "organiser@example.com" has added the player "Alex Another" to the team
       And the team looked at is "Australia"
-      And the update calls the player "Alex Another"
+      And the update calls the team player "Alex Another"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is not refused
 
     Scenario: Updating an archived player is refused as the player refuses it
       Given "organiser@example.com" has archived the team's player "Sam Someone"
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "TeamPlayer.Archived"
 
     Scenario: Updating a player of an archived team is refused as the team refuses it
       Given "organiser@example.com" has archived the team "Australia"
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Team.Archived"
 
     Scenario: A player refused is not changed
       Given "organiser@example.com" has archived the team "Australia"
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then "Sam Someone" is one of the team's players
 
     Scenario: Updating a player the team does not have is refused as the team refuses it
       Given the team's player asked about is one the team does not have
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Team.NoSuchPlayer"
 
     Scenario: Updating a player of a team the tournament does not have is refused as the tournament refuses it
       Given the team asked about is one the tournament does not have
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Tournament.NoSuchTeam"
 
     Scenario: Updating a player in an archived tournament is refused as the tournament refuses it
       Given "organiser@example.com" has archived the tournament "Spring Tests"
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Tournament.Archived"
 
@@ -172,19 +172,19 @@ Feature: Changing what a player in a tournament's team is
 
     Scenario: Updating a player in a tournament there is not is refused
       Given the tournament asked about is one there is not
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "UpdateTeamPlayer.NoSuchTournament"
 
     Scenario: A team written as no id could be is refused
       Given the team asked about is written as "team/nothing"
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Id.Malformed"
 
     Scenario: A player written as no id could be is refused
       Given the team's player asked about is written as "team-player/nothing"
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "organiser@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Id.Malformed"
 
@@ -192,14 +192,14 @@ Feature: Changing what a player in a tournament's team is
 
     Scenario: A reader who does not manage the tournament is refused
       Given "someone@example.com" has an account, confirmed
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "someone@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Tournament.NotAManager"
 
     Scenario: A scorer of the tournament is refused
       Given "scorer@example.com" has an account, confirmed
       And "scorer@example.com" has been made a scorer of the tournament
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to the account for "scorer@example.com" updates the team's player "Sam Someone"
       Then it is refused with "Tournament.NotAManager"
 
@@ -208,6 +208,6 @@ Feature: Changing what a player in a tournament's team is
     Scenario: A forgotten account is refused
       Given the account for "organiser@example.com" is taken hold of
       And the account for "organiser@example.com" has been forgotten
-      And the update calls the player "Samantha Someone"
+      And the update calls the team player "Samantha Someone"
       When the reader signed in to that account updates the team's player "Sam Someone"
       Then it is refused with "Account.Forgotten"

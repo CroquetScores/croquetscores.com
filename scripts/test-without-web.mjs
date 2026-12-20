@@ -5,9 +5,9 @@
 //   npm run test:without-web -- --shards 3
 //
 // Each feature is a test target of its crate, a program of its own, but for
-// those of specs/domain, which are one, domain, and those of specs/application
-// carried out against nothing but the application, which are one, application
-// (SETUP.md §8), and cargo
+// those of specs/domain, which are one, domain, and those of specs/application,
+// which are two, application and application_over_postgres (SETUP.md §8), and
+// cargo
 // runs them one after another. They are built once by cargo and then shared out
 // among shards as CI's are, every one of them in the order of their names to
 // each shard in turn, and each shard runs its targets' programs itself, in
@@ -102,9 +102,17 @@ const targets = (
   one.name < other.name ? -1 : one.name > other.name ? 1 : 0,
 );
 
-// The command that runs a target again on its own, in src/.
-const alone = (target) =>
-  `cargo test --locked -p ${target.crate} --test ${target.name}`;
+// The targets every shard runs, each told its share with --shard, rather than
+// given to one shard whole: the runner of specs/application's features over
+// Postgres, a quarter of an hour of them (application.feature). CI's shards
+// share it out too.
+const sharedOut = new Set(["application_over_postgres"]);
+const whole = targets.filter((target) => !sharedOut.has(target.name));
+const split = targets.filter((target) => sharedOut.has(target.name));
+
+// The command that runs a target, or a share of one, again on its own, in src/.
+const alone = ({ target, share }) =>
+  `cargo test --locked -p ${target.crate} --test ${target.name}${share === undefined ? "" : ` -- --shard ${share}`}`;
 
 const { folder: shardsFolder, each } = shardFolders(
   "without-web-shards",
@@ -119,13 +127,26 @@ console.log(
 const runShard = async (index) => {
   const share = `${index}/${shards}`;
   const output = join(each[index - 1], "output.txt");
-  const mine = targets.filter((_, at) => at % shards === index - 1);
+  // Its share of each target shared out first, as the longest, and then its
+  // own targets.
+  const mine = [
+    ...split.map((target) => ({ target, share })),
+    ...whole
+      .filter((_, at) => at % shards === index - 1)
+      .map((target) => ({ target })),
+  ];
   const failed = [];
-  for (const target of mine) {
+  for (const run of mine) {
+    const { target } = run;
     appendFileSync(output, `\n==> ${target.name} (${target.crate})\n`);
     const [command, ...args] = target.command;
-    if (!(await runTo(output, command, args, { cwd: target.folder }))) {
-      failed.push(target);
+    const told = run.share === undefined ? [] : ["--shard", run.share];
+    if (
+      !(await runTo(output, command, [...args, ...told], {
+        cwd: target.folder,
+      }))
+    ) {
+      failed.push(run);
     }
   }
   console.log(
@@ -141,13 +162,13 @@ const failed = (
 // Every shard's failures together, each as the command that runs it again.
 const kept = join(reports, "without-web-failed.txt");
 mkdirSync(reports, { recursive: true });
-writeFileSync(kept, failed.map((target) => `${alone(target)}\n`).join(""));
+writeFileSync(kept, failed.map((run) => `${alone(run)}\n`).join(""));
 
 if (failed.length > 0) {
   console.log(
     `\n${failed.length} target${failed.length === 1 ? "" : "s"} failed, kept in ${said(kept)}. To run one again on its own, in src/:`,
   );
-  for (const target of failed) console.log(`  ${alone(target)}`);
+  for (const run of failed) console.log(`  ${alone(run)}`);
   console.log(
     `\nWhat each said is in its shard's output.txt in ${said(shardsFolder)}, after a line that names it.`,
   );

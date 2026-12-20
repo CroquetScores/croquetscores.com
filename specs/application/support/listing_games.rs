@@ -161,7 +161,7 @@ fn is_answered(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the first game answered is of {string} beating {string}")]
+#[then(expr = "the first game of the competition answered is of {string} beating {string}")]
 fn first_is_of(world: &mut Accounts, winner: String, loser: String) {
     let game = world.first_game_answered();
     assert_eq!(

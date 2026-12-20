@@ -128,7 +128,7 @@ Feature: The games of a tournament, for anybody to read
 
     Scenario: A Standard tournament is answered as not played by teams
       When the games of the tournament at "2026/ac/spring-open" are asked for
-      Then the tournament answered is not played by teams
+      Then the tournament of the games answered is not played by teams
 
   Rule: A tournament is found at an address it has moved on from
 
@@ -412,7 +412,7 @@ Feature: The games of a tournament, for anybody to read
 
     Scenario: A tournament played by teams is answered as played by teams
       When the games of the tournament at "2026/ac/spring-tests" are asked for
-      Then the tournament answered is played by teams
+      Then the tournament of the games answered is played by teams
 
     Scenario: A test is answered with where it is found
       When the games of the tournament at "2026/ac/spring-tests" are asked for

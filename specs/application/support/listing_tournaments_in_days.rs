@@ -56,7 +56,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where nothing has been asked yet, or the last asking was refused.
-    fn the_page_answered(&self) -> &TournamentsPage {
+    fn the_days_page_answered(&self) -> &TournamentsPage {
         self.tournaments
             .page_answered
             .as_ref()
@@ -137,7 +137,7 @@ async fn asked_for_from_to(world: &mut Accounts, first: String, last: String) {
 /// was refused.
 #[then(expr = "the number of tournaments in all is {int}")]
 fn in_all(world: &mut Accounts, total: usize) {
-    assert_eq!(world.the_page_answered().total, total);
+    assert_eq!(world.the_days_page_answered().total, total);
 }
 
 /// Checks the last page the page answered says.
@@ -148,5 +148,5 @@ fn in_all(world: &mut Accounts, total: usize) {
 /// was refused.
 #[then(expr = "the last page is {int}")]
 fn the_last_page(world: &mut Accounts, page: usize) {
-    assert_eq!(world.the_page_answered().last_page, page);
+    assert_eq!(world.the_days_page_answered().last_page, page);
 }

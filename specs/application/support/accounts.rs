@@ -1713,6 +1713,22 @@ fn the_moment(world: &mut Accounts, written: String) {
     world.now = Some(moment(&written));
 }
 
+/// Moves the scenario's moment on by `hours` hours. Here, with the world's moment, and not with
+/// any one feature's steps, since features of several kinds wait on a clock.
+///
+/// # Panics
+///
+/// Where the time moved by is more milliseconds than an `i64` holds, or the moment moved to is
+/// further from the start of 1970 than a moment can be, as `shifted_by` says: no number a feature
+/// gives comes near either.
+#[given(expr = "{int} hours have passed")]
+fn hours_have_passed(world: &mut Accounts, hours: i64) {
+    world.now = Some(croquetscores_application::moments::shifted_by(
+        world.moment(),
+        hours * croquetscores_application::moments::AN_HOUR,
+    ));
+}
+
 /// Moves the account registered at `from` to `to`, confirming it first where it is not.
 ///
 /// # Panics

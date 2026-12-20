@@ -131,17 +131,17 @@ Feature: A tournament's page, as those who run it read it
     Scenario: A tournament found at an address it has moved on from is answered with where it is found now
       Given the tournament has been moved to the sport "gc"
       When the reader signed in to the account for "organiser@example.com" asks for the page of the tournament at "2026/ac/spring-open"
-      Then the tournament answered is found at "2026/gc/spring-open"
+      Then the tournament page answered is found at "2026/gc/spring-open"
 
   Rule: The tournament is answered as its page shows it
 
     Scenario: The tournament is answered with where it is found
       When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
-      Then the tournament answered is found at "2026/ac/spring-open"
+      Then the tournament page answered is found at "2026/ac/spring-open"
 
     Scenario: The tournament is answered with its name
       When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"
-      Then the tournament answered is called "Spring Open"
+      Then the tournament page answered is called "Spring Open"
 
     Scenario: The tournament is answered with its sport
       When the reader signed in to the account for "organiser@example.com" asks for the page of "Spring Open"

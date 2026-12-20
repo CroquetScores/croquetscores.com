@@ -536,7 +536,7 @@ impl Accounts {
 ///
 /// Where no part of the application has been stood up, or the asking panics on its way through the
 /// mediator, as `Mediator::query` says.
-#[when(expr = "the public players of the tournament at {string} are asked for")]
+#[when(expr = "the public players of the tournament at {string} are asked for once anonymised")]
 async fn public_players_asked_for(world: &mut Accounts, address: String) {
     let outcome = world
         .mediator()

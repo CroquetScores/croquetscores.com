@@ -4,29 +4,29 @@
 //! infrastructure's, in `infrastructure/support/hashers.rs`; and this puts the two together. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (`AI.md` section 1).
-#[path = "../infrastructure/support/hashers.rs"]
-mod hashers;
-#[path = "../application/support/hashing.rs"]
-mod hashing;
-#[path = "../application/support/opaque.rs"]
-#[allow(dead_code)]
-mod opaque;
+use crate::hashing;
 
 use cucumber::World;
 use hashing::Hashing;
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. One scenario at a time: a
-    // scenario that times a check can say nothing while other scenarios hash beside it, taking
-    // the same processors.
-    Hashing::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(1)
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/application/password_hasher.feature"
-        ))
-        .await;
+/// What the runner carries out of these steps: `password_hasher.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/application/password_hasher.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition, since a
+                // scenario that quietly did nothing would read as one that passed. One scenario at a time: a
+                // scenario that times a check can say nothing while other scenarios hash beside it, taking
+                // the same processors.
+                let writer = Hashing::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(1)
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        },
+    )
 }

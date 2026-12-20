@@ -85,7 +85,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where the search was refused, or none was sent.
-    fn names_found(&self, kind: &str) -> Vec<&str> {
+    fn names_found_of_kind(&self, kind: &str) -> Vec<&str> {
         let found = self.the_search_found();
         match kind {
             "tournament" => found
@@ -232,7 +232,7 @@ fn tournament_is_found(world: &mut Accounts, name: String) {
 )]
 #[then(expr = "the tournament {string} is not found")]
 fn tournament_is_not_found(world: &mut Accounts, name: String) {
-    let names = world.names_found("tournament");
+    let names = world.names_found_of_kind("tournament");
     assert!(
         !names.contains(&name.as_str()),
         "{name} is found: {names:?}"
@@ -345,7 +345,7 @@ fn player_is_found(world: &mut Accounts, name: String) {
 )]
 #[then(expr = "the player {string} is not found")]
 fn player_is_not_found(world: &mut Accounts, name: String) {
-    let names = world.names_found("player");
+    let names = world.names_found_of_kind("player");
     assert!(
         !names.contains(&name.as_str()),
         "{name} is found: {names:?}"
@@ -392,7 +392,7 @@ fn competition_is_found(world: &mut Accounts, name: String) {
 )]
 #[then(expr = "the competition {string} is not found")]
 fn competition_is_not_found(world: &mut Accounts, name: String) {
-    let names = world.names_found("competition");
+    let names = world.names_found_of_kind("competition");
     assert!(
         !names.contains(&name.as_str()),
         "{name} is found: {names:?}"
@@ -500,7 +500,7 @@ fn competition_found_for_the_sport(world: &mut Accounts, name: String, sport: St
 )]
 #[then(regex = r"^the search found (\d+) (tournament|player|competition)s?$")]
 fn found_so_many(world: &mut Accounts, count: usize, kind: String) {
-    let names = world.names_found(&kind);
+    let names = world.names_found_of_kind(&kind);
     assert_eq!(names.len(), count, "{names:?}");
 }
 
@@ -523,7 +523,7 @@ fn the_place_found_is(world: &mut Accounts, place: String, kind: String, name: S
         "third" => 2,
         _ => 3,
     };
-    let names = world.names_found(&kind);
+    let names = world.names_found_of_kind(&kind);
     assert_eq!(names.get(at).copied(), Some(name.as_str()), "{names:?}");
 }
 

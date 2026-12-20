@@ -41,7 +41,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where nothing has been listed yet, or listing was refused.
-    fn test_teams_answered(&self) -> &[TeamInTest] {
+    fn teams_of_the_test_answered(&self) -> &[TeamInTest] {
         self.tournaments
             .test_players_listed
             .as_deref()
@@ -55,7 +55,7 @@ impl Accounts {
     /// Where nothing has been listed yet, listing was refused, or no team called `name` was
     /// answered.
     fn test_team_answered(&self, name: &str) -> &TeamInTest {
-        self.test_teams_answered()
+        self.teams_of_the_test_answered()
             .iter()
             .find(|team| team.name == name)
             .unwrap_or_else(|| panic!("{name} was not answered."))
@@ -134,7 +134,7 @@ async fn the_account_written_as_lists(world: &mut Accounts, written: String, tes
 #[then(expr = "the {word} team of the test answered is {string}")]
 fn team_answered_in_place(world: &mut Accounts, ordinal: String, name: String) {
     let team = world
-        .test_teams_answered()
+        .teams_of_the_test_answered()
         .get(round_index(&ordinal))
         .unwrap_or_else(|| panic!("No {ordinal} team was answered."));
     assert_eq!(team.name, name);
@@ -180,7 +180,7 @@ fn team_answered_known_for_short_as(world: &mut Accounts, name: String, short_na
 fn team_not_answered(world: &mut Accounts, name: String) {
     assert!(
         world
-            .test_teams_answered()
+            .teams_of_the_test_answered()
             .iter()
             .all(|team| team.name != name),
         "{name} was answered."

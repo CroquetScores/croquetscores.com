@@ -101,7 +101,7 @@ async fn asked_for_on(world: &mut Accounts, website: String, address: String) {
 /// # Panics
 ///
 /// Where it is not, or no games page was answered.
-#[then(expr = "the tournament answered is played by teams")]
+#[then(expr = "the tournament of the games answered is played by teams")]
 fn played_by_teams(world: &mut Accounts) {
     assert!(world.games_page().played_by_teams);
 }
@@ -111,7 +111,7 @@ fn played_by_teams(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where it is, or no games page was answered.
-#[then(expr = "the tournament answered is not played by teams")]
+#[then(expr = "the tournament of the games answered is not played by teams")]
 fn not_played_by_teams(world: &mut Accounts) {
     assert!(!world.games_page().played_by_teams);
 }

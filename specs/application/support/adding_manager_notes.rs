@@ -132,7 +132,7 @@ fn is_to_add(world: &mut Accounts, address: String, title: String, name: String)
 /// Where other than two addings are waiting, a lock on what holds them has been poisoned by a panic
 /// while it was held, no part of the application has been stood up, or the mediator panics in
 /// sending either, as `Mediator::send` says.
-#[when(expr = "both are asked for at once")]
+#[when(expr = "both notes are asked for at once")]
 async fn both_at_once(world: &mut Accounts) {
     let adding = std::mem::take(&mut world.manager_notes.adding);
     assert_eq!(adding.len(), 2, "{} are waiting.", adding.len());

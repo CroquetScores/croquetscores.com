@@ -291,7 +291,7 @@ Feature: Moving an account to another email address, asked for and then confirme
       Given the new address is given as "sam@example.org"
       And the reader signed in to the account for "someone@example.com" has asked to move it
       And the link emailed to "sam@example.org" is taken out of it
-      When the reader signed in to the account written as "account/nothing" asks what that link is worth
+      When the reader signed in to the account written as "account/nothing" asks what that moving link is worth
       Then it is refused with "Id.Malformed"
 
   Rule: What a link is worth is said without moving anything
@@ -300,14 +300,14 @@ Feature: Moving an account to another email address, asked for and then confirme
       Given the new address is given as "sam@example.org"
       And the reader signed in to the account for "someone@example.com" has asked to move it
       And the link emailed to "sam@example.org" is taken out of it
-      When the reader signed in to the account for "someone@example.com" asks what that link is worth
+      When the reader signed in to the account for "someone@example.com" asks what that moving link is worth
       Then it is worth moving to "sam@example.org"
 
     Scenario: Asking what a link is worth moves nothing
       Given the new address is given as "sam@example.org"
       And the reader signed in to the account for "someone@example.com" has asked to move it
       And the link emailed to "sam@example.org" is taken out of it
-      When the reader signed in to the account for "someone@example.com" asks what that link is worth
+      When the reader signed in to the account for "someone@example.com" asks what that moving link is worth
       Then there is an account for "someone@example.com"
 
     Scenario: A link that does not work is worth nothing
@@ -315,7 +315,7 @@ Feature: Moving an account to another email address, asked for and then confirme
       And the reader signed in to the account for "someone@example.com" has asked to move it
       And the link emailed to "sam@example.org" is taken out of it
       And 25 hours have passed
-      When the reader signed in to the account for "someone@example.com" asks what that link is worth
+      When the reader signed in to the account for "someone@example.com" asks what that moving link is worth
       Then it is worth nothing
 
     Scenario: A link is worth nothing to a reader signed in to another account
@@ -323,7 +323,7 @@ Feature: Moving an account to another email address, asked for and then confirme
       And the new address is given as "sam@example.org"
       And the reader signed in to the account for "someone@example.com" has asked to move it
       And the link emailed to "sam@example.org" is taken out of it
-      When the reader signed in to the account for "other@example.com" asks what that link is worth
+      When the reader signed in to the account for "other@example.com" asks what that moving link is worth
       Then it is worth nothing
 
   Rule: Confirming with the link, signed in to its account, moves it

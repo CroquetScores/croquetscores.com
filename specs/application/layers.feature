@@ -14,8 +14,9 @@ Feature: The specs of a layer name nothing of the layers outside it
 
   Some of the application's features are carried out against Postgres, because
   what is worth knowing about a store or a transaction is whether anything was
-  kept. Those are run by a runner of the infrastructure's crate, which includes
-  the application's steps and the infrastructure's, and puts the two together.
+  kept. Those are run by a runner of the infrastructure's crate,
+  specs/application/over_postgres.rs (application.feature), which includes the
+  application's steps and the infrastructure's, and puts the two together.
   That is all such a runner does: it defines no steps of its own, so that every
   step it carries out is one of the two kinds and nothing in between, and it
   gives each file of the infrastructure's a name of its own, so that a name the
