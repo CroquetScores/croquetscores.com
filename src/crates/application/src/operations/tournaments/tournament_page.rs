@@ -26,15 +26,18 @@ use crate::query_handler::QueryHandler;
 /// Only its managers and scorers, and world ranking officers of its sport, have anything to do
 /// there, so anybody else is refused with `Tournament.NotAManager`; an archived tournament can only
 /// be restored, and is refused with `Tournament.Archived`, to a scorer as to a manager; and an
-/// address no tournament has been found at is refused as changing one that is not there is, with
-/// `UpdateTournament.NoSuchTournament`. Whether the reader has a part in it is asked first, so that
-/// somebody with none is not told whether it is archived.
+/// address no tournament of the website asked has been found at is refused as changing one that is
+/// not there is, with `UpdateTournament.NoSuchTournament`. Whether the reader has a part in it is
+/// asked first, so that somebody with none is not told whether it is archived.
 #[derive(Debug)]
 pub struct TournamentPage {
     /// The account the reader is signed in to, from the session, as its id is written.
     pub account: String,
     /// Where the tournament is found, now or before: `2026/ac/spring-open`.
     pub address: String,
+    /// The website the request came to, as its host is written: a tournament is found on the
+    /// website it was made on alone.
+    pub website: String,
 }
 
 /// The reader's part in a tournament, which is what its page offers them.
@@ -207,8 +210,13 @@ impl<E: EventStore<Event = Event>> QueryHandler for TournamentPageHandler<E> {
     /// `Tournament::name`, `Tournament::sport`, `Tournament::may_change_world_ranking_names` or
     /// `Tournament::may_write_to_managers` does, and each says why it does not.
     async fn handle(&self, query: &TournamentPage) -> Result<TournamentAsPaged, Failure> {
-        let tournament =
-            tournament_at_address(&self.tournaments, &*self.addresses, &query.address).await?;
+        let tournament = tournament_at_address(
+            &self.tournaments,
+            &*self.addresses,
+            &query.website,
+            &query.address,
+        )
+        .await?;
         let reader = reader_as(&self.accounts, &query.account).await?;
         let may_change_world_ranking_names = tournament.may_change_world_ranking_names(&reader);
         // A manager's part is the widest, so it is asked first: a scorer or a world ranking

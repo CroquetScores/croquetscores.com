@@ -23,6 +23,7 @@ impl Accounts {
             .query(TeamPage {
                 account: account.value().to_owned(),
                 address,
+                website: self.website_asked_from(),
                 slug,
             })
             .await;

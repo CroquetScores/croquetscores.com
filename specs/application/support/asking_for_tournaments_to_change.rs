@@ -22,7 +22,11 @@ impl Accounts {
     async fn ask_for_a_tournament_to_change(&mut self, account: String, address: String) {
         let outcome = self
             .mediator()
-            .query(TournamentToChange { account, address })
+            .query(TournamentToChange {
+                account,
+                address,
+                website: self.website_asked_from(),
+            })
             .await;
         self.tournaments.to_change = self.answered_or_refused(outcome);
     }

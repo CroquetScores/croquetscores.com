@@ -882,8 +882,9 @@ Feature: A competition is added to a tournament, and changed, in a modal dialog
 
     Scenario: The dialog asks for it on a try website whatever the site is told
       Given a site served as "try.croquetscores.com"
-      And the tournament "Spring Open" is for the sport "gc"
-      And the competitions of "Spring Open" are open
+      And "organiser@example.com" has created the tournament "Practice Open" on the website "try.croquetscores.com"
+      And the tournament "Practice Open" is for the sport "gc"
+      And the competitions of "Practice Open" are open
       When "Add Competition" is pressed
       Then the competition dialog asks for "Advantage Golf Croquet"
 

@@ -5,7 +5,6 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::events::Event;
-use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::tournament::{TournamentId, TournamentState};
 use serde_json::Value;
 
@@ -13,7 +12,9 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::event_store::EventStore;
 use crate::failure::Failure;
 use crate::operations::accounts::role_operations::administrator_asking;
-use crate::operations::tournaments::tournament_operations::TournamentAddresses;
+use crate::operations::tournaments::tournament_operations::{
+    TournamentAddresses, tournament_of_website_at,
+};
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
 
@@ -27,6 +28,9 @@ pub struct EventsOfTournament {
     pub account: String,
     /// Where the tournament is found, now or before: `2026/ac/spring-open`.
     pub address: String,
+    /// The website the request came to, as its host is written: a tournament is found on the
+    /// website it was made on alone.
+    pub website: String,
 }
 
 /// One event as it was kept, for an administrator to read.
@@ -122,16 +126,14 @@ impl<E: EventStore<Event = Event>> QueryHandler for EventsOfTournamentHandler<E>
         administrator_asking(&self.accounts, &query.account).await?;
         // Every address a tournament has held and not only the ones a reader is sent to: an
         // archived tournament has events too, and one that was moved still leads to it.
-        let tournament = match self.addresses.tournament_at(&query.address).await? {
-            Some(id) => self.tournaments.load(&id).await?,
-            None => None,
-        }
-        .ok_or_else(|| -> Failure {
-            Box::new(Refused::new(
-                "EventsOfTournament.NoSuchTournament",
-                "No tournament has been found at that address.",
-            ))
-        })?;
+        let tournament = tournament_of_website_at(
+            &self.tournaments,
+            &*self.addresses,
+            &query.website,
+            &query.address,
+            "EventsOfTournament.NoSuchTournament",
+        )
+        .await?;
         Ok(EventsOfTournamentAnswered {
             name: tournament.name().to_string(),
             events: self.events.of(tournament.id()).await?,

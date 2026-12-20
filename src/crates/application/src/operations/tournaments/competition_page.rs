@@ -31,6 +31,9 @@ pub struct CompetitionPage {
     pub account: String,
     /// Where its tournament was asked for, as "2026/ac/spring-open".
     pub address: String,
+    /// The website the request came to, as its host is written: a tournament is found on the
+    /// website it was made on alone.
+    pub website: String,
     /// Where it is found beneath its tournament.
     pub slug: String,
 }
@@ -150,9 +153,9 @@ impl<E: EventStore<Event = Event>> CompetitionPageHandler<E> {
 /// that somebody with no part in it is told nothing more. An archived tournament is refused with
 /// `Tournament.Archived`, a slug the tournament has no competition at with
 /// `Tournament.NoSuchCompetition`, and an archived competition with
-/// `Tournament.CompetitionArchived`, since it can only be restored. An address no tournament has
-/// been found at is refused as `UpdateTournament.NoSuchTournament`, and that is asked first of
-/// all.
+/// `Tournament.CompetitionArchived`, since it can only be restored. An address no tournament of the
+/// website asked has been found at is refused as `UpdateTournament.NoSuchTournament`, and that is
+/// asked first of all.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for CompetitionPageHandler<E> {
     type Query = CompetitionPage;
@@ -164,8 +167,13 @@ impl<E: EventStore<Event = Event>> QueryHandler for CompetitionPageHandler<E> {
     /// Never in practice: only where `Tournament::address` or `Tournament::sport` does, and each
     /// says why it does not.
     async fn handle(&self, query: &CompetitionPage) -> Result<CompetitionAsPaged, Failure> {
-        let tournament =
-            tournament_at_address(&self.tournaments, &*self.addresses, &query.address).await?;
+        let tournament = tournament_at_address(
+            &self.tournaments,
+            &*self.addresses,
+            &query.website,
+            &query.address,
+        )
+        .await?;
         let reader = reader_as(&self.accounts, &query.account).await?;
         refuse_unless_managed_or_scored_by(&tournament, &reader)?;
         // A manager who also scores is shown both tabs, as a manager is.

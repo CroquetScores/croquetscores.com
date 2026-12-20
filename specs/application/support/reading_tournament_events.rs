@@ -24,6 +24,7 @@ impl Accounts {
             .query(EventsOfTournament {
                 account: account.value().to_owned(),
                 address: at,
+                website: self.website_asked_from(),
             })
             .await;
         self.tournaments.events_read = self.answered_or_refused(outcome);
