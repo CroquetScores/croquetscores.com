@@ -3,34 +3,19 @@
 use cucumber::{given, then, when};
 use serde_json::json;
 
-use crate::support::control::{AccountToMake, make_account, session_for};
 use crate::support::http::client;
 use crate::support::world::WebWorld;
 
-const ADVANTAGE_OFFERED: &str = "/api/site/advantage-golf-croquet";
 const HEALTH_CHECK: &str = "/api/site/health";
 const HELP_SEARCH: &str = "/api/site/help/search";
 
-/// Who the askings are made by, and what each was answered with, in order.
+/// Where the askings say they come from, and what each was answered with, in order.
 #[derive(Debug, Default)]
 struct Askings {
-    /// The cookie of the reader's session, where they are signed in.
-    session: Option<String>,
     /// The address the askings say they were forwarded from, where they say one.
     forwarded_from: Option<String>,
     /// What each asking was answered with: its status and its `Retry-After`, where it had one.
     answered: Vec<(u16, Option<String>)>,
-}
-
-#[given("the askings are made by a reader who is signed in")]
-async fn the_askings_are_made_by_a_reader_who_is_signed_in(world: &mut WebWorld) {
-    let email_address = "advantage-asker@example.com";
-    make_account(&AccountToMake {
-        email_address: email_address.to_owned(),
-        ..AccountToMake::default()
-    })
-    .await;
-    world.kept_mut::<Askings>().session = Some(session_for(email_address).await);
 }
 
 #[given(expr = "the askings say they were forwarded from {string}")]
@@ -51,9 +36,6 @@ async fn ask(world: &mut WebWorld, path: &str, body: Option<String>, times: usiz
                 .body(body.clone()),
             None => client().get(&address),
         };
-        if let Some(session) = &askings.session {
-            request = request.header("cookie", format!("session={session}"));
-        }
         if let Some(forwarded_from) = &askings.forwarded_from {
             request = request.header("x-forwarded-for", forwarded_from);
         }
@@ -72,21 +54,17 @@ async fn ask(world: &mut WebWorld, path: &str, body: Option<String>, times: usiz
     }
 }
 
-#[given(expr = "whether Advantage is offered is asked {int} times")]
-#[when(expr = "whether Advantage is offered is asked {int} times")]
-async fn whether_advantage_is_offered_is_asked_times(world: &mut WebWorld, times: usize) {
-    ask(world, ADVANTAGE_OFFERED, None, times).await;
-}
-
-#[when("whether Advantage is offered is asked once")]
-async fn whether_advantage_is_offered_is_asked_once(world: &mut WebWorld) {
-    ask(world, ADVANTAGE_OFFERED, None, 1).await;
-}
-
+#[given(expr = "the help is asked a question {int} times")]
 #[when(expr = "the help is asked a question {int} times")]
 async fn the_help_is_asked_a_question_times(world: &mut WebWorld, times: usize) {
     let body = json!({ "query": "player" }).to_string();
     ask(world, HELP_SEARCH, Some(body), times).await;
+}
+
+#[when("the help is asked a question once")]
+async fn the_help_is_asked_a_question_once(world: &mut WebWorld) {
+    let body = json!({ "query": "player" }).to_string();
+    ask(world, HELP_SEARCH, Some(body), 1).await;
 }
 
 #[when(expr = "the health check is asked {int} times")]

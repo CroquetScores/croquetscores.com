@@ -1,17 +1,13 @@
 //! A tournament's competitions, as its managers and scorers list them, each with its shape so that
-//! a change to it can start from what it is; the names the website's competitions go by, for the
-//! dialog to suggest one from; a competition changed, and made another kind; its players, each
-//! with what they carry forward, and what one carries forward changed; its games; and a test's two
-//! teams, each with its players in use (competitions.feature). Several of the tournament's players
-//! are entered in a competition at once here too, as its Add Players dialog enters them
-//! (`competition_players.feature`).
+//! a change to it can start from what it is; its players, each with what they carry forward; its
+//! games; and a test's two teams, each with its players in use (competitions.feature). Several of
+//! the tournament's players are entered in a competition at once here too, as its Add Players
+//! dialog enters them (`competition_players.feature`).
 //!
 //! A competition and a player in it are named in the address by the part of their ids after the
-//! slash. Who may ask and change what is the tournament's to decide.
-//!
-//! A competition changed to Advantage where the website does not offer Advantage Golf Croquet is
-//! refused before it is changed, and one already Advantage may still be changed (advantage.feature),
-//! as a test is (teams.rs).
+//! slash. Who may ask what is the tournament's to decide. A competition is changed and made another
+//! kind, what a player carries forward is said, and the names the website's competitions go by are
+//! offered, through `/api/v1` (`competition_changes.rs`).
 
 use std::sync::Arc;
 
@@ -19,9 +15,8 @@ use axum::Router;
 use axum::extract::{Path, Request, State};
 use axum::http::StatusCode;
 use axum::response::Response;
-use axum::routing::{get, post, put};
+use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::competitions::change_carry_forward::ChangeCarryForward;
 use croquetscores_application::operations::competitions::enter_players::EnterPlayers;
 use croquetscores_application::operations::competitions::games_of_competition::{
     GamesOfCompetition, ListedGame,
@@ -32,41 +27,23 @@ use croquetscores_application::operations::competitions::players_of_competition:
 use croquetscores_application::operations::competitions::players_of_test::{
     PlayersOfTest, TeamInTest,
 };
-use croquetscores_application::operations::tournaments::add_block::BlockRequest;
-use croquetscores_application::operations::tournaments::add_swiss::SwissRequest;
-use croquetscores_application::operations::tournaments::change_competition_kind::{
-    ChangeCompetitionKind, KindRequest, KnockoutShapeRequest,
-};
-use croquetscores_application::operations::tournaments::competition_names_of_website::CompetitionNamesOfWebsite;
 use croquetscores_application::operations::tournaments::competitions_of_tournament::{
     CompetitionsOfTournament, ListedCompetition, ListedKind,
 };
-use croquetscores_application::operations::tournaments::update_block::UpdateBlock;
-use croquetscores_application::operations::tournaments::update_knockout::UpdateKnockout;
-use croquetscores_application::operations::tournaments::update_swiss::UpdateSwiss;
-use croquetscores_domain::tournaments::competition::value_objects::carry_forward::{
-    CarryForwardCount, CarryForwardCounts,
-};
+use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCount;
 use croquetscores_domain::validation::Field;
 use serde_json::{Value, json};
 
-use super::{
-    advantage_not_offered, done, flag_as_seen, listed_as, not_to_keep, said_by,
-    signed_in_or_refused,
-};
-use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
+use super::{flag_as_seen, listed_as, not_to_keep, said_by, signed_in_or_refused};
 use crate::api::v1::conditional::{object, or_null, text};
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
-use crate::request_body::{count_of, number_of, numbers_of, optional_text_of, rules_of, text_of};
 use crate::requested_at::RequestedAt;
-use crate::site::website_of;
 
 const COMPETITIONS: &str = "/api/site/tournaments/{id}/competitions";
 
 /// The router given, with the routes of a tournament's competitions on it, each flag of a
-/// competition's players answered with where its image is among `assets`, and a competition
-/// changed to Advantage refused where `advantage` says it is not offered.
+/// competition's players answered with where its image is among `assets`.
 ///
 /// # Panics
 ///
@@ -75,40 +52,11 @@ const COMPETITIONS: &str = "/api/site/tournaments/{id}/competitions";
 pub fn register_competitions(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
-    advantage: AdvantageOffered,
 ) -> Router<Arc<Mediator>> {
     router
         .route(
             COMPETITIONS,
             get(competitions).fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/tournaments/{id}/competition-names",
-            get(competition_names).fallback(|| async { not_there() }),
-        )
-        .route(
-            &format!("{COMPETITIONS}/{{competition}}"),
-            put(
-                move |mediator: State<Arc<Mediator>>,
-                      ids: Path<(String, String)>,
-                      requested_at: RequestedAt,
-                      request: Request| {
-                    change_competition(mediator, ids, advantage, requested_at, request)
-                },
-            )
-            .fallback(|| async { not_there() }),
-        )
-        .route(
-            &format!("{COMPETITIONS}/{{competition}}/kind"),
-            put(
-                move |mediator: State<Arc<Mediator>>,
-                      ids: Path<(String, String)>,
-                      requested_at: RequestedAt,
-                      request: Request| {
-                    change_competition_kind(mediator, ids, advantage, requested_at, request)
-                },
-            )
-            .fallback(|| async { not_there() }),
         )
         .route(
             &format!("{COMPETITIONS}/{{competition}}/players"),
@@ -122,10 +70,6 @@ pub fn register_competitions(
         .route(
             &format!("{COMPETITIONS}/{{competition}}/players/many"),
             post(enter_players).fallback(|| async { not_there() }),
-        )
-        .route(
-            &format!("{COMPETITIONS}/{{competition}}/players/{{player}}/carry-forward"),
-            put(change_carry_forward).fallback(|| async { not_there() }),
         )
         .route(
             &format!("{COMPETITIONS}/{{competition}}/games"),
@@ -265,180 +209,6 @@ async fn competitions(
     )])))
 }
 
-// What the website's competitions are called, for the dialog to suggest a name from, less those the
-// tournament has already. Matching what was typed to them is the dialog's, which has it as it is
-// typed.
-async fn competition_names(
-    State(mediator): State<Arc<Mediator>>,
-    Path(id): Path<String>,
-    request: Request,
-) -> Result<Response, Failed> {
-    if let Err(refused) = signed_in_or_refused(request.extensions()) {
-        return Ok(refused);
-    }
-    let names = mediator
-        .query(CompetitionNamesOfWebsite {
-            website: website_of(request.extensions()).host().to_owned(),
-            tournament: format!("tournament/{id}"),
-        })
-        .await?;
-    let names: Vec<String> = names.iter().map(|name| text(name)).collect();
-    Ok(listed_as(&object(&[(
-        "names",
-        format!("[{}]", names.join(",")),
-    )])))
-}
-
-// A competition changed, as the competition dialog sends it opened from Edit: its name and the
-// shape its kind has. The kind is said rather than looked up, so that the command is the one the
-// dialog meant, and a kind that is not the competition's is refused by the tournament as any other
-// mistaken update is. Anything but a knockout or a Swiss is taken for a block.
-async fn change_competition(
-    State(mediator): State<Arc<Mediator>>,
-    Path((id, competition)): Path<(String, String)>,
-    advantage: AdvantageOffered,
-    requested_at: RequestedAt,
-    request: Request,
-) -> Result<Response, Failed> {
-    let offered = advantage.to(request.extensions());
-    let (said, reader) = match said_by(request).await? {
-        Ok(read) => read,
-        Err(refused) => return Ok(refused),
-    };
-    let (tournament, competition) = (
-        format!("tournament/{id}"),
-        format!("competition/{competition}"),
-    );
-    if makes_advantage_not_offered(
-        &mediator,
-        offered,
-        &said,
-        &reader,
-        &tournament,
-        Some(&competition),
-    )
-    .await?
-    {
-        return Ok(advantage_not_offered());
-    }
-    let name = text_of(&said, "name");
-    let at = requested_at.moment();
-    match text_of(&said, "kind").as_str() {
-        "knockout" => {
-            mediator
-                .send(UpdateKnockout::new(
-                    reader,
-                    tournament,
-                    competition,
-                    name,
-                    number_of(&said, "places"),
-                    numbers_of(&said, "rounds"),
-                    rules_of(&said),
-                    at,
-                ))
-                .await?;
-        }
-        "swiss" => {
-            mediator
-                .send(UpdateSwiss::new(
-                    reader,
-                    tournament,
-                    competition,
-                    SwissRequest {
-                        name,
-                        best_of: number_of(&said, "bestOf"),
-                        rules: rules_of(&said),
-                    },
-                    at,
-                ))
-                .await?;
-        }
-        _ => {
-            mediator
-                .send(UpdateBlock::new(
-                    reader,
-                    tournament,
-                    competition,
-                    BlockRequest {
-                        name,
-                        best_of: number_of(&said, "bestOf"),
-                        rounds: number_of(&said, "rounds"),
-                        rules: rules_of(&said),
-                        tie_break: optional_text_of(&said, "tieBreak"),
-                    },
-                    at,
-                ))
-                .await?;
-        }
-    }
-    Ok(done())
-}
-
-// A competition made another kind, as the competition dialog sends it opened from Edit with another
-// kind chosen: the same body as a change, read the same way, but asked for as a change of kind, so
-// that a change to the competition's own kind sent here is refused rather than taken for an update.
-// Anything but a knockout or a Swiss is taken for a block, as a change takes it.
-async fn change_competition_kind(
-    State(mediator): State<Arc<Mediator>>,
-    Path((id, competition)): Path<(String, String)>,
-    advantage: AdvantageOffered,
-    requested_at: RequestedAt,
-    request: Request,
-) -> Result<Response, Failed> {
-    let offered = advantage.to(request.extensions());
-    let (said, reader) = match said_by(request).await? {
-        Ok(read) => read,
-        Err(refused) => return Ok(refused),
-    };
-    let (tournament, competition) = (
-        format!("tournament/{id}"),
-        format!("competition/{competition}"),
-    );
-    if makes_advantage_not_offered(
-        &mediator,
-        offered,
-        &said,
-        &reader,
-        &tournament,
-        Some(&competition),
-    )
-    .await?
-    {
-        return Ok(advantage_not_offered());
-    }
-    let name = text_of(&said, "name");
-    let kind = match text_of(&said, "kind").as_str() {
-        "knockout" => KindRequest::Knockout(KnockoutShapeRequest {
-            name,
-            places: number_of(&said, "places"),
-            rounds: numbers_of(&said, "rounds"),
-            rules: rules_of(&said),
-        }),
-        "swiss" => KindRequest::Swiss(SwissRequest {
-            name,
-            best_of: number_of(&said, "bestOf"),
-            rules: rules_of(&said),
-        }),
-        _ => KindRequest::Block(BlockRequest {
-            name,
-            best_of: number_of(&said, "bestOf"),
-            rounds: number_of(&said, "rounds"),
-            rules: rules_of(&said),
-            tie_break: optional_text_of(&said, "tieBreak"),
-        }),
-    };
-    mediator
-        .send(ChangeCompetitionKind::new(
-            reader,
-            tournament,
-            competition,
-            kind,
-            requested_at.moment(),
-        ))
-        .await?;
-    Ok(done())
-}
-
 // What a player carries forward, each count where they carry one, in the order the counts are
 // named, a count that is not there left out.
 fn carried(player: &ListedCompetitionPlayer) -> String {
@@ -567,40 +337,6 @@ async fn enter_players(
         StatusCode::CREATED,
         &json!({ "ids": ids, "refused": refused }),
     ))
-}
-
-// What a competition's player carries forward, by the part of their id after
-// `competition-player/`: all seven counts said again, each as it was typed.
-async fn change_carry_forward(
-    State(mediator): State<Arc<Mediator>>,
-    Path((id, competition, player)): Path<(String, String, String)>,
-    requested_at: RequestedAt,
-    request: Request,
-) -> Result<Response, Failed> {
-    let (said, reader) = match said_by(request).await? {
-        Ok(read) => read,
-        Err(refused) => return Ok(refused),
-    };
-    let count = |count: CarryForwardCount| count_of(&said, count.name());
-    mediator
-        .send(ChangeCarryForward::new(
-            reader,
-            format!("tournament/{id}"),
-            format!("competition/{competition}"),
-            format!("competition-player/{player}"),
-            CarryForwardCounts {
-                match_wins: count(CarryForwardCount::MatchWins),
-                match_losses: count(CarryForwardCount::MatchLosses),
-                game_wins: count(CarryForwardCount::GameWins),
-                game_losses: count(CarryForwardCount::GameLosses),
-                hoops_for: count(CarryForwardCount::HoopsFor),
-                hoops_against: count(CarryForwardCount::HoopsAgainst),
-                net_sf: count(CarryForwardCount::NetSf),
-            },
-            requested_at.moment(),
-        ))
-        .await?;
-    Ok(done())
 }
 
 // One game, its fields in the order the admin reads them, what is nothing left out.

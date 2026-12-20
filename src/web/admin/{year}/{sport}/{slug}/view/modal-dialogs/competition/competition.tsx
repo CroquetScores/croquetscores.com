@@ -216,7 +216,7 @@ export const CompetitionDialog = ({
   // The tournament's own competitions are left out of what is suggested on the
   // server, and so is the one being changed, which is the name it has.
   const suggestion = useNameSuggestions({
-    at: `/api/site/tournaments/${idInAddress(tournament)}/competition-names`,
+    at: `/api/v1/tournaments/${idInAddress(tournament)}/competition-names`,
     name,
     setName,
     own: competition?.name,
@@ -317,9 +317,9 @@ export const CompetitionDialog = ({
       const response = await fetch(
         competition === undefined
           ? `/api/v1/tournaments/${idInAddress(tournament)}/competitions`
-          : `${at}/${idInAddress(competition.id)}${kindChanged ? "/kind" : ""}`,
+          : `${at.replace("/api/site/", "/api/v1/")}/${idInAddress(competition.id)}/${kindChanged ? "kind" : "change"}`,
         {
-          method: competition === undefined ? "POST" : "PUT",
+          method: "POST",
           headers: {
             accept: "application/json",
             "content-type": "application/json",

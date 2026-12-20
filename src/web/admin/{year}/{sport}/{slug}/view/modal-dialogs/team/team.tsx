@@ -71,7 +71,7 @@ export const TeamDialog = ({
   const [added, setAdded] = useState<string | undefined>();
   const [sending, setSending] = useState(false);
   const nameField = useRef<HTMLInputElement>(null);
-  const at = `/api/site/tournaments/${idInAddress(tournament)}/teams`;
+  const at = `/api/v1/tournaments/${idInAddress(tournament)}/teams`;
 
   useEffect(() => {
     void fetch("/api/site/flags", { headers: { accept: "application/json" } })
@@ -96,11 +96,9 @@ export const TeamDialog = ({
     setSending(true);
     try {
       const response = await fetch(
-        team === undefined
-          ? at.replace("/api/site/", "/api/v1/")
-          : `${at}/${idInAddress(team.id)}`,
+        team === undefined ? at : `${at}/${idInAddress(team.id)}/correct`,
         {
-          method: team === undefined ? "POST" : "PUT",
+          method: "POST",
           headers: {
             accept: "application/json",
             "content-type": "application/json",

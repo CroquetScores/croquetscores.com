@@ -14,6 +14,14 @@
 //! through a visitor's browser the reads that need no session. Reads anywhere else are left
 //! alone, since a link to a page here from another site has to keep working.
 //!
+//! That includes the public API's reads under /api/v1, some of which the admin asks with the
+//! reader's session and are answered only to them: a tournament's notes, scorers and teams, and
+//! the tournaments a reader looks after. The API is for other sites' apps as much as this one's
+//! pages, so it is not refused by where a request came from. Another site can still have a
+//! reader's browser ask one of these, and spend nothing but a read the reader alone is shown,
+//! since no CORS headers are sent; a change there is refused as any change is. That is carried
+//! knowingly, as the next paragraph's risk is.
+//!
 //! No token is needed to tell. Browsers say where a request came from in Sec-Fetch-Site, and
 //! one too old to say so there still says so in Origin. A request carrying neither is let
 //! through: a mobile app, a script or another server has no cookies of a reader's to be spent,

@@ -137,7 +137,9 @@ export const TestsTab = ({
     void Promise.all([
       asked<{ competitions: Listed[] }>(at),
       part === "manager"
-        ? asked<{ teams: { archived: boolean }[] }>(`${ofTournament}/teams`)
+        ? asked<{ teams: { archived: boolean }[] }>(
+            `${ofTournament.replace("/api/site/", "/api/v1/")}/teams`,
+          )
         : Promise.resolve(undefined),
     ]).then(([tests, teams]) => {
       if (!current) return;

@@ -212,17 +212,21 @@ fn site_routes(
             .test_requests_a_day_with_no_key
             .unwrap_or(u64::from(REQUESTS_A_DAY_WITH_NO_KEY_USUALLY)),
     ));
-    // Whether a competition may be made Advantage, which both APIs are asked.
+    // Whether a competition may be made Advantage, which the API is asked.
     let advantage = AdvantageOffered::new(config.advantage_golf_croquet);
     // The site's files are routes like any other, so that the layers the composition root lays
     // over the routes, the security headers among them, are laid over the files too. What is asked
     // with no session is counted over the help and the API, which are where it is asked.
     let pages = register_public_pages(
         register_api_site(
-            register_api_v1(register_moved_from_v0(Router::new()), allowances, advantage),
+            register_api_v1(
+                register_moved_from_v0(Router::new()),
+                allowances,
+                advantage,
+                Arc::clone(&assets),
+            ),
             Arc::clone(&assets),
             &application.database_access,
-            advantage,
         ),
         public_pages,
     );

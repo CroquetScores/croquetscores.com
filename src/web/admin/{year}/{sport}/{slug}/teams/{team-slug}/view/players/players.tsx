@@ -54,7 +54,7 @@ export const TeamPlayers = ({
   const [acting, setActing] = useState(false);
   // Which dialog is open: to add, or to change a player, or none.
   const [dialog, setDialog] = useState<"adding" | Listed | undefined>();
-  const at = `/api/site/tournaments/${idInAddress(tournament)}/teams/${idInAddress(team)}/players`;
+  const at = `/api/v1/tournaments/${idInAddress(tournament)}/teams/${idInAddress(team)}/players`;
 
   const { listed, asking, answered, askAgain } = useListed<Listed>(
     at,
@@ -64,12 +64,9 @@ export const TeamPlayers = ({
   const act = async (player: Listed, action: Action): Promise<void> => {
     setActing(true);
     try {
-      await fetch(
-        `${at.replace("/api/site/", "/api/v1/")}/${idInAddress(player.id)}/${action}`,
-        {
-          method: "POST",
-        },
-      );
+      await fetch(`${at}/${idInAddress(player.id)}/${action}`, {
+        method: "POST",
+      });
     } catch {
       // A request that never arrived is said by the list asked for again.
     } finally {

@@ -208,9 +208,9 @@ export const Tournaments = ({ year, go }: Props): React.JSX.Element => {
   useEffect(() => {
     let current = true;
     void Promise.all([
-      asked<{ years: number[] }>("/api/site/my/tournament-years"),
+      asked<{ years: number[] }>("/api/v1/my/tournament-years"),
       asked<{ tournaments: Listed[]; administrator?: boolean }>(
-        `/api/site/my/tournaments?year=${String(year)}`,
+        `/api/v1/my/tournaments?year=${String(year)}`,
       ),
     ]).then(([yearsAnswer, tournamentsAnswer]) => {
       if (!current) return;

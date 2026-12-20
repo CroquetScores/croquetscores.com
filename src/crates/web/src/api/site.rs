@@ -16,31 +16,25 @@
 //! not listed through `/api/v1` as the scorers are, since an administrator and a world ranking
 //! officer are told the managers' email addresses, which a key would carry out of the site.
 //!
-//! What the admin's first page asks follows: the tournaments the reader looks after in a year, the
-//! years they have any in, and the names of the website's tournaments for the form that creates
-//! one to suggest from (`my_tournaments.feature`). A tournament, a competition and a team found by
-//! the tournament's address are in `at_address`; a tournament's players, as its manager adds,
-//! pairs and corrects them, in `players`; its teams, their players and its tests, as its manager
-//! corrects them, in `teams`; and its competitions, their players and their games, as its managers
-//! list and change them, in `competitions`. Its notes are kept through `/api/v1` alone
-//! (`manager_notes.rs`). What an administrator reads and sets, the keys, the log, the
+//! What the admin's first page asks, the tournaments the reader looks after, their years and the
+//! names of the website's tournaments, is asked of `/api/v1` (`my_tournaments.rs`). A tournament,
+//! a competition and a team found by the tournament's address are in `at_address`; a tournament's
+//! players, as its manager adds several at once and pairs them, and the name the world rankings
+//! know one by, in `players`; the name the world rankings know a team's player by in `teams`; and
+//! its competitions, their players and their games, as its managers and scorers list them, in
+//! `competitions`. Its notes, its teams and their players, and correcting a player, a team, a
+//! team's player, a test and a competition, are kept through `/api/v1` alone. What an administrator reads and sets, the keys, the log, the
 //! tournaments in unlisted countries, the roles and database access, is in `administrator`, and
 //! the import of the world rankings' players, which is answered as it goes, in
 //! `world_ranking_import`. Asking for emergency access, which any reader signed in may, is in
 //! `emergency_access`.
 //!
-//! A tournament's players and its teams are listed to its managers here too, as the website's pages
-//! that manage them list them, each flag as the reader sees it, and a team's players as well;
-//! `tournament_player_actions.feature`, `team_actions.feature` and `team_player_actions.feature`
-//! read them so to see one moved, archived or restored through `/api/v1`. Adding a team comes with
-//! the feature that asks it; until then it is answered as an address nothing is at.
+//! A tournament's players are listed to its managers here too, as the website's page that manages
+//! them lists them, each flag as the reader sees it; `tournament_player_actions.feature` reads them
+//! so to see one moved, archived or restored through `/api/v1`.
 //!
 //! What the player dialogs offer as a manager types, the world ranking players a name may be and
 //! what players already added represent, and the flags a player can fly, are in `offered`.
-//!
-//! Whether the website offers Advantage Golf Croquet is asked here by the admin, so that its
-//! dialogs offer the choice only where a request that makes it would be answered; a competition or
-//! a test changed to Advantage where it is not offered is refused (advantage.feature).
 
 mod administrator;
 mod at_address;
@@ -51,7 +45,6 @@ mod players;
 mod teams;
 mod world_ranking_import;
 
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
@@ -67,31 +60,21 @@ use croquetscores_application::operations::help::search_help::SearchHelp;
 use croquetscores_application::operations::tournaments::managers_of_tournament::{
     ManagersListed, ManagersOfTournament,
 };
-use croquetscores_application::operations::tournaments::players_of_team::PlayersOfTeam;
 use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournament;
-use croquetscores_application::operations::tournaments::teams_of_tournament::TeamsOfTournament;
-use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsite;
-use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccount;
-use croquetscores_application::operations::tournaments::tournaments_of_account::{
-    TournamentOfAccount, TournamentsOfAccount,
-};
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_domain::tournaments::value_objects::flags::Flags;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use url::form_urlencoded;
 
-use crate::advantage_golf_croquet::{ADVANTAGE_OFFERED_API_PATH, AdvantageOffered};
 use crate::api::v1::conditional::{object, text};
-use crate::api::v1::tournaments::asked_in;
+use crate::api::v1::flags::flag_as_seen;
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
 use crate::help_search::{HELP_SEARCH_API_PATH, answer_help_question};
 use crate::language::speaking_of;
 use crate::public::help::help_address_of;
-use crate::reader::{is_administrator, reader_of};
+use crate::reader::reader_of;
 use crate::request_body::{number_of, said_in, text_of};
 use crate::requested_at::RequestedAt;
-use crate::site::website_of;
 use administrator::register_administrator;
 use at_address::register_at_address;
 use competitions::register_competitions;
@@ -102,9 +85,8 @@ use teams::register_teams;
 use world_ranking_import::register_world_ranking_import;
 
 /// The router given, with the routes of `/api/site` on it, each sending what it is asked to the
-/// mediator the router holds. A flag is answered with where its image is among `assets`, an
-/// administrator reads and sets the switch for database access `access`, and a competition or a
-/// test made Advantage is refused where `advantage` says it is not offered.
+/// mediator the router holds. A flag is answered with where its image is among `assets`, and an
+/// administrator reads and sets the switch for database access `access`.
 ///
 /// # Panics
 ///
@@ -114,38 +96,20 @@ pub fn register_api_site(
     router: Router<Arc<Mediator>>,
     assets: Arc<Assets>,
     access: &Arc<dyn DatabaseAccess>,
-    advantage: AdvantageOffered,
 ) -> Router<Arc<Mediator>> {
-    let router = register_players(register_teams(router, advantage));
+    let router = register_players(register_teams(router));
     let router = register_administrator(router, access);
     let router = register_emergency_access(register_world_ranking_import(router));
-    let router = register_competitions(router, Arc::clone(&assets), advantage);
+    let router = register_competitions(router, Arc::clone(&assets));
     let router = register_offered(router, Arc::clone(&assets));
     let of_players = Arc::clone(&assets);
-    register_at_address(router, Arc::clone(&assets))
+    register_at_address(router, assets)
         .route("/api/site/health", get(health))
-        .route(
-            ADVANTAGE_OFFERED_API_PATH,
-            get(move |request: Request| async move { advantage_offered(advantage, &request) })
-                .fallback(|| async { not_there() }),
-        )
         .route("/api/site/api-keys/limits", post(change_api_key_limits))
         .route(HELP_SEARCH_API_PATH, post(search_help))
         .route(
             "/api/site/tournaments/{id}/managers",
             get(managers).fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/my/tournaments",
-            get(my_tournaments).fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/my/tournament-years",
-            get(my_tournament_years).fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/tournaments/names",
-            get(tournament_names).fallback(|| async { not_there() }),
         )
         .route(
             "/api/site/tournaments/{id}/players",
@@ -155,19 +119,6 @@ pub fn register_api_site(
                 },
             )
             .fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/tournaments/{id}/teams",
-            get(
-                move |mediator: State<Arc<Mediator>>, id: Path<String>, request: Request| {
-                    teams(mediator, id, assets, request)
-                },
-            )
-            .fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/tournaments/{id}/teams/{team}/players",
-            get(players_of_team).fallback(|| async { not_there() }),
         )
 }
 
@@ -269,125 +220,6 @@ async fn players(
     )])))
 }
 
-// A tournament's teams, as its manager lists them, in the order the admin reads them, which puts
-// the flag last, and only where the team flies one.
-async fn teams(
-    State(mediator): State<Arc<Mediator>>,
-    Path(id): Path<String>,
-    assets: Arc<Assets>,
-    request: Request,
-) -> Result<Response, Failed> {
-    let reader = match signed_in_or_refused(request.extensions()) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    let teams = mediator
-        .query(TeamsOfTournament {
-            account: reader.value().to_owned(),
-            tournament: format!("tournament/{id}"),
-        })
-        .await?;
-    let listed: Vec<String> = teams
-        .iter()
-        .map(|team| {
-            let mut fields = vec![
-                ("id", text(&team.id)),
-                ("name", text(&team.name)),
-                ("shortName", text(&team.short_name)),
-                ("slug", text(&team.slug)),
-                ("archived", team.archived.to_string()),
-                ("inATest", team.in_a_test.to_string()),
-            ];
-            if let Some(flag) = team
-                .flag
-                .as_deref()
-                .and_then(|flag| flag_as_seen(request.extensions(), &assets, flag))
-            {
-                fields.push(("flag", flag));
-            }
-            object(&fields)
-        })
-        .collect();
-    Ok(listed_as(&object(&[(
-        "teams",
-        format!("[{}]", listed.join(",")),
-    )])))
-}
-
-// A team's players, as its manager lists them, in the order the admin reads them, a world
-// ranking name only where the player has one and the world ranking player only where they are
-// tied to one.
-async fn players_of_team(
-    State(mediator): State<Arc<Mediator>>,
-    Path((id, team)): Path<(String, String)>,
-    request: Request,
-) -> Result<Response, Failed> {
-    let reader = match signed_in_or_refused(request.extensions()) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    let players = mediator
-        .query(PlayersOfTeam {
-            account: reader.value().to_owned(),
-            tournament: format!("tournament/{id}"),
-            team: format!("team/{team}"),
-        })
-        .await?;
-    let listed: Vec<String> = players
-        .iter()
-        .map(|player| {
-            let mut fields = vec![("id", text(&player.id)), ("name", text(&player.name))];
-            if let Some(name) = &player.world_ranking_name {
-                fields.push(("worldRankingName", text(name)));
-            }
-            if let Some(id) = &player.world_ranking_player_id {
-                fields.push(("worldRankingPlayerId", text(id)));
-            }
-            fields.push(("archived", player.archived.to_string()));
-            fields.push(("hasPlayed", player.has_played.to_string()));
-            object(&fields)
-        })
-        .collect();
-    Ok(listed_as(&object(&[(
-        "players",
-        format!("[{}]", listed.join(",")),
-    )])))
-}
-
-// A flag, as a reader sees it: its picture, and the name of the place it is the flag of, in the
-// reader's language. Nothing where there is no such flag, which leaves it out of what is listed.
-fn flag_as_seen(extensions: &Extensions, assets: &Assets, code: &str) -> Option<String> {
-    let flag = Flags::there_are().find(code)?;
-    let name = speaking_of(extensions).say(&format!("country.{}", flag.name()), &HashMap::new());
-    Some(object(&[
-        ("code", text(flag.name())),
-        ("name", text(&name)),
-        (
-            "image",
-            text(&assets.url(&format!("images/{}", flag.relative_path()))),
-        ),
-    ]))
-}
-
-// Whether the website offers Advantage Golf Croquet, so that the competition dialog and the test
-// dialog offer the choice only where a request that makes it is answered. Open to anybody, as the
-// answer is the same for every reader of a website.
-fn advantage_offered(advantage: AdvantageOffered, request: &Request) -> Response {
-    not_to_keep(
-        StatusCode::OK,
-        &json!({ "offered": advantage.to(request.extensions()) }),
-    )
-}
-
-// The refusal of a request that would make a competition Advantage where the website does not
-// offer Advantage Golf Croquet, said as this API says a refusal.
-fn advantage_not_offered() -> Response {
-    not_to_keep(
-        StatusCode::UNPROCESSABLE_ENTITY,
-        &json!({ "error": "Advantage.NotOffered" }),
-    )
-}
-
 // What is answered for a change that has nothing to say: no body, and nothing to keep.
 fn done() -> Response {
     (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response()
@@ -433,113 +265,6 @@ fn json_not_kept(status: StatusCode, written: String) -> Response {
         written,
     )
         .into_response()
-}
-
-// A year as an address writes one: four digits, the first not a nought. Asked more than once, it
-// is read, its values joined by commas, which is never a year.
-fn year_asked(query: Option<&str>) -> Option<i32> {
-    let asked = asked_in(query);
-    let year = asked.get("year")?;
-    let bytes = year.as_bytes();
-    let is_a_year = bytes.len() == 4 && bytes[0] != b'0' && bytes.iter().all(u8::is_ascii_digit);
-    is_a_year.then(|| year.parse().ok()).flatten()
-}
-
-// The tournaments the reader manages or scores that start in a year (my_tournaments.feature). The
-// reader's own, which is who "my" is: nothing a caller sends can name another account.
-async fn my_tournaments(
-    State(mediator): State<Arc<Mediator>>,
-    request: Request,
-) -> Result<Response, Failed> {
-    let (parts, _) = request.into_parts();
-    let reader = match signed_in_or_refused(&parts.extensions) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    // A year it cannot read is a request it could not understand and not a rule broken, so it has
-    // no code of an operation's.
-    let Some(year) = year_asked(parts.uri.query()) else {
-        return Ok(not_to_keep(
-            StatusCode::BAD_REQUEST,
-            &json!({ "error": "YearUnreadable" }),
-        ));
-    };
-    let tournaments = mediator
-        .query(TournamentsOfAccount {
-            account: reader.value().to_owned(),
-            website: website_of(&parts.extensions).host().to_owned(),
-            year,
-        })
-        .await?;
-    // Whether the reader is an administrator, which the list offers a tournament's events to:
-    // said once here and not of every row, since it is the reader's.
-    Ok(not_to_keep(
-        StatusCode::OK,
-        &json!({
-            "tournaments": tournaments.iter().map(listed).collect::<Vec<_>>(),
-            "administrator": is_administrator(&parts.extensions),
-        }),
-    ))
-}
-
-// A tournament as the list holds it, by the names the admin reads, with a region left out where
-// there is none rather than said to be null.
-fn listed(tournament: &TournamentOfAccount) -> Value {
-    let mut said = Map::new();
-    said.insert("id".into(), json!(tournament.id));
-    said.insert("name".into(), json!(tournament.name));
-    said.insert("starts".into(), json!(tournament.starts));
-    said.insert("finishes".into(), json!(tournament.finishes));
-    said.insert("address".into(), json!(tournament.address));
-    said.insert("archived".into(), json!(tournament.archived));
-    said.insert("country".into(), json!(tournament.country));
-    if let Some(region) = &tournament.region {
-        said.insert("region".into(), json!(region));
-    }
-    said.insert("worldRankings".into(), json!(tournament.world_rankings));
-    said.insert("national".into(), json!(tournament.national));
-    said.insert("international".into(), json!(tournament.international));
-    said.insert("part".into(), json!(tournament.part.code()));
-    Value::Object(said)
-}
-
-// The years the reader has a tournament starting in, the newest first, each once.
-async fn my_tournament_years(
-    State(mediator): State<Arc<Mediator>>,
-    request: Request,
-) -> Result<Response, Failed> {
-    let (parts, _) = request.into_parts();
-    let reader = match signed_in_or_refused(&parts.extensions) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    let years = mediator
-        .query(TournamentYearsOfAccount {
-            account: reader.value().to_owned(),
-            website: website_of(&parts.extensions).host().to_owned(),
-        })
-        .await?;
-    Ok(not_to_keep(StatusCode::OK, &json!({ "years": years })))
-}
-
-// What the website's tournaments are called, for the form that creates one to suggest a name from.
-// Matching what was typed to them is the form's, which has it as it is typed. Only for a reader
-// signed in, since only one may create a tournament, though the names are those of the website's
-// public pages.
-async fn tournament_names(
-    State(mediator): State<Arc<Mediator>>,
-    request: Request,
-) -> Result<Response, Failed> {
-    let (parts, _) = request.into_parts();
-    if let Err(refused) = signed_in_or_refused(&parts.extensions) {
-        return Ok(refused);
-    }
-    let names = mediator
-        .query(TournamentNamesOfWebsite {
-            website: website_of(&parts.extensions).host().to_owned(),
-        })
-        .await?;
-    Ok(not_to_keep(StatusCode::OK, &json!({ "names": names })))
 }
 
 // A question put to the help, answered with the pages most likely to answer it

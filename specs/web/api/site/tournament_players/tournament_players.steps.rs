@@ -1,8 +1,8 @@
-//! What a manager asks of the website's own interface for a tournament's players, and what they
-//! change in them (`tournament_players.feature`).
+//! What a manager asks of the website's own interface for a tournament's players, and the name
+//! the world rankings know one by that they change (`tournament_players.feature`).
 use cucumber::{given, then, when};
 use reqwest::Method;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::within;
 use crate::api_site_as_caller::{asked_as_caller, list_of};
@@ -18,7 +18,12 @@ fn players_at(world: &WebWorld, tournament: &str) -> String {
     format!("/api/site/tournaments/{}/players", bare(world, tournament))
 }
 
-fn player_part(world: &WebWorld, tournament: &str, player: &str) -> String {
+/// The part of the id of the player `player` of `tournament` after the slash.
+///
+/// # Panics
+///
+/// Where the scenario added no such player.
+pub fn player_part(world: &WebWorld, tournament: &str, player: &str) -> String {
     let id = world
         .players
         .get(&within(tournament, player))
@@ -225,40 +230,6 @@ async fn the_website_says_the_pair_is_called(world: &mut WebWorld, name: String)
         "{}",
         answer.body
     );
-}
-
-// ---- Correcting a player
-
-/// What the player is to be called, kept beside the world as what is written is.
-struct CalledAs(String);
-
-#[given(expr = "the player is to be called {string}")]
-async fn the_player_is_to_be_called(world: &mut WebWorld, name: String) {
-    world.keep(CalledAs(name));
-}
-
-async fn correct(world: &mut WebWorld, tournament: &str, part: &str, called: &str) {
-    let path = format!("{}/{part}", players_at(world, tournament));
-    let name = world
-        .kept::<CalledAs>()
-        .map_or_else(|| called.to_owned(), |CalledAs(name)| name.clone());
-    let mut body = Map::new();
-    body.insert("name".to_owned(), Value::String(name));
-    // What the scenario said of the next player is said over the name, as a spread says it.
-    body.extend(world.of_the_next_player.clone());
-    told(world, Method::PUT, &path, Some(Value::Object(body))).await;
-}
-
-#[given(expr = "the player {string} of {string} is corrected")]
-#[when(expr = "the player {string} of {string} is corrected")]
-async fn the_player_of_is_corrected(world: &mut WebWorld, player: String, tournament: String) {
-    let part = player_part(world, &tournament, &player);
-    correct(world, &tournament, &part, &player).await;
-}
-
-#[when(expr = "a player who is not there is corrected in {string}")]
-async fn a_player_who_is_not_there_is_corrected_in(world: &mut WebWorld, tournament: String) {
-    correct(world, &tournament, NOBODY, "Nobody").await;
 }
 
 // ---- The world ranking name

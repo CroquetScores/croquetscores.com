@@ -1,5 +1,6 @@
-//! A tournament's players, as its manager adds, pairs and corrects them, and as a world ranking
-//! officer changes their world ranking names (`tournament_players.feature`).
+//! A tournament's players, as its manager adds several at once and pairs them, and as a world
+//! ranking officer changes their world ranking names (`tournament_players.feature`). A player is
+//! corrected through `/api/v1` (`tournament_players.rs` there).
 //!
 //! A tournament is named in the address by the part of its id after the slash, and a player by the
 //! part of theirs after `tournament-player/`. Who may do what is the tournament's to decide.
@@ -15,12 +16,11 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::add_pair::AddPair;
 use croquetscores_application::operations::tournaments::add_players::AddPlayers;
 use croquetscores_application::operations::tournaments::change_player_world_ranking_name::ChangePlayerWorldRankingName;
-use croquetscores_application::operations::tournaments::update_player::UpdatePlayer;
 use serde_json::{Value, json};
 
 use super::{done, not_to_keep, signed_in_or_refused};
 use crate::errors::{Failed, not_there};
-use crate::request_body::{player_from, said_in, text_of, world_ranking_player_id_of};
+use crate::request_body::{said_in, text_of, world_ranking_player_id_of};
 use crate::requested_at::RequestedAt;
 
 /// The router given, with the routes that change a tournament's players on it. Listing them is
@@ -39,10 +39,6 @@ pub fn register_players(router: Router<Arc<Mediator>>) -> Router<Arc<Mediator>> 
         .route(
             "/api/site/tournaments/{id}/pairs",
             post(add_pair).fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/tournaments/{id}/players/{player}",
-            put(update_player).fallback(|| async { not_there() }),
         )
         .route(
             "/api/site/tournaments/{id}/players/{player}/world-ranking-name",
@@ -121,31 +117,6 @@ async fn add_pair(
         StatusCode::CREATED,
         &json!({ "id": made.id.value(), "name": made.name }),
     ))
-}
-
-// A player corrected, by the part of their id after `tournament-player/`.
-async fn update_player(
-    State(mediator): State<Arc<Mediator>>,
-    Path((id, player)): Path<(String, String)>,
-    requested_at: RequestedAt,
-    request: Request,
-) -> Result<Response, Failed> {
-    let (parts, body) = request.into_parts();
-    let said = said_in(&parts.headers, body).await?;
-    let reader = match signed_in_or_refused(&parts.extensions) {
-        Ok(reader) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    mediator
-        .send(UpdatePlayer::new(
-            reader.value(),
-            format!("tournament/{id}"),
-            format!("tournament-player/{player}"),
-            player_from(&said),
-            requested_at.moment(),
-        ))
-        .await?;
-    Ok(done())
 }
 
 // A player's world ranking name changed alone, as a world ranking officer changes it, tied to the

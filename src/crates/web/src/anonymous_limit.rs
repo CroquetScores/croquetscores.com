@@ -1,10 +1,11 @@
 //! How often the routes that answer with no session may be asked by one address
 //! (`anonymous_limit.feature`, and the limit of `help_search.feature`).
 //!
-//! Every route of `/api/site` but three answers only a reader who is signed in. The three answer
+//! Every route of `/api/site` but two answers only a reader who is signed in. The two answer
 //! whoever asks, so each is limited here, in one place, or left out with the reason: the help's
-//! search, with an allowance of its own that its form at /help shares; whether the website offers
-//! Advantage Golf Croquet; and the health check, which is left out. The load balancer, the
+//! search, with an allowance of its own that its form at /help shares; and the health check, which
+//! is left out. Whether the website offers Advantage Golf Croquet is asked of `/api/v1`, which
+//! holds every caller to an allowance of its own (`rate_limit.rs`). The load balancer, the
 //! container's check and the deployment ask it often and from one or two addresses, and a refused
 //! health check says a working site is down, which is worse than anything a limit would prevent.
 //!
@@ -23,17 +24,10 @@ use axum::middleware::{Next, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::failure::Failure;
 
-use crate::advantage_golf_croquet::ADVANTAGE_OFFERED_API_PATH;
 use crate::assets::Counts;
 use crate::errors::{Failed, WithStatus};
 use crate::help_search::{QUESTIONS_A_MINUTE, asks_a_question};
-use crate::reader::signed_in;
 use crate::trusted_proxy::{Believed, counted_by, forwarded_for};
-
-/// How many times one address may ask whether Advantage is offered in a minute. The admin asks
-/// once each time a screen that offers it is opened, so sixty is far above anything a person
-/// does.
-pub const ADVANTAGE_ASKED_A_MINUTE: u32 = 60;
 
 /// Which requests an allowance counts, and how many of them one address may make in a minute.
 struct Allowance {
@@ -69,16 +63,9 @@ fn asks_the_help(request: &Request) -> bool {
     )
 }
 
-// A reader who is signed in is not counted, as for the pages (page_limit.rs): the site knows who
-// they are, and the managers of a club who share one address do not share one allowance.
-fn asks_whether_advantage_is_offered(request: &Request) -> bool {
-    request.uri().path() == ADVANTAGE_OFFERED_API_PATH && !signed_in(request.extensions())
-}
-
-/// The router given, with each request that asks the help a question, or asks without a session
-/// whether Advantage is offered, refused with 429 and how long to wait where its address has
-/// already asked as often as that allows in the minute since its first. Each is counted apart, so
-/// that a reader searching the help does not spend what the admin asks.
+/// The router given, with each request that asks the help a question refused with 429 and how
+/// long to wait where its address has already asked as often as that allows in the minute since
+/// its first.
 ///
 /// The address is the one `trusted_proxies` say a request is to be read as coming from
 /// (`trusted_proxy.rs`), so that behind a load balancer it is the reader's and not the
@@ -95,10 +82,7 @@ where
 {
     let limit = Arc::new(Limit {
         believed: Believed::of(trusted_proxies),
-        allowances: vec![
-            Allowance::of(asks_the_help, QUESTIONS_A_MINUTE),
-            Allowance::of(asks_whether_advantage_is_offered, ADVANTAGE_ASKED_A_MINUTE),
-        ],
+        allowances: vec![Allowance::of(asks_the_help, QUESTIONS_A_MINUTE)],
     });
     router.layer(from_fn_with_state(limit, limited))
 }

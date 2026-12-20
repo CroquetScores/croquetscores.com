@@ -12,8 +12,11 @@
 //! here too, and its scorers listed (`tournament_people.rs`), its players, its teams and their players added
 //! (`tournament_players.rs`, `tournament_teams.rs`), and moved, archived and restored
 //! (`tournament_player_actions.rs`, `team_actions.rs`, `team_player_actions.rs`), its tests added
-//! (`tournament_tests.rs`), its managers' notes added, listed, opened, edited and deleted
-//! (`manager_notes.rs`), its competitions'
+//! (`tournament_tests.rs`), a player corrected (`tournament_players.rs`), its teams and their
+//! players listed to its managers and corrected, and a test corrected (`teams_corrected.rs`), its
+//! managers' notes added, listed, opened, edited and deleted (`manager_notes.rs`), a competition
+//! changed and made another kind, and what a player carries forward into it said
+//! (`competition_changes.rs`), its competitions'
 //! players entered (`competition_players.rs`), and moved, withdrawn, taken back and removed
 //! (`competition_player_actions.rs`), and their games added and corrected (`competition_games.rs`),
 //! and moved, archived, restored, withdrawn and taken back (`competition_game_actions.rs`), by
@@ -31,15 +34,20 @@
 //! players and its standings (competition.rs), which tournaments have been archived (archived.rs), which
 //! tournaments have come into another year (`changed_year.rs`), and the players the world rankings
 //! know of each sport (`world_ranking_players.rs`) with the games of each
-//! (`world_ranking_player_games.rs`).
+//! (`world_ranking_player_games.rs`). What the website's admin reads besides: whether the website
+//! offers Advantage Golf Croquet (`advantage_offered.rs`), and the tournaments a caller looks after,
+//! their years, and the names of the website's tournaments and its competitions, for its forms to
+//! suggest from (`my_tournaments.rs`, `competition_changes.rs`), which need a key or a session.
 
 pub mod actions;
 pub mod add_competition;
+pub mod advantage_offered;
 pub mod api_key;
 pub mod archived;
 pub mod changed_year;
 pub mod competition;
 pub mod competition_actions;
+pub mod competition_changes;
 pub mod competition_game_actions;
 pub mod competition_games;
 pub mod competition_player_actions;
@@ -47,15 +55,18 @@ pub mod competition_players;
 pub mod conditional;
 pub mod countries;
 pub mod create_tournament;
+pub mod flags;
 pub mod formats;
 pub mod hrefs;
 pub mod manager_notes;
+pub mod my_tournaments;
 pub mod permissions;
 pub mod places;
 pub mod rate_limit;
 pub mod sports;
 pub mod team_actions;
 pub mod team_player_actions;
+pub mod teams_corrected;
 pub mod tournament;
 pub mod tournament_actions;
 pub mod tournament_details;
@@ -82,6 +93,7 @@ use axum::routing::{MethodRouter, any, get, post};
 use croquetscores_application::mediator::Mediator;
 
 use crate::advantage_golf_croquet::AdvantageOffered;
+use crate::assets::Assets;
 use crate::errors::{api_error, not_there};
 use actions::Action;
 use competition_game_actions::GameAction;
@@ -106,6 +118,7 @@ pub fn register_api_v1(
     router: Router<Arc<Mediator>>,
     allowances: Arc<Allowances>,
     advantage: AdvantageOffered,
+    assets: Arc<Assets>,
 ) -> Router<Arc<Mediator>> {
     let api = Router::new()
         .merge(read_routes())
@@ -117,7 +130,8 @@ pub fn register_api_v1(
         .route(&format!("{API_V1_PATH}/"), any(nothing_here))
         .route(&format!("{API_V1_PATH}/{{*{REST}}}"), any(nothing_here))
         .layer(Extension(allowances))
-        .layer(Extension(advantage));
+        .layer(Extension(advantage))
+        .layer(Extension(assets));
     router.merge(api)
 }
 
@@ -189,11 +203,28 @@ fn read_routes() -> Router<Arc<Mediator>> {
             &format!("{API_V1_PATH}/countries"),
             counted_only_by(get(countries::countries)),
         )
+        .route(
+            &format!("{API_V1_PATH}/advantage-golf-croquet"),
+            counted_only_by(get(advantage_offered::advantage_offered)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/names"),
+            counted_only_by(get(my_tournaments::tournament_names)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/my/tournaments"),
+            counted_only_by(get(my_tournaments::my_tournaments)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/my/tournament-years"),
+            counted_only_by(get(my_tournaments::my_tournament_years)),
+        )
 }
 
 // The routes that change a tournament, its people, its players, its notes, its tests and its
-// teams, and the reads of its scorers and its notes, which are at the addresses that change them
-// and are answered to its managers alone, as `writer.rs` judges a change.
+// teams, and the reads of its scorers, its notes, its teams and a team's players, which are at the
+// addresses that change them and are answered to its managers alone, as `writer.rs` judges a
+// change; and the names of the website's competitions, which the dialog that adds one asks.
 fn tournament_change_routes() -> Router<Arc<Mediator>> {
     Router::new()
         .route(
@@ -249,12 +280,48 @@ fn tournament_change_routes() -> Router<Arc<Mediator>> {
             counted_only_by(post(tournament_tests::add_test)),
         )
         .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/tests/{{test}}/correct"),
+            counted_only_by(post(teams_corrected::correct_test)),
+        )
+        .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams"),
-            counted_only_by(post(tournament_teams::add_team)),
+            counted_only_by(get(teams_corrected::teams).post(tournament_teams::add_team)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/correct"),
+            counted_only_by(post(teams_corrected::correct_team)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players"),
-            counted_only_by(post(tournament_teams::add_team_player)),
+            counted_only_by(
+                get(teams_corrected::team_players).post(tournament_teams::add_team_player),
+            ),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/teams/{{team}}/players/{{player}}/correct"),
+            counted_only_by(post(teams_corrected::correct_team_player)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/players/{{player}}/correct"),
+            counted_only_by(post(tournament_players::correct_player)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/competition-names"),
+            counted_only_by(get(competition_changes::competition_names)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/change"),
+            counted_only_by(post(competition_changes::change_competition)),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/kind"),
+            counted_only_by(post(competition_changes::change_competition_kind)),
+        )
+        .route(
+            &format!(
+                "{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}/players/{{player}}/carry-forward"
+            ),
+            counted_only_by(post(competition_changes::change_carry_forward)),
         )
 }
 

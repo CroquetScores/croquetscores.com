@@ -242,6 +242,10 @@ fn list_address(list: &str) -> &str {
         "countries" => "/api/v1/countries",
         "tournaments" => "/api/v1/tournaments",
         "tournaments of 2026" => "/api/v1/tournaments?year=2026",
+        "the tournament names" => "/api/v1/tournaments/names",
+        "my tournaments of 2026" => "/api/v1/my/tournaments?year=2026",
+        "my years" => "/api/v1/my/tournament-years",
+        "whether Advantage is offered" => "/api/v1/advantage-golf-croquet",
         other => other,
     }
 }
@@ -282,7 +286,9 @@ fn managed_address(world: &WebWorld, list: &str, tournament: &str) -> String {
     format!("/api/v1/tournaments/{}/{list}", bare(world, tournament))
 }
 
-#[given(regex = r#"^the (notes|scorers) of "([^"]*)" have been asked (\d+) times by the caller$"#)]
+#[given(
+    regex = r#"^the (notes|scorers|teams) of "([^"]*)" have been asked (\d+) times by the caller$"#
+)]
 async fn the_managed_have_been_asked_by_the_caller(
     world: &mut WebWorld,
     list: String,
@@ -295,7 +301,7 @@ async fn the_managed_have_been_asked_by_the_caller(
     }
 }
 
-#[when(regex = r#"^the (notes|scorers) of "([^"]*)" are asked by the caller$"#)]
+#[when(regex = r#"^the (notes|scorers|teams) of "([^"]*)" are asked by the caller$"#)]
 async fn the_managed_are_asked_by_the_caller(
     world: &mut WebWorld,
     list: String,
@@ -303,4 +309,49 @@ async fn the_managed_are_asked_by_the_caller(
 ) {
     let address = managed_address(world, &list, &tournament);
     asked_by_the_caller(world, &address).await;
+}
+
+// What a form or the admin asks for that is the reader's or the website's and no tournament's.
+#[given(
+    regex = r"^(the tournament names|my tournaments of 2026|my years) have been asked (\d+) times by the caller$"
+)]
+async fn the_readers_have_been_asked_by_the_caller(world: &mut WebWorld, what: String, times: u32) {
+    for _ in 0..times {
+        asked_by_the_caller(world, &what).await;
+    }
+}
+
+#[when(regex = r"^(the tournament names|my tournaments of 2026|my years) are asked by the caller$")]
+async fn the_readers_are_asked_by_the_caller(world: &mut WebWorld, what: String) {
+    asked_by_the_caller(world, &what).await;
+}
+
+#[given(expr = "the competition names of {string} have been asked {int} times by the caller")]
+async fn the_competition_names_have_been_asked_by_the_caller(
+    world: &mut WebWorld,
+    tournament: String,
+    times: u32,
+) {
+    let address = managed_address(world, "competition-names", &tournament);
+    for _ in 0..times {
+        asked_by_the_caller(world, &address).await;
+    }
+}
+
+#[when(expr = "the competition names of {string} are asked by the caller")]
+async fn the_competition_names_are_asked_by_the_caller(world: &mut WebWorld, tournament: String) {
+    let address = managed_address(world, "competition-names", &tournament);
+    asked_by_the_caller(world, &address).await;
+}
+
+#[given(expr = "whether Advantage is offered has been asked {int} times by the caller")]
+async fn whether_advantage_is_offered_has_been_asked(world: &mut WebWorld, times: u32) {
+    for _ in 0..times {
+        asked_by_the_caller(world, "whether Advantage is offered").await;
+    }
+}
+
+#[when("whether Advantage is offered is asked by the caller")]
+async fn whether_advantage_is_offered_is_asked(world: &mut WebWorld) {
+    asked_by_the_caller(world, "whether Advantage is offered").await;
 }

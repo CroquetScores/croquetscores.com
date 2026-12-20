@@ -93,8 +93,10 @@ export const TournamentSections = ({
 
   useEffect(() => {
     let current = true;
-    const asked = async <T,>(path: string, empty: T): Promise<T> =>
-      fetch(`/api/site/tournaments/${idInAddress(tournament)}/${path}`, {
+    // The competitions are listed by the website's own interface, and the
+    // teams by the API.
+    const asked = async <T,>(api: string, path: string, empty: T): Promise<T> =>
+      fetch(`/api/${api}/tournaments/${idInAddress(tournament)}/${path}`, {
         headers: { accept: "application/json" },
       })
         .then(async (response) =>
@@ -106,11 +108,11 @@ export const TournamentSections = ({
     void Promise.all([
       onATeam
         ? Promise.resolve({ competitions: [] })
-        : asked<{ competitions: Listed[] }>("competitions", {
+        : asked<{ competitions: Listed[] }>("site", "competitions", {
             competitions: [],
           }),
       onATeam
-        ? asked<{ teams: Team[] }>("teams", { teams: [] })
+        ? asked<{ teams: Team[] }>("v1", "teams", { teams: [] })
         : Promise.resolve({ teams: [] }),
     ]).then(([{ competitions }, { teams }]) => {
       if (current) setListed({ competitions, teams });

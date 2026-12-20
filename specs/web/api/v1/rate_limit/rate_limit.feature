@@ -25,8 +25,9 @@ Feature: The API holds each caller to an allowance
   The website's own pages and `/api/site` are outside the limit. Nothing here
   is for them. What the website's own pages ask of the API with a reader's
   sign-in and no key is let through uncounted where it changes something, or
-  where it is a list a form chooses from, or what only a tournament's managers
-  read; anything else they read is counted against the reader's account.
+  where it is a list a form chooses from, or what the admin reads of what the
+  reader looks after; anything else they read is counted against the reader's
+  account.
 
   No browser is needed: these scenarios send plain requests, each from an
   address of its own, which the site is told of as something in front of it
@@ -148,11 +149,12 @@ Feature: The API holds each caller to an allowance
   Rule: The lists a reader signed in to the website chooses from are not counted
 
     The website's forms ask for the sports, the formats and the countries each
-    time they are opened, and asked `/api/site` for them before, which was never
-    counted. A reader signed in, with no key, is not held to the address's
-    allowance for these three, since a few openings of a form in a minute would
-    otherwise use it up, as would a few readers behind one address. Nothing else
-    is let through for them: every other list counts as it does for anybody.
+    time they are opened, and the names they suggest from and whether Advantage
+    is offered, and asked `/api/site` for them before, which was never counted.
+    A reader signed in, with no key, is not held to the address's allowance for
+    these, since a few openings of a form in a minute would otherwise use it up,
+    as would a few readers behind one address. Nothing else is let through for
+    them: every other list counts as it does for anybody.
 
     Scenario Outline: A signed-in reader's asking for a list of choices is not held to the address's allowance
       Given the caller is signed in as "organiser@example.com"
@@ -166,6 +168,23 @@ Feature: The API holds each caller to an allowance
         | formats   |
         | countries |
 
+    Scenario Outline: A signed-in reader's asking for the names a form suggests is not held to the address's allowance
+      Given the caller is signed in as "organiser@example.com"
+      And <names> have been asked 11 times by the caller
+      When <names> are asked by the caller
+      Then the API answers 200
+
+      Examples:
+        | names                                  |
+        | the tournament names                   |
+        | the competition names of "Spring Open" |
+
+    Scenario: A signed-in reader's asking whether Advantage is offered is not held to the address's allowance
+      Given the caller is signed in as "organiser@example.com"
+      And whether Advantage is offered has been asked 11 times by the caller
+      When whether Advantage is offered is asked by the caller
+      Then the API answers 200
+
     Scenario: A caller that is not signed in is held to it
       Given the sports have been asked 10 times by the caller
       When the sports are asked by the caller
@@ -177,16 +196,17 @@ Feature: The API holds each caller to an allowance
       When the tournaments are asked by the caller
       Then the API answers 429
 
-  Rule: What only a tournament's managers read is not counted for a reader signed in
+  Rule: What the admin reads of what a reader looks after is not counted for a reader signed in
 
-    The website's admin asks for a tournament's notes, one of its notes and its
-    scorers each time a tab or a note is opened, and again after each change,
-    as it asked `/api/site` for them before, which was never counted. A reader
-    signed in, with no key, is not held to an allowance for these, since a
-    manager at work would otherwise use up a minute's allowance in a few
-    clicks. Only the tournament's managers are answered them, so nobody else
-    is let through by this. A key sent with the session is counted against the
-    key, as it is for a change.
+    The website's admin asks for the tournaments a reader looks after and the
+    years they are in, and for a tournament's notes, one of its notes, its
+    scorers, its teams and a team's players, each time a page, a tab or a note
+    is opened, and again after each change, as it asked `/api/site` for them
+    before, which was never counted. A reader signed in, with no key, is not
+    held to an allowance for these, since a manager at work would otherwise use
+    up a minute's allowance in a few clicks. Only the reader's own are answered,
+    or a tournament's managers, so nobody else is let through by this. A key
+    sent with the session is counted against the key, as it is for a change.
 
     Scenario Outline: A signed-in reader's asking for what a manager reads is not held to an allowance
       Given the caller is signed in as "organiser@example.com"
@@ -198,6 +218,18 @@ Feature: The API holds each caller to an allowance
         | list    |
         | notes   |
         | scorers |
+        | teams   |
+
+    Scenario Outline: A signed-in reader's asking for what they look after is not held to an allowance
+      Given the caller is signed in as "organiser@example.com"
+      And <what> have been asked 11 times by the caller
+      When <what> are asked by the caller
+      Then the API answers 200
+
+      Examples:
+        | what                   |
+        | my tournaments of 2026 |
+        | my years               |
 
     Scenario: A caller that is not signed in is held to an allowance for them
       Given the notes of "Spring Open" have been asked 10 times by the caller

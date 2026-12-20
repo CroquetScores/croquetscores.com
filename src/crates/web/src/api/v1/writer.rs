@@ -19,11 +19,14 @@
 //! A read whose answer is for whoever asks, as a tournament's notes and its scorers are listed to
 //! its managers alone, is judged by the same rules but for writing ([`asked_to_read`],
 //! [`read_for`]): any key that works may read, one made only to read among them, and a key made for
-//! one tournament may read that one alone.
+//! one tournament may read that one alone. A read of what a caller looks after, about no one
+//! tournament, is answered for its account, and says which tournament a key was made for, so that
+//! it tells of that one alone ([`asked_by_reader`]).
 
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
+use axum::http::request::Parts;
 use axum::http::{Extensions, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::failure::Failure;
@@ -298,9 +301,28 @@ pub async fn asked_to_read<T: AboutATournament>(
     segments: Result<Path<T>, PathRejection>,
     request: Request,
 ) -> Result<AskedToRead<T>, Response> {
+    asked_to_read_as(mediator, allowances, segments, request, Asks::Managed).await
+}
+
+/// As [`asked_to_read`], counted as `asks` says: as a list a form chooses from where the answer is
+/// the website's and not the tournament's, as the names its competitions go by are.
+///
+/// # Errors
+///
+/// As [`asked_to_read`].
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
+pub async fn asked_to_read_as<T: AboutATournament>(
+    mediator: &Mediator,
+    allowances: &Allowances,
+    segments: Result<Path<T>, PathRejection>,
+    request: Request,
+    asks: Asks,
+) -> Result<AskedToRead<T>, Response> {
     let (mut parts, _) = request.into_parts();
-    let Counted { caller, headers } =
-        admitted(mediator, allowances, &mut parts, Asks::Managed).await?;
+    let Counted { caller, headers } = admitted(mediator, allowances, &mut parts, asks).await?;
     let segments = match segments {
         Ok(Path(segments)) => segments,
         Err(rejection) => return Err(with_headers(rejection.into_response(), &headers)),
@@ -312,6 +334,55 @@ pub async fn asked_to_read<T: AboutATournament>(
         reader,
         tournament,
         segments,
+        headers,
+    })
+}
+
+/// What a read of what its caller looks after, about no one tournament, has found before it asks
+/// the application.
+#[derive(Debug)]
+pub struct AskedByReader {
+    /// Who is reading, as the account's id is written.
+    pub reader: String,
+    /// The tournament a key sent was made for, as its id is written, which is all it may be told
+    /// of; nothing where the key was made for none, or the reader is signed in.
+    pub limited_to: Option<String>,
+    /// What the request was, its body aside, for the website it is to and what its address asks.
+    pub parts: Parts,
+    /// What the count says of the allowance, which every answer carries.
+    pub headers: HeaderMap,
+}
+
+/// A request to read what its caller looks after, about no one tournament, made ready to be asked,
+/// counted as `asks` says: whose it is, by the key sent alone where one is, a key made only to read
+/// among them, or else the reader signed in. A key made for one tournament is let through, and
+/// what it is told is for the route to keep to that tournament.
+///
+/// # Errors
+///
+/// The answer to give in place of the route's: as counting does, 401 where the key does not work or
+/// nothing was sent to know the caller by.
+///
+/// # Panics
+///
+/// Where the mediator does, as `Mediator::query` says.
+pub async fn asked_by_reader(
+    mediator: &Mediator,
+    allowances: &Allowances,
+    request: Request,
+    asks: Asks,
+) -> Result<AskedByReader, Response> {
+    let (mut parts, _) = request.into_parts();
+    let Counted { caller, headers } = admitted(mediator, allowances, &mut parts, asks).await?;
+    let limited_to = caller.key.as_ref().and_then(|key| key.tournament.clone());
+    // Asked as for the tournament the key was made for, so that such a key is not refused for
+    // asking about none: what it is told is kept to that one by the route.
+    let reader = account_of(&caller, &parts.extensions, limited_to.as_deref(), false)
+        .map_err(|refused| with_headers(refused, &headers))?;
+    Ok(AskedByReader {
+        reader,
+        limited_to,
+        parts,
         headers,
     })
 }

@@ -106,9 +106,9 @@ export const CarryForwardDialog = ({
     setSending(true);
     try {
       const response = await fetch(
-        `/api/site/tournaments/${idInAddress(tournament)}/competitions/${idInAddress(competition)}/players/${idInAddress(player.id)}/carry-forward`,
+        `/api/v1/tournaments/${idInAddress(tournament)}/competitions/${idInAddress(competition)}/players/${idInAddress(player.id)}/carry-forward`,
         {
-          method: "PUT",
+          method: "POST",
           headers: {
             accept: "application/json",
             "content-type": "application/json",
@@ -124,6 +124,7 @@ export const CarryForwardDialog = ({
         return;
       }
       const answer = (await response.json().catch(() => ({}))) as {
+        code?: string;
         error?: string;
         broken?: Broken[];
       };
@@ -131,7 +132,7 @@ export const CarryForwardDialog = ({
         answer.broken?.map(({ code, fields: about }) => {
           const field = about?.[0];
           return refusal(code, isCount(field) ? field : undefined);
-        }) ?? [refusal(answer.error ?? "Unknown", undefined)],
+        }) ?? [refusal(answer.code ?? answer.error ?? "Unknown", undefined)],
       );
     } catch {
       setRefused([refusal("Unknown", undefined)]);

@@ -16,7 +16,7 @@ export const useAdvantageOffered = (): boolean => {
 
   useEffect(() => {
     let current = true;
-    void fetch("/api/site/advantage-golf-croquet", {
+    void fetch("/api/v1/advantage-golf-croquet", {
       headers: { accept: "application/json" },
     })
       .then(async (response) =>

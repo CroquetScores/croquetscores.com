@@ -1442,8 +1442,9 @@ pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Ref
         )))
 }
 
-/// Gives the admin what it changes of a tournament's teams and tests (api/site/teams.rs) and the
-/// list of its competitions (api/site/competitions.rs): a team, a team's player and the name the
+/// Gives the API and the admin what they change of a tournament's teams and tests
+/// (`api/v1/teams_corrected.rs` and api/site/teams.rs) and the list of its competitions
+/// (api/site/competitions.rs): a team, a team's player and the name the
 /// world rankings know that player by, each with its validator, and a test, with its validator,
 /// whose teams are not changed once it has games, which are asked of the games its competitions
 /// keep, as is whether a test listed has any (`tournament_teams.feature`). On every site, since the
@@ -1506,8 +1507,8 @@ pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Ref
         ))
 }
 
-/// Gives the admin what it asks and changes of a tournament's competitions
-/// (api/site/competitions.rs): the names the website's competitions go by, over the read model
+/// Gives the API and the admin what they ask and change of a tournament's competitions
+/// (`api/v1/competition_changes.rs` and api/site/competitions.rs): the names the website's competitions go by, over the read model
 /// the website is searched by; a block, a knockout and a Swiss changed, each with its validator,
 /// over the games their competitions keep, since whether one may stop or start being Advantage
 /// turns on whether it has any; a competition's players and its games listed, several players
@@ -1985,7 +1986,8 @@ pub fn give_the_admin_its_tournaments(
         .handle_query(TeamPageHandler::new(tournaments, addresses, accounts))
 }
 
-/// Gives the admin what it asks to change of a tournament's players (api/site/players.rs): adding
+/// Gives the admin and the API what they ask to change of a tournament's players
+/// (api/site/players.rs and `api/v1/tournament_players.rs`): adding
 /// several at once, pairing two, correcting one and changing their world ranking name alone, each
 /// with its validator, registered with the application's mediator over its event store
 /// (`tournament_players.feature`). Listing them, and archiving one, which the test control sends,

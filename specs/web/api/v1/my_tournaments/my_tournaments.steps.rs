@@ -1,11 +1,12 @@
-//! What a reader asks of the website's own interface for the tournaments they look after, the
-//! years they have them in, and the names the website's tournaments are called by
+//! What a reader, or an app with their key, asks of the API for the tournaments they look after,
+//! the years they have them in, and the names the website's tournaments are called by
 //! (`my_tournaments.feature`).
 use cucumber::{then, when};
+use reqwest::Method;
 use serde_json::{Value, json};
 
 use crate::api_site_as_caller::{asked_as_caller, list_of};
-use crate::api_v1_api_of_apps::answered;
+use crate::api_v1_api_of_apps::{answered, told};
 use crate::support::control::encoded;
 use crate::support::world::WebWorld;
 
@@ -20,25 +21,30 @@ fn tournament_called(world: &WebWorld, name: &str) -> Value {
         .unwrap_or_else(|| panic!("\"{name}\" is not listed."))
 }
 
-#[when(expr = "the website's list of my tournaments in {int} is asked for")]
-async fn the_websites_list_of_my_tournaments_in_year_is_asked_for(world: &mut WebWorld, year: i64) {
-    asked_as_caller(world, &format!("/api/site/my/tournaments?year={year}")).await;
+#[when(expr = "my tournaments in {int} are asked for")]
+async fn my_tournaments_in_year_are_asked_for(world: &mut WebWorld, year: i64) {
+    let path = format!("/api/v1/my/tournaments?year={year}");
+    told(world, Method::GET, &path, None).await;
 }
 
 // Said as text, for a year that is not a number.
-#[when(expr = "the website's list of my tournaments in {string} is asked for")]
-async fn the_websites_list_of_my_tournaments_in_text_is_asked_for(
-    world: &mut WebWorld,
-    year: String,
-) {
+#[when(expr = "my tournaments in {string} are asked for")]
+async fn my_tournaments_in_text_are_asked_for(world: &mut WebWorld, year: String) {
     // As encodeURIComponent writes a space, which a form would write as a plus.
     let year = encoded(&year).replace('+', "%20");
-    asked_as_caller(world, &format!("/api/site/my/tournaments?year={year}")).await;
+    let path = format!("/api/v1/my/tournaments?year={year}");
+    told(world, Method::GET, &path, None).await;
 }
 
-#[when("the website's list of my tournaments is asked for with no year")]
-async fn the_websites_list_of_my_tournaments_is_asked_for_with_no_year(world: &mut WebWorld) {
-    asked_as_caller(world, "/api/site/my/tournaments").await;
+#[when("my tournaments are asked for with no year")]
+async fn my_tournaments_are_asked_for_with_no_year(world: &mut WebWorld) {
+    told(world, Method::GET, "/api/v1/my/tournaments", None).await;
+}
+
+// Where the website's own pages asked for them before the API did.
+#[when(expr = "my tournaments in {int} are asked for at the address they were at")]
+async fn my_tournaments_are_asked_for_where_they_were(world: &mut WebWorld, year: i64) {
+    asked_as_caller(world, &format!("/api/site/my/tournaments?year={year}")).await;
 }
 
 #[then(expr = "my tournaments hold the tournament {string}")]
@@ -125,8 +131,8 @@ async fn my_tournaments_say_the_tournament_is_archived(world: &mut WebWorld, nam
     );
 }
 
-#[then("the website says the reader is no administrator")]
-async fn the_website_says_the_reader_is_no_administrator(world: &mut WebWorld) {
+#[then("the API says the reader is no administrator")]
+async fn the_api_says_the_reader_is_no_administrator(world: &mut WebWorld) {
     let answer = answered(world);
     assert_eq!(
         answer.field("administrator"),
@@ -136,8 +142,8 @@ async fn the_website_says_the_reader_is_no_administrator(world: &mut WebWorld) {
     );
 }
 
-#[then("the website says the reader is an administrator")]
-async fn the_website_says_the_reader_is_an_administrator(world: &mut WebWorld) {
+#[then("the API says the reader is an administrator")]
+async fn the_api_says_the_reader_is_an_administrator(world: &mut WebWorld) {
     let answer = answered(world);
     assert_eq!(
         answer.field("administrator"),
@@ -147,24 +153,15 @@ async fn the_website_says_the_reader_is_an_administrator(world: &mut WebWorld) {
     );
 }
 
-// What the website says of a year it cannot read, which is a request it could not understand and
-// not a rule broken, so it has no code of its own.
-#[then("the website says the year cannot be read")]
-async fn the_website_says_the_year_cannot_be_read(world: &mut WebWorld) {
-    let answer = answered(world);
-    assert_eq!(answer.status, 400, "{}", answer.body);
-    assert_eq!(
-        answer.field("error"),
-        Some(&json!("YearUnreadable")),
-        "{}",
-        answer.body
-    );
-}
-
 // ---- The years
 
-#[when("the website's list of my years is asked for")]
-async fn the_websites_list_of_my_years_is_asked_for(world: &mut WebWorld) {
+#[when("my years are asked for")]
+async fn my_years_are_asked_for(world: &mut WebWorld) {
+    told(world, Method::GET, "/api/v1/my/tournament-years", None).await;
+}
+
+#[when("my years are asked for at the address they were at")]
+async fn my_years_are_asked_for_where_they_were(world: &mut WebWorld) {
     asked_as_caller(world, "/api/site/my/tournament-years").await;
 }
 
@@ -182,8 +179,13 @@ async fn my_years_are(world: &mut WebWorld, said: String) {
 
 // ---- The names
 
-#[when("the website's tournament names are asked for")]
-async fn the_websites_tournament_names_are_asked_for(world: &mut WebWorld) {
+#[when("the tournament names are asked for")]
+async fn the_tournament_names_are_asked_for(world: &mut WebWorld) {
+    told(world, Method::GET, "/api/v1/tournaments/names", None).await;
+}
+
+#[when("the tournament names are asked for at the address they were at")]
+async fn the_tournament_names_are_asked_for_where_they_were(world: &mut WebWorld) {
     asked_as_caller(world, "/api/site/tournaments/names").await;
 }
 
