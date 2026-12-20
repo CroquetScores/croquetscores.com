@@ -42,7 +42,7 @@ Feature: The tournaments added in the last day, emailed to the administrator eac
 
   Background:
     Given the tournaments read model
-    And the moment "2026-12-11T17:00:00Z"
+    And the script runs at the moment "2026-12-11T17:00:00Z"
     And the administrator is "croquetscores@gmail.com"
 
   Rule: The tournaments created in the 24 hours before the script runs are listed

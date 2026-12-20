@@ -12,9 +12,7 @@
     clippy::used_underscore_binding,
     reason = "cucumber hands on by name an argument a step ignores"
 )]
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
+use crate::database;
 
 use std::str::FromStr;
 
@@ -1081,29 +1079,33 @@ async fn the_work_failed_naming(world: &mut Batching, words: String) {
     assert!(said.contains(&words), "It failed with {said}.");
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, as making and dropping them is mostly waiting on the disk. A database is
-    // dropped once its scenario is over, whether it passed or not.
-    let writer = Batching::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
-                    database.discard().await;
-                }
+/// What the runner carries out of these steps: `batching_connection.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/batching_connection.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, as making and dropping them is mostly waiting
+                // on the disk. A database is dropped once its scenario is over, whether it passed
+                // or not.
+                let writer = Batching::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world.and_then(|world| world.database.take()) {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/batching_connection.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

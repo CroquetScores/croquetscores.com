@@ -282,8 +282,8 @@ fn github_refuses_to_start(world: &mut Deploying) {
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
-/// `Deploying::run` says.
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held,
+/// as `Deploying::run` says.
 #[when(expr = "the script is run with no branch")]
 async fn run_with_no_branch(world: &mut Deploying) {
     world.run(&[]).await;
@@ -293,8 +293,8 @@ async fn run_with_no_branch(world: &mut Deploying) {
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
-/// `Deploying::run` says.
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held,
+/// as `Deploying::run` says.
 #[when(expr = "the script is run with the branch {string}")]
 async fn run_with_the_branch(world: &mut Deploying, name: String) {
     world.run(&[name]).await;
@@ -304,8 +304,8 @@ async fn run_with_the_branch(world: &mut Deploying, name: String) {
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
-/// `Deploying::run` says.
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held,
+/// as `Deploying::run` says.
 #[when(expr = "the script is run with the branches {string} and {string}")]
 async fn run_with_the_branches(world: &mut Deploying, first: String, second: String) {
     world.run(&[first, second]).await;
@@ -315,8 +315,8 @@ async fn run_with_the_branches(world: &mut Deploying, first: String, second: Str
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
-/// `Deploying::run` says.
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held,
+/// as `Deploying::run` says.
 #[when(expr = "the script is run with no branch and the flag {string}")]
 async fn run_with_the_flag(world: &mut Deploying, flag: String) {
     world.run(&[flag]).await;
@@ -326,8 +326,8 @@ async fn run_with_the_flag(world: &mut Deploying, flag: String) {
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
-/// `Deploying::run` says.
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held,
+/// as `Deploying::run` says.
 #[when(expr = "the script is run with the branch {string} and the flag {string}")]
 async fn run_with_the_branch_and_the_flag(world: &mut Deploying, name: String, flag: String) {
     world.run(&[name, flag]).await;
@@ -337,8 +337,8 @@ async fn run_with_the_branch_and_the_flag(world: &mut Deploying, name: String, f
 ///
 /// # Panics
 ///
-/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held, as
-/// `Deploying::run` says.
+/// Where a lock on what was asked, started or said has been poisoned by a panic while it was held,
+/// as `Deploying::run` says.
 #[when(expr = "the script is run with the flag {string} and the branch {string}")]
 async fn run_with_the_flag_and_the_branch(world: &mut Deploying, flag: String, name: String) {
     world.run(&[flag, name]).await;
@@ -562,15 +562,10 @@ fn ends_by_saying_the_address_of_the_run(world: &mut Deploying) {
     assert!(last.contains(RUN_ADDRESS), "It ended: {last}");
 }
 
-fn main() {
+/// What the runner carries out of these steps: `deploy_cli.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(
-        Deploying::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/infrastructure/deploy_cli.feature"
-            )),
-    );
+    crate::runner::Carried::of::<Deploying>("specs/infrastructure/deploy_cli.feature")
 }

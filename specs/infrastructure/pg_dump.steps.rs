@@ -2,8 +2,7 @@
 //! scenario's own, so that what is asked of it and what is made of its answer are read and no
 //! `pg_dump` is run. Not a harness of cargo's: cucumber reads the feature and calls them, and there
 //! are no tests besides (AI.md section 1).
-#[path = "support/programs.rs"]
-mod programs;
+use crate::programs;
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -554,26 +553,33 @@ fn nothing_is_refused(world: &mut Dumping) {
     }
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A program a scenario wrote
-    // is removed once the scenario is over, whether it passed or not. One scenario at a time: a
-    // program one has just written cannot be run while another is starting a program of its own,
-    // which holds the first's file open for a moment.
-    Dumping::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(1)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(folder) = world.and_then(|world| world.folder.take()) {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
+/// What the runner carries out of these steps: `pg_dump.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/pg_dump.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. A
+                // program a scenario wrote is removed once the scenario is over, whether it passed
+                // or not. One scenario at a time: a program one has just written cannot be run
+                // while another is starting a program of its own, which holds the first's file open
+                // for a moment.
+                let writer = Dumping::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(1)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/pg_dump.feature"
-        ))
-        .await;
+        },
+    )
 }

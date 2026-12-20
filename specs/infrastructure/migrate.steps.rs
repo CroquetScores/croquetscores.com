@@ -1,9 +1,7 @@
 //! The steps of `migrate.feature`, carried out against the runner of the site's migrations, on a
 //! database of the scenario's own. Not a harness of cargo's: cucumber reads the feature and calls
 //! them, and there are no tests besides (AI.md section 1).
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
+use crate::database;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -491,33 +489,36 @@ fn each_was_applied_by_one_run(world: &mut Migrating) {
     assert_eq!(applied, files.iter().collect::<Vec<_>>());
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, as making and dropping them is mostly waiting on the disk. A database and a
-    // folder are removed once their scenario is over, whether it passed or not.
-    let writer = Migrating::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                let Some(world) = world else { return };
-                if let Some(folder) = world.folder.take() {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
-                if let Some(database) = world.database.take() {
-                    database.discard().await;
-                }
+/// What the runner carries out of these steps: `migrate.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/migrate.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, as making and dropping them is mostly waiting
+                // on the disk. A database and a folder are removed once their scenario is over,
+                // whether it passed or not.
+                let writer = Migrating::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            let Some(world) = world else { return };
+                            if let Some(folder) = world.folder.take() {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                            if let Some(database) = world.database.take() {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/migrate.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

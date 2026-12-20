@@ -4,9 +4,7 @@
 //! is kept is what the site would keep; nothing is projected but by a rebuild of the read models,
 //! so that what a read model holds is what the rewritten events make. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
+use crate::database;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -173,8 +171,8 @@ struct Anonymising {
     /// The events that started and last retitled the commentary last kept, where they are kept.
     commentary_started: Option<(String, i32)>,
     commentary_retitled: Option<(String, i32)>,
-    /// The notes kept, by their tournament's stream and the title they were added with, each with its
-    /// stream.
+    /// The notes kept, by their tournament's stream and the title they were added with, each with
+    /// its stream.
     notes: HashMap<(String, String), String>,
     /// The events that added and last edited the note last kept, where they are kept.
     note_added: Option<(String, i32)>,
@@ -1174,31 +1172,35 @@ fn among_them(world: &mut Anonymising, field: String, kind: String) {
     );
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, as making and dropping them is mostly waiting on the disk. A database is
-    // dropped once its scenario is over, whether it passed or not.
-    let writer = Anonymising::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
-                    database.discard().await;
-                }
+/// What the runner carries out of these steps: `player_event_anonymising.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/player_event_anonymising.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, as making and dropping them is mostly waiting
+                // on the disk. A database is dropped once its scenario is over, whether it passed
+                // or not.
+                let writer = Anonymising::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world.and_then(|world| world.database.take()) {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/player_event_anonymising.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }
 
 /// Keeps the anonymising of the `side` side of the pair kept as `name`, holding what the tournament

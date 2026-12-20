@@ -3,12 +3,12 @@
 //! reads it as the site does and another that the script writes with, so that what is read is what
 //! the script left in the file and not what a switch remembered. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/scenario_clock.rs"]
-mod scenario_clock;
+use crate::access_clock;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+use access_clock::{moment, now_of};
 use croquetscores_application::database_access::{DatabaseAccess, DatabaseAccessState};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::database_access_cli::{
@@ -19,10 +19,9 @@ use croquetscores_infrastructure::file_database_access::{
 };
 use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
-use scenario_clock::{moment, now_of};
 
 #[derive(Debug, Default, World)]
-struct Script {
+struct AccessScript {
     /// The folder the file is in, removed after the scenario.
     folder: Option<PathBuf>,
     moment: Arc<Mutex<Option<ReadOnlyDate>>>,
@@ -33,7 +32,7 @@ struct Script {
     state: Option<DatabaseAccessState>,
 }
 
-impl Script {
+impl AccessScript {
     /// The moment the scenario has named, or the one it starts at.
     ///
     /// # Panics
@@ -161,7 +160,7 @@ impl Script {
 ///
 /// Where the folder cannot be made.
 #[given(expr = "a database access file that does not exist")]
-fn a_file_that_does_not_exist(world: &mut Script) {
+fn a_file_that_does_not_exist(world: &mut AccessScript) {
     let folder = std::env::temp_dir().join(format!("database-access-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&folder).expect("a folder");
     let options = FileDatabaseAccessOptions {
@@ -190,7 +189,7 @@ fn a_file_that_does_not_exist(world: &mut Script) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the moment {string}")]
-fn the_moment(world: &mut Script, written: String) {
+fn the_moment(world: &mut AccessScript, written: String) {
     *world.moment.lock().expect("the moment") = Some(moment(&written));
 }
 
@@ -200,7 +199,7 @@ fn the_moment(world: &mut Script, written: String) {
 // Pointing the database's setting at nothing would change the environment of every scenario
 // cucumber runs at the same time, and is not done.
 #[given(expr = "the database is not there")]
-fn the_database_is_not_there(_world: &mut Script) {}
+fn the_database_is_not_there(_world: &mut AccessScript) {}
 
 // Not read here: the reader keeps what it read for a second, and the script is often run in the
 // same one.
@@ -212,7 +211,7 @@ fn the_database_is_not_there(_world: &mut Script) {}
 /// Where there is no database access file yet, where the switch cannot be changed, or where a lock
 /// on the moment has been poisoned by a panic while it was held.
 #[given(expr = "database access is turned off for {int} minutes")]
-async fn turned_off(world: &mut Script, minutes: u32) {
+async fn turned_off(world: &mut AccessScript, minutes: u32) {
     world
         .writer()
         .turn_off(f64::from(minutes), world.now(), None)
@@ -228,11 +227,11 @@ async fn turned_off(world: &mut Script, minutes: u32) {
 ///
 /// # Panics
 ///
-/// As `Script::run` does: where there is no database access file yet, the switch cannot be changed,
-/// or a lock on the moment has been poisoned by a panic while it was held.
+/// As `AccessScript::run` does: where there is no database access file yet, the switch cannot be
+/// changed, or a lock on the moment has been poisoned by a panic while it was held.
 #[given(expr = "the script is run with {string}")]
 #[when(expr = "the script is run with {string}")]
-async fn the_script_is_run_with(world: &mut Script, given: String) {
+async fn the_script_is_run_with(world: &mut AccessScript, given: String) {
     let args: Vec<String> = given.split_whitespace().map(str::to_owned).collect();
     world.run(&args).await;
 }
@@ -242,10 +241,14 @@ async fn the_script_is_run_with(world: &mut Script, given: String) {
 ///
 /// # Panics
 ///
-/// As `Script::run` does: where there is no database access file yet, the switch cannot be changed,
-/// or a lock on the moment has been poisoned by a panic while it was held.
+/// As `AccessScript::run` does: where there is no database access file yet, the switch cannot be
+/// changed, or a lock on the moment has been poisoned by a panic while it was held.
 #[when(regex = r"^the script is run for (\d+) minutes with (\d+) characters of words$")]
-async fn the_script_is_run_with_so_many_words(world: &mut Script, minutes: u32, count: usize) {
+async fn the_script_is_run_with_so_many_words(
+    world: &mut AccessScript,
+    minutes: u32,
+    count: usize,
+) {
     world
         .run(&[
             "off".to_owned(),
@@ -265,7 +268,7 @@ async fn the_script_is_run_with_so_many_words(world: &mut Script, minutes: u32, 
 ///
 /// Where the script has not been run yet, or ended in failure.
 #[then(expr = "the script exits with success")]
-fn exits_with_success(world: &mut Script) {
+fn exits_with_success(world: &mut AccessScript) {
     assert_eq!(
         world.outcome().exit,
         Exit::Success,
@@ -280,7 +283,7 @@ fn exits_with_success(world: &mut Script) {
 ///
 /// Where the script has not been run yet, or ended in success.
 #[then(expr = "the script exits with failure")]
-fn exits_with_failure(world: &mut Script) {
+fn exits_with_failure(world: &mut AccessScript) {
     assert_eq!(
         world.outcome().exit,
         Exit::Failure,
@@ -301,7 +304,7 @@ fn exits_with_failure(world: &mut Script) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(regex = r"^the script says database access is off for (\d+) minutes$")]
-fn says_off_for(world: &mut Script, minutes: String) {
+fn says_off_for(world: &mut AccessScript, minutes: String) {
     world.says(&format!("database access is off for {minutes} minutes"));
 }
 
@@ -311,7 +314,7 @@ fn says_off_for(world: &mut Script, minutes: String) {
 ///
 /// Where the script has not been run yet, or did not say so.
 #[then(expr = "the script says database access is on")]
-fn says_on(world: &mut Script) {
+fn says_on(world: &mut AccessScript) {
     world.says("database access is on");
 }
 
@@ -321,7 +324,7 @@ fn says_on(world: &mut Script) {
 ///
 /// Where the script has not been run yet, or did not say so.
 #[then(expr = "the script says database access is not off")]
-fn says_not_off(world: &mut Script) {
+fn says_not_off(world: &mut AccessScript) {
     world.says("database access is not off");
 }
 
@@ -335,7 +338,7 @@ fn says_not_off(world: &mut Script) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(regex = r"^the script says (\d+) minutes are now expected$")]
-fn says_now_expected(world: &mut Script, minutes: String) {
+fn says_now_expected(world: &mut AccessScript, minutes: String) {
     world.says(&format!("{minutes} minutes are now expected"));
 }
 
@@ -345,7 +348,7 @@ fn says_now_expected(world: &mut Script, minutes: String) {
 ///
 /// Where the script has not been run yet, or did not say so.
 #[then(expr = "the script says the words must be no more than 500 characters")]
-fn says_words_too_long(world: &mut Script) {
+fn says_words_too_long(world: &mut AccessScript) {
     world.says("no more than 500 characters");
 }
 
@@ -355,7 +358,7 @@ fn says_words_too_long(world: &mut Script) {
 ///
 /// Where the script has not been run yet, or did not say so.
 #[then(expr = "the script says the minutes are needed")]
-fn says_minutes_needed(world: &mut Script) {
+fn says_minutes_needed(world: &mut AccessScript) {
     world.says("minutes are needed");
 }
 
@@ -365,7 +368,7 @@ fn says_minutes_needed(world: &mut Script) {
 ///
 /// Where the script has not been run yet, or did not say so.
 #[then(expr = "the script says the minutes from now are needed")]
-fn says_minutes_from_now_needed(world: &mut Script) {
+fn says_minutes_from_now_needed(world: &mut AccessScript) {
     world.says("minutes from now are needed");
 }
 
@@ -375,7 +378,7 @@ fn says_minutes_from_now_needed(world: &mut Script) {
 ///
 /// Where the script has not been run yet, or did not say so.
 #[then(expr = "the script says the minutes must be a whole number")]
-fn says_whole_number(world: &mut Script) {
+fn says_whole_number(world: &mut AccessScript) {
     world.says("must be a whole number");
 }
 
@@ -385,7 +388,7 @@ fn says_whole_number(world: &mut Script) {
 ///
 /// Where the script has not been run yet, or did not say so.
 #[then(expr = "the script says the minutes must be from 1 to 1440")]
-fn says_from_1_to_1440(world: &mut Script) {
+fn says_from_1_to_1440(world: &mut AccessScript) {
     world.says("from 1 to 1440");
 }
 
@@ -395,7 +398,7 @@ fn says_from_1_to_1440(world: &mut Script) {
 ///
 /// Where the script has not been run yet, or did not say so.
 #[then(expr = "the script says how it is used")]
-fn says_usage(world: &mut Script) {
+fn says_usage(world: &mut AccessScript) {
     world.says("usage");
 }
 
@@ -407,7 +410,7 @@ fn says_usage(world: &mut Script) {
 ///
 /// Where database access has not been read yet, or was read as off.
 #[then(expr = "database access is on")]
-fn database_access_is_on(world: &mut Script) {
+fn database_access_is_on(world: &mut AccessScript) {
     assert_eq!(world.state(), &DatabaseAccessState::On);
 }
 
@@ -417,7 +420,7 @@ fn database_access_is_on(world: &mut Script) {
 ///
 /// Where database access has not been read yet, or was read as on.
 #[then(expr = "database access is off")]
-fn database_access_is_off(world: &mut Script) {
+fn database_access_is_off(world: &mut AccessScript) {
     assert!(world.state().is_off(), "Database access is on.");
 }
 
@@ -432,7 +435,7 @@ fn database_access_is_off(world: &mut Script) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "access is expected back at {string}")]
-fn expected_back_at(world: &mut Script, written: String) {
+fn expected_back_at(world: &mut AccessScript, written: String) {
     assert_eq!(*world.off().1, moment(&written));
 }
 
@@ -447,7 +450,7 @@ fn expected_back_at(world: &mut Script, written: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "access was turned off at {string}")]
-fn turned_off_at(world: &mut Script, written: String) {
+fn turned_off_at(world: &mut AccessScript, written: String) {
     assert_eq!(*world.off().0, moment(&written));
 }
 
@@ -461,7 +464,7 @@ fn turned_off_at(world: &mut Script, written: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "readers are told {string}")]
-fn readers_are_told(world: &mut Script, said: String) {
+fn readers_are_told(world: &mut AccessScript, said: String) {
     assert_eq!(world.off().2.map(String::as_str), Some(said.as_str()));
 }
 
@@ -472,27 +475,34 @@ fn readers_are_told(world: &mut Script, said: String) {
 /// Where database access has not been read yet, was read as on, or has words of its own for
 /// readers.
 #[then(expr = "readers are told the usual sentence")]
-fn readers_are_told_the_usual_sentence(world: &mut Script) {
+fn readers_are_told_the_usual_sentence(world: &mut AccessScript) {
     assert_eq!(world.off().2, None);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A scenario's folder is
-    // taken away once it is over, whether it passed or not.
-    Script::cucumber()
-        .fail_on_skipped()
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(folder) = world.and_then(|world| world.folder.take()) {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
+/// What the runner carries out of these steps: `database_access_cli.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/database_access_cli.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. A
+                // scenario's folder is taken away once it is over, whether it passed or not.
+                let writer = AccessScript::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/database_access_cli.feature"
-        ))
-        .await;
+        },
+    )
 }

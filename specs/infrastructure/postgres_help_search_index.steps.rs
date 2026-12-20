@@ -2,9 +2,7 @@
 //! scenario's own database, made by the application's making of it from pages the scenario writes.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (AI.md section 1).
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
+use crate::database;
 
 use std::sync::Arc;
 
@@ -552,28 +550,32 @@ fn the_score_is_more_than(world: &mut Help, least: i32) {
     assert!(world.result(0).score > f64::from(least));
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database. A database is dropped once its scenario is over, whether it passed or not.
-    let writer = Help::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) = world.and_then(|world| world.database.take()) {
-                    database.discard().await;
-                }
+/// What the runner carries out of these steps: `postgres_help_search_index.feature`, on the
+/// runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/postgres_help_search_index.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database. A database is dropped once its scenario is
+                // over, whether it passed or not.
+                let writer = Help::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world.and_then(|world| world.database.take()) {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/postgres_help_search_index.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

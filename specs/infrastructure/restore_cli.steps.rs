@@ -4,9 +4,7 @@
 //! scenario has them fail. `pg_restore` is the scenario's, so that what it was asked is read and it
 //! can be made to fail. Not a harness of cargo's: cucumber reads the feature and calls
 //! them, and there are no tests besides (AI.md section 1).
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
+use crate::database;
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -1042,43 +1040,45 @@ fn the_file_was_said_to_be_imported_first(world: &mut Restore) {
     assert!(said.iter().any(|line| line.starts_with("Importing '")));
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, as making
-    // and dropping databases is mostly waiting on the disk. The databases a scenario may have
-    // made, its own, and its folder are removed once it is over, whether it passed or not.
-    let writer = Restore::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                let Some(world) = world else { return };
-                if let Some(folder) = world.folder.take() {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
-                let Some(database) = world.database.take() else {
-                    return;
-                };
-                // Only names made here from the scenario's own database's, which no database
-                // that was not made here has.
-                for name in &world.made {
-                    let _ = sqlx::raw_sql(AssertSqlSafe(format!(
-                        "drop database if exists \"{name}\" with (force)"
-                    )))
-                    .execute(&database.pool())
+/// What the runner carries out of these steps: `restore_cli.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/restore_cli.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, as making and dropping databases is mostly waiting on the disk. The
+                // databases a scenario may have made, its own, and its folder are removed once it
+                // is over, whether it passed or not. Only names made here from the scenario's own
+                // database's, which no database that was not made here has.
+                let writer = Restore::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            let Some(world) = world else { return };
+                            if let Some(folder) = world.folder.take() {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                            let Some(database) = world.database.take() else {
+                                return;
+                            };
+                            for name in &world.made {
+                                let _ = sqlx::raw_sql(AssertSqlSafe(format!(
+                                    "drop database if exists \"{name}\" with (force)"
+                                )))
+                                .execute(&database.pool())
+                                .await;
+                            }
+                            database.discard().await;
+                        })
+                    })
+                    .filter_run(features, filter)
                     .await;
-                }
-                database.discard().await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/restore_cli.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

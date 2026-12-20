@@ -7,15 +7,7 @@
 //! stood up together, and what their tables keep of when a row last changed, which is read straight
 //! from them, since nothing in the application asks it yet. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
-#[path = "support/held_tournaments.rs"]
-mod held_tournaments;
-#[path = "support/kept_games.rs"]
-mod kept_games;
-#[path = "support/parts_in_tournaments.rs"]
-mod parts_in_tournaments;
+use crate::held_tournaments;
 
 use cucumber::{World, given, then};
 use held_tournaments::{HeldTournaments, millis_of};
@@ -278,32 +270,36 @@ async fn years_and_one_before(world: &mut HeldTournaments, name: String, year: i
     assert_eq!(years_of(world, &name).await, (year, Some(before)));
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, as making and dropping them is mostly waiting on the disk. A database is
-    // dropped once its scenario is over, whether it passed or not.
-    let writer = HeldTournaments::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) = world
-                    .and_then(|world| world.standing.take())
-                    .map(|standing| standing.database)
-                {
-                    database.discard().await;
-                }
+/// What the runner carries out of these steps: `tournament_read_models_changed_at.feature`, on the
+/// runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/tournament_read_models_changed_at.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, as making and dropping them is mostly waiting
+                // on the disk. A database is dropped once its scenario is over, whether it passed
+                // or not.
+                let writer = HeldTournaments::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world
+                                .and_then(|world| world.standing.take())
+                                .map(|standing| standing.database)
+                            {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/tournament_read_models_changed_at.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

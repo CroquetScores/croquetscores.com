@@ -10,14 +10,14 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_infrastructure::account_names::AccountNames;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, Lookup, code_of};
+use crate::keeping_accounts::{KeepingAccounts, Lookup, code_of};
 
-impl Accounts {
+impl KeepingAccounts {
     /// The read model of what the accounts are called.
     ///
     /// # Panics
     ///
-    /// Where nothing keeps accounts yet, as `Accounts::postgres` says.
+    /// Where nothing keeps accounts yet, as `KeepingAccounts::postgres` says.
     fn names(&self) -> Arc<AccountNames> {
         Arc::clone(&self.postgres().names)
     }
@@ -39,8 +39,8 @@ impl Accounts {
     ///
     /// # Panics
     ///
-    /// Where nothing keeps accounts yet, or the read model cannot be read, as `Accounts::rows`
-    /// says.
+    /// Where nothing keeps accounts yet, or the read model cannot be read, as
+    /// `KeepingAccounts::rows` says.
     async fn rows_of_names(&self) -> Vec<String> {
         self.rows(
             "select account_id || ' ' || name || ' ' || changed_at::text from account_names
@@ -57,7 +57,7 @@ impl Accounts {
 /// Where no account was registered for `address`, or nothing keeps accounts yet. Looking is never
 /// in practice refused: the request holds its transaction until it is over.
 #[when(expr = "the name of the account for {string} is looked for")]
-async fn looked_for(world: &mut Accounts, address: String) {
+async fn looked_for(world: &mut KeepingAccounts, address: String) {
     let id = world.account_registered_for(&address);
     let names = world.names();
     let found = world
@@ -75,7 +75,7 @@ async fn looked_for(world: &mut Accounts, address: String) {
 /// Where no account is being changed, or nothing keeps accounts yet, or the account's events cannot
 /// be read back or projected.
 #[when(expr = "its names are projected again")]
-async fn projected_again(world: &mut Accounts) {
+async fn projected_again(world: &mut KeepingAccounts) {
     let id = world
         .account
         .as_ref()
@@ -99,7 +99,7 @@ async fn projected_again(world: &mut Accounts) {
 ///
 /// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the name read model is rebuilt from the events")]
-async fn rebuilt(world: &mut Accounts) {
+async fn rebuilt(world: &mut KeepingAccounts) {
     let streams = world.kept.clone();
     rebuild(world, streams).await;
 }
@@ -110,7 +110,7 @@ async fn rebuilt(world: &mut Accounts) {
 ///
 /// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the name read model is rebuilt from the events, the newest account first")]
-async fn rebuilt_newest_first(world: &mut Accounts) {
+async fn rebuilt_newest_first(world: &mut KeepingAccounts) {
     let streams = world.kept.iter().rev().cloned().collect();
     rebuild(world, streams).await;
 }
@@ -121,7 +121,7 @@ async fn rebuilt_newest_first(world: &mut Accounts) {
 ///
 /// Where nothing keeps accounts yet, as `rebuild` says.
 #[when(expr = "the name read model is rebuilt from no events")]
-async fn rebuilt_from_none(world: &mut Accounts) {
+async fn rebuilt_from_none(world: &mut KeepingAccounts) {
     rebuild(world, Vec::new()).await;
 }
 
@@ -129,8 +129,8 @@ async fn rebuilt_from_none(world: &mut Accounts) {
 ///
 /// # Panics
 ///
-/// Where nothing keeps accounts yet, as `Accounts::keeping` says.
-async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
+/// Where nothing keeps accounts yet, as `KeepingAccounts::keeping` says.
+async fn rebuild(world: &mut KeepingAccounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let names = world.names();
     let outcome = world
@@ -157,7 +157,7 @@ async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
 ///
 /// Where nothing keeps accounts yet, or the read model cannot be read.
 #[given(expr = "the rows of the table of names are noted")]
-async fn noted(world: &mut Accounts) {
+async fn noted(world: &mut KeepingAccounts) {
     world.names_noted = world.rows_of_names().await;
 }
 
@@ -168,7 +168,7 @@ async fn noted(world: &mut Accounts) {
 /// Where no rows were noted, or the rows are not the ones noted, or nothing keeps accounts yet, or
 /// the read model cannot be read.
 #[then(expr = "the rows of the table of names are as they were noted")]
-async fn as_noted(world: &mut Accounts) {
+async fn as_noted(world: &mut KeepingAccounts) {
     assert!(!world.names_noted.is_empty(), "No rows were noted.");
     assert_eq!(world.rows_of_names().await, world.names_noted);
 }
@@ -179,7 +179,7 @@ async fn as_noted(world: &mut Accounts) {
 ///
 /// Where no name was looked for, or the one found is not `name`.
 #[then(expr = "the name found is {string}")]
-fn name_found(world: &mut Accounts, name: String) {
+fn name_found(world: &mut KeepingAccounts, name: String) {
     assert_eq!(world.name_found, Lookup::Found(name));
 }
 
@@ -189,7 +189,7 @@ fn name_found(world: &mut Accounts, name: String) {
 ///
 /// Where it found some other number than `count`.
 #[then(expr = "{int} name(s) is/are found")]
-fn so_many_found(world: &mut Accounts, count: usize) {
+fn so_many_found(world: &mut KeepingAccounts, count: usize) {
     assert_eq!(world.names_found, count);
 }
 
@@ -199,7 +199,7 @@ fn so_many_found(world: &mut Accounts, count: usize) {
 ///
 /// Where no name was looked for, or one was found.
 #[then(expr = "no name is found")]
-fn no_name_found(world: &mut Accounts) {
+fn no_name_found(world: &mut KeepingAccounts) {
     assert_eq!(world.name_found, Lookup::NothingFound);
 }
 
@@ -210,7 +210,7 @@ fn no_name_found(world: &mut Accounts) {
 /// Where no account was registered for `address`, or nothing keeps accounts yet, or the database
 /// cannot be reached, or the row was last changed at some other moment, or is not there.
 #[then(expr = "the row of the name of the account for {string} was last changed at {string}")]
-async fn last_changed_at(world: &mut Accounts, address: String, at: String) {
+async fn last_changed_at(world: &mut KeepingAccounts, address: String, at: String) {
     let id = world.account_registered_for(&address);
     let changed: Vec<String> = sqlx::query_scalar(
         "select to_char(changed_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
@@ -232,7 +232,7 @@ async fn last_changed_at(world: &mut Accounts, address: String, at: String) {
 /// Where no account was registered for `address`, or nothing keeps accounts yet, or the database
 /// cannot be reached, or the row was changed later than now, or is not there.
 #[then(expr = "the row of the name of the account for {string} was last changed no later than now")]
-async fn last_changed_by_now(world: &mut Accounts, address: String) {
+async fn last_changed_by_now(world: &mut KeepingAccounts, address: String) {
     let id = world.account_registered_for(&address);
     let by_now: Vec<bool> =
         sqlx::query_scalar("select changed_at <= now() from account_names where account_id = $1")

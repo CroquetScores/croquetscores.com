@@ -131,7 +131,7 @@ impl Default for ToBe {
 /// What a scenario of the rebuild script knows: the switch's file, the clock, the rebuild it is to
 /// be, what was kept of the run, and how it ended.
 #[derive(Debug, World)]
-struct Script {
+struct RebuildScript {
     /// The folder the file is in, removed after the scenario.
     folder: Option<PathBuf>,
     moment: Moment,
@@ -144,7 +144,7 @@ struct Script {
     state: Option<DatabaseAccessState>,
 }
 
-impl Default for Script {
+impl Default for RebuildScript {
     /// A script that has not been run, with the clock at the moment every scenario starts at.
     ///
     /// # Panics
@@ -414,7 +414,7 @@ impl Rebuilding for TakesAsLongAsSaid {
     }
 }
 
-impl Script {
+impl RebuildScript {
     /// What the scenario's clock says now.
     ///
     /// # Panics
@@ -545,7 +545,7 @@ fn is_update(line: &str) -> bool {
 ///
 /// Where the folder cannot be made in the system's temporary folder.
 #[given(expr = "a database access file that does not exist")]
-fn a_file_that_does_not_exist(world: &mut Script) {
+fn a_file_that_does_not_exist(world: &mut RebuildScript) {
     let folder = std::env::temp_dir().join(format!("rebuild-read-models-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&folder).expect("a folder");
     let options = FileDatabaseAccessOptions {
@@ -574,7 +574,7 @@ fn a_file_that_does_not_exist(world: &mut Script) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the moment {string}")]
-fn the_moment(world: &mut Script, written: String) {
+fn the_moment(world: &mut RebuildScript, written: String) {
     *world.moment.lock().expect("the moment") = moment(&written);
 }
 
@@ -585,7 +585,7 @@ fn the_moment(world: &mut Script, written: String) {
 /// Where there is no database access file yet, the file cannot be written, or a lock on the clock
 /// has been poisoned by a panic while it was held.
 #[given(expr = "database access is turned off for {int} minutes")]
-async fn turned_off(world: &mut Script, minutes: u32) {
+async fn turned_off(world: &mut RebuildScript, minutes: u32) {
     world
         .writer()
         .turn_off(f64::from(minutes), world.now(), None)
@@ -605,7 +605,7 @@ async fn turned_off(world: &mut Script, minutes: u32) {
 #[given(
     regex = r"^the rebuild takes (\d+) (minutes|seconds|milliseconds)(?: over (\d+) streams?)?$"
 )]
-fn the_rebuild_takes(world: &mut Script, amount: f64, unit: String, streams: String) {
+fn the_rebuild_takes(world: &mut RebuildScript, amount: f64, unit: String, streams: String) {
     world.to_be.takes = amount
         * match unit.as_str() {
             "minutes" => 60_000.0,
@@ -624,42 +624,42 @@ fn the_rebuild_takes(world: &mut Script, amount: f64, unit: String, streams: Str
 /// Never in practice: only where `seconds` is more than an `i64` of milliseconds can hold, which no
 /// scenario says.
 #[given(expr = "counting the streams takes {int} seconds")]
-fn counting_takes(world: &mut Script, seconds: i64) {
+fn counting_takes(world: &mut RebuildScript, seconds: i64) {
     world.to_be.counting = seconds * 1000;
 }
 
 #[given(expr = "somebody turns database access on during the rebuild")]
-fn somebody_turns_it_on(world: &mut Script) {
+fn somebody_turns_it_on(world: &mut RebuildScript) {
     world.to_be.somebody_turns_it_on = true;
 }
 
 #[given(expr = "writing the expected return fails")]
-fn writing_the_return_fails(world: &mut Script) {
+fn writing_the_return_fails(world: &mut RebuildScript) {
     world.to_be.return_fails = true;
 }
 
 #[given(expr = "turning access on fails")]
-fn turning_on_fails(world: &mut Script) {
+fn turning_on_fails(world: &mut RebuildScript) {
     world.to_be.on_fails = true;
 }
 
 #[given(expr = "the rebuild fails")]
-fn the_rebuild_fails(world: &mut Script) {
+fn the_rebuild_fails(world: &mut RebuildScript) {
     world.to_be.fails = true;
 }
 
 #[given(regex = r"^each stream holds (\d+) events?$")]
-fn each_stream_holds(world: &mut Script, events: u64) {
+fn each_stream_holds(world: &mut RebuildScript, events: u64) {
     world.to_be.each_holds = events;
 }
 
 #[given(regex = r"^the first (\d+) streams hold (\d+) events? each$")]
-fn the_first_hold(world: &mut Script, streams: u64, events: u64) {
+fn the_first_hold(world: &mut RebuildScript, streams: u64, events: u64) {
     world.to_be.first_hold = Some((streams, events));
 }
 
 #[given(regex = r"^the first (\d+) streams take (\d+) minutes?$")]
-fn the_first_take(world: &mut Script, streams: u64, minutes: f64) {
+fn the_first_take(world: &mut RebuildScript, streams: u64, minutes: f64) {
     world.to_be.first_take = Some((streams, minutes * 60_000.0));
 }
 
@@ -676,7 +676,7 @@ fn the_first_take(world: &mut Script, streams: u64, minutes: f64) {
 /// collaborators say; or where the scenario has somebody turn database access on part of the way
 /// through and the file cannot be removed.
 #[when(expr = "the rebuild script is run with {string}")]
-async fn run_with(world: &mut Script, given: String) {
+async fn run_with(world: &mut RebuildScript, given: String) {
     let args: Vec<String> = given.split_whitespace().map(str::to_owned).collect();
     let access = AsGiven {
         writer: world.writer(),
@@ -713,7 +713,7 @@ async fn run_with(world: &mut Script, given: String) {
 /// Where the script has not been run, or it ended in failure; or where a lock on what is kept has
 /// been poisoned by a panic while it was held.
 #[then(expr = "the rebuild script exits with success")]
-fn exits_with_success(world: &mut Script) {
+fn exits_with_success(world: &mut RebuildScript) {
     assert_eq!(world.exit(), Exit::Success, "{}", world.all_said());
 }
 
@@ -724,7 +724,7 @@ fn exits_with_success(world: &mut Script) {
 /// Where the script has not been run, or it ended in success; or where a lock on what is kept has
 /// been poisoned by a panic while it was held.
 #[then(expr = "the rebuild script exits with failure")]
-fn exits_with_failure(world: &mut Script) {
+fn exits_with_failure(world: &mut RebuildScript) {
     assert_eq!(world.exit(), Exit::Failure, "{}", world.all_said());
 }
 
@@ -746,7 +746,7 @@ fn exits_with_failure(world: &mut Script) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(regex = r"^the rebuild script says (.+)$")]
-fn says(world: &mut Script, words: String) {
+fn says(world: &mut RebuildScript, words: String) {
     let wanted = match words.as_str() {
         "the minutes are needed" => "minutes are needed",
         "how it is used" => "usage:",
@@ -767,7 +767,7 @@ fn says(world: &mut Script, words: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(regex = r"^the rebuild script does not say (.+)$")]
-fn does_not_say(world: &mut Script, words: String) {
+fn does_not_say(world: &mut RebuildScript, words: String) {
     let wanted = if words == "how long it took" {
         "took"
     } else {
@@ -787,7 +787,7 @@ fn does_not_say(world: &mut Script, words: String) {
 /// Where it said another number, or where a lock on what is kept has been poisoned by a panic while
 /// it was held.
 #[then(regex = r"^the rebuild script said (\d+) updates?$")]
-fn said_updates(world: &mut Script, count: usize) {
+fn said_updates(world: &mut RebuildScript, count: usize) {
     assert_eq!(world.updates_at().len(), count, "{}", world.all_said());
 }
 
@@ -798,7 +798,7 @@ fn said_updates(world: &mut Script, count: usize) {
 /// Where it said so another number of times, or where a lock on what is kept has been poisoned by a
 /// panic while it was held.
 #[then(regex = r"^the rebuild script said the expected return could not be moved (\d+) times?$")]
-fn could_not_move_said(world: &mut Script, count: usize) {
+fn could_not_move_said(world: &mut RebuildScript, count: usize) {
     let said = world
         .said()
         .iter()
@@ -816,7 +816,7 @@ fn could_not_move_said(world: &mut Script, count: usize) {
 #[then(
     expr = "the rebuild script said, in order, that access was off, how many streams there are, the updates, that the read models were made again, how long it took, and that access was on"
 )]
-fn said_in_order(world: &mut Script) {
+fn said_in_order(world: &mut RebuildScript) {
     let lines = world.said();
     let at = |wanted: &dyn Fn(&str) -> bool, from: usize| {
         lines
@@ -849,7 +849,7 @@ fn said_in_order(world: &mut Script) {
 ///
 /// Where it was, or where a lock on what is kept has been poisoned by a panic while it was held.
 #[then(expr = "no read model was rebuilt")]
-fn none_rebuilt(world: &mut Script) {
+fn none_rebuilt(world: &mut RebuildScript) {
     assert_eq!(world.record().calls, 0);
 }
 
@@ -860,7 +860,7 @@ fn none_rebuilt(world: &mut Script) {
 /// Where it was not called, or was called more than once, or where a lock on what is kept has been
 /// poisoned by a panic while it was held.
 #[then(expr = "the read models were made again")]
-fn made_again(world: &mut Script) {
+fn made_again(world: &mut RebuildScript) {
     assert_eq!(world.record().calls, 1);
 }
 
@@ -871,7 +871,7 @@ fn made_again(world: &mut Script) {
 /// Where it was on, or they were never touched, or where a lock on what is kept has been poisoned
 /// by a panic while it was held.
 #[then(expr = "access was off while the read models were made again")]
-fn off_while_made(world: &mut Script) {
+fn off_while_made(world: &mut RebuildScript) {
     assert_eq!(world.record().access_was_off, Some(true));
 }
 
@@ -886,7 +886,7 @@ fn off_while_made(world: &mut Script) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "access had been turned off expected back at {string}")]
-fn had_been_turned_off_until(world: &mut Script, written: String) {
+fn had_been_turned_off_until(world: &mut RebuildScript, written: String) {
     assert_eq!(world.record().expected_back_at, Some(moment(&written)));
 }
 
@@ -897,7 +897,7 @@ fn had_been_turned_off_until(world: &mut Script, written: String) {
 /// Where it did not wait a second, or waited after they began, or where a lock on what is kept has
 /// been poisoned by a panic while it was held.
 #[then(expr = "the script waited a second before the read models were made again")]
-fn waited_first(world: &mut Script) {
+fn waited_first(world: &mut RebuildScript) {
     let waited = world.place_of(|each| *each == Happened::Waited(Duration::from_secs(1)));
     let began = world.place_of(|each| *each == Happened::Began);
     assert!(
@@ -913,7 +913,7 @@ fn waited_first(world: &mut Script) {
 /// Where it did not say so, or said it after they began, or where a lock on what is kept has been
 /// poisoned by a panic while it was held.
 #[then(expr = "the streams were said before the read models were made again")]
-fn streams_said_first(world: &mut Script) {
+fn streams_said_first(world: &mut RebuildScript) {
     let streams = world.place_of(
         |each| matches!(each, Happened::Said { line, .. } if line.contains("in the event store")),
     );
@@ -932,7 +932,7 @@ fn streams_said_first(world: &mut Script) {
 /// began or after it ended; or where a lock on what is kept has been poisoned by a panic while it
 /// was held.
 #[then(expr = "the updates were said while the read models were being made again")]
-fn updates_while_made(world: &mut Script) {
+fn updates_while_made(world: &mut RebuildScript) {
     let began = world
         .place_of(|each| *each == Happened::Began)
         .expect("It began.");
@@ -954,7 +954,7 @@ fn updates_while_made(world: &mut Script) {
 ///
 /// Where database access has not been read, or is off.
 #[then(expr = "database access is on")]
-fn database_access_is_on(world: &mut Script) {
+fn database_access_is_on(world: &mut RebuildScript) {
     assert_eq!(world.state(), &DatabaseAccessState::On);
 }
 
@@ -964,7 +964,7 @@ fn database_access_is_on(world: &mut Script) {
 ///
 /// Where database access has not been read, or is on.
 #[then(expr = "database access is off")]
-fn database_access_is_off(world: &mut Script) {
+fn database_access_is_off(world: &mut RebuildScript) {
     assert!(world.state().is_off(), "Database access is on.");
 }
 
@@ -979,7 +979,7 @@ fn database_access_is_off(world: &mut Script) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "access is expected back at {string}")]
-fn expected_back_at(world: &mut Script, written: String) {
+fn expected_back_at(world: &mut RebuildScript, written: String) {
     let DatabaseAccessState::Off {
         expected_back_at, ..
     } = world.state()
@@ -1001,7 +1001,7 @@ fn expected_back_at(world: &mut Script, written: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the expected return was first moved to {string}")]
-fn first_moved_to(world: &mut Script, written: String) {
+fn first_moved_to(world: &mut RebuildScript, written: String) {
     let returns = world.record().returns.clone();
     assert_eq!(
         returns.get(1),
@@ -1018,7 +1018,7 @@ fn first_moved_to(world: &mut Script, written: String) {
 /// Where it asked another number of times, or where a lock on what is kept has been poisoned by a
 /// panic while it was held.
 #[then(regex = r"^the expected return was moved (\d+) times?$")]
-fn moved_times(world: &mut Script, count: usize) {
+fn moved_times(world: &mut RebuildScript, count: usize) {
     assert_eq!(world.record().moves_asked, count);
 }
 
@@ -1029,27 +1029,34 @@ fn moved_times(world: &mut Script, count: usize) {
 /// Where it was never moved, or was first moved at another count, or where a lock on what is kept
 /// has been poisoned by a panic while it was held.
 #[then(expr = "the expected return was first moved when {int} streams were done")]
-fn first_moved_when(world: &mut Script, done: u64) {
+fn first_moved_when(world: &mut RebuildScript, done: u64) {
     assert_eq!(world.record().first_moved_at_done, Some(done));
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A scenario's folder is
-    // taken away once it is over, whether it passed or not.
-    Script::cucumber()
-        .fail_on_skipped()
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(folder) = world.and_then(|world| world.folder.take()) {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
+/// What the runner carries out of these steps: `rebuild_read_models_cli.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/rebuild_read_models_cli.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. A
+                // scenario's folder is taken away once it is over, whether it passed or not.
+                let writer = RebuildScript::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/rebuild_read_models_cli.feature"
-        ))
-        .await;
+        },
+    )
 }

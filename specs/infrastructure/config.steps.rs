@@ -988,23 +988,26 @@ fn pg_dump_is_the_computers_own(world: &mut Starting) {
     assert_eq!(world.config().pg_dump_path, None);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A scenario's folder is
-    // taken away once it is over, whether it passed or not.
-    Starting::cucumber()
-        .fail_on_skipped()
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(folder) = world.and_then(|world| world.folder.take()) {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
-            })
+/// What the runner carries out of these steps: `config.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/infrastructure/config.feature", |features, filter| {
+        crate::on_tokio(async move {
+            // Run to the end and say what happened, and fail when a step has no definition, since a
+            // scenario that quietly did nothing would read as one that passed. A scenario's folder
+            // is taken away once it is over, whether it passed or not.
+            let writer = Starting::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .after(|_, _, _, _, world| {
+                    Box::pin(async move {
+                        if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                            let _ = std::fs::remove_dir_all(folder);
+                        }
+                    })
+                })
+                .filter_run(features, filter)
+                .await;
+            !cucumber::writer::Stats::execution_has_failed(&writer)
         })
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/config.feature"
-        ))
-        .await;
+    })
 }

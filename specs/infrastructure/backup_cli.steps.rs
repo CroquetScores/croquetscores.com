@@ -3,8 +3,7 @@
 //! be made to write a file or to fail; the mail sender is the scenario's for the same reason, and
 //! the clock is the moment the scenario gives. Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (AI.md section 1).
-#[path = "support/emails_sent.rs"]
-mod emails_sent;
+use crate::emails_sent;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::Mutex;
@@ -946,11 +945,10 @@ fn the_backup_says_how_it_is_run(world: &mut Backup) {
     assert!(world.said().contains("Usage:"));
 }
 
-fn main() {
+/// What the runner carries out of these steps: `backup_cli.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Backup::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/infrastructure/backup_cli.feature"
-    )));
+    crate::runner::Carried::of::<Backup>("specs/infrastructure/backup_cli.feature")
 }

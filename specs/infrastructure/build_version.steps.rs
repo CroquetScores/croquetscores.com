@@ -3,9 +3,7 @@
 //! scenario's own, because what is asked is what git says of it: a stand-in that agreed with the
 //! code about how to count would agree with it wherever it was wrong. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
-#[path = "../domain/support/lookup.rs"]
-#[allow(dead_code)]
-mod lookup;
+use crate::lookup;
 use lookup::Lookup;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -342,23 +340,31 @@ fn the_site_has_no_version(world: &mut Version) {
     assert_eq!(world.read(), None);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A scenario's folders are
-    // taken away once it is over, whether it passed or not.
-    Version::cucumber()
-        .fail_on_skipped()
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                for folder in world.map_or_else(Vec::new, |world| std::mem::take(&mut world.made)) {
-                    let _ = std::fs::remove_dir_all(folder);
-                }
+/// What the runner carries out of these steps: `build_version.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/build_version.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. A
+                // scenario's folders are taken away once it is over, whether it passed or not.
+                let writer = Version::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            for folder in
+                                world.map_or_else(Vec::new, |world| std::mem::take(&mut world.made))
+                            {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/build_version.feature"
-        ))
-        .await;
+        },
+    )
 }

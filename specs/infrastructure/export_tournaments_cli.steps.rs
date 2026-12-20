@@ -7,131 +7,10 @@
 //! `application/support`/, as the features of the public pages have them, since the script reads
 //! what those pages read. Not a harness of cargo's: cucumber reads the feature and calls them, and
 //! there are no tests besides (AI.md section 1).
-#[path = "../application/support/accounts.rs"]
-#[allow(dead_code)]
-mod accounts;
-#[path = "../application/support/adding_blocks.rs"]
-#[allow(dead_code)]
-mod adding_blocks;
-#[path = "../application/support/adding_competitions.rs"]
-#[allow(dead_code)]
-mod adding_competitions;
-#[path = "../application/support/adding_knockouts.rs"]
-#[allow(dead_code)]
-mod adding_knockouts;
-#[path = "../application/support/adding_players.rs"]
-#[allow(dead_code)]
-mod adding_players;
-#[path = "../application/support/adding_swisses.rs"]
-#[allow(dead_code)]
-mod adding_swisses;
-#[path = "../application/support/adding_team_players.rs"]
-#[allow(dead_code)]
-mod adding_team_players;
-#[path = "../application/support/adding_teams.rs"]
-#[allow(dead_code)]
-mod adding_teams;
-#[path = "../application/support/adding_tests.rs"]
-#[allow(dead_code)]
-mod adding_tests;
-#[path = "../application/support/archiving_competitions.rs"]
-#[allow(dead_code)]
-mod archiving_competitions;
-#[path = "../application/support/archiving_players.rs"]
-#[allow(dead_code)]
-mod archiving_players;
-#[path = "../application/support/archiving_team_players.rs"]
-#[allow(dead_code)]
-mod archiving_team_players;
-#[path = "../application/support/archiving_teams.rs"]
-#[allow(dead_code)]
-mod archiving_teams;
-#[path = "../application/support/archiving_tournaments.rs"]
-#[allow(dead_code)]
-mod archiving_tournaments;
-#[path = "../application/support/asking_games.rs"]
-#[allow(dead_code)]
-mod asking_games;
-#[path = "../application/support/changing_team_player_world_ranking_names.rs"]
-#[allow(dead_code)]
-mod changing_team_player_world_ranking_names;
-#[path = "../application/support/changing_world_ranking_names.rs"]
-#[allow(dead_code)]
-mod changing_world_ranking_names;
-#[path = "../application/support/commentaries.rs"]
-#[allow(dead_code)]
-mod commentaries;
-#[path = "../application/support/confirming.rs"]
-#[allow(dead_code)]
-mod confirming;
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
-#[path = "support/emails_sent.rs"]
-mod emails_sent;
-#[path = "../application/support/entering_players.rs"]
-#[allow(dead_code)]
-mod entering_players;
-#[path = "../application/support/identifying_api_keys.rs"]
-#[allow(dead_code)]
-mod identifying_api_keys;
-#[path = "support/imported_passwords.rs"]
-#[allow(dead_code)]
-mod imported_passwords;
-#[path = "support/kept_accounts.rs"]
-#[allow(dead_code)]
-mod kept_accounts;
-#[path = "../application/support/making_api_keys.rs"]
-#[allow(dead_code)]
-mod making_api_keys;
-#[path = "../application/support/manager_notes.rs"]
-#[allow(dead_code)]
-mod manager_notes;
-#[path = "../application/support/opaque.rs"]
-#[allow(dead_code)]
-mod opaque;
-#[path = "support/postgres_accounts.rs"]
-#[allow(dead_code)]
-mod postgres_accounts;
-#[path = "../application/support/reading_public_block.rs"]
-#[allow(dead_code)]
-mod reading_public_block;
-#[path = "../application/support/reading_tournament_pages.rs"]
-#[allow(dead_code)]
-mod reading_tournament_pages;
-#[path = "../application/support/registering.rs"]
-#[allow(dead_code)]
-mod registering;
-#[path = "../application/support/resetting.rs"]
-#[allow(dead_code)]
-mod resetting;
-#[path = "../application/support/sending_again.rs"]
-#[allow(dead_code)]
-mod sending_again;
-#[path = "../application/support/signing_in.rs"]
-#[allow(dead_code)]
-mod signing_in;
-#[path = "../application/support/signing_in_with_google.rs"]
-#[allow(dead_code)]
-mod signing_in_with_google;
-#[path = "../application/support/team_player_requests.rs"]
-#[allow(dead_code)]
-mod team_player_requests;
-#[path = "../application/support/team_requests.rs"]
-#[allow(dead_code)]
-mod team_requests;
-#[path = "../application/support/tournaments.rs"]
-#[allow(dead_code)]
-mod tournaments;
-#[path = "../application/support/updating_competitions.rs"]
-#[allow(dead_code)]
-mod updating_competitions;
-#[path = "../application/support/updating_teams.rs"]
-#[allow(dead_code)]
-mod updating_teams;
-#[path = "../application/support/updating_tests.rs"]
-#[allow(dead_code)]
-mod updating_tests;
+use crate::accounts;
+use crate::adding_competitions;
+use crate::emails_sent;
+use crate::postgres_accounts;
 
 use std::collections::BTreeMap;
 use std::io::Write as _;
@@ -3317,36 +3196,40 @@ fn says_no_flag(world: &mut Accounts) {
     assert!(!has_flag(read), "The file says a flag: {read}");
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, as making and dropping them is mostly waiting on the disk. A database is
-    // dropped once its scenario is over, whether it passed or not.
-    let writer = Accounts::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) = world.and_then(|world| {
-                    world
+/// What the runner carries out of these steps: `export_tournaments_cli.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/export_tournaments_cli.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, as making and dropping them is mostly waiting
+                // on the disk. A database is dropped once its scenario is over, whether it passed
+                // or not.
+                let writer = Accounts::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world.and_then(|world| {
+                                world
                         .behind
                         .0
                         .as_ref()?
                         .downcast_ref::<std::sync::Arc<postgres_accounts::PostgresAccounts>>()
                         .map(|postgres| postgres.database())
-                }) {
-                    database.discard().await;
-                }
+                            }) {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/export_tournaments_cli.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

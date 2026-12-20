@@ -1,40 +1,36 @@
 //! The steps of `accounts_changed_at.feature`, carried out against the accounts' four read models
 //! over Postgres. They share the world of what keeps accounts, in
-//! `infrastructure/support/accounts.rs`, over what keeps them, in
+//! `infrastructure/support/keeping_accounts.rs`, over what keeps them, in
 //! `infrastructure/support/kept_accounts.rs`, and the steps here are what this feature adds: what
 //! is done to the account registered at an address, and when a row of each read model says it last
 //! changed. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
 //! tests besides (AI.md section 1).
-#[path = "support/accounts.rs"]
-#[allow(dead_code)]
-mod accounts;
-#[path = "support/database.rs"]
-#[allow(dead_code)]
-mod database;
-#[path = "support/kept_accounts.rs"]
-#[allow(dead_code)]
-mod kept_accounts;
+use crate::keeping_accounts;
 
 use std::str::FromStr;
 
-use accounts::{Accounts, moment};
 use croquetscores_domain::accounts::account::ApiKeyId;
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
 use croquetscores_domain::accounts::value_objects::api_key_limits::ApiKeyLimits;
 use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use cucumber::{World, then, when};
+use keeping_accounts::{KeepingAccounts, moment};
 
 /// Links the Google account `subject` to the account last registered at `address`, and keeps it.
 ///
 /// # Panics
 ///
 /// Where no account was registered at `address`, or it cannot be read back, as
-/// `Accounts::the_account_for` says; or where the account will not have the Google account linked.
-/// Otherwise never in practice: only where `Account::link_google_account` does, and it says why it
-/// does not.
+/// `KeepingAccounts::the_account_for` says; or where the account will not have the Google account
+/// linked. Otherwise never in practice: only where `Account::link_google_account` does, and it says
+/// why it does not.
 #[when(expr = "the account for {string} has the Google account {string} linked")]
-async fn has_the_google_account_linked(world: &mut Accounts, address: String, subject: String) {
+async fn has_the_google_account_linked(
+    world: &mut KeepingAccounts,
+    address: String,
+    subject: String,
+) {
     world.the_account_for(&address).await;
     world
         .change(|account, at| account.link_google_account(&subject, at).expect("linked"))
@@ -46,10 +42,10 @@ async fn has_the_google_account_linked(world: &mut Accounts, address: String, su
 /// # Panics
 ///
 /// Where `role` is not a role; where no account was registered at `address`, or it cannot be read
-/// back, as `Accounts::the_account_for` says; or where the account will not take the role.
+/// back, as `KeepingAccounts::the_account_for` says; or where the account will not take the role.
 /// Otherwise never in practice: only where `Account::add_role` does, and it says why it does not.
 #[when(expr = "the account for {string} is given the role {string}")]
-async fn is_given_the_role(world: &mut Accounts, address: String, role: String) {
+async fn is_given_the_role(world: &mut KeepingAccounts, address: String, role: String) {
     let role = Role::from_str(&role).unwrap_or_else(|_| panic!("{role} is not a role."));
     world.the_account_for(&address).await;
     world
@@ -65,10 +61,10 @@ async fn is_given_the_role(world: &mut Accounts, address: String, role: String) 
 /// # Panics
 ///
 /// Where no account was registered at `address`, or it cannot be read back, as
-/// `Accounts::the_account_for` says; or where the account will not make the key. Otherwise never in
-/// practice: only where `Account::create_api_key` does, and it says why it does not.
+/// `KeepingAccounts::the_account_for` says; or where the account will not make the key. Otherwise
+/// never in practice: only where `Account::create_api_key` does, and it says why it does not.
 #[when(expr = "the account for {string} makes an API key")]
-async fn makes_an_api_key(world: &mut Accounts, address: String) {
+async fn makes_an_api_key(world: &mut KeepingAccounts, address: String) {
     let label = ApiKeyLabel::new("A key").expect("a label");
     world.the_account_for(&address).await;
     world
@@ -104,7 +100,7 @@ async fn makes_an_api_key(world: &mut Accounts, address: String) {
     regex = r#"^the (email address|Google account|role|API key) row of the account for "([^"]*)" was last changed at "([^"]*)"$"#
 )]
 async fn the_row_was_last_changed_at(
-    world: &mut Accounts,
+    world: &mut KeepingAccounts,
     which: String,
     address: String,
     written: String,
@@ -146,31 +142,35 @@ async fn the_row_was_last_changed_at(
     assert_eq!(rows[0], Some(moment(&written).to_millis()));
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, as making and dropping them is mostly waiting on the disk. A database is
-    // dropped once its scenario is over, whether it passed or not.
-    let writer = Accounts::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(database) =
-                    world.and_then(|world| world.postgres.take().map(|kept| kept.0.database))
-                {
-                    database.discard().await;
-                }
+/// What the runner carries out of these steps: `accounts_changed_at.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/infrastructure/accounts_changed_at.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, as making and dropping them is mostly waiting
+                // on the disk. A database is dropped once its scenario is over, whether it passed
+                // or not.
+                let writer = KeepingAccounts::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(database) = world
+                                .and_then(|world| world.postgres.take().map(|kept| kept.0.database))
+                            {
+                                database.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/infrastructure/accounts_changed_at.feature"
-        ))
-        .await;
-    database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

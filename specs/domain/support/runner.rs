@@ -403,7 +403,9 @@ fn steps_files(folder: &Path, path: &Path, found: &mut Vec<String>) {
 /// The feature files in `folder` and beneath it, from `folder` with forward slashes, that none of
 /// `every` carries out, in the order of their names. A feature beside one of `elsewhere`, steps
 /// files from `folder` that another runner carries out, is carried out by it, as each of those
-/// carries out the feature beside it named as it is.
+/// carries out the feature beside it named as it is. A feature beside steps of Cucumber.js's, a
+/// `.steps.ts` file named as it is, is the repository's own tooling's, which Cucumber.js carries
+/// out and no runner of cargo's (`infrastructure.feature`).
 pub fn features_not_carried_out(
     folder: &Path,
     every: &[(&str, Carried)],
@@ -429,6 +431,11 @@ pub fn features_not_carried_out(
                 .strip_suffix(".feature")
                 .map(|stem| format!("{stem}.steps.rs"));
             !beside.is_some_and(|beside| elsewhere.contains(&beside))
+        })
+        .filter(|within| {
+            within
+                .strip_suffix(".feature")
+                .is_none_or(|stem| !folder.join(format!("{stem}.steps.ts")).is_file())
         })
         .collect();
     named.sort();
@@ -460,7 +467,7 @@ pub fn steps_of(runner: &Path, folder: &Path) -> Vec<String> {
 
 /// `path` with each `..` taking away the folder before it and each `.` left out, without asking
 /// the file system, which would need the path to be there.
-fn lexically(path: &Path) -> PathBuf {
+pub fn lexically(path: &Path) -> PathBuf {
     let mut made = PathBuf::new();
     for part in path.components() {
         match part {

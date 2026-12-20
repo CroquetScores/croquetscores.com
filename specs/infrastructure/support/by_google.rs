@@ -13,9 +13,9 @@ use croquetscores_domain::events::{Event, GoogleAccountLinked};
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use cucumber::{given, then, when};
 
-use crate::accounts::{Accounts, Opaque, code_of};
+use crate::keeping_accounts::{KeepingAccounts, Opaque, code_of};
 
-impl Accounts {
+impl KeepingAccounts {
     /// The read model of the accounts by their Google account, over the scenario's database.
     ///
     /// # Panics
@@ -31,9 +31,9 @@ impl Accounts {
 ///
 /// # Panics
 ///
-/// As `Accounts::ensure` does: where the scenario's database cannot be made.
+/// As `KeepingAccounts::ensure` does: where the scenario's database cannot be made.
 #[given(expr = "the accounts by Google account read model, with the key {string}")]
-async fn the_read_model(world: &mut Accounts, key: String) {
+async fn the_read_model(world: &mut KeepingAccounts, key: String) {
     world.ensure().await;
     world.keyed_google = Some(Opaque(Arc::new(AccountsByGoogleAccount::new(
         world.unit_of_work(),
@@ -47,7 +47,7 @@ async fn the_read_model(world: &mut Accounts, key: String) {
 ///
 /// Where the keyed read model has not been made, or does not take the linking event.
 #[when(expr = "an account is linked to the Google account {string}")]
-async fn linked(world: &mut Accounts, subject: String) {
+async fn linked(world: &mut KeepingAccounts, subject: String) {
     let read_model = Arc::clone(
         &world
             .keyed_google
@@ -74,7 +74,7 @@ async fn linked(world: &mut Accounts, subject: String) {
 /// Where the read model keeps another hash, or more or fewer than one, or where nothing keeps
 /// accounts yet or the database cannot be read.
 #[then(expr = "the Google account is kept as {string}")]
-async fn kept_as(world: &mut Accounts, hash: String) {
+async fn kept_as(world: &mut KeepingAccounts, hash: String) {
     assert_eq!(
         world
             .rows("select subject_hash from accounts_by_google_account")
@@ -90,7 +90,7 @@ async fn kept_as(world: &mut Accounts, hash: String) {
 /// Where a row of the read model holds `text`, or where nothing keeps accounts yet or the database
 /// cannot be read.
 #[then(expr = "nothing the read model keeps contains {string}")]
-async fn nothing_contains(world: &mut Accounts, text: String) {
+async fn nothing_contains(world: &mut KeepingAccounts, text: String) {
     for row in world
         .rows("select r::text from accounts_by_google_account r")
         .await
@@ -105,7 +105,7 @@ async fn nothing_contains(world: &mut Accounts, text: String) {
 ///
 /// Where nothing keeps accounts yet, or where looking fails.
 #[when(expr = "the Google account {string} is looked for")]
-async fn looked_for(world: &mut Accounts, subject: String) {
+async fn looked_for(world: &mut KeepingAccounts, subject: String) {
     let by_google = world.by_google();
     world.found = world
         .request(|| async { by_google.find(&subject).await })
@@ -121,7 +121,7 @@ async fn looked_for(world: &mut Accounts, subject: String) {
 /// Where no account was kept, where nothing keeps accounts yet, or where its events cannot be read
 /// or the read model does not take them.
 #[when(expr = "its linking is projected again")]
-async fn linking_again(world: &mut Accounts) {
+async fn linking_again(world: &mut KeepingAccounts) {
     let first = world.kept_at(1);
     let store = Arc::clone(&world.keeping().store);
     let by_google = world.by_google();
@@ -145,7 +145,7 @@ async fn linking_again(world: &mut Accounts) {
 ///
 /// As `rebuild` does: where nothing keeps accounts yet, or where the rebuild fails.
 #[when(expr = "the Google read model is rebuilt from the events")]
-async fn rebuilt(world: &mut Accounts) {
+async fn rebuilt(world: &mut KeepingAccounts) {
     let streams = world.kept.clone();
     rebuild(world, streams).await;
 }
@@ -156,7 +156,7 @@ async fn rebuilt(world: &mut Accounts) {
 ///
 /// As `rebuild` does: where nothing keeps accounts yet, or where the rebuild fails.
 #[when(expr = "the Google read model is rebuilt from no events")]
-async fn rebuilt_from_none(world: &mut Accounts) {
+async fn rebuilt_from_none(world: &mut KeepingAccounts) {
     rebuild(world, Vec::new()).await;
 }
 
@@ -165,7 +165,7 @@ async fn rebuilt_from_none(world: &mut Accounts) {
 /// # Panics
 ///
 /// Where nothing keeps accounts yet, as `postgres` does, or the rebuild fails.
-async fn rebuild(world: &mut Accounts, streams: Vec<AccountId>) {
+async fn rebuild(world: &mut KeepingAccounts, streams: Vec<AccountId>) {
     let store = Arc::clone(&world.keeping().store);
     let by_google = world.by_google();
     let outcome = world

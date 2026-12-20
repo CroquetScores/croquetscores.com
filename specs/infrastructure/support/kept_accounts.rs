@@ -4,9 +4,10 @@
 //! addresses they have been found at, and the part each account has in each tournament, which
 //! appending through the projecting store tells, and the email queue, with a writer and a sender
 //! that remember what they were given. Made over one site's key, and made again when a scenario
-//! changes it. Shared by the world of what keeps accounts (`infrastructure/support/accounts.rs`)
-//! and by what stands the application's parts up over it for the application's features
-//! (`infrastructure/support/postgres_accounts.rs`). Included by the steps of both.
+//! changes it. Shared by the world of what keeps accounts
+//! (`infrastructure/support/keeping_accounts.rs`) and by what stands the application's parts up
+//! over it for the application's features (`infrastructure/support/postgres_accounts.rs`). Included
+//! by the steps of both.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 

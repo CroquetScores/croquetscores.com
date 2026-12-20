@@ -5,9 +5,9 @@
 //   npm run test:without-web -- --shards 3
 //
 // Each feature is a test target of its crate, a program of its own, but for
-// those of specs/domain, which are one, domain, and those of specs/application,
-// which are two, application and application_over_postgres (SETUP.md §8), and
-// cargo
+// those of specs/domain, which are one, domain, those of specs/application,
+// which are two, application and application_over_postgres, and those of
+// specs/infrastructure, which are one, infrastructure (SETUP.md §8), and cargo
 // runs them one after another. They are built once by cargo and then shared out
 // among shards as CI's are, every one of them in the order of their names to
 // each shard in turn, and each shard runs its targets' programs itself, in
@@ -103,10 +103,11 @@ const targets = (
 );
 
 // The targets every shard runs, each told its share with --shard, rather than
-// given to one shard whole: the runner of specs/application's features over
-// Postgres, a quarter of an hour of them (application.feature). CI's shards
-// share it out too.
-const sharedOut = new Set(["application_over_postgres"]);
+// given to one shard whole: the runners over Postgres, that of
+// specs/application's features, a quarter of an hour of them
+// (application.feature), and that of specs/infrastructure's
+// (infrastructure.feature). CI's shards share them out too.
+const sharedOut = new Set(["application_over_postgres", "infrastructure"]);
 const whole = targets.filter((target) => !sharedOut.has(target.name));
 const split = targets.filter((target) => sharedOut.has(target.name));
 

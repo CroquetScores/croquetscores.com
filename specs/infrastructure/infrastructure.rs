@@ -1,0 +1,498 @@
+//! The runner of the infrastructure's specs: every feature under `specs/infrastructure` but the
+//! tooling's, each carried out by the world of the steps file beside it, one steps file after
+//! another (`infrastructure.feature`, ../domain/support/runner.rs). One program for them all and
+//! not one to each steps file, as the domain's are (`domain.rs`): each of those was linked with all
+//! the infrastructure stands on, and each made a template database of its own and dropped it again.
+//!
+//! Run with `cargo test --locked --test infrastructure` in `src/`. A feature, or several, is named
+//! by a glob from the root of the repository, as `-- --input specs/infrastructure/config.feature`,
+//! and a scenario by its name, as `-- --name 'its name'`; told neither, every feature is carried
+//! out. Told `-- --shard 2/8`, it carries out the second of eight shares of its steps files.
+
+#![expect(
+    clippy::duplicate_mod,
+    reason = "a few small files, lookup.rs, opaque.rs, imported_passwords.rs, server_log_rows.rs \
+              and world_ranking_tables.rs, are included by the support files that use them as well \
+              as here, since each steps file that included one of them on its own still does"
+)]
+
+#[path = "../domain/support/runner.rs"]
+#[allow(
+    dead_code,
+    reason = "shared by the runners of the domain, the application and the infrastructure, each of \
+              which uses only part"
+)]
+mod runner;
+
+#[path = "../domain/support/defined_twice.rs"]
+mod defined_twice;
+
+// What the steps files share, loaded once for them all, under the names the steps files gave them
+// when each included its own: a file loaded as a module by each steps file that uses it would be
+// built once for each. Among them is what the application's steps stand on, for the few steps
+// files here that carry out the infrastructure through the application's parts.
+
+#[path = "support/access_clock.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod access_clock;
+#[path = "../application/support/accounts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod accounts;
+#[path = "../application/support/adding_blocks.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_blocks;
+#[path = "../application/support/adding_competitions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_competitions;
+#[path = "../application/support/adding_knockouts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_knockouts;
+#[path = "../application/support/adding_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_players;
+#[path = "../application/support/adding_swisses.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_swisses;
+#[path = "../application/support/adding_team_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_team_players;
+#[path = "../application/support/adding_teams.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_teams;
+#[path = "../application/support/adding_tests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod adding_tests;
+#[path = "../application/support/archiving_competitions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_competitions;
+#[path = "../application/support/archiving_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_players;
+#[path = "../application/support/archiving_team_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_team_players;
+#[path = "../application/support/archiving_teams.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_teams;
+#[path = "../application/support/archiving_tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod archiving_tournaments;
+#[path = "../application/support/asking_games.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod asking_games;
+#[path = "../application/support/breach_checking.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod breach_checking;
+#[path = "support/by_address.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod by_address;
+#[path = "support/by_api_key.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod by_api_key;
+#[path = "support/by_google.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod by_google;
+#[path = "support/by_manager_notes.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod by_manager_notes;
+#[path = "support/by_role.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod by_role;
+#[path = "support/by_tournament.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod by_tournament;
+#[path = "../application/support/changing_team_player_world_ranking_names.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod changing_team_player_world_ranking_names;
+#[path = "../application/support/changing_world_ranking_names.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod changing_world_ranking_names;
+#[path = "../application/support/claiming.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod claiming;
+#[path = "../application/support/commentaries.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod commentaries;
+#[path = "../application/support/confirming.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod confirming;
+#[path = "support/database.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod database;
+#[path = "support/emails_sent.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod emails_sent;
+#[path = "../application/support/entering_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod entering_players;
+#[path = "../application/support/event_stores.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod event_stores;
+#[path = "support/fake_google.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod fake_google;
+#[path = "support/fake_have_i_been_pwned.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod fake_have_i_been_pwned;
+#[path = "support/fake_recaptcha.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod fake_recaptcha;
+#[path = "support/fake_service.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod fake_service;
+#[path = "support/fake_world_rankings.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod fake_world_rankings;
+#[path = "support/hashers.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod hashers;
+#[path = "../application/support/hashing.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod hashing;
+#[path = "support/have_i_been_pwned.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod have_i_been_pwned;
+#[path = "support/held_tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod held_tournaments;
+#[path = "../application/support/identifying_api_keys.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod identifying_api_keys;
+#[path = "support/imported_passwords.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod imported_passwords;
+#[path = "support/in_tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod in_tournaments;
+#[path = "support/keeping_accounts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod keeping_accounts;
+#[path = "support/kept_accounts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod kept_accounts;
+#[path = "support/kept_contents.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod kept_contents;
+#[path = "support/kept_games.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod kept_games;
+#[path = "support/kept_search.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod kept_search;
+#[path = "../domain/support/lookup.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod lookup;
+#[path = "../application/support/making_api_keys.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod making_api_keys;
+#[path = "../application/support/manager_notes.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod manager_notes;
+#[path = "support/names.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod names;
+#[path = "support/of_pages.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod of_pages;
+#[path = "../application/support/opaque.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod opaque;
+#[path = "support/parts_in_tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod parts_in_tournaments;
+#[path = "support/postgres_accounts.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod postgres_accounts;
+#[path = "support/postgres_claiming.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod postgres_claiming;
+#[path = "support/postgres_event_stores.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod postgres_event_stores;
+#[path = "support/programs.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod programs;
+#[path = "../application/support/reading_public_block.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod reading_public_block;
+#[path = "../application/support/reading_tournament_pages.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod reading_tournament_pages;
+#[path = "../application/support/reading_world_ranking_lists.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod reading_world_ranking_lists;
+#[path = "../application/support/registering.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod registering;
+#[path = "../application/support/resetting.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod resetting;
+#[path = "../application/support/sending_again.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod sending_again;
+#[path = "support/server_log_rows.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod server_log_rows;
+#[path = "support/server_logs.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod server_logs;
+#[path = "../application/support/signing_in.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod signing_in;
+#[path = "../application/support/signing_in_with_google.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod signing_in_with_google;
+#[path = "../application/support/team_player_requests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod team_player_requests;
+#[path = "../application/support/team_requests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod team_requests;
+#[path = "../application/support/tournaments.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod tournaments;
+#[path = "support/transacting.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod transacting;
+#[path = "../application/support/updating_competitions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_competitions;
+#[path = "../application/support/updating_teams.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_teams;
+#[path = "../application/support/updating_tests.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod updating_tests;
+#[path = "support/world_ranking_players.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod world_ranking_players;
+#[path = "support/world_ranking_site.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod world_ranking_site;
+#[path = "../application/support/world_rankings.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod world_rankings;
+
+// Every steps file the runner carries out, as a module of its own.
+
+#[path = "account_keys.steps.rs"]
+mod account_keys;
+#[path = "account_names.steps.rs"]
+mod account_names;
+#[path = "accounts_by_api_key.steps.rs"]
+mod accounts_by_api_key;
+#[path = "accounts_by_email_address.steps.rs"]
+mod accounts_by_email_address;
+#[path = "accounts_by_google_account.steps.rs"]
+mod accounts_by_google_account;
+#[path = "accounts_by_role.steps.rs"]
+mod accounts_by_role;
+#[path = "accounts_changed_at.steps.rs"]
+mod accounts_changed_at;
+#[path = "argon2_password_hasher.steps.rs"]
+mod argon2_password_hasher;
+#[path = "backup_cli.steps.rs"]
+mod backup_cli;
+#[path = "batching_connection.steps.rs"]
+mod batching_connection;
+#[path = "build_version.steps.rs"]
+mod build_version;
+#[path = "commentaries_by_tournament.steps.rs"]
+mod commentaries_by_tournament;
+#[path = "competition_games.steps.rs"]
+mod competition_games;
+#[path = "competition_standings.steps.rs"]
+mod competition_standings;
+#[path = "config.steps.rs"]
+mod config;
+#[path = "crypto_api_keys.steps.rs"]
+mod crypto_api_keys;
+#[path = "database_access_cli.steps.rs"]
+mod database_access_cli;
+#[path = "deploy_cli.steps.rs"]
+mod deploy_cli;
+#[path = "export_tournaments_cli.steps.rs"]
+mod export_tournaments_cli;
+#[path = "file_database_access.steps.rs"]
+mod file_database_access;
+#[path = "file_email_sender.steps.rs"]
+mod file_email_sender;
+#[path = "file_world_ranking_countries.steps.rs"]
+mod file_world_ranking_countries;
+#[path = "google_open_id_connect.steps.rs"]
+mod google_open_id_connect;
+#[path = "have_i_been_pwned_passwords.steps.rs"]
+mod have_i_been_pwned_passwords;
+#[path = "imported_password_hasher.steps.rs"]
+mod imported_password_hasher;
+#[path = "infrastructure.steps.rs"]
+mod infrastructure_steps;
+#[path = "manager_notes_by_tournament.steps.rs"]
+mod manager_notes_by_tournament;
+#[path = "migrate.steps.rs"]
+mod migrate;
+#[path = "pg_dump.steps.rs"]
+mod pg_dump;
+#[path = "pg_restore.steps.rs"]
+mod pg_restore;
+#[path = "player_event_anonymising.steps.rs"]
+mod player_event_anonymising;
+#[path = "pool.steps.rs"]
+mod pool;
+#[path = "postgres_container_cli.steps.rs"]
+mod postgres_container_cli;
+#[path = "postgres_email_queue.steps.rs"]
+mod postgres_email_queue;
+#[path = "postgres_emails_written.steps.rs"]
+mod postgres_emails_written;
+#[path = "postgres_event_store.steps.rs"]
+mod postgres_event_store;
+#[path = "postgres_handled_requests.steps.rs"]
+mod postgres_handled_requests;
+#[path = "postgres_help_search_index.steps.rs"]
+mod postgres_help_search_index;
+#[path = "postgres_server_log.steps.rs"]
+mod postgres_server_log;
+#[path = "postgres_world_ranking_players.steps.rs"]
+mod postgres_world_ranking_players;
+#[path = "read_only_transaction_behaviour.steps.rs"]
+mod read_only_transaction_behaviour;
+#[path = "rebuild_read_models.steps.rs"]
+mod rebuild_read_models;
+#[path = "rebuild_read_models_cli.steps.rs"]
+mod rebuild_read_models_cli;
+#[path = "recaptcha_reader_check.steps.rs"]
+mod recaptcha_reader_check;
+#[path = "restore_cli.steps.rs"]
+mod restore_cli;
+#[path = "search_by_website.steps.rs"]
+mod search_by_website;
+#[path = "sha1_password_hasher.steps.rs"]
+mod sha1_password_hasher;
+#[path = "smtp_email_sender.steps.rs"]
+mod smtp_email_sender;
+#[path = "ssh_cli.steps.rs"]
+mod ssh_cli;
+#[path = "summarise_log_cli.steps.rs"]
+mod summarise_log_cli;
+#[path = "tournament_contents.steps.rs"]
+mod tournament_contents;
+#[path = "tournament_pages.steps.rs"]
+mod tournament_pages;
+#[path = "tournament_read_models_changed_at.steps.rs"]
+mod tournament_read_models_changed_at;
+#[path = "tournaments_added_cli.steps.rs"]
+mod tournaments_added_cli;
+#[path = "tournaments_by_account.steps.rs"]
+mod tournaments_by_account;
+#[path = "tournaments_by_address.steps.rs"]
+mod tournaments_by_address;
+#[path = "tournaments_by_website.steps.rs"]
+mod tournaments_by_website;
+#[path = "tournaments.steps.rs"]
+mod tournaments_steps;
+#[path = "transaction_behaviour.steps.rs"]
+mod transaction_behaviour;
+#[path = "world_ranking_website.steps.rs"]
+mod world_ranking_website;
+
+/// The runtime the features are run on, one for the whole run, so that what is made once for a
+/// run, the template the scenarios' databases are made from, is made once and not once for each
+/// steps file. A world that needs no runtime is carried out beside it, as it was before.
+static RUNTIME: std::sync::LazyLock<tokio::runtime::Runtime> = std::sync::LazyLock::new(|| {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("the runtime")
+});
+
+/// Runs `run` on the run's runtime, and says whether its features passed.
+fn on_tokio(run: impl Future<Output = bool>) -> bool {
+    RUNTIME.block_on(run)
+}
+
+/// Lists every steps file, by its path from specs/infrastructure, with what it carries out. The
+/// modules are declared above as plain items and not by this, since rustfmt does not format a
+/// module a macro declares. A steps file declared and not listed, or listed by a path that is not
+/// its own, is one the runner does not carry out, which fails the run before anything is run.
+macro_rules! every {
+    ($($steps:literal => $module:ident,)*) => {
+        /// Every steps file, from specs/infrastructure, with what it carries out.
+        fn every() -> Vec<(&'static str, runner::Carried)> {
+            vec![$(($steps, $module::carried_out()),)*]
+        }
+    };
+}
+
+every! {
+    "account_keys.steps.rs" => account_keys,
+    "account_names.steps.rs" => account_names,
+    "accounts_by_api_key.steps.rs" => accounts_by_api_key,
+    "accounts_by_email_address.steps.rs" => accounts_by_email_address,
+    "accounts_by_google_account.steps.rs" => accounts_by_google_account,
+    "accounts_by_role.steps.rs" => accounts_by_role,
+    "accounts_changed_at.steps.rs" => accounts_changed_at,
+    "argon2_password_hasher.steps.rs" => argon2_password_hasher,
+    "backup_cli.steps.rs" => backup_cli,
+    "batching_connection.steps.rs" => batching_connection,
+    "build_version.steps.rs" => build_version,
+    "commentaries_by_tournament.steps.rs" => commentaries_by_tournament,
+    "competition_games.steps.rs" => competition_games,
+    "competition_standings.steps.rs" => competition_standings,
+    "config.steps.rs" => config,
+    "crypto_api_keys.steps.rs" => crypto_api_keys,
+    "database_access_cli.steps.rs" => database_access_cli,
+    "deploy_cli.steps.rs" => deploy_cli,
+    "export_tournaments_cli.steps.rs" => export_tournaments_cli,
+    "file_database_access.steps.rs" => file_database_access,
+    "file_email_sender.steps.rs" => file_email_sender,
+    "file_world_ranking_countries.steps.rs" => file_world_ranking_countries,
+    "google_open_id_connect.steps.rs" => google_open_id_connect,
+    "have_i_been_pwned_passwords.steps.rs" => have_i_been_pwned_passwords,
+    "imported_password_hasher.steps.rs" => imported_password_hasher,
+    "infrastructure.steps.rs" => infrastructure_steps,
+    "manager_notes_by_tournament.steps.rs" => manager_notes_by_tournament,
+    "migrate.steps.rs" => migrate,
+    "pg_dump.steps.rs" => pg_dump,
+    "pg_restore.steps.rs" => pg_restore,
+    "player_event_anonymising.steps.rs" => player_event_anonymising,
+    "pool.steps.rs" => pool,
+    "postgres_container_cli.steps.rs" => postgres_container_cli,
+    "postgres_email_queue.steps.rs" => postgres_email_queue,
+    "postgres_emails_written.steps.rs" => postgres_emails_written,
+    "postgres_event_store.steps.rs" => postgres_event_store,
+    "postgres_handled_requests.steps.rs" => postgres_handled_requests,
+    "postgres_help_search_index.steps.rs" => postgres_help_search_index,
+    "postgres_server_log.steps.rs" => postgres_server_log,
+    "postgres_world_ranking_players.steps.rs" => postgres_world_ranking_players,
+    "read_only_transaction_behaviour.steps.rs" => read_only_transaction_behaviour,
+    "rebuild_read_models.steps.rs" => rebuild_read_models,
+    "rebuild_read_models_cli.steps.rs" => rebuild_read_models_cli,
+    "recaptcha_reader_check.steps.rs" => recaptcha_reader_check,
+    "restore_cli.steps.rs" => restore_cli,
+    "search_by_website.steps.rs" => search_by_website,
+    "sha1_password_hasher.steps.rs" => sha1_password_hasher,
+    "smtp_email_sender.steps.rs" => smtp_email_sender,
+    "ssh_cli.steps.rs" => ssh_cli,
+    "summarise_log_cli.steps.rs" => summarise_log_cli,
+    "tournament_contents.steps.rs" => tournament_contents,
+    "tournament_pages.steps.rs" => tournament_pages,
+    "tournament_read_models_changed_at.steps.rs" => tournament_read_models_changed_at,
+    "tournaments.steps.rs" => tournaments_steps,
+    "tournaments_added_cli.steps.rs" => tournaments_added_cli,
+    "tournaments_by_account.steps.rs" => tournaments_by_account,
+    "tournaments_by_address.steps.rs" => tournaments_by_address,
+    "tournaments_by_website.steps.rs" => tournaments_by_website,
+    "transaction_behaviour.steps.rs" => transaction_behaviour,
+    "world_ranking_website.steps.rs" => world_ranking_website,
+}
+
+fn main() {
+    let passed = runner::run("infrastructure", "specs/infrastructure", &every(), &[]);
+    // Once every steps file's features are over, and not after each, since they all make their
+    // scenarios' databases from the one template.
+    RUNTIME.block_on(database::finish());
+    if !passed {
+        std::process::exit(1);
+    }
+}

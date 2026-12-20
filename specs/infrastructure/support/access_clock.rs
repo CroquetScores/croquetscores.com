@@ -1,6 +1,7 @@
-//! The clock the features about database access share: a moment written without its
-//! milliseconds, and the moment a scenario starts at where it names none. Included by the steps
-//! of `database_access_cli.feature` and `file_database_access.feature`.
+//! The clock the features about database access share, under a name of its own, since the web
+//! tier's steps call a clock of theirs `scenario_clock` (`layers.feature`): a moment written
+//! without its milliseconds, and the moment a scenario starts at where it names none. Included by
+//! the steps of `database_access_cli.feature` and `file_database_access.feature`.
 use std::str::FromStr;
 use std::sync::Mutex;
 
