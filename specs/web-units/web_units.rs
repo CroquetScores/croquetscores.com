@@ -207,7 +207,7 @@ mod welsh;
 /// the template the scenarios' databases are made from and the browser, is made once and not once
 /// for each steps file. Four workers at least, whatever the machine has, so that a telling that
 /// held up the thread it was called on would leave another to see that it had
-/// (database_outage.steps.rs). A world that runs on a runtime of its own, or on none, is carried
+/// (`database_outage.steps.rs`). A world that runs on a runtime of its own, or on none, is carried
 /// out beside it, as it was before.
 static RUNTIME: std::sync::LazyLock<tokio::runtime::Runtime> = std::sync::LazyLock::new(|| {
     tokio::runtime::Builder::new_multi_thread()
