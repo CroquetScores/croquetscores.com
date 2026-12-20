@@ -338,12 +338,12 @@ fn a_feature(world: &mut Runs, name: String) {
 #[when("the runner looks in that folder for features nobody carries out")]
 fn features_in_the_folder(world: &mut Runs) {
     let every = world.stand_ins();
-    world.named = features_not_carried_out(world.folder(), &every);
+    world.named = features_not_carried_out(world.folder(), &every, &[]);
 }
 
 #[when("the runner looks in specs/domain for features nobody carries out")]
 fn features_in_specs_domain(world: &mut Runs) {
-    world.named = features_not_carried_out(&root().join("specs/domain"), &crate::every());
+    world.named = features_not_carried_out(&root().join("specs/domain"), &crate::every(), &[]);
 }
 
 #[when("the runner looks for steps whose features are not there")]
@@ -407,7 +407,7 @@ fn their_features(world: &mut Runs, outcome: String) {
 #[when("the runner carries them out")]
 fn carries_them_out(world: &mut Runs) {
     let chosen = Chosen::told(world.told.clone()).expect("what the run was told");
-    let ran = carry_out(&world.stand_ins(), &chosen);
+    let ran = carry_out("domain", &world.stand_ins(), &chosen);
     world.passed = Some(ran.passed());
     world.said = ran.said();
     world.ran = Some(ran);

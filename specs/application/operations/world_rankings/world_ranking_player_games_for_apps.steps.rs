@@ -417,11 +417,9 @@ fn refused_with(world: &mut Telling, code: String) {
     assert_eq!(refused.code(), code);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Telling::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/application/operations/world_rankings/world_ranking_player_games_for_apps.feature"
-    )));
+/// What the runner carries out of these steps: `world_ranking_player_games_for_apps.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Telling>(
+        "specs/application/operations/world_rankings/world_ranking_player_games_for_apps.feature",
+    )
 }

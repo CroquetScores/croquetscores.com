@@ -819,6 +819,21 @@ fn every_file_is_checked(world: &mut Layers) {
     );
 }
 
+/// Checks the runner of the application's own features, in the application's crate, for whether
+/// it names the infrastructure, as a file of the application's steps is checked.
+///
+/// # Panics
+///
+/// Where the runner, the application's specs, the infrastructure's steps, or a file or folder
+/// among them cannot be read.
+#[when(expr = "the runner of the application's own features is checked")]
+fn the_applications_runner_is_checked(world: &mut Layers) {
+    let names = the_infrastructures_names(&the_applications_runners());
+    let runner =
+        fs::read_to_string(specs().join("application/application.rs")).expect("the runner");
+    world.named = Some(names_the_infrastructure(&runner, &names));
+}
+
 /// Checks every runner of the application's for whether it names the infrastructure.
 ///
 /// # Panics
@@ -909,11 +924,7 @@ fn none_is_named(world: &mut Layers) {
     assert!(named.is_empty(), "These are named: {named:?}");
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Layers::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/application/layers.feature"
-    )));
+/// What the runner carries out of these steps: `layers.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Layers>("specs/application/layers.feature")
 }

@@ -334,11 +334,9 @@ fn none_level(world: &mut Placings) {
     assert!(!world.placed().level_on_matches_won);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Placings::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/application/operations/tournaments/placings_of_block.feature"
-    )));
+/// What the runner carries out of these steps: `placings_of_block.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Placings>(
+        "specs/application/operations/tournaments/placings_of_block.feature",
+    )
 }

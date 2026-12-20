@@ -1,10 +1,11 @@
-//! What the runner of specs/domain (`domain.rs`) is made of: which features and scenarios a run
-//! was told to carry out, what each steps file carries out, the steps files nobody carries out,
-//! and carrying them all out one after another (`domain.feature`).
+//! What a runner of a layer's specs is made of, that of specs/domain (`domain.rs`) and that of
+//! specs/application (`application.rs`): which features and scenarios a run was told to carry out,
+//! what each steps file carries out, the steps files and features nobody carries out, and carrying
+//! them all out one after another (`domain.feature`, `application.feature`).
 //!
-//! Each steps file is a world of its own, run by cucumber-rs on its own features, and not one
-//! world for all of them as specs/web has: a steps file of the domain defines its steps for its
-//! own world, and two of them may say the same words and mean different things by them.
+//! Each steps file is carried out by its own world, run by cucumber-rs on its own features, and
+//! not by one world for all of them as specs/web has: a steps file of the domain defines its steps
+//! for its own world, and two of them may say the same words and mean different things by them.
 //!
 //! cucumber-rs is not let read the command line itself. Told `--input`, it would read the same
 //! features for every world in place of each one's own, and told `--name`, it would drop the
@@ -77,7 +78,7 @@ impl Chosen {
             };
             if option != "--input" && option != "--name" {
                 return Err(format!(
-                    "The runner of specs/domain takes --input and --name, and not: {option}"
+                    "The runner takes --input and --name, and not: {option}"
                 ));
             }
             let Some(value) = value.or_else(|| told.next()) else {
@@ -179,6 +180,16 @@ fn carried_out_as(scenario: &cucumber::gherkin::Scenario) -> Vec<String> {
 /// Which feature files under a steps file's features are its own.
 type Owns = Arc<dyn Fn(&Path) -> bool + Send + Sync>;
 
+/// Which scenarios of which features a world is to carry out, as cucumber-rs's `filter_run` is
+/// handed it.
+pub type Filter = Box<
+    dyn Fn(
+        &cucumber::gherkin::Feature,
+        Option<&cucumber::gherkin::Rule>,
+        &cucumber::gherkin::Scenario,
+    ) -> bool,
+>;
+
 /// What a steps file carries out: its features, and the world that carries them out.
 pub struct Carried {
     /// A feature file, or a folder of them, from the root of the repository.
@@ -225,6 +236,31 @@ impl Carried {
     where
         W: cucumber::World + cucumber::codegen::WorldInventory + std::fmt::Debug,
     {
+        Self::with_owns(features, owns, |features, filter| {
+            let writer = futures::executor::block_on(
+                W::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter),
+            );
+            !writer.execution_has_failed()
+        })
+    }
+
+    /// The feature file, or every feature file in the folder and beneath it, at `features`, from
+    /// the root of the repository, carried out by `run`, for a world that is run otherwise than
+    /// `of` runs one: on a runtime of its own, with hooks, or a scenario at a time. `run` is handed
+    /// the features and the filter to hand cucumber-rs's `filter_run`, without letting cucumber-rs
+    /// read the command line, and says whether they passed.
+    pub fn with(features: &str, run: impl Fn(PathBuf, Filter) -> bool + 'static) -> Self {
+        Self::with_owns(features, Arc::new(|_| true), run)
+    }
+
+    fn with_owns(
+        features: &str,
+        owns: Owns,
+        run: impl Fn(PathBuf, Filter) -> bool + 'static,
+    ) -> Self {
         let path = root().join(features);
         let owned = Arc::clone(&owns);
         Self {
@@ -232,19 +268,16 @@ impl Carried {
             owns,
             run: Box::new(move |chosen| {
                 let (chosen, owns) = (chosen.clone(), Arc::clone(&owned));
-                let writer = futures::executor::block_on(
-                    W::cucumber()
-                        .with_default_cli()
-                        .fail_on_skipped()
-                        .filter_run(path.clone(), move |feature, _, scenario| {
-                            feature
-                                .path
-                                .as_deref()
-                                .is_some_and(|path| owns(path) && chosen.feature(path))
-                                && chosen.scenario(&scenario.name)
-                        }),
-                );
-                !writer.execution_has_failed()
+                run(
+                    path.clone(),
+                    Box::new(move |feature, _, scenario| {
+                        feature
+                            .path
+                            .as_deref()
+                            .is_some_and(|path| owns(path) && chosen.feature(path))
+                            && chosen.scenario(&scenario.name)
+                    }),
+                )
             }),
         }
     }
@@ -274,16 +307,17 @@ impl Carried {
         found
     }
 
-    /// The command that carries out its features again on their own, in src/: the feature file,
-    /// or every feature file in its folder and beneath it, those of steps beside them included.
-    fn again(&self) -> String {
+    /// The command that carries out its features again on their own, in src/, with the runner
+    /// that is the test target `target`: the feature file, or every feature file in its folder and
+    /// beneath it, those of steps beside them included.
+    fn again(&self, target: &str) -> String {
         let input = if root().join(&self.features).is_dir() {
             format!("{}/**/*.feature", self.features)
         } else {
             self.features.clone()
         };
         format!(
-            "cargo test --locked --test domain -- --input {}",
+            "cargo test --locked --test {target} -- --input {}",
             quoted(&input)
         )
     }
@@ -340,8 +374,14 @@ fn steps_files(folder: &Path, path: &Path, found: &mut Vec<String>) {
 }
 
 /// The feature files in `folder` and beneath it, from `folder` with forward slashes, that none of
-/// `every` carries out, in the order of their names.
-pub fn features_not_carried_out(folder: &Path, every: &[(&str, Carried)]) -> Vec<String> {
+/// `every` carries out, in the order of their names. A feature beside one of `elsewhere`, steps
+/// files from `folder` that another crate carries out as test targets, is carried out by it, as
+/// each of those carries out the feature beside it named as it is.
+pub fn features_not_carried_out(
+    folder: &Path,
+    every: &[(&str, Carried)],
+    elsewhere: &[String],
+) -> Vec<String> {
     let carried: Vec<PathBuf> = every
         .iter()
         .flat_map(|(_, carried)| carried.own())
@@ -357,9 +397,55 @@ pub fn features_not_carried_out(folder: &Path, every: &[(&str, Carried)]) -> Vec
         })
         .filter_map(|path| path.strip_prefix(folder).ok())
         .map(|within| within.to_string_lossy().replace('\\', "/"))
+        .filter(|within| {
+            let beside = within
+                .strip_suffix(".feature")
+                .map(|stem| format!("{stem}.steps.rs"));
+            !beside.is_some_and(|beside| elsewhere.contains(&beside))
+        })
         .collect();
     named.sort();
     named
+}
+
+/// The steps files in `folder`, from it with forward slashes, that the crate whose manifest is
+/// `manifest` carries out as test targets, as the `path` of each of its targets names them,
+/// whether or not they are there.
+///
+/// # Panics
+///
+/// Where the manifest cannot be read.
+pub fn test_targets_in(manifest: &Path, folder: &Path) -> Vec<String> {
+    let written = std::fs::read_to_string(manifest).expect("the crate's manifest");
+    let crate_folder = manifest.parent().expect("the crate's folder");
+    let folder = lexically(folder);
+    written
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("path = \"")?.strip_suffix('"'))
+        .filter(|path| path.ends_with(".steps.rs"))
+        .filter_map(|path| {
+            lexically(&crate_folder.join(path))
+                .strip_prefix(&folder)
+                .ok()
+                .map(|within| within.to_string_lossy().replace('\\', "/"))
+        })
+        .collect()
+}
+
+/// `path` with each `..` taking away the folder before it and each `.` left out, without asking
+/// the file system, which would need the path to be there.
+fn lexically(path: &Path) -> PathBuf {
+    let mut made = PathBuf::new();
+    for part in path.components() {
+        match part {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                made.pop();
+            }
+            _ => made.push(part),
+        }
+    }
+    made
 }
 
 /// The steps files among `every` that have no feature of their own to carry out: their features
@@ -432,10 +518,11 @@ impl Ran {
     }
 }
 
-/// Carries out the chosen features of each steps file, one after another, each by its own world.
+/// Carries out the chosen features of each steps file, one after another, each by its own world,
+/// for the runner that is the test target `target`.
 /// A steps file none of whose features were chosen is not carried out, so that a run told one
 /// feature says nothing of the others.
-pub fn carry_out(every: &[(&str, Carried)], chosen: &Chosen) -> Ran {
+pub fn carry_out(target: &str, every: &[(&str, Carried)], chosen: &Chosen) -> Ran {
     let mut ran = Ran::default();
     for (steps, carried) in every {
         if carried.chosen(chosen).is_empty() {
@@ -445,7 +532,7 @@ pub fn carry_out(every: &[(&str, Carried)], chosen: &Chosen) -> Ran {
         if !(carried.run)(chosen) {
             ran.failed.push(Failed {
                 steps: (*steps).to_owned(),
-                again: carried.again(),
+                again: carried.again(target),
             });
         }
     }
@@ -455,4 +542,63 @@ pub fn carry_out(every: &[(&str, Carried)], chosen: &Chosen) -> Ran {
         ran.matched_nothing = Some(chosen.told.join(" "));
     }
     ran
+}
+
+/// Runs a runner: reads what it was told from the command line, checks before anything is run
+/// that every steps file in `folder`, from the root of the repository, is among `every` or
+/// `elsewhere`, the steps files there that another crate carries out as test targets, that every
+/// feature there is carried out by one of them and that each of `every` has features of its own,
+/// and then carries out the chosen features of each of `every`, as the test target `target`. Says
+/// what it found and did, and whether the run passed.
+pub fn run(target: &str, folder: &str, every: &[(&str, Carried)], elsewhere: &[String]) -> bool {
+    let chosen = match Chosen::told(std::env::args().skip(1)) {
+        Ok(chosen) => chosen,
+        Err(said) => {
+            eprintln!("{said}");
+            return false;
+        }
+    };
+    let steps: Vec<&str> = every
+        .iter()
+        .map(|(steps, _)| *steps)
+        .chain(elsewhere.iter().map(String::as_str))
+        .collect();
+    let specs = root().join(folder);
+    // Before anything is run, since a feature that nobody carries out would go unrun, and a run
+    // that left it out would read as passing (domain.feature).
+    let unrun = [
+        (
+            format!("These steps files of {folder} are not carried out by its runner:"),
+            not_carried_out(&specs, &steps),
+        ),
+        (
+            format!("These features of {folder} are carried out by no steps:"),
+            features_not_carried_out(&specs, every, elsewhere),
+        ),
+        (
+            "These steps have no features of their own where they say their features are:"
+                .to_owned(),
+            without_features(every)
+                .into_iter()
+                .map(str::to_owned)
+                .collect(),
+        ),
+    ];
+    let mut any = false;
+    for (said, named) in &unrun {
+        if named.is_empty() {
+            continue;
+        }
+        any = true;
+        eprintln!("{said}");
+        for one in named {
+            eprintln!("  {one}");
+        }
+    }
+    if any {
+        return false;
+    }
+    let ran = carry_out(target, every, &chosen);
+    println!("{}", ran.said());
+    ran.passed()
 }

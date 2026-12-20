@@ -6,9 +6,7 @@
 //! given no moment at all, or of changing who asked or when afterwards: a moment and an account's
 //! id are types, a stamp cannot be made without a moment, and a stamp has no way to change, so each
 //! is held by the compiler and there is nothing to make a scenario of.
-#[path = "support/examples.rs"]
-#[allow(dead_code)]
-mod examples;
+use crate::examples;
 
 use std::str::FromStr;
 
@@ -150,11 +148,7 @@ fn asked_for_by_nobody(world: &mut Commands) {
     assert!(world.command().stamp().requested_by().is_none());
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Commands::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/application/command.feature"
-    )));
+/// What the runner carries out of these steps: `command.feature`.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::of::<Commands>("specs/application/command.feature")
 }

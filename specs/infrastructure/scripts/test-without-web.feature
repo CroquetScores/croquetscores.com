@@ -3,7 +3,9 @@ Feature: Running the site's features but those of specs/web in shards side by si
   `npm run test:without-web` runs `scripts/test-without-web.mjs`, which runs every
   feature of the site's but those of specs/web, and `npm test` runs it for
   them. Each of those features is a test target of its crate, a program of its
-  own, but for those of specs/domain, which are one, and cargo runs them one
+  own, but for those of specs/domain, which are one, and those of
+  specs/application carried out against nothing but the application, which
+  are one, and cargo runs them one
   after another, so the computer's other cores
   waited while it did. So they are shared out among shards that run side by
   side, as CI's are: every one of the targets, in the order of their names,

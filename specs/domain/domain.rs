@@ -9,6 +9,10 @@
 //! scenario by its name, as `-- --name 'its name'`; told neither, every feature is carried out.
 
 #[path = "support/runner.rs"]
+#[allow(
+    dead_code,
+    reason = "shared by the runners of the domain and the application, each of which uses only part"
+)]
 mod runner;
 
 /// What steps files share, loaded once for them all: a file loaded as a module by each steps file
@@ -276,52 +280,7 @@ every! {
 }
 
 fn main() {
-    let chosen = match runner::Chosen::told(std::env::args().skip(1)) {
-        Ok(chosen) => chosen,
-        Err(said) => {
-            eprintln!("{said}");
-            std::process::exit(1);
-        }
-    };
-    let every = every();
-    let steps: Vec<&str> = every.iter().map(|(steps, _)| *steps).collect();
-    let specs = runner::root().join("specs/domain");
-    // Before anything is run, since a feature that nobody carries out would go unrun, and a run
-    // that left it out would read as passing (domain.feature).
-    let unrun = [
-        (
-            "These steps files of specs/domain are not carried out by specs/domain/domain.rs:",
-            runner::not_carried_out(&specs, &steps),
-        ),
-        (
-            "These features of specs/domain are carried out by no steps:",
-            runner::features_not_carried_out(&specs, &every),
-        ),
-        (
-            "These steps have no features of their own where they say their features are:",
-            runner::without_features(&every)
-                .into_iter()
-                .map(str::to_owned)
-                .collect(),
-        ),
-    ];
-    let mut any = false;
-    for (said, named) in &unrun {
-        if named.is_empty() {
-            continue;
-        }
-        any = true;
-        eprintln!("{said}");
-        for one in named {
-            eprintln!("  {one}");
-        }
-    }
-    if any {
-        std::process::exit(1);
-    }
-    let ran = runner::carry_out(&every, &chosen);
-    println!("{}", ran.said());
-    if !ran.passed() {
+    if !runner::run("domain", "specs/domain", &every(), &[]) {
         std::process::exit(1);
     }
 }
