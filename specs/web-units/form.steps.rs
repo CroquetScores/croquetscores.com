@@ -2,31 +2,11 @@
 //! what of `dialog.rs` a form needs, by way of an example form served on a socket of its own. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-//!
-//! The files of the support are included under names no steps beneath the web tier say of their
-//! own, since the check that nothing beneath names the web tier (`layers.feature`) counts every
-//! module a runner of the web tier's has as the web tier's, wherever its file is.
-#[path = "support/autofocus.rs"]
-mod autofocus;
-#[path = "support/browser.rs"]
-mod browser;
-#[path = "support/dialog_fields.rs"]
-mod dialog_fields;
-#[path = "support/example_failures.rs"]
-mod example_failures;
-#[path = "support/example_form.rs"]
-mod example_form;
-// The example range is the application's own, so that the example form's start, end and step
-// break the rules they break in the validator's features.
-#[path = "../application/support/examples.rs"]
-#[allow(dead_code)]
-mod example_requests;
-#[path = "support/languages.rs"]
-#[allow(dead_code)]
-mod scenario_languages;
-#[path = "support/reader.rs"]
-#[allow(dead_code)]
-mod scenario_reader;
+use crate::autofocus;
+use crate::browser;
+use crate::dialog_fields;
+use crate::example_form;
+use crate::scenario_languages;
 
 use std::collections::HashMap;
 
@@ -391,31 +371,29 @@ async fn the_reader_is_taken_to_the_field(browsing: &mut Browsing, field: String
     );
 }
 
-#[tokio::main]
-async fn main() {
-    browser::serve(example_site()).await;
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Six at a time, each in a
-    // context of its own, which is closed once its scenario is over, whether it passed or not.
-    // The browser is stopped first, whatever the run said: `main` returning with it open never
-    // ends, and exiting with it open leaves it running.
-    let writer = Browsing::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(6)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(browsing) = world {
-                    browsing.close().await;
-                }
-            })
+/// What the runner carries out of these steps: `form.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/form.feature", |features, filter| {
+        crate::on_tokio(async move {
+            browser::serve(example_site()).await;
+            // Run to the end and say what happened, and fail when a step has no definition, since a
+            // scenario that quietly did nothing would read as one that passed. Six at a time, each
+            // in a context of its own, which is closed once its scenario is over, whether it passed
+            // or not.
+            let writer = Browsing::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .max_concurrent_scenarios(6)
+                .after(|_, _, _, _, world| {
+                    Box::pin(async move {
+                        if let Some(browsing) = world {
+                            browsing.close().await;
+                        }
+                    })
+                })
+                .filter_run(features, filter)
+                .await;
+            !cucumber::writer::Stats::execution_has_failed(&writer)
         })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/form.feature"
-        ))
-        .await;
-    browser::stop().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+    })
 }

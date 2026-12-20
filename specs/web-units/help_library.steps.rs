@@ -2,22 +2,8 @@
 //! `src/crates/web/src/help_library.rs`, over a folder of pages and pictures written for each
 //! scenario as the build writes them. Not a harness of cargo's: cucumber reads the feature and
 //! calls these, and there are no tests besides (`AI.md` section 1).
-#[path = "support/scenario_folders.rs"]
-#[allow(
-    dead_code,
-    reason = "each feature that includes it makes its folders one way or the other"
-)]
-mod scenario_folders;
-
-// Under a name the steps beneath never use themselves, since the check that nothing beneath names
-// the web tier (layers.feature) counts every module a runner of the web tier's has as the web
-// tier's.
-#[path = "../domain/support/lookup.rs"]
-#[allow(
-    dead_code,
-    reason = "each world that includes it uses only some of its methods"
-)]
-mod scenario_lookup;
+use crate::scenario_folders;
+use crate::scenario_lookup;
 
 use std::fs;
 use std::path::PathBuf;
@@ -31,7 +17,7 @@ use serde_json::json;
 /// The help a scenario built in a folder of its own, and what was read from it.
 #[derive(Debug, World)]
 #[world(init = Self::new)]
-struct Built {
+struct Library {
     /// Where this scenario's files are: the built help beneath it, in `help/`, and anything that is
     /// not the help beside that.
     folder: PathBuf,
@@ -40,7 +26,7 @@ struct Built {
     picture_read: Lookup<Vec<u8>>,
 }
 
-impl Built {
+impl Library {
     fn new() -> Self {
         Self {
             folder: a_folder_of_its_own("help-library"),
@@ -95,7 +81,7 @@ fn write(file: &PathBuf, content: &str) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the built help has the {string} page {string} called {string}")]
-fn the_built_help_has(built: &mut Built, tag: String, name: String, title: String) {
+fn the_built_help_has(built: &mut Library, tag: String, name: String, title: String) {
     let page = json!({ "title": title, "html": format!("<h1>{title}</h1>") });
     write(
         &built.help().join(tag).join(format!("{name}.json")),
@@ -114,7 +100,7 @@ fn the_built_help_has(built: &mut Built, tag: String, name: String, title: Strin
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the {string} page {string} says it was released on {string}")]
-fn the_page_says_it_was_released(built: &mut Built, tag: String, name: String, released: String) {
+fn the_page_says_it_was_released(built: &mut Library, tag: String, name: String, released: String) {
     let file = built.help().join(tag).join(format!("{name}.json"));
     let mut page: serde_json::Value = serde_json::from_str(
         &fs::read_to_string(&file)
@@ -131,13 +117,13 @@ fn the_page_says_it_was_released(built: &mut Built, tag: String, name: String, r
 ///
 /// As `write` does: where the file cannot be written.
 #[given(expr = "a file {string} beside the built help")]
-fn a_file_beside_the_built_help(built: &mut Built, name: String) {
+fn a_file_beside_the_built_help(built: &mut Library, name: String) {
     let page = json!({ "title": "Secret", "html": "<h1>Secret</h1>" });
     write(&built.folder.join(name), &page.to_string());
 }
 
 #[given("the help was never built")]
-fn the_help_was_never_built(built: &mut Built) {
+fn the_help_was_never_built(built: &mut Library) {
     built.unbuilt = true;
 }
 
@@ -147,7 +133,7 @@ fn the_help_was_never_built(built: &mut Built) {
 ///
 /// Where the page is there and cannot be read, as `HelpLibrary::page` says.
 #[when(expr = "the {string} page {string} is read")]
-async fn the_page_is_read(built: &mut Built, tag: String, name: String) {
+async fn the_page_is_read(built: &mut Library, tag: String, name: String) {
     let read = built
         .library()
         .page(&tag, &name)
@@ -166,7 +152,7 @@ async fn the_page_is_read(built: &mut Built, tag: String, name: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the page read is called {string}")]
-fn the_page_read_is_called(built: &mut Built, title: String) {
+fn the_page_read_is_called(built: &mut Library, title: String) {
     assert_eq!(
         built.page_read().map(|page| page.title.as_str()),
         Some(title.as_str())
@@ -184,7 +170,7 @@ fn the_page_read_is_called(built: &mut Built, title: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the page read says it was released on {string}")]
-fn the_page_read_says_it_was_released(built: &mut Built, released: String) {
+fn the_page_read_says_it_was_released(built: &mut Library, released: String) {
     assert_eq!(
         built.page_read().and_then(|page| page.released.as_deref()),
         Some(released.as_str())
@@ -197,7 +183,7 @@ fn the_page_read_says_it_was_released(built: &mut Built, released: String) {
 ///
 /// Where the page read says when it was released, or no page was read, or none was asked for.
 #[then("the page read does not say when it was released")]
-fn the_page_read_does_not_say_when(built: &mut Built) {
+fn the_page_read_does_not_say_when(built: &mut Library) {
     let page = built.page_read().expect("A page was read.");
     assert_eq!(page.released, None);
 }
@@ -208,7 +194,7 @@ fn the_page_read_does_not_say_when(built: &mut Built) {
 ///
 /// Where a page was read, or none was asked for.
 #[then("no page is read")]
-fn no_page_is_read(built: &mut Built) {
+fn no_page_is_read(built: &mut Library) {
     assert_eq!(built.page_read(), None);
 }
 
@@ -227,7 +213,7 @@ fn picture_of(tag: &str) -> Vec<u8> {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the built help has the {string} picture {string}")]
-fn the_built_help_has_the_picture(built: &mut Built, tag: String, name: String) {
+fn the_built_help_has_the_picture(built: &mut Library, tag: String, name: String) {
     let file = built.help().join("images").join(&tag).join(name);
     fs::create_dir_all(file.parent().expect("A picture is in a folder."))
         .expect("The folder of a picture could be made.");
@@ -240,7 +226,7 @@ fn the_built_help_has_the_picture(built: &mut Built, tag: String, name: String) 
 ///
 /// Where the picture is there and cannot be read, as `HelpLibrary::image` says.
 #[when(expr = "the {string} picture {string} is read")]
-async fn the_picture_is_read(built: &mut Built, tag: String, name: String) {
+async fn the_picture_is_read(built: &mut Library, tag: String, name: String) {
     let read = built
         .library()
         .image(&tag, &name)
@@ -254,7 +240,7 @@ async fn the_picture_is_read(built: &mut Built, tag: String, name: String) {
 /// # Panics
 ///
 /// Where the scenario has asked for no picture to be read.
-fn picture_read(built: &Built) -> Option<&Vec<u8>> {
+fn picture_read(built: &Library) -> Option<&Vec<u8>> {
     built
         .picture_read
         .expect_looked_for("No picture was asked to be read.")
@@ -270,7 +256,7 @@ fn picture_read(built: &Built) -> Option<&Vec<u8>> {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the picture read is the {string} one")]
-fn the_picture_read_is(built: &mut Built, tag: String) {
+fn the_picture_read_is(built: &mut Library, tag: String) {
     assert_eq!(picture_read(built), Some(&picture_of(&tag)));
 }
 
@@ -280,31 +266,37 @@ fn the_picture_read_is(built: &mut Built, tag: String) {
 ///
 /// Where a picture was read, or none was asked for.
 #[then("no picture is read")]
-fn no_picture_is_read(built: &mut Built) {
+fn no_picture_is_read(built: &mut Library) {
     assert_eq!(picture_read(built), None);
 }
 
-fn main() {
-    // On a runtime of tokio's, which what reads a page is. Run to the end and say what happened,
-    // and fail when a step has no definition, since a scenario that quietly did nothing would
-    // read as one that passed. Each scenario's folder is taken away once it has run.
-    tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .expect("a runtime")
-        .block_on(
-            Built::cucumber()
-                .fail_on_skipped()
-                .after(|_, _, _, _, built| {
-                    Box::pin(async move {
-                        if let Some(built) = built {
-                            let _ = fs::remove_dir_all(&built.folder);
-                        }
-                    })
-                })
-                .run_and_exit(concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/../../../specs/web-units/help_library.feature"
-                )),
-        );
+/// What the runner carries out of these steps: `help_library.feature`, on a runtime of its own.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/help_library.feature",
+        |features, filter| {
+            // On a runtime of tokio's, which what reads a page is. Run to the end and say what
+            // happened, and fail when a step has no definition, since a scenario that quietly did
+            // nothing would read as one that passed. Each scenario's folder is taken away once it
+            // has run.
+            let writer = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .expect("a runtime")
+                .block_on(
+                    Library::cucumber()
+                        .with_default_cli()
+                        .fail_on_skipped()
+                        .after(|_, _, _, _, built| {
+                            Box::pin(async move {
+                                if let Some(built) = built {
+                                    let _ = fs::remove_dir_all(&built.folder);
+                                }
+                            })
+                        })
+                        .filter_run(features, filter),
+                );
+            !cucumber::writer::Stats::execution_has_failed(&writer)
+        },
+    )
 }

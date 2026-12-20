@@ -2,13 +2,12 @@ Feature: Running the site's features but those of specs/web in shards side by si
 
   `npm run test:without-web` runs `scripts/test-without-web.mjs`, which runs every
   feature of the site's but those of specs/web, and `npm test` runs it for
-  them. Each of those features is a test target of its crate, a program of its
-  own, but for those of specs/domain, which are one, those of
-  specs/application, which are two, and those of specs/infrastructure, which
-  are one, and cargo runs them one after another, so the computer's other cores
-  waited while it did. So they are shared out among shards that run side by
-  side, as CI's are: every one of the targets, in the order of their names,
-  to each shard in turn.
+  them. Those of specs/domain, specs/infrastructure and specs/web-units are
+  carried out by a test target each, and those of specs/application by two,
+  and cargo runs them one after another, so the computer's other cores waited
+  while it did. So they are shared out among shards that run side by side, as
+  CI's are: the runners that carry out a share each to every shard, and the
+  other targets, in the order of their names, to each shard in turn.
 
   The targets are built once, by cargo, before any is run, and then each shard
   runs its targets' programs itself, one after another, each in its crate's
@@ -72,28 +71,32 @@ Feature: Running the site's features but those of specs/web in shards side by si
       Then test-without-web passes
       And reports/without-web-failed.txt names no target
 
-  Rule: The runners over Postgres are run in every shard, each told its share
+  Rule: The largest runners are run in every shard, each told its share
 
     The runner of specs/application's features over Postgres,
     application_over_postgres, carries out a quarter of an hour of features,
-    and that of specs/infrastructure's, infrastructure, several minutes of
-    them, so neither is given to one shard whole, as the other targets are:
+    that of specs/infrastructure's, infrastructure, several minutes of them,
+    and that of specs/web-units', web_units, the features of the whole web
+    crate, so none is given to one shard whole, as the other targets are:
     every shard runs each first, told its share with --shard
-    (application.feature, infrastructure.feature), and the other targets are
-    shared out among the shards as before. A share that fails is named with
-    the command that runs that share again.
+    (application.feature, infrastructure.feature, web_units.feature), and the
+    other targets are shared out among the shards as before. A share that
+    fails is named with the command that runs that share again.
 
     Background:
       Given the targets "alpha", "bravo", "charlie" and "delta" of the crate "croquetscores-domain"
       And the target "application_over_postgres" of the crate "croquetscores-infrastructure"
       And the target "infrastructure" of the crate "croquetscores-infrastructure"
+      And the target "web_units" of the crate "croquetscores-web"
 
-    Scenario: Every shard runs its share of each runner over Postgres
+    Scenario: Every shard runs its share of each of the largest runners
       When test-without-web is run with "--shards 2"
       Then "application_over_postgres" was run told "--shard 1/2"
       And "application_over_postgres" was run told "--shard 2/2"
       And "infrastructure" was run told "--shard 1/2"
       And "infrastructure" was run told "--shard 2/2"
+      And "web_units" was run told "--shard 1/2"
+      And "web_units" was run told "--shard 2/2"
       And "alpha" was run once
       And "bravo" was run once
       And "charlie" was run once
@@ -113,6 +116,13 @@ Feature: Running the site's features but those of specs/web in shards side by si
       Then test-without-web fails
       And test-without-web says "cargo test --locked -p croquetscores-infrastructure --test infrastructure -- --shard 1/2"
       And test-without-web says "cargo test --locked -p croquetscores-infrastructure --test infrastructure -- --shard 2/2"
+
+    Scenario: A share of the website's runner that fails is named with its share
+      Given "web_units" fails
+      When test-without-web is run with "--shards 2"
+      Then test-without-web fails
+      And test-without-web says "cargo test --locked -p croquetscores-web --test web_units -- --shard 1/2"
+      And test-without-web says "cargo test --locked -p croquetscores-web --test web_units -- --shard 2/2"
 
   Rule: There are half as many shards as cores, and no more than four, unless told otherwise
 

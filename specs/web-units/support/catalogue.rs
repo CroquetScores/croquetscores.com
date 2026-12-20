@@ -1,12 +1,12 @@
 //! The steps every language's own feature shares, which hold its catalogue to English's. A
-//! language's steps, in `web-units/languages`, bring this file in and hand `run` their own
-//! catalogue and what it is called in English, which is how the steps say it. So a language's
-//! feature can name its own catalogue and English's and no other, and nothing here changes when a
-//! language is added: its catalogue, its feature and its steps are files of its own, and beside
-//! them it takes one line in `src/crates/web/src/languages.rs` and a `[[test]]` target in
-//! `src/crates/web/Cargo.toml`, without which cargo would not run its feature at all.
+//! language's steps, in `web-units/languages`, hand `carried` their own catalogue and what it is
+//! called in English, which is how the steps say it. So a language's feature can name its own
+//! catalogue and English's and no other, and nothing here changes when a language is added: its
+//! catalogue, its feature and its steps are files of its own, and beside them it takes one line in
+//! `src/crates/web/src/languages.rs` and a line in the runner, `web_units.rs`, which refuses to
+//! start while a feature has steps it does not carry out.
 use std::collections::{BTreeSet, HashMap};
-use std::sync::{LazyLock, OnceLock};
+use std::sync::{LazyLock, Mutex, PoisonError};
 
 use croquetscores_web::language::Language;
 use croquetscores_web::languages::english::ENGLISH;
@@ -14,16 +14,17 @@ use croquetscores_web::languages::written_in_english_only::is_written_in_english
 use cucumber::{World, given, then};
 use regex::Regex;
 
-/// The catalogue of the language whose feature is being run, by its name in English.
-static OWN: OnceLock<(&'static str, &'static Language)> = OnceLock::new();
+/// The catalogue of the language whose feature is being run, by its name in English. One runner
+/// carries out every language's feature, one after another, so each sets it before its own runs.
+static OWN: Mutex<Option<(&'static str, &'static Language)>> = Mutex::new(None);
 
 fn known(name: &str) -> Option<&'static Language> {
     if name == "English" {
         return Some(&ENGLISH);
     }
-    OWN.get()
-        .filter(|(own, _)| *own == name)
-        .map(|(_, language)| *language)
+    let own = *OWN.lock().unwrap_or_else(PoisonError::into_inner);
+    own.filter(|(own, _)| *own == name)
+        .map(|(_, language)| language)
 }
 
 /// The catalogues a scenario has in hand, by what they are called in its steps.
@@ -143,24 +144,20 @@ fn every_entry_fills_in_the_same_things_as_its_english_one(world: &mut Catalogue
     assert_eq!(differing, BTreeSet::new());
 }
 
-/// Runs the feature of the language called `name` in English, whose catalogue is `language`.
-/// The feature is beside the steps that call this, named for the language as its catalogue is.
-///
-/// # Panics
-///
-/// Where a language's steps have already run their feature once.
-pub fn run(name: &'static str, language: &'static Language) {
-    OWN.set((name, language))
-        .expect("A language's steps run its feature once.");
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(
-        Catalogues::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(format!(
-                "{}/../../../specs/web-units/languages/{}.feature",
-                env!("CARGO_MANIFEST_DIR"),
-                name.to_lowercase()
-            )),
-    );
+/// What the runner carries out for the language called `name` in English, whose catalogue is
+/// `language`: its feature, beside its steps, named for the language as its catalogue is.
+pub fn carried(name: &'static str, language: &'static Language) -> crate::runner::Carried {
+    let feature = format!("specs/web-units/languages/{}.feature", name.to_lowercase());
+    crate::runner::Carried::with(&feature, move |features, filter| {
+        *OWN.lock().unwrap_or_else(PoisonError::into_inner) = Some((name, language));
+        // Run to the end and say what happened, and fail when a step has no definition, since a
+        // scenario that quietly did nothing would read as one that passed.
+        let writer = futures::executor::block_on(
+            Catalogues::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .filter_run(features, filter),
+        );
+        !cucumber::writer::Stats::execution_has_failed(&writer)
+    })
 }

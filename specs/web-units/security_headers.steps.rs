@@ -92,11 +92,10 @@ fn it_asks_that_its_kind_is_not_guessed(world: &mut Answers) {
     assert_eq!(header(world, &X_CONTENT_TYPE_OPTIONS), "nosniff");
 }
 
-fn main() {
+/// What the runner carries out of these steps: `security_headers.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Answers::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/security_headers.feature"
-    )));
+    crate::runner::Carried::of::<Answers>("specs/web-units/security_headers.feature")
 }

@@ -4,13 +4,13 @@
 //! to work without it.
 //!
 //! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step is
-//! written with Playwright's own locators and waiting. Each feature's runner includes this, serves
-//! its site with `serve`, and names its world `Browsing`. A step every browser feature says, such
-//! as the width of the viewport, is here, so that a feature's own steps are only what is its own.
+//! written with Playwright's own locators and waiting. A feature's steps serve its site with
+//! `serve` and name their world `Browsing`. A step every browser feature says, such as the width of
+//! the viewport, is here, so that a feature's own steps are only what is its own.
 //!
-//! Nothing here is started until a scenario asks for it: the site is started by the runner of a
-//! feature that has one, and the browser by the first scenario, so a run that wants neither pays
-//! for neither.
+//! Nothing here is started until a scenario asks for it: the site is started by the steps of the
+//! first feature that has one, and the browser by the first scenario, so a run that wants neither
+//! pays for neither.
 use std::net::SocketAddr;
 use std::process::Command;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -23,7 +23,7 @@ use playwright_rs::{Browser, BrowserContext, Page, Playwright, Request};
 use tokio::net::TcpListener;
 use tokio::sync::OnceCell;
 
-/// Where the site the scenarios open is served, set once by the runner before any scenario runs.
+/// Where the site the scenarios open is served, set once before any scenario runs.
 static SITE: OnceLock<String> = OnceLock::new();
 
 /// Serves `site` on a port the machine chooses, on this machine's own address, and has every
@@ -33,13 +33,19 @@ static SITE: OnceLock<String> = OnceLock::new();
 /// Served with the address of each connection, which what serves the site's files counts its
 /// readers by (`assets.rs`). Served until the run ends, which is when the process does.
 ///
+/// Served once: the features that open a site for every scenario are carried out one after
+/// another by one runner, and all of them open the example site, so a later call finds it served
+/// and leaves it as it is.
+///
 /// # Panics
 ///
-/// As `serve_apart` does: where this machine gives no port to serve the site on; or where the
-/// runner has already served a site for every scenario's browser to open.
+/// As `serve_apart` does: where this machine gives no port to serve the site on.
 pub async fn serve(site: Router) {
+    if SITE.get().is_some() {
+        return;
+    }
     let address = serve_apart(site).await;
-    SITE.set(address).expect("the site is served once");
+    let _ = SITE.set(address);
 }
 
 /// Serves `site` as [`serve`] does, and answers where, with no slash after, without having every
@@ -162,8 +168,8 @@ async fn browser() -> &'static Browser {
     &started.browser
 }
 
-/// Closes the browser and shuts its driver down, where a scenario started them, for a feature's
-/// runner to call once its scenarios are over, whether they passed or not. They are kept in a
+/// Closes the browser and shuts its driver down, where a scenario started them, for the runner to
+/// call once every feature is over, whether they passed or not. They are kept in a
 /// static, which is never dropped, and on Windows a driver that is not shut down leaves Tokio
 /// waiting on the driver's pipes when `main` returns, so the run passes and never ends.
 pub async fn stop() {
@@ -216,7 +222,7 @@ impl Browsing {
     async fn opened() -> Self {
         let site = SITE
             .get()
-            .expect("The runner serves the site before any scenario runs.")
+            .expect("A feature's steps serve the site before any scenario runs.")
             .clone();
         Self::opened_on(site).await
     }

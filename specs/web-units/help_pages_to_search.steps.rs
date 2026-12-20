@@ -2,12 +2,8 @@
 //! `src/crates/web/src/help_pages_to_search.rs`, over a folder of each scenario's own laid out as
 //! the build of the help lays out `dist/help`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
-#[path = "support/scenario_folders.rs"]
-#[allow(
-    dead_code,
-    reason = "each feature that includes it makes its folders one way or the other"
-)]
-mod scenario_folders;
+use crate::help_folders;
+use crate::scenario_folders;
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -18,13 +14,6 @@ use croquetscores_web::help_pages_to_search::help_pages_to_search_in;
 use cucumber::{World, given, then, when};
 use scenario_folders::a_folder_of_its_own;
 use serde_json::{Value, json};
-
-#[path = "support/help_folders.rs"]
-#[allow(
-    dead_code,
-    reason = "Only the tag of a folder is needed here, and not the folders of the help on disk."
-)]
-mod help_folders;
 
 use help_folders::tag_of;
 
@@ -336,11 +325,10 @@ fn the_page_is_listed_with_no_text(world: &mut Built, name: String) {
     assert_eq!(world.listed_as(&name).text, "");
 }
 
-fn main() {
+/// What the runner carries out of these steps: `help_pages_to_search.feature`, by a world that
+/// needs no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Built::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/help_pages_to_search.feature"
-    )));
+    crate::runner::Carried::of::<Built>("specs/web-units/help_pages_to_search.feature")
 }

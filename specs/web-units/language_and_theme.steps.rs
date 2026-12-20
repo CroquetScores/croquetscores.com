@@ -29,7 +29,7 @@ struct Seen {
 
 /// The languages a scenario offers, what its reader carries and asks for, and what it was shown.
 #[derive(Debug, Default, World)]
-struct Asking {
+struct ReadAs {
     offered: Vec<Language>,
     cookies: Vec<String>,
     /// What the browser asks for, a language and the weight it is written with to each, in the
@@ -70,7 +70,7 @@ fn catalogue(tag: &str) -> Language {
 /// # Panics
 ///
 /// Where nothing has been asked for.
-fn answer(world: &Asking) -> &Response {
+fn answer(world: &ReadAs) -> &Response {
     world.answer.as_ref().expect("Nothing has been asked for.")
 }
 
@@ -79,7 +79,7 @@ fn answer(world: &Asking) -> &Response {
 /// # Panics
 ///
 /// Where no page was shown.
-fn seen(world: &Asking) -> Seen {
+fn seen(world: &ReadAs) -> Seen {
     world
         .page
         .lock()
@@ -98,7 +98,7 @@ fn seen(world: &Asking) -> Seen {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the site offers {string}")]
-fn the_site_offers(world: &mut Asking, tag: String) {
+fn the_site_offers(world: &mut ReadAs, tag: String) {
     world.offered.push(catalogue(&tag));
 }
 
@@ -107,7 +107,7 @@ fn the_site_offers(world: &mut Asking, tag: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the reader has chosen the language {string}")]
-fn the_reader_has_chosen_the_language(world: &mut Asking, tag: String) {
+fn the_reader_has_chosen_the_language(world: &mut ReadAs, tag: String) {
     world.cookies.push(format!("{LANGUAGE_COOKIE}={tag}"));
 }
 
@@ -116,7 +116,7 @@ fn the_reader_has_chosen_the_language(world: &mut Asking, tag: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the reader has chosen the theme {string}")]
-fn the_reader_has_chosen_the_theme(world: &mut Asking, theme: String) {
+fn the_reader_has_chosen_the_theme(world: &mut ReadAs, theme: String) {
     world.cookies.push(format!("{THEME_COOKIE}={theme}"));
 }
 
@@ -125,17 +125,17 @@ fn the_reader_has_chosen_the_theme(world: &mut Asking, theme: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the reader carries a cookie {string} saying {string}")]
-fn the_reader_carries_a_cookie(world: &mut Asking, name: String, value: String) {
+fn the_reader_carries_a_cookie(world: &mut ReadAs, name: String, value: String) {
     world.cookies.push(format!("{name}={value}"));
 }
 
 #[given(expr = "the browser asks for {string}")]
-fn the_browser_asks_for(world: &mut Asking, tag: String) {
+fn the_browser_asks_for(world: &mut ReadAs, tag: String) {
     world.asked.push(tag);
 }
 
 #[given(expr = "the browser asks for any language")]
-fn the_browser_asks_for_any_language(world: &mut Asking) {
+fn the_browser_asks_for_any_language(world: &mut ReadAs) {
     world.asked.push("*".to_owned());
 }
 
@@ -144,7 +144,7 @@ fn the_browser_asks_for_any_language(world: &mut Asking) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the browser asks for {string} with a weight of {float}")]
-fn the_browser_asks_for_with_a_weight(world: &mut Asking, tag: String, weight: f64) {
+fn the_browser_asks_for_with_a_weight(world: &mut ReadAs, tag: String, weight: f64) {
     world.asked.push(format!("{tag};q={weight}"));
 }
 
@@ -153,7 +153,7 @@ fn the_browser_asks_for_with_a_weight(world: &mut Asking, tag: String, weight: f
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the browser asks for {string} with the weight {string}")]
-fn the_browser_asks_for_with_the_weight(world: &mut Asking, tag: String, weight: String) {
+fn the_browser_asks_for_with_the_weight(world: &mut ReadAs, tag: String, weight: String) {
     world.asked.push(format!("{tag};q={weight}"));
 }
 
@@ -166,7 +166,7 @@ fn the_browser_asks_for_with_the_weight(world: &mut Asking, tag: String, weight:
 /// Where the scenario offered no language, as `speak_to_requests` says, or a cookie the reader
 /// carries, or what the browser asks for, cannot be sent in a header.
 #[when(expr = "a reader asks for a page")]
-async fn a_reader_asks_for_a_page(world: &mut Asking) {
+async fn a_reader_asks_for_a_page(world: &mut ReadAs) {
     let page = Arc::clone(&world.page);
     let pages = Router::new().route(
         "/",
@@ -212,7 +212,7 @@ async fn a_reader_asks_for_a_page(world: &mut Asking) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the page is in {string}")]
-fn the_page_is_in(world: &mut Asking, tag: String) {
+fn the_page_is_in(world: &mut ReadAs, tag: String) {
     assert_eq!(seen(world).language, tag);
 }
 
@@ -226,7 +226,7 @@ fn the_page_is_in(world: &mut Asking, tag: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the page is in the theme {string}")]
-fn the_page_is_in_the_theme(world: &mut Asking, theme: String) {
+fn the_page_is_in_the_theme(world: &mut ReadAs, theme: String) {
     assert_eq!(seen(world).theme, theme);
 }
 
@@ -241,7 +241,7 @@ fn the_page_is_in_the_theme(world: &mut Asking, theme: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the answer says it is in {string}")]
-fn the_answer_says_it_is_in(world: &mut Asking, tag: String) {
+fn the_answer_says_it_is_in(world: &mut ReadAs, tag: String) {
     assert_eq!(speaking_of(answer(world).extensions()).language.tag, tag);
 }
 
@@ -255,15 +255,14 @@ fn the_answer_says_it_is_in(world: &mut Asking, tag: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the answer says it is in the theme {string}")]
-fn the_answer_says_it_is_in_the_theme(world: &mut Asking, theme: String) {
+fn the_answer_says_it_is_in_the_theme(world: &mut ReadAs, theme: String) {
     assert_eq!(theme_of(answer(world).extensions()).name(), theme);
 }
 
-fn main() {
+/// What the runner carries out of these steps: `language_and_theme.feature`, by a world that needs
+/// no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Asking::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/language_and_theme.feature"
-    )));
+    crate::runner::Carried::of::<ReadAs>("specs/web-units/language_and_theme.feature")
 }

@@ -336,16 +336,24 @@ fn the_event_is_kept(world: &mut Control) {
     assert_eq!(scene.events.kept_in(STREAM), 2);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. On tokio, since the part
-    // that waits hands the request back to tokio's scheduler, as a request of the site's would be.
-    Control::cucumber()
-        .fail_on_skipped()
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/test_control_event_store.feature"
-        ))
-        .await;
+/// What the runner carries out of these steps: `test_control_event_store.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/test_control_event_store.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. On
+                // tokio, since the part that waits hands the request back to tokio's scheduler, as
+                // a request of the site's would be.
+                let writer = Control::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        },
+    )
 }

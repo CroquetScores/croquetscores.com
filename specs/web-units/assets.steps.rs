@@ -1,12 +1,7 @@
 //! The steps of `assets.feature`, carried out against the serving of the files in
 //! `src/crates/web/src/assets.rs`. Not a harness of cargo's: cucumber reads the feature and calls
 //! these, and there are no tests besides (`AI.md` section 1).
-#[path = "support/scenario_folders.rs"]
-#[allow(
-    dead_code,
-    reason = "each feature that includes it makes its folders one way or the other"
-)]
-mod scenario_folders;
+use crate::scenario_folders;
 
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
@@ -32,7 +27,7 @@ const ANOTHER_READER: &str = "192.0.2.2";
 /// What answers a scenario: the router it built, the address a reader is asking from, and what
 /// the last request was answered with.
 #[derive(Debug, Default, World)]
-struct Scene {
+struct Served {
     limit: u32,
     proxy: Option<String>,
     page: bool,
@@ -53,7 +48,7 @@ struct Answer {
     body: String,
 }
 
-impl Scene {
+impl Served {
     // The files are real ones, read as the site reads its own, since what the route does is read
     // one. There is one, and it is asked for by its name without a code, which serves it as
     // well: the limit does not depend on which name a file is asked for by.
@@ -190,7 +185,7 @@ impl Scene {
     }
 }
 
-impl Drop for Scene {
+impl Drop for Served {
     fn drop(&mut self) {
         if let Some(folder) = &self.folder {
             let _ = std::fs::remove_dir_all(folder);
@@ -201,18 +196,18 @@ impl Drop for Scene {
 // The site ------------------------------------------------------------------
 
 #[given(expr = "the site's files are limited to {int} requests a minute from one address")]
-fn the_sites_files_are_limited_to(world: &mut Scene, limit: u32) {
+fn the_sites_files_are_limited_to(world: &mut Served, limit: u32) {
     world.limit = limit;
     A_READER.clone_into(&mut world.reader);
 }
 
 #[given(expr = "a page beside the files")]
-fn a_page_beside_the_files(world: &mut Scene) {
+fn a_page_beside_the_files(world: &mut Served) {
     world.page = true;
 }
 
 #[given(expr = "the site is told its proxy is at {string}")]
-fn the_site_is_told_its_proxy_is_at(world: &mut Scene, address: String) {
+fn the_site_is_told_its_proxy_is_at(world: &mut Served, address: String) {
     world.proxy = Some(address);
 }
 
@@ -226,7 +221,7 @@ fn the_site_is_told_its_proxy_is_at(world: &mut Scene, address: String) {
 /// was told of is neither an address nor a range, or the site's files have not been limited,
 /// which is what gives the reader an address.
 #[when(expr = "a reader asks for a file {int} times")]
-async fn a_reader_asks_for_a_file_times(world: &mut Scene, times: usize) {
+async fn a_reader_asks_for_a_file_times(world: &mut Served, times: usize) {
     world.ask_for_a_file(times).await;
 }
 
@@ -238,7 +233,7 @@ async fn a_reader_asks_for_a_file_times(world: &mut Scene, times: usize) {
 /// was told of is neither an address nor a range, or the site's files have not been limited,
 /// which is what gives the reader an address.
 #[given(expr = "a reader has asked for a file {int} times")]
-async fn a_reader_has_asked_for_a_file_times(world: &mut Scene, times: usize) {
+async fn a_reader_has_asked_for_a_file_times(world: &mut Served, times: usize) {
     world.ask_for_a_file(times).await;
 }
 
@@ -249,7 +244,7 @@ async fn a_reader_has_asked_for_a_file_times(world: &mut Scene, times: usize) {
 /// As `ask` does: where the scenario's files cannot be written or read, or the proxy the site
 /// was told of is neither an address nor a range.
 #[when(expr = "another reader asks for a file")]
-async fn another_reader_asks_for_a_file(world: &mut Scene) {
+async fn another_reader_asks_for_a_file(world: &mut Served) {
     ANOTHER_READER.clone_into(&mut world.reader);
     world.ask_for_a_file(1).await;
 }
@@ -262,7 +257,7 @@ async fn another_reader_asks_for_a_file(world: &mut Scene) {
 /// As `ask` does: where the scenario's files cannot be written or read, or `reader` is not an IP
 /// address.
 #[given(expr = "a reader at {string} has asked for a file {int} times")]
-async fn a_reader_at_has_asked_for_a_file_times(world: &mut Scene, reader: String, times: usize) {
+async fn a_reader_at_has_asked_for_a_file_times(world: &mut Served, reader: String, times: usize) {
     world.reader = reader;
     world.ask_for_a_file(times).await;
 }
@@ -274,7 +269,7 @@ async fn a_reader_at_has_asked_for_a_file_times(world: &mut Scene, reader: Strin
 /// As `ask` does: where the scenario's files cannot be written or read, or `reader` is not an IP
 /// address.
 #[when(expr = "a reader at {string} asks for a file")]
-async fn a_reader_at_asks_for_a_file(world: &mut Scene, reader: String) {
+async fn a_reader_at_asks_for_a_file(world: &mut Served, reader: String) {
     world.reader = reader;
     world.ask_for_a_file(1).await;
 }
@@ -287,7 +282,7 @@ async fn a_reader_at_asks_for_a_file(world: &mut Scene, reader: String) {
 /// was told of is neither an address nor a range, or the site's files have not been limited,
 /// which is what gives the reader an address.
 #[when(expr = "a reader asks for a file that is not there {int} times")]
-async fn a_reader_asks_for_a_file_that_is_not_there(world: &mut Scene, times: usize) {
+async fn a_reader_asks_for_a_file_that_is_not_there(world: &mut Served, times: usize) {
     world
         .ask("/assets/no-such-file.txt", times, None, |_| None)
         .await;
@@ -301,7 +296,7 @@ async fn a_reader_asks_for_a_file_that_is_not_there(world: &mut Scene, times: us
 /// was told of is neither an address nor a range, or the site's files have not been limited,
 /// which is what gives the reader an address.
 #[when(expr = "a reader asks for the page {int} times")]
-async fn a_reader_asks_for_the_page_times(world: &mut Scene, times: usize) {
+async fn a_reader_asks_for_the_page_times(world: &mut Served, times: usize) {
     world.ask("/a-page", times, None, |_| None).await;
 }
 
@@ -313,7 +308,7 @@ async fn a_reader_asks_for_the_page_times(world: &mut Scene, times: usize) {
 /// was told of is neither an address nor a range, or the site's files have not been limited,
 /// which is what gives the reader an address.
 #[when(expr = "the same reader asks for the page")]
-async fn the_same_reader_asks_for_the_page(world: &mut Scene) {
+async fn the_same_reader_asks_for_the_page(world: &mut Served) {
     world.ask("/a-page", 1, None, |_| None).await;
 }
 
@@ -324,7 +319,7 @@ async fn the_same_reader_asks_for_the_page(world: &mut Scene) {
 /// As `ask_through_the_proxy` does: where the site has not been told of a proxy, or the
 /// scenario's files cannot be written or read, or the proxy is neither an address nor a range.
 #[when(expr = "a reader at {string} asks for a file {int} times through the proxy")]
-async fn a_reader_at_asks_through_the_proxy(world: &mut Scene, reader: String, times: usize) {
+async fn a_reader_at_asks_through_the_proxy(world: &mut Served, reader: String, times: usize) {
     world.ask_through_the_proxy(&reader, times).await;
 }
 
@@ -336,7 +331,7 @@ async fn a_reader_at_asks_through_the_proxy(world: &mut Scene, reader: String, t
 /// As `ask_through_the_proxy` does: where the site has not been told of a proxy, or the
 /// scenario's files cannot be written or read, or the proxy is neither an address nor a range.
 #[given(expr = "a reader at {string} has asked for a file {int} times through the proxy")]
-async fn a_reader_at_has_asked_through_the_proxy(world: &mut Scene, reader: String, times: usize) {
+async fn a_reader_at_has_asked_through_the_proxy(world: &mut Served, reader: String, times: usize) {
     world.ask_through_the_proxy(&reader, times).await;
 }
 
@@ -347,7 +342,7 @@ async fn a_reader_at_has_asked_through_the_proxy(world: &mut Scene, reader: Stri
 /// As `ask_through_the_proxy` does: where the site has not been told of a proxy, or the
 /// scenario's files cannot be written or read, or the proxy is neither an address nor a range.
 #[when(expr = "a reader at {string} asks for a file through the proxy")]
-async fn a_reader_at_asks_once_through_the_proxy(world: &mut Scene, reader: String) {
+async fn a_reader_at_asks_once_through_the_proxy(world: &mut Served, reader: String) {
     world.ask_through_the_proxy(&reader, 1).await;
 }
 
@@ -361,7 +356,7 @@ async fn a_reader_at_asks_once_through_the_proxy(world: &mut Scene, reader: Stri
 #[when(
     expr = "something that is not the proxy asks for a file {int} times, naming another address each time"
 )]
-async fn something_that_is_not_the_proxy_asks(world: &mut Scene, times: usize) {
+async fn something_that_is_not_the_proxy_asks(world: &mut Served, times: usize) {
     world
         .ask("/assets/a-file.txt", times, Some("198.51.100.7"), |nth| {
             Some(format!("192.0.2.{}", 100 + nth))
@@ -377,7 +372,7 @@ async fn something_that_is_not_the_proxy_asks(world: &mut Scene, times: usize) {
 ///
 /// Where the last answer is not the file, or nothing has been asked for.
 #[then(expr = "the last answer is the file")]
-fn the_last_answer_is_the_file(world: &mut Scene) {
+fn the_last_answer_is_the_file(world: &mut Served) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::OK);
     assert_eq!(answer.body, "a file");
@@ -389,7 +384,7 @@ fn the_last_answer_is_the_file(world: &mut Scene) {
 ///
 /// Where the last answer is not the page, or nothing has been asked for.
 #[then(expr = "the last answer is the page")]
-fn the_last_answer_is_the_page(world: &mut Scene) {
+fn the_last_answer_is_the_page(world: &mut Served) {
     let answer = world.answer();
     assert_eq!(answer.status, StatusCode::OK);
     assert_eq!(answer.body, "<p>a page</p>");
@@ -401,7 +396,7 @@ fn the_last_answer_is_the_page(world: &mut Scene) {
 ///
 /// Where the answer's status is not 429, too many requests, or nothing has been asked for.
 #[then(expr = "the last answer is to wait")]
-fn the_last_answer_is_to_wait(world: &mut Scene) {
+fn the_last_answer_is_to_wait(world: &mut Served) {
     assert_eq!(world.answer().status, StatusCode::TOO_MANY_REQUESTS);
 }
 
@@ -411,7 +406,7 @@ fn the_last_answer_is_to_wait(world: &mut Scene) {
 ///
 /// Where the answer may be kept, or has no `Cache-Control` header, or nothing has been asked for.
 #[then(expr = "the answer is not to be kept by a cache")]
-fn the_answer_is_not_to_be_kept_by_a_cache(world: &mut Scene) {
+fn the_answer_is_not_to_be_kept_by_a_cache(world: &mut Served) {
     let kept = world.header(&CACHE_CONTROL);
     assert!(kept.contains("no-store"), "The answer may be kept: {kept}");
 }
@@ -423,7 +418,7 @@ fn the_answer_is_not_to_be_kept_by_a_cache(world: &mut Scene) {
 /// Where the answer has no `Retry-After` header, or it is not a number of seconds from 1 to 60,
 /// or nothing has been asked for.
 #[then(expr = "the answer says how long to wait")]
-fn the_answer_says_how_long_to_wait(world: &mut Scene) {
+fn the_answer_says_how_long_to_wait(world: &mut Served) {
     let wait: u64 = world
         .header(&RETRY_AFTER)
         .parse()
@@ -431,16 +426,22 @@ fn the_answer_says_how_long_to_wait(world: &mut Scene) {
     assert!((1..=60).contains(&wait), "Told to wait {wait} seconds.");
 }
 
-fn main() {
-    // On a runtime of tokio's, which what reads a file is: the router is the one the site
-    // serves, and it reads its files as the site does. Run to the end and say what happened,
-    // and fail when a step has no definition, since a scenario that quietly did nothing would
-    // read as one that passed.
-    tokio::runtime::Builder::new_current_thread()
-        .build()
-        .expect("a runtime")
-        .block_on(Scene::cucumber().fail_on_skipped().run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/assets.feature"
-        )));
+/// What the runner carries out of these steps: `assets.feature`, on a runtime of its own.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/assets.feature", |features, filter| {
+        // On a runtime of tokio's, which what reads a file is: the router is the one the site
+        // serves, and it reads its files as the site does. Run to the end and say what happened,
+        // and fail when a step has no definition, since a scenario that quietly did nothing would
+        // read as one that passed.
+        let writer = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("a runtime")
+            .block_on(
+                Served::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter),
+            );
+        !cucumber::writer::Stats::execution_has_failed(&writer)
+    })
 }

@@ -383,11 +383,10 @@ fn the_text_of_the_page_does_not_say(world: &mut Help, words: String) {
     assert!(!text.contains(&words), "{text}");
 }
 
-fn main() {
+/// What the runner carries out of these steps: `help_pages.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Help::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/help_pages.feature"
-    )));
+    crate::runner::Carried::of::<Help>("specs/web-units/help_pages.feature")
 }

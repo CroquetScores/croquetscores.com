@@ -7,10 +7,7 @@
 //! that 40 seconds pass without being waited for, and one scenario's seconds are not another's.
 //! Tokio counts the seconds itself here, as it will on the server, so the steps move its time
 //! and nothing more.
-// Not everything the clock offers is asked for here: the scenarios set what it reads, and no zone.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
+use crate::scenario_clock;
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -314,12 +311,11 @@ fn the_round_being_sent_did_not_finish(world: &mut Sending) {
     assert!(!happened.contains(&Happening::ARoundFinished));
 }
 
-fn main() {
+/// What the runner carries out of these steps: `email_queue_sending.feature`, by a world that needs
+/// no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed. Not on a runtime of
     // tokio's, since each scenario brings its own.
-    futures::executor::block_on(Sending::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/email_queue_sending.feature"
-    )));
+    crate::runner::Carried::of::<Sending>("specs/web-units/email_queue_sending.feature")
 }

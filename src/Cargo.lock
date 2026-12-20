@@ -601,6 +601,7 @@ dependencies = [
  "futures",
  "futures-util",
  "getrandom 0.4.4",
+ "globset",
  "hmac",
  "icu_decimal",
  "icu_locale",

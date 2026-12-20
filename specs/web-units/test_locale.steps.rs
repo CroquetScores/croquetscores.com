@@ -126,11 +126,10 @@ fn it_reads(world: &mut Marking, expected: String) {
     assert_eq!(world.marked.as_deref(), Some(expected.as_str()));
 }
 
-fn main() {
+/// What the runner carries out of these steps: `test_locale.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Marking::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/test_locale.feature"
-    )));
+    crate::runner::Carried::of::<Marking>("specs/web-units/test_locale.feature")
 }

@@ -2,12 +2,7 @@
 //! with what a run asked kept as a run keeps it, in a folder of the scenario's own, and the site's
 //! own routes asked of the site program cargo built. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
-#[path = "support/scenario_folders.rs"]
-#[allow(
-    dead_code,
-    reason = "each feature that includes it makes its folders one way or the other"
-)]
-mod scenario_folders;
+use crate::scenario_folders;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -226,23 +221,26 @@ fn is_among_them(world: &mut Routes, written: String) {
     assert!(world.listed.contains(&wanted), "{:#?}", world.listed);
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Each scenario's folder is
-    // taken away once it has run.
-    futures::executor::block_on(
-        Routes::cucumber()
-            .fail_on_skipped()
-            .after(|_, _, _, _, world| {
-                Box::pin(async move {
-                    if let Some(world) = world {
-                        let _ = fs::remove_dir_all(&world.folder);
-                    }
+/// What the runner carries out of these steps: `route_check.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/route_check.feature", |features, filter| {
+        // Run to the end and say what happened, and fail when a step has no definition, since a
+        // scenario that quietly did nothing would read as one that passed. Each scenario's folder
+        // is taken away once it has run.
+        let writer = futures::executor::block_on(
+            Routes::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .after(|_, _, _, _, world| {
+                    Box::pin(async move {
+                        if let Some(world) = world {
+                            let _ = fs::remove_dir_all(&world.folder);
+                        }
+                    })
                 })
-            })
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/web-units/route_check.feature"
-            )),
-    );
+                .filter_run(features, filter),
+        );
+        !cucumber::writer::Stats::execution_has_failed(&writer)
+    })
 }

@@ -2,12 +2,7 @@
 //! files are real ones, in a folder of the scenario's own, because what is asked is what the
 //! machine says of a file: its size and the time it was last changed. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#[path = "support/scenario_folders.rs"]
-#[allow(
-    dead_code,
-    reason = "each feature that includes it makes its folders one way or the other"
-)]
-mod scenario_folders;
+use crate::scenario_folders;
 
 use std::collections::{BTreeSet, HashMap};
 use std::fs::File;
@@ -357,23 +352,26 @@ fn it_has_a_different_name(world: &mut Names, file: String) {
     assert_ne!(world.last_name_of(&file), world.first_name_of(&file));
 }
 
-fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. A scenario's folder is
-    // taken away once it is over, whether it passed or not.
-    futures::executor::block_on(
-        Names::cucumber()
-            .fail_on_skipped()
-            .after(|_, _, _, _, world| {
-                Box::pin(async move {
-                    if let Some(folder) = world.and_then(|world| world.folder.take()) {
-                        let _ = std::fs::remove_dir_all(folder);
-                    }
+/// What the runner carries out of these steps: `asset_names.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/asset_names.feature", |features, filter| {
+        // Run to the end and say what happened, and fail when a step has no definition, since a
+        // scenario that quietly did nothing would read as one that passed. A scenario's folder is
+        // taken away once it is over, whether it passed or not.
+        let writer = futures::executor::block_on(
+            Names::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .after(|_, _, _, _, world| {
+                    Box::pin(async move {
+                        if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                            let _ = std::fs::remove_dir_all(folder);
+                        }
+                    })
                 })
-            })
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/web-units/asset_names.feature"
-            )),
-    );
+                .filter_run(features, filter),
+        );
+        !cucumber::writer::Stats::execution_has_failed(&writer)
+    })
 }

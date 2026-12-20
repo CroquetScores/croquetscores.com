@@ -108,11 +108,10 @@ fn it_is_let_through(world: &mut Requests) {
     assert!(!is_refused(world.described()));
 }
 
-fn main() {
+/// What the runner carries out of these steps: `cross_site.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Requests::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/cross_site.feature"
-    )));
+    crate::runner::Carried::of::<Requests>("specs/web-units/cross_site.feature")
 }

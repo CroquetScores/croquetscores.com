@@ -130,15 +130,10 @@ fn there_are_groups(world: &mut Countries, count: usize) {
     assert_eq!(world.groups().len(), count);
 }
 
-fn main() {
+/// What the runner carries out of these steps: `country_order.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(
-        Countries::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/web-units/country_order.feature"
-            )),
-    );
+    crate::runner::Carried::of::<Countries>("specs/web-units/country_order.feature")
 }

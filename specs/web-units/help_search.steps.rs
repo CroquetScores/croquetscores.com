@@ -20,7 +20,7 @@ type Asked = Arc<Mutex<Vec<(String, String, String)>>>;
 
 /// The question a scenario asked, what the index found and was asked, and what was answered.
 #[derive(Debug, Default, World)]
-struct Asking {
+struct HelpAsked {
     reads: String,
     question: Option<String>,
     /// What the index finds in each language, whatever it is asked.
@@ -33,7 +33,7 @@ struct Asking {
     request: Option<(Method, String)>,
 }
 
-impl Asking {
+impl HelpAsked {
     /// The answers to the question.
     ///
     /// # Panics
@@ -77,36 +77,36 @@ fn snippet_of(said: &str) -> String {
 }
 
 #[given(expr = "the reader reads {string}")]
-fn the_reader_reads(world: &mut Asking, tag: String) {
+fn the_reader_reads(world: &mut HelpAsked, tag: String) {
     world.reads = tag;
 }
 
 #[given(expr = "the reader's question {string}")]
-fn the_readers_question(world: &mut Asking, question: String) {
+fn the_readers_question(world: &mut HelpAsked, question: String) {
     world.question = Some(question);
 }
 
 #[given("no question")]
-fn no_question(world: &mut Asking) {
+fn no_question(world: &mut HelpAsked) {
     world.question = None;
 }
 
 #[given(expr = "a question of {int} characters")]
-fn a_question_of(world: &mut Asking, length: usize) {
+fn a_question_of(world: &mut HelpAsked, length: usize) {
     world.question = Some("a".repeat(length));
 }
 
 #[given(expr = "a question of {int} characters each written in two bytes")]
-fn a_question_of_two_byte_characters(world: &mut Asking, length: usize) {
+fn a_question_of_two_byte_characters(world: &mut HelpAsked, length: usize) {
     world.question = Some("é".repeat(length));
 }
 
 #[given(expr = "a question of {int} characters with spaces around it")]
-fn a_question_with_spaces(world: &mut Asking, length: usize) {
+fn a_question_with_spaces(world: &mut HelpAsked, length: usize) {
     world.question = Some(format!("  {}  ", "a".repeat(length)));
 }
 
-fn found(world: &mut Asking, tag: String, name: String, title: String, snippet: &str) {
+fn found(world: &mut HelpAsked, tag: String, name: String, title: String, snippet: &str) {
     world.finds.entry(tag).or_default().push(HelpSearchResult {
         name,
         title,
@@ -116,7 +116,7 @@ fn found(world: &mut Asking, tag: String, name: String, title: String, snippet: 
 }
 
 #[given(expr = "the {string} help finds the page {string} titled {string}")]
-fn the_help_finds_the_page(world: &mut Asking, tag: String, name: String, title: String) {
+fn the_help_finds_the_page(world: &mut HelpAsked, tag: String, name: String, title: String) {
     found(world, tag, name, title, "");
 }
 
@@ -125,7 +125,7 @@ fn the_help_finds_the_page(world: &mut Asking, tag: String, name: String, title:
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the {string} help finds the page {string} saying {string}")]
-fn the_help_finds_the_page_saying(world: &mut Asking, tag: String, name: String, said: String) {
+fn the_help_finds_the_page_saying(world: &mut HelpAsked, tag: String, name: String, said: String) {
     found(world, tag, name, "A page".to_owned(), &said);
 }
 
@@ -135,7 +135,7 @@ fn the_help_finds_the_page_saying(world: &mut Asking, tag: String, name: String,
 ///
 /// Where what was asked cannot be noted, or answering fails, which the index here never does.
 #[when("the question is answered")]
-async fn the_question_is_answered(world: &mut Asking) {
+async fn the_question_is_answered(world: &mut HelpAsked) {
     let finds = world.finds.clone();
     let asked = Arc::clone(&world.asked);
     let answered = answer_help_question(
@@ -168,7 +168,7 @@ async fn the_question_is_answered(world: &mut Asking) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the question is refused with {string}")]
-fn the_question_is_refused_with(world: &mut Asking, code: String) {
+fn the_question_is_refused_with(world: &mut HelpAsked, code: String) {
     match world.answered.as_ref().expect("No question was answered.") {
         Ok(_) => panic!("The question was answered."),
         Err(refused) => assert_eq!(refused.code(), code),
@@ -181,7 +181,7 @@ fn the_question_is_refused_with(world: &mut Asking, code: String) {
 ///
 /// Where the question was refused, or no question has been answered.
 #[then("the question is answered")]
-fn the_question_is_answered_with_something(world: &mut Asking) {
+fn the_question_is_answered_with_something(world: &mut HelpAsked) {
     let _ = world.answers();
 }
 
@@ -196,7 +196,7 @@ fn the_question_is_answered_with_something(world: &mut Asking) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the {string} help was searched by the rules {string}")]
-fn the_help_was_searched_by(world: &mut Asking, tag: String, rules: String) {
+fn the_help_was_searched_by(world: &mut HelpAsked, tag: String, rules: String) {
     let asked = world.asked_of(&tag);
     assert!(!asked.is_empty(), "The {tag} help was not searched.");
     assert!(asked.iter().all(|(_, by, _)| *by == rules), "{asked:?}");
@@ -212,7 +212,7 @@ fn the_help_was_searched_by(world: &mut Asking, tag: String, rules: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the {string} help was not searched")]
-fn the_help_was_not_searched(world: &mut Asking, tag: String) {
+fn the_help_was_not_searched(world: &mut HelpAsked, tag: String) {
     assert_eq!(world.asked_of(&tag), Vec::new());
 }
 
@@ -226,7 +226,7 @@ fn the_help_was_not_searched(world: &mut Asking, tag: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the {string} help was searched once")]
-fn the_help_was_searched_once(world: &mut Asking, tag: String) {
+fn the_help_was_searched_once(world: &mut HelpAsked, tag: String) {
     assert_eq!(world.asked_of(&tag).len(), 1);
 }
 
@@ -240,7 +240,7 @@ fn the_help_was_searched_once(world: &mut Asking, tag: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the {string} help was searched for {string}")]
-fn the_help_was_searched_for(world: &mut Asking, tag: String, searched: String) {
+fn the_help_was_searched_for(world: &mut HelpAsked, tag: String, searched: String) {
     let quoted = format!("'{searched}'");
     let asked = world.asked_of(&tag);
     assert!(
@@ -255,7 +255,7 @@ fn the_help_was_searched_for(world: &mut Asking, tag: String, searched: String) 
 ///
 /// Where there are answers, or the question was refused, or no question has been answered.
 #[then("there are no answers")]
-fn there_are_no_answers(world: &mut Asking) {
+fn there_are_no_answers(world: &mut HelpAsked) {
     assert_eq!(world.answers(), &[]);
 }
 
@@ -270,7 +270,7 @@ fn there_are_no_answers(world: &mut Asking) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the first answer is titled {string}")]
-fn the_first_answer_is_titled(world: &mut Asking, title: String) {
+fn the_first_answer_is_titled(world: &mut HelpAsked, title: String) {
     assert_eq!(world.first().title, title);
 }
 
@@ -285,7 +285,7 @@ fn the_first_answer_is_titled(world: &mut Asking, title: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the first answer leads to {string}")]
-fn the_first_answer_leads_to(world: &mut Asking, address: String) {
+fn the_first_answer_leads_to(world: &mut HelpAsked, address: String) {
     assert_eq!(world.first().url, address);
 }
 
@@ -300,7 +300,7 @@ fn the_first_answer_leads_to(world: &mut Asking, address: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the first answer says {string}")]
-fn the_first_answer_says(world: &mut Asking, said: String) {
+fn the_first_answer_says(world: &mut HelpAsked, said: String) {
     assert_eq!(world.first().snippet, said);
 }
 
@@ -318,12 +318,12 @@ fn sent(questions: &[&str]) -> String {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[when(expr = "the form sends the question {string}")]
-fn the_form_sends_the_question(world: &mut Asking, question: String) {
+fn the_form_sends_the_question(world: &mut HelpAsked, question: String) {
     world.read = Some(question_asked(Some(&sent(&[&question]))));
 }
 
 #[when("the form sends no question")]
-fn the_form_sends_no_question(world: &mut Asking) {
+fn the_form_sends_no_question(world: &mut HelpAsked) {
     world.read = Some(question_asked(Some("page=2")));
 }
 
@@ -332,7 +332,7 @@ fn the_form_sends_no_question(world: &mut Asking) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[when(expr = "the form sends the questions {string} and {string}")]
-fn the_form_sends_the_questions(world: &mut Asking, first: String, second: String) {
+fn the_form_sends_the_questions(world: &mut HelpAsked, first: String, second: String) {
     world.read = Some(question_asked(Some(&sent(&[&first, &second]))));
 }
 
@@ -341,7 +341,7 @@ fn the_form_sends_the_questions(world: &mut Asking, first: String, second: Strin
 /// # Panics
 ///
 /// Where nothing has been sent by the form.
-fn read(world: &Asking) -> &str {
+fn read(world: &HelpAsked) -> &str {
     world
         .read
         .as_deref()
@@ -358,7 +358,7 @@ fn read(world: &Asking) -> &str {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the question read is {string}")]
-fn the_question_read_is(world: &mut Asking, question: String) {
+fn the_question_read_is(world: &mut HelpAsked, question: String) {
     assert_eq!(read(world), question);
 }
 
@@ -368,58 +368,58 @@ fn the_question_read_is(world: &mut Asking, question: String) {
 ///
 /// Where a question was read, or nothing has been sent by the form.
 #[then("no question is read")]
-fn no_question_is_read(world: &mut Asking) {
+fn no_question_is_read(world: &mut HelpAsked) {
     assert_eq!(read(world), "");
 }
 
-fn requested(world: &mut Asking, method: Method, address: &str) {
+fn requested(world: &mut HelpAsked, method: Method, address: &str) {
     world.request = Some((method, address.to_owned()));
 }
 
 #[given("a question to the API")]
-fn a_question_to_the_api(world: &mut Asking) {
+fn a_question_to_the_api(world: &mut HelpAsked) {
     requested(world, Method::POST, "/api/site/help/search");
 }
 
 #[given("a question by the form")]
-fn a_question_by_the_form(world: &mut Asking) {
+fn a_question_by_the_form(world: &mut HelpAsked) {
     requested(world, Method::GET, "/help?question=player");
 }
 
 #[given("a question by the form, at the help with a slash after")]
-fn a_question_after_a_slash(world: &mut Asking) {
+fn a_question_after_a_slash(world: &mut HelpAsked) {
     requested(world, Method::GET, "/help/?question=player");
 }
 
 // A slash written as a code is a slash to the route, which reads the name decoded, so that this is
 // the first page as /help/ is.
 #[given("a question by the form, at the help with slashes written as codes after")]
-fn a_question_after_coded_slashes(world: &mut Asking) {
+fn a_question_after_coded_slashes(world: &mut HelpAsked) {
     requested(world, Method::GET, "/help/%2F%2f/?question=player");
 }
 
 #[given("a question by the form, asked for its headers only")]
-fn a_question_for_its_headers(world: &mut Asking) {
+fn a_question_for_its_headers(world: &mut HelpAsked) {
     requested(world, Method::HEAD, "/help?question=player");
 }
 
 #[given("the help opened")]
-fn the_help_opened(world: &mut Asking) {
+fn the_help_opened(world: &mut HelpAsked) {
     requested(world, Method::GET, "/help");
 }
 
 #[given("the help opened with an empty question")]
-fn the_help_opened_with_an_empty_question(world: &mut Asking) {
+fn the_help_opened_with_an_empty_question(world: &mut HelpAsked) {
     requested(world, Method::GET, "/help?question=+");
 }
 
 #[given("a page beneath the help opened with a question")]
-fn a_page_beneath_the_help(world: &mut Asking) {
+fn a_page_beneath_the_help(world: &mut HelpAsked) {
     requested(world, Method::GET, "/help/readers?question=x");
 }
 
 #[given("the API's address read")]
-fn the_apis_address_read(world: &mut Asking) {
+fn the_apis_address_read(world: &mut HelpAsked) {
     requested(world, Method::GET, "/api/site/help/search");
 }
 
@@ -428,7 +428,7 @@ fn the_apis_address_read(world: &mut Asking) {
 /// # Panics
 ///
 /// Where the scenario has made no request.
-fn asks(world: &Asking) -> bool {
+fn asks(world: &HelpAsked) -> bool {
     let (method, address) = world.request.as_ref().expect("No request was made.");
     let (path, query) = match address.split_once('?') {
         Some((path, query)) => (path, Some(query)),
@@ -443,7 +443,7 @@ fn asks(world: &Asking) -> bool {
 ///
 /// Where the request asks no question, or the scenario has made no request.
 #[then("the request asks a question")]
-fn the_request_asks_a_question(world: &mut Asking) {
+fn the_request_asks_a_question(world: &mut HelpAsked) {
     assert!(asks(world));
 }
 
@@ -453,20 +453,26 @@ fn the_request_asks_a_question(world: &mut Asking) {
 ///
 /// Where the request asks a question, or the scenario has made no request.
 #[then("the request asks no question")]
-fn the_request_asks_no_question(world: &mut Asking) {
+fn the_request_asks_no_question(world: &mut HelpAsked) {
     assert!(!asks(world));
 }
 
-fn main() {
-    // On a runtime of tokio's, as the site answers a question. Run to the end and say what
-    // happened, and fail when a step has no definition, since a scenario that quietly did nothing
-    // would read as one that passed.
-    tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .expect("a runtime")
-        .block_on(Asking::cucumber().fail_on_skipped().run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/help_search.feature"
-        )));
+/// What the runner carries out of these steps: `help_search.feature`, on a runtime of its own.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/help_search.feature", |features, filter| {
+        // On a runtime of tokio's, as the site answers a question. Run to the end and say what
+        // happened, and fail when a step has no definition, since a scenario that quietly did
+        // nothing would read as one that passed.
+        let writer = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("a runtime")
+            .block_on(
+                HelpAsked::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter),
+            );
+        !cucumber::writer::Stats::execution_has_failed(&writer)
+    })
 }

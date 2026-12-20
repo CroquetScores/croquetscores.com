@@ -5,23 +5,8 @@
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features. The handlers are this
 //! feature's, since what they do, write a note, needs the application's unit of work.
-#[path = "support/application.rs"]
-mod application;
-// The files of the steps beneath are included under names those steps never use themselves,
-// since the check that nothing beneath names the web tier (layers.feature) counts every module a
-// runner of the web tier's has as the web tier's, wherever its file is, and the steps beneath say
-// `crate::database` and `crate::examples` of their own.
-#[path = "../application/support/examples.rs"]
-#[allow(dead_code)]
-mod example_requests;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
-// The server's clock, which the application's harness gives the application, under the name the
-// harness knows it by. Nothing in this feature sets it.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
+use crate::application;
+use crate::example_requests;
 
 use std::borrow::Cow;
 use std::sync::{Arc, Mutex};
@@ -408,7 +393,8 @@ fn it_starts_at(world: &mut Server, start: i64) {
     world.range().start = Some(start);
 }
 
-// Sending and asking -------------------------------------------------------------------------------
+// Sending and asking
+// -------------------------------------------------------------------------------
 
 /// Sends the example command, over the default range, to the mediator the routes have.
 ///
@@ -473,7 +459,8 @@ async fn the_example_query_is_asked_for_the_range(world: &mut Server) {
     world.answer = world.settled(outcome);
 }
 
-// The routes -----------------------------------------------------------------------------------------
+// The routes
+// -----------------------------------------------------------------------------------------
 
 // The example routes reach the mediator the way any route does, as the state of the router they
 // were mounted on, rather than being handed the application's. A command they send says when it
@@ -549,7 +536,8 @@ async fn the_example_route_is_requested(world: &mut Server) {
     ));
 }
 
-// The events -----------------------------------------------------------------------------------------
+// The events
+// -----------------------------------------------------------------------------------------
 
 #[given(expr = "a stream nobody has written to")]
 fn a_stream_nobody_has_written_to(world: &mut Server) {
@@ -620,7 +608,8 @@ async fn the_stream_is_read_back(world: &mut Server) {
     world.read_back = world.settled(outcome);
 }
 
-// What came of it ----------------------------------------------------------------------------------
+// What came of it
+// ----------------------------------------------------------------------------------
 
 /// Checks that `note` was written, and that nothing failed.
 ///
@@ -779,28 +768,28 @@ fn the_first_event_the_projection_was_given(world: &mut Server, called: String) 
     );
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = Server::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(built) = world.and_then(|world| world.built.take()) {
-                    built.discard().await;
-                }
-            })
+/// What the runner carries out of these steps: `server.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/server.feature", |features, filter| {
+        crate::on_tokio(async move {
+            // Run to the end and say what happened, and fail when a step has no definition, since a
+            // scenario that quietly did nothing would read as one that passed. Four at a time, each
+            // in its own database, which is dropped once its scenario is over, whether it passed or
+            // not.
+            let writer = Server::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .max_concurrent_scenarios(4)
+                .after(|_, _, _, _, world| {
+                    Box::pin(async move {
+                        if let Some(built) = world.and_then(|world| world.built.take()) {
+                            built.discard().await;
+                        }
+                    })
+                })
+                .filter_run(features, filter)
+                .await;
+            !cucumber::writer::Stats::execution_has_failed(&writer)
         })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/server.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+    })
 }

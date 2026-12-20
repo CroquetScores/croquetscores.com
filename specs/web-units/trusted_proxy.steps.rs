@@ -118,11 +118,10 @@ fn what_it_says_names_the_setting(world: &mut Starting) {
     );
 }
 
-fn main() {
+/// What the runner carries out of these steps: `trusted_proxy.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Starting::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/trusted_proxy.feature"
-    )));
+    crate::runner::Carried::of::<Starting>("specs/web-units/trusted_proxy.feature")
 }

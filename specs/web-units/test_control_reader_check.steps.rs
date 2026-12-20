@@ -8,17 +8,7 @@
 //!
 //! The site is asked in process, as `test_control.steps.rs` asks it, so that no socket is opened,
 //! and built as the site runs, since the stand-in is what it is built with.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-// The files of the steps beneath are included under names those steps never use themselves, as
-// test_control.steps.rs includes them (layers.feature).
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
+use crate::application;
 
 use std::sync::Arc;
 
@@ -576,28 +566,32 @@ fn no_token_is_kept(world: &mut ReaderCheckSite) {
     assert_eq!(world.stand_in().tokens(), Vec::<String>::new());
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = ReaderCheckSite::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(built) = world.and_then(|world| world.built.take()) {
-                    built.discard().await;
-                }
+/// What the runner carries out of these steps: `test_control_reader_check.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/test_control_reader_check.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, which is dropped once its scenario is over,
+                // whether it passed or not.
+                let writer = ReaderCheckSite::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(built) = world.and_then(|world| world.built.take()) {
+                                built.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/test_control_reader_check.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

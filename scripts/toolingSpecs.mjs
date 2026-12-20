@@ -23,4 +23,4 @@ export const isToolingFeature = (fromRoot) =>
 // leave out: run it with cargo, one target at a time, as AI.md §6 says, and not
 // with npm test, which is every feature there is.
 export const howToRunSiteFeatures =
-  "Run each with cargo in src/, as AI.md §6 says: cargo test --locked --test <its target>, or for one of specs/domain, specs/infrastructure or specs/web, cargo test --locked --test domain, --test infrastructure or --test web, or for one of specs/application, --test application or --test application_over_postgres, whichever carries it out, then -- --input <the feature file>";
+  "Run each with cargo in src/, as AI.md §6 says: for one of specs/domain, specs/infrastructure, specs/web-units or specs/web, cargo test --locked --test domain, --test infrastructure, --test web_units or --test web, or for one of specs/application, --test application or --test application_over_postgres, whichever carries it out, then -- --input <the feature file>";

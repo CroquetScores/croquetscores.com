@@ -8,23 +8,8 @@
 //! and makes again is that database's. What the scenario starts from is made through the control,
 //! so that it is kept and projected as the site keeps and projects it. A page is opened in a
 //! browser, on the scenario's site served on a socket of its own.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-#[path = "support/browser.rs"]
-#[allow(dead_code)]
-mod browser;
-// The files of the steps beneath are included under names those steps never use themselves,
-// since the check that nothing beneath names the web tier (layers.feature) counts every module a
-// runner of the web tier's has as the web tier's, wherever its file is.
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
-// The server's clock, which the application's harness gives the application, under the name the
-// harness knows it by. Nothing in this feature sets it.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
+use crate::application;
+use crate::browser;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -731,36 +716,37 @@ async fn the_header_names_the_tournament(world: &mut Rebuilding, name: String) {
     assert_eq!(named.trim(), name);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each with a
-    // database and a site of its own, and its browser's context, which are closed and dropped once
-    // its scenario is over, whether it passed or not.
-    let writer = Rebuilding::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(world) = world {
-                    if let Some(browsing) = world.browsing.take() {
-                        browsing.close().await;
-                    }
-                    if let Some(built) = world.built.take() {
-                        built.discard().await;
-                    }
-                }
+/// What the runner carries out of these steps: `rebuilding_read_models.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/rebuilding_read_models.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each with a database and a site of its own, and its browser's context,
+                // which are closed and dropped once its scenario is over, whether it passed or not.
+                let writer = Rebuilding::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(world) = world {
+                                if let Some(browsing) = world.browsing.take() {
+                                    browsing.close().await;
+                                }
+                                if let Some(built) = world.built.take() {
+                                    built.discard().await;
+                                }
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/rebuilding_read_models.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    // Stopped whatever the run said, for the reason in support/browser.rs.
-    browser::stop().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

@@ -7,23 +7,9 @@
 //! The example routes are those of `errors.feature`, and the example requests and the example
 //! range are the application's own examples, so that "the example command" means here what it
 //! means in the mediator's features. What the site sends is kept by the harness's stand-in sender.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-// Under names the steps beneath never use themselves, as errors.steps.rs includes them, since the
-// check that nothing beneath names the web tier (layers.feature) counts every module a runner of
-// the web tier's has as the web tier's.
-#[path = "../application/support/examples.rs"]
-#[allow(dead_code)]
-mod example_requests;
-#[path = "support/example_routes.rs"]
-mod example_routes;
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
+use crate::application;
+use crate::example_requests;
+use crate::example_routes;
 
 use std::sync::{Arc, LazyLock};
 
@@ -287,7 +273,8 @@ async fn emails_can_be_sent_again(world: &mut ErrorReports) {
     world.built().emails_fail(false);
 }
 
-// The example routes -------------------------------------------------------------------------------
+// The example routes
+// -------------------------------------------------------------------------------
 
 /// Mounts the example page, which fails as the server's own failures do.
 ///
@@ -427,7 +414,8 @@ fn it_ends_at(world: &mut ErrorReports, end: i64) {
     world.range().end = Some(end);
 }
 
-// Asking -------------------------------------------------------------------------------------------
+// Asking
+// -------------------------------------------------------------------------------------------
 
 /// Asks the site for the example page.
 ///
@@ -492,7 +480,8 @@ async fn the_range_is_sent(world: &mut ErrorReports) {
     world.ask(sending(method, address, range)).await;
 }
 
-// What was sent ------------------------------------------------------------------------------------
+// What was sent
+// ------------------------------------------------------------------------------------
 
 /// Checks that the site sent something to `address`.
 ///
@@ -704,28 +693,31 @@ async fn the_log_says(world: &mut ErrorReports, message: String, times: usize) {
     assert_eq!(saying, times, "The log has {logged:?}");
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = ErrorReports::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(built) = world.and_then(|world| world.built.take()) {
-                    built.discard().await;
-                }
+/// What the runner carries out of these steps: `error_report.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/error_report.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, which is dropped once its scenario is over,
+                // whether it passed or not.
+                let writer = ErrorReports::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(built) = world.and_then(|world| world.built.take()) {
+                                built.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/error_report.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

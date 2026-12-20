@@ -2,12 +2,7 @@
 //! `src/crates/web/src/languages` as they are on disk, and the help beside them in `docs/help`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
-#[path = "support/help_folders.rs"]
-#[allow(
-    dead_code,
-    reason = "the languages' steps read the help's folders their own way, and use only its root"
-)]
-mod help_folders;
+use crate::help_folders;
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -135,15 +130,10 @@ fn the_help_is_written_in_the_languages_the_site_is(_: &mut Languages) {
     assert_eq!(help_folders(), language_files());
 }
 
-fn main() {
+/// What the runner carries out of these steps: `languages.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(
-        Languages::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/web-units/languages.feature"
-            )),
-    );
+    crate::runner::Carried::of::<Languages>("specs/web-units/languages.feature")
 }

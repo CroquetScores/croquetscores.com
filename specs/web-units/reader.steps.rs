@@ -1,8 +1,7 @@
 //! The steps of `reader.feature`, carried out against `src/crates/web/src/reader.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-#[path = "support/reader.rs"]
-mod reader;
+use crate::scenario_reader;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -27,7 +26,7 @@ use croquetscores_web::reader::{
 use cucumber::{World, given, then, when};
 use tower::ServiceExt;
 
-use reader::{ReaderTheScenariosSet, signed_in as signed_in_cookies, somebody};
+use scenario_reader::{ReaderTheScenariosSet, signed_in as signed_in_cookies, somebody};
 
 /// What the way of telling that says something back says, as a renewed session would.
 const SAID_BACK: &str = "session=renewed";
@@ -519,11 +518,9 @@ fn the_failure_handed_on_is(world: &mut Asking, code: String) {
     assert_eq!(refused.code(), code);
 }
 
-fn main() {
+/// What the runner carries out of these steps: `reader.feature`, by a world that needs no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Asking::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/reader.feature"
-    )));
+    crate::runner::Carried::of::<Asking>("specs/web-units/reader.feature")
 }

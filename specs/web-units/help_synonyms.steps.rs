@@ -3,6 +3,7 @@
 //! `src/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `docs/help`. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
+use crate::help_folders;
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
@@ -10,14 +11,11 @@ use croquetscores_web::help_synonyms::{ExpandedQuestion, expand_question, help_s
 use cucumber::{World, given, then, when};
 use regex::Regex;
 
-#[path = "support/help_folders.rs"]
-mod help_folders;
-
 use help_folders::{help_folders, tag_of};
 
 /// The question a scenario asked, the synonyms it gave, and what the question was expanded to.
 #[derive(Debug, Default, World)]
-struct Asking {
+struct SynonymsAsked {
     asked: Option<String>,
     synonyms: Vec<(String, String)>,
     question: Option<String>,
@@ -26,7 +24,7 @@ struct Asking {
     with_a_list: BTreeSet<String>,
 }
 
-impl Asking {
+impl SynonymsAsked {
     /// The question asked.
     ///
     /// # Panics
@@ -47,17 +45,17 @@ impl Asking {
 }
 
 #[given(expr = "the help language {string}")]
-fn the_help_language(world: &mut Asking, name: String) {
+fn the_help_language(world: &mut SynonymsAsked, name: String) {
     world.asked = Some(name);
 }
 
 #[given(expr = "the synonym {string} for {string}")]
-fn the_synonym_for(world: &mut Asking, first: String, second: String) {
+fn the_synonym_for(world: &mut SynonymsAsked, first: String, second: String) {
     world.synonyms.push((first, second));
 }
 
 #[given(expr = "the question {string}")]
-fn the_question(world: &mut Asking, question: String) {
+fn the_question(world: &mut SynonymsAsked, question: String) {
     world.question = Some(question);
 }
 
@@ -67,7 +65,7 @@ fn the_question(world: &mut Asking, question: String) {
 ///
 /// Where no question was asked.
 #[when(expr = "the question is expanded")]
-fn the_question_is_expanded(world: &mut Asking) {
+fn the_question_is_expanded(world: &mut SynonymsAsked) {
     let synonyms: Vec<(&str, &str)> = world
         .synonyms
         .iter()
@@ -86,7 +84,7 @@ fn the_question_is_expanded(world: &mut Asking) {
 /// Where no language was asked for, or it is not the folder of a language, as `tag_of` says, or
 /// it has no list of synonyms, or no question was asked.
 #[when(expr = "the question is expanded by the list kept for the language")]
-fn the_question_is_expanded_by_the_list_kept_for_the_language(world: &mut Asking) {
+fn the_question_is_expanded_by_the_list_kept_for_the_language(world: &mut SynonymsAsked) {
     let name = world.asked.as_deref().expect("No language was asked for.");
     let kept = help_synonyms_of(&tag_of(name))
         .unwrap_or_else(|| panic!("{name} has no list of synonyms."));
@@ -103,7 +101,7 @@ fn the_question_is_expanded_by_the_list_kept_for_the_language(world: &mut Asking
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the words searched for include {string}")]
-fn the_words_searched_for_include(world: &mut Asking, searched: String) {
+fn the_words_searched_for_include(world: &mut SynonymsAsked, searched: String) {
     let words = &world.expanded().words;
     assert!(
         words.contains(&searched),
@@ -122,7 +120,7 @@ fn the_words_searched_for_include(world: &mut Asking, searched: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the words searched for do not include {string}")]
-fn the_words_searched_for_do_not_include(world: &mut Asking, searched: String) {
+fn the_words_searched_for_do_not_include(world: &mut SynonymsAsked, searched: String) {
     let words = &world.expanded().words;
     assert!(
         !words.contains(&searched),
@@ -138,7 +136,7 @@ fn the_words_searched_for_do_not_include(world: &mut Asking, searched: String) {
 /// Where there are words to search for, or the query is not empty, or no question has been
 /// expanded.
 #[then(expr = "there are no words to search for")]
-fn there_are_no_words_to_search_for(world: &mut Asking) {
+fn there_are_no_words_to_search_for(world: &mut SynonymsAsked) {
     assert_eq!(world.expanded().words, Vec::<String>::new());
     assert_eq!(world.expanded().query, "");
 }
@@ -159,7 +157,7 @@ static ACCEPTED: LazyLock<Regex> = LazyLock::new(|| {
 ///
 /// Where what is sent holds anything else, or no question has been expanded.
 #[then(expr = "the question is accepted")]
-fn the_question_is_accepted(world: &mut Asking) {
+fn the_question_is_accepted(world: &mut SynonymsAsked) {
     let query = &world.expanded().query;
     assert!(ACCEPTED.is_match(query), "{query} is not accepted.");
 }
@@ -171,7 +169,7 @@ fn the_question_is_accepted(world: &mut Asking) {
 /// Where `docs/help`, or an entry in it, cannot be read, or a folder is not named in Unicode, as
 /// `help_folders` says.
 #[given(expr = "the folders of the help")]
-fn the_folders_of_the_help(world: &mut Asking) {
+fn the_folders_of_the_help(world: &mut SynonymsAsked) {
     world.folders = help_folders();
 }
 
@@ -181,7 +179,7 @@ fn the_folders_of_the_help(world: &mut Asking) {
 ///
 /// Where a folder is not that of a language, as `tag_of` says.
 #[when(expr = "the synonyms of each are looked for")]
-fn the_synonyms_of_each_are_looked_for(world: &mut Asking) {
+fn the_synonyms_of_each_are_looked_for(world: &mut SynonymsAsked) {
     world.with_a_list = world
         .folders
         .iter()
@@ -196,18 +194,17 @@ fn the_synonyms_of_each_are_looked_for(world: &mut Asking) {
 ///
 /// Where no folder was looked at, or a folder has no list.
 #[then(expr = "every folder has a list of synonyms")]
-fn every_folder_has_a_list_of_synonyms(world: &mut Asking) {
+fn every_folder_has_a_list_of_synonyms(world: &mut SynonymsAsked) {
     assert!(!world.folders.is_empty(), "No folder was looked at.");
     for folder in &world.folders {
         assert!(world.with_a_list.contains(folder), "{folder} has no list.");
     }
 }
 
-fn main() {
+/// What the runner carries out of these steps: `help_synonyms.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Asking::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/help_synonyms.feature"
-    )));
+    crate::runner::Carried::of::<SynonymsAsked>("specs/web-units/help_synonyms.feature")
 }

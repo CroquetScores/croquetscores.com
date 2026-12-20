@@ -1,6 +1,6 @@
 //! What the features about searching the help share: the folders of the help, and the tag of the
-//! language each is written in. A steps file brings this in with `#[path]`, as a language's steps
-//! bring in `catalogue.rs`, and keeps its own steps, since each feature has a World of its own.
+//! language each is written in. The runner brings this in once for every steps file that uses it,
+//! and each keeps its own steps, since each feature has a World of its own.
 use std::fs;
 use std::path::{Path, PathBuf};
 
