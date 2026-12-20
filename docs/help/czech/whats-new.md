@@ -1,5 +1,31 @@
 # Co je nového
 
+## Vydáno 2026-12-20
+
+- **Letošní turnaje jsou z každé stránky na jedno klepnutí.** Odkaz **Turnaje** mezi odkazy za **Domů** vede na letošní turnaje. Na telefonu je také v připnuté liště, mezi domečkem a tlačítkem menu, takže turnaj, který je ještě daleko nebo dávno skončil, už není až dole na domovské stránce.
+
+- **Poznámka nebo komentář, jejichž řádek začíná dvěma čísly tahů, se zobrazí.** Řádek jako „1. 1. Sam roquets Alex“ způsobil, že se celá poznámka nezobrazila. Nyní se zobrazí tak, jak byl napsán.
+
+- **[Prohlášení o ochraně soukromí](privacy.md) mluví k hráčům stejně jako k držitelům účtů.** Má tři části: pro držitele účtů, pro každého, kdo hrál v turnaji, a pro každého čtenáře. Každá říká, co se uchovává, kdo to může vidět a jak to nechat opravit nebo odstranit. Hráč nyní může požádat o odstranění svého jména.
+
+- **Bezpečnostní problém webu lze nahlásit soukromě.** Bezpečnostní soubor webu na adrese `/.well-known/security.txt` říká jak, tak jak to ti, kdo takové problémy nacházejí, očekávají.
+
+### Pro vývojáře aplikací
+
+- **Turnaj lze najít podle jeho adresy,** na `/api/v1/tournaments/at/{year}/{sport}/{slug}`, jedním požadavkem, místo procházení celého roku. Čtení turnaje také uvádí `usualMaximumHoops` a `countsTowardsWorldRankings` jeho sportu, ze kterých vychází formulář webu při zakládání nové soutěže.
+
+- **Turnaj lze změnit** pomocí [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Přijímá pole, která přijímá založení turnaje, a jen ta, která se mají změnit. Přejmenovaný turnaj si ponechá svou adresu.
+
+- **Hry soutěže říkají, zda lze změnit jejich hráče,** jako `playersChangeable`, organizátorovi nebo zapisovateli, který je smí opravovat, takže aplikace předem ví, zda bude oprava jmenující jiné hráče odmítnuta.
+
+- **Na [Co smí klíč](api/get-endpoints.md#permissions) se odpovídá i přihlášenému,** pokud není poslán žádný klíč, takže aplikace, která pracuje s vlastním přihlášením čtenáře, se může zeptat, zda smí zadávat výsledky.
+
+- **Přihlášený, který neposílá klíč, se počítá podle svého účtu,** s limitem požadavku bez klíče, a ne podle své adresy, takže lidé přihlášení do jedné aplikace z jedné adresy mají každý svůj vlastní limit.
+
+- **Adresa IPv6 se počítá podle své sítě,** tedy podle prvních 64 bitů, pro limit požadavku bez klíče. Adresa IPv4 se počítá celá, jako dosud.
+
+- **Nové heslo vyřadí klíče API účtu.** Nastavení hesla z odkazu, který přijde při zapomenutém hesle, nebo jeho změna po přihlášení zruší každý klíč, který účet má. Stránka nebo e-mail, které následují, to sdělí, a klíče zůstanou v seznamu účtu, označené jako zrušené.
+
 ## Vydáno 2026-12-18
 
 - **Název turnaje se posouvá pryč spolu se stránkou.** Je na pruhu pod zelenou lištou připnutou nahoře okna, spolu s podtitulem turnaje, a ne v liště, takže dlouhý název už nezabírá dva nebo tři řádky každé obrazovky. Lišta nese název webu, hledání, menu a váš účet a na každé stránce je jednou řádkou. Stránky hledání a hráčů mají své názvy na pruhu také.

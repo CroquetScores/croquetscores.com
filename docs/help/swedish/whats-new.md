@@ -1,5 +1,31 @@
 # Nytt
 
+## Släppt 2026-12-20
+
+- **Årets turneringar är ett tryck bort från varje sida.** **Turneringar**, bland länkarna efter **Hem**, leder till årets turneringar. På en telefon finns den också i den fasta raden, mellan huset och menyknappen, så att en turnering som ligger långt fram eller är sedan länge avslutad inte längre ligger långt ner på startsidan.
+
+- **En anteckning eller kommentar där en rad börjar med två slagnummer visas.** En rad som "1. 1. Sam roquets Alex" hindrade hela anteckningen från att visas. Nu visas den som den skrevs.
+
+- **[Integritetspolicyn](privacy.md) talar till spelare lika väl som till kontoinnehavare.** Den har tre delar: för kontoinnehavare, för alla som har spelat i en turnering och för alla läsare. Varje del säger vad som sparas, vem som kan se det och hur du får det rättat eller borttaget. En spelare kan nu be att få sitt namn borttaget.
+
+- **Ett säkerhetsproblem med webbplatsen kan rapporteras privat.** Webbplatsens säkerhetsfil, på `/.well-known/security.txt`, säger hur, som de som hittar sådana problem förväntar sig.
+
+### För apputvecklare
+
+- **En turnering kan hittas via sin adress,** på `/api/v1/tournaments/at/{year}/{sport}/{slug}`, med en enda förfrågan, i stället för att bläddra igenom dess år. När en turnering läses anger den också `usualMaximumHoops` och `countsTowardsWorldRankings` för sin sport, som webbplatsens eget formulär börjar en ny tävling från.
+
+- **En turnering kan ändras,** med [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Den tar de fält som att skapa en turnering tar, och bara de som ska ändras. En turnering som byter namn behåller sin adress.
+
+- **En tävlings partier säger om deras spelare kan ändras,** som `playersChangeable`, till en arrangör eller resultatförare som får rätta dem, så att en app vet i förväg om en rättelse som anger andra spelare kommer att avvisas.
+
+- **[Vad en nyckel får göra](api/get-endpoints.md#permissions) besvaras även för den som är inloggad,** när ingen nyckel skickas, så att en app som använder läsarens egen inloggning kan fråga om hen får föra in resultat.
+
+- **Den som är inloggad och inte skickar någon nyckel räknas efter sitt konto,** med kvoten för en förfrågan utan nyckel, och inte efter sin adress, så att personer som är inloggade i en app från samma adress har var sin kvot.
+
+- **En IPv6-adress räknas efter sitt nätverk,** de första 64 bitarna, för kvoten för en förfrågan utan nyckel. En IPv4-adress räknas hel, som förut.
+
+- **Ett nytt lösenord gör att ett kontos API-nycklar slutar fungera.** Om ett lösenord sätts från länken som ett glömt lösenord skickar, eller ändras medan du är inloggad, återkallas alla kontots nycklar. Sidan eller e-postmeddelandet som följer säger det, och nycklarna står kvar i kontots lista, markerade som återkallade.
+
 ## Släppt 2026-12-18
 
 - **Ett turneringsnamn rullar bort med sidan.** Det står på en remsa under den gröna raden som sitter fast överst i fönstret, med turneringens undertitel, i stället för i raden, så ett långt namn tar inte längre två eller tre rader av varje skärm. Raden visar webbplatsens namn, sökningen, menyn och ditt konto, och är en rad på varje sida. Sökningens och spelarnas sidor har sina namn på remsan också.

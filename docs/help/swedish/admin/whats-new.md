@@ -1,5 +1,29 @@
 # Nytt för arrangörer
 
+## Släppt 2026-12-20
+
+### Ditt konto
+
+- **Ett nytt lösenord gör att dina API-nycklar slutar fungera.** Om du sätter ett lösenord från länken som ett glömt lösenord skickar, eller ändrar det på din profil, återkallas alla API-nycklar på ditt konto, så en app som du har gett en nyckel behöver få en ny. Sidan eller e-postmeddelandet som följer säger det, och nycklarna står kvar i din lista, markerade som återkallade.
+
+- **[Integritetspolicyn](../privacy.md) säger vem som ser ditt namn:** de andra arrangörerna av dina turneringar, de rankingansvariga för deras sport och webbplatsens administratörer, och alla, på en kommentar du skriver.
+
+### Vad allmänheten ser
+
+- **Årets turneringar är ett tryck bort från varje sida,** med **Turneringar** bland länkarna, och på en telefon i den fasta raden bredvid huset.
+
+- **En anteckning eller kommentar där en rad börjar med två slagnummer visas.** En rad som "1. 1. Sam roquets Alex" hindrade hela anteckningen från att visas. Nu visas den som den skrevs.
+
+- **[Integritetspolicyn](../privacy.md) talar även till spelare,** och säger vad som sparas om dem och vem som ser det, och hur en spelare kan be att få sitt namn borttaget.
+
+### Appar
+
+- **En app kan hitta en turnering via dess adress och ändra dess uppgifter.** `GET .../tournaments/at/{year}/{sport}/{slug}` svarar med turneringen på den adressen, och [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) ändrar bara de fält som skickas, så att en turnering som skapats under ett namn kan byta namn och behålla sin adress.
+
+- **En app som använder din egen inloggning kan fråga vad du får göra** i en turnering, och det den läser räknas mot ditt konto i stället för att delas med alla på samma adress.
+
+- **En tävlings partier säger till en arrangör eller resultatförare om spelarna kan ändras,** som `playersChangeable`, så att en app vet i förväg om en rättelse kommer att avvisas.
+
 ## Släppt 2026-12-18
 
 ### Turneringen

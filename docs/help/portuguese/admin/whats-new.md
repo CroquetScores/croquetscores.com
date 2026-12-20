@@ -1,5 +1,29 @@
 # Novidades para organizadores de torneios
 
+## Lançado em 2026-12-20
+
+### Sua conta
+
+- **Uma nova senha faz suas chaves de API pararem de funcionar.** Se você definir uma pelo link que uma senha esquecida envia, ou alterá-la no seu perfil, todas as chaves de API da sua conta são revogadas, então um aplicativo a que você deu uma chave precisa receber uma nova. A página ou o e-mail que vem em seguida diz isso, e as chaves continuam na sua lista, marcadas como revogadas.
+
+- **A [declaração de privacidade](../privacy.md) diz quem vê seu nome:** os outros organizadores dos seus torneios, os responsáveis pelo ranking mundial do esporte deles e os administradores do site, e todos, num comentário que você escreve.
+
+### O que o público vê
+
+- **Os torneios deste ano estão a um toque de qualquer página,** por **Torneios** entre os links, e no celular na barra fixada ao lado do ícone de casa.
+
+- **Uma nota ou um comentário com uma linha que começa com dois números de jogada é mostrado.** Uma linha como "1. 1. Sam roquets Alex" impedia que a nota inteira fosse mostrada. Agora ela é mostrada como foi escrita.
+
+- **A [declaração de privacidade](../privacy.md) também fala com os jogadores,** dizendo o que é guardado sobre eles e quem vê, e como um jogador pode pedir que seu nome seja retirado.
+
+### Aplicativos
+
+- **Um aplicativo pode encontrar um torneio pelo seu endereço e alterar os detalhes dele.** `GET .../tournaments/at/{year}/{sport}/{slug}` responde com o torneio nesse endereço, e [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) altera só os campos enviados, para que um torneio criado com um nome possa ser renomeado e manter seu endereço.
+
+- **Um aplicativo que funciona com o seu próprio login pode perguntar o que você pode fazer** em um torneio, e as leituras dele contam na sua conta em vez de serem divididas com todos no mesmo endereço.
+
+- **Os jogos de uma competição dizem a um organizador ou anotador se os jogadores podem ser trocados,** como `playersChangeable`, para que um aplicativo saiba antes se uma correção será recusada.
+
 ## Lançado em 2026-12-18
 
 ### O torneio

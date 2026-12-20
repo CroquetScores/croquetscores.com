@@ -1,5 +1,31 @@
 # Was ist neu
 
+## Veröffentlicht am 20.12.2026
+
+- **Die Turniere dieses Jahres sind von jeder Seite aus einen Klick entfernt.** **Turniere**, unter den Links nach **Startseite**, führt zu den Turnieren dieses Jahres. Auf dem Handy steht es auch in der festgepinnten Leiste, zwischen dem Haus und der Menü-Schaltfläche, sodass ein Turnier, das noch weit entfernt oder längst vorbei ist, nicht mehr weit unten auf der Startseite liegt.
+
+- **Eine Notiz oder ein Kommentar, deren Zeile mit zwei Zugnummern beginnt, wird angezeigt.** Eine Zeile wie „1. 1. Sam roquets Alex“ verhinderte, dass die ganze Notiz angezeigt wurde. Sie wird jetzt so angezeigt, wie sie geschrieben wurde.
+
+- **Die [Datenschutzerklärung](privacy.md) richtet sich an Spieler ebenso wie an Kontoinhaber.** Sie hat drei Teile: für Kontoinhaber, für alle, die in einem Turnier gespielt haben, und für alle Leser. Jeder Teil sagt, was gespeichert wird, wer es sehen kann und wie man es berichtigen oder entfernen lassen kann. Ein Spieler kann jetzt verlangen, dass sein Name entfernt wird.
+
+- **Ein Sicherheitsproblem der Website kann vertraulich gemeldet werden.** Die Sicherheitsdatei der Website unter `/.well-known/security.txt` sagt wie, so wie es Finder solcher Probleme erwarten.
+
+### Für App-Entwickler
+
+- **Ein Turnier kann über seine Adresse gefunden werden,** unter `/api/v1/tournaments/at/{year}/{sport}/{slug}`, mit einer Anfrage, statt durch sein ganzes Jahr zu blättern. Das Lesen eines Turniers nennt außerdem `usualMaximumHoops` und `countsTowardsWorldRankings` seiner Sportart, mit denen das Formular der Website einen neuen Wettbewerb beginnt.
+
+- **Ein Turnier kann geändert werden,** mit [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Es nimmt die Felder, die das Anlegen eines Turniers nimmt, und nur die, die sich ändern sollen. Ein umbenanntes Turnier behält seine Adresse.
+
+- **Die Spiele eines Wettbewerbs sagen, ob ihre Spieler geändert werden können,** als `playersChangeable`, einem Verantwortlichen oder Ergebniserfasser, der sie berichtigen darf, sodass eine App vorher weiß, ob eine Berichtigung mit anderen Spielern abgelehnt wird.
+
+- **[Was ein Schlüssel darf](api/get-endpoints.md#permissions) wird auch für Angemeldete beantwortet,** wenn kein Schlüssel gesendet wird, sodass eine App, die mit der eigenen Anmeldung eines Lesers arbeitet, fragen kann, ob er Ergebnisse eintragen darf.
+
+- **Wer angemeldet ist und keinen Schlüssel sendet, wird nach seinem Konto gezählt,** mit dem Kontingent einer Anfrage ohne Schlüssel, und nicht nach seiner Adresse, sodass Personen, die von einer Adresse aus in einer App angemeldet sind, jeweils ihr eigenes Kontingent haben.
+
+- **Eine IPv6-Adresse wird nach ihrem Netz gezählt,** ihren ersten 64 Bits, für das Kontingent einer Anfrage ohne Schlüssel. Eine IPv4-Adresse wird wie bisher ganz gezählt.
+
+- **Ein neues Passwort setzt die API-Schlüssel eines Kontos außer Kraft.** Wird eines über den Link gesetzt, den ein vergessenes Passwort schickt, oder angemeldet geändert, wird jeder Schlüssel des Kontos widerrufen. Die Seite oder die E-Mail danach sagt es, und die Schlüssel bleiben in der Liste des Kontos, als widerrufen markiert.
+
 ## Veröffentlicht am 18.12.2026
 
 - **Der Name eines Turniers scrollt mit der Seite weg.** Er steht auf einem Streifen unter der grünen Leiste, die oben am Fenster festgepinnt ist, zusammen mit dem Untertitel des Turniers, statt in der Leiste selbst, sodass ein langer Name nicht mehr zwei oder drei Zeilen jedes Bildschirms belegt. Die Leiste enthält den Namen der Website, die Suche, das Menü und Ihr Konto und ist auf jeder Seite eine Zeile hoch. Auf den Seiten der Suche und der Spieler steht der Name ebenfalls auf dem Streifen.

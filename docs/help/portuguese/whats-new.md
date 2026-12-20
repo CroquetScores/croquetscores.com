@@ -1,5 +1,31 @@
 # Novidades
 
+## Lançado em 2026-12-20
+
+- **Os torneios deste ano estão a um toque de qualquer página.** **Torneios**, entre os links depois de **Início**, leva aos torneios deste ano. No celular, também está na barra fixada, entre o ícone de casa e o botão do menu, para que um torneio ainda distante ou terminado há muito tempo não fique mais lá embaixo na página inicial.
+
+- **Uma nota ou um comentário com uma linha que começa com dois números de jogada é mostrado.** Uma linha como "1. 1. Sam roquets Alex" impedia que a nota inteira fosse mostrada. Agora ela é mostrada como foi escrita.
+
+- **A [declaração de privacidade](privacy.md) fala com os jogadores tanto quanto com os titulares de conta.** Ela tem três partes: para titulares de conta, para quem já jogou em um torneio e para todo leitor. Cada uma diz o que é guardado, quem pode ver e como pedir que seja corrigido ou retirado. Um jogador agora pode pedir que seu nome seja retirado.
+
+- **Um problema de segurança do site pode ser comunicado em particular.** O arquivo de segurança do site, em `/.well-known/security.txt`, diz como, como esperam aqueles que encontram esses problemas.
+
+### Para desenvolvedores de aplicativos
+
+- **Um torneio pode ser encontrado pelo seu endereço,** em `/api/v1/tournaments/at/{year}/{sport}/{slug}`, com uma só requisição, em vez de percorrer o ano dele. A leitura de um torneio também diz `usualMaximumHoops` e `countsTowardsWorldRankings` do seu esporte, a partir dos quais o próprio formulário do site começa uma nova competição.
+
+- **Um torneio pode ser alterado,** com [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Ele aceita os campos que criar um torneio aceita, e só os que vão mudar. Um torneio renomeado mantém seu endereço.
+
+- **Os jogos de uma competição dizem se seus jogadores podem ser trocados,** como `playersChangeable`, a um organizador ou anotador que pode corrigi-los, para que um aplicativo saiba antes se uma correção que nomeia outros jogadores será recusada.
+
+- **[O que uma chave pode fazer](api/get-endpoints.md#permissions) é respondido para quem está conectado,** quando nenhuma chave é enviada, para que um aplicativo que funciona com o login do próprio leitor possa perguntar se ele pode lançar resultados.
+
+- **Quem está conectado e não envia chave é contado pela sua conta,** com o limite de uma requisição sem chave, e não pelo seu endereço, para que pessoas conectadas a um aplicativo a partir de um mesmo endereço tenham cada uma o seu limite.
+
+- **Um endereço IPv6 é contado pela sua rede,** seus primeiros 64 bits, para o limite de uma requisição sem chave. Um endereço IPv4 é contado inteiro, como antes.
+
+- **Uma nova senha faz as chaves de API de uma conta pararem de funcionar.** Definir uma pelo link que uma senha esquecida envia, ou alterá-la estando conectado, revoga todas as chaves da conta. A página ou o e-mail que vem em seguida diz isso, e as chaves continuam na lista da conta, marcadas como revogadas.
+
 ## Lançado em 2026-12-18
 
 - **O nome de um torneio desliza com a página.** Fica numa faixa por baixo da barra verde fixada no topo da janela, com o subtítulo do torneio, e não na barra, de modo que um nome longo deixa de ocupar duas ou três linhas em cada ecrã. A barra tem o nome do site, a pesquisa, o menu e a sua conta, e é uma só linha em todas as páginas. As páginas da pesquisa e dos jogadores também têm os seus nomes na faixa.

@@ -1,5 +1,31 @@
 # Hva som er nytt
 
+## Utgitt 2026-12-20
+
+- **Årets turneringer er ett trykk unna fra hver side.** **Turneringer**, blant lenkene etter **Hjem**, fører til årets turneringer. På en telefon er den også i den festede linjen, mellom hjem-symbolet og menyknappen, slik at en turnering som er langt fram i tid eller for lengst ferdig, ikke lenger ligger langt nede på forsiden.
+
+- **Et notat eller en kommentar der en linje begynner med to turnummer, vises.** En linje som "1. 1. Sam roquets Alex" hindret hele notatet i å vises. Nå vises den slik den ble skrevet.
+
+- **[Personvernerklæringen](privacy.md) snakker til spillere like mye som til kontoinnehavere.** Den har tre deler: for kontoinnehavere, for alle som har spilt i en turnering, og for alle lesere. Hver del sier hva som lagres, hvem som kan se det, og hvordan du får det rettet eller fjernet. En spiller kan nå be om å få navnet sitt fjernet.
+
+- **Et sikkerhetsproblem med nettstedet kan meldes privat.** Nettstedets sikkerhetsfil, på `/.well-known/security.txt`, sier hvordan, slik de som finner slike problemer, forventer.
+
+### For apputviklere
+
+- **En turnering kan finnes ut fra adressen sin,** på `/api/v1/tournaments/at/{year}/{sport}/{slug}`, i én forespørsel, i stedet for å bla gjennom året den er i. Når en turnering leses, sier den også `usualMaximumHoops` og `countsTowardsWorldRankings` for idretten sin, som nettstedets eget skjema starter en ny konkurranse fra.
+
+- **En turnering kan endres,** med [`PATCH /api/v1/tournaments/{id}`](api/post-endpoints.md#change-tournament). Den tar feltene som det å opprette en turnering tar, og bare de som skal endres. En turnering som får nytt navn, beholder adressen sin.
+
+- **En konkurranses partier sier om spillerne deres kan endres,** som `playersChangeable`, til en leder eller poengfører som kan rette dem, slik at en app vet på forhånd om en retting som nevner andre spillere, blir avvist.
+
+- **[Hva en nøkkel får gjøre](api/get-endpoints.md#permissions) besvares også for den som er logget inn,** når ingen nøkkel sendes, slik at en app som bruker leserens egen innlogging, kan spørre om de får føre inn resultater.
+
+- **Den som er logget inn og ikke sender noen nøkkel, telles etter kontoen sin,** med kvoten for en forespørsel uten nøkkel, og ikke etter adressen sin, slik at folk som er logget inn i én app fra én adresse, har hver sin kvote.
+
+- **En IPv6-adresse telles etter nettverket sitt,** de første 64 bitene, for kvoten for en forespørsel uten nøkkel. En IPv4-adresse telles hel, som før.
+
+- **Et nytt passord stopper en kontos API-nøkler.** Når et passord settes fra lenken et glemt passord sender, eller endres mens du er logget inn, trekkes alle kontoens nøkler tilbake. Siden eller e-posten som følger, sier det, og nøklene blir stående i kontoens liste, merket som tilbakekalt.
+
 ## Utgitt 2026-12-18
 
 - **Navnet på en turnering ruller bort med siden.** Det står på en stripe under den grønne linjen som er festet øverst i vinduet, sammen med turneringens undertittel, og ikke i linjen, slik at et langt navn ikke lenger tar to eller tre linjer på hver skjerm. Linjen har nettstedets navn, søket, menyen og kontoen din, og er én rad på alle sider. Sidene for søket og for en spiller har også navnene sine på stripen.

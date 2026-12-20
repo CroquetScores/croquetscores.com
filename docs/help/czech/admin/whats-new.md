@@ -1,5 +1,29 @@
 # Novinky pro organizátory turnajů
 
+## Vydáno 2026-12-20
+
+### Váš účet
+
+- **Nové heslo vyřadí vaše klíče API.** Nastavíte-li heslo z odkazu, který přijde při zapomenutém hesle, nebo ho změníte ve svém profilu, zruší se každý klíč API vašeho účtu, takže aplikace, které jste klíč dali, musí dostat nový. Stránka nebo e-mail, které následují, to sdělí, a klíče zůstanou ve vašem seznamu, označené jako zrušené.
+
+- **[Prohlášení o ochraně soukromí](../privacy.md) říká, kdo vidí vaše jméno:** ostatní organizátoři vašich turnajů, správci světového žebříčku jejich sportu a administrátoři webu, a u komentáře, který napíšete, všichni.
+
+### Co vidí veřejnost
+
+- **Letošní turnaje jsou z každé stránky na jedno klepnutí,** odkazem **Turnaje** mezi odkazy, a na telefonu v připnuté liště vedle domečku.
+
+- **Poznámka nebo komentář, jejichž řádek začíná dvěma čísly tahů, se zobrazí.** Řádek jako „1. 1. Sam roquets Alex“ způsobil, že se celá poznámka nezobrazila. Nyní se zobrazí tak, jak byl napsán.
+
+- **[Prohlášení o ochraně soukromí](../privacy.md) mluví i k hráčům:** říká, co se o nich uchovává a kdo to vidí, a jak může hráč požádat o odstranění svého jména.
+
+### Aplikace
+
+- **Aplikace může najít turnaj podle jeho adresy a změnit jeho údaje.** `GET .../tournaments/at/{year}/{sport}/{slug}` odpoví turnajem na té adrese a [`PATCH .../tournaments/{id}`](../api/post-endpoints.md#change-tournament) změní jen poslaná pole, takže turnaj založený pod jedním jménem lze přejmenovat a adresa mu zůstane.
+
+- **Aplikace, která pracuje s vaším vlastním přihlášením, se může zeptat, co smíte** v turnaji dělat, a její čtení se počítá vašemu účtu, místo aby se dělilo se všemi na její adrese.
+
+- **Hry soutěže říkají organizátorovi nebo zapisovateli, zda lze změnit jejich hráče,** jako `playersChangeable`, takže aplikace předem ví, zda bude oprava odmítnuta.
+
 ## Vydáno 2026-12-18
 
 ### Turnaj
