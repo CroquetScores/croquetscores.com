@@ -4,27 +4,9 @@
 //!
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features.
-// Not everything the harness offers is asked for here: no projection, and no database read back.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-// The files of the steps beneath are included under names those steps never use themselves,
-// since the check that nothing beneath names the web tier (layers.feature) counts every module a
-// runner of the web tier's has as the web tier's, wherever its file is, and the steps beneath say
-// `crate::database` and `crate::examples` of their own.
-#[path = "../application/support/examples.rs"]
-#[allow(dead_code)]
-mod example_requests;
-#[path = "support/example_routes.rs"]
-mod example_routes;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
-// The server's clock, which the application's harness gives the application, under the name the
-// harness knows it by. Nothing in this feature sets it.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
+use crate::application;
+use crate::example_requests;
+use crate::example_routes;
 
 use std::sync::{Arc, LazyLock};
 
@@ -353,7 +335,8 @@ fn it_ends_at(world: &mut Errors, end: i64) {
     world.range().end = Some(end);
 }
 
-// The routes -----------------------------------------------------------------------------------------
+// The routes
+// -----------------------------------------------------------------------------------------
 
 /// Mounts the example API route, which sends the example command for the range it is given.
 ///
@@ -855,28 +838,28 @@ fn a_warning_is_logged(world: &mut Errors) {
     );
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = Errors::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(built) = world.and_then(|world| world.built.take()) {
-                    built.discard().await;
-                }
-            })
+/// What the runner carries out of these steps: `errors.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/errors.feature", |features, filter| {
+        crate::on_tokio(async move {
+            // Run to the end and say what happened, and fail when a step has no definition, since a
+            // scenario that quietly did nothing would read as one that passed. Four at a time, each
+            // in its own database, which is dropped once its scenario is over, whether it passed or
+            // not.
+            let writer = Errors::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .max_concurrent_scenarios(4)
+                .after(|_, _, _, _, world| {
+                    Box::pin(async move {
+                        if let Some(built) = world.and_then(|world| world.built.take()) {
+                            built.discard().await;
+                        }
+                    })
+                })
+                .filter_run(features, filter)
+                .await;
+            !cucumber::writer::Stats::execution_has_failed(&writer)
         })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/errors.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+    })
 }

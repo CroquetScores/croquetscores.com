@@ -123,17 +123,17 @@ jobs:
       # The shard's targets, from what cargo says the workspace has, so that a feature added to a
       # crate's Cargo.toml is run without this being told of it. One to a line, for the steps
       # below to read. Not web, the runner of specs/web, which is one target for all of its
-      # features and is sharded by them in the web job below, and not application_over_postgres or
-      # infrastructure, which every shard runs a share of.
+      # features and is sharded by them in the web job below, and not application_over_postgres,
+      # infrastructure or web_units, which every shard runs a share of. So few are left that a
+      # shard may be given none.
       - env:
           SHARD: ${{ matrix.shard }}
         run: |
           cargo metadata --no-deps --format-version 1 --locked \
-            | jq -r '.packages[].targets[] | select(.kind == ["test"] and .name != "web" and .name != "application_over_postgres" and .name != "infrastructure") | .name' \
+            | jq -r '.packages[].targets[] | select(.kind == ["test"] and .name != "web" and .name != "application_over_postgres" and .name != "infrastructure" and .name != "web_units") | .name' \
             | LC_ALL=C sort \
             | awk -v shard="$SHARD" '(NR - 1) % 8 == shard - 1' > shard-tests.txt
           wc -l < shard-tests.txt
-          test -s shard-tests.txt
         working-directory: src
 
       # playwright-rs's driver and the Chromium it drives, kept between runs as SETUP.md §8.2
@@ -163,20 +163,20 @@ jobs:
       # the driver that installs it.
       - run: |
           mapfile -t tests < shard-tests.txt
-          cargo test --locked --no-run --test=application_over_postgres --test=infrastructure "${tests[@]/#/--test=}"
+          cargo test --locked --no-run --test=application_over_postgres --test=infrastructure --test=web_units "${tests[@]/#/--test=}"
         working-directory: src
 
       # Chromium with the driver's own command, and the libraries it wants from the system, as
       # SETUP.md §8.2 installs it, rather than with npm's Playwright, whose version is not tied
       # to the crate's. The driver's folder is named for its version and Node's, so it is found
-      # rather than written out, and there is only ever one. A shard given none of the web
-      # crate's features has built no driver and opens no browser, so it installs none.
+      # rather than written out, and there is only ever one. Every shard runs a share of the
+      # website's runner, so every shard has built one, and one that has not cannot open a page.
       - run: |
           shopt -s nullglob
           drivers=(~/.cache/playwright-rust/*/playwright-*/)
           if (( ${#drivers[@]} == 0 )); then
-            echo "No driver was built, so no browser is wanted."
-            exit 0
+            echo "No Playwright driver was built, so no browser can be installed."
+            exit 1
           fi
           driver=${drivers[0]}
           # The runner's lists of Microsoft's packages are dropped first: the libraries come from
@@ -211,8 +211,19 @@ jobs:
         working-directory: src
 
       - if: ${{ !cancelled() }}
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: cargo test --locked --test web_units -- --shard "$SHARD/8"
+        working-directory: src
+
+      # Not run where the shard was given no targets: cargo told no target runs every one.
+      - if: ${{ !cancelled() }}
         run: |
           mapfile -t tests < shard-tests.txt
+          if (( ${#tests[@]} == 0 )); then
+            echo "This shard was given no targets of its own."
+            exit 0
+          fi
           cargo test --locked "${tests[@]/#/--test=}"
         working-directory: src
 

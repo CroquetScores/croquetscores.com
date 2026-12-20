@@ -7,20 +7,9 @@
 //! what it means in the mediator's features. Its handler is this feature's, since what it keeps is
 //! when each command it was given was asked for.
 //! Not everything the harness offers is asked for here: no projection, and no database read back.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-// The files of the steps beneath are included under names those steps never use themselves, as
-// server.steps.rs says, since the check that nothing beneath names the web tier (layers.feature)
-// counts every module a runner of the web tier's has as the web tier's, wherever its file is.
-#[path = "../application/support/examples.rs"]
-#[allow(dead_code)]
-mod example_requests;
-#[path = "support/clock.rs"]
-mod scenario_clock;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
+use crate::application;
+use crate::example_requests;
+use crate::scenario_clock;
 
 use std::sync::{Arc, Mutex};
 
@@ -244,7 +233,8 @@ fn the_clock_moves_on_when_handled(world: &mut Stamping) {
     world.moves_on = true;
 }
 
-// The routes -----------------------------------------------------------------------------------------
+// The routes
+// -----------------------------------------------------------------------------------------
 
 // The example routes reach the mediator the way any route does, as the state of the router they
 // were mounted on, and take the moment the request arrived the way any route does too.
@@ -298,7 +288,8 @@ async fn the_example_route_is_requested(world: &mut Stamping) {
         .push(format!("{status}: {}", String::from_utf8_lossy(&body)));
 }
 
-// What came of it ----------------------------------------------------------------------------------
+// What came of it
+// ----------------------------------------------------------------------------------
 
 /// Checks the example command was handled once, and was asked for at `moment`.
 ///
@@ -344,28 +335,31 @@ fn that_example_command_was_asked_for_at(world: &mut Stamping, which: String, mo
     assert_eq!(asked, &moment);
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = Stamping::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(built) = world.and_then(|world| world.built.take()) {
-                    built.discard().await;
-                }
+/// What the runner carries out of these steps: `requested_at.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/requested_at.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, which is dropped once its scenario is over,
+                // whether it passed or not.
+                let writer = Stamping::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(built) = world.and_then(|world| world.built.take()) {
+                                built.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/requested_at.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

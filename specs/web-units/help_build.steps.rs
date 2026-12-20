@@ -3,12 +3,7 @@
 //! What was built is read as the site reads it, by `help_library.rs` and `help_pages_to_search.rs`,
 //! so that a page written where the site does not look fails here. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
-#[path = "support/scenario_folders.rs"]
-#[allow(
-    dead_code,
-    reason = "each feature that includes it makes its folders one way or the other"
-)]
-mod scenario_folders;
+use crate::scenario_folders;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -23,13 +18,13 @@ use scenario_folders::an_empty_folder_of_its_own;
 /// The help of the scenario's own, as it is written and as it was built.
 #[derive(Debug, World)]
 #[world(init = Self::new)]
-struct Help {
+struct Building {
     folder: PathBuf,
     /// What the last build said: how many languages it built, or why it built none.
     outcome: Option<Result<usize, HelpNotBuilt>>,
 }
 
-impl Help {
+impl Building {
     fn new() -> Self {
         let folder = an_empty_folder_of_its_own("help-build");
         fs::create_dir_all(folder.join("docs").join("help")).expect("the help's folder");
@@ -99,7 +94,12 @@ fn picture_of(language: &str) -> Vec<u8> {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the help has the {string} page {string} called {string}")]
-fn the_help_has_the_page_called(help: &mut Help, language: String, file: String, title: String) {
+fn the_help_has_the_page_called(
+    help: &mut Building,
+    language: String,
+    file: String,
+    title: String,
+) {
     help.write(&language, &file, &called(&title));
 }
 
@@ -109,7 +109,7 @@ fn the_help_has_the_page_called(help: &mut Help, language: String, file: String,
 )]
 #[given(expr = "the help has the {string} page {string} released on {string}")]
 fn the_help_has_the_page_released_on(
-    help: &mut Help,
+    help: &mut Building,
     language: String,
     file: String,
     date: String,
@@ -126,7 +126,12 @@ fn the_help_has_the_page_released_on(
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the help has the {string} page {string} saying {string}")]
-fn the_help_has_the_page_saying(help: &mut Help, language: String, file: String, words: String) {
+fn the_help_has_the_page_saying(
+    help: &mut Building,
+    language: String,
+    file: String,
+    words: String,
+) {
     help.write(&language, &file, words.as_bytes());
 }
 
@@ -136,7 +141,7 @@ fn the_help_has_the_page_saying(help: &mut Help, language: String, file: String,
 )]
 #[given(expr = "the help has the {string} page {string} linking to {string}")]
 fn the_help_has_the_page_linking_to(
-    help: &mut Help,
+    help: &mut Building,
     language: String,
     file: String,
     target: String,
@@ -153,7 +158,12 @@ fn the_help_has_the_page_linking_to(
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the help has the {string} page {string} showing {string}")]
-fn the_help_has_the_page_showing(help: &mut Help, language: String, file: String, picture: String) {
+fn the_help_has_the_page_showing(
+    help: &mut Building,
+    language: String,
+    file: String,
+    picture: String,
+) {
     help.write(
         &language,
         &file,
@@ -166,7 +176,7 @@ fn the_help_has_the_page_showing(help: &mut Help, language: String, file: String
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the help has the {string} picture {string}")]
-fn the_help_has_the_picture(help: &mut Help, language: String, file: String) {
+fn the_help_has_the_picture(help: &mut Building, language: String, file: String) {
     help.write(&language, &file, &picture_of(&language));
 }
 
@@ -180,7 +190,7 @@ fn the_help_has_the_picture(help: &mut Help, language: String, file: String) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(expr = "the {string} page {string} also says {string}")]
-fn the_page_also_says(help: &mut Help, language: String, file: String, words: String) {
+fn the_page_also_says(help: &mut Building, language: String, file: String, words: String) {
     let path = help.source().join(language).join(file);
     let mut written = fs::read_to_string(&path).expect("the page was written");
     written.push('\n');
@@ -200,7 +210,7 @@ fn the_page_also_says(help: &mut Help, language: String, file: String, words: St
 )]
 #[given(expr = "the help was built with the {string} page {string} called {string}")]
 fn the_help_was_built_with_the_page_called(
-    help: &mut Help,
+    help: &mut Building,
     language: String,
     file: String,
     title: String,
@@ -213,14 +223,14 @@ fn the_help_was_built_with_the_page_called(
 }
 
 #[given(expr = "the {string} page {string} is taken out of the help")]
-fn the_page_is_taken_out_of_the_help(help: &mut Help, language: String, file: String) {
+fn the_page_is_taken_out_of_the_help(help: &mut Building, language: String, file: String) {
     fs::remove_file(help.source().join(language).join(file)).expect("the page was there");
 }
 
 // Building it -----------------------------------------------------------------------------------
 
 #[when(expr = "the help is built")]
-fn the_help_is_built(help: &mut Help) {
+fn the_help_is_built(help: &mut Building) {
     help.build();
 }
 
@@ -232,7 +242,7 @@ fn the_help_is_built(help: &mut Help) {
 ///
 /// Where it failed, or the help was not built.
 #[then(expr = "the build works")]
-fn the_build_works(help: &mut Help) {
+fn the_build_works(help: &mut Building) {
     match help.outcome.as_ref().expect("The help was not built.") {
         Ok(_) => {}
         Err(failure) => panic!("The build failed: {failure}"),
@@ -245,7 +255,7 @@ fn the_build_works(help: &mut Help) {
 ///
 /// Where it worked, or the help was not built.
 #[then(expr = "the build fails")]
-fn the_build_fails(help: &mut Help) {
+fn the_build_fails(help: &mut Building) {
     let outcome = help.outcome.as_ref().expect("The help was not built.");
     assert!(outcome.is_err(), "The build worked: {outcome:?}");
 }
@@ -260,7 +270,7 @@ fn the_build_fails(help: &mut Help) {
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(expr = "the build fails saying {string}")]
-fn the_build_fails_saying(help: &mut Help, problem: String) {
+fn the_build_fails_saying(help: &mut Building, problem: String) {
     // Cucumber leaves a quotation mark written in a step escaped.
     let problem = problem.replace("\\\"", "\"");
     let problems = help.problems();
@@ -274,7 +284,7 @@ fn the_build_fails_saying(help: &mut Help, problem: String) {
 /// Where the site reads no such page, or one called something else.
 #[then(expr = "the built help has the {string} page {string} called {string}")]
 async fn the_built_help_has_the_page_called(
-    help: &mut Help,
+    help: &mut Building,
     tag: String,
     name: String,
     title: String,
@@ -292,7 +302,7 @@ async fn the_built_help_has_the_page_called(
 ///
 /// Where it reads one.
 #[then(expr = "the built help has no {string} page {string}")]
-async fn the_built_help_has_no_page(help: &mut Help, tag: String, name: String) {
+async fn the_built_help_has_no_page(help: &mut Building, tag: String, name: String) {
     let page = help.page(&tag, &name).await;
     assert_eq!(page, None);
 }
@@ -304,7 +314,7 @@ async fn the_built_help_has_no_page(help: &mut Help, tag: String, name: String) 
 /// Where the site reads no such page, or one that says another date or none.
 #[then(expr = "the built {string} page {string} says it was released on {string}")]
 async fn the_built_page_says_it_was_released_on(
-    help: &mut Help,
+    help: &mut Building,
     tag: String,
     name: String,
     date: String,
@@ -324,7 +334,7 @@ async fn the_built_page_says_it_was_released_on(
 /// Where the search lists no such page, or one that does not say `word`.
 #[then(expr = "the built {string} page {string} can be searched for {string}")]
 async fn the_built_page_can_be_searched_for(
-    help: &mut Help,
+    help: &mut Building,
     tag: String,
     name: String,
     word: String,
@@ -348,7 +358,7 @@ async fn the_built_page_can_be_searched_for(
 ///
 /// Where the site reads no such picture, or another language's.
 #[then(expr = "the built help has the {string} picture {string}")]
-async fn the_built_help_has_the_picture(help: &mut Help, tag: String, name: String) {
+async fn the_built_help_has_the_picture(help: &mut Building, tag: String, name: String) {
     let picture = HelpLibrary::in_folder(help.built())
         .image(&tag, &name)
         .await
@@ -372,27 +382,30 @@ fn tidy(folder: &Path) {
     let _ = fs::remove_dir_all(folder);
 }
 
-fn main() {
-    // On a runtime of tokio's, which what reads the built help is. Run to the end and say what
-    // happened, and fail when a step has no definition, since a scenario that quietly did nothing
-    // would read as one that passed. Each scenario's folder is taken away once it has run.
-    tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .expect("a runtime")
-        .block_on(
-            Help::cucumber()
-                .fail_on_skipped()
-                .after(|_, _, _, _, help| {
-                    Box::pin(async move {
-                        if let Some(help) = help {
-                            tidy(&help.folder);
-                        }
+/// What the runner carries out of these steps: `help_build.feature`, on a runtime of its own.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/help_build.feature", |features, filter| {
+        // On a runtime of tokio's, which what reads the built help is. Run to the end and say what
+        // happened, and fail when a step has no definition, since a scenario that quietly did
+        // nothing would read as one that passed. Each scenario's folder is taken away once it has
+        // run.
+        let writer = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("a runtime")
+            .block_on(
+                Building::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .after(|_, _, _, _, help| {
+                        Box::pin(async move {
+                            if let Some(help) = help {
+                                tidy(&help.folder);
+                            }
+                        })
                     })
-                })
-                .run_and_exit(concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/../../../specs/web-units/help_build.feature"
-                )),
-        );
+                    .filter_run(features, filter),
+            );
+        !cucumber::writer::Stats::execution_has_failed(&writer)
+    })
 }

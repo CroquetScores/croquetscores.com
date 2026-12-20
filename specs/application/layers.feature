@@ -367,6 +367,17 @@ Feature: The specs of a layer name nothing of the layers outside it
         | mod site;                                               | use super::{opaque::Opaque, site::Site};       |
         | mod site;                                               | use super::*; fn a(site: site::Site) {}        |
 
+    Scenario: A file that uses a file of its own layer's steps a runner of the web tier's includes is not named
+      Given a runner of the web tier's holding
+        """
+        #[path = "../domain/support/runner.rs"]
+        #[allow(dead_code)]
+        mod runner;
+        """
+      And a file of the application's steps saying "use crate::runner::Carried;"
+      When it is checked for the web tier
+      Then it is not named
+
     Scenario: A file that uses everything beside it and says nothing of the web tier's is not named
       Given a runner of the web tier's saying "mod site;"
       And a file of the application's steps saying "use super::*; fn a(opaque: Opaque) {}"

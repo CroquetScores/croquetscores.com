@@ -1,9 +1,10 @@
 //! The Norwegian catalogue held to English's, by the steps every language's feature shares.
-#[path = "../support/catalogue.rs"]
-mod catalogue;
+use crate::catalogue;
 
 use croquetscores_web::languages::norwegian::NORWEGIAN;
 
-fn main() {
-    catalogue::run("Norwegian", &NORWEGIAN);
+/// What the runner carries out of these steps: `norwegian.feature`, by the steps every language's
+/// feature shares.
+pub fn carried_out() -> crate::runner::Carried {
+    catalogue::carried("Norwegian", &NORWEGIAN)
 }

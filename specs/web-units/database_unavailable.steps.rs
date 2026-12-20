@@ -10,29 +10,10 @@
 //! the database through the application's own unit of work, and the example requests and the
 //! example range are the application's own examples, so that "the example command" means here
 //! what it means in the mediator's features.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-// Under names the steps beneath never use themselves, as errors.steps.rs includes them, since the
-// check that nothing beneath names the web tier (layers.feature) counts every module a runner of
-// the web tier's has as the web tier's.
-#[path = "../application/support/examples.rs"]
-#[allow(dead_code)]
-mod example_requests;
-#[path = "support/example_routes.rs"]
-mod example_routes;
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
-#[path = "../domain/support/lookup.rs"]
-#[allow(
-    dead_code,
-    reason = "each world that includes it uses only some of its methods"
-)]
-mod scenario_lookup;
+use crate::application;
+use crate::example_requests;
+use crate::example_routes;
+use crate::scenario_lookup;
 
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -865,28 +846,32 @@ fn the_configuration_names(world: &mut DatabaseUnavailable, name: String) {
     );
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = DatabaseUnavailable::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(world) = world {
-                    world.end().await;
-                }
+/// What the runner carries out of these steps: `database_unavailable.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/database_unavailable.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, which is dropped once its scenario is over,
+                // whether it passed or not.
+                let writer = DatabaseUnavailable::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(world) = world {
+                                world.end().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/database_unavailable.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

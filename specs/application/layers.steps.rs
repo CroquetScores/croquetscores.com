@@ -594,7 +594,14 @@ fn the_web_tiers_names(files: &[String]) -> TheWebTiersNames {
     let mut beside_a_runner = Vec::new();
     for file in &read {
         beside_a_runner.extend(brought_in_from(file, &of_the_crate));
-        beside_a_runner.extend(modules_beside(file));
+        // A module given a path is the file the path says, which is the web tier's or not as that
+        // file is, below.
+        let given_a_path: Vec<String> = included(file).into_iter().map(|(_, name)| name).collect();
+        beside_a_runner.extend(
+            modules_beside(file)
+                .into_iter()
+                .filter(|name| !given_a_path.contains(name)),
+        );
         beside_a_runner.extend(
             included(file)
                 .into_iter()

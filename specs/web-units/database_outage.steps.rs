@@ -6,9 +6,7 @@
 //! it, which hands what it was given to what tells the administrator, as the answer to a failure
 //! will. It is asked in process, so no socket is opened, and no database is asked for: telling the
 //! administrator is what is done when there is none.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
+use crate::scenario_clock;
 
 use std::num::NonZeroU32;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -629,17 +627,21 @@ fn wait_ended(world: &mut Outage) {
     assert_eq!(world.wait_ended, Some(true));
 }
 
-// Several workers, whatever the machine has, so that a telling that held up the thread it was
-// called on would leave another to see that it had.
-#[tokio::main(flavor = "multi_thread", worker_threads = 4)]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed.
-    Outage::cucumber()
-        .fail_on_skipped()
-        .run_and_exit(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/database_outage.feature"
-        ))
-        .await;
+/// What the runner carries out of these steps: `database_outage.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/database_outage.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed.
+                let writer = Outage::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        },
+    )
 }

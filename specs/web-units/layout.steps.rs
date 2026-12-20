@@ -2,8 +2,7 @@
 //! is made of: `account_menu.rs`, `text_size_script.rs` and the offer to install the site in
 //! `web_app_manifest.rs`. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (`AI.md` section 1).
-#[path = "support/drawn.rs"]
-mod drawn;
+use crate::drawn;
 
 use std::path::PathBuf;
 use std::sync::LazyLock;
@@ -2248,11 +2247,9 @@ fn the_footer_offers_no_choice_of_language(page: &mut Page) {
     none(&page.drawn(), "form.language");
 }
 
-fn main() {
+/// What the runner carries out of these steps: `layout.feature`, by a world that needs no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Page::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/layout.feature"
-    )));
+    crate::runner::Carried::of::<Page>("specs/web-units/layout.feature")
 }

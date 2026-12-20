@@ -8,18 +8,7 @@
 //! composition root builds it, and asked by what the maintenance script would ask of it. The keys
 //! a scenario changes from and to are its own, never a real site's, and are changed only in the
 //! scenario's own database.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-// Included under names the steps beneath never use themselves, as server.steps.rs does, since the
-// check that nothing beneath names the web tier (layers.feature) counts every module a runner of
-// the web tier's has as the web tier's, wherever its file is.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
+use crate::application;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -352,28 +341,32 @@ async fn the_new_key_refuses(world: &mut Changing, address: String, code: String
     world.refused_with(&address, &new_key, &code).await;
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = Changing::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(built) = world.and_then(|world| world.built.take()) {
-                    built.discard().await;
-                }
+/// What the runner carries out of these steps: `changing_the_site_key.feature`, on the runner's
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/changing_the_site_key.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, which is dropped once its scenario is over,
+                // whether it passed or not.
+                let writer = Changing::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(built) = world.and_then(|world| world.built.take()) {
+                                built.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/changing_the_site_key.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

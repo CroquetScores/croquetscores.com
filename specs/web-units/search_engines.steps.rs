@@ -10,14 +10,14 @@ use cucumber::{World, given, then, when};
 
 /// A start of the site, told one setting as a scenario wrote it.
 #[derive(Debug, Default, World)]
-struct Starting {
+struct Indexing {
     /// What the site is told of search engines, as the setting was written.
     setting: Option<String>,
     /// What starting came to, once the site has been started.
     started: Option<Result<Config, ConfigError>>,
 }
 
-impl Starting {
+impl Indexing {
     /// The setting a scenario is about, among everything the loader insists on before it will
     /// answer at all. None of the rest is reached: nothing here opens a database, serves a page or
     /// sends an email.
@@ -59,7 +59,7 @@ impl Starting {
 }
 
 #[given(expr = "the site is told search engines are {string}")]
-fn the_site_is_told_search_engines_are(world: &mut Starting, setting: String) {
+fn the_site_is_told_search_engines_are(world: &mut Indexing, setting: String) {
     world.setting = Some(setting);
 }
 
@@ -71,7 +71,7 @@ fn the_site_is_told_search_engines_are(world: &mut Starting, setting: String) {
 ///
 /// As `settings` does: where the scenario has not said what the site is told of search engines.
 #[when(expr = "the site is started")]
-fn the_site_is_started(world: &mut Starting) {
+fn the_site_is_started(world: &mut Indexing) {
     world.started = Some(load_config(&world.settings()));
 }
 
@@ -81,7 +81,7 @@ fn the_site_is_started(world: &mut Starting) {
 ///
 /// Where the site refused its settings, or the scenario has not started it.
 #[then(expr = "it is up")]
-fn it_is_up(world: &mut Starting) {
+fn it_is_up(world: &mut Indexing) {
     if let Err(refusal) = world.started() {
         panic!("The site did not start: {refusal}");
     }
@@ -93,7 +93,7 @@ fn it_is_up(world: &mut Starting) {
 ///
 /// Where the site took its settings, or the scenario has not started it.
 #[then(expr = "the setting is refused")]
-fn the_setting_is_refused(world: &mut Starting) {
+fn the_setting_is_refused(world: &mut Indexing) {
     assert!(world.started().is_err(), "The site started.");
 }
 
@@ -104,7 +104,7 @@ fn the_setting_is_refused(world: &mut Starting) {
 /// Where the site took its settings, the refusal does not name `SEARCH_ENGINES_WELCOME`, or the
 /// scenario has not started the site.
 #[then(expr = "the refusal names the setting")]
-fn the_refusal_names_the_setting(world: &mut Starting) {
+fn the_refusal_names_the_setting(world: &mut Indexing) {
     let Err(refusal) = world.started() else {
         panic!("The site started.");
     };
@@ -114,11 +114,10 @@ fn the_refusal_names_the_setting(world: &mut Starting) {
     );
 }
 
-fn main() {
+/// What the runner carries out of these steps: `search_engines.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Starting::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/search_engines.feature"
-    )));
+    crate::runner::Carried::of::<Indexing>("specs/web-units/search_engines.feature")
 }

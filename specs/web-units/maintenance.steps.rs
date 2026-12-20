@@ -14,21 +14,8 @@
 //! the reader is stands for the sessions: it reads which account the reader is signed in to from
 //! a cookie of its own, and asks the application for that account's profile, which uses the
 //! database as a session does.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-// Included under names the steps beneath never use themselves, as server.steps.rs does, since the
-// check that nothing beneath names the web tier (layers.feature) counts every module a runner of
-// the web tier's has as the web tier's, wherever its file is.
-#[path = "../application/support/examples.rs"]
-#[allow(dead_code)]
-mod example_requests;
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
+use crate::application;
+use crate::example_requests;
 
 use std::collections::HashMap;
 use std::num::NonZeroU32;
@@ -992,31 +979,31 @@ async fn no_email_is_sent(world: &mut Maintained) {
     assert_eq!(sent, 0, "{sent} email(s) were sent.");
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = Maintained::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(world) = world {
-                    world.watching = None;
-                    if let Some(built) = world.built.take() {
-                        built.discard().await;
-                    }
-                }
-            })
+/// What the runner carries out of these steps: `maintenance.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with("specs/web-units/maintenance.feature", |features, filter| {
+        crate::on_tokio(async move {
+            // Run to the end and say what happened, and fail when a step has no definition, since a
+            // scenario that quietly did nothing would read as one that passed. Four at a time, each
+            // in its own database, which is dropped once its scenario is over, whether it passed or
+            // not.
+            let writer = Maintained::cucumber()
+                .with_default_cli()
+                .fail_on_skipped()
+                .max_concurrent_scenarios(4)
+                .after(|_, _, _, _, world| {
+                    Box::pin(async move {
+                        if let Some(world) = world {
+                            world.watching = None;
+                            if let Some(built) = world.built.take() {
+                                built.discard().await;
+                            }
+                        }
+                    })
+                })
+                .filter_run(features, filter)
+                .await;
+            !cucumber::writer::Stats::execution_has_failed(&writer)
         })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/maintenance.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+    })
 }

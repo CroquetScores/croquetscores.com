@@ -131,11 +131,10 @@ fn the_site_cannot_start_for(world: &mut Offering, key: String) {
     );
 }
 
-fn main() {
+/// What the runner carries out of these steps: `advantage_golf_croquet.feature`, by a world that
+/// needs no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Offering::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/advantage_golf_croquet.feature"
-    )));
+    crate::runner::Carried::of::<Offering>("specs/web-units/advantage_golf_croquet.feature")
 }

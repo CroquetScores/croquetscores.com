@@ -2,23 +2,13 @@
 //! `src/crates/web/src/help_search_configurations.rs`, and the help as it is on disk in
 //! `docs/help`. Not a harness of cargo's: cucumber reads the feature and calls these, and there
 //! are no tests besides (`AI.md` section 1).
-// Under a name the steps beneath never use themselves, since the check that nothing beneath names
-// the web tier (layers.feature) counts every module a runner of the web tier's has as the web
-// tier's.
-#[path = "../domain/support/lookup.rs"]
-#[allow(
-    dead_code,
-    reason = "each world that includes it uses only some of its methods"
-)]
-mod scenario_lookup;
+use crate::help_folders;
+use crate::scenario_lookup;
 
 use std::collections::BTreeMap;
 
 use croquetscores_web::help_search_configurations::{HelpSearchRules, help_search_rules_of};
 use cucumber::{World, given, then, when};
-
-#[path = "support/help_folders.rs"]
-mod help_folders;
 
 use help_folders::{help_folders, tag_of};
 use scenario_lookup::Lookup;
@@ -129,15 +119,10 @@ fn every_folder_has_a_way_to_be_searched(world: &mut Searching) {
     }
 }
 
-fn main() {
+/// What the runner carries out of these steps: `help_search_configurations.feature`, by a world
+/// that needs no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(
-        Searching::cucumber()
-            .fail_on_skipped()
-            .run_and_exit(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../specs/web-units/help_search_configurations.feature"
-            )),
-    );
+    crate::runner::Carried::of::<Searching>("specs/web-units/help_search_configurations.feature")
 }

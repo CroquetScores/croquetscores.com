@@ -15,21 +15,8 @@
 //! What says who the reader is stands for the sessions: it reads a cookie of the scenarios' own
 //! (`support/reader.rs`). What is said here is only that somebody is signed in, which is all the
 //! limit asks.
-#[path = "support/application.rs"]
-#[allow(dead_code)]
-mod application;
-// Included under names the steps beneath never use themselves, as server.steps.rs does, since the
-// check that nothing beneath names the web tier (layers.feature) counts every module a runner of
-// the web tier's has as the web tier's, wherever its file is.
-#[path = "support/clock.rs"]
-#[allow(dead_code)]
-mod scenario_clock;
-#[path = "../infrastructure/support/database.rs"]
-#[allow(dead_code)]
-mod scenario_database;
-#[path = "support/reader.rs"]
-#[allow(dead_code)]
-mod scenario_reader;
+use crate::application;
+use crate::scenario_reader;
 
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -430,28 +417,31 @@ fn the_refusal_names_the_setting(world: &mut Limited, key: String) {
     );
 }
 
-#[tokio::main]
-async fn main() {
-    // Run to the end and say what happened, and fail when a step has no definition, since a
-    // scenario that quietly did nothing would read as one that passed. Four at a time, each in its
-    // own database, which is dropped once its scenario is over, whether it passed or not.
-    let writer = Limited::cucumber()
-        .fail_on_skipped()
-        .max_concurrent_scenarios(4)
-        .after(|_, _, _, _, world| {
-            Box::pin(async move {
-                if let Some(built) = world.and_then(|world| world.built.take()) {
-                    built.discard().await;
-                }
+/// What the runner carries out of these steps: `page_rate_limit.feature`, on the runner's runtime.
+pub fn carried_out() -> crate::runner::Carried {
+    crate::runner::Carried::with(
+        "specs/web-units/page_rate_limit.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, which is dropped once its scenario is over,
+                // whether it passed or not.
+                let writer = Limited::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(built) = world.and_then(|world| world.built.take()) {
+                                built.discard().await;
+                            }
+                        })
+                    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
             })
-        })
-        .run(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../specs/web-units/page_rate_limit.feature"
-        ))
-        .await;
-    scenario_database::finish().await;
-    if cucumber::writer::Stats::execution_has_failed(&writer) {
-        std::process::exit(1);
-    }
+        },
+    )
 }

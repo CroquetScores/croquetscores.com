@@ -1,8 +1,7 @@
 //! The steps of `markdown.feature`, carried out against `src/crates/web/src/markdown.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
-#[path = "support/drawn.rs"]
-mod drawn;
+use crate::drawn;
 
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
@@ -360,11 +359,10 @@ fn it_is_drawn_within(world: &mut Drawing, seconds: u64) {
     );
 }
 
-fn main() {
+/// What the runner carries out of these steps: `markdown.feature`, by a world that needs no
+/// runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Drawing::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/markdown.feature"
-    )));
+    crate::runner::Carried::of::<Drawing>("specs/web-units/markdown.feature")
 }

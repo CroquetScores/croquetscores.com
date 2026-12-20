@@ -34,11 +34,9 @@ fn the_reader_is_sent_to(world: &mut Returns, sent: String) {
     assert_eq!(world.sent, Some(sent));
 }
 
-fn main() {
+/// What the runner carries out of these steps: `theme.feature`, by a world that needs no runtime.
+pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    futures::executor::block_on(Returns::cucumber().fail_on_skipped().run_and_exit(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../specs/web-units/theme.feature"
-    )));
+    crate::runner::Carried::of::<Returns>("specs/web-units/theme.feature")
 }

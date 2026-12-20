@@ -1,9 +1,10 @@
 //! The Latvian catalogue held to English's, by the steps every language's feature shares.
-#[path = "../support/catalogue.rs"]
-mod catalogue;
+use crate::catalogue;
 
 use croquetscores_web::languages::latvian::LATVIAN;
 
-fn main() {
-    catalogue::run("Latvian", &LATVIAN);
+/// What the runner carries out of these steps: `latvian.feature`, by the steps every language's
+/// feature shares.
+pub fn carried_out() -> crate::runner::Carried {
+    catalogue::carried("Latvian", &LATVIAN)
 }
